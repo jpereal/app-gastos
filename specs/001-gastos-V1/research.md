@@ -1,10 +1,14 @@
 # Investigación y decisiones técnicas — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.2.0
+**Versión:** 1.3.0
 **Fecha:** 2026-09-28
-**Documentos de referencia:** `spec.md` v1.3.0, `plan.md` v1.4.0
+**Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0
 
+> **Cambios en 1.3.0** — Se añade D-17: los iconos de categoría viven en el
+> frontend, no en la base de datos. Se cierran las dos decisiones aplazadas
+> relativas al catálogo.
+>
 > **Cambios en 1.2.0** — Se elimina la columna numérica de fecha en `f_gasto`
 > (D-06). Ninguna consulta de la V1 la utilizaba y añadirla más adelante no
 > entraña riesgo. El descarte queda documentado con su razonamiento.
@@ -676,14 +680,46 @@ internacional; la descripción, el idioma del producto.
 
 ---
 
+## D-17 · Los iconos de categoría viven en el frontend
+
+| Opción | Valoración |
+|---|---|
+| **Constante en el frontend** | El icono es presentación. Cambiarlo no toca la base de datos |
+| Columna `icono` en `d_categoria` | Un solo sitio que mantener, pero mezcla presentación y dato |
+
+**Motivo.** La columna guardaría una cadena como `'house'` que el backend nunca
+lee, nunca valida y nunca usa para filtrar: viajaría por la API con el único fin
+de que el cliente la pintase.
+
+El argumento habitual a favor de la base de datos —"si está en dos sitios,
+acabará desincronizado"— no aplica aquí. El catálogo es fijo y lo define el
+sistema (RN-005), de modo que **añadir una categoría ya exige una migración**. Al
+estar en monorepo, esa migración y la constante del frontend viajan en el mismo
+commit y se revisan juntas.
+
+**Consecuencias.** Cambiar un icono o la librería de iconos es editar una
+constante, sin migración ni despliegue del backend. `d_categoria` pierde una
+columna y una restricción. La constante se indexa por el código de primer nivel,
+que la API ya devuelve dentro de la categoría resuelta de cada gasto, así que no
+hace falta nada adicional en el contrato.
+
+Se define un icono por defecto para cubrir una categoría aún sin mapear: la lista
+nunca queda rota por un icono que falte.
+
+**Cuándo revisarla.** Si en alguna versión las categorías pudieran crearlas las
+personas usuarias. En ese caso el icono pasa a ser dato suyo y debe almacenarse.
+
+---
+
 ## Decisiones aplazadas
 
 No son omisiones: se han debatido y se ha decidido no decidirlas todavía.
 
 | Cuestión | Motivo del aplazamiento | Cuándo |
 |---|---|---|
-| Catálogo concreto de categorías | Requiere trabajo de producto, no técnico | Al cerrar los documentos principales (CA-01) |
+| ~~Catálogo concreto de categorías~~ | **Resuelta.** 147 nodos en `categorias_gastos.json` v1.0 | — |
+| ~~Sistema de iconos de categoría~~ | **Resuelta.** Constante en el frontend (D-17); quedan por elegir los once iconos | — |
 | Proveedor de correo | Solo hace falta para recuperar contraseña, excluida de la V1 | V2 |
 | Servicio de tipos de cambio | Solo hace falta con varias monedas | V2 |
 | Estrategia de despliegue en Kubernetes | La V1 no se publica; las decisiones ya la contemplan | Cuando haya necesidad real de desplegar |
-| Sistema de iconos de categoría | Depende del catálogo de CA-01 | Junto con CA-01 |
+

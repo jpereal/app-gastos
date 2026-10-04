@@ -1,10 +1,14 @@
 # Modelo de datos — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.1.0
+**Versión:** 1.2.0
 **Fecha:** 2026-09-28
-**Documentos de referencia:** `spec.md` v1.3.0, `plan.md` v1.4.0, `research.md` v1.2.0
+**Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0, `research.md` v1.3.0
 
+> **Cambios en 1.2.0** — Se elimina la columna `icono` de `d_categoria`: el
+> icono es presentación y vive en el frontend (D-17). Se incorpora el catálogo
+> de categorías ya definido, con su esquema de códigos.
+>
 > **Cambios en 1.1.0** — Se elimina `idx_gasto_usuario_categoria`: el índice de
 > ordenación cubre el filtro por categoría con mejor plan de ejecución (apartado
 > 5.3). Se amplía el apartado 6 con el análisis de por qué la vista no se
@@ -93,7 +97,6 @@ erDiagram
         int cod_padre FK
         smallint nivel
         text dsc_categoria
-        text icono
         smallint orden
         boolean activo
     }
@@ -188,7 +191,6 @@ CREATE TABLE d_categoria (
   cod_padre      INT       NULL REFERENCES d_categoria(cod_categoria),
   nivel          SMALLINT  NOT NULL,
   dsc_categoria  TEXT      NOT NULL,
-  icono          TEXT      NULL,            -- Solo en nivel 1
   orden          SMALLINT  NOT NULL DEFAULT 0,
   activo         BOOLEAN   NOT NULL DEFAULT TRUE,
 
@@ -197,9 +199,7 @@ CREATE TABLE d_categoria (
   CONSTRAINT chk_jerarquia CHECK (
     (nivel = 1 AND cod_padre IS NULL) OR
     (nivel > 1 AND cod_padre IS NOT NULL)
-  ),
-
-  CONSTRAINT chk_icono_nivel1 CHECK (nivel = 1 OR icono IS NULL)
+  )
 );
 
 CREATE UNIQUE INDEX uq_categoria_hermanas
@@ -230,8 +230,33 @@ otra fila y un `CHECK` no puede hacerlo. El riesgo es bajo porque el único
 escritor de esta tabla es el script de siembra, que se revisa. Si llegara a
 importar, se resuelve con un disparador de validación.
 
-**Pendiente.** El contenido concreto del catálogo es la cuestión abierta CA-01 de
-`spec.md`. Es bloqueante para implementar el formulario de gasto.
+**El icono de categoría no está en la base de datos.** Se valoró una columna
+`icono` en el primer nivel y se descartó: es presentación, no dato. El backend
+nunca la leería, nunca filtraría por ella y solo la transportaría para que el
+cliente la pintase. Vive como constante en el frontend, indexada por el código de
+primer nivel (RF-051, D-17 de `research.md`).
+
+**Contenido del catálogo: resuelto.** 147 nodos —11 de primer nivel, 43 de
+segundo y 93 de tercero— definidos en `categorias_gastos.json` v1.0 y cargados
+por `seed-categorias.sql`. Cierra la cuestión abierta CA-01 de `spec.md`.
+
+El esquema de códigos es `cod = N1 × 10000 + N2 × 100 + N3`, con cada componente
+entre 1 y 99. No puede haber solapamiento por construcción, y el propio código
+implica el nivel y el padre:
+
+| Comprobación | Nivel | Código del padre |
+|---|---|---|
+| `cod % 10000 = 0` | 1 | — |
+| `cod % 100 = 0` | 2 | `cod - (cod % 10000)` |
+| resto | 3 | `cod - (cod % 100)` |
+
+Esa propiedad se usa como verificación al final de la siembra, no como sustituto
+de `cod_padre`: la jerarquía la garantiza la clave foránea.
+
+**Los códigos son permanentes y no se renumeran nunca.** Una categoría nueva de
+primer nivel recibe el siguiente libre, con independencia de dónde deba aparecer
+en el desplegable; la presentación la gobierna `orden`. Renumerar con gastos ya
+apuntando a un código significaría corromper datos.
 
 ---
 

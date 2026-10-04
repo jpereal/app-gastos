@@ -1,10 +1,14 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.4.0
+**Versión:** 1.5.0
 **Fecha:** 2026-09-28
-**Especificación de referencia:** `spec.md` v1.3.0
+**Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.5.0** — Se cierra CA-01: el catálogo de categorías queda
+> definido y deja de figurar como deuda bloqueante. La siembra de categorías
+> pasa a migración propia (apartados 5 y 13).
+>
 > **Cambios en 1.4.0** — Se elimina la columna numérica de fecha en `f_gasto`:
 > ninguna consulta de la V1 la utilizaba (apartado 5, D-06 de `research.md`).
 >
@@ -276,9 +280,16 @@ aplicarlo, se escribe el SQL a mano dentro y después se aplica con normalidad.
 Siguen siendo migraciones versionadas del repositorio: lo único que cambia es
 quién ha escrito el SQL.
 
-**Siembra.** El script de `seed` carga los tres catálogos: países según ISO
-3166-1 alfa-2, monedas según ISO 4217 y el árbol de categorías. Es idempotente:
-ejecutarlo dos veces no duplica nada.
+**Siembra.** Cuatro catálogos: países según ISO 3166-1 alfa-2, monedas según ISO
+4217, sexo, y el árbol de categorías. Todos idempotentes: ejecutarlos dos veces no
+duplica nada.
+
+El de categorías va como **migración propia** (`seed-categorias.sql`), no en el
+script de `seed`, porque sus códigos son identificadores permanentes a los que
+apuntan los gastos: debe aplicarse de forma idéntica y versionada en todos los
+entornos. La migración termina con un bloque de verificación que aborta la
+transacción si el nivel o el padre de alguna fila no coinciden con lo que implica
+su código.
 
 **Entornos.** Neon permite ramas de base de datos. Se usan tres: `main` como
 producción, `dev` para desarrollo compartido, y ramas efímeras para pruebas de
@@ -630,7 +641,7 @@ Registrada aquí para que ninguna decisión aplazada parezca un olvido.
 |---|---|---|
 | Angular 21 fuera de soporte activo | Decisión consciente por disponibilidad de material | Antes de abrir la V2 |
 | Paginación por desplazamiento | Depende de RF-066 | Al añadir cualquier escritura que no fuerce recarga |
-| Catálogo de categorías sin definir | CA-01 de `spec.md` | Bloqueante: antes de implementar el formulario de gasto |
+| Iconos de categoría sin elegir | Decisión de diseño pendiente | No bloqueante: hay icono por defecto y es una constante del frontend (D-17) |
 | Sin recuperación de contraseña | Excluida de la V1 | V2, con proveedor de correo |
 | Moneda única por persona | Excluida de la V1 | V2, con conversión de divisa |
 | Sin instalación como aplicación | Excluida de la V1 | V2 |

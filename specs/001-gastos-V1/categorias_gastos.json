@@ -228,8 +228,7 @@
       ],
       "cod_categoria": 10000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "ALI",
@@ -389,8 +388,7 @@
       ],
       "cod_categoria": 20000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "TRA",
@@ -535,8 +533,7 @@
       ],
       "cod_categoria": 30000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "CUI",
@@ -648,8 +645,7 @@
       ],
       "cod_categoria": 40000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "SAL",
@@ -745,8 +741,7 @@
       ],
       "cod_categoria": 50000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "OCI",
@@ -866,8 +861,7 @@
       ],
       "cod_categoria": 60000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "VIA",
@@ -913,8 +907,7 @@
       ],
       "cod_categoria": 70000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "COM",
@@ -1060,8 +1053,7 @@
       ],
       "cod_categoria": 80000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "EDU",
@@ -1107,8 +1099,7 @@
       ],
       "cod_categoria": 90000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "FIN",
@@ -1239,8 +1230,7 @@
       ],
       "cod_categoria": 100000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     },
     {
       "code": "OTR",
@@ -1277,9 +1267,9 @@
       ],
       "cod_categoria": 110000,
       "cod_padre": null,
-      "nivel": 1,
-      "icon": null
+      "nivel": 1
     }
   ],
-  "codigo_esquema": "cod = N1*10000 + N2*100 + N3. Los codigos son permanentes: nunca se renumeran."
+  "codigo_esquema": "cod = N1*10000 + N2*100 + N3. Los codigos son permanentes: nunca se renumeran.",
+  "nota_iconos": "Los iconos no se almacenan en BBDD: viven como constante en el frontend, indexada por cod_categoria de nivel 1 (D-17)."
 }

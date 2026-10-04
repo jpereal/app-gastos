@@ -1,10 +1,13 @@
 # Especificación funcional — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.3.0
+**Versión:** 1.4.0
 **Fecha:** 2026-09-28
 **Estado:** lista para planificación
 
+> **Cambios en 1.4.0** — Se cierra CA-01: el catálogo de categorías queda
+> definido y el icono pasa al frontend.
+>
 > **Cambios en 1.3.0** — Se declara explícitamente la recarga de la lista al
 > volver a la pantalla principal (RF-066), de la que depende la consistencia de
 > la paginación.
@@ -449,12 +452,17 @@ Conforme al **Principio IX** de la constitución, se registra lo excluido y el m
 
 ### Abiertas
 
-- **CA-01** — Definir el catálogo concreto de categorías de los tres niveles y el
-  icono asociado a cada una de primer nivel. Se abordará una vez cerrados el
-  resto de documentos principales. No bloquea la planificación, pero sí el
-  desarrollo de **RF-071** y **RF-051**.
+Ninguna.
 
 ### Resueltas
+
+- **CA-01** — *Catálogo concreto de categorías e iconos.* Resuelta: 147 nodos
+  —11 de primer nivel, 43 de segundo y 93 de tercero— definidos en
+  `categorias_gastos.json` v1.0 y cargados por `seed-categorias.sql`. El icono no
+  se almacena: vive como constante en el frontend, indexada por el código de
+  primer nivel. Quedan por elegir los once iconos concretos, lo que no bloquea
+  ningún desarrollo porque existe un icono por defecto. Ver **RF-051**, **RF-071**
+  y D-17 de `research.md`.
 
 - **CA-02** — *Tratamiento de importes con más de dos decimales.* Resuelta en la
   versión 1.1.0: se redondean, no se rechazan. Ver **RF-075** y **RN-012**.
