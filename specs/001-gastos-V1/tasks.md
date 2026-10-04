@@ -1,0 +1,571 @@
+# Tareas — App de Control de Gastos, V1
+
+**Feature:** `001-gastos-v1`
+**Versión:** 1.0.0
+**Fecha:** 2026-09-28
+**Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0, `research.md` v1.3.0, `data-model.md` v1.2.0, `contracts/openapi.yaml` v1.1.0
+
+---
+
+## Cómo leer este documento
+
+Cada tarea tiene esta forma:
+
+```
+- [ ] **T001** [P] · Título de la tarea
+  `ruta/al/fichero.ts` · Req: RF-XXX · Dep: T000
+  ✓ Criterio comprobable de que está terminada
+```
+
+- **[P]** señala que la tarea no depende de la inmediatamente anterior y puede
+  abordarse en paralelo o en otro orden dentro de su fase.
+- **Req** es el requisito de `spec.md` que satisface. Una tarea sin requisito es
+  infraestructura; una tarea con requisito inventado es alcance no acordado
+  (Principio VIII).
+- **Dep** son las tareas que deben estar terminadas antes.
+- **✓** es el criterio de terminación. Sin él, "hecho" significa lo que a cada
+  uno le parezca.
+
+**Orden por rebanadas verticales.** No se construye primero todo el backend y
+después todo el frontend: cada fase termina con algo que funciona de punta a
+punta. Al cerrar la fase 3 ya existe una aplicación utilizable.
+
+| Fase | Al terminarla tienes | Tareas |
+|---|---|---|
+| 0 · Fundamentos | El proyecto arranca | T001–T012 |
+| 1 · Base de datos | El esquema montado y sembrado | T013–T029 |
+| 2 · Sesión | Entras y sales de la aplicación | T030–T059 |
+| 3 · Gasto y panel | **La aplicación ya sirve para algo** | T060–T075 |
+| 4 · Detalle y edición | Gestión completa de gastos | T076–T083 |
+| 5 · Búsqueda y filtros | La lista aguanta volumen | T084–T091 |
+| 6 · Perfil y cuenta | Gestión de la cuenta | T092–T100 |
+| 7 · Cierre | Listo para desplegar | T101–T109 |
+
+**109 tareas.** Ninguna está bloqueada: el catálogo de categorías ya está
+resuelto.
+
+---
+
+## Fase 0 · Fundamentos
+
+- [ ] **T001** · Inicializar el monorepo
+  `package.json`, `pnpm-workspace.yaml`, `.gitignore` · Req: — · Dep: —
+  ✓ `pnpm install` en la raíz funciona y reconoce `apps/*` y `packages/*`
+
+- [ ] **T002** · Configuración base de TypeScript
+  `tsconfig.base.json` · Req: — · Dep: T001
+  ✓ `strict: true` activo y los tres paquetes heredan de este fichero
+
+- [ ] **T003** · Crear el paquete compartido
+  `packages/shared/package.json`, `src/index.ts` · Req: — · Dep: T002
+  ✓ El paquete compila y no declara ninguna dependencia de runtime
+
+- [ ] **T004** [P] · PostgreSQL local con Docker Compose
+  `docker-compose.yml` · Req: — · Dep: —
+  ✓ `docker compose up` levanta Postgres 17 y se conecta con `psql`
+
+- [ ] **T005** [P] · Plantilla de variables de entorno
+  `.env.example`, `.gitignore` · Req: — · Dep: —
+  ✓ Están las seis variables del apartado 9 del plan, con valores ficticios, y `.env` está ignorado
+
+- [ ] **T006** · Esqueleto de la API con NestJS
+  `apps/api/` · Req: — · Dep: T002
+  ✓ `pnpm --filter api start:dev` arranca y responde en el puerto configurado
+
+- [ ] **T007** [P] · Esqueleto del frontend con Angular 21
+  `apps/web/` · Req: — · Dep: T002
+  ✓ `pnpm --filter web start` arranca, con componentes independientes y modo zoneless
+
+- [ ] **T008** · Validación del entorno al arrancar
+  `apps/api/src/config/env.ts` · Req: — · Dep: T006
+  ✓ Si falta una variable obligatoria, la API **falla al arrancar** en lugar de usar un valor por defecto
+
+- [ ] **T009** · Enlazar el paquete compartido desde ambas aplicaciones
+  `apps/api/tsconfig.json`, `apps/web/tsconfig.json` · Req: — · Dep: T003, T006, T007
+  ✓ Un tipo definido en `shared` se importa y compila desde API y desde web
+
+- [ ] **T010** [P] · Linter y formateador comunes
+  `eslint.config.js`, `.prettierrc` · Req: — · Dep: T001
+  ✓ `pnpm lint` recorre los tres paquetes sin errores
+
+- [ ] **T011** [P] · Vitest en la API
+  `apps/api/vitest.config.ts` · Req: — · Dep: T006
+  ✓ Una prueba trivial pasa con `pnpm --filter api test`
+
+- [ ] **T012** [P] · Vitest en el frontend
+  `apps/web/vitest.config.ts` · Req: — · Dep: T007
+  ✓ Una prueba trivial pasa con `pnpm --filter web test`
+
+---
+
+## Fase 1 · Base de datos
+
+- [ ] **T013** · Instalar y conectar Prisma
+  `apps/api/prisma/schema.prisma` · Req: — · Dep: T004, T008
+  ✓ `prisma db pull` conecta contra la base local sin error
+
+- [ ] **T014** [P] · Modelos de catálogo
+  `prisma/schema.prisma` · Req: RF-017 · Dep: T013
+  ✓ `d_pais`, `d_moneda` y `d_sexo` declarados con sus claves y el mapeo de nombres
+
+- [ ] **T015** · Modelo de categorías
+  `prisma/schema.prisma` · Req: RN-004 · Dep: T013
+  ✓ `d_categoria` con la autorreferencia `cod_padre` declarada
+
+- [ ] **T016** · Modelo de usuario
+  `prisma/schema.prisma` · Req: RF-010 · Dep: T014
+  ✓ `f_usuario` con `UUID` por defecto y las tres claves foráneas de catálogo
+
+- [ ] **T017** · Modelo de gasto
+  `prisma/schema.prisma` · Req: RF-070 · Dep: T015, T016
+  ✓ `f_gasto` con `Decimal(12,2)`, `Date`, cascada sobre usuario y el índice de ordenación
+
+- [ ] **T018** · Modelo de token de refresco
+  `prisma/schema.prisma` · Req: RF-024 · Dep: T016
+  ✓ `refresh_token` con `id_familia`, hash único y cascada sobre usuario
+
+- [ ] **T019** · Migración inicial
+  `prisma/migrations/` · Req: — · Dep: T014–T018
+  ✓ Aplicada sobre base vacía, crea las seis tablas
+
+- [ ] **T020** [P] · Migración manual: extensiones
+  `migrations/*_extensiones/migration.sql` · Req: RF-065 · Dep: T019
+  ✓ `unaccent` y `pg_trgm` instaladas
+
+- [ ] **T021** · Migración manual: restricciones de categorías
+  `migrations/*_checks_categoria/migration.sql` · Req: RN-004 · Dep: T019
+  ✓ `chk_nivel`, `chk_jerarquia` y `uq_categoria_hermanas` creadas; insertar un nivel 2 huérfano falla
+
+- [ ] **T022** · Migración manual: índice único del correo
+  `migrations/*_uq_email/migration.sql` · Req: RF-012, RF-015 · Dep: T019
+  ✓ Índice sobre `lower(email)`; insertar `Ana@x.com` tras `ana@x.com` falla
+
+- [ ] **T023** · Migración manual: restricciones de usuario y gasto
+  `migrations/*_checks/migration.sql` · Req: RF-074, RN-009 · Dep: T019
+  ✓ Insertar un gasto con importe cero o negativo falla
+
+- [ ] **T024** · Migración manual: función de búsqueda e índice
+  `migrations/*_busqueda/migration.sql` · Req: RF-065 · Dep: T020
+  ✓ `f_unaccent` declarada `IMMUTABLE` y el índice GIN se crea sin error
+
+- [ ] **T025** · Migración manual: vista plana de categorías
+  `migrations/*_vista_categorias/migration.sql` · Req: RF-062, RN-013 · Dep: T021
+  ✓ `v_categoria_plana` devuelve siete columnas y un nodo de nivel 3 muestra sus tres niveles rellenos
+
+- [ ] **T026** · Migración manual: auditoría
+  `migrations/*_auditoria/migration.sql` · Req: RF-050 · Dep: T019
+  ✓ Un `UPDATE` sobre un gasto cambia `updated_at` y **deja `created_at` intacto**
+
+- [ ] **T027** · Migración de siembra del catálogo de categorías
+  `migrations/*_seed_categorias/migration.sql` · Req: RN-005 · Dep: T021
+  ✓ Cargados los 147 nodos; el bloque de verificación final no lanza excepción
+
+- [ ] **T028** [P] · Siembra de países, monedas y sexo
+  `prisma/seed.ts` · Req: RF-017 · Dep: T014
+  ✓ Idempotente: ejecutarla dos veces no duplica filas
+
+- [ ] **T029** · Prueba de reconstrucción del esquema
+  `apps/api/test/esquema.spec.ts` · Req: Principio VII · Dep: T019–T028
+  ✓ Desde base vacía, aplicar todas las migraciones en orden produce el esquema vigente con los catálogos cargados
+
+---
+
+## Fase 2 · Sesión
+
+### Backend · Infraestructura transversal
+
+- [ ] **T030** [P] · Tipos compartidos de usuario y sesión
+  `packages/shared/src/usuario.ts` · Req: — · Dep: T009
+  ✓ `UsuarioPerfil`, `RegistroPeticion` y `LoginPeticion` según el contrato
+
+- [ ] **T031** · Envoltura de error y filtro global
+  `apps/api/src/common/error.filter.ts`, `shared/src/api.ts` · Req: RF-131, Principio IV · Dep: T030
+  ✓ Todo error sale como `{codigo, mensaje, idCorrelacion}`; la traza queda en el registro y **no** en la respuesta
+
+- [ ] **T032** [P] · Interceptor de serialización de importes
+  `apps/api/src/common/decimal.interceptor.ts` · Req: Principio III · Dep: T006
+  ✓ Un `Decimal` sale del API como cadena `"12.34"`, nunca como número JSON
+
+- [ ] **T033** [P] · Pipe de validación global
+  `apps/api/src/main.ts` · Req: RF-102, RF-103 · Dep: T006
+  ✓ Con `forbidNonWhitelisted`, un campo no declarado en el DTO produce `400`
+
+- [ ] **T034** [P] · Servicio de hasheado
+  `apps/api/src/auth/hash.service.ts` · Req: RN-001, D-09 · Dep: T006
+  ✓ argon2id con los parámetros de OWASP; verificar una contraseña correcta devuelve verdadero
+
+- [ ] **T035** · Servicio de tokens
+  `apps/api/src/auth/token.service.ts` · Req: RF-024 · Dep: T008
+  ✓ Firma y verifica; el contenido lleva solo `sub`, `iat` y `exp`; un token manipulado se rechaza
+
+- [ ] **T036** · Repositorio de tokens de refresco
+  `apps/api/src/auth/refresh.repository.ts` · Req: RF-024 · Dep: T018, T034
+  ✓ Guarda el token **hasheado**; localiza por hash; marca usado y revocado
+
+- [ ] **T037** · Rotación y detección de reuso
+  `apps/api/src/auth/refresh.service.ts` · Req: RF-024, D-10 · Dep: T036
+  ✓ Refrescar anula el entrante y emite otro de la misma familia; presentar uno ya usado revoca la familia entera
+
+- [ ] **T038** · Guard de sesión
+  `apps/api/src/auth/sesion.guard.ts` · Req: RF-004, Principio I · Dep: T035
+  ✓ Sin cookie o con token inválido responde `401`; con token válido deja `sub` disponible
+
+- [ ] **T039** · Decorador de sujeto autenticado
+  `apps/api/src/auth/sujeto.decorator.ts` · Req: Principio I · Dep: T038
+  ✓ Entrega el identificador procedente del token, **nunca** del cuerpo ni de la ruta
+
+- [ ] **T040** [P] · Configuración de cookies por entorno
+  `apps/api/src/auth/cookies.ts` · Req: D-10 · Dep: T008
+  ✓ `HttpOnly`, `Secure` y `SameSite=Lax`; duraciones leídas del entorno
+
+- [ ] **T041** [P] · CORS con credenciales
+  `apps/api/src/main.ts` · Req: D-10 · Dep: T008
+  ✓ Origen exacto desde variable de entorno, `credentials: true`, sin comodín
+
+### Backend · Rutas de autenticación
+
+- [ ] **T042** · Alta de cuenta
+  `apps/api/src/auth/auth.controller.ts`, `auth.service.ts` · Req: RF-010 a RF-016 · Dep: T031, T034, T037, T040
+  ✓ `201` con el perfil y cookies puestas; correo repetido devuelve `409`; contraseña débil devuelve `400`
+
+- [ ] **T043** · Autenticación
+  `apps/api/src/auth/auth.controller.ts` · Req: RF-020, RF-021, RF-022 · Dep: T042
+  ✓ `200` con cookies; credenciales malas devuelven el **mismo** código tanto si falla el correo como la contraseña
+
+- [ ] **T044** · Limitación de intentos
+  `apps/api/src/auth/throttle.ts` · Req: RF-023, RN-002 · Dep: T043
+  ✓ El sexto intento en un minuto devuelve `429` **sin consultar la base de datos**
+
+- [ ] **T045** · Renovación de sesión
+  `apps/api/src/auth/auth.controller.ts` · Req: RF-024, RF-025 · Dep: T037
+  ✓ `204` con cookies nuevas; token caducado, revocado o reusado devuelve `401`
+
+- [ ] **T046** · Cierre de sesión
+  `apps/api/src/auth/auth.controller.ts` · Req: RF-026 · Dep: T045
+  ✓ Revoca en base de datos **y** borra cookies; el token revocado ya no sirve para refrescar
+
+- [ ] **T047** · Estado de sesión
+  `apps/api/src/auth/auth.controller.ts` · Req: RF-004 · Dep: T038
+  ✓ `GET /auth/me` devuelve el perfil con sesión y `401` sin ella
+
+### Backend · Catálogos
+
+- [ ] **T048** [P] · Tipos compartidos de catálogo
+  `packages/shared/src/catalogo.ts` · Req: RF-017 · Dep: T009
+  ✓ `Pais`, `Moneda` y `Categoria` según el contrato
+
+- [ ] **T049** · Rutas de países y monedas
+  `apps/api/src/catalogos/` · Req: RF-017 · Dep: T028, T048
+  ✓ Responden **sin sesión**, con `Cache-Control` y `ETag`; repetir con `If-None-Match` devuelve `304`
+
+- [ ] **T050** · Ruta del árbol de categorías
+  `apps/api/src/catalogos/categorias.controller.ts` · Req: RF-071, RF-072 · Dep: T027, T049
+  ✓ Devuelve los 147 nodos activos en una sola llamada, con `codPadre` y `nivel`
+
+### Frontend · Base
+
+- [ ] **T051** · Rutas y disposición general
+  `apps/web/src/app/app.routes.ts` · Req: RF-001 a RF-003 · Dep: T007
+  ✓ Rutas perezosas por feature; navegar entre landing, login y registro funciona
+
+- [ ] **T052** [P] · Componentes base de interfaz
+  `apps/web/src/app/shared/` · Req: RF-134 · Dep: T007
+  ✓ Botón, campo de formulario y mensaje, con Tailwind y enfoque mobile-first
+
+- [ ] **T053** [P] · Servicio de notificaciones
+  `apps/web/src/app/core/ui/notificacion.service.ts` · Req: RF-130, RF-132 · Dep: T052
+  ✓ Mecanismo único para éxito y error, utilizable desde cualquier feature
+
+- [ ] **T054** · Servicio de sesión
+  `apps/web/src/app/core/auth/auth.service.ts` · Req: RF-004 · Dep: T030, T047
+  ✓ Signal `usuarioActual`, alimentado por `/auth/me` al arrancar y por la respuesta de autenticación
+
+- [ ] **T055** · Interceptor de credenciales
+  `apps/web/src/app/core/auth/credenciales.interceptor.ts` · Req: D-10 · Dep: T054
+  ✓ Toda petición a la API viaja con credenciales incluidas
+
+- [ ] **T056** · Interceptor de refresco con llamada compartida
+  `apps/web/src/app/core/auth/refresco.interceptor.ts` · Req: RF-024, RF-028 · Dep: T055, T045
+  ✓ Ante `401` refresca y reintenta **una** vez; **tres peticiones simultáneas con `401` producen un único refresco**; si el refresco falla, limpia el estado y navega al login
+
+- [ ] **T057** · Guard de ruta
+  `apps/web/src/app/core/auth/sesion.guard.ts` · Req: RF-004 · Dep: T054
+  ✓ Entrar a una ruta protegida sin sesión redirige al login
+
+- [ ] **T058** [P] · Servicio de catálogos
+  `apps/web/src/app/core/catalogos.service.ts` · Req: RF-017, RF-072 · Dep: T049, T050
+  ✓ Carga los tres catálogos **una sola vez** al arrancar; navegar entre pantallas no genera peticiones nuevas
+
+### Frontend · Vistas de acceso
+
+- [ ] **T059** · Landing, login y registro
+  `apps/web/src/app/features/landing/`, `features/auth/` · Req: RF-001 a RF-003, RF-010 a RF-014, RF-020, RF-021 · Dep: T051, T052, T056, T058
+  ✓ Alta y autenticación completas desde el navegador; errores visibles; tras cualquiera de las dos se llega al panel
+
+---
+
+## Fase 3 · Gasto y panel
+
+- [ ] **T060** [P] · Tipos compartidos de gasto
+  `packages/shared/src/gasto.ts` · Req: — · Dep: T009
+  ✓ `Gasto`, `GastoEntrada`, `ListaGastos` y `Resumen`, con importes tipados como cadena
+
+- [ ] **T061** · Repositorio de gastos: alta y lectura
+  `apps/api/src/gastos/gastos.repository.ts` · Req: RF-070 · Dep: T017, T039
+  ✓ Toda consulta filtra por el sujeto del token; el identificador de usuario no es parámetro del controlador
+
+- [ ] **T062** · Alta de gasto
+  `apps/api/src/gastos/gastos.controller.ts`, `gastos.service.ts` · Req: RF-070, RF-074, RF-077, RF-078, RN-012 · Dep: T061
+  ✓ `201` con el gasto creado; rechaza importe cero, fecha futura y categoría inexistente; redondea a dos decimales; **asigna la moneda del perfil sin pedirla**
+
+- [ ] **T063** · Consulta de acumulados
+  `apps/api/src/gastos/resumen.repository.ts` · Req: RF-030, RN-003 · Dep: T061
+  ✓ SQL parametrizado con agrupación; sin gastos en el rango devuelve lista vacía, no error
+
+- [ ] **T064** · Ruta de acumulados
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-030 a RF-033 · Dep: T063
+  ✓ Una sola llamada con `agrupar=mes` permite obtener el acumulado del año y el del mes
+
+- [ ] **T065** · Consulta de lista
+  `apps/api/src/gastos/lista.repository.ts` · Req: RF-050 a RF-053 · Dep: T025, T061
+  ✓ Une contra la vista plana; ordena por los **tres** criterios; devuelve el total además del bloque
+
+- [ ] **T066** · Ruta de lista
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-050, RF-052, RF-053 · Dep: T065
+  ✓ `GET /gastos?limite=20&desplazamiento=0` devuelve el bloque y el total; cada gasto trae su categoría resuelta en tres niveles
+
+- [ ] **T067** [P] · Constante de iconos de categoría
+  `apps/web/src/app/features/gastos/categoria-iconos.ts` · Req: RF-051 · Dep: T007
+  ✓ Mapa por código de primer nivel **y un icono por defecto**: una categoría sin mapear no rompe la lista
+
+- [ ] **T068** [P] · Formateo de importes
+  `apps/web/src/app/shared/importe.pipe.ts` · Req: RF-031, Principio III · Dep: T052
+  ✓ Muestra la cadena del API con el símbolo de la moneda, **sin convertirla a número**
+
+- [ ] **T069** · Almacén de gastos
+  `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-033 · Dep: T060, T066
+  ✓ Signals con lista, total y desplazamiento; los indicadores se recalculan tras cada escritura
+
+- [ ] **T070** · Panel con indicadores
+  `apps/web/src/app/features/gastos/dashboard/` · Req: RF-030 a RF-035 · Dep: T064, T068, T069
+  ✓ Muestra acumulado de año y de mes en la moneda de la persona; sin gastos muestra cero, no un hueco
+
+- [ ] **T071** · Lista de gastos
+  `apps/web/src/app/features/gastos/lista/` · Req: RF-050, RF-051, RF-061 · Dep: T067, T069
+  ✓ Cada elemento muestra icono, descripción e importe; seleccionarlo navega al detalle
+
+- [ ] **T072** · Estado vacío
+  `apps/web/src/app/features/gastos/lista/vacio.component.ts` · Req: RF-040 a RF-043 · Dep: T071
+  ✓ Indicadores a cero, búsqueda y filtros deshabilitados, solo activo el alta; **visualmente distinto de un filtrado sin resultados**
+
+- [ ] **T073** · Selectores de categoría en cascada
+  `apps/web/src/app/features/gastos/categoria-selector/` · Req: RF-071, RF-072, RF-073 · Dep: T058
+  ✓ Resuelve los tres niveles **en memoria, sin peticiones**; cambiar un nivel descarta los inferiores; solo el primero es obligatorio
+
+- [ ] **T074** · Formulario de gasto en modo alta
+  `apps/web/src/app/features/gastos/formulario/` · Req: RF-070, RF-076, RF-079, RF-080 · Dep: T073, T062
+  ✓ Fecha por defecto hoy, **selector que no permite elegir fechas futuras**, cancelar vuelve sin guardar, guardar lleva al panel
+
+- [ ] **T075** · Validaciones del formulario de gasto
+  `apps/web/src/app/features/gastos/formulario/` · Req: RF-074, RF-075, RF-077 · Dep: T074
+  ✓ Importe mayor que cero, dos decimales, categoría de primer nivel obligatoria, descripción no vacía
+
+---
+
+## Fase 4 · Detalle, edición y baja de gasto
+
+- [ ] **T076** · Detalle de gasto
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-090, RF-097 · Dep: T061
+  ✓ Un gasto **ajeno devuelve `404`**, indistinguible de uno inexistente
+
+- [ ] **T077** · Edición de gasto
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-091 a RF-093 · Dep: T076
+  ✓ Modificación parcial con las mismas validaciones; sin cambios reales **no escribe** y `updated_at` no varía
+
+- [ ] **T078** · Baja de gasto
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-094, RF-096 · Dep: T076
+  ✓ `204`; un gasto ajeno devuelve `404`
+
+- [ ] **T079** [P] · Modal de confirmación
+  `apps/web/src/app/shared/confirm-dialog/`, `core/ui/confirm.service.ts` · Req: RF-095 · Dep: T052
+  ✓ Componente en `shared`, servicio en `core`; devuelve la respuesta a quien lo invoca
+
+- [ ] **T080** · Formulario en modo detalle
+  `apps/web/src/app/features/gastos/formulario/` · Req: RF-090 · Dep: T074, T076
+  ✓ Carga por identificador, campos bloqueados, sin posibilidad de modificar por accidente
+
+- [ ] **T081** · Modo edición
+  `apps/web/src/app/features/gastos/formulario/` · Req: RF-091, RF-092 · Dep: T080, T077
+  ✓ Activar la edición desbloquea los campos; guardar aplica el cambio y actualiza los indicadores
+
+- [ ] **T082** · Borrado desde detalle y desde la lista
+  `apps/web/src/app/features/gastos/` · Req: RF-060, RF-094 a RF-096 · Dep: T079, T078, T081
+  ✓ Botón en el detalle y **menú de acciones en cada elemento de la lista, accesible con cursor y con dedo**; ambos piden confirmación
+
+- [ ] **T083** · Recarga al volver al panel
+  `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-066 · Dep: T069, T082
+  ✓ Tras crear, editar o borrar, la lista se rehace desde el primer bloque y se descartan filtros y búsqueda
+
+---
+
+## Fase 5 · Búsqueda, filtros y paginación
+
+- [ ] **T084** · Filtros por nivel de categoría
+  `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-062, RF-064, RN-013 · Dep: T065
+  ✓ Filtra **contra las columnas de nivel de la vista**; filtrar por "Alimentación" devuelve también los gastos de "Fruta y verdura"
+
+- [ ] **T085** · Filtro por rango de fechas
+  `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-064 · Dep: T084
+  ✓ `desde` y `hasta` inclusivos, opcionales, combinables con los demás mediante `AND`
+
+- [ ] **T086** · Búsqueda textual
+  `apps/api/src/gastos/lista.repository.ts` · Req: RF-054, RF-056, RF-065 · Dep: T024, T084
+  ✓ Busca en descripción del gasto y de sus categorías; **"cafe" encuentra "Café"**; opera sobre el total, no sobre el bloque cargado
+
+- [ ] **T087** · Parámetros de consulta en la ruta de lista
+  `apps/api/src/gastos/gastos.controller.ts` · Req: RF-055 a RF-058 · Dep: T085, T086
+  ✓ Los ocho parámetros del contrato, validados y opcionales
+
+- [ ] **T088** · Panel de filtros
+  `apps/web/src/app/features/gastos/filtros/` · Req: RF-055, RF-063 · Dep: T073, T087
+  ✓ Rango de fechas y tres selectores de categoría en cascada, resueltos en memoria
+
+- [ ] **T089** · Buscador
+  `apps/web/src/app/features/gastos/lista/buscador.component.ts` · Req: RF-054 · Dep: T087
+  ✓ Campo de búsqueda con retardo antes de consultar, para no lanzar una petición por tecla
+
+- [ ] **T090** · Cargar más y reinicio de paginación
+  `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-053, RF-057, RF-058 · Dep: T088, T089
+  ✓ "Ver más" añade 20 **conservando** filtros; cambiar un filtro o la búsqueda **reinicia** al primer bloque
+
+- [ ] **T091** · Estado sin coincidencias
+  `apps/web/src/app/features/gastos/lista/` · Req: RF-059, RF-043 · Dep: T090, T072
+  ✓ Mensaje propio, **distinguible del estado vacío**
+
+---
+
+## Fase 6 · Perfil y cuenta
+
+- [ ] **T092** · Lectura del perfil
+  `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-100 · Dep: T039
+  ✓ `GET /usuarios/me` devuelve el perfil; **no existe `GET /usuarios/{id}`**
+
+- [ ] **T093** · Edición del perfil
+  `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-102 a RF-106 · Dep: T033, T092
+  ✓ Admite nombre, apellidos, sexo y país; enviar `email` o `codMoneda` produce `400`
+
+- [ ] **T094** · Cambio de contraseña
+  `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-110 a RF-114 · Dep: T034, T037, T092
+  ✓ Verifica la actual, exige requisitos y que sea distinta, y **revoca todas las sesiones**
+
+- [ ] **T095** · Baja de cuenta
+  `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-120 a RF-125 · Dep: T094
+  ✓ Exige la contraseña; un solo `DELETE` arrastra gastos y tokens **en la misma transacción**; borra cookies
+
+- [ ] **T096** · Vista de perfil
+  `apps/web/src/app/features/perfil/` · Req: RF-100, RF-101 · Dep: T092, T052
+  ✓ Datos en modo consulta, con correo y moneda **marcados como no editables**
+
+- [ ] **T097** · Edición de perfil
+  `apps/web/src/app/features/perfil/` · Req: RF-104, RF-105 · Dep: T096, T093
+  ✓ Guardar solo aparece cuando hay cambios pendientes
+
+- [ ] **T098** · Modal de cambio de contraseña
+  `apps/web/src/app/features/perfil/password/` · Req: RF-110 a RF-114 · Dep: T096, T094
+  ✓ Dos campos, validación en cliente, y tras el cambio se vuelve al login
+
+- [ ] **T099** · Modal de baja de cuenta
+  `apps/web/src/app/features/perfil/baja/` · Req: RF-120, RF-121, RF-125 · Dep: T079, T095
+  ✓ Advertencia inequívoca de irreversibilidad, campo de contraseña, y al confirmar se vuelve a la landing
+
+- [ ] **T100** · Menú de perfil y cierre de sesión
+  `apps/web/src/app/features/gastos/dashboard/` · Req: RF-034, RF-035, RF-026 · Dep: T046, T096
+  ✓ Módulo flotante con acceso al perfil y cierre de sesión; cerrar sesión lleva a la landing
+
+---
+
+## Fase 7 · Cierre
+
+Las cuatro primeras tareas verifican **principios de la constitución**, no
+funcionalidades. Son obligatorias.
+
+- [ ] **T101** · Prueba de aislamiento por usuario
+  `apps/api/test/aislamiento.spec.ts` · Req: RF-133, CE-004, Principio I · Dep: T095
+  ✓ **Para cada ruta** que devuelve o modifica datos de usuario, A no alcanza los recursos de B. Es la prueba más importante del proyecto
+
+- [ ] **T102** [P] · Prueba de exactitud de importes
+  `apps/api/test/importes.spec.ts` · Req: CE-003, Principio III · Dep: T064
+  ✓ Suma de un conjunto con decimales conflictivos, exacta al céntimo, de la base de datos a la respuesta
+
+- [ ] **T103** [P] · Prueba del ciclo de tokens
+  `apps/api/test/sesion.spec.ts` · Req: RF-024 a RF-027 · Dep: T094
+  ✓ Caducidad, refresco, rotación, **detección de reuso**, revocación al cerrar sesión y al cambiar contraseña
+
+- [ ] **T104** [P] · Prueba de borrado en cascada
+  `apps/api/test/cascada.spec.ts` · Req: RF-122, RF-123, RF-124 · Dep: T095
+  ✓ Tras la baja no queda ninguna fila asociada y el correo **queda libre** para un nuevo registro
+
+- [ ] **T105** · Revisión responsive
+  `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T100
+  ✓ Todas las pantallas utilizables a 360 px y a 1280 px, sin desbordamientos; **toda acción ejecutable con cursor y con dedo**
+
+- [ ] **T106** [P] · Sonda de estado
+  `apps/api/src/health/` · Req: — · Dep: T013
+  ✓ `GET /health` informa del servicio y de la conexión a la base de datos
+
+- [ ] **T107** [P] · Imagen de la API
+  `apps/api/Dockerfile` · Req: — · Dep: T106
+  ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado
+
+- [ ] **T108** [P] · Imagen del frontend
+  `apps/web/Dockerfile` · Req: — · Dep: T105
+  ✓ Compilación y servicio estático con nginx; usuario no privilegiado
+
+- [ ] **T109** · Verificación final contra la constitución
+  — · Req: Todos · Dep: T101–T108
+  ✓ Los nueve principios revisados uno a uno; cualquier incumplimiento se corrige o se registra como excepción justificada
+
+---
+
+## Trazabilidad
+
+Cada grupo de requisitos de `spec.md` tiene tareas asignadas. **Ningún requisito
+queda huérfano.**
+
+| Requisitos | Grupo | Tareas |
+|---|---|---|
+| RF-001 a RF-004 | Presentación y acceso | T047, T051, T057, T059 |
+| RF-010 a RF-017 | Alta de cuenta | T022, T028, T042, T049, T059 |
+| RF-020 a RF-028 | Autenticación y sesión | T035 a T047, T054 a T057 |
+| RF-030 a RF-035 | Panel e indicadores | T063, T064, T069, T070, T100 |
+| RF-040 a RF-043 | Estado vacío | T072, T091 |
+| RF-050 a RF-066 | Lista, búsqueda y filtros | T024 a T026, T065, T066, T071, T082 a T091 |
+| RF-070 a RF-080 | Alta de gasto | T017, T023, T027, T061, T062, T073 a T075 |
+| RF-090 a RF-097 | Detalle, edición y baja | T076 a T082 |
+| RF-100 a RF-106 | Perfil | T092, T093, T096, T097 |
+| RF-110 a RF-114 | Cambio de contraseña | T094, T098 |
+| RF-120 a RF-125 | Baja de cuenta | T095, T099, T104 |
+| RF-130 a RF-135 | Transversales | T031, T052, T053, T101, T105 |
+| RN-001 a RN-013 | Reglas de negocio | T021, T025, T034, T044, T062, T084 |
+| CE-001 a CE-008 | Criterios de éxito | T101, T102, T105, T109 |
+| Principios I a IX | Constitución | T005, T008, T019, T029, T031, T032, T039, T101, T102, T105, T109 |
+
+---
+
+## Notas de ejecución
+
+**El orden importa dentro de cada fase, no entre tareas marcadas [P].** Las
+tareas paralelizables pueden adelantarse cuando otra se atasca.
+
+**Las fases 0 y 1 no producen nada visible** y es la parte más ingrata. Tiene
+sentido: montar el esquema antes de escribir código evita rehacer la mitad
+después.
+
+**Al terminar T075 ya existe una aplicación utilizable:** te das de alta,
+registras gastos y ves cuánto llevas gastado. Las fases 4 a 6 añaden gestión,
+pero el producto ya existe. Si hubiera que recortar alcance, se recorta por el
+final.
+
+**T101 no es una tarea más.** Es la que verifica que nadie puede ver los datos de
+otra persona. Si solo pudiera ejecutarse una prueba de todo el proyecto, sería
+esa.
