@@ -1,0 +1,180 @@
+# Constitución del proyecto — App de Control de Gastos
+
+**Versión:** 1.0.0
+**Fecha de ratificación:** 2026-09-28
+**Última modificación:** 2026-09-28
+
+---
+
+## Propósito de este documento
+
+La constitución recoge las reglas que **ninguna funcionalidad puede romper**. Se
+escribe una vez y se modifica de forma deliberada, nunca de pasada.
+
+Toda fase posterior se contrasta contra ella. En concreto, `plan.md` incluye un
+apartado obligatorio de *Verificación contra la constitución* en el que cada
+principio se marca como cumplido o como excepción justificada.
+
+Si una decisión de diseño entra en conflicto con un principio, hay dos salidas
+válidas: cambiar la decisión, o enmendar la constitución de forma explícita
+dejando constancia del motivo. Lo que no es válido es ignorar el principio en
+silencio.
+
+---
+
+## Principio I — Aislamiento de datos por usuario
+
+**Regla.** Toda consulta que devuelva o modifique datos de un usuario DEBE
+filtrar por el identificador obtenido de la sesión autenticada en el servidor.
+El identificador de usuario NUNCA se acepta desde la petición del cliente: ni en
+el cuerpo, ni en la ruta, ni en la query string.
+
+**Por qué.** Es la única barrera que impide que una persona vea los gastos de
+otra. Si el identificador llega desde el cliente, basta con cambiar un número en
+la URL para acceder a datos ajenos. No es una capa de seguridad: es *la* capa.
+
+**Cómo se verifica.** Toda ruta que devuelva datos de usuario tiene un test
+automatizado que comprueba que el usuario A no puede leer ni modificar recursos
+del usuario B.
+
+---
+
+## Principio II — Los secretos nunca entran en el repositorio
+
+**Regla.** Claves de firma, cadenas de conexión, credenciales de servicios y
+cualquier otro secreto se leen de variables de entorno. El repositorio contiene
+un `.env.example` con los nombres de las variables y valores ficticios, nunca
+valores reales.
+
+**Por qué.** Un secreto en el historial de Git sigue ahí aunque se borre en un
+commit posterior. Rotar una clave filtrada es caro; no filtrarla es gratis.
+
+**Cómo se verifica.** `.env` está en `.gitignore` desde el primer commit. La
+aplicación falla al arrancar si falta una variable obligatoria, en lugar de
+arrancar con un valor por defecto inseguro.
+
+---
+
+## Principio III — Exactitud en los importes
+
+**Regla.** Los importes monetarios se almacenan, transportan y calculan con
+aritmética decimal exacta. Está PROHIBIDO representar un importe con coma
+flotante en cualquier punto del sistema: base de datos, backend, contrato de API
+o frontend.
+
+**Por qué.** En coma flotante, sumar 0,1 y 0,2 no da 0,3. En una aplicación cuyo
+producto principal es una suma de dinero, ese error se acumula en cada
+agregación y el usuario ve un total que no cuadra con sus gastos.
+
+**Cómo se verifica.** Existe un test que suma un conjunto de importes con
+decimales conflictivos y comprueba que el total es exacto al céntimo.
+
+---
+
+## Principio IV — Los mensajes de error no filtran información
+
+**Regla.** Los errores devueltos al cliente describen *qué* falló en términos
+que el usuario pueda accionar, nunca *por qué* en términos internos. En concreto:
+un intento de autenticación fallido NO revela si el fallo fue del identificador
+o de la contraseña. Ningún error expone trazas, nombres de tabla, consultas ni
+versiones de dependencias.
+
+**Por qué.** Distinguir "ese email no existe" de "la contraseña es incorrecta"
+permite averiguar qué direcciones están registradas. Las trazas técnicas dan a
+un atacante el mapa del sistema.
+
+**Cómo se verifica.** El detalle técnico se registra en el log del servidor con
+un identificador de correlación; el cliente recibe ese identificador y un
+mensaje genérico.
+
+---
+
+## Principio V — El contrato es la fuente de verdad compartida
+
+**Regla.** Los tipos que cruzan la frontera entre frontend y backend se definen
+UNA sola vez, en el paquete compartido, y ambos lados los importan. Está
+prohibido redeclarar en el frontend una interfaz que ya existe en el backend.
+
+**Por qué.** Cuando el mismo tipo está escrito dos veces, tarde o temprano
+divergen, y la divergencia no se descubre al compilar sino en producción. Con
+una única definición, un cambio incompatible rompe la compilación de inmediato.
+
+**Cómo se verifica.** El proyecto no compila si un consumidor usa un campo que
+ya no existe en el tipo compartido.
+
+---
+
+## Principio VI — Mobile-first, sin excepciones
+
+**Regla.** Toda vista se diseña primero para la anchura de un móvil y después se
+adapta a pantallas mayores. Toda acción disponible en la aplicación DEBE poder
+ejecutarse con cursor y con dedo. Ningún gesto táctil puede ser la única vía de
+acceso a una funcionalidad.
+
+**Por qué.** El uso previsto es principalmente móvil, pero la aplicación también
+debe funcionar en escritorio. Un gesto como la pulsación larga no existe con
+ratón y no es descubrible: si es el único camino, la funcionalidad no existe
+para parte de los usuarios.
+
+**Cómo se verifica.** Revisión de cada vista a 360 px y a 1280 px antes de darla
+por terminada.
+
+---
+
+## Principio VII — El esquema de datos evoluciona por migraciones versionadas
+
+**Regla.** Ningún cambio en la base de datos se aplica a mano. Todo cambio de
+esquema es una migración versionada, en el repositorio, aplicable de forma
+reproducible sobre una base vacía.
+
+**Por qué.** Sin esto, el esquema de desarrollo y el de producción divergen sin
+que nadie se entere, y no hay forma de recrear el entorno desde cero.
+
+**Cómo se verifica.** Partiendo de una base vacía, ejecutar las migraciones en
+orden produce el esquema vigente.
+
+---
+
+## Principio VIII — La especificación precede al código
+
+**Regla.** Ninguna funcionalidad se implementa sin un requisito verificable que
+la respalde en `spec.md`. Si al implementar aparece una necesidad no
+especificada, se actualiza primero la especificación y después se escribe el
+código.
+
+**Por qué.** Es el fundamento del método. Si el código se adelanta a la
+especificación, la especificación pasa a ser documentación desactualizada y
+pierde todo su valor.
+
+**Cómo se verifica.** Cada tarea de `tasks.md` referencia el identificador del
+requisito que satisface. Un requisito sin tareas es alcance sin implementar; una
+tarea sin requisito es alcance no acordado.
+
+---
+
+## Principio IX — El alcance fuera de versión se registra, no se descarta
+
+**Regla.** Toda funcionalidad debatida y excluida de la versión actual queda
+anotada de forma explícita en el apartado *Fuera de alcance*, con el motivo de
+la exclusión y la versión prevista.
+
+**Por qué.** Una decisión de posponer que no se registra es indistinguible de un
+olvido. Meses después nadie recuerda si algo falta porque se decidió o porque se
+pasó por alto.
+
+---
+
+## Gobernanza
+
+Esta constitución prevalece sobre cualquier otra práctica del proyecto.
+
+**Enmiendas.** Requieren modificar este documento, incrementar su versión y
+anotar el motivo. El versionado es semántico:
+
+- **MAYOR**: se elimina o se redefine un principio de forma incompatible.
+- **MENOR**: se añade un principio nuevo o se amplía uno existente.
+- **PARCHE**: aclaración de redacción sin cambio de significado.
+
+**Revisión.** `plan.md` incluye la verificación contra la constitución antes de
+generar tareas. Un plan que no supere esa verificación no avanza a la fase de
+implementación.

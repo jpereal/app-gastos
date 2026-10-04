@@ -1,0 +1,1129 @@
+openapi: 3.1.0
+
+info:
+  title: API de Control de Gastos
+  version: 1.0.0
+  summary: Contrato de la V1
+  description: |
+    Contrato de la API de la aplicación de control de gastos personales.
+
+    **Documentos de referencia:** `spec.md` v1.3.0, `plan.md` v1.4.0,
+    `data-model.md` v1.1.0.
+
+    ## Principios que gobiernan este contrato
+
+    **Ninguna ruta acepta un identificador de usuario.** Todas las rutas que
+    operan sobre datos personales usan `me`, que significa siempre el sujeto del
+    token verificado en el servidor. No existe `GET /usuarios/{id}`. Es el
+    Principio I de la constitución y la barrera que impide el acceso a datos
+    ajenos.
+
+    **Los importes viajan como cadena**, nunca como número. El motor los almacena
+    con aritmética decimal exacta y serializarlos como número JSON los convertiría
+    en coma flotante, que es exactamente lo que el Principio III prohíbe. El
+    cliente los convierte a decimal exacto para operar.
+
+    **No se devuelve `403` en ningún punto.** Un recurso ajeno responde `404`,
+    igual que uno inexistente: distinguirlos confirmaría que ese recurso existe.
+
+    **Los errores no revelan detalle técnico.** Toda respuesta de error usa la
+    misma envoltura, con un código estable, un mensaje para la persona usuaria y
+    un identificador de correlación que localiza la traza en el registro del
+    servidor.
+
+    ## Sesión
+
+    Los tokens viajan en cookies `HttpOnly`, `Secure` y `SameSite=Lax`. El cliente
+    no puede leerlos ni escribirlos: solo necesita enviar las peticiones con
+    credenciales incluidas. Por eso existe `GET /auth/me`, que es como el frontend
+    averigua si hay sesión.
+
+    Las operaciones que emiten o revocan sesión devuelven cabeceras `Set-Cookie`;
+    el navegador sobrescribe el valor anterior de cada cookie por tener el mismo
+    nombre.
+
+servers:
+  - url: http://localhost:3000/api
+    description: Desarrollo local
+  - url: https://{host}/api
+    description: Entorno desplegado
+    variables:
+      host:
+        default: api.ejemplo.com
+
+tags:
+  - name: auth
+    description: Alta, autenticación y ciclo de sesión
+  - name: usuarios
+    description: Perfil de la persona autenticada
+  - name: gastos
+    description: Gastos e indicadores
+  - name: catalogos
+    description: Catálogos estáticos. No requieren sesión
+  - name: sistema
+    description: Sondas de estado
+
+paths:
+
+  # ──────────────────────────────────────────────────────────── auth
+
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: registrar
+      summary: Da de alta una cuenta y abre sesión
+      description: |
+        Crea la cuenta y emite el par de tokens en la misma operación: tras un
+        alta correcta no hace falta un paso adicional de autenticación.
+
+        El correo se compara sin distinguir mayúsculas de minúsculas.
+      x-requisitos: [RF-010, RF-011, RF-012, RF-013, RF-014, RF-015, RF-016, RF-017]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroPeticion'
+      responses:
+        '201':
+          description: Cuenta creada y sesión iniciada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '409':
+          description: El correo ya está registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: EMAIL_YA_REGISTRADO
+                mensaje: Ya existe una cuenta con ese correo electrónico
+                idCorrelacion: a3f2c891
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: autenticar
+      summary: Inicia sesión
+      description: |
+        El error de credenciales es idéntico tanto si el correo no existe como si
+        la contraseña es incorrecta (RF-021). Un fallo del sistema sí usa un
+        código distinto (RF-022).
+
+        La limitación de intentos se aplica antes de consultar la base de datos.
+      x-requisitos: [RF-020, RF-021, RF-022, RF-023, RN-002]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginPeticion'
+      responses:
+        '200':
+          description: Sesión iniciada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          description: Credenciales incorrectas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: CREDENCIALES_INVALIDAS
+                mensaje: El correo o la contraseña no son correctos
+                idCorrelacion: a3f2c891
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refrescarSesion
+      summary: Renueva el par de tokens
+      description: |
+        Rotación: el token entrante queda anulado y se emite otro de la misma
+        familia.
+
+        Si llega un token ya marcado como usado, significa que alguien conserva
+        una copia. En ese caso se revoca la familia completa y se responde `401`,
+        igual que si hubiera caducado: el cliente no recibe información sobre cuál
+        de los dos casos se ha producido.
+
+        El cliente debe compartir un único refresco en vuelo entre todas las
+        peticiones en espera. Varias llamadas concurrentes harían que todas menos
+        la primera presentaran un token ya anulado, disparando la detección de
+        reuso sobre una sesión legítima.
+      x-requisitos: [RF-024, RF-025]
+      security: []
+      responses:
+        '204':
+          description: Par de tokens renovado
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+        '401':
+          description: Token de refresco ausente, caducado, revocado o ya utilizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: SESION_EXPIRADA
+                mensaje: La sesión ha caducado
+                idCorrelacion: a3f2c891
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: cerrarSesion
+      summary: Cierra la sesión
+      description: |
+        Revoca el token de refresco en base de datos **y** borra ambas cookies.
+        Borrar solo la cookie no bastaría: el token seguiría siendo válido para
+        quien tuviera una copia.
+      x-requisitos: [RF-026]
+      responses:
+        '204':
+          description: Sesión cerrada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: sesionActual
+      summary: Devuelve la persona autenticada
+      description: |
+        Existe porque las cookies son `HttpOnly` y el cliente no puede leer el
+        token para saber si hay sesión: lo pregunta.
+
+        El frontend llama a esta ruta al arrancar. Un `200` rellena el estado de
+        sesión; un `401` lleva a la pantalla de autenticación.
+      x-requisitos: [RF-004]
+      responses:
+        '200':
+          description: Hay sesión activa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  # ──────────────────────────────────────────────────────────── usuarios
+
+  /usuarios/me:
+    get:
+      tags: [usuarios]
+      operationId: obtenerPerfil
+      summary: Datos del perfil
+      x-requisitos: [RF-100, RF-101]
+      responses:
+        '200':
+          description: Perfil de la persona autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    patch:
+      tags: [usuarios]
+      operationId: actualizarPerfil
+      summary: Modifica los datos editables del perfil
+      description: |
+        Solo admite nombre, apellidos, sexo y país.
+
+        El correo y la moneda **no son editables en V1** (RF-102, RF-103). Si
+        llegan en el cuerpo, la petición se rechaza con `400` en lugar de
+        ignorarlos en silencio: un cliente que los envía está asumiendo algo
+        falso y conviene que lo sepa.
+      x-requisitos: [RF-102, RF-103, RF-104, RF-105, RF-106]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilActualizacion'
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    delete:
+      tags: [usuarios]
+      operationId: eliminarCuenta
+      summary: Elimina la cuenta de forma definitiva
+      description: |
+        Borrado total e irreversible. Elimina la cuenta, todos sus gastos y todas
+        sus sesiones en una única transacción.
+
+        Requiere la contraseña actual: es la acción más destructiva de la
+        aplicación y conviene exigir algo que solo pueda aportar quien es titular.
+
+        Tras la eliminación, el correo queda libre para un nuevo registro.
+      x-requisitos: [RF-120, RF-121, RF-122, RF-123, RF-124, RF-125]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmacionPassword'
+      responses:
+        '204':
+          description: Cuenta y datos asociados eliminados
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          description: Sin sesión, o contraseña incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: PASSWORD_INCORRECTA
+                mensaje: La contraseña no es correcta
+                idCorrelacion: a3f2c891
+
+  /usuarios/me/password:
+    patch:
+      tags: [usuarios]
+      operationId: cambiarPassword
+      summary: Cambia la contraseña
+      description: |
+        Verifica la contraseña actual, comprueba que la nueva cumple los
+        requisitos y que es distinta de la anterior.
+
+        Un cambio correcto **revoca todas las sesiones** de esa persona, incluida
+        la que ha realizado la operación. Es lo que cierra la sesión en los demás
+        dispositivos.
+      x-requisitos: [RF-110, RF-111, RF-112, RF-113, RF-114, RN-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPassword'
+      responses:
+        '204':
+          description: Contraseña actualizada. Todas las sesiones quedan revocadas
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '400':
+          description: La nueva contraseña no cumple los requisitos o coincide con la actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              examples:
+                noCumple:
+                  value:
+                    codigo: VALIDACION
+                    mensaje: La contraseña debe tener entre 8 y 64 caracteres e incluir una letra, un número y un carácter especial
+                    idCorrelacion: a3f2c891
+                repetida:
+                  value:
+                    codigo: PASSWORD_REPETIDA
+                    mensaje: La nueva contraseña debe ser distinta de la actual
+                    idCorrelacion: a3f2c891
+        '401':
+          description: Sin sesión, o contraseña actual incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  # ──────────────────────────────────────────────────────────── gastos
+
+  /gastos:
+    get:
+      tags: [gastos]
+      operationId: listarGastos
+      summary: Lista paginada de gastos, con búsqueda y filtros
+      description: |
+        Ordenación fija: fecha del gasto descendente, con desempate por momento de
+        registro y por identificador. El desempate no es opcional: sin él, dos
+        bloques consecutivos podrían repetir u omitir elementos aunque nadie
+        escriba.
+
+        **Filtro por categoría de cualquier nivel.** Filtrar por una categoría
+        incluye los gastos clasificados en sus categorías descendientes: un gasto
+        en "Fruta y verdura" aparece al filtrar por "Alimentación".
+
+        Los filtros y la búsqueda se combinan con `AND` y se aplican sobre la
+        totalidad de los gastos, no sobre el bloque cargado.
+
+        La búsqueda textual no distingue mayúsculas, minúsculas ni acentos, y
+        opera sobre la descripción del gasto y sobre las descripciones de sus
+        categorías.
+      x-requisitos: [RF-050, RF-052, RF-053, RF-054, RF-055, RF-056, RF-057, RF-058, RF-059, RF-062, RF-063, RF-064, RF-065]
+      parameters:
+        - name: limite
+          in: query
+          description: Número de elementos por bloque
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: desplazamiento
+          in: query
+          description: Elementos a omitir desde el principio del conjunto ordenado
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: busqueda
+          in: query
+          description: Texto libre sobre descripción del gasto y de sus categorías
+          schema:
+            type: string
+            maxLength: 120
+        - name: categoria_n1
+          in: query
+          description: Código de categoría de primer nivel
+          schema:
+            type: integer
+        - name: categoria_n2
+          in: query
+          description: Código de categoría de segundo nivel
+          schema:
+            type: integer
+        - name: categoria_n3
+          in: query
+          description: Código de categoría de tercer nivel
+          schema:
+            type: integer
+        - name: desde
+          in: query
+          description: Fecha de gasto mínima, inclusive
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          description: Fecha de gasto máxima, inclusive
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Bloque de resultados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaGastos'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      tags: [gastos]
+      operationId: crearGasto
+      summary: Registra un gasto
+      description: |
+        La moneda no se envía: se hereda del perfil y la asigna el servidor.
+
+        La categoría es obligatoria al menos en primer nivel; se envía el código
+        de la categoría más específica seleccionada.
+
+        Un importe con más de dos decimales se redondea a dos, no se rechaza.
+      x-requisitos: [RF-070, RF-071, RF-074, RF-075, RF-077, RF-078, RF-080, RN-009, RN-012]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GastoEntrada'
+      responses:
+        '201':
+          description: Gasto registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /gastos/resumen:
+    get:
+      tags: [gastos]
+      operationId: resumenGastos
+      summary: Acumulados por periodo
+      description: |
+        Un único endpoint sirve para los dos indicadores de la pantalla principal
+        y para cualquier periodo que haga falta más adelante.
+
+        El panel de la V1 lo resuelve en **una sola llamada**: `desde` el 1 de
+        enero del año en curso, `hasta` hoy y `agrupar=mes`. El acumulado del año
+        es la suma de los periodos devueltos y el del mes es el último de ellos.
+
+        Si no hay gastos en el rango, `periodos` llega vacío y el cliente muestra
+        cero. Nunca se devuelve un error por ausencia de datos.
+      x-requisitos: [RF-030, RF-031, RF-032, RF-033, RN-003]
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: agrupar
+          in: query
+          schema:
+            type: string
+            enum: [mes, anio, total]
+            default: mes
+      responses:
+        '200':
+          description: Acumulados del rango solicitado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resumen'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /gastos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags: [gastos]
+      operationId: obtenerGasto
+      summary: Detalle de un gasto
+      description: |
+        Un gasto de otra persona devuelve `404`, igual que uno inexistente.
+        Devolver `403` confirmaría que ese gasto existe.
+      x-requisitos: [RF-090, RF-097]
+      responses:
+        '200':
+          description: Gasto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+    patch:
+      tags: [gastos]
+      operationId: actualizarGasto
+      summary: Modifica un gasto
+      description: |
+        Aplica las mismas validaciones que el alta. Admite envío parcial: solo se
+        modifican los campos presentes.
+
+        Si ninguno de los valores enviados difiere de los almacenados, no se
+        realiza ninguna escritura y `updated_at` no cambia.
+      x-requisitos: [RF-091, RF-092, RF-093]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GastoActualizacion'
+      responses:
+        '200':
+          description: Gasto actualizado, o devuelto sin cambios si no había ninguno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+    delete:
+      tags: [gastos]
+      operationId: eliminarGasto
+      summary: Elimina un gasto
+      description: |
+        La confirmación es responsabilidad del cliente (RF-095). El servidor no
+        exige ningún paso adicional.
+      x-requisitos: [RF-094, RF-096]
+      responses:
+        '204':
+          description: Gasto eliminado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  # ──────────────────────────────────────────────────────────── catálogos
+
+  /categorias:
+    get:
+      tags: [catalogos]
+      operationId: listarCategorias
+      summary: Árbol completo de categorías
+      description: |
+        Devuelve el árbol entero en una sola llamada, no un nivel por petición.
+
+        El cliente lo guarda en memoria al arrancar y resuelve los tres selectores
+        en cascada filtrando localmente por `codPadre`. Pedir cada nivel al
+        servidor supondría cuatro o cinco viajes de red por cada gasto
+        registrado, con su latencia visible en el desplegable.
+
+        No requiere sesión y se sirve con caché pública: el contenido es idéntico
+        para todo el mundo y no revela nada de nadie.
+      x-requisitos: [RF-071, RF-072, RF-063, RN-005]
+      security: []
+      responses:
+        '200':
+          description: Categorías activas, de los tres niveles
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  /paises:
+    get:
+      tags: [catalogos]
+      operationId: listarPaises
+      summary: Catálogo de países
+      description: Accesible sin sesión porque el formulario de alta lo necesita antes de que exista token.
+      x-requisitos: [RF-017]
+      security: []
+      responses:
+        '200':
+          description: Países activos
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pais'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  /monedas:
+    get:
+      tags: [catalogos]
+      operationId: listarMonedas
+      summary: Catálogo de monedas
+      x-requisitos: [RF-017]
+      security: []
+      responses:
+        '200':
+          description: Monedas activas
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Moneda'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  # ──────────────────────────────────────────────────────────── sistema
+
+  /health:
+    get:
+      tags: [sistema]
+      operationId: estado
+      summary: Sonda de vida y disponibilidad
+      security: []
+      responses:
+        '200':
+          description: El servicio responde
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum: [ok]
+                  bbdd:
+                    type: string
+                    enum: [ok, error]
+                required: [estado, bbdd]
+
+components:
+
+  securitySchemes:
+    cookieSesion:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: |
+        Cookie `HttpOnly`, `Secure` y `SameSite=Lax`. El cliente no la lee ni la
+        escribe: el navegador la adjunta sola cuando la petición se envía con
+        credenciales incluidas.
+
+        Se declara aquí porque OpenAPI necesita nombrar el mecanismo, no porque
+        el cliente deba manipularla.
+
+  headers:
+    SetCookieSesion:
+      description: |
+        Dos cabeceras: `access_token` (15 minutos) y `refresh_token` (7 días).
+        Ambas `HttpOnly`, `Secure` y `SameSite=Lax`. Sobrescriben el valor
+        anterior por tener el mismo nombre.
+      schema:
+        type: string
+
+    SetCookieBorrado:
+      description: Ambas cookies con `Max-Age=0`, lo que las elimina del navegador.
+      schema:
+        type: string
+
+    CacheCatalogo:
+      description: '`public, max-age=3600, stale-while-revalidate=86400`. En desarrollo, `max-age=0`.'
+      schema:
+        type: string
+
+    ETagCatalogo:
+      description: Hash del contenido servido. Cambia solo cuando cambia el catálogo.
+      schema:
+        type: string
+
+  responses:
+    NoAutenticado:
+      description: No hay sesión válida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: NO_AUTENTICADO
+            mensaje: Debes iniciar sesión para continuar
+            idCorrelacion: a3f2c891
+
+    NoEncontrado:
+      description: |
+        El recurso no existe, o pertenece a otra persona. Ambos casos son
+        indistinguibles de forma deliberada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: NO_ENCONTRADO
+            mensaje: No se ha encontrado el gasto solicitado
+            idCorrelacion: a3f2c891
+
+    ErrorValidacion:
+      description: Los datos enviados no son válidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: VALIDACION
+            mensaje: El importe debe ser mayor que cero
+            idCorrelacion: a3f2c891
+
+    DemasiadosIntentos:
+      description: Se ha superado el límite de intentos permitido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: DEMASIADOS_INTENTOS
+            mensaje: Demasiados intentos. Inténtalo de nuevo en unos minutos
+            idCorrelacion: a3f2c891
+
+    ErrorInterno:
+      description: |
+        Fallo del servidor. El detalle técnico queda en el registro asociado al
+        identificador de correlación; nunca se envía al cliente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: ERROR_INTERNO
+            mensaje: Ha ocurrido un error. Inténtalo de nuevo más tarde
+            idCorrelacion: a3f2c891
+
+  schemas:
+
+    ErrorRespuesta:
+      type: object
+      description: Envoltura única para todos los errores de la API.
+      properties:
+        codigo:
+          type: string
+          description: Código estable, apto para que el cliente decida qué hacer.
+          enum:
+            - VALIDACION
+            - CREDENCIALES_INVALIDAS
+            - EMAIL_YA_REGISTRADO
+            - NO_AUTENTICADO
+            - SESION_EXPIRADA
+            - NO_ENCONTRADO
+            - PASSWORD_INCORRECTA
+            - PASSWORD_REPETIDA
+            - DEMASIADOS_INTENTOS
+            - ERROR_INTERNO
+        mensaje:
+          type: string
+          description: Texto en castellano, apto para mostrar tal cual.
+        idCorrelacion:
+          type: string
+          description: Localiza la traza completa en el registro del servidor.
+      required: [codigo, mensaje, idCorrelacion]
+
+    Importe:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,9})\.[0-9]{2}$'
+      description: |
+        Importe decimal exacto, siempre con dos decimales y **siempre como
+        cadena**. Serializarlo como número JSON lo convertiría en coma flotante.
+      examples: ['12.34', '1250.00']
+
+    RegistroPeticion:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Al menos una letra, un número y un carácter especial (RN-001).
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        apellidos:
+          type: [string, 'null']
+          maxLength: 120
+        codSexo:
+          type: [integer, 'null']
+          description: Opcional. `null` representa la opción de no indicarlo.
+        codPais:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        codMoneda:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: Se fija en el alta y no es modificable en V1 (RN-007).
+      required: [email, password, nombre, codPais, codMoneda]
+
+    LoginPeticion:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    UsuarioPerfil:
+      type: object
+      description: |
+        No incluye el identificador de usuario ni, por supuesto, el hash de la
+        contraseña. El cliente nunca necesita el identificador porque todas las
+        rutas usan `me`.
+      properties:
+        email:
+          type: string
+          format: email
+          description: No editable en V1.
+        nombre:
+          type: string
+        apellidos:
+          type: [string, 'null']
+        codSexo:
+          type: [integer, 'null']
+        codPais:
+          type: string
+        codMoneda:
+          type: string
+          description: No editable en V1.
+        fechaRegistro:
+          type: string
+          format: date-time
+      required: [email, nombre, codPais, codMoneda, fechaRegistro]
+
+    PerfilActualizacion:
+      type: object
+      description: |
+        Solo campos editables. Enviar `email` o `codMoneda` produce `400`: se
+        rechaza en lugar de ignorarse para que un cliente equivocado se entere.
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        apellidos:
+          type: [string, 'null']
+          maxLength: 120
+        codSexo:
+          type: [integer, 'null']
+        codPais:
+          type: string
+          pattern: '^[A-Z]{2}$'
+
+    CambioPassword:
+      type: object
+      properties:
+        passwordActual:
+          type: string
+        passwordNueva:
+          type: string
+          minLength: 8
+          maxLength: 64
+      required: [passwordActual, passwordNueva]
+
+    ConfirmacionPassword:
+      type: object
+      properties:
+        password:
+          type: string
+          description: Contraseña actual, como confirmación de una acción irreversible.
+      required: [password]
+
+    Gasto:
+      type: object
+      description: |
+        Incluye la jerarquía de categorías ya resuelta en los tres niveles, de
+        modo que el cliente puede mostrar la clasificación completa sin cruzar
+        nada contra el catálogo.
+      properties:
+        idGasto:
+          type: integer
+          format: int64
+        dscGasto:
+          type: string
+        valueGasto:
+          $ref: '#/components/schemas/Importe'
+        codMoneda:
+          type: string
+          description: La vigente al registrar el gasto, no la actual del perfil (RN-008).
+        fechaGasto:
+          type: string
+          format: date
+        codCategoria:
+          type: integer
+          description: Categoría asignada, que es la más específica seleccionada.
+        categoria:
+          $ref: '#/components/schemas/CategoriaResuelta'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [idGasto, dscGasto, valueGasto, codMoneda, fechaGasto, codCategoria, categoria, createdAt, updatedAt]
+
+    CategoriaResuelta:
+      type: object
+      description: Jerarquía de la categoría asignada, con los niveles no aplicables a `null`.
+      properties:
+        codN1: { type: integer }
+        dscN1: { type: string }
+        codN2: { type: [integer, 'null'] }
+        dscN2: { type: [string, 'null'] }
+        codN3: { type: [integer, 'null'] }
+        dscN3: { type: [string, 'null'] }
+      required: [codN1, dscN1]
+
+    GastoEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        dscGasto:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueGasto:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+          description: Admite hasta seis decimales en la entrada; se redondea a dos (RN-012).
+        fechaGasto:
+          type: string
+          format: date
+          description: No puede ser posterior al día actual (RF-077).
+        codCategoria:
+          type: integer
+          description: Código de la categoría más específica seleccionada.
+      required: [dscGasto, valueGasto, fechaGasto, codCategoria]
+
+    GastoActualizacion:
+      type: object
+      description: Modificación parcial. Solo se aplican los campos presentes.
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        dscGasto:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueGasto:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+        fechaGasto:
+          type: string
+          format: date
+        codCategoria:
+          type: integer
+
+    ListaGastos:
+      type: object
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gasto'
+        total:
+          type: integer
+          description: Elementos que cumplen los filtros, no los devueltos en este bloque.
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+      required: [datos, total, limite, desplazamiento]
+
+    Resumen:
+      type: object
+      properties:
+        codMoneda:
+          type: string
+        periodos:
+          type: array
+          description: Vacío si no hay gastos en el rango. El cliente muestra cero.
+          items:
+            type: object
+            properties:
+              periodo:
+                type: string
+                description: '`2026-09` al agrupar por mes, `2026` por año, `total` sin agrupar.'
+              total:
+                $ref: '#/components/schemas/Importe'
+            required: [periodo, total]
+      required: [codMoneda, periodos]
+
+    Categoria:
+      type: object
+      description: Nodo del árbol. El cliente reconstruye la jerarquía con `codPadre`.
+      properties:
+        codCategoria:
+          type: integer
+        codPadre:
+          type: [integer, 'null']
+          description: '`null` en las categorías de primer nivel.'
+        nivel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        dscCategoria:
+          type: string
+        icono:
+          type: [string, 'null']
+          description: Presente solo en el primer nivel.
+        orden:
+          type: integer
+      required: [codCategoria, codPadre, nivel, dscCategoria, orden]
+
+    Pais:
+      type: object
+      properties:
+        codPais:
+          type: string
+          description: ISO 3166-1 alfa-2.
+        dscPais:
+          type: string
+          description: En castellano.
+      required: [codPais, dscPais]
+
+    Moneda:
+      type: object
+      properties:
+        codMoneda:
+          type: string
+          description: ISO 4217.
+        dscMoneda:
+          type: string
+        simbolo:
+          type: string
+      required: [codMoneda, dscMoneda, simbolo]
+
+security:
+  - cookieSesion: []

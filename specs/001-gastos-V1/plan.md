@@ -1,0 +1,648 @@
+# Plan técnico — App de Control de Gastos, V1
+
+**Feature:** `001-gastos-v1`
+**Versión:** 1.4.0
+**Fecha:** 2026-09-28
+**Especificación de referencia:** `spec.md` v1.3.0
+
+> **Cambios en 1.4.0** — Se elimina la columna numérica de fecha en `f_gasto`:
+> ninguna consulta de la V1 la utilizaba (apartado 5, D-06 de `research.md`).
+>
+> **Cambios en 1.3.0** — Se adopta pnpm como gestor del monorepo, con sus
+> ficheros propios y el uso de Corepack en las imágenes Docker (apartados 1, 2
+> y 11).
+>
+> **Cambios en 1.2.0** — Se concreta la política de caché de catálogos (apartado
+> 4.4) y se detalla el flujo unidireccional de migraciones, con la prohibición
+> expresa de modificar la base de datos fuera de una migración (apartado 5).
+>
+> **Cambios en 1.1.0** — Se decide Tailwind CSS como capa de estilos (apartado
+> 8.5) y deja de figurar como deuda bloqueante.
+
+---
+
+> **Nota sobre este documento.** `spec.md` describe **qué** hace el sistema. Este
+> documento describe **cómo** se construye. Toda decisión aquí recogida es
+> reemplazable sin tocar la especificación.
+>
+> Las justificaciones de cada decisión y las alternativas descartadas están en
+> `research.md`. El esquema de datos completo está en `data-model.md`. Aquí solo
+> se recoge la decisión tomada y sus consecuencias estructurales.
+
+---
+
+## 1. Contexto técnico
+
+| Ámbito | Elección | Versión |
+|---|---|---|
+| Lenguaje | TypeScript | 5.x |
+| Entorno de ejecución | Node.js | 22 LTS |
+| Backend | NestJS | 11 |
+| Frontend | Angular | 21, standalone y zoneless |
+| Base de datos | PostgreSQL en Neon | 17 |
+| Acceso a datos | Prisma | 6.x |
+| Gestión del repositorio | pnpm workspaces | 10.x |
+| Pruebas | Vitest (ambos lados) + Supertest | — |
+| Empaquetado | Docker, multietapa | — |
+
+**Angular 21 es una decisión consciente con deuda asociada.** Su soporte activo
+terminó en junio de 2026; recibe solo parches de seguridad hasta junio de 2027.
+Se elige por disponibilidad de material de referencia. La migración a la versión
+22 queda registrada en el apartado 12 como deuda técnica con fecha límite.
+
+---
+
+## 2. Estructura del repositorio
+
+Monorepo con `pnpm workspaces`. Un solo repositorio, tres paquetes.
+
+```
+gastos/
+├── apps/
+│   ├── api/                    NestJS
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma
+│   │   │   ├── migrations/
+│   │   │   └── seed.ts         Catálogos: países, monedas, categorías
+│   │   ├── src/
+│   │   │   ├── auth/
+│   │   │   ├── usuarios/
+│   │   │   ├── gastos/
+│   │   │   ├── categorias/
+│   │   │   ├── common/         Filtros, interceptores, decoradores
+│   │   │   └── main.ts
+│   │   └── test/
+│   └── web/                    Angular
+│       └── src/app/
+│           ├── core/
+│           ├── shared/
+│           └── features/
+├── packages/
+│   └── shared/                 Tipos y DTOs comunes
+│       └── src/
+│           ├── gasto.ts
+│           ├── usuario.ts
+│           ├── categoria.ts
+│           └── api.ts          Envolturas de respuesta y error
+├── docker-compose.yml          Postgres local para desarrollo
+├── .env.example
+├── pnpm-workspace.yaml         Declara apps/* y packages/*
+├── pnpm-lock.yaml
+└── package.json
+```
+
+**El paquete compartido es la frontera del sistema.** Cualquier tipo que cruce
+entre `api` y `web` vive ahí y se importa desde los dos lados. Está prohibido
+redeclarar en el frontend una interfaz que ya existe en el backend (Principio V).
+
+El paquete compartido **no depende de nada**: ni de Prisma, ni de Angular, ni de
+NestJS. Solo tipos y constantes. Si alguna vez necesita una dependencia, es señal
+de que algo que no debería estar ahí se ha colado.
+
+---
+
+## 3. Arquitectura general
+
+```mermaid
+flowchart TB
+
+  subgraph WEB["apps/web · Angular 21"]
+    direction TB
+    NAV["Navegador"]
+    NAV --> INT["Interceptores: credenciales y errores"]
+    INT --> GUARDS["Guards de ruta"]
+  end
+
+  subgraph SHARED["packages/shared"]
+    TYPES["Tipos y DTOs comunes"]
+  end
+
+  subgraph API["apps/api · NestJS 11"]
+    direction TB
+    GUARD["Guard de sesion: verifica y expone sub"]
+    CTRL["Controlador: valida el DTO entrante"]
+    SVC["Servicio: reglas de negocio"]
+    REPO["Repositorio: Prisma y SQL parametrizado"]
+    GUARD --> CTRL --> SVC --> REPO
+  end
+
+  DB[("PostgreSQL en Neon")]
+
+  WEB --"HTTPS con cookies HttpOnly"--> GUARD
+  REPO --> DB
+  TYPES -.-> WEB
+  TYPES -.-> API
+
+  style WEB fill:#e1f5ee,stroke:#0f6e56
+  style API fill:#e6f1fb,stroke:#185fa5
+  style SHARED fill:#eeedfe,stroke:#534ab7
+```
+
+Cada módulo del backend repite las cuatro capas. La regla de dependencia es
+estricta y unidireccional: el controlador conoce el servicio, el servicio conoce
+el repositorio, y nadie mira hacia arriba.
+
+- **Controlador** — traduce HTTP. Valida el DTO de entrada, extrae el
+  identificador de sesión, delega y devuelve. Sin lógica de negocio.
+- **Servicio** — reglas de negocio, orquestación y transacciones. No conoce HTTP:
+  no ve peticiones ni respuestas.
+- **Repositorio** — única capa que habla con la base de datos.
+
+---
+
+## 4. Módulos del backend
+
+### 4.1 · `auth`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `POST /auth/register` | Alta de cuenta y emisión de sesión | RF-010 a RF-016 |
+| `POST /auth/login` | Autenticación | RF-020 a RF-023 |
+| `POST /auth/refresh` | Renovación del par de tokens | RF-024, RF-025 |
+| `POST /auth/logout` | Cierre de sesión con revocación | RF-026 |
+| `GET /auth/me` | Estado de sesión y datos básicos | RF-004 |
+
+`GET /auth/me` existe por una razón concreta: las cookies son `HttpOnly`, así que
+el frontend no puede leer el token para saber si hay sesión. Lo pregunta.
+
+### 4.2 · `usuarios`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /usuarios/me` | Datos del perfil | RF-100, RF-101 |
+| `PATCH /usuarios/me` | Edición de datos modificables | RF-104 a RF-106 |
+| `PATCH /usuarios/me/password` | Cambio de contraseña | RF-110 a RF-114 |
+| `DELETE /usuarios/me` | Baja definitiva | RF-120 a RF-125 |
+
+Ninguna ruta acepta un identificador de usuario. `me` siempre significa el sujeto
+del token verificado. No existe `GET /usuarios/:id`.
+
+`PATCH /usuarios/me` rechaza explícitamente los campos `email` y `cod_moneda`
+aunque lleguen en el cuerpo (RF-102, RF-103). El pipe de validación se configura
+con `forbidNonWhitelisted`, de modo que un campo no declarado en el DTO produce
+un error en lugar de ignorarse en silencio.
+
+### 4.3 · `gastos`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /gastos` | Lista paginada con búsqueda y filtros | RF-050 a RF-066 |
+| `GET /gastos/resumen` | Indicadores de mes y año | RF-030 a RF-033 |
+| `GET /gastos/:id` | Detalle | RF-090, RF-097 |
+| `POST /gastos` | Alta | RF-070 a RF-080 |
+| `PATCH /gastos/:id` | Edición | RF-091 a RF-093 |
+| `DELETE /gastos/:id` | Baja | RF-094 a RF-096 |
+
+Un solo endpoint de indicadores en lugar de dos. `GET /gastos/resumen` acepta
+`desde`, `hasta` y `agrupar`, y el frontend lo llama una vez por cada indicador.
+Un único `GROUP BY` sirve para el mes, para el año y para cualquier periodo que
+haga falta más adelante.
+
+**Acceso a un gasto ajeno o inexistente.** Todas las rutas con `:id` filtran por
+`id_gasto` **y** por el sujeto del token en la misma consulta. Si no hay
+resultado se devuelve `404`, sin distinguir entre las dos causas (RF-097).
+Devolver `403` en el caso ajeno confirmaría que ese gasto existe.
+
+### 4.4 · `categorias`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /categorias` | Árbol de categorías | RF-071, RF-072 |
+| `GET /paises` | Catálogo de países | RF-017 |
+| `GET /monedas` | Catálogo de monedas | RF-017 |
+
+Son catálogos estáticos e iguales para todo el mundo, y no revelan nada de nadie.
+No requieren sesión: el formulario de registro necesita países y monedas antes de
+que exista un token.
+
+**Política de caché:**
+
+```
+Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+ETag: "<hash del contenido>"
+```
+
+`public` es legítimo aquí precisamente porque no hay datos personales; en
+cualquier ruta de `/gastos` o `/usuarios` la cabecera es `private, no-store`.
+
+El `ETag` se calcula como hash del JSON servido, de modo que cambia solo cuando
+cambia el catálogo. Es el `ETag`, y no `max-age`, lo que garantiza que nadie se
+quede con datos obsoletos: `max-age` únicamente decide cada cuánto se pregunta, y
+la respuesta habitual a esa pregunta es un `304` de unos 200 bytes.
+
+En desarrollo, `max-age` se fija a `0` por variable de entorno, para evitar el
+problema recurrente de modificar la siembra y seguir viendo la copia anterior.
+
+**El frontend los pide una sola vez al arrancar** y los mantiene en signals dentro
+de `core/`. Los tres selectores en cascada del formulario de gasto y los del panel
+de filtros se resuelven en memoria: cambiar de nivel no genera ninguna petición
+(RF-072, RF-063).
+
+---
+
+## 5. Persistencia
+
+**Prisma para el CRUD, SQL parametrizado para las consultas de lectura
+complejas.** Es una decisión deliberada y conviene que quede clara:
+
+- Alta, detalle, edición y baja de gastos, y todo lo de usuarios, va por el
+  cliente de Prisma. Tipado, conciso y sin sorpresas.
+- La lista de gastos y el resumen de indicadores van por SQL parametrizado, con
+  el resultado mapeado a mano a los tipos del paquete compartido. Ambas consultas
+  unen contra la vista plana de categorías y agregan; expresarlas con el
+  constructor de consultas sería más largo y menos legible que el SQL directo.
+
+**Parametrizado significa parametrizado.** Nunca se concatena un valor recibido
+del cliente dentro de una cadena SQL, ni siquiera un número. Se usan marcadores
+de posición siempre.
+
+**Migraciones.** Todo cambio de esquema es una migración de Prisma en el
+repositorio (Principio VII). El flujo es siempre el mismo y va en una sola
+dirección: se edita `schema.prisma`, `prisma migrate dev` genera el SQL del
+cambio como fichero versionado y lo aplica, y `prisma migrate deploy` lo lleva a
+los demás entornos.
+
+**La base de datos no se modifica nunca por fuera de una migración.** La consola
+SQL de Neon se usa para consultar y depurar, jamás para un `ALTER TABLE`. Un
+cambio aplicado a mano produce una derivación respecto al historial de
+migraciones, y la respuesta por defecto de Prisma ante una derivación es proponer
+el reinicio completo de la base de datos.
+
+Tres elementos no son expresables en el lenguaje de `schema.prisma`: la vista
+`v_categoria_plana`, la restricción `chk_jerarquia` y el disparador que protege
+la inmutabilidad de `created_at`. Para ellos se usa
+`prisma migrate dev --create-only`, que genera el fichero de migración sin
+aplicarlo, se escribe el SQL a mano dentro y después se aplica con normalidad.
+Siguen siendo migraciones versionadas del repositorio: lo único que cambia es
+quién ha escrito el SQL.
+
+**Siembra.** El script de `seed` carga los tres catálogos: países según ISO
+3166-1 alfa-2, monedas según ISO 4217 y el árbol de categorías. Es idempotente:
+ejecutarlo dos veces no duplica nada.
+
+**Entornos.** Neon permite ramas de base de datos. Se usan tres: `main` como
+producción, `dev` para desarrollo compartido, y ramas efímeras para pruebas de
+integración. En local, `docker-compose` levanta un PostgreSQL propio para no
+consumir el plan gratuito durante el desarrollo diario.
+
+---
+
+## 6. Autenticación y sesión
+
+El ciclo completo, con todos los caminos, está en `flujo-tokens.md`. Aquí solo
+los parámetros.
+
+### 6.1 · Parámetros
+
+| Elemento | Decisión |
+|---|---|
+| Algoritmo de firma | HS256, clave en variable de entorno |
+| Token de acceso | 15 minutos, no se almacena |
+| Contenido del token | `sub`, `iat`, `exp`. Nada más |
+| Token de refresco | 7 días, almacenado **hasheado** |
+| Rotación | En cada uso, con detección de reuso |
+| Transporte | Cookies `HttpOnly`, `Secure`, `SameSite=Lax` |
+| Hasheado de contraseña | argon2id |
+
+**Nada confidencial viaja en el token.** Su contenido es legible por cualquiera
+que lo tenga: la firma garantiza integridad, no secreto. Por eso no lleva correo
+ni nombre, solo el identificador.
+
+**El frontend nunca toca los tokens.** Son `HttpOnly`: JavaScript no tiene acceso
+por definición. El único ajuste en Angular es `withCredentials: true`.
+
+**Rotación con detección de reuso.** Cada refresco anula el token usado y emite
+uno nuevo de la misma familia. Si llega un token ya marcado como usado, significa
+que alguien conserva una copia: se revoca la familia completa. Son unas veinte
+líneas y convierten un robo de token en una sesión cerrada.
+
+**Sobre argon2id y la longitud máxima de contraseña.** El límite de 64
+caracteres de RN-001 se fijó pensando en bcrypt, que trunca la entrada a 72 bytes
+y haría que dos contraseñas largas con el mismo prefijo fueran equivalentes.
+argon2id no tiene esa limitación, así que el límite ya no es obligatorio. Se
+mantiene igualmente por un motivo distinto: acotar el coste de hashear una
+entrada arbitrariamente larga, que de otro modo es un vector de saturación
+barato.
+
+### 6.2 · Limitación de intentos
+
+`@nestjs/throttler` sobre `POST /auth/login`: 5 intentos por minuto y origen
+(RN-002). Se aplica **antes** de consultar la base de datos, de modo que un
+ataque por fuerza bruta no llega siquiera a generar consultas.
+
+### 6.3 · CORS
+
+Con cookies de por medio, el comodín `*` no es válido: hay que declarar el origen
+exacto y habilitar credenciales. El origen se lee de variable de entorno para que
+cambie por entorno sin tocar código.
+
+---
+
+## 7. Contrato de API
+
+### 7.1 · Convenciones
+
+**Importes como cadena.** Prisma devuelve las columnas decimales como objetos
+`Decimal`, no como números. Un interceptor global los serializa a cadena
+(`"12.34"`) antes de enviarlos. El frontend los formatea para mostrar y los
+convierte a decimal exacto para operar. En ningún punto del recorrido existe un
+`number` de coma flotante sosteniendo un importe (Principio III).
+
+**Fechas en ISO 8601.** `fecha_gasto` viaja como `"2026-09-24"` (solo fecha). Las
+marcas de auditoría viajan con instante completo y zona. La estandarización vive
+en el contrato, no en el tipo de columna.
+
+**Nombres en castellano y `snake_case`.** El dominio está pensado en castellano y
+mezclarlo con inglés produce el peor resultado posible. Se mantiene la misma
+nomenclatura en base de datos, API y tipos compartidos.
+
+### 7.2 · Paginación
+
+Paginación por desplazamiento:
+
+```
+GET /gastos?limite=20&desplazamiento=0&busqueda=&categoria_n1=&desde=&hasta=
+```
+
+```json
+{
+  "datos": [ ... ],
+  "total": 137,
+  "limite": 20,
+  "desplazamiento": 0
+}
+```
+
+**Por qué desplazamiento y no cursor.** La paginación por desplazamiento puede
+repetir u omitir elementos si se insertan filas entre la carga de dos bloques.
+Aquí no puede ocurrir: RF-066 obliga a recargar la lista desde el primer bloque
+al volver a la pantalla principal, y toda alta, edición y baja pasa por ahí. El
+único escritor posible es quien está mirando la lista, y cuando escribe, la lista
+se rehace.
+
+**Esta simplificación depende de RF-066.** Si en el futuro aparece un "guardar y
+añadir otro", una edición en línea o cualquier escritura que no fuerce la
+recarga, hay que revisar esta decisión. Queda anotado en el apartado 12.
+
+El orden determinista de RF-050 sí es imprescindible con o sin recarga, porque
+los dos bloques son dos consultas independientes:
+
+```sql
+ORDER BY g.fecha_gasto DESC, g.created_at DESC, g.id_gasto DESC
+```
+
+El tercer criterio no sobra: una siembra que inserta cien gastos en una misma
+transacción les da a todos el mismo `created_at`, porque `now()` devuelve el
+instante de inicio de la transacción.
+
+### 7.3 · Filtros y búsqueda
+
+La consulta de lista une contra `v_categoria_plana` y filtra por las columnas de
+nivel, nunca por `f_gasto.cod_categoria` directamente:
+
+```sql
+FROM f_gasto g
+JOIN v_categoria_plana v ON v.cod_categoria = g.cod_categoria
+WHERE g.id_user = $1
+  AND ($2::int IS NULL OR v.cod_categoria_n1 = $2)
+  AND ($3::int IS NULL OR v.cod_categoria_n2 = $3)
+  AND ($4::int IS NULL OR v.cod_categoria_n3 = $4)
+  AND ($5::date IS NULL OR g.fecha_gasto >= $5)
+  AND ($6::date IS NULL OR g.fecha_gasto <= $6)
+```
+
+Filtrar por la columna de nivel es lo que hace que un gasto clasificado en
+"Fruta y verdura" aparezca al filtrar por "Alimentación" (RF-062, RN-013).
+Filtrar por `cod_categoria` devolvería solo los asignados literalmente a ese
+nodo. Los filtros se combinan con `AND` (RF-064); el patrón `$n IS NULL OR` los
+hace opcionales sin construir la consulta por concatenación.
+
+**Búsqueda insensible a mayúsculas y acentos** (RF-065): se usa la extensión
+`unaccent` de PostgreSQL sobre la descripción del gasto y sobre las tres
+descripciones de categoría que aporta la vista.
+
+### 7.4 · Errores
+
+Envoltura única para todos los errores:
+
+```json
+{
+  "codigo": "CREDENCIALES_INVALIDAS",
+  "mensaje": "El correo o la contraseña no son correctos",
+  "idCorrelacion": "a3f2c891"
+}
+```
+
+Un filtro de excepciones global captura todo. El detalle técnico y la traza van
+al registro del servidor asociados al identificador de correlación; al cliente
+solo llega el mensaje y ese identificador (Principio IV, RF-131). Así, cuando
+alguien informa de un fallo, ese identificador localiza la traza exacta sin haber
+expuesto nada.
+
+`CREDENCIALES_INVALIDAS` es el mismo código para correo inexistente y para
+contraseña incorrecta (RF-021). El fallo de sistema usa un código distinto
+(RF-022).
+
+---
+
+## 8. Frontend
+
+### 8.1 · Organización
+
+```
+src/app/
+├── core/                       Singleton, con estado, toda la app
+│   ├── auth/
+│   │   ├── auth.service.ts        signal usuarioActual, login, logout
+│   │   ├── auth.guard.ts          CanActivateFn
+│   │   └── auth.interceptor.ts    credenciales, 401, refresco y reintento
+│   ├── http/error.interceptor.ts
+│   └── ui/confirm.service.ts      abre el modal y devuelve la respuesta
+├── shared/                     Sin estado, reutilizable
+│   ├── confirm-dialog/
+│   ├── money.pipe.ts
+│   └── form-field/
+└── features/                   Carga perezosa por ruta
+    ├── landing/
+    ├── auth/                   login, registro
+    ├── gastos/                 dashboard, lista, detalle, formulario
+    └── perfil/
+```
+
+La frontera entre `core` y `shared`: **`core` tiene estado y es único; `shared`
+no tiene estado y se repite.** El servicio que sabe quién ha iniciado sesión va
+en `core`. El modal de confirmación se parte en dos: el componente visual en
+`shared`, porque lo usan gastos y perfil, y el servicio que lo abre y devuelve la
+respuesta en `core`. Lo que solo usa una feature vive dentro de ella.
+
+### 8.2 · Estado
+
+Signals y servicios. Sin biblioteca de gestión de estado: para cuatro features y
+un único usuario, sería infraestructura sin contrapartida.
+
+- `AuthService` expone un signal `usuarioActual`, alimentado por `GET /auth/me`
+  al arrancar y por la respuesta de autenticación.
+- `GastosStore`, dentro de la feature, mantiene la lista cargada, los filtros
+  activos y el desplazamiento. Es quien implementa RF-057 y RF-066.
+- Los indicadores son un signal derivado que se recalcula tras cada escritura
+  (RF-033).
+
+### 8.3 · Formularios
+
+Formularios reactivos clásicos. **No se usan Signal Forms**: en Angular 21 siguen
+siendo experimentales, y una API experimental en la capa de validación de toda la
+aplicación es un riesgo que la V1 no necesita asumir.
+
+**Un único componente de formulario de gasto** para alta y edición, con un `id`
+opcional y tres modos: alta, consulta y edición (RF-070, RF-090, RF-091).
+Duplicarlo significaría duplicar las validaciones y verlas divergir.
+
+### 8.4 · Interceptores
+
+Dos, en este orden:
+
+1. **Credenciales** — añade `withCredentials` a toda petición a la API.
+2. **Errores** — ante un `401`, llama a `/auth/refresh` y reintenta la petición
+   original una sola vez. Si el refresco también falla, limpia el signal y navega
+   al login. Los demás errores se traducen a un mensaje para el servicio de
+   notificación.
+
+**Un solo reintento, y las peticiones simultáneas comparten el refresco.** Si
+tres peticiones reciben un `401` a la vez, se lanza un único `/auth/refresh` y
+las tres esperan su resultado. Sin esta cautela se producen tres refrescos
+concurrentes, y con rotación activa dos de ellos usan un token ya anulado y
+disparan la revocación de la familia: el propio mecanismo de seguridad cerraría
+la sesión de un usuario legítimo.
+
+### 8.5 · Estilos
+
+**Tailwind CSS.** Da control total sobre el resultado, que es lo que pide un
+diseño mobile-first propio, a cambio de construir los componentes base. Se
+descarta Angular Material, más rápido de arrancar pero con una estética
+reconocible y difícil de disimular.
+
+Los componentes base que hay que construir (campo de formulario, botón, modal,
+selector, mensaje) viven en `shared/` y se definen antes de las pantallas, no
+sobre la marcha dentro de cada una.
+
+El enfoque es mobile-first: se parte del ancho de móvil y se adapta hacia arriba
+con puntos de ruptura, nunca al revés (Principio VI). Las utilidades de Tailwind
+sin prefijo aplican al móvil; las variantes `sm:`, `md:` y `lg:` añaden lo que
+cambia en pantallas mayores.
+
+---
+
+## 9. Configuración y secretos
+
+Todo por variables de entorno, con `.env.example` en el repositorio y `.env` en
+`.gitignore` desde el primer commit (Principio II).
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Cadena de conexión |
+| `JWT_SECRET` | Clave de firma |
+| `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones |
+| `CORS_ORIGIN` | Origen exacto del frontend |
+| `NODE_ENV` | Entorno |
+
+**La aplicación no arranca si falta una variable obligatoria.** Se valida el
+entorno al inicio con un esquema y se falla de forma ruidosa. Arrancar con un
+valor por defecto para `JWT_SECRET` es la clase de error que nadie detecta hasta
+que es tarde.
+
+---
+
+## 10. Estrategia de pruebas
+
+| Nivel | Herramienta | Qué cubre |
+|---|---|---|
+| Unitarias, backend | Vitest | Servicios, reglas de negocio, validaciones |
+| Integración, backend | Vitest + Supertest + base efímera | Rutas completas contra base real |
+| Unitarias, frontend | Vitest | Servicios, guards, interceptores |
+| Componentes | Vitest + Testing Library | Formularios, lista, estados vacíos |
+
+Angular 21 sustituyó Karma por Vitest, de modo que ambos lados del monorepo
+comparten ejecutor.
+
+**Cuatro conjuntos de pruebas son obligatorios** porque verifican principios de
+la constitución, no funcionalidades:
+
+1. **Aislamiento** (Principio I, CE-004) — para cada ruta que devuelve o modifica
+   datos de usuario, el usuario A no alcanza los recursos de B. Es la prueba más
+   importante del proyecto.
+2. **Exactitud de importes** (Principio III, CE-003) — suma de un conjunto con
+   decimales conflictivos, comprobando el total al céntimo.
+3. **Ciclo de tokens** — caducidad, refresco, rotación, detección de reuso,
+   revocación al cerrar sesión y al cambiar contraseña.
+4. **Borrado en cascada** (RF-122, RF-123) — tras la baja no queda ninguna fila
+   asociada en ninguna tabla.
+
+---
+
+## 11. Empaquetado y despliegue
+
+**Desarrollo local.** `docker-compose` levanta PostgreSQL. Backend y frontend se
+ejecutan en modo desarrollo fuera del contenedor, con recarga en caliente.
+
+**Imágenes.** Dos `Dockerfile` multietapa: la API compila y ejecuta sobre una
+imagen Node mínima; el frontend compila y el resultado estático se sirve con
+nginx. Ambas imágenes sin dependencias de desarrollo y ejecutando con usuario no
+privilegiado.
+
+Ambas construyen desde la raíz del monorepo, activan pnpm con Corepack y usan
+`pnpm fetch` antes de copiar el código, de modo que la capa de dependencias se
+reaprovecha mientras no cambie `pnpm-lock.yaml`. La etapa de compilación de la
+API incluye además las herramientas de construcción que requiere el módulo nativo
+de argon2.
+
+**Kubernetes.** Fuera del alcance de la V1, pero las decisiones ya lo contemplan:
+la sesión es sin estado en el servidor, la configuración entra por entorno y
+ninguna instancia guarda nada en disco. Cualquier réplica puede atender cualquier
+petición sin sesiones pegajosas ni almacén compartido.
+
+La API expone `GET /health` para las sondas de vida y disponibilidad.
+
+---
+
+## 12. Verificación contra la constitución
+
+| Principio | Estado | Cómo se satisface |
+|---|---|---|
+| **I** · Aislamiento por usuario | ✅ | Ninguna ruta acepta identificador de usuario; `me` es siempre el sujeto del token. Prueba obligatoria por cada ruta. |
+| **II** · Secretos fuera del repositorio | ✅ | Variables de entorno, `.env` ignorado, validación al arrancar. |
+| **III** · Exactitud en los importes | ✅ | Columna decimal, serialización a cadena, decimal exacto en el frontend. Sin coma flotante en ningún tramo. |
+| **IV** · Errores sin filtración | ✅ | Envoltura única, traza solo en el registro, código idéntico para ambos fallos de credenciales. |
+| **V** · Contrato compartido | ✅ | `packages/shared` como única definición, sin dependencias. |
+| **VI** · Mobile-first | ✅ | Puntos de ruptura ascendentes; el menú de acciones sustituye a la pulsación larga. |
+| **VII** · Migraciones versionadas | ✅ | Migraciones de Prisma; vista y disparador en migraciones SQL propias. |
+| **VIII** · La especificación precede al código | ✅ | Todas las rutas de los apartados 4.1 a 4.4 referencian su requisito. |
+| **IX** · Alcance excluido registrado | ✅ | Apartado 9 de `spec.md` y apartado 13 de este documento. |
+
+**Sin excepciones. El plan no incumple ningún principio.**
+
+---
+
+## 13. Deuda técnica conocida
+
+Registrada aquí para que ninguna decisión aplazada parezca un olvido.
+
+| Deuda | Origen | Cuándo revisarla |
+|---|---|---|
+| Angular 21 fuera de soporte activo | Decisión consciente por disponibilidad de material | Antes de abrir la V2 |
+| Paginación por desplazamiento | Depende de RF-066 | Al añadir cualquier escritura que no fuerce recarga |
+| Catálogo de categorías sin definir | CA-01 de `spec.md` | Bloqueante: antes de implementar el formulario de gasto |
+| Sin recuperación de contraseña | Excluida de la V1 | V2, con proveedor de correo |
+| Moneda única por persona | Excluida de la V1 | V2, con conversión de divisa |
+| Sin instalación como aplicación | Excluida de la V1 | V2 |
+
+---
+
+## 14. Qué no está en este documento
+
+| Contenido | Dónde vive |
+|---|---|
+| Justificación de cada decisión y alternativas descartadas | `research.md` |
+| Esquema completo, tipos, claves, índices, vista y cascada | `data-model.md` |
+| Contrato detallado de cada ruta | `contracts/openapi.yaml` |
+| Descomposición en tareas con dependencias | `tasks.md` |
+| Ciclo completo de los tokens con todos sus caminos | `flujo-tokens.md` |
