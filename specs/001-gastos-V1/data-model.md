@@ -1,10 +1,14 @@
 # Modelo de datos — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.2.0
+**Versión:** 1.3.0
 **Fecha:** 2026-09-28
 **Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0, `research.md` v1.3.0
 
+> **Cambios en 1.3.0** — Corregido el extracto de Prisma: los campos van en
+> `camelCase` con `@map` por columna. La versión anterior solo mapeaba el nombre
+> de la tabla, lo que habría filtrado `snake_case` a todo el código TypeScript.
+>
 > **Cambios en 1.2.0** — Se elimina la columna `icono` de `d_categoria`: el
 > icono es presentación y vive en el frontend (D-17). Se incorpora el catálogo
 > de categorías ya definido, con su esquema de códigos.
@@ -654,26 +658,40 @@ Lo que se declara en `schema.prisma` y lo que va en migraciones escritas a mano
 
 Extracto representativo:
 
+**Los nombres de campo van en `camelCase` y cada uno declara su columna con
+`@map`.** Es lo que hace que el cliente de Prisma exponga `gasto.dscGasto` en
+lugar de `gasto.dsc_gasto`, de acuerdo con `CONVENTIONS.md`. Sin `@map` por
+campo, el `snake_case` de la base de datos se filtraría a todo el código
+TypeScript.
+
 ```prisma
 model Gasto {
-  id_gasto      BigInt   @id @default(autoincrement())
-  id_user       String   @db.Uuid
-  dsc_gasto     String
-  value_gasto   Decimal  @db.Decimal(12, 2)
-  cod_moneda    String   @db.Char(3)
-  cod_categoria Int
-  fecha_gasto   DateTime @db.Date
-  created_at    DateTime @default(now()) @db.Timestamptz(6)
-  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+  idGasto      BigInt   @id @default(autoincrement()) @map("id_gasto")
+  idUser       String   @db.Uuid                      @map("id_user")
+  dscGasto     String                                 @map("dsc_gasto")
+  valueGasto   Decimal  @db.Decimal(12, 2)            @map("value_gasto")
+  codMoneda    String   @db.Char(3)                   @map("cod_moneda")
+  codCategoria Int                                    @map("cod_categoria")
+  fechaGasto   DateTime @db.Date                      @map("fecha_gasto")
+  createdAt    DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  usuario   Usuario   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
-  moneda    Moneda    @relation(fields: [cod_moneda], references: [cod_moneda])
-  categoria Categoria @relation(fields: [cod_categoria], references: [cod_categoria])
+  usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda])
+  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria])
 
-  @@index([id_user, fecha_gasto(sort: Desc), created_at(sort: Desc), id_gasto(sort: Desc)])
+  @@index([idUser, fechaGasto(sort: Desc), createdAt(sort: Desc), idGasto(sort: Desc)])
   @@map("f_gasto")
 }
 ```
+
+**El `@map` por campo es obligatorio en todos los modelos**, no solo en este. Es
+el único punto del sistema donde ocurre la conversión entre convenciones: a
+partir de ahí, ninguna capa vuelve a ver un guion bajo.
+
+La excepción son las consultas SQL escritas a mano, que devuelven las columnas
+tal como se llaman en la base de datos. Esas sí se mapean a mano, de inmediato,
+a los tipos de `packages/shared`.
 
 **`value_gasto` llega al código como `Decimal`, no como `number`.** Se serializa a
 cadena en el contrato de API (`plan.md`, apartado 7.1). Convertirlo a `number` en

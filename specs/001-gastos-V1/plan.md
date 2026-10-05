@@ -1,10 +1,14 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.5.0
+**Versión:** 1.6.0
 **Fecha:** 2026-09-28
 **Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.6.0** — Corregida la nomenclatura del contrato de API: es
+> `camelCase`, no `snake_case` como decía el apartado 7.1. El contrato siempre
+> usó `camelCase` y es la autoridad. Detalle en `CONVENTIONS.md`.
+>
 > **Cambios en 1.5.0** — Se cierra CA-01: el catálogo de categorías queda
 > definido y deja de figurar como deuda bloqueante. La siembra de categorías
 > pasa a migración propia (apartados 5 y 13).
@@ -363,9 +367,22 @@ convierte a decimal exacto para operar. En ningún punto del recorrido existe un
 marcas de auditoría viajan con instante completo y zona. La estandarización vive
 en el contrato, no en el tipo de columna.
 
-**Nombres en castellano y `snake_case`.** El dominio está pensado en castellano y
-mezclarlo con inglés produce el peor resultado posible. Se mantiene la misma
-nomenclatura en base de datos, API y tipos compartidos.
+**Nombres de dominio en castellano, con la convención de cada capa.** El dominio
+está pensado en castellano y traducirlo a inglés dentro del código obligaría a
+mapear castellano → inglés → castellano en cada frontera, que es donde aparecen
+los errores. Pero cada capa usa el separador de su propio ecosistema:
+
+| Capa | Convención | Ejemplo |
+|---|---|---|
+| Base de datos | `snake_case` | `dsc_gasto` |
+| JSON de la API y TypeScript | `camelCase` | `dscGasto` |
+
+PostgreSQL pliega a minúscula todo identificador sin comillas, y `snake_case` en
+TypeScript iría contra el ecosistema entero. **La conversión vive únicamente en
+la capa de repositorio**: Prisma la hace con `@map` y las consultas SQL a mano la
+aplican al mapear el resultado. Ninguna otra capa ve `snake_case`.
+
+El detalle completo está en `CONVENTIONS.md`.
 
 ### 7.2 · Paginación
 
