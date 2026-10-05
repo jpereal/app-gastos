@@ -86,7 +86,7 @@ Todo está en `specs/001-gastos-v1/`.
 | `data-model.md` | Para cualquier cosa que toque la base de datos |
 | `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `flujo-tokens.md` | Para cualquier cosa relacionada con la sesión |
+| `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
