@@ -15,6 +15,42 @@ planificado siguiendo *spec-driven development*: **toda la documentación de
 
 ---
 
+## Stack
+
+**No supongas nada de esta tabla.** Varias de estas elecciones se apartan de lo
+que es habitual por defecto, y están razonadas en `research.md`.
+
+| Ámbito | Elección | Versión |
+|---|---|---|
+| Lenguaje | TypeScript, `strict` | 5.x |
+| Entorno | Node.js | 22 LTS |
+| Gestor del monorepo | **pnpm workspaces** | 10.x |
+| Backend | **NestJS** | 11 |
+| Acceso a datos | **Prisma** | 6.x |
+| Base de datos | PostgreSQL en Neon | 17 |
+| Frontend | **Angular 21**, componentes independientes, **zoneless** | 21 |
+| Estado del frontend | **Signals y servicios**, sin biblioteca de estado | — |
+| Formularios | **Formularios reactivos**, no Signal Forms | — |
+| Estilos | **Tailwind CSS**, mobile-first | — |
+| Pruebas | **Vitest** en ambos lados, más Supertest | — |
+| Hasheado | **argon2id** | — |
+| Empaquetado | Docker, multietapa | — |
+
+### Lo que NO se usa, aunque sea lo habitual
+
+| No uses | Motivo |
+|---|---|
+| `NgModule` | Angular 21 con componentes independientes. **Todo el material antiguo de Angular está desactualizado en esto** |
+| `*ngIf`, `*ngFor` | Control de flujo nuevo: `@if`, `@for` con `track`, `@switch` |
+| Karma, Jasmine | Angular 21 usa Vitest |
+| `BehaviorSubject` para estado | Signals |
+| NgRx u otra biblioteca de estado | Innecesaria a esta escala (D-12) |
+| Angular Material | Tailwind con componentes propios (D-13) |
+| Express, TypeORM, bcrypt, npm, Jest | NestJS, Prisma, argon2id, pnpm, Vitest |
+| Angular 22 | La 21 es deliberada y está razonada (D-11) |
+
+---
+
 ## Regla número uno
 
 > **No implementes nada que no tenga un requisito en `spec.md` y una tarea en
@@ -50,7 +86,7 @@ Todo está en `specs/001-gastos-v1/`.
 | `data-model.md` | Para cualquier cosa que toque la base de datos |
 | `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
+| `flujo-tokens.md` | Para cualquier cosa relacionada con la sesión |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
@@ -132,6 +168,20 @@ restricciones `CHECK`, el índice único sobre `lower(email)`, la función
 
 ## Cómo trabajar
 
+### Al empezar una sesión
+
+Antes de escribir código, lee en este orden:
+
+1. Este fichero, entero.
+2. `constitution.md`. Son nueve principios: cabe.
+3. La tarea concreta en `tasks.md`, con su criterio de terminación.
+4. Los requisitos que esa tarea referencia en `spec.md`.
+5. El documento específico que toque: contrato si es un endpoint, modelo de datos
+   si toca la base de datos, `flujo-tokens.md` si toca la sesión.
+
+**No leas los siete documentos enteros cada vez.** El mapa de arriba está para
+que vayas a lo que necesitas.
+
 ### Una tarea cada vez
 
 `tasks.md` tiene 109 tareas numeradas con sus dependencias. Trabaja en la que se
@@ -158,6 +208,16 @@ T043: autenticación con mensaje genérico de credenciales
 ```
 
 Así, cuando algo se rompa, se sabe exactamente qué tarea lo rompió.
+
+### Sesiones largas
+
+Se trabaja **por fases, no por el documento entero**. Al cerrar una fase se
+revisa, se hace commit y se abre sesión nueva.
+
+Si en una sesión larga notas que has perdido de vista la constitución o las
+convenciones, **dilo y vuelve a leerlas** antes de seguir. Es preferible a
+improvisar con un contexto degradado: el síntoma típico es empezar a inventar
+funcionalidades o a mezclar idiomas en los nombres.
 
 ### Cuando algo no encaja
 
