@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport">
+    <meta content="mobile_stack" name="shell-type">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+        id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-container": "#c94a36", "on-secondary-fixed": "#00201a", "on-primary-fixed-variant": "#8a1c0e", "primary-fixed-dim": "#ffb4a7", "surface-variant": "#e6e2df", "surface-container-highest": "#e6e2df", "primary": "#a83221", "on-secondary-fixed-variant": "#055045", "tertiary-fixed-dim": "#d3c3bf", "on-error": "#ffffff", "on-tertiary-fixed": "#221a17", "on-tertiary-container": "#fffbff", "on-primary-container": "#fffbff", "surface": "#fdf8f6", "surface-dim": "#ddd9d7", "secondary": "#29695c", "on-secondary": "#ffffff", "on-surface": "#1c1b1a", "on-primary-fixed": "#400200", "on-error-container": "#93000a", "outline-variant": "#e0bfb9", "surface-container-low": "#f7f3f0", "outline": "#8c716c", "on-tertiary-fixed-variant": "#4f4441", "surface-container-lowest": "#ffffff", "inverse-surface": "#31302f", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "tertiary-container": "#7f726e", "inverse-primary": "#ffb4a7", "primary-fixed": "#ffdad4", "secondary-fixed": "#afefdf", "error-container": "#ffdad6", "on-background": "#1c1b1a", "secondary-container": "#acecdc", "on-surface-variant": "#58413d", "secondary-fixed-dim": "#93d3c3", "surface-tint": "#ab3423", "tertiary": "#655956", "on-secondary-container": "#2d6d60", "error": "#ba1a1a", "surface-container-high": "#ece7e5", "inverse-on-surface": "#f4f0ee", "tertiary-fixed": "#f0dfda", "surface-container": "#f2edeb", "background": "#fdf8f6", "surface-bright": "#fdf8f6" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xl": "2rem", "gutter": "1rem", "space-xs": "0.25rem", "space-md": "1rem", "margin": "1.25rem", "space-lg": "1.5rem", "space-sm": "0.5rem" }, fontFamily: { "caption": ["Inter"], "numeric-lg": ["Inter"], "headline-md": ["Inter"], "numeric-hero": ["Inter"], "body-sm": ["Inter"], "display-lg": ["Inter"], "body-md": ["Inter"], "numeric-md": ["Inter"], "label-sm": ["Inter"], "headline-sm": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"] }, fontSize: { "caption": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }], "numeric-lg": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "numeric-hero": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "display-lg": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "numeric-md": ["15px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-sm": ["17px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "body-lg": ["17px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-lg": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script>
+    <style>
+        @layer base {
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background-color: #fdf8f6;
+            }
+
+            body {
+                overscroll-behavior: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .pb-safe {
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .pt-safe {
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+
+            main>:first-child {
+                margin-top: 0 !important;
+            }
+
+            main>:last-child {
+                margin-bottom: 0 !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+    <header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        <div class="h-14 px-margin flex items-center justify-between relative"><button aria-label="Cerrar"
+                class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant/40 active:bg-surface-variant transition-colors"
+                onclick="history.back()" type="button"><span
+                    class="material-symbols-outlined text-[24px]">close</span></button>
+            <h1
+                class="absolute left-1/2 -translate-x-1/2 font-headline-sm text-headline-sm text-on-surface pointer-events-none truncate max-w-[200px] text-center">
+                Nuevo Gasto</h1>
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span
+                    class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+        </div>
+    </header>
+    <main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface">
+        <div class="flex flex-col w-full px-margin pb-6 max-w-[440px] mx-auto select-none">
+            <!-- Interactive Amount Display Card -->
+            <section
+                class="mt-4 mb-6 rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative overflow-hidden transition-all duration-200">
+                <span
+                    class="font-caption text-caption uppercase text-on-surface-variant tracking-wider mb-2 font-medium">Importe
+                    del gasto</span>
+                <div class="flex items-baseline justify-center gap-1.5 w-full">
+                    <input aria-label="Importe en euros" autocomplete="off"
+                        class="w-full text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0"
+                        id="amount-input" inputmode="decimal" placeholder="0,00" type="text" value="">
+                    <span
+                        class="font-numeric-hero text-numeric-hero font-semibold text-primary select-none pointer-events-none">€</span>
+                </div>
+                <!-- Quick Pill Suggestions -->
+
+            </section>
+            <!-- Core Transaction Form Details -->
+            <form class="flex flex-col gap-4" id="expense-form" onsubmit="event.preventDefault(); submitExpense();">
+                <!-- Concept Description Field -->
+                <div class="flex flex-col gap-1.5">
+                    <label
+                        class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between"
+                        for="expense-desc">
+                        <span class="">Descripción</span>
+                        <span class="font-caption text-caption text-on-surface-variant font-normal">Requerido</span>
+                    </label>
+                    <div
+                        class="relative flex items-center h-12 bg-surface-container-lowest rounded-lg shadow-sm px-4 focus-within:shadow-md transition-shadow">
+                        <input
+                            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none"
+                            id="expense-desc" placeholder="¿En qué has gastado?" type="text"
+                            value="Compra semanal verduras y pan">
+                        <span
+                            class="material-symbols-outlined text-outline-variant text-[20px] pointer-events-none absolute right-3">edit_note</span>
+                    </div>
+                </div>
+                <!-- Date Picker Simulated Row -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface font-medium"
+                        for="expense-date">Fecha</label>
+                    <div class="relative flex items-center justify-between h-12 bg-surface-container-lowest rounded-lg shadow-sm px-4 active:bg-surface-container-low transition-colors cursor-pointer"
+                        onclick="document.getElementById('expense-date').showPicker?.() || document.getElementById('expense-date').focus()">
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-secondary text-[20px]">calendar_today</span>
+                            <span class="font-body-md text-body-md text-on-surface font-normal"
+                                id="date-label-display">Hoy, 24 de mayo</span>
+                        </div>
+                        <input class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" id="expense-date"
+                            onchange="updateDateDisplay(this.value)" type="date" value="2024-05-24">
+                        <span
+                            class="material-symbols-outlined text-on-surface-variant text-[20px] pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+                <!-- Categorization Hierarchy Card -->
+                <div class="flex flex-col gap-3 mt-1">
+                    <!-- Primary Category Select -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="font-label-md text-label-md text-on-surface font-medium"
+                            for="cat-primary">Categoría</label>
+                        <div
+                            class="relative flex items-center h-12 bg-surface-container-lowest rounded-lg shadow-sm px-4">
+                            <div
+                                class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center mr-3 shrink-0">
+                                <span class="material-symbols-outlined text-primary text-[18px]">shopping_basket</span>
+                            </div>
+                            <select
+                                class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8"
+                                id="cat-primary">
+                                <option selected="" value="alimentacion">Alimentación</option>
+                                <option value="hogar">Vivienda y Hogar</option>
+                                <option value="transporte">Transporte y Movilidad</option>
+                                <option value="ocio">Ocio y Restaurantes</option>
+                                <option value="salud">Cuidado Personal y Salud</option>
+                                <option value="otros">Otros Gastos</option>
+                            </select>
+                            <span
+                                class="material-symbols-outlined text-on-surface-variant text-[20px] pointer-events-none absolute right-3">unfold_more</span>
+                        </div>
+                    </div>
+                    <!-- Subcategory Select -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <label class="font-label-md text-label-md text-on-surface font-medium"
+                                for="cat-sub">Subcategoría</label>
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal">opcional</span>
+                        </div>
+                        <div
+                            class="relative flex items-center h-12 bg-surface-container-lowest rounded-lg shadow-sm px-4">
+                            <div
+                                class="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center mr-3 shrink-0">
+                                <span
+                                    class="material-symbols-outlined text-on-surface-variant text-[18px]">storefront</span>
+                            </div>
+                            <select
+                                class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8"
+                                id="cat-sub">
+                                <option selected="" value="supermercado">Supermercado</option>
+                                <option value="mercado">Mercado local</option>
+                                <option value="panaderia">Panadería y café</option>
+                                <option value="carniceria">Frutería / Verdulería</option>
+                            </select>
+                            <span
+                                class="material-symbols-outlined text-on-surface-variant text-[20px] pointer-events-none absolute right-3">unfold_more</span>
+                        </div>
+                    </div>
+                    <!-- Detail Specification Select -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <label class="font-label-md text-label-md text-on-surface font-medium"
+                                for="cat-detail">Detalle</label>
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal">opcional</span>
+                        </div>
+                        <div
+                            class="relative flex items-center h-12 bg-surface-container-lowest rounded-lg shadow-sm px-4">
+                            <div
+                                class="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center mr-3 shrink-0">
+                                <span class="material-symbols-outlined text-outline-variant text-[18px]">sell</span>
+                            </div>
+                            <select
+                                class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface-variant appearance-none focus:ring-0 cursor-pointer pr-8"
+                                id="cat-detail">
+                                <option disabled="" selected="" value="">Sin especificar</option>
+                                <option value="ecologico">Productos orgánicos / bio</option>
+                                <option value="despensa">Reposición de despensa</option>
+                                <option value="capricho">Snacks y caprichos</option>
+                                <option value="limpieza">Limpieza e higiene</option>
+                            </select>
+                            <span
+                                class="material-symbols-outlined text-on-surface-variant text-[20px] pointer-events-none absolute right-3">unfold_more</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Payment Source Indicator (Refined Nordic Touch) -->
+
+                <!-- Action Primary Button -->
+                <div class="mt-6 pt-2 flex flex-col gap-2">
+                    <button
+                        class="w-full h-12 rounded-lg bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none"
+                        id="save-button" type="submit">
+                        <span class="material-symbols-outlined text-[20px]">check</span>
+                        <span class="">Guardar gasto</span>
+                    </button>
+                    <div class="h-6 flex items-center justify-center opacity-0 transition-opacity duration-300"
+                        id="feedback-toast">
+                        <span class="font-caption text-caption text-secondary flex items-center gap-1 font-medium">
+                            <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                            Gasto registrado correctamente
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <script>
+            function setQuickAmount(val) {
+                const input = document.getElementById('amount-input');
+                if (input) {
+                    input.value = val;
+                    input.classList.remove('text-surface-dim');
+                    input.classList.add('text-on-surface');
+                    input.focus();
+                }
+            }
+
+            function updateDateDisplay(val) {
+                if (!val) return;
+                const parts = val.split('-');
+                if (parts.length === 3) {
+                    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+                    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                    const formatted = `${date.getDate()} de ${months[date.getMonth()]}`;
+                    const label = document.getElementById('date-label-display');
+                    if (label) label.textContent = formatted;
+                }
+            }
+
+            function submitExpense() {
+                const button = document.getElementById('save-button');
+                const toast = document.getElementById('feedback-toast');
+                const amountInput = document.getElementById('amount-input');
+
+                if (!amountInput.value.trim()) {
+                    amountInput.focus();
+                    amountInput.classList.add('animate-pulse');
+                    setTimeout(() => amountInput.classList.remove('animate-pulse'), 600);
+                    return;
+                }
+
+                button.disabled = true;
+                button.classList.add('opacity-90');
+                toast.classList.remove('opacity-0');
+
+                setTimeout(() => {
+                    if (window.history.length > 1) {
+                        window.history.back();
+                    } else {
+                        toast.classList.add('opacity-0');
+                        button.disabled = false;
+                        button.classList.remove('opacity-90');
+                        amountInput.value = '';
+                    }
+                }, 1000);
+            }
+
+            // Auto-focus amount field subtly on touch start
+            document.addEventListener('DOMContentLoaded', () => {
+                const input = document.getElementById('amount-input');
+                if (input && !input.value) {
+                    input.focus();
+                }
+            });
+        </script>
+    </main>
+
+</body>
+
+</html>

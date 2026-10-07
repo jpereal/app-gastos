@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport">
+    <meta content="mobile_blank" name="shell-type">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        @layer base {
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior-y: none;
+            }
+
+            .pb-safe {
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .pt-safe {
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+
+            main>:first-child {
+                margin-top: 0 !important;
+            }
+
+            main>:last-child {
+                margin-bottom: 0 !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#FAF7F2",
+                        surface: "#FAF7F2",
+                        "surface-card": "#FFFFFF",
+                        "border-hairline": "#EAE4DC",
+                        coral: "#E05A45",
+                        "coral-light": "#FDECE9",
+                        "neutral-900": "#1C1B1A",
+                        "neutral-500": "#7C756E",
+                        "neutral-400": "#9E9790",
+                        "neutral-100": "#F4EFEB"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        };</script>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+            background-color: #FAF7F2;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-neutral-900 antialiased min-h-screen pt-safe pb-safe flex flex-col font-sans">
+    <main class="flex-1 flex flex-col relative w-full bg-surface px-5">
+        <div class="flex flex-col w-full pb-28 pt-4">
+            <!-- Search Bar Replacing the Header with Active Query "cafe" -->
+            <section class="flex items-center gap-2.5 mb-5">
+                <div
+                    class="relative flex-1 flex items-center h-13 py-2 px-3.5 bg-surface-card rounded-2xl border border-border-hairline shadow-[0_1px_3px_rgba(0,0,0,0.03)] focus-within:border-coral transition-colors">
+                    <span class="material-symbols-outlined text-coral text-[20px] mr-2 shrink-0">search</span>
+                    <div class="flex-1 flex items-center min-w-0">
+                        <input
+                            class="w-full bg-transparent text-[16px] text-neutral-900 focus:outline-none placeholder:text-neutral-400 font-medium"
+                            id="search-input" placeholder="Buscar gastos..." type="text" value="cafe">
+                        <span class="inline-block w-[1.5px] h-5 bg-coral animate-pulse ml-0.5 shrink-0"></span>
+                    </div>
+                    <!-- Clear button (X) -->
+                    <button aria-label="Borrar búsqueda"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-900 active:bg-neutral-100 transition-colors shrink-0"
+                        id="clear-btn">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+                <!-- Filter Button -->
+                <button aria-label="Filtrar resultados"
+                    class="w-12 h-12 rounded-2xl bg-surface-card border border-border-hairline flex items-center justify-center text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.03)] active:bg-neutral-100 transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">tune</span>
+                </button>
+            </section>
+            <!-- Search Meta / Summary Text -->
+            <div class="flex items-center justify-between px-1 mb-3">
+                <span class="text-[13px] text-neutral-500">2 coincidencias para <span
+                        class="text-neutral-900 font-semibold">"cafe"</span></span>
+                <span class="text-[12px] font-semibold text-neutral-500 uppercase tracking-wider">TOTAL: 8,20 €</span>
+            </div>
+            <!-- Search Results Card Container -->
+            <section
+                class="bg-surface-card rounded-2xl border border-border-hairline shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden divide-y divide-border-hairline mb-7"
+                id="results-card">
+                <!-- Transaction Item 1 -->
+                <div class="flex items-center justify-between p-4 active:bg-[#FAF7F2] transition-colors">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div
+                            class="w-11 h-11 rounded-full bg-coral-light flex items-center justify-center text-coral shrink-0">
+                            <span class="material-symbols-outlined text-[20px]">local_cafe</span>
+                        </div>
+                        <div class="flex flex-col min-w-0 pr-2">
+                            <span class="text-[15px] font-semibold text-neutral-900 truncate">Café de
+                                especialidad</span>
+                            <span class="text-[13px] text-neutral-500 truncate">Alimentación · Cafetería</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 pl-2">
+                        <span class="text-[15px] font-semibold text-neutral-900 tabular-nums">3,40 €</span>
+                        <span class="block text-[11px] text-neutral-400 font-medium">Hoy</span>
+                    </div>
+                </div>
+                <!-- Transaction Item 2 -->
+                <div class="flex items-center justify-between p-4 active:bg-[#FAF7F2] transition-colors">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div
+                            class="w-11 h-11 rounded-full bg-coral-light flex items-center justify-center text-coral shrink-0">
+                            <span class="material-symbols-outlined text-[20px]">restaurant</span>
+                        </div>
+                        <div class="flex flex-col min-w-0 pr-2">
+                            <span class="text-[15px] font-semibold text-neutral-900 truncate">Desayuno y café</span>
+                            <span class="text-[13px] text-neutral-500 truncate">Alimentación · Restaurantes</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 pl-2">
+                        <span class="text-[15px] font-semibold text-neutral-900 tabular-nums">4,80 €</span>
+                        <span class="block text-[11px] text-neutral-400 font-medium">Ayer</span>
+                    </div>
+                </div>
+            </section>
+            <!-- Suggestion Pill Tags (Quick Searches) -->
+            <div class="flex flex-col gap-2.5 px-1">
+
+
+            </div>
+            <!-- Floating Action Button (FAB) in Coral -->
+            <div class="fixed bottom-7 right-6 z-20">
+                <button aria-label="Añadir nuevo gasto"
+                    class="w-14 h-14 rounded-full bg-coral text-white shadow-[0_6px_20px_rgba(224,90,69,0.35)] flex items-center justify-center active:scale-95 transition-transform">
+                    <span class="material-symbols-outlined text-[28px]">add</span>
+                </button>
+            </div>
+        </div>
+        <script>
+            // Micro-interaction: Quick clear and tap affordance
+            const clearBtn = document.getElementById('clear-btn');
+            const searchInput = document.getElementById('search-input');
+
+            if (clearBtn && searchInput) {
+                clearBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchInput.focus();
+                });
+            }
+        </script>
+    </main>
+
+</body>
+
+</html>

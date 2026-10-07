@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport" />
+    <meta content="mobile_blank" name="shell-type" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <style>
+        @layer base {
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior-y: none;
+            }
+
+            .pb-safe {
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .pt-safe {
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+
+            main> :first-child {
+                margin-top: 0 !important;
+            }
+
+            main> :last-child {
+                margin-bottom: 0 !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "scandi-bg": "#FAF7F2",
+                        "scandi-card": "#FFFFFF",
+                        "scandi-border": "#EAE4DC",
+                        "scandi-coral": "#E05A45",
+                        "scandi-coral-light": "#FBEAE6",
+                        "scandi-coral-dark": "#C84A36",
+                        "scandi-text": "#231F1E",
+                        "scandi-muted": "#7C746E",
+                        "scandi-pill": "#F3ECE3"
+                    },
+                    borderRadius: {
+                        "card": "1.25rem",
+                        "pill": "9999px"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+
+<body class="bg-scandi-bg text-scandi-text antialiased min-h-screen pt-safe pb-safe flex flex-col font-sans">
+    <main class="flex-1 flex flex-col relative w-full px-5">
+        <div class="flex flex-col w-full pb-28 space-y-4 pt-2">
+            <!-- Brand Top Bar -->
+            <header class="flex items-center justify-between py-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-2.5 h-2.5 rounded-full bg-scandi-coral"></div>
+                    <h1 class="font-semibold text-lg text-scandi-text tracking-tight">Cuentas claras</h1>
+                </div>
+                <button aria-label="Perfil de usuario"
+                    class="w-9 h-9 rounded-full bg-[#EFE9DF] border border-scandi-border flex items-center justify-center text-scandi-text text-sm font-medium transition-transform active:scale-95">
+                    M
+                </button>
+            </header>
+            <!-- Month Summary Card -->
+            <section
+                class="bg-scandi-card rounded-card p-4 border border-scandi-border shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                <div class="flex items-baseline justify-between mb-3.5">
+                    <div>
+                        <p class="text-[11px] font-medium text-scandi-muted uppercase tracking-wider mb-0.5">ESTE MES
+                        </p>
+                        <p class="text-xl font-semibold text-scandi-text tabular-nums">412,80 €</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] font-medium text-scandi-muted uppercase tracking-wider mb-0.5">ESTE AÑO
+                        </p>
+                        <p class="text-sm font-medium text-scandi-muted tabular-nums">5.231,45 €</p>
+                    </div>
+                </div>
+                <div class="w-full bg-[#F3ECE3] rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-scandi-coral h-full rounded-full transition-all duration-500" style="width: 38%;">
+                    </div>
+                </div>
+            </section>
+            <!-- Search Bar & Filters -->
+            <section class="flex flex-col gap-2.5">
+                <!-- Search Input Bar -->
+                <div
+                    class="relative flex items-center w-full h-12 bg-scandi-card rounded-2xl border border-scandi-border px-3.5 focus-within:border-scandi-coral focus-within:ring-1 focus-within:ring-scandi-coral/20 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                    <span
+                        class="material-symbols-outlined text-scandi-muted select-none text-[20px] mr-2.5">search</span>
+                    <input aria-label="Buscar gastos"
+                        class="w-full bg-transparent text-[15px] text-scandi-text focus:outline-none placeholder:text-scandi-muted"
+                        id="expense-search-input" placeholder="Buscar comercios, conceptos o notas..." type="text"
+                        value="cafe" />
+                    <button aria-label="Borrar búsqueda"
+                        class="w-7 h-7 rounded-full flex items-center justify-center text-scandi-muted hover:text-scandi-text active:bg-scandi-bg transition-colors"
+                        id="clear-search-btn">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+                <!-- Filter Chips Bar -->
+                <div class="flex items-center gap-2 overflow-x-auto py-0.5 no-scrollbar">
+                    <!-- Active search term chip -->
+                    <div
+                        class="flex items-center gap-1.5 bg-scandi-coral-light border border-scandi-coral/30 text-scandi-coral px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap">
+                        <span>Término: "cafe"</span>
+                        <button aria-label="Quitar filtro de texto"
+                            class="flex items-center opacity-80 hover:opacity-100" id="chip-remove-tag">
+                            <span class="material-symbols-outlined text-[15px]">cancel</span>
+                        </button>
+                    </div>
+                    <!-- Other active/available chips -->
+                    <div
+                        class="flex items-center gap-1 bg-scandi-card border border-scandi-border text-scandi-muted px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap">
+                        <span>Mayo 2024</span>
+                    </div>
+                    <div
+                        class="flex items-center gap-1 bg-scandi-card border border-scandi-border text-scandi-muted px-2.5 py-1.5 rounded-full text-xs font-medium">
+                        <span class="material-symbols-outlined text-[15px]">tune</span>
+                        <span>Filtros</span>
+                    </div>
+                </div>
+            </section>
+            <!-- Central Zero Results Card (Scandinavian Filter Miss) -->
+            <section
+                class="bg-scandi-card rounded-card p-8 border border-scandi-border text-center flex flex-col items-center justify-center min-h-[310px] shadow-[0_1px_3px_rgba(0,0,0,0.03)]"
+                id="no-results-card">
+                <!-- Diagnostic magnifying glass icon badge -->
+                <div
+                    class="w-14 h-14 rounded-full bg-[#F5EFE6] border border-scandi-border flex items-center justify-center mb-5 text-scandi-muted">
+                    <span class="material-symbols-outlined text-[26px] text-scandi-muted">search_off</span>
+                </div>
+                <!-- Primary Title -->
+                <h2 class="text-lg font-semibold text-scandi-text mb-2 tracking-tight">
+                    Ningún gasto coincide
+                </h2>
+                <!-- Secondary Explanation -->
+                <p class="text-[13px] leading-relaxed text-scandi-muted max-w-[250px] mb-6 font-normal">
+                    Prueba con otra búsqueda o quita algún filtro para volver a ver tus movimientos.
+                </p>
+                <!-- Button: Limpiar filtros -->
+                <button
+                    class="h-11 px-5 rounded-xl bg-scandi-bg border border-scandi-border text-scandi-text hover:bg-[#F2ECE3] active:scale-[0.98] font-medium text-sm flex items-center gap-2 transition-all"
+                    id="reset-filter-action">
+                    <span class="material-symbols-outlined text-[18px] text-scandi-coral">restart_alt</span>
+                    <span>Limpiar filtros</span>
+                </button>
+            </section>
+            <!-- Frequent Search Tags -->
+            <section class="px-1 pt-1">
+                <p class="text-[11px] font-medium text-scandi-muted uppercase tracking-wider mb-2.5">BÚSQUEDAS
+                    FRECUENTES</p>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        class="quick-term px-3.5 py-2 rounded-xl bg-scandi-card border border-scandi-border text-scandi-text text-[13px] hover:border-scandi-coral/40 active:scale-95 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        Supermercado
+                    </button>
+                    <button
+                        class="quick-term px-3.5 py-2 rounded-xl bg-scandi-card border border-scandi-border text-scandi-text text-[13px] hover:border-scandi-coral/40 active:scale-95 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        Restaurante
+                    </button>
+                    <button
+                        class="quick-term px-3.5 py-2 rounded-xl bg-scandi-card border border-scandi-border text-scandi-text text-[13px] hover:border-scandi-coral/40 active:scale-95 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        Transporte
+                    </button>
+                </div>
+            </section>
+            <!-- Floating Action Button (+) with Coral Accent -->
+            <div class="fixed bottom-6 right-5 z-20">
+                <button aria-label="Añadir nuevo gasto"
+                    class="w-14 h-14 rounded-full bg-scandi-coral text-white shadow-[0_4px_14px_rgba(224,90,69,0.35)] flex items-center justify-center transition-all duration-150 active:scale-95 hover:bg-scandi-coral-dark">
+                    <span class="material-symbols-outlined text-[28px]">add</span>
+                </button>
+            </div>
+        </div>
+        <script>
+            (function () {
+                const input = document.getElementById('expense-search-input');
+                const clearBtn = document.getElementById('clear-search-btn');
+                const resetBtn = document.getElementById('reset-filter-action');
+                const chipRemove = document.getElementById('chip-remove-tag');
+                const quickTerms = document.querySelectorAll('.quick-term');
+
+                function resetSearch() {
+                    if (input) {
+                        input.value = '';
+                        input.focus();
+                    }
+                }
+
+                if (clearBtn) clearBtn.addEventListener('click', resetSearch);
+                if (resetBtn) resetBtn.addEventListener('click', resetSearch);
+                if (chipRemove) chipRemove.addEventListener('click', resetSearch);
+
+                quickTerms.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (input) {
+                            input.value = btn.innerText.trim();
+                        }
+                    });
+                });
+            })();
+        </script>
+    </main>
+</body>
+
+</html>

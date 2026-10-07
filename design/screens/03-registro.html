@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html class="h-full" lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport">
+    <meta content="mobile_stack" name="shell-type">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        @layer base {
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior-y: none;
+                font-family: 'Inter', sans-serif;
+            }
+
+            .pb-safe {
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            .pt-safe {
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+
+            main>:first-child {
+                margin-top: 0 !important;
+            }
+
+            main>:last-child {
+                margin-bottom: 0 !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+        id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary": "#29695c", "surface-variant": "#e6e2df", "on-tertiary-container": "#fffbff", "on-error-container": "#93000a", "on-primary-fixed": "#400200", "surface-container-highest": "#e6e2df", "surface-container": "#f2edeb", "primary-fixed": "#ffdad4", "tertiary-fixed": "#f0dfda", "tertiary-container": "#7f726e", "secondary-container": "#acecdc", "secondary-fixed-dim": "#93d3c3", "surface": "#fdf8f6", "on-secondary-fixed": "#00201a", "background": "#fdf8f6", "surface-dim": "#ddd9d7", "on-secondary-fixed-variant": "#055045", "surface-container-low": "#f7f3f0", "on-primary-container": "#fffbff", "surface-bright": "#fdf8f6", "error": "#ba1a1a", "on-primary": "#ffffff", "on-surface": "#1c1b1a", "on-tertiary-fixed": "#221a17", "outline": "#8c716c", "on-error": "#ffffff", "surface-tint": "#ab3423", "surface-container-high": "#ece7e5", "tertiary": "#655956", "surface-container-lowest": "#ffffff", "on-surface-variant": "#58413d", "on-secondary": "#ffffff", "primary-container": "#c94a36", "inverse-primary": "#ffb4a7", "on-tertiary-fixed-variant": "#4f4441", "on-background": "#1c1b1a", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#8a1c0e", "secondary-fixed": "#afefdf", "error-container": "#ffdad6", "outline-variant": "#e0bfb9", "primary-fixed-dim": "#ffb4a7", "inverse-surface": "#31302f", "inverse-on-surface": "#f4f0ee", "on-secondary-container": "#2d6d60", "tertiary-fixed-dim": "#d3c3bf", "primary": "#a83221" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "gutter": "1rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "margin": "1.25rem", "space-md": "1rem", "space-xl": "2rem" }, fontFamily: { "label-sm": ["Inter"], "body-md": ["Inter"], "caption": ["Inter"], "display-lg": ["Inter"], "numeric-md": ["Inter"], "body-sm": ["Inter"], "numeric-lg": ["Inter"], "headline-lg": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "numeric-hero": ["Inter"], "body-lg": ["Inter"], "headline-sm": ["Inter"] }, fontSize: { "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }], "body-md": ["15px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }], "caption": ["11px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "500" }], "display-lg": ["34px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "600" }], "numeric-md": ["15px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "500" }], "body-sm": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "400" }], "numeric-lg": ["20px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-lg": ["26px", { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "600" }], "headline-md": ["20px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }], "numeric-hero": ["32px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "600" }], "body-lg": ["17px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }], "headline-sm": ["17px", { lineHeight: "22px", letterSpacing: "-0.005em", fontWeight: "600" }] } } } };</script>
+</head>
+
+<body
+    class="min-h-full bg-surface text-on-surface flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe">
+        <div class="h-16 px-margin flex items-center justify-between"><a aria-label="Volver"
+                class="min-w-[44px] min-h-[44px] -ml-2.5 flex items-center justify-center rounded-full text-on-surface hover:text-on-surface-variant transition-colors"
+                href="#" onclick="history.back(); return false;"><span
+                    class="material-symbols-outlined text-[24px]">arrow_back</span></a>
+            <div class="flex-1 px-space-xs">
+                <h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Sign In</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span
+                    class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+        </div>
+    </header>
+    <main class="flex-1 flex flex-col relative w-full px-margin pt-16 pb-safe bg-surface">
+        <div class="flex flex-col w-full pb-8">
+            <div class="flex flex-col mb-6">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+                    <span class="font-caption text-caption text-secondary uppercase tracking-widest">Cuentas
+                        Claras</span>
+                </div>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface">Crea tu cuenta</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                    Toma el control sereno e intuitivo de tus finanzas personales diarias.
+                </p>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm mb-6 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-secondary-container/40 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-secondary text-[24px]">spa</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-label-md text-label-md text-on-surface font-semibold truncate">Espacio financiero
+                        personal</p>
+                    <p class="font-body-sm text-body-sm text-tertiary">Privado, sin publicidad y pensado para tu
+                        tranquilidad.</p>
+                </div>
+            </div>
+            <form class="flex flex-col gap-5" novalidate="" onsubmit="event.preventDefault();">
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface" for="reg-email">
+                        Correo electrónico
+                    </label>
+                    <div class="relative flex items-center">
+                        <input autocomplete="email"
+                            class="w-full h-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl px-4 shadow-sm focus:outline-none focus:shadow-md transition-shadow"
+                            id="reg-email" placeholder="tu@correo.com" required="" type="email">
+                        <div class="absolute right-3.5 flex items-center pointer-events-none text-tertiary">
+                            <span class="material-symbols-outlined text-[20px]">alternate_email</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface" for="reg-password">
+                        Contraseña
+                    </label>
+                    <div class="relative flex items-center">
+                        <input autocomplete="new-password"
+                            class="w-full h-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl pl-4 pr-12 shadow-sm focus:outline-none focus:shadow-md transition-shadow"
+                            id="reg-password" placeholder="••••••••••••" required="" type="password">
+                        <button aria-label="Mostrar u ocultar contraseña"
+                            class="absolute right-1 w-11 h-11 flex items-center justify-center text-tertiary hover:text-on-surface active:scale-95 transition-all rounded-full"
+                            id="togglePassword" type="button">
+                            <span class="material-symbols-outlined text-[22px]" id="eyeIcon">visibility</span>
+                        </button>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-tertiary px-1 leading-snug">
+                        Mínimo 8 caracteres, con una letra, un número y un carácter especial
+                    </p>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface" for="reg-name">
+                        Nombre
+                    </label>
+                    <input autocomplete="given-name"
+                        class="w-full h-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl px-4 shadow-sm focus:outline-none focus:shadow-md transition-shadow"
+                        id="reg-name" placeholder="Tu nombre de pila" required="" type="text">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="font-label-md text-label-md text-on-surface" for="reg-surname">
+                            Apellidos
+                        </label>
+                        <span
+                            class="font-caption text-caption text-tertiary bg-surface-container-high px-2 py-0.5 rounded-full">
+                            opcional
+                        </span>
+                    </div>
+                    <input autocomplete="family-name"
+                        class="w-full h-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl px-4 shadow-sm focus:outline-none focus:shadow-md transition-shadow"
+                        id="reg-surname" placeholder="Tus apellidos" type="text">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface" for="reg-country">
+                        País
+                    </label>
+                    <div class="relative flex items-center">
+                        <select
+                            class="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl pl-4 pr-11 shadow-sm focus:outline-none focus:shadow-md appearance-none transition-shadow cursor-pointer"
+                            id="reg-country">
+                            <option selected="" value="ES">España</option>
+                            <option value="PT">Portugal</option>
+                            <option value="FR">Francia</option>
+                            <option value="IT">Italia</option>
+                            <option value="DE">Alemania</option>
+                            <option value="MX">México</option>
+                            <option value="CO">Colombia</option>
+                            <option value="AR">Argentina</option>
+                            <option value="CL">Chile</option>
+                        </select>
+                        <div class="absolute right-3.5 flex items-center pointer-events-none text-tertiary">
+                            <span class="material-symbols-outlined text-[22px]">keyboard_arrow_down</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-on-surface" for="reg-currency">
+                        Moneda
+                    </label>
+                    <div class="relative flex items-center">
+                        <select
+                            class="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl pl-4 pr-11 shadow-sm focus:outline-none focus:shadow-md appearance-none transition-shadow cursor-pointer"
+                            id="reg-currency">
+                            <option selected="" value="EUR">Euro (€)</option>
+                            <option value="USD">Dólar estadounidense ($)</option>
+                            <option value="GBP">Libra esterlina (£)</option>
+                            <option value="CHF">Franco suizo (CHF)</option>
+                            <option value="MXN">Peso mexicano ($)</option>
+                            <option value="COP">Peso colombiano ($)</option>
+                        </select>
+                        <div class="absolute right-3.5 flex items-center pointer-events-none text-tertiary">
+                            <span class="material-symbols-outlined text-[22px]">keyboard_arrow_down</span>
+                        </div>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-tertiary px-1">
+                        No podrás cambiarla más adelante
+                    </p>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="font-label-md text-label-md text-on-surface" for="reg-gender">
+                            Sexo
+                        </label>
+                        <span
+                            class="font-caption text-caption text-tertiary bg-surface-container-high px-2 py-0.5 rounded-full">
+                            opcional
+                        </span>
+                    </div>
+                    <div class="relative flex items-center">
+                        <select
+                            class="w-full h-12 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl pl-4 pr-11 shadow-sm focus:outline-none focus:shadow-md appearance-none transition-shadow cursor-pointer"
+                            id="reg-gender">
+                            <option selected="" value="no_answer">Prefiero no indicarlo</option>
+                            <option value="female">Femenino</option>
+                            <option value="male">Masculino</option>
+                            <option value="non_binary">No binario</option>
+                            <option value="other">Otro</option>
+                        </select>
+                        <div class="absolute right-3.5 flex items-center pointer-events-none text-tertiary">
+                            <span class="material-symbols-outlined text-[22px]">keyboard_arrow_down</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-3 flex flex-col gap-3">
+                    <button
+                        class="w-full h-12 bg-primary text-on-primary font-label-md text-label-md rounded-xl flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.99] transition-all cursor-pointer font-medium tracking-wide"
+                        type="submit">
+                        <span>Crear cuenta</span>
+                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                    <div class="flex items-center justify-center text-center mt-2 py-2">
+                        <span class="font-body-md text-body-md text-tertiary">¿Ya tienes cuenta?&nbsp;</span>
+                        <a class="min-h-[44px] inline-flex items-center font-label-md text-label-md text-secondary font-semibold hover:text-primary transition-colors focus:outline-none"
+                            href="#">
+                            Entrar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <script>
+            (function () {
+                const toggleBtn = document.getElementById('togglePassword');
+                const pwdInput = document.getElementById('reg-password');
+                const eyeIcon = document.getElementById('eyeIcon');
+
+                if (toggleBtn && pwdInput && eyeIcon) {
+                    toggleBtn.addEventListener('click', function () {
+                        const isPassword = pwdInput.type === 'password';
+                        pwdInput.type = isPassword ? 'text' : 'password';
+                        eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+                    });
+                }
+            })();
+        </script>
+    </main>
+</body>
+
+</html>
