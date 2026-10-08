@@ -182,7 +182,7 @@ orientativa.**
 | `data-model.md` | Esquema completo: tipos, claves, índices, vista, cascadas |
 | `contracts/openapi.yaml` | Contrato de la API: 19 operaciones |
 | `tasks.md` | 109 tareas con dependencias y criterios de terminación |
-| `flujo-tokens.md` | Ciclo completo de la sesión, con todos sus caminos |
+| `Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos |
 
 En la raíz, además:
 

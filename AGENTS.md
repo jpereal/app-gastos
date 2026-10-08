@@ -86,7 +86,7 @@ Todo está en `specs/001-gastos-v1/`.
 | `data-model.md` | Para cualquier cosa que toque la base de datos |
 | `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `flujo-tokens.md` | Para cualquier cosa relacionada con la sesión |
+| `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
@@ -127,6 +127,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 |---|---|
 | `npm install` o `yarn` | `pnpm`. El repositorio usa pnpm workspaces |
 | Añadir una dependencia sin decirlo | Propónla, explica qué resuelve, espera confirmación |
+| Crear un segundo `.env` dentro de `apps/api/` | **Uno solo, en la raíz.** Si NestJS o Prisma no lo encuentran, se les configura la ruta, no se duplica el fichero |
 | Redeclarar en el frontend un tipo que ya existe en el backend | Impórtalo de `packages/shared` |
 | Actualizar Angular a la versión 22 | Se usa la 21 deliberadamente. Está en `research.md` D-11 |
 

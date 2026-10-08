@@ -1,10 +1,14 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.7.0
+**Versión:** 1.8.0
 **Fecha:** 2026-09-28
 **Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.8.0** — Se fija un único `.env` en la raíz del monorepo y se
+> recoge la configuración que NestJS y Prisma necesitan para encontrarlo
+> (apartado 9).
+>
 > **Cambios en 1.7.0** — Se añade `DATABASE_URL_UNPOOLED` (apartado 9): Neon
 > con Prisma requiere una conexión agrupada para la aplicación y una directa
 > para las migraciones.
@@ -577,6 +581,23 @@ Todo por variables de entorno, con `.env.example` en el repositorio y `.env` en
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones |
 | `CORS_ORIGIN` | Origen exacto del frontend |
 | `NODE_ENV` | Entorno |
+
+**Un solo `.env`, en la raíz del monorepo.** Es donde lo busca
+`docker-compose`, que necesita las credenciales de PostgreSQL. Colocarlo en
+`apps/api/` obligaría a duplicarlas.
+
+Esto tiene una consecuencia que hay que resolver explícitamente: **NestJS y la
+CLI de Prisma buscan `.env` en su propio directorio**, y al ejecutarse con
+`pnpm --filter api ...` ese directorio es `apps/api`, de modo que no lo
+encuentran. Hay que apuntarlos a la raíz:
+
+- **NestJS:** `ConfigModule.forRoot({ envFilePath: '../../.env' })`
+- **Prisma:** se declara la ruta en su configuración, o se envuelven los
+  comandos de la CLI con `dotenv-cli` apuntando a `../../.env`
+
+Sin esto, el arranque falla por variables ausentes y la salida más fácil —crear
+un segundo `.env` dentro de `apps/api/`— deja las credenciales duplicadas en dos
+ficheros que se desincronizan.
 
 **Neon exige dos cadenas de conexión.** La agrupada reparte muchas conexiones
 cortas, que es lo que hace la aplicación; las migraciones, en cambio, necesitan
