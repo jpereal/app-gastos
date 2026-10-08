@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 1.1.0
+version: 1.2.0
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -147,9 +147,11 @@ spacing:
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
 >
-> **Versión 1.1.0.** Corregida respecto a la exportación original de Stitch:
+> **Versión 1.2.0.** Corregida respecto a la exportación original de Stitch:
 > una sola paleta, escala de radios alineada con el código real, estados que
-> faltaban, y eliminadas funcionalidades que no existen en este producto.
+> faltaban, y eliminadas funcionalidades que no existen en este producto. En
+> 1.2.0 se fija el orden de botones en los diálogos (§8), tras detectar que la
+> pantalla de eliminar cuenta ponía la acción irreversible en primera posición.
 
 ---
 
@@ -409,7 +411,11 @@ Tarjeta blanca centrada, radio 12px, relleno 24px, sombra de modal, fondo
 oscurecido con desenfoque.
 
 - Título en `headline-sm`, cuerpo en `body-md` sobre `tertiary`.
-- Dos botones: secundario a la izquierda, acción a la derecha.
+- **Dos botones, siempre en el mismo orden: secundario primero (izquierda o
+  arriba), acción después (derecha o abajo).** Esto no es una preferencia
+  estética: en un diálogo destructivo, la acción irreversible **nunca** ocupa la
+  posición por defecto, que es donde el dedo va solo. El mismo orden se aplica en
+  los tres diálogos, sin excepción.
 - **El diálogo de eliminar cuenta lleva más peso visual que los demás**: más
   espacio, aviso en `error-container` con texto en `on-error-container`, y campo
   de contraseña obligatorio. Es irreversible y debe notarse.

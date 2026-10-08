@@ -281,6 +281,21 @@ Fields must look clearly non-editable: no input borders, no cursor affordance.
 Also produce a second variant showing the EDIT state: the same screen with the
 fields now as real editable inputs, the amount as a large editable number, and
 the bottom button reading "Guardar cambios" with a "Cancelar" text button below.
+
+Produce TWO variants of this screen:
+
+VARIANT A — READ-ONLY detail. Title "Detalle del gasto". The amount is
+static text, not an input. All fields are read-only rows: a small label in
+secondary colour and the value in primary colour. No input borders, no
+cursor affordance. Bottom: primary button "Editar" and a destructive text
+button "Eliminar gasto" below it.
+
+VARIANT B — EDIT mode. Same screen with the fields as real editable inputs
+and the amount as a large editable number. Bottom button "Guardar cambios"
+with a "Cancelar" text button below.
+
+The third category level is a SELECT from a fixed catalogue, never a free
+text field.
 ```
 
 ### Pantalla 8 · Filtros y búsqueda
