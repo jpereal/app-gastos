@@ -1,8 +1,12 @@
 # Tareas — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.0.0
-**Fecha:** 2026-09-28
+**Versión:** 1.1.0
+**Fecha:** 2026-10-08
+
+> **Cambios en 1.1.0** — Las fases 0 a 6 se desarrollan
+> contra la rama `dev` de Neon. T004 escribe el `docker-compose.yml` pero su
+> verificación se difiere a la Fase 7, donde Docker es necesario de todos modos.
 **Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0, `research.md` v1.3.0, `data-model.md` v1.2.0, `contracts/openapi.yaml` v1.1.0
 
 ---
@@ -44,6 +48,12 @@ punta. Al cerrar la fase 3 ya existe una aplicación utilizable.
 **109 tareas.** Ninguna está bloqueada: el catálogo de categorías ya está
 resuelto.
 
+**Entorno de base de datos.** Las fases 0 a 6 se desarrollan contra la rama `dev`
+de Neon. Trabajar contra Neon desde el principio hace que sus particularidades
+—conexión agrupada, SSL, arranque en frío tras inactividad— aparezcan durante el
+desarrollo y no al desplegar. Docker solo se necesita instalado en la Fase 7,
+para construir las imágenes.
+
 ---
 
 ## Fase 0 · Fundamentos
@@ -60,9 +70,14 @@ resuelto.
   `packages/shared/package.json`, `src/index.ts` · Req: — · Dep: T002
   ✓ El paquete compila y no declara ninguna dependencia de runtime
 
-- [ ] **T004** [P] · PostgreSQL local con Docker Compose
+- [ ] **T004** [P] · Escribir `docker-compose.yml` para PostgreSQL local
   `docker-compose.yml` · Req: — · Dep: —
-  ✓ `docker compose up` levanta Postgres 17 y se conecta con `psql`
+  ✓ El fichero declara Postgres 17 con las credenciales leídas del `.env`
+  ⚠ **Verificación diferida a la Fase 7.** Las fases 0 a 6 se desarrollan contra
+  la rama `dev` de Neon, de modo que Docker no hace falta instalado todavía. El
+  fichero se escribe ahora para que quede en el repositorio; que
+  `docker compose up` arranque se comprueba al llegar a T107, donde Docker es
+  imprescindible de todos modos
 
 - [ ] **T005** [P] · Plantilla de variables de entorno
   `.env.example`, `.gitignore` · Req: — · Dep: —
@@ -101,8 +116,9 @@ resuelto.
 ## Fase 1 · Base de datos
 
 - [ ] **T013** · Instalar y conectar Prisma
-  `apps/api/prisma/schema.prisma` · Req: — · Dep: T004, T008
-  ✓ `prisma db pull` conecta contra la base local sin error
+  `apps/api/prisma/schema.prisma` · Req: — · Dep: T008
+  ✓ `prisma db pull` conecta contra la rama `dev` de Neon sin error
+  ✓ El bloque `datasource` declara `url` (agrupada) y `directUrl` (directa)
 
 - [ ] **T014** [P] · Modelos de catálogo
   `prisma/schema.prisma` · Req: RF-017 · Dep: T013

@@ -26,11 +26,11 @@ Las razones de cada elección, con sus alternativas descartadas, están en
 
 ## Requisitos previos
 
-| Herramienta | Versión | Comprobar con |
-|---|---|---|
-| Node.js | 22 LTS | `node --version` |
-| pnpm | 10.x | `pnpm --version` |
-| Docker | cualquiera reciente | `docker --version` |
+| Herramienta | Versión | Comprobar con | Cuándo |
+|---|---|---|---|
+| Node.js | 22 LTS | `node --version` | Desde el principio |
+| pnpm | 10.x | `pnpm --version` | Desde el principio |
+| Docker | cualquiera reciente | `docker --version` | **Solo desde la Fase 7**, para construir las imágenes |
 
 Si no tienes pnpm, actívalo con Corepack en lugar de instalarlo a mano:
 
@@ -70,14 +70,21 @@ openssl rand -base64 48
 > intencionado: arrancar con un valor por defecto para `JWT_SECRET` es la clase
 > de error que nadie detecta hasta que es tarde.
 
-### 3. Levantar la base de datos
+### 3. Apuntar a la base de datos
 
-En desarrollo diario se usa un PostgreSQL local, para no consumir la capa
-gratuita de Neon:
+El desarrollo va contra la rama `dev` de Neon. Copia sus dos cadenas de conexión
+al `.env` y listo: no hay nada que levantar.
+
+**Docker es opcional hasta la Fase 7.** El `docker-compose.yml` del repositorio
+levanta un PostgreSQL local equivalente si lo prefieres:
 
 ```bash
 docker compose up -d
 ```
+
+Trabajar contra Neon desde el principio tiene una ventaja concreta: sus
+particularidades —conexión agrupada, SSL, arranque en frío tras inactividad—
+aparecen durante el desarrollo y no el día del despliegue.
 
 ### 4. Aplicar migraciones y sembrar
 
