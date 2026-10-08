@@ -39,6 +39,7 @@ Esta carpeta está excluida de `tsconfig`, de ESLint y de Prettier.
 
 | Fichero | Estado | Uso |
 |---|---|---|
+| `03-registro.html` | 🟡 Utilizable con correcciones | Composición y valores |
 | `04-panel.html` | 🟡 Utilizable con correcciones | Composición y valores |
 | `05-panel-vacio.html` | 🟡 Utilizable con correcciones | Composición y valores |
 | `06-nuevo-gasto.html` | 🟡 Utilizable con correcciones | Composición y valores. Categorías falsas |
@@ -166,6 +167,29 @@ Aparecen en el HTML y **no deben implementarse**.
 ---
 
 ## 🟡 Correcciones por fichero
+
+### `03-registro.html`
+
+**Sistema de diseño correcto.** De los mejores en contenido: los siete campos de
+RF-010 y RF-011 en orden, Apellidos y Sexo marcados `opcional`, el texto de ayuda
+de la contraseña coincide exactamente con RN-001, el aviso «No podrás cambiarla
+más adelante» bajo Moneda (RN-007) y el enlace a login.
+
+| Problema | Corrección |
+|---|---|
+| **La cabecera dice «Sign In»** | En inglés, y es el nombre de otra pantalla. Es «Crear cuenta» |
+| **Avatar de perfil en una pantalla sin sesión** | No hay usuario todavía. Fuera |
+| Opciones de sexo «Femenino», «Masculino», «No binario» | El catálogo es Mujer, Hombre, Otro (`data-model.md` §4.3) |
+| «Prefiero no indicarlo» con valor `no_answer` | Debe ser `<option value="">` y guardar **`NULL`**. No existe código para la no respuesta (§4.3) |
+| Campos **sin borde**, solo sombra: 1,05:1 contra el fondo | Borde `outline` `#8c716c`, que da 4,47:1 (§8, §9) |
+| «CUENTAS CLARAS» en mayúsculas con punto pulsante | Sentence case, sin decoración (§4) |
+| Tarjeta inventada «Espacio financiero personal» con icono `spa` | Texto de relleno (§4) |
+| Subtítulo «Toma el control sereno e intuitivo…» | Texto de relleno (§4) |
+| La flecha de volver es un `<a href="#">` | Debe ser `<button>` (§9) |
+| Carga la tipografía de Material cuatro veces | Solo SVG en línea (§10) |
+
+Los catálogos de país y moneda están recortados (9 y 6 entradas). Irrelevante en
+una maqueta: en la aplicación vienen del API.
 
 ### `06-nuevo-gasto.html`
 
@@ -333,8 +357,11 @@ Para los ficheros `08-*`, añade:
   campos bloqueados y botón «Editar», y modo edición. Ahora solo existe el
   segundo. Alternativamente, implementar el modo consulta sin referencia visual:
   es el mismo formulario con los campos bloqueados.
-- Revisar `01`, `02` y `03`, aún sin revisar en detalle. Las correcciones
-  generales de arriba les aplican igualmente.
+- ~~Decidir si «No binario» entra en el catálogo de sexo~~ **Resuelto el
+  2026-10-08:** se mantienen tres valores (Mujer, Hombre, Otro). Ampliarlo queda
+  para una versión posterior.
+- Revisar `01-landing` y `02-login`, aún sin revisar en detalle. Son las más
+  simples; las correcciones generales de arriba les aplican igualmente.
 
 ## Lección aprendida
 
