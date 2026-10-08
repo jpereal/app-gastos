@@ -86,7 +86,7 @@ Todo está en `specs/001-gastos-v1/`.
 | `data-model.md` | Para cualquier cosa que toque la base de datos |
 | `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
+| `flujo-tokens.md` | Para cualquier cosa relacionada con la sesión |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
@@ -158,6 +158,10 @@ pnpm lint
 pnpm --filter api test
 pnpm --filter web test
 ```
+
+**Las migraciones usan la conexión directa**, no la agrupada. `schema.prisma`
+declara `directUrl = env("DATABASE_URL_UNPOOLED")`. Si una migración falla con un
+error de conexión contra Neon, es que está usando la cadena con `-pooler`.
 
 **Cuatro elementos no son expresables en `schema.prisma`** y requieren
 `--create-only` con SQL escrito a mano: la vista `v_categoria_plana`, las

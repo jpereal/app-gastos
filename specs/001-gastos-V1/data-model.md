@@ -1,10 +1,13 @@
 # Modelo de datos — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.3.0
+**Versión:** 1.4.0
 **Fecha:** 2026-09-28
 **Documentos de referencia:** `spec.md` v1.4.0, `plan.md` v1.5.0, `research.md` v1.3.0
 
+> **Cambios en 1.4.0** — Se añade el bloque `datasource` con `directUrl`
+> (apartado 10): Neon requiere una conexión directa para migrar.
+>
 > **Cambios en 1.3.0** — Corregido el extracto de Prisma: los campos van en
 > `camelCase` con `@map` por columna. La versión anterior solo mapeaba el nombre
 > de la tabla, lo que habría filtrado `snake_case` a todo el código TypeScript.
@@ -186,6 +189,11 @@ Valores: `(1, 'Mujer')`, `(2, 'Hombre')`, `(3, 'Otro')`.
 se almacena como `NULL` en `f_usuario.cod_sexo` (RF-011). Un código específico
 para la no respuesta añadiría una segunda forma de representar lo mismo, porque
 `NULL` ya es la ausencia de dato.
+
+**Tres valores, decidido expresamente.** Se valoró añadir «No binario» como
+cuarto valor y se decidió mantener los tres. Ampliar el catálogo más adelante no
+tiene coste: es una fila nueva en la siembra, sin cambio de esquema ni migración
+de datos.
 
 ### 4.4 · `d_categoria`
 
@@ -655,6 +663,16 @@ Lo que se declara en `schema.prisma` y lo que va en migraciones escritas a mano
 | Función `f_unaccent` e índice GIN | Migración a mano |
 | Vista `v_categoria_plana` | Migración a mano |
 | Función y disparadores de auditoría | Migración a mano |
+
+El bloque `datasource` declara las dos conexiones:
+
+```prisma
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")            // agrupada, para la aplicación
+  directUrl = env("DATABASE_URL_UNPOOLED")   // directa, para las migraciones
+}
+```
 
 Extracto representativo:
 

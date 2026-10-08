@@ -1,10 +1,14 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.6.0
+**Versión:** 1.7.0
 **Fecha:** 2026-09-28
 **Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.7.0** — Se añade `DATABASE_URL_UNPOOLED` (apartado 9): Neon
+> con Prisma requiere una conexión agrupada para la aplicación y una directa
+> para las migraciones.
+>
 > **Cambios en 1.6.0** — Corregida la nomenclatura del contrato de API: es
 > `camelCase`, no `snake_case` como decía el apartado 7.1. El contrato siempre
 > usó `camelCase` y es la autoridad. Detalle en `CONVENTIONS.md`.
@@ -567,11 +571,29 @@ Todo por variables de entorno, con `.env.example` en el repositorio y `.env` en
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Cadena de conexión |
+| `DATABASE_URL` | Cadena de conexión **agrupada** (host con `-pooler`). La usa la aplicación |
+| `DATABASE_URL_UNPOOLED` | Cadena **directa** (sin `-pooler`). La usa la CLI de Prisma para las migraciones |
 | `JWT_SECRET` | Clave de firma |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones |
 | `CORS_ORIGIN` | Origen exacto del frontend |
 | `NODE_ENV` | Entorno |
+
+**Neon exige dos cadenas de conexión.** La agrupada reparte muchas conexiones
+cortas, que es lo que hace la aplicación; las migraciones, en cambio, necesitan
+una conexión directa y persistente, y el agrupador las rompe. Con una sola
+cadena agrupada la aplicación funciona y **las migraciones fallan con errores
+difíciles de interpretar**. En `schema.prisma`:
+
+```prisma
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+```
+
+En desarrollo local, contra el PostgreSQL de Docker, ambas apuntan al mismo
+sitio: no hay agrupador.
 
 **La aplicación no arranca si falta una variable obligatoria.** Se valida el
 entorno al inicio con un esquema y se falla de forma ruidosa. Arrancar con un

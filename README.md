@@ -182,7 +182,7 @@ orientativa.**
 | `data-model.md` | Esquema completo: tipos, claves, índices, vista, cascadas |
 | `contracts/openapi.yaml` | Contrato de la API: 19 operaciones |
 | `tasks.md` | 109 tareas con dependencias y criterios de terminación |
-| `Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos |
+| `flujo-tokens.md` | Ciclo completo de la sesión, con todos sus caminos |
 
 En la raíz, además:
 
@@ -195,12 +195,18 @@ En la raíz, además:
 
 | Variable | Uso | Ejemplo |
 |---|---|---|
-| `DATABASE_URL` | Cadena de conexión | `postgresql://...` |
+| `DATABASE_URL` | Conexión **agrupada**, para la aplicación | `postgresql://…-pooler…` |
+| `DATABASE_URL_UNPOOLED` | Conexión **directa**, para las migraciones | `postgresql://…` sin `-pooler` |
 | `JWT_SECRET` | Clave de firma de los tokens | Genérala con `openssl` |
 | `JWT_ACCESS_TTL` | Vida del token de acceso | `15m` |
 | `JWT_REFRESH_TTL` | Vida del token de refresco | `7d` |
 | `CORS_ORIGIN` | Origen exacto del frontend | `http://localhost:4200` |
 | `NODE_ENV` | Entorno | `development` |
+
+**Dos cadenas de conexión, no una.** Neon da ambas: la agrupada lleva `-pooler`
+en el host y la usa la aplicación; la directa no lo lleva y la usa la CLI de
+Prisma para migrar. Con una sola cadena agrupada la aplicación arranca bien y
+**las migraciones fallan**. En local, contra Docker, ambas apuntan al mismo sitio.
 
 **`.env` nunca se comete.** Está en `.gitignore` desde el primer commit, y
 `.env.example` lleva los nombres con valores ficticios.
@@ -232,6 +238,12 @@ en papel mojado.
 **La primera consulta tarda casi un segundo contra Neon.**
 No es un fallo. La capa gratuita suspende la instancia por inactividad y la
 primera conexión la despierta. En local con Docker no ocurre.
+
+**Las migraciones fallan contra Neon con un error de conexión o de advisory
+lock.**
+Estás usando la cadena agrupada para migrar. `DATABASE_URL_UNPOOLED` debe ser la
+directa, sin `-pooler` en el host, y `schema.prisma` debe declararla en
+`directUrl`.
 
 **Prisma avisa de una derivación del esquema y propone reiniciar la base de
 datos.**
