@@ -88,6 +88,8 @@ Todo está en `specs/001-gastos-v1/`.
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
 | `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
+| `DESIGN.md` | Valores de diseño. En la raíz. Vinculante para el frontend |
+| `REVIEW.md` | **No es para ti.** Son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
 17 decisiones están ahí con su alternativa descartada y su motivo. Proponer la
@@ -294,6 +296,28 @@ elementos.
 
 **Inventar el diseño visual.** Hay una dirección de diseño definida. No improvises
 paleta, tipografía ni espaciado, y no uses emojis como iconos.
+
+---
+
+## Hay un revisor independiente
+
+Otro agente revisa este código en los cierres de fase y en seis tareas de
+control (T031, T038, T039, T056, T061, T065, T101). **No escribe código: solo
+reporta hallazgos.**
+
+Eso significa dos cosas para ti:
+
+**Los arreglos son tuyos.** Cuando llegue un informe de revisión, cada hallazgo
+se corrige en un commit propio, con el identificador de la tarea afectada y una
+nota de que viene de revisión:
+
+```
+T042: corrige el filtro de categoría contra la vista plana (revisión F3)
+```
+
+**El commit por tarea importa más de lo que parece.** El revisor usa el historial
+para saber qué tarea implementó qué. Un commit que mezcla dos tareas, o un
+mensaje sin identificador, le deja sin referencia.
 
 ---
 

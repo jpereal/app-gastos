@@ -195,6 +195,9 @@ En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
+- **`DESIGN.md`** — valores de diseño: paleta, tipografía, componentes.
+- **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
+  construye. El revisor es de solo lectura: reporta, no arregla.
 
 ---
 
