@@ -194,6 +194,53 @@ alcance no acordado, y da igual que sea útil.
 - Los 147 nodos de categoría cargados, y el bloque de verificación no falla
 - **No hay columna numérica de fecha.** Se descartó
 
+**Cómo verificar la base de datos.** Leer el SQL de una migración no es lo mismo
+que comprobar que hace lo que dice. No necesitas ninguna herramienta adicional:
+`psql` con la cadena de conexión directa basta.
+
+```bash
+# El disparador debe restaurar created_at, no actualizarlo
+psql "$DATABASE_URL_UNPOOLED" -c "
+  BEGIN;
+  INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda,
+                       cod_categoria, fecha_gasto)
+  SELECT id_user, 'prueba revisión', 10.00, cod_moneda, 10000, CURRENT_DATE
+  FROM f_usuario LIMIT 1
+  RETURNING id_gasto, created_at \gset
+  UPDATE f_gasto SET created_at = '2000-01-01', dsc_gasto = 'cambiado'
+  WHERE id_gasto = :id_gasto;
+  SELECT created_at, updated_at FROM f_gasto WHERE id_gasto = :id_gasto;
+  ROLLBACK;"
+
+# Las restricciones deben rechazar lo que no es válido.
+# Las tres sentencias deben FALLAR; si alguna pasa, es un hallazgo.
+psql "$DATABASE_URL_UNPOOLED" -c "
+  INSERT INTO d_categoria (cod_categoria, cod_padre, nivel, dsc_categoria)
+  VALUES (999999, NULL, 2, 'huérfana de nivel 2');"
+
+psql "$DATABASE_URL_UNPOOLED" -c "
+  INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda,
+                       cod_categoria, fecha_gasto)
+  SELECT id_user, 'importe cero', 0, cod_moneda, 10000, CURRENT_DATE
+  FROM f_usuario LIMIT 1;"
+
+# Catálogos cargados: 11 / 43 / 93
+psql "$DATABASE_URL_UNPOOLED" -c "
+  SELECT nivel, count(*) FROM d_categoria GROUP BY nivel ORDER BY nivel;"
+
+# La vista debe resolver los tres niveles de un nodo hoja
+psql "$DATABASE_URL_UNPOOLED" -c "
+  SELECT * FROM v_categoria_plana WHERE cod_categoria = 10101;"
+
+# El índice de orden debe existir con los tres criterios descendentes
+psql "$DATABASE_URL_UNPOOLED" -c "
+  SELECT indexdef FROM pg_indexes WHERE tablename = 'f_gasto';"
+```
+
+**Usa siempre `DATABASE_URL_UNPOOLED`** y envuelve en `BEGIN … ROLLBACK` todo lo
+que escriba. No dejas rastro y no has modificado nada: sigues siendo de solo
+lectura.
+
 ### Fase 2 · Sesión (T030–T059)
 
 - argon2id, no bcrypt ni nada más débil
