@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "pretest": "pnpm --filter @gastos/shared build",
     "test": "ng test --watch=false"
   },
   "private": true,
