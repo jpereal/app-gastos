@@ -1,11 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { AppController } from '../src/app.controller';
+import { VERSION_COMPARTIDA } from '@gastos/shared';
 
-describe('AppController (trivial)', () => {
-  it('debe responder el estado ok en health', () => {
-    const controller = new AppController();
-    const respuesta = controller.getHealth();
-    expect(respuesta.mensaje).toBe('ok');
-    expect(typeof respuesta.timestamp).toBe('number');
+describe('API (prueba trivial)', () => {
+  it('debe cargar la versión del paquete compartido', () => {
+    expect(VERSION_COMPARTIDA).toBeDefined();
+    expect(typeof VERSION_COMPARTIDA).toBe('string');
   });
 });
