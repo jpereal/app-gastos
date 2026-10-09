@@ -5,3 +5,9 @@
  */
 
 export const VERSION_COMPARTIDA = '0.0.1';
+
+/**
+ * Importe monetario exacto según contrato OpenAPI.
+ * Siempre representado como cadena decimal con dos decimales (Principio III).
+ */
+export type Importe = string;
