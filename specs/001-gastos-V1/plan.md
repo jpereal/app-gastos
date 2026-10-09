@@ -1,10 +1,14 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.8.0
-**Fecha:** 2026-09-28
+**Versión:** 1.9.0
+**Fecha:** 2026-10-09
 **Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.9.0** — Se formalizan las variables de entorno de PostgreSQL
+> (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`) para el
+> servicio de base de datos local en `docker-compose.yml` (apartado 9).
+>
 > **Cambios en 1.8.0** — Se fija un único `.env` en la raíz del monorepo y se
 > recoge la configuración que NestJS y Prisma necesitan para encontrarlo
 > (apartado 9).
@@ -581,6 +585,10 @@ Todo por variables de entorno, con `.env.example` en el repositorio y `.env` en
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones |
 | `CORS_ORIGIN` | Origen exacto del frontend |
 | `NODE_ENV` | Entorno |
+| `POSTGRES_USER` | Usuario de PostgreSQL para desarrollo local con Docker |
+| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL para desarrollo local con Docker |
+| `POSTGRES_DB` | Base de datos de PostgreSQL para desarrollo local con Docker |
+| `POSTGRES_PORT` | Puerto expuesto de PostgreSQL para desarrollo local con Docker |
 
 **Un solo `.env`, en la raíz del monorepo.** Es donde lo busca
 `docker-compose`, que necesita las credenciales de PostgreSQL. Colocarlo en
