@@ -52,6 +52,7 @@ corepack prepare pnpm@latest --activate
 git clone <url-del-repositorio>
 cd gastos
 pnpm install
+pnpm build
 ```
 
 ### 2. Configurar el entorno
@@ -125,6 +126,9 @@ pnpm --filter api exec prisma generate        # Regenera el cliente tipado
 pnpm --filter api exec prisma migrate dev --name <nombre>
 pnpm --filter api exec prisma migrate dev --create-only --name <nombre>
 pnpm --filter api exec prisma migrate deploy   # En entornos desplegados
+
+# Compilación
+pnpm build
 
 # Calidad
 pnpm lint
