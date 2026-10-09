@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { VERSION_COMPARTIDA } from '@gastos/shared';
 import { App } from './app.component';
 
 describe('App', () => {
@@ -12,6 +13,11 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('debe tener acceso a la versión compartida', () => {
+    expect(VERSION_COMPARTIDA).toBeDefined();
+    expect(typeof VERSION_COMPARTIDA).toBe('string');
   });
 
   it('should render title', async () => {
