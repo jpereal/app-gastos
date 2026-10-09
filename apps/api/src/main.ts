@@ -9,12 +9,14 @@ dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
 
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { validarEntorno } from './config/env';
 
 async function bootstrap() {
+  const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
 
-  const puerto = process.env.PORT || 3000;
+  const puerto = config.PORT || 3000;
   await app.listen(puerto);
 }
 
