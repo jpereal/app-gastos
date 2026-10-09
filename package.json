@@ -2,5 +2,8 @@
   "name": "app-gastos",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@10.17.1"
+  "packageManager": "pnpm@10.17.1",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
 }
