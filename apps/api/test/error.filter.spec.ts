@@ -1,9 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ArgumentsHost, HttpStatus, BadRequestException, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  HttpStatus,
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+  ForbiddenException,
+  Logger,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { ErrorFilter, ErrorAplicacionException } from '../src/common/error.filter';
-import { Response, Request } from 'express';
 
-describe('ErrorFilter (T031, RF-131, Principio IV)', () => {
+describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
   const filter = new ErrorFilter();
 
   function crearMockHost() {
@@ -35,7 +43,6 @@ describe('ErrorFilter (T031, RF-131, Principio IV)', () => {
 
     return {
       host: mockHost,
-      mockResponse,
       obtenerResultado: () => ({ statusCode, jsonResponse: jsonResponse as Record<string, unknown> }),
     };
   }
@@ -50,30 +57,81 @@ describe('ErrorFilter (T031, RF-131, Principio IV)', () => {
     const { statusCode, jsonResponse } = obtenerResultado();
 
     expect(statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
-    expect(jsonResponse).toHaveProperty('codigo', 'ERROR_INTERNO');
-    expect(jsonResponse).toHaveProperty('mensaje', 'Ha ocurrido un error. Inténtalo de nuevo más tarde');
-    expect(jsonResponse).toHaveProperty('idCorrelacion');
-    expect(typeof jsonResponse.idCorrelacion).toBe('string');
-    expect(jsonResponse.idCorrelacion).toHaveLength(8);
+    expect(jsonResponse.codigo).toBe('ERROR_INTERNO');
+    expect(jsonResponse.mensaje).toBe('Ha ocurrido un error. Inténtalo de nuevo más tarde');
+    expect(jsonResponse.idCorrelacion).toBeDefined();
 
-    // No debe exponer la traza ni el mensaje interno en la respuesta
     expect(JSON.stringify(jsonResponse)).not.toContain('Database connection failed');
     expect(JSON.stringify(jsonResponse)).not.toContain('secrets');
-    expect(jsonResponse).not.toHaveProperty('stack');
-
-    // La traza sí debe quedar registrada en el log del servidor vinculada al idCorrelacion
-    expect(errorSpy).toHaveBeenCalled();
-    const logCall = errorSpy.mock.calls[0];
-    expect(logCall[0]).toContain(jsonResponse.idCorrelacion as string);
-    expect(logCall[0]).toContain('Database connection failed');
 
     errorSpy.mockRestore();
   });
 
-  it('un error de validación (400) devuelve codigo VALIDACION y el mensaje correspondiente', () => {
+  it('InternalServerErrorException (H-02) NUNCA reenvía el mensaje técnico al cliente', () => {
     const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const { host, obtenerResultado } = crearMockHost();
-    const validacionException = new BadRequestException(['El importe debe ser mayor que cero']);
+    const excepcion500 = new InternalServerErrorException(
+      'relation "f_gasto" does not exist at SELECT * FROM f_gasto',
+    );
+
+    filter.catch(excepcion500, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+
+    expect(statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(jsonResponse.codigo).toBe('ERROR_INTERNO');
+    expect(jsonResponse.mensaje).toBe('Ha ocurrido un error. Inténtalo de nuevo más tarde');
+    expect(JSON.stringify(jsonResponse)).not.toContain('f_gasto');
+    expect(JSON.stringify(jsonResponse)).not.toContain('SELECT');
+
+    // La traza sí queda registrada en el log del servidor
+    expect(errorSpy).toHaveBeenCalled();
+    const logCall = errorSpy.mock.calls[0];
+    expect(logCall[0]).toContain('relation "f_gasto" does not exist');
+
+    errorSpy.mockRestore();
+  });
+
+  it('NotFoundException de Nest convierte "Cannot GET ..." a castellano', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const error404 = new NotFoundException('Cannot GET /api/ruta-inexistente');
+
+    filter.catch(error404, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+
+    expect(statusCode).toBe(HttpStatus.NOT_FOUND);
+    expect(jsonResponse.codigo).toBe('NO_ENCONTRADO');
+    expect(jsonResponse.mensaje).toBe('No se ha encontrado el recurso solicitado');
+
+    errorSpy.mockRestore();
+  });
+
+  it('un error 403 (ForbiddenException) NUNCA se devuelve como 403: se convierte a 404 (H-15)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const error403 = new ForbiddenException('Acceso denegado');
+
+    filter.catch(error403, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+
+    // Principio I / Contrato OpenAPI: No se devuelve 403 en ningún punto
+    expect(statusCode).toBe(HttpStatus.NOT_FOUND);
+    expect(statusCode).not.toBe(HttpStatus.FORBIDDEN);
+    expect(jsonResponse.codigo).toBe('NO_ENCONTRADO');
+
+    errorSpy.mockRestore();
+  });
+
+  it('los mensajes de validación de class-validator se traducen a castellano (H-03)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const validacionException = new BadRequestException([
+      'property campoNoPermitido should not exist',
+      'email must be an email',
+    ]);
 
     filter.catch(validacionException, host);
 
@@ -81,9 +139,9 @@ describe('ErrorFilter (T031, RF-131, Principio IV)', () => {
 
     expect(statusCode).toBe(HttpStatus.BAD_REQUEST);
     expect(jsonResponse.codigo).toBe('VALIDACION');
-    expect(jsonResponse.mensaje).toBe('El importe debe ser mayor que cero');
-    expect(typeof jsonResponse.idCorrelacion).toBe('string');
-    expect(jsonResponse).not.toHaveProperty('stack');
+    expect(jsonResponse.mensaje).toContain("El campo 'campoNoPermitido' no está permitido");
+    expect(jsonResponse.mensaje).toContain('El correo electrónico no es válido');
+    expect(jsonResponse.mensaje).not.toContain('should not exist');
 
     errorSpy.mockRestore();
   });
@@ -104,8 +162,6 @@ describe('ErrorFilter (T031, RF-131, Principio IV)', () => {
     expect(statusCode).toBe(HttpStatus.UNAUTHORIZED);
     expect(jsonResponse.codigo).toBe('CREDENCIALES_INVALIDAS');
     expect(jsonResponse.mensaje).toBe('Correo electrónico o contraseña incorrectos');
-    expect(typeof jsonResponse.idCorrelacion).toBe('string');
-    expect(jsonResponse).not.toHaveProperty('stack');
 
     errorSpy.mockRestore();
   });

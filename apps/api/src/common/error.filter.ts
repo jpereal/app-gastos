@@ -1,14 +1,54 @@
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { randomBytes } from 'crypto';
-import { CodigoError, ErrorRespuesta } from '@gastos/shared';
+
+import type { CodigoError, ErrorRespuesta } from '@gastos/shared';
+
+const CODIGOS_ERROR_VALIDOS = new Set<CodigoError>([
+  'VALIDACION',
+  'CREDENCIALES_INVALIDAS',
+  'EMAIL_YA_REGISTRADO',
+  'NO_AUTENTICADO',
+  'SESION_EXPIRADA',
+  'NO_ENCONTRADO',
+  'PASSWORD_INCORRECTA',
+  'PASSWORD_REPETIDA',
+  'DEMASIADOS_INTENTOS',
+  'ERROR_INTERNO',
+]);
+
+function traducirMensajeValidacion(msg: string): string {
+  if (msg.includes('should not exist')) {
+    const prop = msg.match(/property (.*) should not exist/)?.[1];
+    return prop ? `El campo '${prop}' no está permitido` : 'Campo no permitido en la petición';
+  }
+  if (msg.includes('must be an email')) {
+    return 'El correo electrónico no es válido';
+  }
+  if (msg.includes('must be longer than or equal to')) {
+    return 'El campo no cumple con la longitud mínima requerida';
+  }
+  if (msg.includes('must be shorter than or equal to')) {
+    return 'El campo supera la longitud máxima permitida';
+  }
+  if (msg.includes('should not be empty')) {
+    return 'El campo no puede estar vacío';
+  }
+  if (msg.includes('must be a string')) {
+    return 'El valor debe ser una cadena de texto';
+  }
+  if (msg.includes('must be an integer number')) {
+    return 'El valor debe ser un número entero';
+  }
+  return msg;
+}
 
 /**
  * Excepción de aplicación con código semántico de contrato OpenAPI.
@@ -26,7 +66,7 @@ export class ErrorAplicacionException extends HttpException {
 /**
  * Filtro global de excepciones (RF-130, RF-131, Principio IV).
  * Garantiza que todo error responde con la estructura {codigo, mensaje, idCorrelacion}
- * y que ninguna traza técnica se filtre al cliente.
+ * y que ninguna traza técnica, nombre de tabla o SQL se filtre al cliente.
  */
 @Catch()
 export class ErrorFilter implements ExceptionFilter {
@@ -47,26 +87,46 @@ export class ErrorFilter implements ExceptionFilter {
       status = exception.getStatus();
       const res = exception.getResponse();
 
-      if (typeof res === 'object' && res !== null) {
-        const obj = res as Record<string, unknown>;
+      // Principio I / Contrato OpenAPI: No se devuelve 403 en ningún punto
+      if (status === HttpStatus.FORBIDDEN) {
+        status = HttpStatus.NOT_FOUND;
+      }
 
-        if (typeof obj['codigo'] === 'string') {
-          codigo = obj['codigo'] as CodigoError;
-        } else {
+      if (status >= 500) {
+        // H-02: Cualquier 5xx NUNCA expone el mensaje técnico interno al cliente (Principio IV)
+        codigo = 'ERROR_INTERNO';
+        mensaje = 'Ha ocurrido un error. Inténtalo de nuevo más tarde';
+      } else {
+        // Errores 4xx
+        if (typeof res === 'object' && res !== null) {
+          const obj = res as Record<string, unknown>;
+
+          if (typeof obj['codigo'] === 'string' && CODIGOS_ERROR_VALIDOS.has(obj['codigo'] as CodigoError)) {
+            codigo = obj['codigo'] as CodigoError;
+          } else {
+            codigo = this.mapearCodigoPorEstado(status);
+          }
+
+          if (typeof obj['mensaje'] === 'string') {
+            mensaje = obj['mensaje'];
+          } else if (Array.isArray(obj['message'])) {
+            codigo = 'VALIDACION';
+            mensaje = (obj['message'] as string[]).map((m) => traducirMensajeValidacion(String(m))).join('; ');
+          } else if (typeof obj['message'] === 'string') {
+            if (status === HttpStatus.NOT_FOUND && obj['message'].startsWith('Cannot ')) {
+              mensaje = 'No se ha encontrado el recurso solicitado';
+            } else if (codigo === 'VALIDACION') {
+              mensaje = traducirMensajeValidacion(obj['message']);
+            } else {
+              mensaje = obj['message'];
+            }
+          }
+        } else if (typeof res === 'string') {
           codigo = this.mapearCodigoPorEstado(status);
+          mensaje = status === HttpStatus.NOT_FOUND && res.startsWith('Cannot ')
+            ? 'No se ha encontrado el recurso solicitado'
+            : res;
         }
-
-        if (typeof obj['mensaje'] === 'string') {
-          mensaje = obj['mensaje'];
-        } else if (Array.isArray(obj['message'])) {
-          codigo = 'VALIDACION';
-          mensaje = obj['message'].join('; ');
-        } else if (typeof obj['message'] === 'string') {
-          mensaje = obj['message'];
-        }
-      } else if (typeof res === 'string') {
-        codigo = this.mapearCodigoPorEstado(status);
-        mensaje = res;
       }
     }
 
@@ -97,7 +157,7 @@ export class ErrorFilter implements ExceptionFilter {
       case HttpStatus.NOT_FOUND:
         return 'NO_ENCONTRADO';
       case HttpStatus.CONFLICT:
-        return 'EMAIL_YA_REGISTRADO';
+        return 'VALIDACION';
       case HttpStatus.TOO_MANY_REQUESTS:
         return 'DEMASIADOS_INTENTOS';
       default:
