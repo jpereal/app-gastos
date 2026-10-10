@@ -31,3 +31,18 @@ model Sexo {
 
   @@map("d_sexo")
 }
+
+model Categoria {
+  codCategoria Int     @id @map("cod_categoria")
+  codPadre     Int?    @map("cod_padre")
+  nivel        Int     @db.SmallInt @map("nivel")
+  dscCategoria String  @map("dsc_categoria")
+  orden        Int     @default(0) @db.SmallInt @map("orden")
+  activo       Boolean @default(true) @map("activo")
+
+  padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria])
+  hijos Categoria[] @relation("JerarquiaCategoria")
+
+  @@index([codPadre], map: "idx_categoria_padre")
+  @@map("d_categoria")
+}
