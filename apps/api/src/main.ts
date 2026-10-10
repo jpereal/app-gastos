@@ -24,17 +24,7 @@ import { validarEntorno } from './config/env';
 import { ErrorFilter } from './common/error.filter';
 import { DecimalInterceptor } from './common/decimal.interceptor';
 import { crearValidationPipe } from './common/validation.pipe';
-
-export function configurarCors(corsOrigin: string) {
-  if (!corsOrigin || corsOrigin.includes('*')) {
-    throw new Error('CORS_ORIGIN no puede contener comodín (*) cuando se utilizan credenciales (D-10)');
-  }
-
-  return {
-    origin: corsOrigin,
-    credentials: true,
-  };
-}
+import { configurarCors } from './config/cors';
 
 async function bootstrap() {
   const config = validarEntorno();

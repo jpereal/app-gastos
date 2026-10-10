@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { configurarCors } from '../src/main';
+import { configurarCors } from '../src/config/cors';
 
 describe('Configuración de CORS (T041, D-10)', () => {
   it('configura el origen exacto y credentials: true', () => {
