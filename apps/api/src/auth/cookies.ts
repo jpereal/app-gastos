@@ -1,59 +1,46 @@
-import { CookieOptions, Response } from 'express';
+import type { CookieOptions, Response } from 'express';
+
+import { parsearDuracionMs } from '../config/env';
 
 export const NOMBRE_COOKIE_ACCESS = 'access_token';
 export const NOMBRE_COOKIE_REFRESH = 'refresh_token';
 
 /**
- * Convierte expresiones de tiempo tipo '15m', '7d', '24h', '60s' o segundos numéricos
- * a milisegundos para la propiedad maxAge de las cookies.
- */
-export function parsearDuracionMs(duracion: string): number {
-  if (/^\d+d$/.test(duracion)) {
-    return parseInt(duracion, 10) * 24 * 60 * 60 * 1000;
-  }
-  if (/^\d+h$/.test(duracion)) {
-    return parseInt(duracion, 10) * 60 * 60 * 1000;
-  }
-  if (/^\d+m$/.test(duracion)) {
-    return parseInt(duracion, 10) * 60 * 1000;
-  }
-  if (/^\d+s$/.test(duracion)) {
-    return parseInt(duracion, 10) * 1000;
-  }
-  const segundos = Number(duracion);
-  return isNaN(segundos) ? 0 : segundos * 1000;
-}
-
-/**
- * Retorna las opciones base de cookies según el entorno (Principio I, D-10).
+ * Retorna las opciones base de cookies según el contrato OpenAPI (D-10, H-04).
  * HttpOnly: true (inaccesible a JavaScript).
- * Secure: true en producción (HTTPS).
+ * Secure: true incondicional (HTTPS obligatorio en el contrato).
  * SameSite: 'lax' (protección CSRF manteniendo navegación natural).
  */
 export function obtenerOpcionesBaseCookie(): CookieOptions {
-  const esProduccion = process.env.NODE_ENV === 'production';
-
   return {
     httpOnly: true,
-    secure: esProduccion,
+    secure: true,
     sameSite: 'lax',
     path: '/',
   };
 }
 
 export function obtenerOpcionesCookieAccess(): CookieOptions {
-  const ttl = process.env.JWT_ACCESS_TTL || '15m';
+  const ttl = process.env.JWT_ACCESS_TTL;
+  if (!ttl || ttl.trim() === '') {
+    throw new Error('JWT_ACCESS_TTL no está configurado (Principio II)');
+  }
+
   return {
     ...obtenerOpcionesBaseCookie(),
-    maxAge: parsearDuracionMs(ttl),
+    maxAge: parsearDuracionMs(ttl, 'JWT_ACCESS_TTL'),
   };
 }
 
 export function obtenerOpcionesCookieRefresh(): CookieOptions {
-  const ttl = process.env.JWT_REFRESH_TTL || '7d';
+  const ttl = process.env.JWT_REFRESH_TTL;
+  if (!ttl || ttl.trim() === '') {
+    throw new Error('JWT_REFRESH_TTL no está configurado (Principio II)');
+  }
+
   return {
     ...obtenerOpcionesBaseCookie(),
-    maxAge: parsearDuracionMs(ttl),
+    maxAge: parsearDuracionMs(ttl, 'JWT_REFRESH_TTL'),
   };
 }
 

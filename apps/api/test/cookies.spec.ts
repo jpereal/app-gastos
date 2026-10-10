@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import type { Response } from 'express';
 import {
   obtenerOpcionesCookieAccess,
   obtenerOpcionesCookieRefresh,
@@ -7,11 +8,9 @@ import {
   borrarCookiesSesion,
   NOMBRE_COOKIE_ACCESS,
   NOMBRE_COOKIE_REFRESH,
-  parsearDuracionMs,
 } from '../src/auth/cookies';
-import { Response } from 'express';
 
-describe('Cookies de sesión por entorno (T040, D-10)', () => {
+describe('Cookies de sesión por entorno (T040, D-10 - revisión F2)', () => {
   const envOriginal = { ...process.env };
 
   beforeEach(() => {
@@ -24,28 +23,19 @@ describe('Cookies de sesión por entorno (T040, D-10)', () => {
     process.env = { ...envOriginal };
   });
 
-  it('parsearDuracionMs calcula correctamente distintas unidades de tiempo', () => {
-    expect(parsearDuracionMs('15m')).toBe(15 * 60 * 1000);
-    expect(parsearDuracionMs('7d')).toBe(7 * 24 * 60 * 60 * 1000);
-    expect(parsearDuracionMs('2h')).toBe(2 * 60 * 60 * 1000);
-    expect(parsearDuracionMs('30s')).toBe(30 * 1000);
-  });
+  it('secure es true incondicionalmente según el contrato (H-04)', () => {
+    process.env.NODE_ENV = 'development';
+    const devOpts = obtenerOpcionesCookieAccess();
+    expect(devOpts.secure).toBe(true);
+    expect(devOpts.httpOnly).toBe(true);
+    expect(devOpts.sameSite).toBe('lax');
 
-  it('en producción secure es true; en desarrollo secure es false', () => {
     process.env.NODE_ENV = 'production';
     const prodOpts = obtenerOpcionesCookieAccess();
     expect(prodOpts.secure).toBe(true);
-    expect(prodOpts.httpOnly).toBe(true);
-    expect(prodOpts.sameSite).toBe('lax');
-
-    process.env.NODE_ENV = 'development';
-    const devOpts = obtenerOpcionesCookieAccess();
-    expect(devOpts.secure).toBe(false);
-    expect(devOpts.httpOnly).toBe(true);
-    expect(devOpts.sameSite).toBe('lax');
   });
 
-  it('duraciones se leen del entorno: 15m para access y 7d para refresh', () => {
+  it('duraciones se leen del entorno: 15m para access y 7d para refresh (H-06)', () => {
     process.env.JWT_ACCESS_TTL = '30m';
     process.env.JWT_REFRESH_TTL = '14d';
 
@@ -60,6 +50,7 @@ describe('Cookies de sesión por entorno (T040, D-10)', () => {
     const borradoOpts = obtenerOpcionesCookieBorrado();
     expect(borradoOpts.maxAge).toBe(0);
     expect(borradoOpts.httpOnly).toBe(true);
+    expect(borradoOpts.secure).toBe(true);
   });
 
   it('establecerCookiesSesion y borrarCookiesSesion operan sobre la respuesta HTTP', () => {
@@ -72,12 +63,12 @@ describe('Cookies de sesión por entorno (T040, D-10)', () => {
     expect(mockRes.cookie).toHaveBeenCalledWith(
       NOMBRE_COOKIE_ACCESS,
       'token-access-123',
-      expect.objectContaining({ httpOnly: true, sameSite: 'lax' }),
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
     );
     expect(mockRes.cookie).toHaveBeenCalledWith(
       NOMBRE_COOKIE_REFRESH,
       'token-refresh-456',
-      expect.objectContaining({ httpOnly: true, sameSite: 'lax' }),
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
     );
 
     borrarCookiesSesion(mockRes);
