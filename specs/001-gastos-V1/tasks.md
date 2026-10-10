@@ -230,7 +230,7 @@ para construir las imágenes.
   `apps/api/src/auth/sujeto.decorator.ts` · Req: Principio I · Dep: T038
   ✓ Entrega el identificador procedente del token, **nunca** del cuerpo ni de la ruta
 
-- [ ] **T040** [P] · Configuración de cookies por entorno
+- [x] **T040** [P] · Configuración de cookies por entorno
   `apps/api/src/auth/cookies.ts` · Req: D-10 · Dep: T008
   ✓ `HttpOnly`, `Secure` y `SameSite=Lax`; duraciones leídas del entorno
 
