@@ -1,14 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { RefreshToken } from '@prisma/client';
 import { RefreshService } from '../src/auth/refresh.service';
-import { RefreshRepository } from '../src/auth/refresh.repository';
+import type { RefreshRepository } from '../src/auth/refresh.repository';
+import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
-import { RefreshToken } from '@prisma/client';
 
-describe('RefreshService (T037, RF-024, D-10)', () => {
+describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
+  let mockPrisma: PrismaService;
   let mockRepo: RefreshRepository;
   let service: RefreshService;
 
   beforeEach(() => {
+    process.env.JWT_REFRESH_TTL = '7d';
+
+    mockPrisma = {
+      $transaction: vi.fn().mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) => cb({})),
+    } as unknown as PrismaService;
+
     mockRepo = {
       guardar: vi.fn(),
       buscarPorToken: vi.fn(),
@@ -19,7 +27,7 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
       revocarTodosDeUsuario: vi.fn(),
     } as unknown as RefreshRepository;
 
-    service = new RefreshService(mockRepo);
+    service = new RefreshService(mockPrisma, mockRepo);
   });
 
   it('emitirTokenInicial guarda un nuevo token con una familia asignada', async () => {
@@ -38,7 +46,7 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
     );
   });
 
-  it('rotar anula el entrante (marcar usado) y emite otro de la misma familia', async () => {
+  it('rotar anula el entrante y emite otro de la misma familia de forma ATÓMICA en una transacción (H-08)', async () => {
     const tokenEntrante = 'token-valido-123';
     const idFamilia = 'familia-uuid-xyz';
     const idUser = 'usuario-uuid-abc';
@@ -60,9 +68,9 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
 
     const resultado = await service.rotar(tokenEntrante);
 
-    // Debe anular el entrante
-    expect(mockRepo.marcarUsado).toHaveBeenCalledWith('reg-1');
-    // Debe emitir otro de la MISMA familia y para el mismo usuario
+    // Debe ejecutar dentro de una transacción atómica
+    expect(mockPrisma.$transaction).toHaveBeenCalled();
+    expect(mockRepo.marcarUsado).toHaveBeenCalledWith('reg-1', expect.anything());
     expect(resultado.idFamilia).toBe(idFamilia);
     expect(resultado.idUser).toBe(idUser);
     expect(resultado.tokenNuevo).not.toBe(tokenEntrante);
@@ -73,6 +81,7 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
         idFamilia,
         token: resultado.tokenNuevo,
       }),
+      expect.anything(),
     );
   });
 
@@ -96,9 +105,7 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
 
     await expect(service.rotar(tokenReusado)).rejects.toThrow(ErrorAplicacionException);
 
-    // Debe haber revocado toda la familia
     expect(mockRepo.revocarFamilia).toHaveBeenCalledWith(idFamilia);
-    // Y no debe guardar ningún token nuevo
     expect(mockRepo.guardar).not.toHaveBeenCalled();
   });
 
@@ -120,5 +127,23 @@ describe('RefreshService (T037, RF-024, D-10)', () => {
 
     await expect(service.rotar(tokenCaducado)).rejects.toThrow(ErrorAplicacionException);
     expect(mockRepo.revocar).toHaveBeenCalledWith('reg-3');
+  });
+
+  it('revoca un token de refresco individual por logout (H-11, RF-026)', async () => {
+    const token = 'token-logout';
+    vi.mocked(mockRepo.buscarPorToken).mockResolvedValue({
+      id: 'id-token',
+      revocadoEn: null,
+    } as unknown as RefreshToken);
+
+    await service.revocar(token);
+
+    expect(mockRepo.revocar).toHaveBeenCalledWith('id-token');
+  });
+
+  it('revoca todas las sesiones activas de un usuario (H-11, RF-027)', async () => {
+    await service.revocarTodosDeUsuario('user-1');
+
+    expect(mockRepo.revocarTodosDeUsuario).toHaveBeenCalledWith('user-1');
   });
 });
