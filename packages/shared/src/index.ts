@@ -13,3 +13,4 @@ export const VERSION_COMPARTIDA = '0.0.1';
 export type Importe = string;
 
 export * from './usuario';
+export * from './api';

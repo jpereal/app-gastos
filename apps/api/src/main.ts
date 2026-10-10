@@ -20,11 +20,13 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { validarEntorno } from './config/env';
+import { ErrorFilter } from './common/error.filter';
 
 async function bootstrap() {
   const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
+  app.useGlobalFilters(new ErrorFilter());
 
   const puerto = config.PORT || 3000;
   await app.listen(puerto);

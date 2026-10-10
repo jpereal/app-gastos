@@ -194,7 +194,7 @@ para construir las imágenes.
   `packages/shared/src/usuario.ts` · Req: — · Dep: T009
   ✓ `UsuarioPerfil`, `RegistroPeticion` y `LoginPeticion` según el contrato
 
-- [ ] **T031** · Envoltura de error y filtro global
+- [x] **T031** · Envoltura de error y filtro global
   `apps/api/src/common/error.filter.ts`, `shared/src/api.ts` · Req: RF-131, Principio IV · Dep: T030
   ✓ Todo error sale como `{codigo, mensaje, idCorrelacion}`; la traza queda en el registro y **no** en la respuesta
 
