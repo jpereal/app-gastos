@@ -7,3 +7,27 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
+
+model Pais {
+  codPais String  @id @db.Char(2) @map("cod_pais")
+  dscPais String  @map("dsc_pais")
+  activo  Boolean @default(true) @map("activo")
+
+  @@map("d_pais")
+}
+
+model Moneda {
+  codMoneda String  @id @db.Char(3) @map("cod_moneda")
+  dscMoneda String  @map("dsc_moneda")
+  simbolo   String  @map("simbolo")
+  activo    Boolean @default(true) @map("activo")
+
+  @@map("d_moneda")
+}
+
+model Sexo {
+  codSexo Int    @id @db.SmallInt @map("cod_sexo")
+  dscSexo String @map("dsc_sexo")
+
+  @@map("d_sexo")
+}
