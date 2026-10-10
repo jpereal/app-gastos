@@ -11,3 +11,5 @@ export const VERSION_COMPARTIDA = '0.0.1';
  * Siempre representado como cadena decimal con dos decimales (Principio III).
  */
 export type Importe = string;
+
+export * from './usuario';

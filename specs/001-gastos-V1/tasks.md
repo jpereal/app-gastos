@@ -190,7 +190,7 @@ para construir las imágenes.
 
 ### Backend · Infraestructura transversal
 
-- [ ] **T030** [P] · Tipos compartidos de usuario y sesión
+- [x] **T030** [P] · Tipos compartidos de usuario y sesión
   `packages/shared/src/usuario.ts` · Req: — · Dep: T009
   ✓ `UsuarioPerfil`, `RegistroPeticion` y `LoginPeticion` según el contrato
 
