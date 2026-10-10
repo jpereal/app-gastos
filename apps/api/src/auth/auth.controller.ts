@@ -12,6 +12,7 @@ import type { UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
+import { LoginDto } from './dto/login.dto';
 import { establecerCookiesSesion } from './cookies';
 
 /**
@@ -28,6 +29,17 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<UsuarioPerfil> {
     const resultado = await this.authService.registrar(dto);
+    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+    return resultado.perfil;
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async autenticar(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UsuarioPerfil> {
+    const resultado = await this.authService.autenticar(dto);
     establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
     return resultado.perfil;
   }

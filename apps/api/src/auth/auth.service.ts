@@ -9,6 +9,7 @@ import { TokenService } from './token.service';
 import { RefreshService } from './refresh.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { RegistroDto } from './dto/registro.dto';
+import type { LoginDto } from './dto/login.dto';
 
 export interface RegistroResultado {
   perfil: UsuarioPerfil;
@@ -16,8 +17,10 @@ export interface RegistroResultado {
   refreshToken: string;
 }
 
+export type LoginResultado = RegistroResultado;
+
 /**
- * Servicio de autenticación y gestión de cuentas (RF-010 a RF-016).
+ * Servicio de autenticación y gestión de cuentas (RF-010 a RF-022).
  * Libre de dependencias HTTP (CONVENTIONS.md §3).
  */
 @Injectable()
@@ -93,5 +96,51 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  async autenticar(dto: LoginDto): Promise<LoginResultado> {
+    const emailNormalizado = dto.email.trim().toLowerCase();
+
+    const usuario = await this.authRepository.buscarPorEmail(emailNormalizado);
+
+    // RF-021: Si el usuario no existe, se rechaza con el mismo error que contraseña errónea
+    if (!usuario || usuario.fechaBaja !== null) {
+      throw new ErrorAplicacionException(
+        'CREDENCIALES_INVALIDAS',
+        'El correo o la contraseña no son correctos',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const contrasenaValida = await this.hashService.verificar(usuario.passHash, dto.password);
+
+    // RF-021: Si la contraseña no coincide, se rechaza con el mismo código que usuario no existente
+    if (!contrasenaValida) {
+      throw new ErrorAplicacionException(
+        'CREDENCIALES_INVALIDAS',
+        'El correo o la contraseña no son correctos',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    // Emisión de nueva sesión y rotación
+    const accessToken = this.tokenService.firmarAccessToken(usuario.idUser);
+    const emisionRefresh = await this.refreshService.emitirTokenInicial(usuario.idUser);
+
+    const perfil: UsuarioPerfil = {
+      email: usuario.email,
+      nombre: usuario.nombre,
+      apellidos: usuario.apellidos,
+      codSexo: usuario.codSexo,
+      codPais: usuario.codPais,
+      codMoneda: usuario.codMoneda,
+      fechaRegistro: usuario.fechaRegistro.toISOString(),
+    };
+
+    return {
+      perfil,
+      accessToken,
+      refreshToken: emisionRefresh.token,
+    };
   }
 }
