@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { RefreshToken } from '@prisma/client';
 import { RefreshRepository } from '../src/auth/refresh.repository';
-import { PrismaService } from '../src/prisma/prisma.service';
+import type { PrismaService } from '../src/prisma/prisma.service';
 import { HashService } from '../src/auth/hash.service';
 
-describe('RefreshRepository (T036, RF-024, D-10)', () => {
+describe('RefreshRepository (T036, RF-024, D-10 - revisión F2)', () => {
   const hashService = new HashService();
 
   function crearMockPrisma() {
@@ -25,7 +26,7 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
     const hashEsperado = hashService.hashearToken(tokenPlano);
 
     const expiraEn = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const mockCreated = {
+    const mockCreated: RefreshToken = {
       id: 'uuid-1',
       idUser: 'user-1',
       idFamilia: 'fam-1',
@@ -36,7 +37,7 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
       createdAt: new Date(),
     };
 
-    vi.mocked(mockPrisma.refreshToken.create).mockResolvedValue(mockCreated);
+    vi.mocked(mockPrisma.refreshToken.create).mockResolvedValue(mockCreated as never);
 
     const resultado = await repo.guardar({
       idUser: 'user-1',
@@ -73,7 +74,7 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
       usadoEn: null,
       revocadoEn: null,
       createdAt: new Date(),
-    });
+    } as never);
 
     const encontrado = await repo.buscarPorToken(tokenPlano);
 
@@ -88,19 +89,17 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
     const mockPrisma = crearMockPrisma();
     const repo = new RefreshRepository(mockPrisma, hashService);
 
-    vi.mocked(mockPrisma.refreshToken.update).mockImplementation(async (args) => {
-      const data = args.data as { usadoEn?: Date };
-      return {
-        id: 'uuid-1',
-        idUser: 'user-1',
-        idFamilia: 'fam-1',
-        tokenHash: 'hash-1',
-        expiraEn: new Date(),
-        usadoEn: data.usadoEn ?? null,
-        revocadoEn: null,
-        createdAt: new Date(),
-      };
-    });
+    const fechaUso = new Date();
+    vi.mocked(mockPrisma.refreshToken.update).mockResolvedValue({
+      id: 'uuid-1',
+      idUser: 'user-1',
+      idFamilia: 'fam-1',
+      tokenHash: 'hash-1',
+      expiraEn: new Date(),
+      usadoEn: fechaUso,
+      revocadoEn: null,
+      createdAt: new Date(),
+    } as never);
 
     const resultado = await repo.marcarUsado('uuid-1');
 
@@ -108,26 +107,24 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
       where: { id: 'uuid-1' },
       data: { usadoEn: expect.any(Date) },
     });
-    expect(resultado.usadoEn).toBeInstanceOf(Date);
+    expect(resultado.usadoEn).toBe(fechaUso);
   });
 
   it('marca el token como revocado con fecha actual', async () => {
     const mockPrisma = crearMockPrisma();
     const repo = new RefreshRepository(mockPrisma, hashService);
 
-    vi.mocked(mockPrisma.refreshToken.update).mockImplementation(async (args) => {
-      const data = args.data as { revocadoEn?: Date };
-      return {
-        id: 'uuid-1',
-        idUser: 'user-1',
-        idFamilia: 'fam-1',
-        tokenHash: 'hash-1',
-        expiraEn: new Date(),
-        usadoEn: null,
-        revocadoEn: data.revocadoEn ?? null,
-        createdAt: new Date(),
-      };
-    });
+    const fechaRevocado = new Date();
+    vi.mocked(mockPrisma.refreshToken.update).mockResolvedValue({
+      id: 'uuid-1',
+      idUser: 'user-1',
+      idFamilia: 'fam-1',
+      tokenHash: 'hash-1',
+      expiraEn: new Date(),
+      usadoEn: null,
+      revocadoEn: fechaRevocado,
+      createdAt: new Date(),
+    } as never);
 
     const resultado = await repo.revocar('uuid-1');
 
@@ -135,14 +132,14 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
       where: { id: 'uuid-1' },
       data: { revocadoEn: expect.any(Date) },
     });
-    expect(resultado.revocadoEn).toBeInstanceOf(Date);
+    expect(resultado.revocadoEn).toBe(fechaRevocado);
   });
 
   it('revoca la familia entera al detectar reuso', async () => {
     const mockPrisma = crearMockPrisma();
     const repo = new RefreshRepository(mockPrisma, hashService);
 
-    vi.mocked(mockPrisma.refreshToken.updateMany).mockResolvedValue({ count: 3 });
+    vi.mocked(mockPrisma.refreshToken.updateMany).mockResolvedValue({ count: 3 } as never);
 
     const resultado = await repo.revocarFamilia('fam-1');
 
@@ -151,5 +148,20 @@ describe('RefreshRepository (T036, RF-024, D-10)', () => {
       data: { revocadoEn: expect.any(Date) },
     });
     expect(resultado.count).toBe(3);
+  });
+
+  it('revoca todas las sesiones de un usuario (H-11, RF-027)', async () => {
+    const mockPrisma = crearMockPrisma();
+    const repo = new RefreshRepository(mockPrisma, hashService);
+
+    vi.mocked(mockPrisma.refreshToken.updateMany).mockResolvedValue({ count: 2 } as never);
+
+    const resultado = await repo.revocarTodosDeUsuario('user-1');
+
+    expect(mockPrisma.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { idUser: 'user-1', revocadoEn: null },
+      data: { revocadoEn: expect.any(Date) },
+    });
+    expect(resultado.count).toBe(2);
   });
 });

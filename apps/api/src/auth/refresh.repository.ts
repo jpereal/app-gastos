@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { RefreshToken } from '@prisma/client';
+import type { Prisma, RefreshToken } from '@prisma/client';
+
 import { PrismaService } from '../prisma/prisma.service';
 import { HashService } from './hash.service';
 
@@ -23,11 +24,16 @@ export class RefreshRepository {
 
   /**
    * Guarda un nuevo token de refresco en base de datos almacenando únicamente su hash (RF-024).
+   * Admite opcionalmente un cliente de transacción Prisma (H-08).
    */
-  async guardar(params: GuardarRefreshTokenParams): Promise<RefreshToken> {
+  async guardar(
+    params: GuardarRefreshTokenParams,
+    tx?: Prisma.TransactionClient,
+  ): Promise<RefreshToken> {
+    const client = tx ?? this.prisma;
     const tokenHash = this.hashService.hashearToken(params.token);
 
-    return this.prisma.refreshToken.create({
+    return client.refreshToken.create({
       data: {
         idUser: params.idUser,
         idFamilia: params.idFamilia,
@@ -56,9 +62,11 @@ export class RefreshRepository {
 
   /**
    * Marca un token de refresco como usado durante la rotación.
+   * Admite opcionalmente un cliente de transacción Prisma (H-08).
    */
-  async marcarUsado(id: string): Promise<RefreshToken> {
-    return this.prisma.refreshToken.update({
+  async marcarUsado(id: string, tx?: Prisma.TransactionClient): Promise<RefreshToken> {
+    const client = tx ?? this.prisma;
+    return client.refreshToken.update({
       where: { id },
       data: {
         usadoEn: new Date(),
@@ -95,6 +103,7 @@ export class RefreshRepository {
 
   /**
    * Revoca todas las sesiones activas de un usuario (ej. cambio de contraseña, RF-027).
+   * Nota (H-11): Infraestructura transversal consumida en T094.
    */
   async revocarTodosDeUsuario(idUser: string): Promise<{ count: number }> {
     return this.prisma.refreshToken.updateMany({
