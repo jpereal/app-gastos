@@ -218,7 +218,7 @@ para construir las imágenes.
   `apps/api/src/auth/refresh.repository.ts` · Req: RF-024 · Dep: T018, T034
   ✓ Guarda el token **hasheado**; localiza por hash; marca usado y revocado
 
-- [ ] **T037** · Rotación y detección de reuso
+- [x] **T037** · Rotación y detección de reuso
   `apps/api/src/auth/refresh.service.ts` · Req: RF-024, D-10 · Dep: T036
   ✓ Refrescar anula el entrante y emite otro de la misma familia; presentar uno ya usado revoca la familia entera
 
