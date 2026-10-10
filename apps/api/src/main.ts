@@ -18,6 +18,7 @@ function buscarRaizMonorepo(desde: string): string {
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
 import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { validarEntorno } from './config/env';
 import { ErrorFilter } from './common/error.filter';
@@ -29,6 +30,13 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());
   app.useGlobalInterceptors(new DecimalInterceptor());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const puerto = config.PORT || 3000;
   await app.listen(puerto);

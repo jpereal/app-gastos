@@ -202,7 +202,7 @@ para construir las imágenes.
   `apps/api/src/common/decimal.interceptor.ts` · Req: Principio III · Dep: T006
   ✓ Un `Decimal` sale del API como cadena `"12.34"`, nunca como número JSON
 
-- [ ] **T033** [P] · Pipe de validación global
+- [x] **T033** [P] · Pipe de validación global
   `apps/api/src/main.ts` · Req: RF-102, RF-103 · Dep: T006
   ✓ Con `forbidNonWhitelisted`, un campo no declarado en el DTO produce `400`
 
