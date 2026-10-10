@@ -58,19 +58,19 @@ para construir las imágenes.
 
 ## Fase 0 · Fundamentos
 
-- [ ] **T001** · Inicializar el monorepo
+- [x] **T001** · Inicializar el monorepo
   `package.json`, `pnpm-workspace.yaml`, `.gitignore` · Req: — · Dep: —
   ✓ `pnpm install` en la raíz funciona y reconoce `apps/*` y `packages/*`
 
-- [ ] **T002** · Configuración base de TypeScript
+- [x] **T002** · Configuración base de TypeScript
   `tsconfig.base.json` · Req: — · Dep: T001
   ✓ `strict: true` activo y los tres paquetes heredan de este fichero
 
-- [ ] **T003** · Crear el paquete compartido
+- [x] **T003** · Crear el paquete compartido
   `packages/shared/package.json`, `src/index.ts` · Req: — · Dep: T002
   ✓ El paquete compila y no declara ninguna dependencia de runtime
 
-- [ ] **T004** [P] · Escribir `docker-compose.yml` para PostgreSQL local
+- [x] **T004** [P] · Escribir `docker-compose.yml` para PostgreSQL local
   `docker-compose.yml` · Req: — · Dep: —
   ✓ El fichero declara Postgres 17 con las credenciales leídas del `.env`
   ⚠ **Verificación diferida a la Fase 7.** Las fases 0 a 6 se desarrollan contra
@@ -79,35 +79,35 @@ para construir las imágenes.
   `docker compose up` arranque se comprueba al llegar a T107, donde Docker es
   imprescindible de todos modos
 
-- [ ] **T005** [P] · Plantilla de variables de entorno
+- [x] **T005** [P] · Plantilla de variables de entorno
   `.env.example`, `.gitignore` · Req: — · Dep: —
   ✓ Están las seis variables del apartado 9 del plan, con valores ficticios, y `.env` está ignorado
 
-- [ ] **T006** · Esqueleto de la API con NestJS
+- [x] **T006** · Esqueleto de la API con NestJS
   `apps/api/` · Req: — · Dep: T002
   ✓ `pnpm --filter api start:dev` arranca y responde en el puerto configurado
 
-- [ ] **T007** [P] · Esqueleto del frontend con Angular 21
+- [x] **T007** [P] · Esqueleto del frontend con Angular 21
   `apps/web/` · Req: — · Dep: T002
   ✓ `pnpm --filter web start` arranca, con componentes independientes y modo zoneless
 
-- [ ] **T008** · Validación del entorno al arrancar
+- [x] **T008** · Validación del entorno al arrancar
   `apps/api/src/config/env.ts` · Req: — · Dep: T006
   ✓ Si falta una variable obligatoria, la API **falla al arrancar** en lugar de usar un valor por defecto
 
-- [ ] **T009** · Enlazar el paquete compartido desde ambas aplicaciones
+- [x] **T009** · Enlazar el paquete compartido desde ambas aplicaciones
   `apps/api/tsconfig.json`, `apps/web/tsconfig.json` · Req: — · Dep: T003, T006, T007
   ✓ Un tipo definido en `shared` se importa y compila desde API y desde web
 
-- [ ] **T010** [P] · Linter y formateador comunes
+- [x] **T010** [P] · Linter y formateador comunes
   `eslint.config.js`, `.prettierrc` · Req: — · Dep: T001
   ✓ `pnpm lint` recorre los tres paquetes sin errores
 
-- [ ] **T011** [P] · Vitest en la API
+- [x] **T011** [P] · Vitest en la API
   `apps/api/vitest.config.ts` · Req: — · Dep: T006
   ✓ Una prueba trivial pasa con `pnpm --filter api test`
 
-- [ ] **T012** [P] · Vitest en el frontend
+- [x] **T012** [P] · Vitest en el frontend
   `apps/web/vitest.config.ts` · Req: — · Dep: T007
   ✓ Una prueba trivial pasa con `pnpm --filter web test`
 
