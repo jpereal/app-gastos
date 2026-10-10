@@ -16,8 +16,13 @@ import type { UsuarioPerfil } from '@gastos/shared';
 import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
-import { establecerCookiesSesion, NOMBRE_COOKIE_REFRESH } from './cookies';
+import {
+  establecerCookiesSesion,
+  borrarCookiesSesion,
+  NOMBRE_COOKIE_REFRESH,
+} from './cookies';
 import { ThrottleGuard, ThrottleInterceptor } from './throttle';
+import { SesionGuard } from './sesion.guard';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
@@ -74,5 +79,21 @@ export class AuthController {
 
     const resultado = await this.authService.refrescar(refreshToken);
     establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+  }
+
+  @Post('logout')
+  @UseGuards(SesionGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cerrarSesion(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const refreshToken = (req.cookies as Record<string, string> | undefined)?.[
+      NOMBRE_COOKIE_REFRESH
+    ];
+    if (refreshToken) {
+      await this.authService.cerrarSesion(refreshToken);
+    }
+    borrarCookiesSesion(res);
   }
 }

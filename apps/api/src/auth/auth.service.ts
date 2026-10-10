@@ -152,5 +152,12 @@ export class AuthService {
       refreshToken: rotacion.tokenNuevo,
     };
   }
+
+  async cerrarSesion(refreshToken?: string): Promise<void> {
+    if (refreshToken && refreshToken.trim() !== '') {
+      await this.refreshService.revocar(refreshToken);
+    }
+  }
 }
+
 
