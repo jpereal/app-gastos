@@ -1,5 +1,7 @@
-import { createParamDecorator, ExecutionContext, HttpStatus } from '@nestjs/common';
-import { PeticionAutenticada } from './sesion.guard';
+import { createParamDecorator, HttpStatus } from '@nestjs/common';
+import type { ExecutionContext } from '@nestjs/common';
+
+import type { PeticionAutenticada } from './sesion.guard';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
