@@ -8,10 +8,11 @@ import { TokenService } from './token.service';
 import { RefreshRepository } from './refresh.repository';
 import { RefreshService } from './refresh.service';
 import { SesionGuard } from './sesion.guard';
+import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from './throttle';
 
 /**
  * Módulo del dominio auth (H-07, CONVENTIONS.md §3).
- * Registra el controlador, repositorio, servicios y guards de autenticación y sesión.
+ * Registra el controlador, repositorio, servicios, throttler y guards de autenticación y sesión.
  */
 @Module({
   controllers: [AuthController],
@@ -23,6 +24,9 @@ import { SesionGuard } from './sesion.guard';
     RefreshRepository,
     RefreshService,
     SesionGuard,
+    ThrottleService,
+    ThrottleGuard,
+    ThrottleInterceptor,
   ],
   exports: [
     AuthRepository,
@@ -32,6 +36,9 @@ import { SesionGuard } from './sesion.guard';
     RefreshRepository,
     RefreshService,
     SesionGuard,
+    ThrottleService,
+    ThrottleGuard,
+    ThrottleInterceptor,
   ],
 })
 export class AuthModule {}

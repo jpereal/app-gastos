@@ -5,6 +5,8 @@ import {
   HttpStatus,
   Post,
   Res,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
 
@@ -14,6 +16,7 @@ import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 import { establecerCookiesSesion } from './cookies';
+import { ThrottleGuard, ThrottleInterceptor } from './throttle';
 
 /**
  * Controlador de autenticación y ciclo de sesión (H-07, openapi.yaml).
@@ -34,6 +37,8 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(ThrottleGuard)
+  @UseInterceptors(ThrottleInterceptor)
   @HttpCode(HttpStatus.OK)
   async autenticar(
     @Body() dto: LoginDto,

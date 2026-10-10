@@ -1,0 +1,140 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ExecutionContext, HttpStatus } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { defer, lastValueFrom } from 'rxjs';
+
+import {
+  ThrottleService,
+  ThrottleGuard,
+  ThrottleInterceptor,
+  LIMITE_INTENTOS_FALLIDOS,
+} from '../src/auth/throttle';
+import { ErrorAplicacionException } from '../src/common/error.filter';
+import { AuthController } from '../src/auth/auth.controller';
+import { AuthService } from '../src/auth/auth.service';
+import type { LoginDto } from '../src/auth/dto/login.dto';
+
+describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
+  let throttleService: ThrottleService;
+  let throttleGuard: ThrottleGuard;
+  let throttleInterceptor: ThrottleInterceptor;
+
+  const mockIp = '192.168.1.100';
+
+  const crearContextoHttp = (ip = mockIp): ExecutionContext => {
+    const req = {
+      ip,
+      headers: {},
+      socket: { remoteAddress: ip },
+    } as unknown as Request;
+
+    return {
+      switchToHttp: () => ({
+        getRequest: () => req,
+        getResponse: () => ({}) as Response,
+      }),
+    } as unknown as ExecutionContext;
+  };
+
+  beforeEach(() => {
+    throttleService = new ThrottleService();
+    throttleGuard = new ThrottleGuard(throttleService);
+    throttleInterceptor = new ThrottleInterceptor(throttleService);
+  });
+
+  it('permite hasta 5 intentos fallidos y bloquea el sexto con 429', () => {
+    const ctx = crearContextoHttp();
+
+    // Primeros 5 intentos: no está bloqueado
+    for (let i = 0; i < LIMITE_INTENTOS_FALLIDOS; i++) {
+      expect(throttleGuard.canActivate(ctx)).toBe(true);
+      throttleService.registrarFallo(mockIp);
+    }
+
+    // El sexto intento: el guard lanza 429 DEMASIADOS_INTENTOS
+    expect(() => throttleGuard.canActivate(ctx)).toThrow(ErrorAplicacionException);
+
+    try {
+      throttleGuard.canActivate(ctx);
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect(ex.codigo).toBe('DEMASIADOS_INTENTOS');
+      const res = ex.getResponse() as { codigo: string; mensaje: string };
+      expect(res.mensaje).toBe('Demasiados intentos. Inténtalo de nuevo en unos minutos');
+    }
+  });
+
+  it('el sexto intento en un minuto devuelve 429 sin consultar la base de datos', async () => {
+    const authServiceMock = {
+      autenticar: vi.fn(),
+      registrar: vi.fn(),
+    } as unknown as AuthService;
+
+    const controller = new AuthController(authServiceMock);
+    const dto: LoginDto = {
+      email: 'usuario@ejemplo.com',
+      password: 'PasswordIncorrecta1!',
+    };
+    const resMock = {
+      cookie: vi.fn(),
+    } as unknown as Response;
+
+    // Simular que el servicio lanza CREDENCIALES_INVALIDAS (tras consultar DB/hash)
+    (authServiceMock.autenticar as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new ErrorAplicacionException(
+        'CREDENCIALES_INVALIDAS',
+        'El correo o la contraseña no son correctos',
+        HttpStatus.UNAUTHORIZED,
+      ),
+    );
+
+    const ejecutarPeticion = async () => {
+      const ctx = crearContextoHttp();
+      // 1. Guard evalúa antes de tocar la base de datos
+      throttleGuard.canActivate(ctx);
+
+      // 2. Interceptor envuelve la ejecución del handler
+      await lastValueFrom(
+        throttleInterceptor.intercept(ctx, {
+          handle: () => defer(() => controller.autenticar(dto, resMock)),
+        }),
+      );
+    };
+
+    // Ejecutar 5 intentos fallidos
+    for (let i = 0; i < 5; i++) {
+      try {
+        await ejecutarPeticion();
+      } catch {
+        // Error 401 capturado esperado
+      }
+    }
+
+    // Comprobar que authService (y por ende la base de datos) fue consultado exactamente 5 veces
+    expect(authServiceMock.autenticar).toHaveBeenCalledTimes(5);
+
+    // Intento 6: el Guard debe interceptar y fallar ANTES de consultar el servicio/DB
+    const ctx6 = crearContextoHttp();
+    expect(() => throttleGuard.canActivate(ctx6)).toThrow(ErrorAplicacionException);
+
+    // Verificamos que authService NO fue llamado una sexta vez
+    expect(authServiceMock.autenticar).toHaveBeenCalledTimes(5);
+  });
+
+  it('los intentos fallidos expiran tras transcurrir un minuto', () => {
+    const ahora = 1000000;
+
+    // 5 fallos en el momento 'ahora'
+    for (let i = 0; i < 5; i++) {
+      throttleService.registrarFallo(mockIp, ahora);
+    }
+
+    expect(throttleService.estaBloqueado(mockIp, ahora)).toBe(true);
+
+    // 61 segundos después: la ventana de tiempo ha pasado
+    const despuesDeUnMinuto = ahora + 61 * 1000;
+    expect(throttleService.estaBloqueado(mockIp, despuesDeUnMinuto)).toBe(false);
+  });
+});
