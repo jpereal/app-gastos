@@ -20,6 +20,40 @@ const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
   'NODE_ENV',
 ];
 
+/**
+ * Convierte expresiones de tiempo tipo '15m', '7d', '24h', '60s' o segundos numéricos
+ * a milisegundos de forma estricta (H-06, H-09).
+ * Falla de forma ruidosa si el valor no es interpretable.
+ */
+export function parsearDuracionMs(duracion: string, nombreVariable = 'duración'): number {
+  if (!duracion || typeof duracion !== 'string') {
+    throw new Error(`La variable de ${nombreVariable} es requerida y debe ser una cadena no vacía`);
+  }
+
+  const match = duracion.trim().match(/^(\d+)(d|h|m|s)?$/);
+  if (!match) {
+    throw new Error(
+      `Formato de ${nombreVariable} no válido: "${duracion}". Debe ser un número con unidad (ej. "15m", "7d", "24h", "60s") o segundos`,
+    );
+  }
+
+  const valor = parseInt(match[1], 10);
+  const unidad = match[2];
+
+  switch (unidad) {
+    case 'd':
+      return valor * 24 * 60 * 60 * 1000;
+    case 'h':
+      return valor * 60 * 60 * 1000;
+    case 'm':
+      return valor * 60 * 1000;
+    case 's':
+      return valor * 1000;
+    default:
+      return valor * 1000;
+  }
+}
+
 export function validarEntorno(env: NodeJS.ProcessEnv = process.env): ConfiguracionEntorno {
   const faltantes: string[] = [];
 
@@ -36,6 +70,10 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
       `La aplicación no puede arrancar sin ellas (Principio II, Plan sección 9).`
     );
   }
+
+  // Validar formato estricto de duraciones obligatorias (H-06)
+  parsearDuracionMs(env.JWT_ACCESS_TTL!, 'JWT_ACCESS_TTL');
+  parsearDuracionMs(env.JWT_REFRESH_TTL!, 'JWT_REFRESH_TTL');
 
   return {
     DATABASE_URL: env.DATABASE_URL!,
