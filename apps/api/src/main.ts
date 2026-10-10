@@ -18,12 +18,12 @@ function buscarRaizMonorepo(desde: string): string {
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { validarEntorno } from './config/env';
 import { ErrorFilter } from './common/error.filter';
 import { DecimalInterceptor } from './common/decimal.interceptor';
+import { crearValidationPipe } from './common/validation.pipe';
 
 export function configurarCors(corsOrigin: string) {
   if (!corsOrigin || corsOrigin.includes('*')) {
@@ -46,13 +46,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());
   app.useGlobalInterceptors(new DecimalInterceptor());
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(crearValidationPipe());
 
   const puerto = config.PORT || 3000;
   await app.listen(puerto);
