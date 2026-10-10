@@ -143,4 +143,14 @@ export class AuthService {
       refreshToken: emisionRefresh.token,
     };
   }
+
+  async refrescar(tokenEntrante: string): Promise<{ accessToken: string; refreshToken: string }> {
+    const rotacion = await this.refreshService.rotar(tokenEntrante);
+    const accessToken = this.tokenService.firmarAccessToken(rotacion.idUser);
+    return {
+      accessToken,
+      refreshToken: rotacion.tokenNuevo,
+    };
+  }
 }
+

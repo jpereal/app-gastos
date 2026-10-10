@@ -1,0 +1,116 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { HttpStatus } from '@nestjs/common';
+import type { Request, Response } from 'express';
+
+import { AuthController } from '../src/auth/auth.controller';
+import { AuthService } from '../src/auth/auth.service';
+import { ErrorAplicacionException } from '../src/common/error.filter';
+import { NOMBRE_COOKIE_REFRESH } from '../src/auth/cookies';
+
+describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
+  let authServiceMock: {
+    refrescar: ReturnType<typeof vi.fn>;
+    registrar: ReturnType<typeof vi.fn>;
+    autenticar: ReturnType<typeof vi.fn>;
+  };
+  let authController: AuthController;
+
+  beforeEach(() => {
+    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
+    vi.stubEnv('JWT_ACCESS_TTL', '15m');
+    vi.stubEnv('JWT_REFRESH_TTL', '7d');
+
+    authServiceMock = {
+      refrescar: vi.fn(),
+      registrar: vi.fn(),
+      autenticar: vi.fn(),
+    };
+
+    authController = new AuthController(authServiceMock as unknown as AuthService);
+  });
+
+  it('204 con cookies nuevas cuando el token de refresco es válido', async () => {
+    authServiceMock.refrescar.mockResolvedValue({
+      accessToken: 'nuevo-access-token',
+      refreshToken: 'nuevo-refresh-token',
+    });
+
+    const cookieMock = vi.fn();
+    const reqMock = {
+      cookies: {
+        [NOMBRE_COOKIE_REFRESH]: 'token-valido-actual',
+      },
+    } as unknown as Request;
+    const resMock = {
+      cookie: cookieMock,
+    } as unknown as Response;
+
+    await authController.refrescar(reqMock, resMock);
+
+    expect(authServiceMock.refrescar).toHaveBeenCalledWith('token-valido-actual');
+    expect(cookieMock).toHaveBeenCalledWith(
+      'access_token',
+      'nuevo-access-token',
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
+    );
+    expect(cookieMock).toHaveBeenCalledWith(
+      'refresh_token',
+      'nuevo-refresh-token',
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
+    );
+  });
+
+  it('token de refresco ausente devuelve 401 SESION_EXPIRADA', async () => {
+    const reqMock = {
+      cookies: {},
+    } as unknown as Request;
+    const resMock = {
+      cookie: vi.fn(),
+    } as unknown as Response;
+
+    await expect(authController.refrescar(reqMock, resMock)).rejects.toThrow(
+      ErrorAplicacionException,
+    );
+
+    try {
+      await authController.refrescar(reqMock, resMock);
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+      expect(ex.codigo).toBe('SESION_EXPIRADA');
+    }
+  });
+
+  it('token caducado, revocado o reusado devuelve 401 SESION_EXPIRADA', async () => {
+    authServiceMock.refrescar.mockRejectedValue(
+      new ErrorAplicacionException(
+        'SESION_EXPIRADA',
+        'La sesión ha caducado',
+        HttpStatus.UNAUTHORIZED,
+      ),
+    );
+
+    const reqMock = {
+      cookies: {
+        [NOMBRE_COOKIE_REFRESH]: 'token-caducado-o-reusado',
+      },
+    } as unknown as Request;
+    const resMock = {
+      cookie: vi.fn(),
+    } as unknown as Response;
+
+    await expect(authController.refrescar(reqMock, resMock)).rejects.toThrow(
+      ErrorAplicacionException,
+    );
+
+    try {
+      await authController.refrescar(reqMock, resMock);
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+      expect(ex.codigo).toBe('SESION_EXPIRADA');
+    }
+  });
+});

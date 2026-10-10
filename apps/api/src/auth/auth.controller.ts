@@ -4,19 +4,21 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   Res,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
 import type { UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
-import { establecerCookiesSesion } from './cookies';
+import { establecerCookiesSesion, NOMBRE_COOKIE_REFRESH } from './cookies';
 import { ThrottleGuard, ThrottleInterceptor } from './throttle';
+import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
  * Controlador de autenticación y ciclo de sesión (H-07, openapi.yaml).
@@ -47,5 +49,30 @@ export class AuthController {
     const resultado = await this.authService.autenticar(dto);
     establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
     return resultado.perfil;
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async refrescar(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const refreshToken = (req.cookies as Record<string, string> | undefined)?.[
+      NOMBRE_COOKIE_REFRESH
+    ];
+    if (
+      !refreshToken ||
+      typeof refreshToken !== 'string' ||
+      refreshToken.trim() === ''
+    ) {
+      throw new ErrorAplicacionException(
+        'SESION_EXPIRADA',
+        'La sesión ha caducado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const resultado = await this.authService.refrescar(refreshToken);
+    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
   }
 }
