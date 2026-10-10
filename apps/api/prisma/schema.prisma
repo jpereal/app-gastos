@@ -25,6 +25,7 @@ model Moneda {
   activo    Boolean @default(true) @map("activo")
 
   usuarios Usuario[]
+  gastos   Gasto[]
 
   @@map("d_moneda")
 }
@@ -49,6 +50,8 @@ model Categoria {
   padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria])
   hijos Categoria[] @relation("JerarquiaCategoria")
 
+  gastos Gasto[]
+
   @@index([codPadre], map: "idx_categoria_padre")
   @@map("d_categoria")
 }
@@ -66,9 +69,29 @@ model Usuario {
   fechaBaja     DateTime? @db.Timestamptz(6) @map("fecha_baja")
   updatedAt     DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  sexo   Sexo?  @relation(fields: [codSexo], references: [codSexo])
-  pais   Pais   @relation(fields: [codPais], references: [codPais])
-  moneda Moneda @relation(fields: [codMoneda], references: [codMoneda])
+  sexo   Sexo?   @relation(fields: [codSexo], references: [codSexo])
+  pais   Pais    @relation(fields: [codPais], references: [codPais])
+  moneda Moneda  @relation(fields: [codMoneda], references: [codMoneda])
+  gastos Gasto[]
 
   @@map("f_usuario")
+}
+
+model Gasto {
+  idGasto      BigInt   @id @default(autoincrement()) @map("id_gasto")
+  idUser       String   @db.Uuid @map("id_user")
+  dscGasto     String   @map("dsc_gasto")
+  valueGasto   Decimal  @db.Decimal(12, 2) @map("value_gasto")
+  codMoneda    String   @db.Char(3) @map("cod_moneda")
+  codCategoria Int      @map("cod_categoria")
+  fechaGasto   DateTime @db.Date @map("fecha_gasto")
+  createdAt    DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt    DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
+
+  usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda])
+  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria])
+
+  @@index([idUser, fechaGasto(sort: Desc), createdAt(sort: Desc), idGasto(sort: Desc)], map: "idx_gasto_usuario_orden")
+  @@map("f_gasto")
 }
