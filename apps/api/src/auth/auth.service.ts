@@ -158,6 +158,28 @@ export class AuthService {
       await this.refreshService.revocar(refreshToken);
     }
   }
+
+  async obtenerPerfil(idUser: string): Promise<UsuarioPerfil> {
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario || usuario.fechaBaja !== null) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Debes iniciar sesión para continuar',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    return {
+      email: usuario.email,
+      nombre: usuario.nombre,
+      apellidos: usuario.apellidos,
+      codSexo: usuario.codSexo,
+      codPais: usuario.codPais,
+      codMoneda: usuario.codMoneda,
+      fechaRegistro: usuario.fechaRegistro.toISOString(),
+    };
+  }
 }
+
 
 

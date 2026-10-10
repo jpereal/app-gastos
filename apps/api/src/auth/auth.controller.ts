@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -23,6 +24,7 @@ import {
 } from './cookies';
 import { ThrottleGuard, ThrottleInterceptor } from './throttle';
 import { SesionGuard } from './sesion.guard';
+import { Sujeto } from './sujeto.decorator';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
@@ -95,5 +97,11 @@ export class AuthController {
       await this.authService.cerrarSesion(refreshToken);
     }
     borrarCookiesSesion(res);
+  }
+
+  @Get('me')
+  @UseGuards(SesionGuard)
+  async sesionActual(@Sujeto() idUser: string): Promise<UsuarioPerfil> {
+    return this.authService.obtenerPerfil(idUser);
   }
 }
