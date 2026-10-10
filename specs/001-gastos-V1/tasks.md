@@ -240,41 +240,41 @@ para construir las imágenes.
 
 ### Backend · Rutas de autenticación
 
-- [ ] **T042** · Alta de cuenta
+- [x] **T042** · Alta de cuenta
   `apps/api/src/auth/auth.controller.ts`, `auth.service.ts` · Req: RF-010 a RF-016 · Dep: T031, T034, T037, T040
   ✓ `201` con el perfil y cookies puestas; correo repetido devuelve `409`; contraseña débil devuelve `400`
 
-- [ ] **T043** · Autenticación
+- [x] **T043** · Autenticación
   `apps/api/src/auth/auth.controller.ts` · Req: RF-020, RF-021, RF-022 · Dep: T042
   ✓ `200` con cookies; credenciales malas devuelven el **mismo** código tanto si falla el correo como la contraseña
 
-- [ ] **T044** · Limitación de intentos
+- [x] **T044** · Limitación de intentos
   `apps/api/src/auth/throttle.ts` · Req: RF-023, RN-002 · Dep: T043
   ✓ El sexto intento en un minuto devuelve `429` **sin consultar la base de datos**
 
-- [ ] **T045** · Renovación de sesión
+- [x] **T045** · Renovación de sesión
   `apps/api/src/auth/auth.controller.ts` · Req: RF-024, RF-025 · Dep: T037
   ✓ `204` con cookies nuevas; token caducado, revocado o reusado devuelve `401`
 
-- [ ] **T046** · Cierre de sesión
+- [x] **T046** · Cierre de sesión
   `apps/api/src/auth/auth.controller.ts` · Req: RF-026 · Dep: T045
   ✓ Revoca en base de datos **y** borra cookies; el token revocado ya no sirve para refrescar
 
-- [ ] **T047** · Estado de sesión
+- [x] **T047** · Estado de sesión
   `apps/api/src/auth/auth.controller.ts` · Req: RF-004 · Dep: T038
   ✓ `GET /auth/me` devuelve el perfil con sesión y `401` sin ella
 
 ### Backend · Catálogos
 
-- [ ] **T048** [P] · Tipos compartidos de catálogo
+- [x] **T048** [P] · Tipos compartidos de catálogo
   `packages/shared/src/catalogo.ts` · Req: RF-017 · Dep: T009
   ✓ `Pais`, `Moneda` y `Categoria` según el contrato
 
-- [ ] **T049** · Rutas de países y monedas
+- [x] **T049** · Rutas de países y monedas
   `apps/api/src/catalogos/` · Req: RF-017 · Dep: T028, T048
   ✓ Responden **sin sesión**, con `Cache-Control` y `ETag`; repetir con `If-None-Match` devuelve `304`
 
-- [ ] **T050** · Ruta del árbol de categorías
+- [x] **T050** · Ruta del árbol de categorías
   `apps/api/src/catalogos/categorias.controller.ts` · Req: RF-071, RF-072 · Dep: T027, T049
   ✓ Devuelve los 147 nodos activos en una sola llamada, con `codPadre` y `nivel`
 
