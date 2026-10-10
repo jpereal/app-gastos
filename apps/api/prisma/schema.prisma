@@ -69,10 +69,11 @@ model Usuario {
   fechaBaja     DateTime? @db.Timestamptz(6) @map("fecha_baja")
   updatedAt     DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  sexo   Sexo?   @relation(fields: [codSexo], references: [codSexo])
-  pais   Pais    @relation(fields: [codPais], references: [codPais])
-  moneda Moneda  @relation(fields: [codMoneda], references: [codMoneda])
-  gastos Gasto[]
+  sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo])
+  pais          Pais           @relation(fields: [codPais], references: [codPais])
+  moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda])
+  gastos        Gasto[]
+  refreshTokens RefreshToken[]
 
   @@map("f_usuario")
 }
@@ -94,4 +95,21 @@ model Gasto {
 
   @@index([idUser, fechaGasto(sort: Desc), createdAt(sort: Desc), idGasto(sort: Desc)], map: "idx_gasto_usuario_orden")
   @@map("f_gasto")
+}
+
+model RefreshToken {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  idUser     String    @db.Uuid @map("id_user")
+  idFamilia  String    @db.Uuid @map("id_familia")
+  tokenHash  String    @unique(map: "uq_refresh_hash") @map("token_hash")
+  expiraEn   DateTime  @db.Timestamptz(6) @map("expira_en")
+  usadoEn    DateTime? @db.Timestamptz(6) @map("usado_en")
+  revocadoEn DateTime? @db.Timestamptz(6) @map("revocado_en")
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  usuario Usuario @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+
+  @@index([idUser], map: "idx_refresh_user")
+  @@index([idFamilia], map: "idx_refresh_familia")
+  @@map("refresh_token")
 }
