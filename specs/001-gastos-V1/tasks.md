@@ -142,7 +142,7 @@ para construir las imágenes.
 
 - [x] **T019** · Migración inicial
   `prisma/migrations/` · Req: — · Dep: T014–T018
-  ✓ Aplicada sobre base vacía, crea las seis tablas
+  ✓ Aplicada sobre base vacía, crea las siete tablas
 
 - [x] **T020** [P] · Migración manual: extensiones
   `migrations/*_extensiones/migration.sql` · Req: RF-065 · Dep: T019
@@ -166,7 +166,7 @@ para construir las imágenes.
 
 - [x] **T025** · Migración manual: vista plana de categorías
   `migrations/*_vista_categorias/migration.sql` · Req: RF-062, RN-013 · Dep: T021
-  ✓ `v_categoria_plana` devuelve siete columnas y un nodo de nivel 3 muestra sus tres niveles rellenos
+  ✓ `v_categoria_plana` devuelve nueve columnas y un nodo de nivel 3 muestra sus tres niveles rellenos
 
 - [x] **T026** · Migración manual: auditoría
   `migrations/*_auditoria/migration.sql` · Req: RF-050 · Dep: T019
