@@ -1,8 +1,20 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
 const prisma = new PrismaClient();
 
