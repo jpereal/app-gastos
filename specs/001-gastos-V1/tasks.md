@@ -222,7 +222,7 @@ para construir las imágenes.
   `apps/api/src/auth/refresh.service.ts` · Req: RF-024, D-10 · Dep: T036
   ✓ Refrescar anula el entrante y emite otro de la misma familia; presentar uno ya usado revoca la familia entera
 
-- [ ] **T038** · Guard de sesión
+- [x] **T038** · Guard de sesión
   `apps/api/src/auth/sesion.guard.ts` · Req: RF-004, Principio I · Dep: T035
   ✓ Sin cookie o con token inválido responde `401`; con token válido deja `sub` disponible
 
