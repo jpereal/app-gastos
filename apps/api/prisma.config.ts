@@ -3,4 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-export default {};
+export default {
+  migrations: {
+    seed: 'ts-node prisma/seed.ts',
+  },
+};

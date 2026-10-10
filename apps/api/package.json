@@ -31,5 +31,8 @@
     "typescript": "^5.7.3",
     "unplugin-swc": "^2.0.0",
     "vitest": "^4.1.11"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   }
 }
