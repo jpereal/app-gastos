@@ -226,7 +226,7 @@ para construir las imágenes.
   `apps/api/src/auth/sesion.guard.ts` · Req: RF-004, Principio I · Dep: T035
   ✓ Sin cookie o con token inválido responde `401`; con token válido deja `sub` disponible
 
-- [ ] **T039** · Decorador de sujeto autenticado
+- [x] **T039** · Decorador de sujeto autenticado
   `apps/api/src/auth/sujeto.decorator.ts` · Req: Principio I · Dep: T038
   ✓ Entrega el identificador procedente del token, **nunca** del cuerpo ni de la ruta
 
