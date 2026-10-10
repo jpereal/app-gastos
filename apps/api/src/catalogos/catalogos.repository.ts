@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Pais, Moneda } from '@gastos/shared';
+import type { Pais, Moneda, Categoria } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 
 /**
  * Repositorio de catálogos estáticos (CONVENTIONS.md §3).
- * Acceso directo a d_pais y d_moneda a través de Prisma.
+ * Acceso directo a d_pais, d_moneda y d_categoria a través de Prisma.
  */
 @Injectable()
 export class CatalogosRepository {
@@ -34,6 +34,21 @@ export class CatalogosRepository {
       codMoneda: r.codMoneda,
       dscMoneda: r.dscMoneda,
       simbolo: r.simbolo,
+    }));
+  }
+
+  async listarCategorias(): Promise<Categoria[]> {
+    const registros = await this.prisma.categoria.findMany({
+      where: { activo: true },
+      orderBy: [{ nivel: 'asc' }, { orden: 'asc' }, { codCategoria: 'asc' }],
+    });
+
+    return registros.map((r) => ({
+      codCategoria: r.codCategoria,
+      codPadre: r.codPadre,
+      nivel: r.nivel,
+      dscCategoria: r.dscCategoria,
+      orden: r.orden,
     }));
   }
 }
