@@ -21,8 +21,8 @@ export interface LoginPeticion {
 export interface UsuarioPerfil {
   email: string;
   nombre: string;
-  apellidos: string | null;
-  codSexo: number | null;
+  apellidos?: string | null;
+  codSexo?: number | null;
   codPais: string;
   codMoneda: string;
   fechaRegistro: string;
