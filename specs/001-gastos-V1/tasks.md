@@ -206,7 +206,7 @@ para construir las imágenes.
   `apps/api/src/main.ts` · Req: RF-102, RF-103 · Dep: T006
   ✓ Con `forbidNonWhitelisted`, un campo no declarado en el DTO produce `400`
 
-- [ ] **T034** [P] · Servicio de hasheado
+- [x] **T034** [P] · Servicio de hasheado
   `apps/api/src/auth/hash.service.ts` · Req: RN-001, D-09 · Dep: T006
   ✓ argon2id con los parámetros de OWASP; verificar una contraseña correcta devuelve verdadero
 
