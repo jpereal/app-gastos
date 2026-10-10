@@ -19,14 +19,30 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { validarEntorno } from './config/env';
 import { ErrorFilter } from './common/error.filter';
 import { DecimalInterceptor } from './common/decimal.interceptor';
 
+export function configurarCors(corsOrigin: string) {
+  if (!corsOrigin || corsOrigin.includes('*')) {
+    throw new Error('CORS_ORIGIN no puede contener comodín (*) cuando se utilizan credenciales (D-10)');
+  }
+
+  return {
+    origin: corsOrigin,
+    credentials: true,
+  };
+}
+
 async function bootstrap() {
   const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
+
+  app.enableCors(configurarCors(config.CORS_ORIGIN));
+  app.use(cookieParser());
+
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());
   app.useGlobalInterceptors(new DecimalInterceptor());

@@ -234,7 +234,7 @@ para construir las imágenes.
   `apps/api/src/auth/cookies.ts` · Req: D-10 · Dep: T008
   ✓ `HttpOnly`, `Secure` y `SameSite=Lax`; duraciones leídas del entorno
 
-- [ ] **T041** [P] · CORS con credenciales
+- [x] **T041** [P] · CORS con credenciales
   `apps/api/src/main.ts` · Req: D-10 · Dep: T008
   ✓ Origen exacto desde variable de entorno, `credentials: true`, sin comodín
 
