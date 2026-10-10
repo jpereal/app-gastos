@@ -1,10 +1,13 @@
 import {
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
+import type {
   CanActivate,
   ExecutionContext,
-  Injectable,
-  HttpStatus,
 } from '@nestjs/common';
-import { Request } from 'express';
+import type { Request } from 'express';
+
 import { TokenService } from './token.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 
