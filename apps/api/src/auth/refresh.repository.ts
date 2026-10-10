@@ -1,0 +1,110 @@
+import { Injectable } from '@nestjs/common';
+import { RefreshToken } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { HashService } from './hash.service';
+
+export interface GuardarRefreshTokenParams {
+  idUser: string;
+  idFamilia: string;
+  token: string;
+  expiraEn: Date;
+}
+
+/**
+ * Repositorio de tokens de refresco (RF-024, D-10).
+ * Maneja el ciclo de vida y la persistencia de refresh_token en base de datos.
+ */
+@Injectable()
+export class RefreshRepository {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly hashService: HashService,
+  ) {}
+
+  /**
+   * Guarda un nuevo token de refresco en base de datos almacenando únicamente su hash (RF-024).
+   */
+  async guardar(params: GuardarRefreshTokenParams): Promise<RefreshToken> {
+    const tokenHash = this.hashService.hashearToken(params.token);
+
+    return this.prisma.refreshToken.create({
+      data: {
+        idUser: params.idUser,
+        idFamilia: params.idFamilia,
+        tokenHash,
+        expiraEn: params.expiraEn,
+      },
+    });
+  }
+
+  /**
+   * Localiza un token de refresco por su token en texto plano, hasheándolo para buscar por token_hash.
+   */
+  async buscarPorToken(token: string): Promise<RefreshToken | null> {
+    const tokenHash = this.hashService.hashearToken(token);
+    return this.buscarPorHash(tokenHash);
+  }
+
+  /**
+   * Localiza un token de refresco directamente por su hash.
+   */
+  async buscarPorHash(tokenHash: string): Promise<RefreshToken | null> {
+    return this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+    });
+  }
+
+  /**
+   * Marca un token de refresco como usado durante la rotación.
+   */
+  async marcarUsado(id: string): Promise<RefreshToken> {
+    return this.prisma.refreshToken.update({
+      where: { id },
+      data: {
+        usadoEn: new Date(),
+      },
+    });
+  }
+
+  /**
+   * Revoca un token individual estableciendo revocado_en.
+   */
+  async revocar(id: string): Promise<RefreshToken> {
+    return this.prisma.refreshToken.update({
+      where: { id },
+      data: {
+        revocadoEn: new Date(),
+      },
+    });
+  }
+
+  /**
+   * Revoca todos los tokens pertenecientes a una familia al detectar reuso (D-10).
+   */
+  async revocarFamilia(idFamilia: string): Promise<{ count: number }> {
+    return this.prisma.refreshToken.updateMany({
+      where: {
+        idFamilia,
+        revocadoEn: null,
+      },
+      data: {
+        revocadoEn: new Date(),
+      },
+    });
+  }
+
+  /**
+   * Revoca todas las sesiones activas de un usuario (ej. cambio de contraseña, RF-027).
+   */
+  async revocarTodosDeUsuario(idUser: string): Promise<{ count: number }> {
+    return this.prisma.refreshToken.updateMany({
+      where: {
+        idUser,
+        revocadoEn: null,
+      },
+      data: {
+        revocadoEn: new Date(),
+      },
+    });
+  }
+}

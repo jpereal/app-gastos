@@ -214,7 +214,7 @@ para construir las imágenes.
   `apps/api/src/auth/token.service.ts` · Req: RF-024 · Dep: T008
   ✓ Firma y verifica; el contenido lleva solo `sub`, `iat` y `exp`; un token manipulado se rechaza
 
-- [ ] **T036** · Repositorio de tokens de refresco
+- [x] **T036** · Repositorio de tokens de refresco
   `apps/api/src/auth/refresh.repository.ts` · Req: RF-024 · Dep: T018, T034
   ✓ Guarda el token **hasheado**; localiza por hash; marca usado y revocado
 
