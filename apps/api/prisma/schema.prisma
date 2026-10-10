@@ -47,7 +47,7 @@ model Categoria {
   orden        Int     @default(0) @db.SmallInt @map("orden")
   activo       Boolean @default(true) @map("activo")
 
-  padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria])
+  padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
   hijos Categoria[] @relation("JerarquiaCategoria")
 
   gastos Gasto[]
@@ -69,7 +69,7 @@ model Usuario {
   fechaBaja     DateTime? @db.Timestamptz(6) @map("fecha_baja")
   updatedAt     DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo])
+  sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo], onDelete: NoAction, onUpdate: NoAction)
   pais          Pais           @relation(fields: [codPais], references: [codPais])
   moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda])
   gastos        Gasto[]
