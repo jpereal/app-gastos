@@ -210,7 +210,7 @@ para construir las imágenes.
   `apps/api/src/auth/hash.service.ts` · Req: RN-001, D-09 · Dep: T006
   ✓ argon2id con los parámetros de OWASP; verificar una contraseña correcta devuelve verdadero
 
-- [ ] **T035** · Servicio de tokens
+- [x] **T035** · Servicio de tokens
   `apps/api/src/auth/token.service.ts` · Req: RF-024 · Dep: T008
   ✓ Firma y verifica; el contenido lleva solo `sub`, `iat` y `exp`; un token manipulado se rechaza
 
