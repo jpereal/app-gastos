@@ -115,72 +115,72 @@ para construir las imágenes.
 
 ## Fase 1 · Base de datos
 
-- [ ] **T013** · Instalar y conectar Prisma
+- [x] **T013** · Instalar y conectar Prisma
   `apps/api/prisma/schema.prisma` · Req: — · Dep: T008
   ✓ `prisma db pull` conecta contra la rama `dev` de Neon sin error
   ✓ El bloque `datasource` declara `url` (agrupada) y `directUrl` (directa)
 
-- [ ] **T014** [P] · Modelos de catálogo
+- [x] **T014** [P] · Modelos de catálogo
   `prisma/schema.prisma` · Req: RF-017 · Dep: T013
   ✓ `d_pais`, `d_moneda` y `d_sexo` declarados con sus claves y el mapeo de nombres
 
-- [ ] **T015** · Modelo de categorías
+- [x] **T015** · Modelo de categorías
   `prisma/schema.prisma` · Req: RN-004 · Dep: T013
   ✓ `d_categoria` con la autorreferencia `cod_padre` declarada
 
-- [ ] **T016** · Modelo de usuario
+- [x] **T016** · Modelo de usuario
   `prisma/schema.prisma` · Req: RF-010 · Dep: T014
   ✓ `f_usuario` con `UUID` por defecto y las tres claves foráneas de catálogo
 
-- [ ] **T017** · Modelo de gasto
+- [x] **T017** · Modelo de gasto
   `prisma/schema.prisma` · Req: RF-070 · Dep: T015, T016
   ✓ `f_gasto` con `Decimal(12,2)`, `Date`, cascada sobre usuario y el índice de ordenación
 
-- [ ] **T018** · Modelo de token de refresco
+- [x] **T018** · Modelo de token de refresco
   `prisma/schema.prisma` · Req: RF-024 · Dep: T016
   ✓ `refresh_token` con `id_familia`, hash único y cascada sobre usuario
 
-- [ ] **T019** · Migración inicial
+- [x] **T019** · Migración inicial
   `prisma/migrations/` · Req: — · Dep: T014–T018
   ✓ Aplicada sobre base vacía, crea las seis tablas
 
-- [ ] **T020** [P] · Migración manual: extensiones
+- [x] **T020** [P] · Migración manual: extensiones
   `migrations/*_extensiones/migration.sql` · Req: RF-065 · Dep: T019
   ✓ `unaccent` y `pg_trgm` instaladas
 
-- [ ] **T021** · Migración manual: restricciones de categorías
+- [x] **T021** · Migración manual: restricciones de categorías
   `migrations/*_checks_categoria/migration.sql` · Req: RN-004 · Dep: T019
   ✓ `chk_nivel`, `chk_jerarquia` y `uq_categoria_hermanas` creadas; insertar un nivel 2 huérfano falla
 
-- [ ] **T022** · Migración manual: índice único del correo
+- [x] **T022** · Migración manual: índice único del correo
   `migrations/*_uq_email/migration.sql` · Req: RF-012, RF-015 · Dep: T019
   ✓ Índice sobre `lower(email)`; insertar `Ana@x.com` tras `ana@x.com` falla
 
-- [ ] **T023** · Migración manual: restricciones de usuario y gasto
+- [x] **T023** · Migración manual: restricciones de usuario y gasto
   `migrations/*_checks/migration.sql` · Req: RF-074, RN-009 · Dep: T019
   ✓ Insertar un gasto con importe cero o negativo falla
 
-- [ ] **T024** · Migración manual: función de búsqueda e índice
+- [x] **T024** · Migración manual: función de búsqueda e índice
   `migrations/*_busqueda/migration.sql` · Req: RF-065 · Dep: T020
   ✓ `f_unaccent` declarada `IMMUTABLE` y el índice GIN se crea sin error
 
-- [ ] **T025** · Migración manual: vista plana de categorías
+- [x] **T025** · Migración manual: vista plana de categorías
   `migrations/*_vista_categorias/migration.sql` · Req: RF-062, RN-013 · Dep: T021
   ✓ `v_categoria_plana` devuelve siete columnas y un nodo de nivel 3 muestra sus tres niveles rellenos
 
-- [ ] **T026** · Migración manual: auditoría
+- [x] **T026** · Migración manual: auditoría
   `migrations/*_auditoria/migration.sql` · Req: RF-050 · Dep: T019
   ✓ Un `UPDATE` sobre un gasto cambia `updated_at` y **deja `created_at` intacto**
 
-- [ ] **T027** · Migración de siembra del catálogo de categorías
+- [x] **T027** · Migración de siembra del catálogo de categorías
   `migrations/*_seed_categorias/migration.sql` · Req: RN-005 · Dep: T021
   ✓ Cargados los 147 nodos; el bloque de verificación final no lanza excepción
 
-- [ ] **T028** [P] · Siembra de países, monedas y sexo
+- [x] **T028** [P] · Siembra de países, monedas y sexo
   `prisma/seed.ts` · Req: RF-017 · Dep: T014
   ✓ Idempotente: ejecutarla dos veces no duplica filas
 
-- [ ] **T029** · Prueba de reconstrucción del esquema
+- [x] **T029** · Prueba de reconstrucción del esquema
   `apps/api/test/esquema.spec.ts` · Req: Principio VII · Dep: T019–T028
   ✓ Desde base vacía, aplicar todas las migraciones en orden produce el esquema vigente con los catálogos cargados
 
