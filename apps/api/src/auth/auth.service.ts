@@ -1,0 +1,97 @@
+import { Injectable, HttpStatus } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+
+import type { UsuarioPerfil } from '@gastos/shared';
+
+import { AuthRepository } from './auth.repository';
+import { HashService } from './hash.service';
+import { TokenService } from './token.service';
+import { RefreshService } from './refresh.service';
+import { ErrorAplicacionException } from '../common/error.filter';
+import type { RegistroDto } from './dto/registro.dto';
+
+export interface RegistroResultado {
+  perfil: UsuarioPerfil;
+  accessToken: string;
+  refreshToken: string;
+}
+
+/**
+ * Servicio de autenticación y gestión de cuentas (RF-010 a RF-016).
+ * Libre de dependencias HTTP (CONVENTIONS.md §3).
+ */
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly authRepository: AuthRepository,
+    private readonly hashService: HashService,
+    private readonly tokenService: TokenService,
+    private readonly refreshService: RefreshService,
+  ) {}
+
+  async registrar(dto: RegistroDto): Promise<RegistroResultado> {
+    const emailNormalizado = dto.email.trim().toLowerCase();
+
+    // RF-012, RF-015: Comprobar existencia previa sin distinguir mayúsculas de minúsculas
+    const existente = await this.authRepository.buscarPorEmail(emailNormalizado);
+    if (existente) {
+      throw new ErrorAplicacionException(
+        'EMAIL_YA_REGISTRADO',
+        'Ya existe una cuenta con ese correo electrónico',
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    const passHash = await this.hashService.hashear(dto.password);
+
+    try {
+      const usuario = await this.authRepository.crear({
+        email: emailNormalizado,
+        passHash,
+        nombre: dto.nombre,
+        apellidos: dto.apellidos,
+        codSexo: dto.codSexo,
+        codPais: dto.codPais,
+        codMoneda: dto.codMoneda,
+      });
+
+      // RF-016: Tras alta correcta, emite tokens de sesión para acceso directo
+      const accessToken = this.tokenService.firmarAccessToken(usuario.idUser);
+      const emisionRefresh = await this.refreshService.emitirTokenInicial(usuario.idUser);
+
+      const perfil: UsuarioPerfil = {
+        email: usuario.email,
+        nombre: usuario.nombre,
+        apellidos: usuario.apellidos,
+        codSexo: usuario.codSexo,
+        codPais: usuario.codPais,
+        codMoneda: usuario.codMoneda,
+        fechaRegistro: usuario.fechaRegistro.toISOString(),
+      };
+
+      return {
+        perfil,
+        accessToken,
+        refreshToken: emisionRefresh.token,
+      };
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          throw new ErrorAplicacionException(
+            'EMAIL_YA_REGISTRADO',
+            'Ya existe una cuenta con ese correo electrónico',
+            HttpStatus.CONFLICT,
+          );
+        }
+        if (error.code === 'P2003') {
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            'El país o la moneda indicados no son válidos',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+      }
+      throw error;
+    }
+  }
+}
