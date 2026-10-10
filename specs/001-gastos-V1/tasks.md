@@ -198,7 +198,7 @@ para construir las imágenes.
   `apps/api/src/common/error.filter.ts`, `shared/src/api.ts` · Req: RF-131, Principio IV · Dep: T030
   ✓ Todo error sale como `{codigo, mensaje, idCorrelacion}`; la traza queda en el registro y **no** en la respuesta
 
-- [ ] **T032** [P] · Interceptor de serialización de importes
+- [x] **T032** [P] · Interceptor de serialización de importes
   `apps/api/src/common/decimal.interceptor.ts` · Req: Principio III · Dep: T006
   ✓ Un `Decimal` sale del API como cadena `"12.34"`, nunca como número JSON
 

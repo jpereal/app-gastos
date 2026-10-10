@@ -21,12 +21,14 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { validarEntorno } from './config/env';
 import { ErrorFilter } from './common/error.filter';
+import { DecimalInterceptor } from './common/decimal.interceptor';
 
 async function bootstrap() {
   const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());
+  app.useGlobalInterceptors(new DecimalInterceptor());
 
   const puerto = config.PORT || 3000;
   await app.listen(puerto);
