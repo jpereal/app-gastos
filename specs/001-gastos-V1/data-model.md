@@ -41,7 +41,7 @@
 | Prefijos | `f_` para tablas de hechos, `d_` para catálogos, `v_` para vistas |
 | Idioma | Castellano en nombres de tabla y columna, acorde con el supuesto S-05 |
 | Singular | Nombres de tabla en singular: `f_gasto`, no `f_gastos` |
-| Claves primarias | `UUID` donde el valor es visible o enumerable; `IDENTITY` donde no lo es |
+| Claves primarias | `UUID` donde el valor es visible o enumerable; `BIGSERIAL` / autoincremental donde no lo es |
 | Fechas | `DATE` para fechas de negocio, `TIMESTAMPTZ` para auditoría (D-06) |
 | Importes | `NUMERIC(12,2)`, nunca coma flotante (D-05, Principio III) |
 | Códigos de catálogo | Estándares ISO donde existen (D-16) |
@@ -326,7 +326,7 @@ sería tener el mismo dato dos veces con dos nombres.
 
 ```sql
 CREATE TABLE f_gasto (
-  id_gasto       BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id_gasto       BIGSERIAL    PRIMARY KEY,
   id_user        UUID         NOT NULL REFERENCES f_usuario(id_user) ON DELETE CASCADE,
   dsc_gasto      TEXT         NOT NULL,
   value_gasto    NUMERIC(12,2) NOT NULL,
