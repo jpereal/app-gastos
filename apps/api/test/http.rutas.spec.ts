@@ -83,7 +83,9 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     vi.stubEnv('JWT_ACCESS_TTL', '15m');
     vi.stubEnv('JWT_REFRESH_TTL', '7d');
 
-    app = await NestFactory.create(TestHttpModule, { logger: false });
+    app = await NestFactory.create(TestHttpModule, {
+      abortOnError: false,
+    });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

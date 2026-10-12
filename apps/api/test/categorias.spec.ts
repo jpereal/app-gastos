@@ -98,21 +98,18 @@ describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
     const etag = headersSet['etag'];
 
     // Segunda llamada con ETag
-    const endMock = vi.fn();
-    const statusMock = vi.fn().mockReturnValue({ end: endMock });
+    const statusMock = vi.fn().mockReturnThis();
     const reqMock2 = {
       headers: { 'if-none-match': etag },
     } as unknown as Request;
     const resMock2 = {
       setHeader: vi.fn(),
       status: statusMock,
-      end: endMock,
     } as unknown as Response;
 
     const resultado = await categoriasController.listar(reqMock2, resMock2);
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.NOT_MODIFIED);
-    expect(endMock).toHaveBeenCalled();
     expect(resultado).toBeUndefined();
   });
 

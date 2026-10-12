@@ -35,7 +35,7 @@ export function aplicarCacheCatalogo(
     ifNoneMatch &&
     (ifNoneMatch === etag || ifNoneMatch === etag.replace(/^"|"$/g, ''))
   ) {
-    res.status(HttpStatus.NOT_MODIFIED).end();
+    res.status(HttpStatus.NOT_MODIFIED);
     return true;
   }
 
