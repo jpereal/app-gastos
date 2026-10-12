@@ -85,7 +85,7 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
     );
   });
 
-  it('presentar un token ya usado dispara detección de reuso y REVOCA LA FAMILIA ENTERA', async () => {
+  it('presentar un token ya usado dispara detección de reuso y REVOCA LA FAMILIA ENTERA devolviendo mensaje indistinguible', async () => {
     const tokenReusado = 'token-ya-usado';
     const idFamilia = 'familia-atacada';
 
@@ -103,13 +103,23 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
     vi.mocked(mockRepo.buscarPorToken).mockResolvedValue(registroReusado);
     vi.mocked(mockRepo.revocarFamilia).mockResolvedValue({ count: 5 });
 
-    await expect(service.rotar(tokenReusado)).rejects.toThrow(ErrorAplicacionException);
+    try {
+      await service.rotar(tokenReusado);
+      expect.unreachable('Debería haber lanzado ErrorAplicacionException');
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(401);
+      expect(ex.codigo).toBe('SESION_EXPIRADA');
+      const res = ex.getResponse() as { codigo: string; mensaje: string };
+      expect(res.mensaje).toBe('La sesión ha caducado');
+    }
 
     expect(mockRepo.revocarFamilia).toHaveBeenCalledWith(idFamilia);
     expect(mockRepo.guardar).not.toHaveBeenCalled();
   });
 
-  it('un token caducado se rechaza y se marca como revocado', async () => {
+  it('un token caducado se rechaza y se marca como revocado con mensaje indistinguible', async () => {
     const tokenCaducado = 'token-caducado';
     const registroCaducado: RefreshToken = {
       id: 'reg-3',
@@ -125,8 +135,34 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
     vi.mocked(mockRepo.buscarPorToken).mockResolvedValue(registroCaducado);
     vi.mocked(mockRepo.revocar).mockResolvedValue({} as RefreshToken);
 
-    await expect(service.rotar(tokenCaducado)).rejects.toThrow(ErrorAplicacionException);
+    try {
+      await service.rotar(tokenCaducado);
+      expect.unreachable('Debería haber lanzado ErrorAplicacionException');
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(401);
+      expect(ex.codigo).toBe('SESION_EXPIRADA');
+      const res = ex.getResponse() as { codigo: string; mensaje: string };
+      expect(res.mensaje).toBe('La sesión ha caducado');
+    }
     expect(mockRepo.revocar).toHaveBeenCalledWith('reg-3');
+  });
+
+  it('un token inexistente o revocado devuelve error indistinguible', async () => {
+    vi.mocked(mockRepo.buscarPorToken).mockResolvedValue(null);
+
+    try {
+      await service.rotar('no-existe');
+      expect.unreachable('Debería fallar');
+    } catch (err: unknown) {
+      expect(err).toBeInstanceOf(ErrorAplicacionException);
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(401);
+      expect(ex.codigo).toBe('SESION_EXPIRADA');
+      const res = ex.getResponse() as { codigo: string; mensaje: string };
+      expect(res.mensaje).toBe('La sesión ha caducado');
+    }
   });
 
   it('revoca un token de refresco individual por logout (H-11, RF-026)', async () => {

@@ -1,4 +1,4 @@
-import { Injectable, HttpStatus } from '@nestjs/common';
+import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
@@ -25,6 +25,7 @@ export interface RotacionTokenResultado {
  */
 @Injectable()
 export class RefreshService {
+  private readonly logger = new Logger(RefreshService.name);
   private readonly refreshTtlMs: number;
 
   constructor(
@@ -68,9 +69,10 @@ export class RefreshService {
     const registro = await this.refreshRepository.buscarPorToken(tokenEntrante);
 
     if (!registro) {
+      this.logger.warn('Intento de refresco con token no encontrado');
       throw new ErrorAplicacionException(
         'SESION_EXPIRADA',
-        'Sesión no válida o expirada',
+        'La sesión ha caducado',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -78,18 +80,22 @@ export class RefreshService {
     // 1. Detección de reuso: si el token ya tenía usadoEn, alguien lo copió/interceptó
     if (registro.usadoEn !== null) {
       await this.refreshRepository.revocarFamilia(registro.idFamilia);
+      this.logger.warn(
+        `Detección de reuso de token de refresco para familia ${registro.idFamilia}`,
+      );
       throw new ErrorAplicacionException(
         'SESION_EXPIRADA',
-        'Sesión invalidada por actividad sospechosa',
+        'La sesión ha caducado',
         HttpStatus.UNAUTHORIZED,
       );
     }
 
     // 2. Comprobar si ya está revocado
     if (registro.revocadoEn !== null) {
+      this.logger.warn(`Intento de refresco con token revocado ${registro.id}`);
       throw new ErrorAplicacionException(
         'SESION_EXPIRADA',
-        'Sesión no válida o revocada',
+        'La sesión ha caducado',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -97,6 +103,7 @@ export class RefreshService {
     // 3. Comprobar si ha expirado
     if (registro.expiraEn.getTime() <= Date.now()) {
       await this.refreshRepository.revocar(registro.id);
+      this.logger.warn(`Intento de refresco con token caducado ${registro.id}`);
       throw new ErrorAplicacionException(
         'SESION_EXPIRADA',
         'La sesión ha caducado',
