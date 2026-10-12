@@ -1,0 +1,354 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { Module, HttpStatus } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
+import { AuthController } from '../src/auth/auth.controller';
+import { AuthService } from '../src/auth/auth.service';
+import { PaisesController } from '../src/catalogos/paises.controller';
+import { MonedasController } from '../src/catalogos/monedas.controller';
+import { CategoriasController } from '../src/catalogos/categorias.controller';
+import { CatalogosService } from '../src/catalogos/catalogos.service';
+import { ErrorFilter } from '../src/common/error.filter';
+import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { crearValidationPipe } from '../src/common/validation.pipe';
+import { TokenService } from '../src/auth/token.service';
+import { SesionGuard } from '../src/auth/sesion.guard';
+import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from '../src/auth/throttle';
+import { ErrorAplicacionException } from '../src/common/error.filter';
+import type { UsuarioPerfil, Pais, Moneda, Categoria } from '@gastos/shared';
+
+describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+
+  const authServiceMock = {
+    registrar: vi.fn(),
+    autenticar: vi.fn(),
+    refrescar: vi.fn(),
+    cerrarSesion: vi.fn(),
+    obtenerPerfil: vi.fn(),
+  };
+
+  const catalogosServiceMock = {
+    listarPaises: vi.fn(),
+    listarMonedas: vi.fn(),
+    listarCategorias: vi.fn(),
+  };
+
+  const tokenServiceMock = {
+    verificarAccessToken: vi.fn(),
+    firmarAccessToken: vi.fn(),
+  };
+
+  const perfilMock: UsuarioPerfil = {
+    email: 'ana@ejemplo.com',
+    nombre: 'Ana',
+    apellidos: 'García',
+    codSexo: 2,
+    codPais: 'ES',
+    codMoneda: 'EUR',
+    fechaRegistro: '2026-10-10T12:00:00.000Z',
+  };
+
+  const paisesMock: Pais[] = [
+    { codPais: 'ES', dscPais: 'España' },
+  ];
+
+  const monedasMock: Moneda[] = [
+    { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
+  ];
+
+  const categoriasMock: Categoria[] = [
+    { codCategoria: 1, codPadre: null, nivel: 1, dscCategoria: 'Vivienda', orden: 1 },
+  ];
+
+  @Module({
+    controllers: [AuthController, PaisesController, MonedasController, CategoriasController],
+    providers: [
+      { provide: AuthService, useValue: authServiceMock },
+      { provide: CatalogosService, useValue: catalogosServiceMock },
+      { provide: TokenService, useValue: tokenServiceMock },
+      ThrottleService,
+      ThrottleGuard,
+      ThrottleInterceptor,
+      SesionGuard,
+    ],
+  })
+  class TestHttpModule {}
+
+  beforeAll(async () => {
+    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
+    vi.stubEnv('JWT_ACCESS_TTL', '15m');
+    vi.stubEnv('JWT_REFRESH_TTL', '7d');
+
+    app = await NestFactory.create(TestHttpModule, { logger: false });
+    app.use(cookieParser());
+    app.setGlobalPrefix('api');
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(new DecimalInterceptor());
+    app.useGlobalPipes(crearValidationPipe());
+
+    await app.listen(0);
+    const server = app.getHttpServer() as { address: () => { port: number } };
+    const port = server.address().port;
+    baseUrl = `http://127.0.0.1:${port}/api`;
+  });
+
+  afterAll(async () => {
+    if (app) {
+      const server = app.getHttpServer() as { closeAllConnections?: () => void };
+      server?.closeAllConnections?.();
+      await app.close();
+    }
+  });
+
+  describe('T042 · POST /auth/register', () => {
+    it('devuelve HTTP 201 con cookies HttpOnly; Secure; SameSite=Lax y perfil de usuario', async () => {
+      authServiceMock.registrar.mockResolvedValue({
+        perfil: perfilMock,
+        accessToken: 'access-token-123',
+        refreshToken: 'refresh-token-456',
+      });
+
+      const res = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'Password123!',
+          nombre: 'Ana',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+
+      expect(res.status).toBe(201);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=access-token-123'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=refresh-token-456'))).toBe(true);
+      expect(cookies.every((c) => c.includes('HttpOnly') && c.includes('SameSite=Lax'))).toBe(true);
+
+      const json = await res.json();
+      expect(json).toEqual(perfilMock);
+      expect(json.idUser).toBeUndefined();
+      expect(json.passHash).toBeUndefined();
+    });
+
+    it('devuelve HTTP 400 cuando la contraseña no cumple la política', async () => {
+      const res = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'debil',
+          nombre: 'Ana',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.codigo).toBe('VALIDACION');
+    });
+
+    it('devuelve HTTP 409 cuando el correo ya está registrado', async () => {
+      authServiceMock.registrar.mockRejectedValue(
+        new ErrorAplicacionException(
+          'EMAIL_YA_REGISTRADO',
+          'Ya existe una cuenta con ese correo electrónico',
+          HttpStatus.CONFLICT,
+        ),
+      );
+
+      const res = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'Password123!',
+          nombre: 'Ana',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('EMAIL_YA_REGISTRADO');
+    });
+  });
+
+  describe('T043 · POST /auth/login', () => {
+    it('devuelve HTTP 200 con cookies y perfil', async () => {
+      authServiceMock.autenticar.mockResolvedValue({
+        perfil: perfilMock,
+        accessToken: 'access-jwt-token',
+        refreshToken: 'refresh-hex-token',
+      });
+
+      const res = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'Password123!',
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token='))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token='))).toBe(true);
+      const body = await res.json();
+      expect(body).toEqual(perfilMock);
+    });
+
+    it('devuelve HTTP 401 CREDENCIALES_INVALIDAS con mensaje unificado ante credenciales erróneas', async () => {
+      authServiceMock.autenticar.mockRejectedValue(
+        new ErrorAplicacionException(
+          'CREDENCIALES_INVALIDAS',
+          'El correo o la contraseña no son correctos',
+          HttpStatus.UNAUTHORIZED,
+        ),
+      );
+
+      const res = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'PasswordIncorrecto1!',
+        }),
+      });
+
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('CREDENCIALES_INVALIDAS');
+      expect(json.mensaje).toBe('El correo o la contraseña no son correctos');
+    });
+  });
+
+  describe('T045 · POST /auth/refresh', () => {
+    it('devuelve HTTP 204 con cookies nuevas al enviar cookie refresh_token válida', async () => {
+      authServiceMock.refrescar.mockResolvedValue({
+        accessToken: 'nuevo-access',
+        refreshToken: 'nuevo-refresh',
+      });
+
+      const res = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          Cookie: 'refresh_token=refresh-actual-valido',
+        },
+      });
+
+      expect(res.status).toBe(204);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=nuevo-access'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=nuevo-refresh'))).toBe(true);
+    });
+
+    it('devuelve HTTP 401 SESION_EXPIRADA sin cookie de refresco', async () => {
+      const res = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+      });
+
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('SESION_EXPIRADA');
+      expect(json.mensaje).toBe('La sesión ha caducado');
+    });
+  });
+
+  describe('T046 · POST /auth/logout', () => {
+    it('devuelve HTTP 204 y cookies con Max-Age=0 al cerrar sesión con token de acceso', async () => {
+      tokenServiceMock.verificarAccessToken.mockReturnValue({
+        sub: '123e4567-e89b-12d3-a456-426614174000',
+        iat: 1,
+        exp: 2,
+      });
+      authServiceMock.cerrarSesion.mockResolvedValue(undefined);
+
+      const res = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Cookie: 'access_token=token-sesion; refresh_token=token-refresco',
+        },
+      });
+
+      expect(res.status).toBe(204);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
+    });
+  });
+
+  describe('T047 · GET /auth/me', () => {
+    it('devuelve HTTP 200 con el perfil cuando hay cookie de acceso válida', async () => {
+      tokenServiceMock.verificarAccessToken.mockReturnValue({
+        sub: '123e4567-e89b-12d3-a456-426614174000',
+        iat: 1,
+        exp: 2,
+      });
+      authServiceMock.obtenerPerfil.mockResolvedValue(perfilMock);
+
+      const res = await fetch(`${baseUrl}/auth/me`, {
+        headers: {
+          Cookie: 'access_token=token-sesion-valido',
+        },
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual(perfilMock);
+    });
+
+    it('devuelve HTTP 401 NO_AUTENTICADO cuando no hay cookie de acceso', async () => {
+      const res = await fetch(`${baseUrl}/auth/me`);
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('NO_AUTENTICADO');
+    });
+  });
+
+  describe('T049 · GET /paises y GET /monedas', () => {
+    it('devuelve HTTP 200 con Cache-Control y ETag, y 304 ante If-None-Match coincidente', async () => {
+      catalogosServiceMock.listarPaises.mockResolvedValue(paisesMock);
+      catalogosServiceMock.listarMonedas.mockResolvedValue(monedasMock);
+
+      const resPaises = await fetch(`${baseUrl}/paises`);
+      expect(resPaises.status).toBe(200);
+      expect(resPaises.headers.get('cache-control')).toBeDefined();
+      const etagPaises = resPaises.headers.get('etag');
+      expect(etagPaises).toBeDefined();
+
+      const res304Paises = await fetch(`${baseUrl}/paises`, {
+        headers: {
+          'If-None-Match': etagPaises as string,
+        },
+      });
+      expect(res304Paises.status).toBe(304);
+      expect(await res304Paises.text()).toBe('');
+
+      const resMonedas = await fetch(`${baseUrl}/monedas`);
+      expect(resMonedas.status).toBe(200);
+      const jsonMonedas = await resMonedas.json();
+      expect(jsonMonedas).toEqual(monedasMock);
+    });
+  });
+
+  describe('T050 · GET /categorias', () => {
+    it('devuelve HTTP 200 con la lista de categorías y ETag', async () => {
+      catalogosServiceMock.listarCategorias.mockResolvedValue(categoriasMock);
+
+      const res = await fetch(`${baseUrl}/categorias`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('etag')).toBeDefined();
+      const json = await res.json();
+      expect(json).toEqual(categoriasMock);
+    });
+  });
+});

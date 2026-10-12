@@ -10,25 +10,17 @@ import { AuthRepository } from '../src/auth/auth.repository';
 import { HashService } from '../src/auth/hash.service';
 import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
+import type { RefreshRepository } from '../src/auth/refresh.repository';
+import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import { LoginDto } from '../src/auth/dto/login.dto';
 
 describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
-  let authRepository: {
-    buscarPorEmail: ReturnType<typeof vi.fn>;
-    crear: ReturnType<typeof vi.fn>;
-  };
-  let hashService: {
-    hashearPassword: ReturnType<typeof vi.fn>;
-    verificarPassword: ReturnType<typeof vi.fn>;
-  };
-  let tokenService: {
-    firmarAccessToken: ReturnType<typeof vi.fn>;
-  };
-  let refreshService: {
-    emitirTokenInicial: ReturnType<typeof vi.fn>;
-  };
+  let authRepository: AuthRepository;
+  let hashService: HashService;
+  let tokenService: TokenService;
+  let refreshService: RefreshService;
   let authService: AuthService;
   let authController: AuthController;
 
@@ -51,37 +43,29 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     vi.stubEnv('JWT_ACCESS_TTL', '15m');
     vi.stubEnv('JWT_REFRESH_TTL', '7d');
 
-    authRepository = {
-      buscarPorEmail: vi.fn(),
-      crear: vi.fn(),
-    };
-    hashService = {
-      hashearPassword: vi.fn(),
-      verificarPassword: vi.fn(),
-    };
-    tokenService = {
-      firmarAccessToken: vi.fn().mockReturnValue('mock-access-token'),
-    };
-    refreshService = {
-      emitirTokenInicial: vi.fn().mockResolvedValue({
-        token: 'mock-refresh-token',
-        idFamilia: 'fam-uuid',
-        expiraEn: new Date(Date.now() + 7 * 86400000),
-      }),
-    };
+    authRepository = new AuthRepository({} as PrismaService);
+    hashService = new HashService();
+    tokenService = new TokenService();
+    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository);
 
     authService = new AuthService(
-      authRepository as unknown as AuthRepository,
-      hashService as unknown as HashService,
-      tokenService as unknown as TokenService,
-      refreshService as unknown as RefreshService,
+      authRepository,
+      hashService,
+      tokenService,
+      refreshService,
     );
     authController = new AuthController(authService);
   });
 
   it('autenticación exitosa devuelve 200 con perfil y cookies configuradas', async () => {
-    authRepository.buscarPorEmail.mockResolvedValue(usuarioDbMock);
-    hashService.verificarPassword.mockResolvedValue(true);
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioDbMock);
+    vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(true);
+    vi.spyOn(tokenService, 'firmarAccessToken').mockReturnValue('mock-access-token');
+    vi.spyOn(refreshService, 'emitirTokenInicial').mockResolvedValue({
+      token: 'mock-refresh-token',
+      idFamilia: 'fam-uuid',
+      expiraEn: new Date(Date.now() + 7 * 86400000),
+    });
 
     const dto: LoginDto = {
       email: 'test@ejemplo.com',
@@ -125,7 +109,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     };
 
     // Caso 1: Correo no existe
-    authRepository.buscarPorEmail.mockResolvedValue(null);
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
 
     let errorCorreo: ErrorAplicacionException | null = null;
     try {
@@ -141,8 +125,8 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     expect(errorCorreo?.codigo).toBe('CREDENCIALES_INVALIDAS');
 
     // Caso 2: Correo existe pero contraseña incorrecta
-    authRepository.buscarPorEmail.mockResolvedValue(usuarioDbMock);
-    hashService.verificarPassword.mockResolvedValue(false);
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioDbMock);
+    vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
 
     let errorPassword: ErrorAplicacionException | null = null;
     try {

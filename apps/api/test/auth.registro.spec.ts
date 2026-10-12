@@ -10,24 +10,17 @@ import { AuthRepository } from '../src/auth/auth.repository';
 import { HashService } from '../src/auth/hash.service';
 import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
+import type { RefreshRepository } from '../src/auth/refresh.repository';
+import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import { RegistroDto } from '../src/auth/dto/registro.dto';
 
 describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
-  let authRepository: {
-    buscarPorEmail: ReturnType<typeof vi.fn>;
-    crear: ReturnType<typeof vi.fn>;
-  };
-  let hashService: {
-    hashearPassword: ReturnType<typeof vi.fn>;
-  };
-  let tokenService: {
-    firmarAccessToken: ReturnType<typeof vi.fn>;
-  };
-  let refreshService: {
-    emitirTokenInicial: ReturnType<typeof vi.fn>;
-  };
+  let authRepository: AuthRepository;
+  let hashService: HashService;
+  let tokenService: TokenService;
+  let refreshService: RefreshService;
   let authService: AuthService;
   let authController: AuthController;
 
@@ -50,36 +43,30 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     vi.stubEnv('JWT_ACCESS_TTL', '15m');
     vi.stubEnv('JWT_REFRESH_TTL', '7d');
 
-    authRepository = {
-      buscarPorEmail: vi.fn(),
-      crear: vi.fn(),
-    };
-    hashService = {
-      hashearPassword: vi.fn().mockResolvedValue('hash-resultado'),
-    };
-    tokenService = {
-      firmarAccessToken: vi.fn().mockReturnValue('mock-access-token'),
-    };
-    refreshService = {
-      emitirTokenInicial: vi.fn().mockResolvedValue({
-        token: 'mock-refresh-token',
-        idFamilia: 'fam-uuid',
-        expiraEn: new Date(Date.now() + 7 * 86400000),
-      }),
-    };
+    authRepository = new AuthRepository({} as PrismaService);
+    hashService = new HashService();
+    tokenService = new TokenService();
+    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository);
 
     authService = new AuthService(
-      authRepository as unknown as AuthRepository,
-      hashService as unknown as HashService,
-      tokenService as unknown as TokenService,
-      refreshService as unknown as RefreshService,
+      authRepository,
+      hashService,
+      tokenService,
+      refreshService,
     );
     authController = new AuthController(authService);
   });
 
   it('alta exitosa devuelve 201 con perfil y cookies configuradas', async () => {
-    authRepository.buscarPorEmail.mockResolvedValue(null);
-    authRepository.crear.mockResolvedValue(usuarioDbMock);
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+    vi.spyOn(authRepository, 'crear').mockResolvedValue(usuarioDbMock);
+    vi.spyOn(hashService, 'hashearPassword').mockResolvedValue('hash-resultado');
+    vi.spyOn(tokenService, 'firmarAccessToken').mockReturnValue('mock-access-token');
+    vi.spyOn(refreshService, 'emitirTokenInicial').mockResolvedValue({
+      token: 'mock-refresh-token',
+      idFamilia: 'fam-uuid',
+      expiraEn: new Date(Date.now() + 7 * 86400000),
+    });
 
     const dto: RegistroDto = {
       email: 'test@ejemplo.com',
@@ -125,7 +112,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   });
 
   it('correo repetido devuelve 409 con codigo EMAIL_YA_REGISTRADO (RF-012, RF-015)', async () => {
-    authRepository.buscarPorEmail.mockResolvedValue(usuarioDbMock);
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioDbMock);
 
     const dto: RegistroDto = {
       email: 'TEST@EJEMPLO.COM',
