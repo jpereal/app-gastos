@@ -308,7 +308,7 @@ para construir las imágenes.
   `apps/web/src/app/core/auth/sesion.guard.ts` · Req: RF-004 · Dep: T054
   ✓ Entrar a una ruta protegida sin sesión redirige al login
 
-- [ ] **T058** [P] · Servicio de catálogos
+- [x] **T058** [P] · Servicio de catálogos
   `apps/web/src/app/core/catalogos.service.ts` · Req: RF-017, RF-072 · Dep: T049, T050
   ✓ Carga los tres catálogos **una sola vez** al arrancar; navegar entre pantallas no genera peticiones nuevas
 
