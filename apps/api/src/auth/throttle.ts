@@ -16,16 +16,11 @@ export const LIMITE_INTENTOS_FALLIDOS = 5;
 export const VENTANA_TIEMPO_MS = 60 * 1000; // 1 minuto (RN-002)
 
 /**
- * Obtiene el origen de red (IP del cliente) de la petición HTTP.
+ * Obtiene el origen de red (IP del cliente) de la petición HTTP según la configuración de Express.
+ * Delega en req.ip, que resuelve el origen real basándose en la configuración de 'trust proxy'
+ * de Express y previene la elusión de límites mediante cabeceras manipuladas por el cliente (RN-002).
  */
 export function obtenerIpCliente(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
-  }
-  if (Array.isArray(forwarded) && forwarded.length > 0) {
-    return forwarded[0].trim();
-  }
   return req.ip || req.socket?.remoteAddress || '127.0.0.1';
 }
 

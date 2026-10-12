@@ -30,6 +30,15 @@ async function bootstrap() {
   const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
 
+  const expressApp = app.getHttpAdapter().getInstance();
+  const trustProxyEnv = config.TRUST_PROXY;
+  if (trustProxyEnv) {
+    const saltos = parseInt(trustProxyEnv, 10);
+    expressApp.set('trust proxy', isNaN(saltos) ? trustProxyEnv === 'true' : saltos);
+  } else {
+    expressApp.set('trust proxy', false);
+  }
+
   app.enableCors(configurarCors(config.CORS_ORIGIN));
   app.use(cookieParser());
 

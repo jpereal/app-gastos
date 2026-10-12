@@ -8,6 +8,7 @@ export interface ConfiguracionEntorno {
   NODE_ENV: string;
   CATALOGOS_MAX_AGE?: string;
   PORT?: string;
+  TRUST_PROXY?: string;
 }
 
 const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
@@ -85,5 +86,6 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     NODE_ENV: env.NODE_ENV!,
     CATALOGOS_MAX_AGE: env.CATALOGOS_MAX_AGE,
     PORT: env.PORT,
+    TRUST_PROXY: env.TRUST_PROXY,
   };
 }

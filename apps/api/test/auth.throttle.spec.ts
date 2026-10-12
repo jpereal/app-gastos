@@ -8,6 +8,7 @@ import {
   ThrottleGuard,
   ThrottleInterceptor,
   LIMITE_INTENTOS_FALLIDOS,
+  obtenerIpCliente,
 } from '../src/auth/throttle';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { AuthController } from '../src/auth/auth.controller';
@@ -136,5 +137,16 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
     // 61 segundos después: la ventana de tiempo ha pasado
     const despuesDeUnMinuto = ahora + 61 * 1000;
     expect(throttleService.estaBloqueado(mockIp, despuesDeUnMinuto)).toBe(false);
+  });
+
+  it('manipular la cabecera X-Forwarded-For no elude la IP resuelta por Express', () => {
+    const reqConCabecera = {
+      ip: mockIp,
+      headers: { 'x-forwarded-for': '203.0.113.195, 10.0.0.1' },
+      socket: { remoteAddress: mockIp },
+    } as unknown as Request;
+
+    const ipResuelta = obtenerIpCliente(reqConCabecera);
+    expect(ipResuelta).toBe(mockIp);
   });
 });
