@@ -22,12 +22,12 @@ export class AuthRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async buscarPorEmail(email: string): Promise<Usuario | null> {
+    // Igualdad exacta sobre el correo normalizado en minúsculas.
+    // NUNCA usar mode: 'insensitive' de Prisma aquí: genera ILIKE en PostgreSQL,
+    // convirtiendo los caracteres '_' y '%' (válidos en un correo) en comodines SQL.
     return this.prisma.usuario.findFirst({
       where: {
-        email: {
-          equals: email.trim(),
-          mode: 'insensitive',
-        },
+        email: email.trim().toLowerCase(),
       },
     });
   }
