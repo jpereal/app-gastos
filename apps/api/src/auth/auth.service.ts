@@ -104,7 +104,7 @@ export class AuthService {
     const usuario = await this.authRepository.buscarPorEmail(emailNormalizado);
 
     // RF-021: Si el usuario no existe, se rechaza con el mismo error que contraseña errónea
-    if (!usuario || usuario.fechaBaja !== null) {
+    if (!usuario) {
       throw new ErrorAplicacionException(
         'CREDENCIALES_INVALIDAS',
         'El correo o la contraseña no son correctos',
@@ -161,7 +161,7 @@ export class AuthService {
 
   async obtenerPerfil(idUser: string): Promise<UsuarioPerfil> {
     const usuario = await this.authRepository.buscarPorId(idUser);
-    if (!usuario || usuario.fechaBaja !== null) {
+    if (!usuario) {
       throw new ErrorAplicacionException(
         'NO_AUTENTICADO',
         'Debes iniciar sesión para continuar',
