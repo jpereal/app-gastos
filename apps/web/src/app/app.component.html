@@ -1,3 +1,13 @@
 <div class="min-h-screen bg-surface text-on-surface flex flex-col">
+  @if (notificacionService.notificacionActual(); as notificacion) {
+    <div class="fixed top-space-md inset-x-margin z-50 max-w-md mx-auto">
+      <app-mensaje
+        [tipo]="notificacion.tipo"
+        [texto]="notificacion.texto"
+        [esCerrable]="true"
+        (cerrado)="notificacionService.limpiar()"
+      />
+    </div>
+  }
   <router-outlet />
 </div>
