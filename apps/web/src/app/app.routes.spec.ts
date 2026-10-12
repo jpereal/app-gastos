@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+
+import { App } from './app.component';
+import { routes } from './app.routes';
+
+describe('Rutas de acceso (T051)', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes)],
+    }).compileComponents();
+  });
+
+  it('declara rutas perezosas con loadComponent para landing, login y registro', () => {
+    const rutasPrincipales = routes.filter((r) => r.path !== '**');
+    expect(rutasPrincipales.length).toBeGreaterThanOrEqual(3);
+    for (const ruta of rutasPrincipales) {
+      expect(typeof ruta.loadComponent).toBe('function');
+    }
+  });
+
+  it('navega a la landing por defecto y muestra nombre y propósito (RF-001, RF-002)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+
+    const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(html).toContain('Cuentas claras');
+    expect(html).toContain('Sabes en qué se te va el dinero');
+    expect(html).toContain('Crear cuenta');
+    expect(html).toContain('Iniciar sesión');
+  });
+
+  it('navega entre landing, login y registro (RF-003)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/login');
+    await fixture.whenStable();
+    expect(router.url).toBe('/login');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Hola de nuevo');
+
+    await router.navigateByUrl('/registro');
+    await fixture.whenStable();
+    expect(router.url).toBe('/registro');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Crea tu cuenta');
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(router.url).toBe('/');
+  });
+});

@@ -1,16 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
 import { VERSION_COMPARTIDA } from '@gastos/shared';
 import type { Importe } from '@gastos/shared';
+
 import { App } from './app.component';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('crea el componente raíz de la aplicación', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
@@ -26,10 +31,10 @@ describe('App', () => {
     expect(valor).toBe('99.99');
   });
 
-  it('should render title', async () => {
+  it('renderiza el contenedor principal con router-outlet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, web');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });
