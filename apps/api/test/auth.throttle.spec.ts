@@ -170,7 +170,8 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
   });
 
   it('respeta el techo de tamaño de entradas máximas en memoria', () => {
-    const servicePequeno = new ThrottleService(2);
+    const servicePequeno = new ThrottleService();
+    servicePequeno.establecerCapacidadMaxima(2);
     const ahora = 1000000;
 
     servicePequeno.registrarFallo('10.0.0.1', ahora);

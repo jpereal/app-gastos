@@ -34,12 +34,15 @@ export function obtenerIpCliente(req: Request): string {
 export class ThrottleService implements OnModuleDestroy {
   private readonly intentosPorIp = new Map<string, number[]>();
   private readonly intervaloPurga: NodeJS.Timeout | null = null;
-  private readonly capacidadMaxima: number;
+  private capacidadMaxima: number = MAX_IPS_THROTTLE;
 
-  constructor(capacidadMaxima = MAX_IPS_THROTTLE) {
-    this.capacidadMaxima = capacidadMaxima;
+  constructor() {
     this.intervaloPurga = setInterval(() => this.purgarExpirados(), VENTANA_TIEMPO_MS);
     this.intervaloPurga.unref();
+  }
+
+  establecerCapacidadMaxima(capacidad: number): void {
+    this.capacidadMaxima = capacidad;
   }
 
   onModuleDestroy(): void {
