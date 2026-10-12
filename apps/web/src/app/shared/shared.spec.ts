@@ -1,0 +1,92 @@
+import { TestBed } from '@angular/core/testing';
+
+import { BotonComponent } from './boton/boton.component';
+import {
+  FormFieldComponent,
+  obtenerClasesControlFormulario,
+} from './form-field/form-field.component';
+import { MensajeComponent } from './mensaje/mensaje.component';
+
+describe('Componentes base de interfaz (T052)', () => {
+  describe('BotonComponent', () => {
+    it('renderiza un botón primario a ancho completo con altura de 48px', async () => {
+      await TestBed.configureTestingModule({
+        imports: [BotonComponent],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(BotonComponent);
+      await fixture.whenStable();
+
+      const button = (fixture.nativeElement as HTMLElement).querySelector('button');
+      expect(button).not.toBeNull();
+      expect(button?.className).toContain('bg-primary');
+      expect(button?.className).toContain('text-on-primary');
+      expect(button?.className).toContain('w-full');
+      expect(button?.className).toContain('h-12');
+      expect(button?.className).toContain('rounded-xl');
+      expect(button?.className).toContain('active:scale-95');
+    });
+
+    it('aplica variante destructiva y estado deshabilitado correctamente', async () => {
+      await TestBed.configureTestingModule({
+        imports: [BotonComponent],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(BotonComponent);
+      fixture.componentRef.setInput('variante', 'destructivo');
+      fixture.componentRef.setInput('estaDeshabilitado', true);
+      await fixture.whenStable();
+
+      const button = (fixture.nativeElement as HTMLElement).querySelector('button');
+      expect(button?.className).toContain('bg-error');
+      expect(button?.disabled).toBe(true);
+    });
+  });
+
+  describe('FormFieldComponent', () => {
+    it('muestra etiqueta, indicador opcional y mensaje de error cuando corresponde', async () => {
+      await TestBed.configureTestingModule({
+        imports: [FormFieldComponent],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(FormFieldComponent);
+      fixture.componentRef.setInput('etiqueta', 'Apellidos');
+      fixture.componentRef.setInput('idCampo', 'campo-apellidos');
+      fixture.componentRef.setInput('esOpcional', true);
+      fixture.componentRef.setInput('mensajeError', 'Supera la longitud máxima');
+      await fixture.whenStable();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('label')?.textContent).toContain('Apellidos');
+      expect(el.textContent).toContain('opcional');
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+        'Supera la longitud máxima',
+      );
+    });
+
+    it('genera clases de control con borde outline y borde error según estado', () => {
+      expect(obtenerClasesControlFormulario(false)).toContain('border-outline');
+      expect(obtenerClasesControlFormulario(false)).toContain('focus:border-primary');
+      expect(obtenerClasesControlFormulario(true)).toContain('border-error');
+    });
+  });
+
+  describe('MensajeComponent', () => {
+    it('renderiza mensaje de error con icono SVG en línea y colores de DESIGN.md', async () => {
+      await TestBed.configureTestingModule({
+        imports: [MensajeComponent],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(MensajeComponent);
+      fixture.componentRef.setInput('tipo', 'error');
+      fixture.componentRef.setInput('texto', 'El correo o la contraseña no son correctos');
+      await fixture.whenStable();
+
+      const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+      expect(alert).not.toBeNull();
+      expect(alert?.className).toContain('bg-error-container');
+      expect(alert?.textContent).toContain('El correo o la contraseña no son correctos');
+      expect(alert?.querySelector('svg')).not.toBeNull();
+    });
+  });
+});
