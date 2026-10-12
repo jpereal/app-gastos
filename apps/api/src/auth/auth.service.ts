@@ -87,9 +87,22 @@ export class AuthService {
           );
         }
         if (error.code === 'P2003') {
+          const fieldName = String(
+            (error.meta as Record<string, unknown> | undefined)?.['field_name'] ?? error.message ?? '',
+          ).toLowerCase();
+
+          let mensaje = 'El país, la moneda o el sexo indicados no son válidos';
+          if (fieldName.includes('sexo')) {
+            mensaje = 'El sexo indicado no es válido';
+          } else if (fieldName.includes('pais')) {
+            mensaje = 'El país indicado no es válido';
+          } else if (fieldName.includes('moneda')) {
+            mensaje = 'La moneda indicada no es válida';
+          }
+
           throw new ErrorAplicacionException(
             'VALIDACION',
-            'El país o la moneda indicados no son válidos',
+            mensaje,
             HttpStatus.BAD_REQUEST,
           );
         }

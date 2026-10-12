@@ -3,6 +3,7 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
 
 import type { Usuario } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { AuthService } from '../src/auth/auth.service';
 import { AuthController } from '../src/auth/auth.controller';
@@ -136,6 +137,89 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     }
   });
 
+  describe('errores de clave foránea en catálogos (P2003)', () => {
+    const dtoBase: RegistroDto = {
+      email: 'valido@ejemplo.com',
+      password: 'Password123!',
+      nombre: 'Carlos',
+      codPais: 'ES',
+      codMoneda: 'EUR',
+    };
+
+    it('P2003 en cod_sexo reporta que el sexo no es válido', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      const errorP2003 = new Prisma.PrismaClientKnownRequestError(
+        'Foreign key constraint failed on the field: f_usuario_cod_sexo_fkey',
+        {
+          code: 'P2003',
+          clientVersion: '6.19.3',
+          meta: { field_name: 'f_usuario_cod_sexo_fkey' },
+        },
+      );
+      vi.spyOn(authRepository, 'crear').mockRejectedValue(errorP2003);
+
+      try {
+        await authService.registrar({ ...dtoBase, codSexo: 9 });
+        expect.unreachable('Debería haber fallado');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const ex = err as ErrorAplicacionException;
+        expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        expect(ex.codigo).toBe('VALIDACION');
+        const res = ex.getResponse() as { mensaje: string };
+        expect(res.mensaje).toBe('El sexo indicado no es válido');
+      }
+    });
+
+    it('P2003 en cod_pais reporta que el país no es válido', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      const errorP2003 = new Prisma.PrismaClientKnownRequestError(
+        'Foreign key constraint failed on the field: f_usuario_cod_pais_fkey',
+        {
+          code: 'P2003',
+          clientVersion: '6.19.3',
+          meta: { field_name: 'f_usuario_cod_pais_fkey' },
+        },
+      );
+      vi.spyOn(authRepository, 'crear').mockRejectedValue(errorP2003);
+
+      try {
+        await authService.registrar({ ...dtoBase, codPais: 'ZZ' });
+        expect.unreachable('Debería haber fallado');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const ex = err as ErrorAplicacionException;
+        expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        const res = ex.getResponse() as { mensaje: string };
+        expect(res.mensaje).toBe('El país indicado no es válido');
+      }
+    });
+
+    it('P2003 en cod_moneda reporta que la moneda no es válida', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      const errorP2003 = new Prisma.PrismaClientKnownRequestError(
+        'Foreign key constraint failed on the field: f_usuario_cod_moneda_fkey',
+        {
+          code: 'P2003',
+          clientVersion: '6.19.3',
+          meta: { field_name: 'f_usuario_cod_moneda_fkey' },
+        },
+      );
+      vi.spyOn(authRepository, 'crear').mockRejectedValue(errorP2003);
+
+      try {
+        await authService.registrar({ ...dtoBase, codMoneda: 'ZZZ' });
+        expect.unreachable('Debería haber fallado');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const ex = err as ErrorAplicacionException;
+        expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        const res = ex.getResponse() as { mensaje: string };
+        expect(res.mensaje).toBe('La moneda indicada no es válida');
+      }
+    });
+  });
+
   describe('validaciones de entrada y contraseña débil (RF-014, RN-001)', () => {
     const pipe = crearValidationPipe();
     const metadata = { type: 'body' as const, metatype: RegistroDto, data: '' };
@@ -209,6 +293,30 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
         const res = badReq.getResponse() as { message: string[] };
         expect(res.message).toEqual(
           expect.arrayContaining([expect.stringContaining('El correo electrónico no es válido')]),
+        );
+      }
+    });
+
+    it('código de sexo fuera del catálogo (1, 2, 3) falla con 400', async () => {
+      const cuerpoSexoInvalido = {
+        email: 'nuevo@ejemplo.com',
+        password: 'Password123!',
+        nombre: 'Carlos',
+        codSexo: 99,
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      };
+
+      try {
+        await pipe.transform(cuerpoSexoInvalido, metadata);
+        expect.unreachable('Debería haber fallado por código de sexo inválido');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(BadRequestException);
+        const badReq = err as BadRequestException;
+        expect(badReq.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        const res = badReq.getResponse() as { message: string[] };
+        expect(res.message).toEqual(
+          expect.arrayContaining([expect.stringContaining('código de sexo')]),
         );
       }
     });

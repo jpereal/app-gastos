@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -58,6 +59,7 @@ export class RegistroDto implements RegistroPeticion {
 
   @IsOptional()
   @IsInt({ message: 'El código de sexo debe ser un número entero' })
+  @IsIn([1, 2, 3], { message: 'El código de sexo debe ser 1 (Mujer), 2 (Hombre) o 3 (Otro)' })
   codSexo?: number | null;
 
   @Transform(({ value }: { value: unknown }) =>
