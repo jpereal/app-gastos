@@ -13,10 +13,19 @@ export function aplicarCacheCatalogo(
 ): boolean {
   const contenido = JSON.stringify(datos);
   const etag = `"${createHash('sha256').update(contenido).digest('hex')}"`;
+  const maxAgeEnv = process.env.CATALOGOS_MAX_AGE;
+  let maxAge: number;
+  if (maxAgeEnv !== undefined && maxAgeEnv.trim() !== '') {
+    const parsed = parseInt(maxAgeEnv, 10);
+    maxAge = isNaN(parsed) ? (process.env.NODE_ENV === 'production' ? 3600 : 0) : parsed;
+  } else {
+    maxAge = process.env.NODE_ENV === 'production' ? 3600 : 0;
+  }
+
   const cacheControl =
-    process.env.NODE_ENV === 'production'
-      ? 'public, max-age=3600, stale-while-revalidate=86400'
-      : 'public, max-age=0, stale-while-revalidate=86400';
+    maxAge === 0
+      ? 'public, max-age=0'
+      : `public, max-age=${maxAge}, stale-while-revalidate=86400`;
 
   res.setHeader('Cache-Control', cacheControl);
   res.setHeader('ETag', etag);

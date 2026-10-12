@@ -57,7 +57,7 @@ describe('T049 · Rutas de países y monedas (RF-017)', () => {
       const resultado = await paisesController.listar(reqMock, resMock);
 
       expect(resultado).toEqual(paisesMock);
-      expect(headersSet['cache-control']).toBeDefined();
+      expect(headersSet['cache-control']).toBe('public, max-age=0');
       expect(headersSet['etag']).toBeDefined();
       expect(headersSet['etag'].startsWith('"')).toBe(true);
     });
@@ -96,6 +96,28 @@ describe('T049 · Rutas de países y monedas (RF-017)', () => {
       expect(statusMock).toHaveBeenCalledWith(HttpStatus.NOT_MODIFIED);
       expect(endMock).toHaveBeenCalled();
       expect(resultado).toBeUndefined();
+    });
+
+    it('con CATALOGOS_MAX_AGE > 0 emite stale-while-revalidate', async () => {
+      vi.stubEnv('CATALOGOS_MAX_AGE', '3600');
+      catalogosServiceMock.listarPaises.mockResolvedValue(paisesMock);
+
+      const headersSet: Record<string, string> = {};
+      const reqMock = { headers: {} } as Request;
+      const resMock = {
+        setHeader: vi.fn((clave: string, valor: string) => {
+          headersSet[clave.toLowerCase()] = valor;
+        }),
+        status: vi.fn().mockReturnThis(),
+        end: vi.fn(),
+      } as unknown as Response;
+
+      await paisesController.listar(reqMock, resMock);
+
+      expect(headersSet['cache-control']).toBe(
+        'public, max-age=3600, stale-while-revalidate=86400',
+      );
+      vi.unstubAllEnvs();
     });
   });
 
