@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ExecutionContext, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { defer, lastValueFrom } from 'rxjs';
@@ -41,6 +41,10 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
     throttleService = new ThrottleService();
     throttleGuard = new ThrottleGuard(throttleService);
     throttleInterceptor = new ThrottleInterceptor(throttleService);
+  });
+
+  afterEach(() => {
+    throttleService?.onModuleDestroy();
   });
 
   it('permite hasta 5 intentos fallidos y bloquea el sexto con 429', () => {
@@ -148,5 +152,37 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
 
     const ipResuelta = obtenerIpCliente(reqConCabecera);
     expect(ipResuelta).toBe(mockIp);
+  });
+
+  it('purgarExpirados elimina entradas inactivas sin esperar a su reconsulta', () => {
+    const ahora = 1000000;
+    throttleService.registrarFallo('10.0.0.1', ahora);
+    throttleService.registrarFallo('10.0.0.2', ahora);
+    expect(throttleService.tamano).toBe(2);
+
+    // 30 segundos después: no expiran todavía
+    throttleService.purgarExpirados(ahora + 30000);
+    expect(throttleService.tamano).toBe(2);
+
+    // 65 segundos después: expiran y se purgan
+    throttleService.purgarExpirados(ahora + 65000);
+    expect(throttleService.tamano).toBe(0);
+  });
+
+  it('respeta el techo de tamaño de entradas máximas en memoria', () => {
+    const servicePequeno = new ThrottleService(2);
+    const ahora = 1000000;
+
+    servicePequeno.registrarFallo('10.0.0.1', ahora);
+    servicePequeno.registrarFallo('10.0.0.2', ahora);
+    expect(servicePequeno.tamano).toBe(2);
+
+    // Registrar una tercera IP expulsa la más antigua si ambas están en ventana
+    servicePequeno.registrarFallo('10.0.0.3', ahora);
+    expect(servicePequeno.tamano).toBe(2);
+    expect(servicePequeno.estaBloqueado('10.0.0.1', ahora)).toBe(false);
+    expect(servicePequeno.estaBloqueado('10.0.0.3', ahora)).toBe(false);
+
+    servicePequeno.onModuleDestroy();
   });
 });

@@ -5,6 +5,7 @@ import {
   HttpStatus,
   NestInterceptor,
   CallHandler,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { Observable, throwError } from 'rxjs';
@@ -14,6 +15,7 @@ import { ErrorAplicacionException } from '../common/error.filter';
 
 export const LIMITE_INTENTOS_FALLIDOS = 5;
 export const VENTANA_TIEMPO_MS = 60 * 1000; // 1 minuto (RN-002)
+export const MAX_IPS_THROTTLE = 10000; // Techo máximo de IPs en memoria para evitar fugas
 
 /**
  * Obtiene el origen de red (IP del cliente) de la petición HTTP según la configuración de Express.
@@ -26,12 +28,39 @@ export function obtenerIpCliente(req: Request): string {
 
 /**
  * Servicio de control de tasa de intentos fallidos por IP (RN-002, RF-023).
+ * Mantiene un límite estricto de capacidad en memoria y realiza purga periódica de entradas vencidas.
  */
 @Injectable()
-export class ThrottleService {
+export class ThrottleService implements OnModuleDestroy {
   private readonly intentosPorIp = new Map<string, number[]>();
+  private readonly intervaloPurga: NodeJS.Timeout | null = null;
+  private readonly capacidadMaxima: number;
+
+  constructor(capacidadMaxima = MAX_IPS_THROTTLE) {
+    this.capacidadMaxima = capacidadMaxima;
+    this.intervaloPurga = setInterval(() => this.purgarExpirados(), VENTANA_TIEMPO_MS);
+    this.intervaloPurga.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.intervaloPurga) {
+      clearInterval(this.intervaloPurga);
+    }
+  }
 
   registrarFallo(ip: string, momento = Date.now()): void {
+    // Si se alcanza la capacidad máxima con una IP nueva, purgar expirados
+    if (this.intentosPorIp.size >= this.capacidadMaxima && !this.intentosPorIp.has(ip)) {
+      this.purgarExpirados(momento);
+      // Si sigue lleno tras purgar, expulsar la entrada más antigua (FIFO)
+      if (this.intentosPorIp.size >= this.capacidadMaxima) {
+        const primeraClave = this.intentosPorIp.keys().next().value;
+        if (primeraClave !== undefined) {
+          this.intentosPorIp.delete(primeraClave);
+        }
+      }
+    }
+
     const intentos = this.limpiarAntiguos(ip, momento);
     intentos.push(momento);
     this.intentosPorIp.set(ip, intentos);
@@ -44,6 +73,24 @@ export class ThrottleService {
 
   limpiar(ip: string): void {
     this.intentosPorIp.delete(ip);
+  }
+
+  /**
+   * Purga global de todas las IPs cuyas marcas de tiempo han vencido sin esperar a su reconsulta.
+   */
+  purgarExpirados(ahora = Date.now()): void {
+    for (const [ip, intentos] of this.intentosPorIp.entries()) {
+      const recientes = intentos.filter((t) => ahora - t < VENTANA_TIEMPO_MS);
+      if (recientes.length === 0) {
+        this.intentosPorIp.delete(ip);
+      } else {
+        this.intentosPorIp.set(ip, recientes);
+      }
+    }
+  }
+
+  get tamano(): number {
+    return this.intentosPorIp.size;
   }
 
   private limpiarAntiguos(ip: string, ahora: number): number[] {
