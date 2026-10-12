@@ -280,31 +280,31 @@ para construir las imágenes.
 
 ### Frontend · Base
 
-- [ ] **T051** · Rutas y disposición general
+- [x] **T051** · Rutas y disposición general
   `apps/web/src/app/app.routes.ts` · Req: RF-001 a RF-003 · Dep: T007
   ✓ Rutas perezosas por feature; navegar entre landing, login y registro funciona
 
-- [ ] **T052** [P] · Componentes base de interfaz
+- [x] **T052** [P] · Componentes base de interfaz
   `apps/web/src/app/shared/` · Req: RF-134 · Dep: T007
   ✓ Botón, campo de formulario y mensaje, con Tailwind y enfoque mobile-first
 
-- [ ] **T053** [P] · Servicio de notificaciones
+- [x] **T053** [P] · Servicio de notificaciones
   `apps/web/src/app/core/ui/notificacion.service.ts` · Req: RF-130, RF-132 · Dep: T052
   ✓ Mecanismo único para éxito y error, utilizable desde cualquier feature
 
-- [ ] **T054** · Servicio de sesión
+- [x] **T054** · Servicio de sesión
   `apps/web/src/app/core/auth/auth.service.ts` · Req: RF-004 · Dep: T030, T047
   ✓ Signal `usuarioActual`, alimentado por `/auth/me` al arrancar y por la respuesta de autenticación
 
-- [ ] **T055** · Interceptor de credenciales
+- [x] **T055** · Interceptor de credenciales
   `apps/web/src/app/core/auth/credenciales.interceptor.ts` · Req: D-10 · Dep: T054
   ✓ Toda petición a la API viaja con credenciales incluidas
 
-- [ ] **T056** · Interceptor de refresco con llamada compartida
+- [x] **T056** · Interceptor de refresco con llamada compartida
   `apps/web/src/app/core/auth/refresco.interceptor.ts` · Req: RF-024, RF-028 · Dep: T055, T045
   ✓ Ante `401` refresca y reintenta **una** vez; **tres peticiones simultáneas con `401` producen un único refresco**; si el refresco falla, limpia el estado y navega al login
 
-- [ ] **T057** · Guard de ruta
+- [x] **T057** · Guard de ruta
   `apps/web/src/app/core/auth/sesion.guard.ts` · Req: RF-004 · Dep: T054
   ✓ Entrar a una ruta protegida sin sesión redirige al login
 

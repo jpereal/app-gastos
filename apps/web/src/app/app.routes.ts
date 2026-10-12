@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 
+import { sesionGuard } from './core/auth/sesion.guard';
+
 /**
- * Definición de rutas de la aplicación con carga perezosa por feature (T051, RF-001 a RF-003).
+ * Definición de rutas de la aplicación con carga perezosa por feature (T051, T057, RF-001 a RF-004).
  */
 export const routes: Routes = [
   {
@@ -20,7 +22,14 @@ export const routes: Routes = [
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
   },
   {
+    path: 'gastos',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/gastos/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
 ];
+
