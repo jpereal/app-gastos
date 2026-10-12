@@ -10,12 +10,13 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { credencialesInterceptor } from './core/auth/credenciales.interceptor';
+import { refrescoInterceptor } from './core/auth/refresco.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([credencialesInterceptor])),
+    provideHttpClient(withInterceptors([credencialesInterceptor, refrescoInterceptor])),
     provideAppInitializer(() => inject(AuthService).cargarSesionInicial()),
   ],
 };
