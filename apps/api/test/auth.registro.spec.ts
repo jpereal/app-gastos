@@ -20,7 +20,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     crear: ReturnType<typeof vi.fn>;
   };
   let hashService: {
-    hashear: ReturnType<typeof vi.fn>;
+    hashearPassword: ReturnType<typeof vi.fn>;
   };
   let tokenService: {
     firmarAccessToken: ReturnType<typeof vi.fn>;
@@ -55,7 +55,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       crear: vi.fn(),
     };
     hashService = {
-      hashear: vi.fn().mockResolvedValue('hash-resultado'),
+      hashearPassword: vi.fn().mockResolvedValue('hash-resultado'),
     };
     tokenService = {
       firmarAccessToken: vi.fn().mockReturnValue('mock-access-token'),

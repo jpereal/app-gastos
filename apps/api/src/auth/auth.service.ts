@@ -45,7 +45,7 @@ export class AuthService {
       );
     }
 
-    const passHash = await this.hashService.hashear(dto.password);
+    const passHash = await this.hashService.hashearPassword(dto.password);
 
     try {
       const usuario = await this.authRepository.crear({
@@ -112,7 +112,7 @@ export class AuthService {
       );
     }
 
-    const contrasenaValida = await this.hashService.verificar(usuario.passHash, dto.password);
+    const contrasenaValida = await this.hashService.verificarPassword(usuario.passHash, dto.password);
 
     // RF-021: Si la contraseña no coincide, se rechaza con el mismo código que usuario no existente
     if (!contrasenaValida) {

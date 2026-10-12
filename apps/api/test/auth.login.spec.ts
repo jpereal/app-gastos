@@ -20,8 +20,8 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     crear: ReturnType<typeof vi.fn>;
   };
   let hashService: {
-    hashear: ReturnType<typeof vi.fn>;
-    verificar: ReturnType<typeof vi.fn>;
+    hashearPassword: ReturnType<typeof vi.fn>;
+    verificarPassword: ReturnType<typeof vi.fn>;
   };
   let tokenService: {
     firmarAccessToken: ReturnType<typeof vi.fn>;
@@ -56,8 +56,8 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
       crear: vi.fn(),
     };
     hashService = {
-      hashear: vi.fn(),
-      verificar: vi.fn(),
+      hashearPassword: vi.fn(),
+      verificarPassword: vi.fn(),
     };
     tokenService = {
       firmarAccessToken: vi.fn().mockReturnValue('mock-access-token'),
@@ -81,7 +81,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
 
   it('autenticación exitosa devuelve 200 con perfil y cookies configuradas', async () => {
     authRepository.buscarPorEmail.mockResolvedValue(usuarioDbMock);
-    hashService.verificar.mockResolvedValue(true);
+    hashService.verificarPassword.mockResolvedValue(true);
 
     const dto: LoginDto = {
       email: 'test@ejemplo.com',
@@ -142,7 +142,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
 
     // Caso 2: Correo existe pero contraseña incorrecta
     authRepository.buscarPorEmail.mockResolvedValue(usuarioDbMock);
-    hashService.verificar.mockResolvedValue(false);
+    hashService.verificarPassword.mockResolvedValue(false);
 
     let errorPassword: ErrorAplicacionException | null = null;
     try {
