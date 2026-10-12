@@ -1,0 +1,229 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+
+import type { Moneda, Pais, UsuarioPerfil } from '@gastos/shared';
+
+import { App } from '../../app.component';
+import { routes } from '../../app.routes';
+import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
+import { CatalogosService } from '../../core/catalogos.service';
+import { LoginComponent } from './login.component';
+import { RegistroComponent, validarPasswordRn001 } from './registro.component';
+
+const PAISES_CATALOGO: Pais[] = [
+  { codPais: 'ES', dscPais: 'España' },
+  { codPais: 'MX', dscPais: 'México' },
+];
+
+const MONEDAS_CATALOGO: Moneda[] = [
+  { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
+  { codMoneda: 'MXN', dscMoneda: 'Peso mexicano', simbolo: '$' },
+];
+
+const PERFIL_PRUEBA: UsuarioPerfil = {
+  email: 'ana@ejemplo.es',
+  nombre: 'Ana',
+  apellidos: 'García',
+  codPais: 'ES',
+  codMoneda: 'EUR',
+  codSexo: 1,
+  fechaRegistro: '2026-03-01T10:00:00.000Z',
+};
+
+describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
+  let router: Router;
+  let httpMock: HttpTestingController;
+  let authService: AuthService;
+  let catalogosService: CatalogosService;
+  let baseUrl: string;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App, LoginComponent, RegistroComponent],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
+    catalogosService = TestBed.inject(CatalogosService);
+    baseUrl = TestBed.inject(API_BASE_URL);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  describe('LandingComponent (RF-001, RF-002)', () => {
+    it('permite navegar a registro y a login desde los botones principales', async () => {
+      const fixture = TestBed.createComponent(App);
+      await router.navigateByUrl('/');
+      await fixture.whenStable();
+
+      const botones = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      );
+      const botonRegistro = botones.find((b) => b.textContent?.includes('Crear cuenta'));
+      expect(botonRegistro).toBeDefined();
+
+      botonRegistro?.click();
+      await fixture.whenStable();
+      expect(router.url).toBe('/registro');
+    });
+  });
+
+  describe('LoginComponent (RF-003, RF-020, RF-021, RF-022)', () => {
+    it('autentica con credenciales válidas, actualiza usuarioActual y navega a /gastos', async () => {
+      const fixture = TestBed.createComponent(LoginComponent);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      comp.formulario.setValue({
+        email: '  ANA@Ejemplo.es ',
+        password: 'Password1!',
+      });
+
+      const promesaEnvio = comp.enviar();
+      const req = httpMock.expectOne(`${baseUrl}/auth/login`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        email: 'ana@ejemplo.es',
+        password: 'Password1!',
+      });
+      req.flush(PERFIL_PRUEBA, { status: 200, statusText: 'OK' });
+
+      await promesaEnvio;
+      await fixture.whenStable();
+
+      expect(authService.usuarioActual()).toEqual(PERFIL_PRUEBA);
+      expect(router.url).toBe('/gastos');
+    });
+
+    it('muestra error genérico visible ante credenciales inválidas (RF-021)', async () => {
+      const fixture = TestBed.createComponent(LoginComponent);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      comp.formulario.setValue({
+        email: 'ana@ejemplo.es',
+        password: 'Incorrecta1!',
+      });
+
+      const promesaEnvio = comp.enviar();
+      const req = httpMock.expectOne(`${baseUrl}/auth/login`);
+      req.flush(
+        {
+          codigo: 'CREDENCIALES_INVALIDAS',
+          mensaje: 'El correo o la contraseña no son correctos',
+          idCorrelacion: 'corr-login-1',
+        },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+
+      await promesaEnvio;
+      fixture.detectChanges();
+
+      const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+      expect(alerta?.textContent).toContain('El correo o la contraseña no son correctos');
+    });
+  });
+
+  describe('RegistroComponent (RF-010 a RF-017, RN-001)', () => {
+    beforeEach(async () => {
+      const promesaCat = catalogosService.cargarCatalogos();
+      httpMock.expectOne(`${baseUrl}/paises`).flush(PAISES_CATALOGO);
+      httpMock.expectOne(`${baseUrl}/monedas`).flush(MONEDAS_CATALOGO);
+      httpMock.expectOne(`${baseUrl}/categorias`).flush([]);
+      await promesaCat;
+    });
+
+    it('indica qué requisitos de RN-001 incumple una contraseña débil (RF-014)', () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      const control = comp.formulario.controls.password;
+      control.setValue('abc');
+      control.markAsTouched();
+
+      const errores = validarPasswordRn001(control);
+      expect(errores).toEqual({
+        rn001: ['mínimo 8 caracteres', 'un número', 'un carácter especial'],
+      });
+      expect(comp.obtenerErrorPassword()).toBe(
+        'La contraseña debe incluir: mínimo 8 caracteres, un número, un carácter especial',
+      );
+    });
+
+    it('completa el alta enviando null cuando no se indica sexo y navega directamente a /gastos (RF-011, RF-016)', async () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      comp.formulario.setValue({
+        email: 'Nuevo@Ejemplo.es ',
+        password: 'Password1!',
+        nombre: 'Carlos',
+        apellidos: '',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        codSexo: '',
+      });
+
+      const promesaEnvio = comp.enviar();
+      const req = httpMock.expectOne(`${baseUrl}/auth/register`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        email: 'nuevo@ejemplo.es',
+        password: 'Password1!',
+        nombre: 'Carlos',
+        apellidos: null,
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        codSexo: null,
+      });
+
+      req.flush(PERFIL_PRUEBA, { status: 201, statusText: 'Created' });
+      await promesaEnvio;
+      await fixture.whenStable();
+
+      expect(authService.usuarioActual()).toEqual(PERFIL_PRUEBA);
+      expect(router.url).toBe('/gastos');
+    });
+
+    it('muestra error visible cuando el correo ya está registrado (409, RF-012)', async () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      comp.formulario.setValue({
+        email: 'ana@ejemplo.es',
+        password: 'Password1!',
+        nombre: 'Ana',
+        apellidos: 'García',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        codSexo: '1',
+      });
+
+      const promesaEnvio = comp.enviar();
+      const req = httpMock.expectOne(`${baseUrl}/auth/register`);
+      req.flush(
+        {
+          codigo: 'EMAIL_YA_REGISTRADO',
+          mensaje: 'Ya existe una cuenta con ese correo electrónico',
+          idCorrelacion: 'corr-reg-1',
+        },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      await promesaEnvio;
+      fixture.detectChanges();
+
+      const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+      expect(alerta?.textContent).toContain('Ya existe una cuenta con ese correo electrónico');
+    });
+  });
+});

@@ -314,7 +314,7 @@ para construir las imágenes.
 
 ### Frontend · Vistas de acceso
 
-- [ ] **T059** · Landing, login y registro
+- [x] **T059** · Landing, login y registro
   `apps/web/src/app/features/landing/`, `features/auth/` · Req: RF-001 a RF-003, RF-010 a RF-014, RF-020, RF-021 · Dep: T051, T052, T056, T058
   ✓ Alta y autenticación completas desde el navegador; errores visibles; tras cualquiera de las dos se llega al panel
 
