@@ -73,6 +73,8 @@ export class GastosStore {
   private readonly acumuladoAnioInterno = signal<string>('0.00');
   private readonly acumuladoMesInterno = signal<string>('0.00');
   private readonly codMonedaInterno = signal<string>('EUR');
+  private readonly cargandoResumenInterno = signal<boolean>(false);
+  private readonly errorResumenInterno = signal<string | null>(null);
 
   // Filtros aplicados
   private readonly busquedaInterno = signal<string>('');
@@ -93,6 +95,8 @@ export class GastosStore {
   readonly acumuladoAnio = this.acumuladoAnioInterno.asReadonly();
   readonly acumuladoMes = this.acumuladoMesInterno.asReadonly();
   readonly codMoneda = this.codMonedaInterno.asReadonly();
+  readonly cargandoResumen = this.cargandoResumenInterno.asReadonly();
+  readonly errorResumen = this.errorResumenInterno.asReadonly();
 
   readonly busqueda = this.busquedaInterno.asReadonly();
   readonly categoriaN1 = this.categoriaN1Interno.asReadonly();
@@ -128,8 +132,12 @@ export class GastosStore {
   /**
    * Carga el resumen de acumulados anual y mensual para el año en curso (RF-030 a RF-033).
    * La V1 lo resuelve en una única petición con agrupar=mes.
+   * Si la llamada falla, expone el error en errorResumen sin falsear los indicadores con 0.00 (H-01).
    */
   async cargarResumen(): Promise<void> {
+    this.cargandoResumenInterno.set(true);
+    this.errorResumenInterno.set(null);
+
     const hoy = new Date();
     const hoyIso = hoy.toISOString().slice(0, 10);
     const primerDiaAnio = `${hoy.getFullYear()}-01-01`;
@@ -166,10 +174,18 @@ export class GastosStore {
       );
       this.acumuladoMesInterno.set(periodoMes ? periodoMes.total : '0.00');
     } catch {
-      // Sin gastos o error de conexión, se mantienen en cero (RF-032)
-      this.acumuladoAnioInterno.set('0.00');
-      this.acumuladoMesInterno.set('0.00');
+      // H-01: No falsear con 0.00; exponer error observable para permitir al usuario reintentar
+      this.errorResumenInterno.set('No se han podido cargar los indicadores.');
+    } finally {
+      this.cargandoResumenInterno.set(false);
     }
+  }
+
+  /**
+   * Permite reintentar la carga del resumen tras un fallo de conexión o del servidor (H-01).
+   */
+  reintentarResumen(): Promise<void> {
+    return this.cargarResumen();
   }
 
   /**

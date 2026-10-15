@@ -221,6 +221,49 @@ describe('GastosStore (T069)', () => {
 
       expect(store.acumuladoAnio()).toBe('0.00');
       expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.errorResumen()).toBeNull();
+    });
+
+    it('cargarResumen() expone errorResumen ante un fallo HTTP sin falsear con 0.00 (H-01)', async () => {
+      // Valor previo para verificar que no se sobreescribe con un 0.00 ficticio
+      const promesa = store.cargarResumen();
+      const req = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      req.flush(
+        { codigo: 'ERROR_INTERNO', mensaje: 'Fallo' },
+        { status: 500, statusText: 'Internal Server Error' },
+      );
+
+      await promesa;
+
+      expect(store.errorResumen()).toBe('No se han podido cargar los indicadores.');
+      expect(store.cargandoResumen()).toBe(false);
+    });
+
+    it('reintentarResumen() permite reintentar la carga y limpia el error previo (H-01)', async () => {
+      // 1. Simular fallo previo
+      const p1 = store.cargarResumen();
+      const r1 = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      r1.flush({}, { status: 500, statusText: 'Error' });
+      await p1;
+      expect(store.errorResumen()).toBe('No se han podido cargar los indicadores.');
+
+      // 2. Reintentar con éxito
+      const p2 = store.reintentarResumen();
+      const r2 = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      r2.flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: '2026-10', total: '50.00' }],
+      });
+      await p2;
+
+      expect(store.errorResumen()).toBeNull();
+      expect(store.acumuladoMes()).toBe('50.00');
     });
   });
 
