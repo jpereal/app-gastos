@@ -343,7 +343,7 @@ para construir las imágenes.
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-030 a RF-033 · Dep: T063
   ✓ Una sola llamada con `agrupar=mes` permite obtener el acumulado del año y el del mes
 
-- [ ] **T065** · Consulta de lista
+- [x] **T065** · Consulta de lista
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-050 a RF-053 · Dep: T025, T061
   ✓ Une contra la vista plana; ordena por los **tres** criterios; devuelve el total además del bloque
 
