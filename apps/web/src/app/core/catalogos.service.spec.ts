@@ -97,4 +97,38 @@ describe('CatalogosService (T058)', () => {
     httpMock.expectNone(`${baseUrl}/monedas`);
     httpMock.expectNone(`${baseUrl}/categorias`);
   });
+
+  it('expone el fallo en errorCarga y estado=error cuando la petición falla, y permite reintentar (Hallazgo 2)', async () => {
+    const promesaFallo = service.cargarCatalogos();
+
+    const reqPaises1 = httpMock.expectOne(`${baseUrl}/paises`);
+    httpMock.expectOne(`${baseUrl}/monedas`);
+    httpMock.expectOne(`${baseUrl}/categorias`);
+
+    reqPaises1.error(new ProgressEvent('Network error'));
+
+    await promesaFallo;
+
+    expect(service.cargados()).toBe(false);
+    expect(service.estado()).toBe('error');
+    expect(service.errorCarga()).toContain('No se han podido cargar los catálogos');
+
+    // Reintento efectivo
+    const promesaReintento = service.cargarCatalogos();
+
+    const reqPaises2 = httpMock.expectOne(`${baseUrl}/paises`);
+    const reqMonedas2 = httpMock.expectOne(`${baseUrl}/monedas`);
+    const reqCategorias2 = httpMock.expectOne(`${baseUrl}/categorias`);
+
+    reqPaises2.flush(PAISES_PRUEBA);
+    reqMonedas2.flush(MONEDAS_PRUEBA);
+    reqCategorias2.flush(CATEGORIAS_PRUEBA);
+
+    await promesaReintento;
+
+    expect(service.cargados()).toBe(true);
+    expect(service.estado()).toBe('cargado');
+    expect(service.errorCarga()).toBeNull();
+    expect(service.paises()).toEqual(PAISES_PRUEBA);
+  });
 });
