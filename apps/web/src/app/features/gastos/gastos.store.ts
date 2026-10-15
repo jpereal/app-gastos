@@ -127,7 +127,8 @@ export class GastosStore {
     return (
       !this.cargandoInterno() &&
       this.totalInterno() === 0 &&
-      !this.tieneFiltrosActivos()
+      !this.tieneFiltrosActivos() &&
+      !this.errorInterno()
     );
   });
 
@@ -215,6 +216,13 @@ export class GastosStore {
     } finally {
       this.cargandoInterno.set(false);
     }
+  }
+
+  /**
+   * Permite reintentar la carga del primer bloque de gastos tras un fallo de red o del servidor (C1).
+   */
+  reintentarPrimerBloque(): Promise<void> {
+    return this.cargarPrimerBloque();
   }
 
   /**

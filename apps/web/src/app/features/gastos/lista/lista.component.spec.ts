@@ -58,8 +58,10 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   const mockTieneMas = signal<boolean>(false);
   const mockEstaVacio = signal<boolean>(false);
   const mockTieneFiltrosActivos = signal<boolean>(false);
+  const mockError = signal<string | null>(null);
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
+  const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
     mockGastos.set(GASTOS_PRUEBA);
@@ -67,6 +69,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     mockTieneMas.set(false);
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(false);
+    mockError.set(null);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -81,8 +84,10 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             tieneMas: mockTieneMas,
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
+            error: mockError,
             cargarSiguienteBloque: mockCargarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
+            reintentarPrimerBloque: mockReintentarPrimerBloque,
           },
         },
         {
@@ -132,20 +137,32 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(navigateSpy).toHaveBeenCalledWith(['/gastos', 101]);
   });
 
-  it('emite el evento de acción al pulsar el botón ⋮ sin activar la navegación de la fila', () => {
-    const accionSpy = vi.fn();
-    component.alAccion.subscribe(accionSpy);
-
-    const navigateSpy = vi.spyOn(router, 'navigate');
+  it('mantiene el menú de acciones ⋮ inactivo hasta su implementación en Fase 4 (RF-060, T082, C5)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const btnAccion = el.querySelector(
       '[data-testid="btn-acciones-101"]',
     ) as HTMLButtonElement;
 
-    btnAccion.click();
+    expect(btnAccion).toBeDefined();
+    expect(btnAccion.disabled).toBe(true);
+  });
 
-    expect(accionSpy).toHaveBeenCalledWith(GASTOS_PRUEBA[0]);
-    expect(navigateSpy).not.toHaveBeenCalled();
+  it('muestra estado de error con botón de reintento si falla la carga de la lista (C1)', () => {
+    mockError.set('No se han podido cargar los gastos.');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const errorEl = el.querySelector('[data-testid="estado-error-lista"]');
+    expect(errorEl).toBeDefined();
+    expect(errorEl?.textContent).toContain('No se han podido cargar los gastos.');
+
+    const btnReintentar = el.querySelector(
+      '[data-testid="btn-reintentar-lista"]',
+    ) as HTMLButtonElement;
+    expect(btnReintentar).toBeDefined();
+    btnReintentar.click();
+
+    expect(mockReintentarPrimerBloque).toHaveBeenCalled();
   });
 
   it('muestra el botón "Cargar más" y llama a cargarSiguienteBloque si tieneMas es verdadero (RF-053)', () => {

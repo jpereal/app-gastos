@@ -33,16 +33,17 @@ import { VacioComponent } from './vacio.component';
           Últimos gastos
         </h3>
         <div class="flex items-center gap-space-xs">
+          <!-- Búsqueda inactiva hasta Fase 5 (T088, C5) -->
           <button
             type="button"
             aria-label="Buscar gastos"
-            [disabled]="deshabilitarFiltros() || estaVacio()"
-            (click)="alBuscar.emit()"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+            disabled
+            title="Búsqueda de gastos disponible en Fase 5 (T088)"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm opacity-45 cursor-not-allowed focus:outline-none"
             data-testid="btn-buscar-gastos"
           >
             <svg
-              class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
+              class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
               stroke-linecap="round"
               stroke-linejoin="round"
               viewBox="0 0 24 24"
@@ -51,16 +52,17 @@ import { VacioComponent } from './vacio.component';
               <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
             </svg>
           </button>
+          <!-- Filtros inactivos hasta Fase 5 (T089, C5) -->
           <button
             type="button"
             aria-label="Filtrar lista"
-            [disabled]="deshabilitarFiltros() || estaVacio()"
-            (click)="alFiltrar.emit()"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+            disabled
+            title="Filtrado de gastos disponible en Fase 5 (T089)"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm opacity-45 cursor-not-allowed focus:outline-none"
             data-testid="btn-filtrar-gastos"
           >
             <svg
-              class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
+              class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
               stroke-linecap="round"
               stroke-linejoin="round"
               viewBox="0 0 24 24"
@@ -71,8 +73,26 @@ import { VacioComponent } from './vacio.component';
         </div>
       </div>
 
-      <!-- Estados de lista: vacía sin gastos, sin coincidencias o con elementos -->
-      @if (estaVacio()) {
+      <!-- Estados de lista: error, vacía sin gastos, sin coincidencias o con elementos -->
+      @if (error()) {
+        <!-- Estado de error al cargar la lista con acción de reintento (C1, DESIGN.md §8) -->
+        <div
+          class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-8 flex flex-col items-center justify-center text-center border border-error-container"
+          data-testid="estado-error-lista"
+        >
+          <p class="font-body-md text-body-md text-error max-w-xs leading-relaxed mb-4">
+            {{ error() }}
+          </p>
+          <button
+            type="button"
+            (click)="reintentar()"
+            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 font-label-md text-label-md text-primary underline focus:outline-none"
+            data-testid="btn-reintentar-lista"
+          >
+            Reintentar
+          </button>
+        </div>
+      } @else if (estaVacio()) {
         <!-- Estado vacío inicial de bienvenida (RF-040 a RF-043, DESIGN.md §8) -->
         <app-gastos-vacio />
       } @else if (gastos().length === 0 && tieneFiltrosActivos()) {
@@ -87,7 +107,7 @@ import { VacioComponent } from './vacio.component';
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="font-label-md text-label-md text-primary hover:underline focus:outline-none"
+            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 font-label-md text-label-md text-primary hover:underline focus:outline-none"
             data-testid="btn-limpiar-filtros"
           >
             Limpiar filtros
@@ -146,12 +166,13 @@ import { VacioComponent } from './vacio.component';
                 </span>
               </button>
 
-              <!-- Menú de acciones ⋮ de 44x44px accesible con cursor y dedo (RF-060, DESIGN.md §5, §8) -->
+              <!-- Menú de acciones ⋮ de 44x44px inactivo hasta Fase 4 (RF-060, T082, C5, C6) -->
               <button
                 type="button"
+                disabled
                 aria-label="Acciones de gasto"
-                (click)="$event.stopPropagation(); alAccion.emit(gasto)"
-                class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary hover:text-on-surface transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full shrink-0"
+                title="Acciones disponibles en Fase 4 (T082)"
+                class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary opacity-45 cursor-not-allowed rounded-full shrink-0"
                 [attr.data-testid]="'btn-acciones-' + gasto.idGasto"
               >
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -164,14 +185,14 @@ import { VacioComponent } from './vacio.component';
           }
         </div>
 
-        <!-- Acción de carga del siguiente bloque (RF-053) -->
+        <!-- Acción de carga del siguiente bloque (RF-053, C6) -->
         @if (tieneMas()) {
           <div class="mt-space-md flex justify-center">
             <button
               type="button"
               (click)="cargarSiguienteBloque()"
               [disabled]="cargando()"
-              class="px-space-md py-space-sm font-label-md text-label-md text-primary bg-surface-container-lowest hover:bg-surface-container rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45"
+              class="min-h-[44px] px-6 py-2 inline-flex items-center justify-center font-label-md text-label-md text-primary bg-surface-container-lowest hover:bg-surface-container rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45"
             >
               {{ cargando() ? 'Cargando...' : 'Cargar más' }}
             </button>
@@ -203,6 +224,11 @@ export class ListaComponent {
   readonly tieneMas = this.gastosStore.tieneMas;
   readonly estaVacio = this.gastosStore.estaVacio;
   readonly tieneFiltrosActivos = this.gastosStore.tieneFiltrosActivos;
+  readonly error = this.gastosStore.error;
+
+  reintentar(): void {
+    void this.gastosStore.reintentarPrimerBloque();
+  }
 
   limpiarFiltros(): void {
     void this.gastosStore.limpiarFiltros();

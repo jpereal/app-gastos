@@ -53,4 +53,11 @@ describe('Rutas de acceso (T051)', () => {
     await fixture.whenStable();
     expect(router.url).toBe('/');
   });
+
+  it('declara la ruta gastos/:id protegida por sesionGuard (C2, T080)', () => {
+    const rutaDetalle = routes.find((r) => r.path === 'gastos/:id');
+    expect(rutaDetalle).toBeDefined();
+    expect(rutaDetalle?.canActivate?.length).toBeGreaterThan(0);
+    expect(typeof rutaDetalle?.loadComponent).toBe('function');
+  });
 });

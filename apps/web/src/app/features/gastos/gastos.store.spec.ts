@@ -178,6 +178,35 @@ describe('GastosStore (T069)', () => {
       expect(store.desplazamiento()).toBe(20);
       expect(store.tieneMas()).toBe(false);
     });
+
+    it('cargarPrimerBloque() expone error y no marca estaVacio si falla la petición HTTP (C1)', async () => {
+      const promesa = store.cargarPrimerBloque();
+
+      const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      req.flush({}, { status: 500, statusText: 'Internal Server Error' });
+
+      await promesa;
+
+      expect(store.error()).toBe('No se han podido cargar los gastos.');
+      expect(store.cargando()).toBe(false);
+      expect(store.estaVacio()).toBe(false);
+    });
+
+    it('reintentarPrimerBloque() vuelve a invocar cargarPrimerBloque (C1)', async () => {
+      const p1 = store.cargarPrimerBloque();
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({}, { status: 500, statusText: 'Internal Server Error' });
+      await p1;
+      expect(store.error()).toBe('No se han podido cargar los gastos.');
+
+      const p2 = store.reintentarPrimerBloque();
+      const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p2;
+
+      expect(store.error()).toBeNull();
+      expect(store.estaVacio()).toBe(true);
+    });
   });
 
   describe('Carga de indicadores (RF-030 a RF-033)', () => {
