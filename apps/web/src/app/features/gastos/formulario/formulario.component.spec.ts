@@ -193,10 +193,13 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   });
 
   describe('T075 · Validaciones del formulario de gasto', () => {
-    it('exige importe estrictamente mayor que cero (RF-074)', () => {
+    it('exige importe estrictamente mayor que cero sin coerción float (Principio III, RF-074, B2)', () => {
       const controlImporte = component.form.get('importe');
 
       controlImporte?.setValue('0');
+      expect(controlImporte?.invalid).toBe(true);
+
+      controlImporte?.setValue('0.00');
       expect(controlImporte?.invalid).toBe(true);
 
       controlImporte?.setValue('-5.00');
@@ -205,15 +208,29 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       controlImporte?.setValue('');
       expect(controlImporte?.invalid).toBe(true);
 
+      controlImporte?.setValue('1e5');
+      expect(controlImporte?.invalid).toBe(true);
+
+      controlImporte?.setValue('12,34,56');
+      expect(controlImporte?.invalid).toBe(true);
+
       controlImporte?.setValue('0.01');
+      expect(controlImporte?.valid).toBe(true);
+
+      controlImporte?.setValue('2.999');
+      expect(controlImporte?.valid).toBe(true);
+
+      controlImporte?.setValue('10.996');
       expect(controlImporte?.valid).toBe(true);
     });
 
-    it('redondea importes con más de dos decimales a dos decimales (RF-075, RN-012)', () => {
-      expect(normalizarImporteCadena('12.345')).toBe('12.35');
-      expect(normalizarImporteCadena('10.204')).toBe('10.20');
-      expect(normalizarImporteCadena('5.5')).toBe('5.50');
-      expect(normalizarImporteCadena('7')).toBe('7.00');
+    it('normaliza coma a punto y descarta espacios sin alterar decimales para redondeo en servidor (RF-075, RN-012, B1)', () => {
+      expect(normalizarImporteCadena('12.345')).toBe('12.345');
+      expect(normalizarImporteCadena('2,999')).toBe('2.999');
+      expect(normalizarImporteCadena(' 10,996 ')).toBe('10.996');
+      expect(normalizarImporteCadena('0,999')).toBe('0.999');
+      expect(normalizarImporteCadena('5,5')).toBe('5.5');
+      expect(normalizarImporteCadena('7')).toBe('7');
     });
 
     it('exige categoría de primer nivel obligatoria (RF-071)', () => {

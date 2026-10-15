@@ -41,30 +41,17 @@ export function obtenerFechaHoy(
 }
 
 /**
- * Normaliza y redondea un importe introducido por el usuario a cadena decimal exacta con dos decimales (RF-075, RN-012).
- * Admite coma o punto como separador decimal.
+ * Expresión regular que admite importes enteros o decimales con coma o punto, hasta 6 decimales.
+ * No admite signo negativo, notación científica ni caracteres extraños.
+ */
+const PATRON_IMPORTE = /^(0|[1-9]\d{0,9})([.,]\d{1,6})?$/;
+
+/**
+ * Normaliza el separador decimal del importe (coma a punto) y elimina espacios (Principio III).
+ * El redondeo a dos decimales con exactitud BigInt se ejecuta exclusivamente en el servidor conforme a RN-012.
  */
 export function normalizarImporteCadena(valor: string): string {
-  const limpio = valor.trim().replace(/\s/g, '');
-  if (!limpio) return '0.00';
-
-  const partes = limpio.split(/[.,]/);
-  const entera = partes[0] || '0';
-  let decimal = partes[1] || '00';
-
-  if (decimal.length === 0) {
-    decimal = '00';
-  } else if (decimal.length === 1) {
-    decimal = `${decimal}0`;
-  } else if (decimal.length > 2) {
-    // Redondeo aritmético estándar sobre el tercer decimal conforme a RN-012
-    const primerosDos = parseInt(decimal.slice(0, 2), 10);
-    const tercerDigito = parseInt(decimal.charAt(2), 10);
-    const redondeado = tercerDigito >= 5 ? primerosDos + 1 : primerosDos;
-    decimal = String(redondeado).padStart(2, '0');
-  }
-
-  return `${entera}.${decimal}`;
+  return valor.trim().replace(/\s/g, '').replace(',', '.');
 }
 
 /**
@@ -77,16 +64,26 @@ export function validadorFechaNoFutura(control: AbstractControl): ValidationErro
 }
 
 /**
- * Validador de importe mayor que cero (RF-074).
+ * Validador de importe mayor que cero sin coerción a coma flotante ni number (Principio III, B2).
  */
 export function validadorImporteMayorQueCero(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return { requerido: true };
-  const limpio = String(control.value).trim().replace(',', '.');
-  const num = parseFloat(limpio);
-  if (isNaN(num) || num <= 0) {
+  const limpio = String(control.value).trim().replace(/\s/g, '');
+  if (!PATRON_IMPORTE.test(limpio)) {
     return { importeInvalido: true };
   }
-  return null;
+  const normalizado = limpio.replace(',', '.');
+  const [enteraStr, decimalStr = ''] = normalizado.split('.');
+  try {
+    const entera = BigInt(enteraStr);
+    const decimal = BigInt(decimalStr || '0');
+    if (entera === 0n && decimal === 0n) {
+      return { importeInvalido: true };
+    }
+    return null;
+  } catch {
+    return { importeInvalido: true };
+  }
 }
 
 /**
@@ -150,9 +147,9 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
         >
           <!-- Tarjeta destacada de importe (DESIGN.md §8, 06-nuevo-gasto.html) -->
           <section
-            class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border"
+            class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border border-transparent transition-all"
+            [class.border-[1.5px]]="importeTocadoYConError()"
             [class.border-error]="importeTocadoYConError()"
-            [class.border-transparent]="!importeTocadoYConError()"
           >
             <!-- Sin mayúsculas sostenidas según DESIGN.md §4 -->
             <span
@@ -180,7 +177,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
 
             @if (importeTocadoYConError()) {
               <p
-                class="font-body-sm text-body-sm text-error mt-2"
+                class="font-body-sm text-body-sm text-on-error-container mt-2"
                 data-testid="error-importe"
               >
                 El importe debe ser mayor que cero.
@@ -198,8 +195,10 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             </label>
             <div
               class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
+              [class.border-[1.5px]]="descripcionTocadaYConError()"
               [class.border-error]="descripcionTocadaYConError()"
               [class.border-outline]="!descripcionTocadaYConError()"
+              [class.focus-within:border-[1.5px]]="!descripcionTocadaYConError()"
               [class.focus-within:border-primary]="!descripcionTocadaYConError()"
             >
               <input
@@ -214,7 +213,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             </div>
             @if (descripcionTocadaYConError()) {
               <p
-                class="font-body-sm text-body-sm text-error"
+                class="font-body-sm text-body-sm text-on-error-container"
                 data-testid="error-descripcion"
               >
                 La descripción no puede estar vacía.
@@ -232,8 +231,10 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             </label>
             <div
               class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
+              [class.border-[1.5px]]="fechaTocadaYConError()"
               [class.border-error]="fechaTocadaYConError()"
               [class.border-outline]="!fechaTocadaYConError()"
+              [class.focus-within:border-[1.5px]]="!fechaTocadaYConError()"
               [class.focus-within:border-primary]="!fechaTocadaYConError()"
             >
               <input
@@ -247,7 +248,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             </div>
             @if (fechaTocadaYConError()) {
               <p
-                class="font-body-sm text-body-sm text-error"
+                class="font-body-sm text-body-sm text-on-error-container"
                 data-testid="error-fecha"
               >
                 La fecha no puede ser posterior a hoy.
@@ -262,7 +263,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
           />
           @if (categoriaTocadaYConError()) {
             <p
-              class="font-body-sm text-body-sm text-error -mt-2"
+              class="font-body-sm text-body-sm text-on-error-container -mt-2"
               data-testid="error-categoria"
             >
               Debes seleccionar al menos una categoría principal.
