@@ -419,6 +419,7 @@ para construir las imágenes.
 
 - [ ] **T082** · Borrado desde detalle y desde la lista
   `apps/web/src/app/features/gastos/` · Req: RF-060, RF-094 a RF-096 · Dep: T079, T078, T081
+  *(Nota de revisión F3: la maquetación accesible del botón de menú ⋮ de 44x44px en la fila de gasto se adelantó inactiva en T071; en esta tarea se implementará el despliegue del menú y la acción de borrado)*
   ✓ Botón en el detalle y **menú de acciones en cada elemento de la lista, accesible con cursor y con dedo**; ambos piden confirmación
 
 - [ ] **T083** · Recarga al volver al panel
@@ -452,10 +453,12 @@ para construir las imágenes.
 
 - [ ] **T088** · Panel de filtros
   `apps/web/src/app/features/gastos/filtros/` · Req: RF-055, RF-063 · Dep: T073, T087
+  *(Nota de revisión F3: el botón de acceso al panel de filtros en la cabecera de la lista se adelantó inactivo en T071/T072; en esta tarea se desarrollará la hoja inferior y la aplicación de filtros)*
   ✓ Rango de fechas y tres selectores de categoría en cascada, resueltos en memoria
 
 - [ ] **T089** · Buscador
   `apps/web/src/app/features/gastos/lista/buscador.component.ts` · Req: RF-054 · Dep: T087
+  *(Nota de revisión F3: el botón de acceso al buscador en la cabecera de la lista se adelantó inactivo en T071/T072; en esta tarea se desarrollará el campo de búsqueda con retardo)*
   ✓ Campo de búsqueda con retardo antes de consultar, para no lanzar una petición por tecla
 
 - [ ] **T090** · Cargar más y reinicio de paginación
@@ -505,6 +508,7 @@ para construir las imágenes.
 
 - [ ] **T100** · Menú de perfil y cierre de sesión
   `apps/web/src/app/features/gastos/dashboard/` · Req: RF-034, RF-035, RF-026 · Dep: T046, T096
+  *(Nota de revisión F3: el menú de perfil en cabecera con cierre de sesión hacia la landing se adelantó en T070; la opción 'Mi perfil' permanece inactiva hasta completar T096)*
   ✓ Módulo flotante con acceso al perfil y cierre de sesión; cerrar sesión lleva a la landing
 
 ---
