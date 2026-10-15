@@ -368,7 +368,7 @@ para construir las imágenes.
   *(Nota de revisión F2: DashboardComponent se introdujo como stub mínimo para verificar la ruta en T057; la pantalla real completa se implementa en esta tarea)*
   ✓ Muestra acumulado de año y de mes en la moneda de la persona; sin gastos muestra cero, no un hueco
 
-- [ ] **T071** · Lista de gastos
+- [x] **T071** · Lista de gastos
   `apps/web/src/app/features/gastos/lista/` · Req: RF-050, RF-051, RF-061 · Dep: T067, T069
   ✓ Cada elemento muestra icono, descripción e importe; seleccionarlo navega al detalle
 

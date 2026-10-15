@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { UsuarioPerfil } from '@gastos/shared';
+import type { Gasto, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -34,6 +34,9 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
   const mockCodMoneda = signal<string>('EUR');
   const mockCargandoResumen = signal<boolean>(false);
   const mockErrorResumen = signal<string | null>(null);
+  const mockGastos = signal<readonly Gasto[]>([]);
+  const mockCargando = signal<boolean>(false);
+  const mockTieneMas = signal<boolean>(false);
   const mockCargarResumen = vi.fn().mockResolvedValue(undefined);
   const mockCargarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockReintentarResumen = vi.fn().mockResolvedValue(undefined);
@@ -45,6 +48,9 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     mockCodMoneda.set('EUR');
     mockCargandoResumen.set(false);
     mockErrorResumen.set(null);
+    mockGastos.set([]);
+    mockCargando.set(false);
+    mockTieneMas.set(false);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -66,6 +72,9 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
             codMoneda: mockCodMoneda,
             cargandoResumen: mockCargandoResumen,
             errorResumen: mockErrorResumen,
+            gastos: mockGastos,
+            cargando: mockCargando,
+            tieneMas: mockTieneMas,
             cargarResumen: mockCargarResumen,
             cargarPrimerBloque: mockCargarPrimerBloque,
             reintentarResumen: mockReintentarResumen,

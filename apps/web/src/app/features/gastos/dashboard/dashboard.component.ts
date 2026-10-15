@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { GastosStore } from '../gastos.store';
+import { ListaComponent } from '../lista/lista.component';
 
 /**
  * Pantalla principal y panel con indicadores de acumulado anual y mensual (T070, RF-030 a RF-035).
@@ -19,7 +20,7 @@ import { GastosStore } from '../gastos.store';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, ImportePipe],
+  imports: [RouterLink, ImportePipe, ListaComponent],
   template: `
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
       <!-- Cabecera fija minimalista sin segundo avatar redundante (DESIGN.md §8) -->
@@ -125,6 +126,7 @@ import { GastosStore } from '../gastos.store';
 
         <!-- Contenedor para lista de gastos y estados (RF-034, desarrollado en T071 y T072) -->
         <section aria-label="Lista de gastos" class="mt-space-xl flex-1 flex flex-col pb-28">
+          <app-lista-gastos />
           <ng-content />
         </section>
       </main>

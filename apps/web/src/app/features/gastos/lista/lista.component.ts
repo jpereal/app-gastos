@@ -1,0 +1,201 @@
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+
+import type { Gasto } from '@gastos/shared';
+
+import { ImportePipe } from '../../../shared/importe.pipe';
+import { obtenerIconoCategoria } from '../categoria-iconos';
+import { GastosStore } from '../gastos.store';
+
+/**
+ * Componente de lista de gastos (T071, RF-050, RF-051, RF-061).
+ * Presenta cada gasto con su icono de categoría de contorno, descripción, categoría e importe (DESIGN.md §8).
+ * La selección de un elemento navega a su detalle (/gastos/:id) conforme a RF-061.
+ */
+@Component({
+  selector: 'app-lista-gastos',
+  standalone: true,
+  imports: [ImportePipe],
+  template: `
+    <section aria-label="Últimos gastos" class="flex flex-col w-full">
+      <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
+      <div class="flex items-center justify-between mb-space-md">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+          Últimos gastos
+        </h3>
+        <div class="flex items-center gap-space-xs">
+          <button
+            type="button"
+            aria-label="Buscar gastos"
+            [disabled]="deshabilitarFiltros()"
+            (click)="alBuscar.emit()"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+          >
+            <svg
+              class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label="Filtrar lista"
+            [disabled]="deshabilitarFiltros()"
+            (click)="alFiltrar.emit()"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+          >
+            <svg
+              class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              viewBox="0 0 24 24"
+            >
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta contenedora de elementos (DESIGN.md §8) -->
+      @if (gastos().length > 0) {
+        <div
+          class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col divide-y divide-surface-container"
+          role="list"
+          data-testid="lista-gastos-contenedor"
+        >
+          @for (gasto of gastos(); track gasto.idGasto) {
+            <article
+              role="listitem"
+              class="flex items-center px-space-md py-[14px] hover:bg-surface-container-low transition-colors group relative"
+              [attr.data-testid]="'gasto-item-' + gasto.idGasto"
+            >
+              <!-- Botón principal de navegación al detalle del gasto (RF-061, DESIGN.md §9) -->
+              <button
+                type="button"
+                (click)="irADetalle(gasto.idGasto)"
+                class="flex-1 min-w-0 flex items-center text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-lg -m-1 p-1"
+                [attr.aria-label]="
+                  'Ver detalle de ' + gasto.dscGasto + ', ' + (gasto.valueGasto | importe: gasto.codMoneda)
+                "
+              >
+                <!-- Círculo de 40px con icono de contorno de categoría (RF-051, DESIGN.md §8, §10) -->
+                <div
+                  class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-tertiary shrink-0"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                    viewBox="0 0 24 24"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    [innerHTML]="sanitizarSvg(gasto.categoria.codN1)"
+                  ></svg>
+                </div>
+
+                <!-- Descripción y categoría jerárquica -->
+                <div class="flex-1 min-w-0 mx-space-sm">
+                  <p class="font-body-md text-body-md font-medium text-on-surface truncate">
+                    {{ gasto.dscGasto }}
+                  </p>
+                  <p class="font-body-sm text-body-sm text-tertiary truncate">
+                    {{ descripcionCategoria(gasto) }}
+                  </p>
+                </div>
+
+                <!-- Importe formateado con exactitud decimal (Principio III, RF-051) -->
+                <span
+                  class="font-numeric-md text-numeric-md font-semibold text-on-surface shrink-0 tabular-nums ml-2"
+                >
+                  {{ gasto.valueGasto | importe: gasto.codMoneda }}
+                </span>
+              </button>
+
+              <!-- Menú de acciones ⋮ de 44x44px accesible con cursor y dedo (RF-060, DESIGN.md §5, §8) -->
+              <button
+                type="button"
+                aria-label="Acciones de gasto"
+                (click)="$event.stopPropagation(); alAccion.emit(gasto)"
+                class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary hover:text-on-surface transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full shrink-0"
+                [attr.data-testid]="'btn-acciones-' + gasto.idGasto"
+              >
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <circle cx="12" cy="5" r="1.5"></circle>
+                  <circle cx="12" cy="12" r="1.5"></circle>
+                  <circle cx="12" cy="19" r="1.5"></circle>
+                </svg>
+              </button>
+            </article>
+          }
+        </div>
+
+        <!-- Acción de carga del siguiente bloque (RF-053) -->
+        @if (tieneMas()) {
+          <div class="mt-space-md flex justify-center">
+            <button
+              type="button"
+              (click)="cargarSiguienteBloque()"
+              [disabled]="cargando()"
+              class="px-space-md py-space-sm font-label-md text-label-md text-primary bg-surface-container-lowest hover:bg-surface-container rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45"
+            >
+              {{ cargando() ? 'Cargando...' : 'Cargar más' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  `,
+})
+export class ListaComponent {
+  private readonly router = inject(Router);
+  private readonly gastosStore = inject(GastosStore);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  // Permite sobreescribir la lista si se pasa desde un componente padre
+  readonly gastosEntrada = input<readonly Gasto[] | null>(null);
+  readonly deshabilitarFiltros = input<boolean>(false);
+
+  readonly alBuscar = output<void>();
+  readonly alFiltrar = output<void>();
+  readonly alAccion = output<Gasto>();
+
+  readonly gastos = computed(() => {
+    const entrada = this.gastosEntrada();
+    return entrada ?? this.gastosStore.gastos();
+  });
+
+  readonly cargando = this.gastosStore.cargando;
+  readonly tieneMas = this.gastosStore.tieneMas;
+
+  irADetalle(idGasto: number): void {
+    void this.router.navigate(['/gastos', idGasto]);
+  }
+
+  cargarSiguienteBloque(): void {
+    void this.gastosStore.cargarSiguienteBloque();
+  }
+
+  descripcionCategoria(gasto: Gasto): string {
+    return (
+      gasto.categoria.dscN3 ??
+      gasto.categoria.dscN2 ??
+      gasto.categoria.dscN1 ??
+      'Sin categoría'
+    );
+  }
+
+  sanitizarSvg(codCategoriaN1?: number | null): SafeHtml {
+    const icono = obtenerIconoCategoria(codCategoriaN1);
+    return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
+  }
+}
