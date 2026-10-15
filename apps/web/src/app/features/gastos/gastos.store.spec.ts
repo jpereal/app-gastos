@@ -180,7 +180,9 @@ describe('GastosStore (T069)', () => {
   describe('Carga de indicadores (RF-030 a RF-033)', () => {
     it('cargarResumen() suma exactamente los periodos y selecciona el mes en curso', async () => {
       const hoy = new Date();
-      const mesActualKey = hoy.toISOString().slice(0, 7);
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const mesActualKey = `${anio}-${mes}`;
 
       const mockResumen: Resumen = {
         codMoneda: 'EUR',

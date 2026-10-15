@@ -139,14 +139,17 @@ export class GastosStore {
     this.errorResumenInterno.set(null);
 
     const hoy = new Date();
-    const hoyIso = hoy.toISOString().slice(0, 10);
-    const primerDiaAnio = `${hoy.getFullYear()}-01-01`;
-    const mesActualKey = hoyIso.slice(0, 7);
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const hoyLocal = `${anio}-${mes}-${dia}`;
+    const primerDiaAnio = `${anio}-01-01`;
+    const mesActualKey = `${anio}-${mes}`;
 
     try {
       const params = new HttpParams()
         .set('desde', primerDiaAnio)
-        .set('hasta', hoyIso)
+        .set('hasta', hoyLocal)
         .set('agrupar', 'mes');
 
       const resumen = await firstValueFrom(
