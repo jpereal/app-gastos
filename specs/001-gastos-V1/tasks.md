@@ -351,7 +351,7 @@ para construir las imágenes.
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-050, RF-052, RF-053 · Dep: T065
   ✓ `GET /gastos?limite=20&desplazamiento=0` devuelve el bloque y el total; cada gasto trae su categoría resuelta en tres niveles
 
-- [ ] **T067** [P] · Constante de iconos de categoría
+- [x] **T067** [P] · Constante de iconos de categoría
   `apps/web/src/app/features/gastos/categoria-iconos.ts` · Req: RF-051 · Dep: T007
   ✓ Mapa por código de primer nivel **y un icono por defecto**: una categoría sin mapear no rompe la lista
 
