@@ -52,15 +52,6 @@ export class AuthService {
     );
   }
 
-  obtenerSesionActual(): Observable<UsuarioPerfil> {
-    return this.http.get<UsuarioPerfil>(`${this.apiBaseUrl}/auth/me`).pipe(
-      tap((perfil) => {
-        this.usuarioInterno.set(perfil);
-        this.inicializadaInterna.set(true);
-      }),
-    );
-  }
-
   registrar(datos: RegistroPeticion): Observable<UsuarioPerfil> {
     return this.http.post<UsuarioPerfil>(`${this.apiBaseUrl}/auth/register`, datos).pipe(
       tap((perfil) => {
@@ -81,14 +72,6 @@ export class AuthService {
 
   refrescar(): Observable<void> {
     return this.http.post<void>(`${this.apiBaseUrl}/auth/refresh`, {});
-  }
-
-  cerrarSesion(): Observable<void> {
-    return this.http.post<void>(`${this.apiBaseUrl}/auth/logout`, {}).pipe(
-      finalize(() => {
-        this.limpiarSesion();
-      }),
-    );
   }
 
   establecerUsuario(perfil: UsuarioPerfil | null): void {
