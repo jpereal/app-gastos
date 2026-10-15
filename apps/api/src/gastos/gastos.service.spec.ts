@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-import { GastosService } from './gastos.service';
+import { GastosService, obtenerFechaActual } from './gastos.service';
 import type { GastosRepository } from './gastos.repository';
 import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
@@ -114,6 +114,16 @@ describe('GastosService', () => {
       ).rejects.toThrow(ErrorAplicacionException);
 
       expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('calcula la fecha actual en la zona de negocio Europe/Madrid evitando el desfase UTC de madrugada (H-03, D-06)', () => {
+      // En verano (UTC+2): 22:30 UTC del 31 de julio son las 00:30 del 1 de agosto en Madrid
+      const veranoMedianocheUtc = new Date('2026-07-31T22:30:00.000Z');
+      expect(obtenerFechaActual('Europe/Madrid', veranoMedianocheUtc)).toBe('2026-08-01');
+
+      // En invierno (UTC+1): 23:30 UTC del 31 de diciembre son las 00:30 del 1 de enero en Madrid
+      const inviernoMedianocheUtc = new Date('2026-12-31T23:30:00.000Z');
+      expect(obtenerFechaActual('Europe/Madrid', inviernoMedianocheUtc)).toBe('2027-01-01');
     });
 
     it('rechaza una categoría inexistente o inactiva (RF-071)', async () => {

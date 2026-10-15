@@ -46,6 +46,19 @@ export function redondearImporte(valor: string): string {
 }
 
 /**
+ * Obtiene la fecha actual 'YYYY-MM-DD' en la zona horaria de negocio de referencia (RF-077, D-06, H-03).
+ */
+export function obtenerFechaActual(zonaHoraria = 'Europe/Madrid', fecha: Date = new Date()): string {
+  const formateador = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zonaHoraria,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return formateador.format(fecha);
+}
+
+/**
  * Comprueba si un importe redondeado es estrictamente mayor que cero (RF-074, RN-009).
  */
 export function esImporteEstrictamentePositivo(importeRedondeado: string): boolean {
@@ -94,8 +107,8 @@ export class GastosService {
       );
     }
 
-    // RF-077: La fecha no puede ser posterior al día actual
-    const hoy = new Date().toISOString().slice(0, 10);
+    // RF-077: La fecha no puede ser posterior al día actual (calculado en zona de negocio Europe/Madrid, H-03)
+    const hoy = obtenerFechaActual();
     if (dto.fechaGasto > hoy) {
       throw new ErrorAplicacionException(
         'VALIDACION',
