@@ -323,7 +323,7 @@ para construir las imágenes.
 
 ## Fase 3 · Gasto y panel
 
-- [ ] **T060** [P] · Tipos compartidos de gasto
+- [x] **T060** [P] · Tipos compartidos de gasto
   `packages/shared/src/gasto.ts` · Req: — · Dep: T009
   ✓ `Gasto`, `GastoEntrada`, `ListaGastos` y `Resumen`, con importes tipados como cadena
 
