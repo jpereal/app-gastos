@@ -394,6 +394,7 @@ para construir las imágenes.
 
 - [ ] **T076** · Detalle de gasto
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-090, RF-097 · Dep: T061
+  *(Nota de revisión F3: consolidar la interfaz FilaGastoDb y el mapeador mapearFilaAGasto compartidos entre gastos.repository.ts y lista.repository.ts)*
   ✓ Un gasto **ajeno devuelve `404`**, indistinguible de uno inexistente
 
 - [ ] **T077** · Edición de gasto

@@ -38,4 +38,19 @@ describe('categoria-iconos (RF-051, DESIGN.md §10)', () => {
       expect(icono.paths).toMatch(/<(path|circle|line|polyline)/);
     }
   });
+
+  it('describe el glifo visual de cada icono segun DESIGN.md §10', () => {
+    expect(ICONOS_CATEGORIA[10000].nombre).toBe('Casa');
+    expect(ICONOS_CATEGORIA[20000].nombre).toBe('Cesta de la compra');
+    expect(ICONOS_CATEGORIA[30000].nombre).toBe('Autobús');
+    expect(ICONOS_CATEGORIA[40000].nombre).toBe('Tijeras');
+    expect(ICONOS_CATEGORIA[50000].nombre).toBe('Corazón con pulso');
+    expect(ICONOS_CATEGORIA[60000].nombre).toBe('Entrada');
+    expect(ICONOS_CATEGORIA[70000].nombre).toBe('Avión');
+    expect(ICONOS_CATEGORIA[80000].nombre).toBe('Paquete');
+    expect(ICONOS_CATEGORIA[90000].nombre).toBe('Birrete');
+    expect(ICONOS_CATEGORIA[100000].nombre).toBe('Edificio con columnas');
+    expect(ICONOS_CATEGORIA[110000].nombre).toBe('Círculo discontinuo');
+    expect(ICONO_POR_DEFECTO.nombre).toBe('Recibo');
+  });
 });
