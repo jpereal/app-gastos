@@ -50,7 +50,6 @@ const GASTOS_PRUEBA: Gasto[] = [
 
 describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
   let fixture: ComponentFixture<ListaComponent>;
-  let component: ListaComponent;
   let router: Router;
 
   const mockGastos = signal<readonly Gasto[]>(GASTOS_PRUEBA);
@@ -103,7 +102,6 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
     router = TestBed.inject(Router);
     fixture = TestBed.createComponent(ListaComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
