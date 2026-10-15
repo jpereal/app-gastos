@@ -1,5 +1,4 @@
 import {
-  HttpContextToken,
   HttpErrorResponse,
   type HttpInterceptorFn,
   type HttpRequest,
@@ -9,8 +8,6 @@ import { Router } from '@angular/router';
 import { catchError, finalize, Observable, share, switchMap, throwError } from 'rxjs';
 
 import { AuthService, ES_SONDA_INICIAL } from './auth.service';
-
-const YA_REINTENTADO = new HttpContextToken<boolean>(() => false);
 
 const RUTAS_EXCLUIDAS_REFRESCO = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
@@ -29,11 +26,15 @@ export class CoordinadorRefresco {
 
   private refrescoEnVuelo$: Observable<void> | null = null;
 
-  obtenerRefrescoCompartido(esSondaInicial: boolean): Observable<void> {
+  /**
+   * Obtiene la llamada de refresco compartida en vuelo.
+   * Si falla, limpia la sesión globalmente una sola vez (Hallazgo 10).
+   */
+  obtenerRefrescoCompartido(): Observable<void> {
     if (!this.refrescoEnVuelo$) {
       this.refrescoEnVuelo$ = this.authService.refrescar().pipe(
         catchError((error: unknown) => {
-          this.cerrarSesionYRedirigir(esSondaInicial);
+          this.authService.limpiarSesion();
           return throwError(() => error);
         }),
         finalize(() => {
@@ -46,10 +47,14 @@ export class CoordinadorRefresco {
     return this.refrescoEnVuelo$;
   }
 
+  redirigirALogin(): void {
+    void this.router.navigateByUrl('/login');
+  }
+
   cerrarSesionYRedirigir(esSondaInicial: boolean): void {
     this.authService.limpiarSesion();
     if (!esSondaInicial) {
-      void this.router.navigateByUrl('/login');
+      this.redirigirALogin();
     }
   }
 }
@@ -73,18 +78,19 @@ export const refrescoInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>
 
       const esSondaInicial = req.context.get(ES_SONDA_INICIAL);
 
-      // Si ya se reintentó tras un refresco y vuelve a fallar con 401, no se reintenta más.
-      if (req.context.get(YA_REINTENTADO)) {
-        coordinador.cerrarSesionYRedirigir(esSondaInicial);
-        return throwError(() => error);
-      }
-
-      return coordinador.obtenerRefrescoCompartido(esSondaInicial).pipe(
+      return coordinador.obtenerRefrescoCompartido().pipe(
+        catchError((errorRefresco: unknown) => {
+          // Hallazgo 10: la decisión de redirigir pertenece a cada petición en espera según su propio contexto.
+          if (!esSondaInicial) {
+            coordinador.redirigirALogin();
+          }
+          return throwError(() => errorRefresco);
+        }),
         switchMap(() => {
-          const peticionReintento = req.clone({
-            context: req.context.set(YA_REINTENTADO, true),
-          });
-          return next(peticionReintento).pipe(
+          // Hallazgo 11: next(req) delega la petición reintentada hacia los siguientes interceptores
+          // y el transporte HTTP. El catchError encapsulado aquí gestiona el resultado del reintento:
+          // si vuelve a fallar con 401, no se relanza otro refresco, garantizando exactamente un reintento.
+          return next(req).pipe(
             catchError((errorReintento: unknown) => {
               if (errorReintento instanceof HttpErrorResponse && errorReintento.status === 401) {
                 coordinador.cerrarSesionYRedirigir(esSondaInicial);

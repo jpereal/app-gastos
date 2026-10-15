@@ -1,5 +1,6 @@
 import {
   HttpClient,
+  HttpContext,
   HttpErrorResponse,
   provideHttpClient,
   withInterceptors,
@@ -12,7 +13,7 @@ import { vi } from 'vitest';
 import type { UsuarioPerfil } from '@gastos/shared';
 
 import { routes } from '../../app.routes';
-import { API_BASE_URL, AuthService } from './auth.service';
+import { API_BASE_URL, AuthService, ES_SONDA_INICIAL } from './auth.service';
 import { credencialesInterceptor } from './credenciales.interceptor';
 import { refrescoInterceptor } from './refresco.interceptor';
 
@@ -194,5 +195,56 @@ describe('refrescoInterceptor (T056)', () => {
 
     expect(httpMock.match('http://localhost:3000/api/auth/refresh').length).toBe(0);
     expect(errorCapturado?.status).toBe(401);
+  });
+
+  it('no redirige a /login si la petición que falló el refresco era una sonda inicial (RF-002)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+    const context = new HttpContext().set(ES_SONDA_INICIAL, true);
+
+    http.get('http://localhost:3000/api/auth/me', { context }).subscribe({
+      error: () => {},
+    });
+
+    httpMock
+      .expectOne('http://localhost:3000/api/auth/me')
+      .flush({ codigo: 'NO_AUTENTICADO', mensaje: '401' }, { status: 401, statusText: 'Unauthorized' });
+
+    httpMock
+      .expectOne('http://localhost:3000/api/auth/refresh')
+      .flush({ codigo: 'SESION_EXPIRADA', mensaje: 'Expirada' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(authService.usuarioActual()).toBeNull();
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('evalúa la redirección individualmente para cada petición si una sonda y una petición protegida comparten el refresco (Hallazgo 10)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+    const contextSonda = new HttpContext().set(ES_SONDA_INICIAL, true);
+
+    // 1. La sonda inicial arranca primero y dispara el refresco compartido
+    http.get('http://localhost:3000/api/auth/me', { context: contextSonda }).subscribe({
+      error: () => {},
+    });
+    // 2. Una petición protegida se suma a la espera del mismo refresco
+    http.get('http://localhost:3000/api/gastos').subscribe({
+      error: () => {},
+    });
+
+    httpMock
+      .expectOne('http://localhost:3000/api/auth/me')
+      .flush({ codigo: 'NO_AUTENTICADO', mensaje: '401' }, { status: 401, statusText: 'Unauthorized' });
+    httpMock
+      .expectOne('http://localhost:3000/api/gastos')
+      .flush({ codigo: 'NO_AUTENTICADO', mensaje: '401' }, { status: 401, statusText: 'Unauthorized' });
+
+    // Se emite un único refresco compartido
+    const refrescos = httpMock.match('http://localhost:3000/api/auth/refresh');
+    expect(refrescos.length).toBe(1);
+
+    // Al fallar el refresco, la petición protegida redirige a /login pero la sonda no
+    refrescos[0].flush({ codigo: 'SESION_EXPIRADA', mensaje: '401' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(authService.usuarioActual()).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith('/login');
   });
 });
