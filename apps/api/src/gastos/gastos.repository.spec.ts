@@ -129,7 +129,7 @@ describe('GastosRepository', () => {
       dsc_gasto: 'Menú del día',
       value_gasto: new Prisma.Decimal('12.00'),
       cod_moneda: 'EUR',
-      fecha_gasto: new Date('2026-10-14T00:00:00.000Z'),
+      fecha_gasto: '2026-10-14',
       cod_categoria: 20200,
       created_at: new Date('2026-10-14T14:30:00.000Z'),
       updated_at: new Date('2026-10-14T14:30:00.000Z'),

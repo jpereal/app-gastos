@@ -17,9 +17,9 @@ interface FilaGastoDb {
   id_gasto: bigint | number;
   id_user: string;
   dsc_gasto: string;
-  value_gasto: Prisma.Decimal | number | string;
+  value_gasto: Prisma.Decimal | string;
   cod_moneda: string;
-  fecha_gasto: string | Date;
+  fecha_gasto: string;
   cod_categoria: number;
   created_at: Date;
   updated_at: Date;
@@ -105,10 +105,7 @@ export class GastosRepository {
         ? (fila.value_gasto as Prisma.Decimal).toFixed(2)
         : String(fila.value_gasto);
 
-    const fechaGasto =
-      fila.fecha_gasto instanceof Date
-        ? fila.fecha_gasto.toISOString().slice(0, 10)
-        : String(fila.fecha_gasto);
+    const fechaGasto = String(fila.fecha_gasto);
 
     return {
       idGasto: Number(fila.id_gasto),
