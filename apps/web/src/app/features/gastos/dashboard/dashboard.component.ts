@@ -25,7 +25,7 @@ import { ListaComponent } from '../lista/lista.component';
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
       <!-- Cabecera fija minimalista sin segundo avatar redundante (DESIGN.md §8) -->
       <header
-        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(28,27,26,0.03)] pt-safe"
+        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe"
       >
         <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
           <h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Cuentas claras</h1>
@@ -52,22 +52,24 @@ import { ListaComponent } from '../lista/lista.component';
 
             @if (menuPerfilAbierto()) {
               <div
-                class="absolute right-0 mt-2 w-48 rounded-xl bg-surface-container-lowest shadow-lg py-2 z-50 border border-surface-container"
+                class="absolute right-0 mt-2 w-48 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-50 border border-surface-container"
                 role="menu"
               >
-                <a
-                  routerLink="/perfil"
-                  (click)="cerrarMenuPerfil()"
+                <!-- Entrada de perfil inactiva hasta su implementación en Fase 6 (T096/T100) para evitar navegación rota a la landing (C3) -->
+                <button
+                  type="button"
+                  disabled
                   role="menuitem"
-                  class="block px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-tertiary opacity-45 cursor-not-allowed"
                 >
                   Mi perfil
-                </a>
+                </button>
+                <!-- Cerrar sesión: acción no destructiva (M2), tamaño táctil mínimo 44px (C6), navega a la landing (C4) -->
                 <button
                   type="button"
                   (click)="cerrarSesion()"
                   role="menuitem"
-                  class="w-full text-left px-4 py-2 text-body-md text-error hover:bg-error-container/20 transition-colors"
+                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                 >
                   Cerrar sesión
                 </button>
@@ -87,7 +89,7 @@ import { ListaComponent } from '../lista/lista.component';
               <button
                 type="button"
                 (click)="reintentarResumen()"
-                class="font-label-md text-label-md text-primary underline focus:outline-none"
+                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 font-label-md text-label-md text-primary underline focus:outline-none"
               >
                 Reintentar
               </button>
@@ -127,19 +129,18 @@ import { ListaComponent } from '../lista/lista.component';
         <!-- Contenedor para lista de gastos y estados (RF-034, desarrollado en T071 y T072) -->
         <section aria-label="Lista de gastos" class="mt-space-xl flex-1 flex flex-col pb-28">
           <app-lista-gastos />
-          <ng-content />
         </section>
       </main>
 
-      <!-- Botón de acción flotante (FAB) para alta de gasto (RF-034, DESIGN.md §8) -->
-      <aside class="fixed bottom-6 right-5 z-40">
+      <!-- Botón de acción flotante (FAB) para alta de gasto a 20px del borde con safe-area (DESIGN.md §5, §8) -->
+      <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40">
         <a
           routerLink="/gastos/nuevo"
           aria-label="Añadir gasto"
           class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
           <svg
-            class="w-7 h-7 stroke-current fill-none stroke-[2.2]"
+            class="w-7 h-7 stroke-current fill-none stroke-[1.75]"
             viewBox="0 0 24 24"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -189,7 +190,7 @@ export class DashboardComponent implements OnInit {
   cerrarSesion(): void {
     this.cerrarMenuPerfil();
     this.authService.cerrarSesion().subscribe(() => {
-      void this.router.navigate(['/login']);
+      void this.router.navigate(['/']);
     });
   }
 

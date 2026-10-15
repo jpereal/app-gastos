@@ -143,7 +143,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     expect(avatarBtn?.textContent?.trim()).toBe('M');
   });
 
-  it('despliega el menú de perfil y permite cerrar sesión navegando a /login (RF-035)', () => {
+  it('despliega el menú de perfil y permite cerrar sesión navegando a la landing / (RF-026, RF-035, C4)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const avatarBtn = fixture.nativeElement.querySelector(
       'button[aria-label="Menú de perfil"]',
@@ -164,7 +164,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     logoutBtn?.click();
 
     expect(mockCerrarSesion).toHaveBeenCalled();
-    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 
   it('muestra el mensaje de error y permite reintentar si falla la carga del resumen', () => {
