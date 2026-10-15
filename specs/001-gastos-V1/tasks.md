@@ -363,7 +363,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-033 · Dep: T060, T066
   ✓ Signals con lista, total y desplazamiento; los indicadores se recalculan tras cada escritura
 
-- [ ] **T070** · Panel con indicadores
+- [x] **T070** · Panel con indicadores
   `apps/web/src/app/features/gastos/dashboard/` · Req: RF-030 a RF-035 · Dep: T064, T068, T069
   *(Nota de revisión F2: DashboardComponent se introdujo como stub mínimo para verificar la ruta en T057; la pantalla real completa se implementa en esta tarea)*
   ✓ Muestra acumulado de año y de mes en la moneda de la persona; sin gastos muestra cero, no un hueco

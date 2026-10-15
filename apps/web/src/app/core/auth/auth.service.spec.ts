@@ -96,4 +96,18 @@ describe('AuthService (T054)', () => {
 
     expect(service.usuarioActual()).toEqual(PERFIL_PRUEBA);
   });
+
+  it('cierra sesión con POST /auth/logout y limpia el usuario actual (RF-026, RF-035)', () => {
+    service.establecerUsuario(PERFIL_PRUEBA);
+    expect(service.usuarioActual()).toEqual(PERFIL_PRUEBA);
+
+    service.cerrarSesion().subscribe();
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/logout');
+    expect(req.request.method).toBe('POST');
+    req.flush(null);
+
+    expect(service.usuarioActual()).toBeNull();
+    expect(service.estaAutenticado()).toBe(false);
+  });
 });

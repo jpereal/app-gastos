@@ -74,6 +74,18 @@ export class AuthService {
     return this.http.post<void>(`${this.apiBaseUrl}/auth/refresh`, {});
   }
 
+  cerrarSesion(): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/logout`, {}).pipe(
+      tap(() => {
+        this.limpiarSesion();
+      }),
+      catchError(() => {
+        this.limpiarSesion();
+        return of(undefined);
+      }),
+    );
+  }
+
   establecerUsuario(perfil: UsuarioPerfil | null): void {
     this.usuarioInterno.set(perfil);
     this.inicializadaInterna.set(true);

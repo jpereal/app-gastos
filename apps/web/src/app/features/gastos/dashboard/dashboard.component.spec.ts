@@ -1,0 +1,178 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { UsuarioPerfil } from '@gastos/shared';
+
+import { AuthService } from '../../../core/auth/auth.service';
+import { CatalogosService } from '../../../core/catalogos.service';
+import { GastosStore } from '../gastos.store';
+import { DashboardComponent } from './dashboard.component';
+
+const PERFIL_PRUEBA: UsuarioPerfil = {
+  email: 'marta@ejemplo.com',
+  nombre: 'Marta',
+  apellidos: 'López',
+  codSexo: 1,
+  codPais: 'ES',
+  codMoneda: 'EUR',
+  fechaRegistro: '2026-10-01T10:00:00.000Z',
+};
+
+describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
+  let fixture: ComponentFixture<DashboardComponent>;
+  let component: DashboardComponent;
+  let router: Router;
+
+  const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
+  const mockCerrarSesion = vi.fn().mockReturnValue(of(undefined));
+
+  const mockAcumuladoMes = signal<string>('412.80');
+  const mockAcumuladoAnio = signal<string>('5231.45');
+  const mockCodMoneda = signal<string>('EUR');
+  const mockCargandoResumen = signal<boolean>(false);
+  const mockErrorResumen = signal<string | null>(null);
+  const mockCargarResumen = vi.fn().mockResolvedValue(undefined);
+  const mockCargarPrimerBloque = vi.fn().mockResolvedValue(undefined);
+  const mockReintentarResumen = vi.fn().mockResolvedValue(undefined);
+
+  beforeEach(async () => {
+    mockUsuarioActual.set(PERFIL_PRUEBA);
+    mockAcumuladoMes.set('412.80');
+    mockAcumuladoAnio.set('5231.45');
+    mockCodMoneda.set('EUR');
+    mockCargandoResumen.set(false);
+    mockErrorResumen.set(null);
+    vi.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            usuarioActual: mockUsuarioActual,
+            cerrarSesion: mockCerrarSesion,
+          },
+        },
+        {
+          provide: GastosStore,
+          useValue: {
+            acumuladoMes: mockAcumuladoMes,
+            acumuladoAnio: mockAcumuladoAnio,
+            codMoneda: mockCodMoneda,
+            cargandoResumen: mockCargandoResumen,
+            errorResumen: mockErrorResumen,
+            cargarResumen: mockCargarResumen,
+            cargarPrimerBloque: mockCargarPrimerBloque,
+            reintentarResumen: mockReintentarResumen,
+          },
+        },
+        {
+          provide: CatalogosService,
+          useValue: {
+            monedas: signal([
+              { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
+              { codMoneda: 'USD', simbolo: '$', nombre: 'Dólar', decimales: 2 },
+            ]),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(DashboardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('inicializa llamando a cargarResumen y cargarPrimerBloque en GastosStore (RF-030)', () => {
+    expect(mockCargarResumen).toHaveBeenCalled();
+    expect(mockCargarPrimerBloque).toHaveBeenCalled();
+  });
+
+  it('muestra acumulado de mes y de año en la moneda de la persona usuaria (RF-030, RF-031)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const mesEl = el.querySelector('[data-testid="indicador-mes"]');
+    const anioEl = el.querySelector('[data-testid="indicador-anio"]');
+
+    expect(mesEl?.textContent?.trim()).toContain('412,80');
+    expect(mesEl?.textContent?.trim()).toContain('€');
+    expect(anioEl?.textContent?.trim()).toContain('5.231,45');
+    expect(anioEl?.textContent?.trim()).toContain('€');
+  });
+
+  it('muestra cero y no un hueco cuando el usuario no tiene gastos acumulados (RF-032)', () => {
+    mockAcumuladoMes.set('0.00');
+    mockAcumuladoAnio.set('0.00');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const mesEl = el.querySelector('[data-testid="indicador-mes"]');
+    const anioEl = el.querySelector('[data-testid="indicador-anio"]');
+
+    expect(mesEl?.textContent?.trim()).toBe('0,00\u00A0€');
+    expect(anioEl?.textContent?.trim()).toBe('0,00\u00A0€');
+  });
+
+  it('muestra el saludo personalizado con la inicial en el avatar de perfil', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Hola, Marta');
+
+    const avatarBtn = el.querySelector('button[aria-label="Menú de perfil"]');
+    expect(avatarBtn?.textContent?.trim()).toBe('M');
+  });
+
+  it('despliega el menú de perfil y permite cerrar sesión navegando a /login (RF-035)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const avatarBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Menú de perfil"]',
+    ) as HTMLButtonElement;
+
+    avatarBtn.click();
+    fixture.detectChanges();
+
+    expect(component.menuPerfilAbierto()).toBe(true);
+
+    const logoutBtn = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'button',
+      ) as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.includes('Cerrar sesión'));
+
+    expect(logoutBtn).toBeDefined();
+    logoutBtn?.click();
+
+    expect(mockCerrarSesion).toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('muestra el mensaje de error y permite reintentar si falla la carga del resumen', () => {
+    mockErrorResumen.set('No se han podido cargar los indicadores.');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('No se han podido cargar los indicadores.');
+
+    const reintentarBtn = Array.from(
+      el.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.includes('Reintentar'));
+    expect(reintentarBtn).toBeDefined();
+    reintentarBtn?.click();
+
+    expect(mockReintentarResumen).toHaveBeenCalled();
+  });
+
+  it('incluye el botón flotante de alta de gasto apuntando a /gastos/nuevo (RF-034, DESIGN.md §8)', () => {
+    const fabLink = fixture.nativeElement.querySelector(
+      'a[aria-label="Añadir gasto"]',
+    ) as HTMLAnchorElement;
+    expect(fabLink).toBeDefined();
+    expect(fabLink.getAttribute('href') ?? fabLink.getAttribute('routerLink')).toBe(
+      '/gastos/nuevo',
+    );
+  });
+});

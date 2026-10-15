@@ -82,6 +82,16 @@ describe('sesionGuard (T057)', () => {
     await fixture.whenStable();
 
     expect(router.url).toBe('/gastos');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Panel de gastos');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cuentas claras');
+
+    // Drenar peticiones de inicialización de GastosStore lanzadas al montar DashboardComponent
+    const peticionesGastos = httpMock.match((req) => req.url.includes('/gastos'));
+    peticionesGastos.forEach((req) => {
+      if (req.request.url.includes('/resumen')) {
+        req.flush({ codMoneda: 'EUR', periodos: [] });
+      } else {
+        req.flush({ datos: [], total: 0, limite: 20, desplazamiento: 0 });
+      }
+    });
   });
 });
