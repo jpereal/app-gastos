@@ -1,15 +1,14 @@
 import { Component } from '@angular/core';
 
 /**
- * Contenedor inicial del panel principal de gastos (ruta protegida `/gastos`).
- * Se completará en la Fase 3 (T070).
+ * Contenedor mínimo para verificar la activación de la ruta protegida `/gastos` en T057.
+ * La implementación completa del panel y sus indicadores corresponde a la Fase 3 (T070).
  */
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   template: `
-    <main class="min-h-dvh bg-surface text-on-surface px-6 py-8">
-      <h1 class="font-headline text-[1.375rem] font-semibold">Panel de gastos</h1>
+    <main class="min-h-dvh bg-surface text-on-surface p-space-md">
+      <h1 class="font-headline-md text-headline-md">Panel de gastos</h1>
     </main>
   `,
 })
