@@ -1,0 +1,339 @@
+import {
+  Component,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+
+import type { Categoria } from '@gastos/shared';
+
+import { CatalogosService } from '../../../core/catalogos.service';
+import { obtenerIconoCategoria } from '../categoria-iconos';
+
+/**
+ * Componente de selectores de categoría en cascada (T073, RF-071, RF-072, RF-073).
+ * Resuelve la jerarquía de tres niveles enteramente en memoria sobre el catálogo precargado (RF-072).
+ * Nivel 1 es obligatorio, niveles 2 y 3 son opcionales (RF-071).
+ * Modificar un nivel descarta inmediatamente las selecciones de los niveles inferiores (RF-073).
+ * Implementa ControlValueAccessor para integración directa con formularios reactivos clásicos.
+ */
+@Component({
+  selector: 'app-categoria-selector',
+  standalone: true,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => CategoriaSelectorComponent),
+      multi: true,
+    },
+  ],
+  template: `
+    <div class="flex flex-col gap-4 w-full">
+      <!-- Selector Nivel 1: Categoría principal (Obligatoria, RF-071) -->
+      <div class="flex flex-col gap-1.5">
+        <label
+          for="cat-nivel-1"
+          class="font-label-md text-label-md text-on-surface font-medium"
+        >
+          Categoría
+        </label>
+        <div
+          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+          [class.opacity-45]="deshabilitado()"
+          [class.pointer-events-none]="deshabilitado()"
+        >
+          <!-- Icono representativo de la categoría seleccionada (DESIGN.md §8, §10) -->
+          <div
+            class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center mr-3 shrink-0 text-primary"
+            aria-hidden="true"
+          >
+            <svg
+              class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              [innerHTML]="sanitizarSvg(codN1())"
+            ></svg>
+          </div>
+
+          <select
+            id="cat-nivel-1"
+            [disabled]="deshabilitado()"
+            [value]="codN1() ?? ''"
+            (change)="alCambiarNivel1($event)"
+            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+            data-testid="select-categoria-n1"
+          >
+            <option value="">Selecciona una categoría</option>
+            @for (cat of categoriasN1(); track cat.codCategoria) {
+              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+            }
+          </select>
+
+          <!-- Chevron decorativo -->
+          <svg
+            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Selector Nivel 2: Subcategoría (Opcional, habilitada con N1, RF-071, RF-072) -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2">
+          <label
+            for="cat-nivel-2"
+            class="font-label-md text-label-md text-on-surface font-medium"
+          >
+            Subcategoría
+          </label>
+          <span
+            class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
+          >
+            opcional
+          </span>
+        </div>
+        <div
+          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+          [class.opacity-45]="deshabilitado() || !codN1() || categoriasN2().length === 0"
+          [class.pointer-events-none]="deshabilitado() || !codN1() || categoriasN2().length === 0"
+        >
+          <select
+            id="cat-nivel-2"
+            [disabled]="deshabilitado() || !codN1() || categoriasN2().length === 0"
+            [value]="codN2() ?? ''"
+            (change)="alCambiarNivel2($event)"
+            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+            data-testid="select-categoria-n2"
+          >
+            <option value="">
+              {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
+            </option>
+            @for (cat of categoriasN2(); track cat.codCategoria) {
+              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+            }
+          </select>
+
+          <svg
+            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Selector Nivel 3: Detalle / Subcategoría 3 (Opcional, habilitada con N2, RF-071, RF-072) -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2">
+          <label
+            for="cat-nivel-3"
+            class="font-label-md text-label-md text-on-surface font-medium"
+          >
+            Detalle
+          </label>
+          <span
+            class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
+          >
+            opcional
+          </span>
+        </div>
+        <div
+          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+          [class.opacity-45]="deshabilitado() || !codN2() || categoriasN3().length === 0"
+          [class.pointer-events-none]="deshabilitado() || !codN2() || categoriasN3().length === 0"
+        >
+          <select
+            id="cat-nivel-3"
+            [disabled]="deshabilitado() || !codN2() || categoriasN3().length === 0"
+            [value]="codN3() ?? ''"
+            (change)="alCambiarNivel3($event)"
+            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+            data-testid="select-categoria-n3"
+          >
+            <option value="">
+              {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
+            </option>
+            @for (cat of categoriasN3(); track cat.codCategoria) {
+              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+            }
+          </select>
+
+          <svg
+            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+  `,
+})
+export class CategoriaSelectorComponent implements ControlValueAccessor {
+  private readonly catalogosService = inject(CatalogosService);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  readonly deshabilitadoPorEntrada = input<boolean>(false);
+  readonly alSeleccionar = output<number | null>();
+
+  readonly codN1 = signal<number | null>(null);
+  readonly codN2 = signal<number | null>(null);
+  readonly codN3 = signal<number | null>(null);
+  readonly deshabilitadoPorForm = signal<boolean>(false);
+
+  readonly deshabilitado = computed(
+    () => this.deshabilitadoPorEntrada() || this.deshabilitadoPorForm(),
+  );
+
+  // Categorías de primer nivel (nivel === 1, codPadre === null) ordenadas por orden
+  readonly categoriasN1 = computed<readonly Categoria[]>(() => {
+    return this.catalogosService
+      .categorias()
+      .filter((c) => c.nivel === 1 && c.codPadre === null)
+      .slice()
+      .sort((a, b) => a.orden - b.orden);
+  });
+
+  // Categorías de segundo nivel (nivel === 2, codPadre === codN1)
+  readonly categoriasN2 = computed<readonly Categoria[]>(() => {
+    const padre = this.codN1();
+    if (!padre) return [];
+    return this.catalogosService
+      .categorias()
+      .filter((c) => c.nivel === 2 && c.codPadre === padre)
+      .slice()
+      .sort((a, b) => a.orden - b.orden);
+  });
+
+  // Categorías de tercer nivel (nivel === 3, codPadre === codN2)
+  readonly categoriasN3 = computed<readonly Categoria[]>(() => {
+    const padre = this.codN2();
+    if (!padre) return [];
+    return this.catalogosService
+      .categorias()
+      .filter((c) => c.nivel === 3 && c.codPadre === padre)
+      .slice()
+      .sort((a, b) => a.orden - b.orden);
+  });
+
+  private onChange: (valor: number | null) => void = () => {};
+  private onTouched: () => void = () => {};
+
+  alCambiarNivel1(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const valor = select.value ? parseInt(select.value, 10) : null;
+
+    // Actualiza nivel 1 y descarta niveles 2 y 3 (RF-073)
+    this.codN1.set(valor);
+    this.codN2.set(null);
+    this.codN3.set(null);
+
+    this.notificarCambio(valor);
+  }
+
+  alCambiarNivel2(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const valor = select.value ? parseInt(select.value, 10) : null;
+
+    // Actualiza nivel 2 y descarta nivel 3 (RF-073)
+    this.codN2.set(valor);
+    this.codN3.set(null);
+
+    const valorEfectivo = valor ?? this.codN1();
+    this.notificarCambio(valorEfectivo);
+  }
+
+  alCambiarNivel3(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const valor = select.value ? parseInt(select.value, 10) : null;
+
+    this.codN3.set(valor);
+
+    const valorEfectivo = valor ?? this.codN2() ?? this.codN1();
+    this.notificarCambio(valorEfectivo);
+  }
+
+  private notificarCambio(valor: number | null): void {
+    this.onTouched();
+    this.onChange(valor);
+    this.alSeleccionar.emit(valor);
+  }
+
+  sanitizarSvg(codCategoriaN1?: number | null): SafeHtml {
+    const icono = obtenerIconoCategoria(codCategoriaN1);
+    return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
+  }
+
+  // Métodos de ControlValueAccessor
+  writeValue(valor: number | null | undefined): void {
+    if (!valor) {
+      this.codN1.set(null);
+      this.codN2.set(null);
+      this.codN3.set(null);
+      return;
+    }
+
+    const todas = this.catalogosService.categorias();
+    const categoria = todas.find((c) => c.codCategoria === valor);
+    if (!categoria) {
+      this.codN1.set(null);
+      this.codN2.set(null);
+      this.codN3.set(null);
+      return;
+    }
+
+    if (categoria.nivel === 3) {
+      this.codN3.set(categoria.codCategoria);
+      const padre = todas.find((c) => c.codCategoria === categoria.codPadre);
+      if (padre) {
+        this.codN2.set(padre.codCategoria);
+        const abuelo = todas.find((c) => c.codCategoria === padre.codPadre);
+        this.codN1.set(abuelo ? abuelo.codCategoria : null);
+      } else {
+        this.codN2.set(null);
+        this.codN1.set(null);
+      }
+    } else if (categoria.nivel === 2) {
+      this.codN3.set(null);
+      this.codN2.set(categoria.codCategoria);
+      const padre = todas.find((c) => c.codCategoria === categoria.codPadre);
+      this.codN1.set(padre ? padre.codCategoria : null);
+    } else if (categoria.nivel === 1) {
+      this.codN3.set(null);
+      this.codN2.set(null);
+      this.codN1.set(categoria.codCategoria);
+    }
+  }
+
+  registerOnChange(fn: (valor: number | null) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(estaDeshabilitado: boolean): void {
+    this.deshabilitadoPorForm.set(estaDeshabilitado);
+  }
+}

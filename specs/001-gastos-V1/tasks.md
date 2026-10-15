@@ -376,7 +376,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/lista/vacio.component.ts` · Req: RF-040 a RF-043 · Dep: T071
   ✓ Indicadores a cero, búsqueda y filtros deshabilitados, solo activo el alta; **visualmente distinto de un filtrado sin resultados**
 
-- [ ] **T073** · Selectores de categoría en cascada
+- [x] **T073** · Selectores de categoría en cascada
   `apps/web/src/app/features/gastos/categoria-selector/` · Req: RF-071, RF-072, RF-073 · Dep: T058
   ✓ Resuelve los tres niveles **en memoria, sin peticiones**; cambiar un nivel descarta los inferiores; solo el primero es obligatorio
 
