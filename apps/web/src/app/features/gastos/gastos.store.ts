@@ -7,6 +7,7 @@ import type {
   GastoEntrada,
   GastosConsulta,
   ListaGastos,
+  ModoAgrupacion,
   Resumen,
 } from '@gastos/shared';
 
@@ -147,10 +148,11 @@ export class GastosStore {
     const mesActualKey = `${anio}-${mes}`;
 
     try {
+      const modo: ModoAgrupacion = 'mes';
       const params = new HttpParams()
         .set('desde', primerDiaAnio)
         .set('hasta', hoyLocal)
-        .set('agrupar', 'mes');
+        .set('agrupar', modo);
 
       const resumen = await firstValueFrom(
         this.http.get<Resumen>(`${this.apiBaseUrl}/gastos/resumen`, { params }),
@@ -279,14 +281,14 @@ export class GastosStore {
     if (filtros.busqueda !== undefined) {
       this.busquedaInterno.set(filtros.busqueda);
     }
-    if (filtros.categoriaN1 !== undefined) {
-      this.categoriaN1Interno.set(filtros.categoriaN1);
+    if (filtros.categoria_n1 !== undefined) {
+      this.categoriaN1Interno.set(filtros.categoria_n1);
     }
-    if (filtros.categoriaN2 !== undefined) {
-      this.categoriaN2Interno.set(filtros.categoriaN2);
+    if (filtros.categoria_n2 !== undefined) {
+      this.categoriaN2Interno.set(filtros.categoria_n2);
     }
-    if (filtros.categoriaN3 !== undefined) {
-      this.categoriaN3Interno.set(filtros.categoriaN3);
+    if (filtros.categoria_n3 !== undefined) {
+      this.categoriaN3Interno.set(filtros.categoria_n3);
     }
     if (filtros.desde !== undefined) {
       this.desdeInterno.set(filtros.desde);

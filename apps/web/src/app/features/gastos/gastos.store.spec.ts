@@ -367,7 +367,7 @@ describe('GastosStore (T069)', () => {
     it('establecerFiltros() actualiza filtros y recarga el primer bloque', async () => {
       const promesa = store.establecerFiltros({
         busqueda: 'café',
-        categoriaN1: 1,
+        categoria_n1: 1,
       });
 
       const req = httpMock.expectOne(

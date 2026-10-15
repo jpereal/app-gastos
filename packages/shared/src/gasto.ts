@@ -77,15 +77,20 @@ export interface Resumen {
 }
 
 /**
+ * Modos de agrupación permitidos en la consulta de resumen de gastos (openapi.yaml).
+ */
+export type ModoAgrupacion = 'mes' | 'anio' | 'total';
+
+/**
  * Parámetros de consulta para listar gastos paginados con filtros (openapi.yaml).
  */
 export interface GastosConsulta {
   limite?: number;
   desplazamiento?: number;
   busqueda?: string;
-  categoriaN1?: number;
-  categoriaN2?: number;
-  categoriaN3?: number;
+  categoria_n1?: number;
+  categoria_n2?: number;
+  categoria_n3?: number;
   desde?: string;
   hasta?: string;
 }

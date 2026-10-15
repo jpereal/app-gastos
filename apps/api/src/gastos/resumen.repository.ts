@@ -1,15 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
-import type { PeriodoResumen } from '@gastos/shared';
+import type { ModoAgrupacion, PeriodoResumen } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 
-export type ModoAgrupacion = 'mes' | 'anio' | 'total';
-
 interface FilaResumenDb {
   periodo: string;
-  total: Prisma.Decimal | string | number;
+  total: Prisma.Decimal | string;
 }
 
 /**

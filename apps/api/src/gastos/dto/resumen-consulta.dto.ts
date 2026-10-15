@@ -1,5 +1,5 @@
 import { IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
-import type { ModoAgrupacion } from '../resumen.repository';
+import type { ModoAgrupacion } from '@gastos/shared';
 
 /**
  * Parámetros de consulta para GET /gastos/resumen (openapi.yaml).
