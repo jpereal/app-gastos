@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { ListaRepository } from './lista.repository';
 import type { PrismaService } from '../prisma/prisma.service';
 
-describe('ListaRepository', () => {
+describe('ListaRepository (T065)', () => {
   let repository: ListaRepository;
   let prismaMock: {
     $queryRaw: ReturnType<typeof vi.fn>;
@@ -19,7 +19,7 @@ describe('ListaRepository', () => {
     repository = new ListaRepository(prismaMock as unknown as PrismaService);
   });
 
-  it('devuelve el bloque paginado y el total general de elementos (RF-050 a RF-053)', async () => {
+  it('une contra v_categoria_plana, ordena por los tres criterios y devuelve el bloque con total (T065 criterio ✓, H-08)', async () => {
     const filaSimulada = {
       id_gasto: 101n,
       id_user: idUsuario,
@@ -27,15 +27,15 @@ describe('ListaRepository', () => {
       value_gasto: new Prisma.Decimal('14.20'),
       cod_moneda: 'EUR',
       fecha_gasto: '2026-10-15',
-      cod_categoria: 101,
+      cod_categoria: 20100,
       created_at: new Date('2026-10-15T10:00:00.000Z'),
       updated_at: new Date('2026-10-15T10:00:00.000Z'),
-      cod_categoria_n1: 1,
+      cod_categoria_n1: 20000,
       dsc_categoria_n1: 'Alimentación',
-      cod_categoria_n2: 10,
+      cod_categoria_n2: 20100,
       dsc_categoria_n2: 'Supermercado',
-      cod_categoria_n3: 101,
-      dsc_categoria_n3: 'Fruta y verdura',
+      cod_categoria_n3: null,
+      dsc_categoria_n3: null,
     };
 
     // Primera llamada para los datos, segunda para el total COUNT(*)
@@ -58,18 +58,54 @@ describe('ListaRepository', () => {
       valueGasto: '14.20',
       codMoneda: 'EUR',
       fechaGasto: '2026-10-15',
-      codCategoria: 101,
+      codCategoria: 20100,
       categoria: {
-        codN1: 1,
+        codN1: 20000,
         dscN1: 'Alimentación',
-        codN2: 10,
+        codN2: 20100,
         dscN2: 'Supermercado',
-        codN3: 101,
-        dscN3: 'Fruta y verdura',
+        codN3: null,
+        dscN3: null,
       },
       createdAt: '2026-10-15T10:00:00.000Z',
       updatedAt: '2026-10-15T10:00:00.000Z',
     });
+
+    // H-08: Verificación estricta del SQL emitido contra la vista y de los tres criterios de ordenación
+    const llamadaDatos = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamadaDatos[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    // Criterio 1: Unión contra la vista plana
+    expect(sqlTexto).toContain('JOIN v_categoria_plana v ON v.cod_categoria = g.cod_categoria');
+
+    // Criterio 2: Orden determinista por los tres criterios en orden descendente
+    expect(sqlTexto).toContain('ORDER BY g.fecha_gasto DESC, g.created_at DESC, g.id_gasto DESC');
+
+    // Criterio 3: Filtro por sujeto del token
+    expect(sqlTexto).toContain('g.id_user =');
+    const valores = Array.isArray(primerArg) ? llamadaDatos.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamadaDatos.slice(1));
+    expect(valores).toContain(idUsuario);
+  });
+
+  it('escapa los caracteres comodín % y _ en la búsqueda textual (RF-054, H-11)', async () => {
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 0n }]);
+
+    await repository.listar(idUsuario, {
+      limite: 20,
+      desplazamiento: 0,
+      busqueda: '50%_descuento',
+    });
+
+    // Verificar que el parámetro de búsqueda fue escapado a '50\\%\\_descuento'
+    const llamada = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamada[0];
+    const valores = Array.isArray(primerArg) ? llamada.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamada.slice(1));
+    expect(valores).toContain('50\\%\\_descuento');
   });
 
   it('devuelve lista vacia y total 0 cuando no hay coincidencias', async () => {

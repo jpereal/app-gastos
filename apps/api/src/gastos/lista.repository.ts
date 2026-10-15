@@ -55,7 +55,7 @@ export class ListaRepository {
     const desplazamiento = params.desplazamiento ?? 0;
     const busqueda =
       params.busqueda && params.busqueda.trim().length > 0
-        ? params.busqueda.trim()
+        ? params.busqueda.trim().replace(/[%_\\]/g, '\\$&')
         : null;
     const categoriaN1 = params.categoriaN1 ?? null;
     const categoriaN2 = params.categoriaN2 ?? null;
