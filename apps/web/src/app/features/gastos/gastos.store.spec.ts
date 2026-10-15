@@ -1,0 +1,315 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import type { Gasto, GastoEntrada, ListaGastos, Resumen } from '@gastos/shared';
+
+import { API_BASE_URL } from '../../core/auth/auth.service';
+import {
+  aCentimosBigInt,
+  centimosACadena,
+  GastosStore,
+  sumarCadenasImporte,
+} from './gastos.store';
+
+const GASTO_PRUEBA_1: Gasto = {
+  idGasto: 1,
+  valueGasto: '12.50',
+  codMoneda: 'EUR',
+  fechaGasto: '2026-10-10',
+  dscGasto: 'Café y tostada',
+  codCategoria: 101,
+  categoria: {
+    codN1: 1,
+    dscN1: 'Alimentación',
+    codN2: 101,
+    dscN2: 'Cafetería',
+    codN3: null,
+    dscN3: null,
+  },
+  createdAt: '2026-10-10T08:00:00.000Z',
+  updatedAt: '2026-10-10T08:00:00.000Z',
+};
+
+const GASTO_PRUEBA_2: Gasto = {
+  idGasto: 2,
+  valueGasto: '45.00',
+  codMoneda: 'EUR',
+  fechaGasto: '2026-10-09',
+  dscGasto: 'Supermercado semanal',
+  codCategoria: 1,
+  categoria: {
+    codN1: 1,
+    dscN1: 'Alimentación',
+    codN2: null,
+    dscN2: null,
+    codN3: null,
+    dscN3: null,
+  },
+  createdAt: '2026-10-09T18:00:00.000Z',
+  updatedAt: '2026-10-09T18:00:00.000Z',
+};
+
+describe('GastosStore (T069)', () => {
+  let store: GastosStore;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
+        GastosStore,
+      ],
+    });
+
+    store = TestBed.inject(GastosStore);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    TestBed.resetTestingModule();
+  });
+
+  describe('Aritmética exacta de importes (Principio III)', () => {
+    it('convierte cadenas con distintos formatos a céntimos exactos sin Number/parseFloat', () => {
+      expect(aCentimosBigInt('12.50')).toBe(1250n);
+      expect(aCentimosBigInt('12,50')).toBe(1250n);
+      expect(aCentimosBigInt('100')).toBe(10000n);
+      expect(aCentimosBigInt('0.05')).toBe(5n);
+      expect(aCentimosBigInt('-25.30')).toBe(-2530n);
+    });
+
+    it('convierte céntimos a cadenas con dos decimales', () => {
+      expect(centimosACadena(1250n)).toBe('12.50');
+      expect(centimosACadena(5n)).toBe('0.05');
+      expect(centimosACadena(0n)).toBe('0.00');
+      expect(centimosACadena(-1250n)).toBe('-12.50');
+    });
+
+    it('suma cadenas de importe acumulando con exactitud decimal', () => {
+      expect(sumarCadenasImporte('0.10', '0.20')).toBe('0.30');
+      expect(sumarCadenasImporte('12.50', '45.00')).toBe('57.50');
+    });
+  });
+
+  describe('Estado inicial', () => {
+    it('inicia con listas vacías y contadores a cero', () => {
+      expect(store.gastos()).toEqual([]);
+      expect(store.total()).toBe(0);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.limite()).toBe(20);
+      expect(store.acumuladoAnio()).toBe('0.00');
+      expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.tieneMas()).toBe(false);
+      expect(store.tieneFiltrosActivos()).toBe(false);
+      expect(store.estaVacio()).toBe(true);
+    });
+  });
+
+  describe('Carga de lista y paginación (RF-050 a RF-053)', () => {
+    it('cargarPrimerBloque() carga los gastos iniciales y actualiza desplazamiento a 0', async () => {
+      const respuestaMock: ListaGastos = {
+        total: 25,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      };
+
+      const promesa = store.cargarPrimerBloque();
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '0' &&
+          r.params.get('limite') === '20',
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(respuestaMock);
+
+      await promesa;
+
+      expect(store.gastos()).toEqual([GASTO_PRUEBA_1]);
+      expect(store.total()).toBe(25);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.tieneMas()).toBe(true);
+      expect(store.estaVacio()).toBe(false);
+    });
+
+    it('cargarSiguienteBloque() concatena elementos y avanza el desplazamiento', async () => {
+      const respuestaPrimerBloque: ListaGastos = {
+        total: 2,
+        desplazamiento: 0,
+        limite: 1,
+        datos: [GASTO_PRUEBA_1],
+      };
+
+      const p1 = store.cargarPrimerBloque();
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush(respuestaPrimerBloque);
+      await p1;
+
+      const respuestaSegundoBloque: ListaGastos = {
+        total: 2,
+        desplazamiento: 20,
+        limite: 20,
+        datos: [GASTO_PRUEBA_2],
+      };
+
+      const p2 = store.cargarSiguienteBloque();
+      const r2 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '20',
+      );
+      expect(r2.request.method).toBe('GET');
+      r2.flush(respuestaSegundoBloque);
+      await p2;
+
+      expect(store.gastos()).toEqual([GASTO_PRUEBA_1, GASTO_PRUEBA_2]);
+      expect(store.desplazamiento()).toBe(20);
+      expect(store.tieneMas()).toBe(false);
+    });
+  });
+
+  describe('Carga de indicadores (RF-030 a RF-033)', () => {
+    it('cargarResumen() suma exactamente los periodos y selecciona el mes en curso', async () => {
+      const hoy = new Date();
+      const mesActualKey = hoy.toISOString().slice(0, 7);
+
+      const mockResumen: Resumen = {
+        codMoneda: 'EUR',
+        periodos: [
+          { periodo: `${hoy.getFullYear()}-01`, total: '150.25' },
+          { periodo: mesActualKey, total: '85.50' },
+        ],
+      };
+
+      const promesa = store.cargarResumen();
+      const req = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      expect(req.request.params.get('agrupar')).toBe('mes');
+      req.flush(mockResumen);
+
+      await promesa;
+
+      // 150.25 + 85.50 = 235.75
+      expect(store.acumuladoAnio()).toBe('235.75');
+      expect(store.acumuladoMes()).toBe('85.50');
+      expect(store.codMoneda()).toBe('EUR');
+    });
+
+    it('cargarResumen() fija acumulados en 0.00 si la respuesta viene sin periodos (RF-032)', async () => {
+      const mockResumen: Resumen = {
+        codMoneda: 'EUR',
+        periodos: [],
+      };
+
+      const promesa = store.cargarResumen();
+      const req = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      req.flush(mockResumen);
+
+      await promesa;
+
+      expect(store.acumuladoAnio()).toBe('0.00');
+      expect(store.acumuladoMes()).toBe('0.00');
+    });
+  });
+
+  describe('Escritura y recalculo de indicadores (RF-033)', () => {
+    it('crearGasto() ejecuta POST /gastos y recalcula automáticamente resumen y lista', async () => {
+      const entrada: GastoEntrada = {
+        valueGasto: '12.50',
+        fechaGasto: '2026-10-10',
+        dscGasto: 'Café',
+        codCategoria: 101,
+      };
+
+      const promesa = store.crearGasto(entrada);
+
+      // Petición POST
+      const postReq = httpMock.expectOne('http://localhost:3000/api/gastos');
+      expect(postReq.request.method).toBe('POST');
+      expect(postReq.request.body).toEqual(entrada);
+      postReq.flush(GASTO_PRUEBA_1);
+      await Promise.resolve();
+
+      // Tras la escritura, se ejecutan en paralelo la recarga de resumen y el primer bloque
+      const resumenReq = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      const listaReq = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos') &&
+        r.params.get('desplazamiento') === '0',
+      );
+
+      resumenReq.flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: '2026-10', total: '12.50' }],
+      });
+      listaReq.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      });
+
+      const creado = await promesa;
+      expect(creado).toEqual(GASTO_PRUEBA_1);
+      expect(store.gastos()).toHaveLength(1);
+    });
+  });
+
+  describe('Filtros (RF-055 a RF-059)', () => {
+    it('establecerFiltros() actualiza filtros y recarga el primer bloque', async () => {
+      const promesa = store.establecerFiltros({
+        busqueda: 'café',
+        categoriaN1: 1,
+      });
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('busqueda') === 'café' &&
+          r.params.get('categoria_n1') === '1' &&
+          r.params.get('desplazamiento') === '0',
+      );
+      req.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+
+      await promesa;
+
+      expect(store.busqueda()).toBe('café');
+      expect(store.categoriaN1()).toBe(1);
+      expect(store.tieneFiltrosActivos()).toBe(true);
+    });
+
+    it('limpiarFiltros() restablece todos los filtros a sus valores vacíos', async () => {
+      const p1 = store.establecerFiltros({ busqueda: 'super' });
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p1;
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      const p2 = store.limpiarFiltros();
+      const r2 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          !r.params.has('busqueda') &&
+          r.params.get('desplazamiento') === '0',
+      );
+      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p2;
+
+      expect(store.busqueda()).toBe('');
+      expect(store.tieneFiltrosActivos()).toBe(false);
+    });
+  });
+});

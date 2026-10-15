@@ -1,0 +1,317 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import type {
+  Gasto,
+  GastoEntrada,
+  GastosConsulta,
+  ListaGastos,
+  Resumen,
+} from '@gastos/shared';
+
+import { API_BASE_URL } from '../../core/auth/auth.service';
+
+/**
+ * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
+ */
+export function aCentimosBigInt(importe: string): bigint {
+  const limpio = importe.trim();
+  if (!limpio) return 0n;
+  const esNegativo = limpio.startsWith('-');
+  const sinSigno = esNegativo ? limpio.slice(1) : limpio;
+  const partes = sinSigno.split(/[.,]/);
+  const enteraStr = partes[0] || '0';
+  let decimalStr = partes[1] || '00';
+  if (decimalStr.length === 0) decimalStr = '00';
+  else if (decimalStr.length === 1) decimalStr = `${decimalStr}0`;
+  else if (decimalStr.length > 2) decimalStr = decimalStr.slice(0, 2);
+
+  const centimos = BigInt(enteraStr) * 100n + BigInt(decimalStr);
+  return esNegativo ? -centimos : centimos;
+}
+
+/**
+ * Convierte céntimos en BigInt a cadena decimal exacta con dos decimales (Principio III).
+ */
+export function centimosACadena(centimos: bigint): string {
+  const esNegativo = centimos < 0n;
+  const absoluto = esNegativo ? -centimos : centimos;
+  const entera = absoluto / 100n;
+  const decimal = absoluto % 100n;
+  const decimalStr = decimal < 10n ? `0${decimal}` : `${decimal}`;
+  const res = `${entera}.${decimalStr}`;
+  return esNegativo ? `-${res}` : res;
+}
+
+/**
+ * Suma dos cadenas de importe monetario con precisión decimal exacta (Principio III).
+ */
+export function sumarCadenasImporte(a: string, b: string): string {
+  return centimosACadena(aCentimosBigInt(a) + aCentimosBigInt(b));
+}
+
+/**
+ * Almacén de estado para gastos e indicadores del panel (T069, RF-030 a RF-035, RF-050 a RF-053).
+ * Implementado con Signals y servicios sin librerías externas de estado (CONVENTIONS.md §7).
+ * Los indicadores se recalculan obligatoriamente tras cada escritura (RF-033).
+ */
+@Injectable({ providedIn: 'root' })
+export class GastosStore {
+  private readonly http = inject(HttpClient);
+  private readonly apiBaseUrl = inject(API_BASE_URL);
+
+  // Estado de lista y paginación
+  private readonly gastosInterno = signal<readonly Gasto[]>([]);
+  private readonly totalInterno = signal<number>(0);
+  private readonly desplazamientoInterno = signal<number>(0);
+  private readonly limiteInterno = signal<number>(20);
+  private readonly cargandoInterno = signal<boolean>(false);
+  private readonly errorInterno = signal<string | null>(null);
+
+  // Indicadores del panel
+  private readonly acumuladoAnioInterno = signal<string>('0.00');
+  private readonly acumuladoMesInterno = signal<string>('0.00');
+  private readonly codMonedaInterno = signal<string>('EUR');
+
+  // Filtros aplicados
+  private readonly busquedaInterno = signal<string>('');
+  private readonly categoriaN1Interno = signal<number | null>(null);
+  private readonly categoriaN2Interno = signal<number | null>(null);
+  private readonly categoriaN3Interno = signal<number | null>(null);
+  private readonly desdeInterno = signal<string | null>(null);
+  private readonly hastaInterno = signal<string | null>(null);
+
+  // Signals públicos de solo lectura (CONVENTIONS.md §7)
+  readonly gastos = this.gastosInterno.asReadonly();
+  readonly total = this.totalInterno.asReadonly();
+  readonly desplazamiento = this.desplazamientoInterno.asReadonly();
+  readonly limite = this.limiteInterno.asReadonly();
+  readonly cargando = this.cargandoInterno.asReadonly();
+  readonly error = this.errorInterno.asReadonly();
+
+  readonly acumuladoAnio = this.acumuladoAnioInterno.asReadonly();
+  readonly acumuladoMes = this.acumuladoMesInterno.asReadonly();
+  readonly codMoneda = this.codMonedaInterno.asReadonly();
+
+  readonly busqueda = this.busquedaInterno.asReadonly();
+  readonly categoriaN1 = this.categoriaN1Interno.asReadonly();
+  readonly categoriaN2 = this.categoriaN2Interno.asReadonly();
+  readonly categoriaN3 = this.categoriaN3Interno.asReadonly();
+  readonly desde = this.desdeInterno.asReadonly();
+  readonly hasta = this.hastaInterno.asReadonly();
+
+  // Estados derivados
+  readonly tieneMas = computed(
+    () => this.gastosInterno().length < this.totalInterno(),
+  );
+
+  readonly tieneFiltrosActivos = computed(() => {
+    return (
+      this.busquedaInterno().trim().length > 0 ||
+      this.categoriaN1Interno() !== null ||
+      this.categoriaN2Interno() !== null ||
+      this.categoriaN3Interno() !== null ||
+      this.desdeInterno() !== null ||
+      this.hastaInterno() !== null
+    );
+  });
+
+  readonly estaVacio = computed(() => {
+    return (
+      !this.cargandoInterno() &&
+      this.totalInterno() === 0 &&
+      !this.tieneFiltrosActivos()
+    );
+  });
+
+  /**
+   * Carga el resumen de acumulados anual y mensual para el año en curso (RF-030 a RF-033).
+   * La V1 lo resuelve en una única petición con agrupar=mes.
+   */
+  async cargarResumen(): Promise<void> {
+    const hoy = new Date();
+    const hoyIso = hoy.toISOString().slice(0, 10);
+    const primerDiaAnio = `${hoy.getFullYear()}-01-01`;
+    const mesActualKey = hoyIso.slice(0, 7);
+
+    try {
+      const params = new HttpParams()
+        .set('desde', primerDiaAnio)
+        .set('hasta', hoyIso)
+        .set('agrupar', 'mes');
+
+      const resumen = await firstValueFrom(
+        this.http.get<Resumen>(`${this.apiBaseUrl}/gastos/resumen`, { params }),
+      );
+
+      this.codMonedaInterno.set(resumen.codMoneda);
+
+      if (!resumen.periodos || resumen.periodos.length === 0) {
+        this.acumuladoAnioInterno.set('0.00');
+        this.acumuladoMesInterno.set('0.00');
+        return;
+      }
+
+      // Suma exacta sin coma flotante de todos los periodos del año (Principio III)
+      const totalAnio = resumen.periodos.reduce(
+        (acumulado, p) => sumarCadenasImporte(acumulado, p.total),
+        '0.00',
+      );
+      this.acumuladoAnioInterno.set(totalAnio);
+
+      // Periodo correspondiente al mes actual (si no hay gastos en este mes, 0.00 por RF-032)
+      const periodoMes = resumen.periodos.find(
+        (p) => p.periodo === mesActualKey,
+      );
+      this.acumuladoMesInterno.set(periodoMes ? periodoMes.total : '0.00');
+    } catch {
+      // Sin gastos o error de conexión, se mantienen en cero (RF-032)
+      this.acumuladoAnioInterno.set('0.00');
+      this.acumuladoMesInterno.set('0.00');
+    }
+  }
+
+  /**
+   * Carga el primer bloque de 20 gastos aplicando los filtros activos (RF-050, RF-052).
+   */
+  async cargarPrimerBloque(): Promise<void> {
+    this.cargandoInterno.set(true);
+    this.errorInterno.set(null);
+
+    try {
+      const params = this.construirParamsConsulta(0, this.limiteInterno());
+      const respuesta = await firstValueFrom(
+        this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
+      );
+
+      this.gastosInterno.set(respuesta.datos);
+      this.totalInterno.set(respuesta.total);
+      this.desplazamientoInterno.set(0);
+    } catch {
+      this.errorInterno.set('No se han podido cargar los gastos.');
+    } finally {
+      this.cargandoInterno.set(false);
+    }
+  }
+
+  /**
+   * Carga el siguiente bloque de 20 gastos anexándolo a la lista actual (RF-053).
+   */
+  async cargarSiguienteBloque(): Promise<void> {
+    if (this.cargandoInterno() || !this.tieneMas()) {
+      return;
+    }
+
+    const siguienteDesplazamiento =
+      this.desplazamientoInterno() + this.limiteInterno();
+    this.cargandoInterno.set(true);
+
+    try {
+      const params = this.construirParamsConsulta(
+        siguienteDesplazamiento,
+        this.limiteInterno(),
+      );
+      const respuesta = await firstValueFrom(
+        this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
+      );
+
+      this.gastosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
+      this.totalInterno.set(respuesta.total);
+      this.desplazamientoInterno.set(siguienteDesplazamiento);
+    } catch {
+      this.errorInterno.set('No se ha podido cargar el siguiente bloque.');
+    } finally {
+      this.cargandoInterno.set(false);
+    }
+  }
+
+  /**
+   * Registra un nuevo gasto y recalcula de inmediato los indicadores y la lista (RF-033, RF-066).
+   */
+  async crearGasto(entrada: GastoEntrada): Promise<Gasto> {
+    this.cargandoInterno.set(true);
+    try {
+      const nuevo = await firstValueFrom(
+        this.http.post<Gasto>(`${this.apiBaseUrl}/gastos`, entrada),
+      );
+
+      // RF-033 y RF-066: Recalcular indicadores y recargar la lista desde el primer bloque
+      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+
+      return nuevo;
+    } finally {
+      this.cargandoInterno.set(false);
+    }
+  }
+
+  /**
+   * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
+   */
+  establecerFiltros(filtros: Partial<GastosConsulta>): Promise<void> {
+    if (filtros.busqueda !== undefined) {
+      this.busquedaInterno.set(filtros.busqueda);
+    }
+    if (filtros.categoriaN1 !== undefined) {
+      this.categoriaN1Interno.set(filtros.categoriaN1);
+    }
+    if (filtros.categoriaN2 !== undefined) {
+      this.categoriaN2Interno.set(filtros.categoriaN2);
+    }
+    if (filtros.categoriaN3 !== undefined) {
+      this.categoriaN3Interno.set(filtros.categoriaN3);
+    }
+    if (filtros.desde !== undefined) {
+      this.desdeInterno.set(filtros.desde);
+    }
+    if (filtros.hasta !== undefined) {
+      this.hastaInterno.set(filtros.hasta);
+    }
+
+    return this.cargarPrimerBloque();
+  }
+
+  /**
+   * Limpia los filtros activos y recarga el primer bloque (RF-059).
+   */
+  limpiarFiltros(): Promise<void> {
+    this.busquedaInterno.set('');
+    this.categoriaN1Interno.set(null);
+    this.categoriaN2Interno.set(null);
+    this.categoriaN3Interno.set(null);
+    this.desdeInterno.set(null);
+    this.hastaInterno.set(null);
+
+    return this.cargarPrimerBloque();
+  }
+
+  private construirParamsConsulta(
+    desplazamiento: number,
+    limite: number,
+  ): HttpParams {
+    let params = new HttpParams()
+      .set('desplazamiento', desplazamiento.toString())
+      .set('limite', limite.toString());
+
+    if (this.busquedaInterno().trim().length > 0) {
+      params = params.set('busqueda', this.busquedaInterno().trim());
+    }
+    if (this.categoriaN1Interno() !== null) {
+      params = params.set('categoria_n1', this.categoriaN1Interno()!.toString());
+    }
+    if (this.categoriaN2Interno() !== null) {
+      params = params.set('categoria_n2', this.categoriaN2Interno()!.toString());
+    }
+    if (this.categoriaN3Interno() !== null) {
+      params = params.set('categoria_n3', this.categoriaN3Interno()!.toString());
+    }
+    if (this.desdeInterno() !== null) {
+      params = params.set('desde', this.desdeInterno()!);
+    }
+    if (this.hastaInterno() !== null) {
+      params = params.set('hasta', this.hastaInterno()!);
+    }
+
+    return params;
+  }
+}

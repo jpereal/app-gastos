@@ -359,7 +359,7 @@ para construir las imágenes.
   `apps/web/src/app/shared/importe.pipe.ts` · Req: RF-031, Principio III · Dep: T052
   ✓ Muestra la cadena del API con el símbolo de la moneda, **sin convertirla a número**
 
-- [ ] **T069** · Almacén de gastos
+- [x] **T069** · Almacén de gastos
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-033 · Dep: T060, T066
   ✓ Signals con lista, total y desplazamiento; los indicadores se recalculan tras cada escritura
 
