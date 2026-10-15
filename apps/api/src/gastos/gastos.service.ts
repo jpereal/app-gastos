@@ -203,9 +203,9 @@ export class GastosService {
       limite: consulta.limite ?? 20,
       desplazamiento: consulta.desplazamiento ?? 0,
       busqueda: consulta.busqueda,
-      categoriaN1: consulta.categoriaN1 ?? consulta.categoria_n1,
-      categoriaN2: consulta.categoriaN2 ?? consulta.categoria_n2,
-      categoriaN3: consulta.categoriaN3 ?? consulta.categoria_n3,
+      categoriaN1: consulta.categoria_n1,
+      categoriaN2: consulta.categoria_n2,
+      categoriaN3: consulta.categoria_n3,
       desde: consulta.desde,
       hasta: consulta.hasta,
     });

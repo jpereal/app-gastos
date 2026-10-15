@@ -46,20 +46,7 @@ export class ListaGastosConsultaDto {
   @IsInt({ message: 'La categoría de nivel 3 debe ser un número entero' })
   categoria_n3?: number;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'La categoría de nivel 1 debe ser un número entero' })
-  categoriaN1?: number;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'La categoría de nivel 2 debe ser un número entero' })
-  categoriaN2?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'La categoría de nivel 3 debe ser un número entero' })
-  categoriaN3?: number;
 
   @IsOptional()
   @IsString({ message: 'La fecha desde debe ser una cadena de texto' })
