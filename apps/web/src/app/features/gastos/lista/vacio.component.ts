@@ -24,23 +24,21 @@ import { RouterLink } from '@angular/router';
           viewBox="0 0 120 120"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <rect fill="#F2EDEB" height="74" rx="8" width="68" x="22" y="28"></rect>
-          <rect class="shadow-sm" fill="#FFFFFF" height="74" rx="8" width="68" x="28" y="20"></rect>
-          <rect fill="#E6E2DF" height="4" rx="2" width="28" x="36" y="32"></rect>
-          <rect fill="#F2EDEB" height="4" rx="2" width="46" x="36" y="42"></rect>
-          <rect fill="#F2EDEB" height="4" rx="2" width="38" x="36" y="52"></rect>
-          <circle cx="82" cy="74" fill="#FFDAD4" r="18"></circle>
-          <circle cx="82" cy="74" fill="#A83221" r="13"></circle>
+          <rect class="fill-surface-container" height="74" rx="8" width="68" x="22" y="28"></rect>
+          <rect class="fill-surface-container-lowest shadow-sm" height="74" rx="8" width="68" x="28" y="20"></rect>
+          <rect class="fill-surface-container-highest" height="4" rx="2" width="28" x="36" y="32"></rect>
+          <rect class="fill-surface-container" height="4" rx="2" width="46" x="36" y="42"></rect>
+          <rect class="fill-surface-container" height="4" rx="2" width="38" x="36" y="52"></rect>
+          <circle cx="82" cy="74" class="fill-primary-fixed" r="18"></circle>
+          <circle cx="82" cy="74" class="fill-primary" r="13"></circle>
           <path
             d="M82 69V79M77 74H87"
-            stroke="#FFFFFF"
+            class="stroke-on-primary stroke-[1.75]"
             stroke-linecap="round"
-            stroke-width="2"
           ></path>
           <path
             d="M42 74C42 67 47 62 54 62C54 69 49 74 42 74Z"
-            fill="#29695C"
-            opacity="0.8"
+            class="fill-secondary opacity-80"
           ></path>
         </svg>
       </div>
