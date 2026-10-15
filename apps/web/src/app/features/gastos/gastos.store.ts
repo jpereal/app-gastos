@@ -15,34 +15,35 @@ import { API_BASE_URL } from '../../core/auth/auth.service';
 
 /**
  * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
+ * Todo importe es estrictamente positivo según RN-009 y DESIGN.md §1 (H-12).
  */
 export function aCentimosBigInt(importe: string): bigint {
   const limpio = importe.trim();
   if (!limpio) return 0n;
-  const esNegativo = limpio.startsWith('-');
-  const sinSigno = esNegativo ? limpio.slice(1) : limpio;
-  const partes = sinSigno.split(/[.,]/);
+  if (limpio.startsWith('-')) {
+    throw new Error('No se admiten importes negativos (RN-009, DESIGN.md §1)');
+  }
+  const partes = limpio.split(/[.,]/);
   const enteraStr = partes[0] || '0';
   let decimalStr = partes[1] || '00';
   if (decimalStr.length === 0) decimalStr = '00';
   else if (decimalStr.length === 1) decimalStr = `${decimalStr}0`;
   else if (decimalStr.length > 2) decimalStr = decimalStr.slice(0, 2);
 
-  const centimos = BigInt(enteraStr) * 100n + BigInt(decimalStr);
-  return esNegativo ? -centimos : centimos;
+  return BigInt(enteraStr) * 100n + BigInt(decimalStr);
 }
 
 /**
- * Convierte céntimos en BigInt a cadena decimal exacta con dos decimales (Principio III).
+ * Convierte céntimos en BigInt a cadena decimal exacta con dos decimales (Principio III, RN-009).
  */
 export function centimosACadena(centimos: bigint): string {
-  const esNegativo = centimos < 0n;
-  const absoluto = esNegativo ? -centimos : centimos;
-  const entera = absoluto / 100n;
-  const decimal = absoluto % 100n;
+  if (centimos < 0n) {
+    throw new Error('No se admiten importes negativos (RN-009, DESIGN.md §1)');
+  }
+  const entera = centimos / 100n;
+  const decimal = centimos % 100n;
   const decimalStr = decimal < 10n ? `0${decimal}` : `${decimal}`;
-  const res = `${entera}.${decimalStr}`;
-  return esNegativo ? `-${res}` : res;
+  return `${entera}.${decimalStr}`;
 }
 
 /**

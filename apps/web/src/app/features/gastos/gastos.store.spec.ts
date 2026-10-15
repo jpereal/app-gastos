@@ -82,14 +82,17 @@ describe('GastosStore (T069)', () => {
       expect(aCentimosBigInt('12,50')).toBe(1250n);
       expect(aCentimosBigInt('100')).toBe(10000n);
       expect(aCentimosBigInt('0.05')).toBe(5n);
-      expect(aCentimosBigInt('-25.30')).toBe(-2530n);
+    });
+
+    it('rechaza explícitamente importes negativos según RN-009 y DESIGN.md §1 (H-12)', () => {
+      expect(() => aCentimosBigInt('-25.30')).toThrow();
+      expect(() => centimosACadena(-1250n)).toThrow();
     });
 
     it('convierte céntimos a cadenas con dos decimales', () => {
       expect(centimosACadena(1250n)).toBe('12.50');
       expect(centimosACadena(5n)).toBe('0.05');
       expect(centimosACadena(0n)).toBe('0.00');
-      expect(centimosACadena(-1250n)).toBe('-12.50');
     });
 
     it('suma cadenas de importe acumulando con exactitud decimal', () => {
