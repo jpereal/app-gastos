@@ -290,6 +290,7 @@ para construir las imágenes.
 
 - [x] **T053** [P] · Servicio de notificaciones
   `apps/web/src/app/core/ui/notificacion.service.ts` · Req: RF-130, RF-132 · Dep: T052
+  *(Nota de revisión F2: canal transversal para notificaciones de operación y sistema; los mensajes de validación contextual de formulario se muestran anclados al control)*
   ✓ Mecanismo único para éxito y error, utilizable desde cualquier feature
 
 - [x] **T054** · Servicio de sesión
@@ -364,6 +365,7 @@ para construir las imágenes.
 
 - [ ] **T070** · Panel con indicadores
   `apps/web/src/app/features/gastos/dashboard/` · Req: RF-030 a RF-035 · Dep: T064, T068, T069
+  *(Nota de revisión F2: DashboardComponent se introdujo como stub mínimo para verificar la ruta en T057; la pantalla real completa se implementa en esta tarea)*
   ✓ Muestra acumulado de año y de mes en la moneda de la persona; sin gastos muestra cero, no un hueco
 
 - [ ] **T071** · Lista de gastos
