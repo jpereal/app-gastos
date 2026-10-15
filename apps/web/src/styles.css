@@ -8,8 +8,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #fdf8f6;
-    color: #1c1b1a;
+    @apply bg-surface text-on-surface;
     font-family: 'Inter', sans-serif;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
