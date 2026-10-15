@@ -232,5 +232,23 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       controlDesc?.setValue('Compra supermercado');
       expect(controlDesc?.valid).toBe(true);
     });
+
+    it('marca controles como tocados y muestra mensajes de error en el DOM si se intenta guardar con formulario inválido', async () => {
+      component.form.setValue({
+        importe: '',
+        dscGasto: '',
+        fechaGasto: obtenerFechaHoy(),
+        codCategoria: null,
+      });
+
+      await component.guardar();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="error-importe"]')).toBeDefined();
+      expect(el.querySelector('[data-testid="error-descripcion"]')).toBeDefined();
+      expect(el.querySelector('[data-testid="error-categoria"]')).toBeDefined();
+      expect(mockCrearGasto).not.toHaveBeenCalled();
+    });
   });
 });

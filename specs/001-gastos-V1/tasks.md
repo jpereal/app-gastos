@@ -384,7 +384,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-070, RF-076, RF-079, RF-080 · Dep: T073, T062
   ✓ Fecha por defecto hoy, **selector que no permite elegir fechas futuras**, cancelar vuelve sin guardar, guardar lleva al panel
 
-- [ ] **T075** · Validaciones del formulario de gasto
+- [x] **T075** · Validaciones del formulario de gasto
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-074, RF-075, RF-077 · Dep: T074
   ✓ Importe mayor que cero, dos decimales, categoría de primer nivel obligatoria, descripción no vacía
 
