@@ -335,7 +335,7 @@ para construir las imágenes.
   `apps/api/src/gastos/gastos.controller.ts`, `gastos.service.ts` · Req: RF-070, RF-074, RF-077, RF-078, RN-012 · Dep: T061
   ✓ `201` con el gasto creado; rechaza importe cero, fecha futura y categoría inexistente; redondea a dos decimales; **asigna la moneda del perfil sin pedirla**
 
-- [ ] **T063** · Consulta de acumulados
+- [x] **T063** · Consulta de acumulados
   `apps/api/src/gastos/resumen.repository.ts` · Req: RF-030, RN-003 · Dep: T061
   ✓ SQL parametrizado con agrupación; sin gastos en el rango devuelve lista vacía, no error
 

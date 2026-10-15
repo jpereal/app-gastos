@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { GastosController } from './gastos.controller';
 import { GastosService } from './gastos.service';
 import { GastosRepository } from './gastos.repository';
+import { ResumenRepository } from './resumen.repository';
 import { AuthModule } from '../auth/auth.module';
 import { CatalogosModule } from '../catalogos/catalogos.module';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -13,7 +14,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 @Module({
   imports: [PrismaModule, AuthModule, CatalogosModule],
   controllers: [GastosController],
-  providers: [GastosRepository, GastosService],
-  exports: [GastosRepository, GastosService],
+  providers: [GastosRepository, ResumenRepository, GastosService],
+  exports: [GastosRepository, ResumenRepository, GastosService],
 })
 export class GastosModule {}
