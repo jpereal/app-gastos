@@ -28,6 +28,14 @@ export const routes: Routes = [
       import('./features/gastos/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
+    path: 'gastos/nuevo',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/gastos/formulario/formulario.component').then(
+        (m) => m.FormularioComponent,
+      ),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

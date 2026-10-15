@@ -380,7 +380,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/categoria-selector/` · Req: RF-071, RF-072, RF-073 · Dep: T058
   ✓ Resuelve los tres niveles **en memoria, sin peticiones**; cambiar un nivel descarta los inferiores; solo el primero es obligatorio
 
-- [ ] **T074** · Formulario de gasto en modo alta
+- [x] **T074** · Formulario de gasto en modo alta
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-070, RF-076, RF-079, RF-080 · Dep: T073, T062
   ✓ Fecha por defecto hoy, **selector que no permite elegir fechas futuras**, cancelar vuelve sin guardar, guardar lleva al panel
 

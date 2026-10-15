@@ -1,0 +1,236 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Categoria, UsuarioPerfil } from '@gastos/shared';
+
+import { AuthService } from '../../../core/auth/auth.service';
+import { CatalogosService } from '../../../core/catalogos.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { GastosStore } from '../gastos.store';
+import {
+  FormularioComponent,
+  normalizarImporteCadena,
+  obtenerFechaHoy,
+} from './formulario.component';
+
+const PERFIL_PRUEBA: UsuarioPerfil = {
+  email: 'marta@ejemplo.com',
+  nombre: 'Marta',
+  apellidos: 'López',
+  codSexo: 1,
+  codPais: 'ES',
+  codMoneda: 'EUR',
+  fechaRegistro: '2026-10-01T10:00:00.000Z',
+};
+
+const CATEGORIAS_PRUEBA: Categoria[] = [
+  {
+    codCategoria: 20000,
+    codPadre: null,
+    nivel: 1,
+    dscCategoria: 'Alimentación',
+    orden: 1,
+  },
+  {
+    codCategoria: 20100,
+    codPadre: 20000,
+    nivel: 2,
+    dscCategoria: 'Supermercado',
+    orden: 1,
+  },
+  {
+    codCategoria: 20101,
+    codPadre: 20100,
+    nivel: 3,
+    dscCategoria: 'Fruta y verdura',
+    orden: 1,
+  },
+];
+
+describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
+  let fixture: ComponentFixture<FormularioComponent>;
+  let component: FormularioComponent;
+  let router: Router;
+
+  const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
+  const mockCodMonedaStore = signal<string>('EUR');
+  const mockCategorias = signal<readonly Categoria[]>(CATEGORIAS_PRUEBA);
+  const mockCrearGasto = vi.fn().mockResolvedValue({
+    idGasto: 999,
+    dscGasto: 'Panadería',
+    valueGasto: '3.50',
+    codMoneda: 'EUR',
+    fechaGasto: obtenerFechaHoy(),
+    codCategoria: 20000,
+  });
+  const mockCargarCatalogos = vi.fn().mockResolvedValue(undefined);
+  const mockMostrarExito = vi.fn();
+  const mockMostrarError = vi.fn();
+
+  beforeEach(async () => {
+    mockUsuarioActual.set(PERFIL_PRUEBA);
+    mockCodMonedaStore.set('EUR');
+    mockCategorias.set(CATEGORIAS_PRUEBA);
+    vi.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [FormularioComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            usuarioActual: mockUsuarioActual,
+          },
+        },
+        {
+          provide: GastosStore,
+          useValue: {
+            codMoneda: mockCodMonedaStore,
+            crearGasto: mockCrearGasto,
+          },
+        },
+        {
+          provide: CatalogosService,
+          useValue: {
+            categorias: mockCategorias,
+            monedas: signal([
+              { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
+            ]),
+            cargarCatalogos: mockCargarCatalogos,
+          },
+        },
+        {
+          provide: NotificacionService,
+          useValue: {
+            mostrarExito: mockMostrarExito,
+            mostrarError: mockMostrarError,
+          },
+        },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(FormularioComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('T074 · Formulario de gasto en modo alta', () => {
+    it('propone la fecha de hoy por defecto y establece atributo max en el selector (RF-076, RF-077)', () => {
+      const hoy = obtenerFechaHoy();
+      expect(component.form.get('fechaGasto')?.value).toBe(hoy);
+
+      const el = fixture.nativeElement as HTMLElement;
+      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
+      expect(inputFecha.max).toBe(hoy);
+    });
+
+    it('no permite elegir fechas futuras marcando error en el formulario (RF-077)', () => {
+      const fechaFutura = '2099-12-31';
+      component.form.patchValue({ fechaGasto: fechaFutura });
+      component.form.get('fechaGasto')?.markAsTouched();
+      fixture.detectChanges();
+
+      expect(component.form.get('fechaGasto')?.invalid).toBe(true);
+      expect(component.form.get('fechaGasto')?.errors?.['fechaFutura']).toBe(true);
+
+      const el = fixture.nativeElement as HTMLElement;
+      const errorEl = el.querySelector('[data-testid="error-fecha"]');
+      expect(errorEl?.textContent).toContain('posterior a hoy');
+    });
+
+    it('cancelar vuelve al panel sin guardar nada (RF-079)', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      const el = fixture.nativeElement as HTMLElement;
+      const btnCancelar = el.querySelector('[data-testid="btn-cancelar"]') as HTMLButtonElement;
+
+      btnCancelar.click();
+
+      expect(mockCrearGasto).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('guarda el gasto correctamente y navega al panel principal (RF-080)', async () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+
+      component.form.setValue({
+        importe: '15,80',
+        dscGasto: 'Cena con amigos',
+        fechaGasto: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+
+      await component.guardar();
+
+      expect(mockCrearGasto).toHaveBeenCalledWith({
+        dscGasto: 'Cena con amigos',
+        valueGasto: '15.80',
+        fechaGasto: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+      expect(mockMostrarExito).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('hereda la moneda del perfil sin mostrar selector de moneda (RF-078)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.textContent).toContain('€');
+
+      // Comprobar que no existe ningún select de moneda en el formulario
+      const selects = Array.from(el.querySelectorAll('select'));
+      const selectMoneda = selects.find((s) => s.id.includes('moneda'));
+      expect(selectMoneda).toBeUndefined();
+    });
+  });
+
+  describe('T075 · Validaciones del formulario de gasto', () => {
+    it('exige importe estrictamente mayor que cero (RF-074)', () => {
+      const controlImporte = component.form.get('importe');
+
+      controlImporte?.setValue('0');
+      expect(controlImporte?.invalid).toBe(true);
+
+      controlImporte?.setValue('-5.00');
+      expect(controlImporte?.invalid).toBe(true);
+
+      controlImporte?.setValue('');
+      expect(controlImporte?.invalid).toBe(true);
+
+      controlImporte?.setValue('0.01');
+      expect(controlImporte?.valid).toBe(true);
+    });
+
+    it('redondea importes con más de dos decimales a dos decimales (RF-075, RN-012)', () => {
+      expect(normalizarImporteCadena('12.345')).toBe('12.35');
+      expect(normalizarImporteCadena('10.204')).toBe('10.20');
+      expect(normalizarImporteCadena('5.5')).toBe('5.50');
+      expect(normalizarImporteCadena('7')).toBe('7.00');
+    });
+
+    it('exige categoría de primer nivel obligatoria (RF-071)', () => {
+      const controlCat = component.form.get('codCategoria');
+
+      controlCat?.setValue(null);
+      expect(controlCat?.invalid).toBe(true);
+
+      controlCat?.setValue(20000);
+      expect(controlCat?.valid).toBe(true);
+    });
+
+    it('exige descripción no vacía y sin espacios en blanco solos', () => {
+      const controlDesc = component.form.get('dscGasto');
+
+      controlDesc?.setValue('');
+      expect(controlDesc?.invalid).toBe(true);
+
+      controlDesc?.setValue('   ');
+      expect(controlDesc?.invalid).toBe(true);
+
+      controlDesc?.setValue('Compra supermercado');
+      expect(controlDesc?.valid).toBe(true);
+    });
+  });
+});
