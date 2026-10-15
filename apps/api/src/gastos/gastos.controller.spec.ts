@@ -1,0 +1,56 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+
+import { GastosController } from './gastos.controller';
+import type { GastosService } from './gastos.service';
+import type { CrearGastoDto } from './dto/crear-gasto.dto';
+
+describe('GastosController', () => {
+  let controller: GastosController;
+  let serviceMock: {
+    crear: ReturnType<typeof vi.fn>;
+  };
+
+  const idUsuario = 'user-uuid-123';
+
+  beforeEach(() => {
+    serviceMock = {
+      crear: vi.fn(),
+    };
+    controller = new GastosController(serviceMock as unknown as GastosService);
+  });
+
+  it('crear delega al servicio pasando el idUser del decorador y el DTO', async () => {
+    const dto: CrearGastoDto = {
+      dscGasto: 'Cena con amigos',
+      valueGasto: '35.00',
+      fechaGasto: '2026-10-15',
+      codCategoria: 5,
+    };
+
+    const gastoEsperado = {
+      idGasto: 1,
+      dscGasto: 'Cena con amigos',
+      valueGasto: '35.00',
+      codMoneda: 'EUR',
+      fechaGasto: '2026-10-15',
+      codCategoria: 5,
+      categoria: {
+        codN1: 5,
+        dscN1: 'Restauración',
+        codN2: null,
+        dscN2: null,
+        codN3: null,
+        dscN3: null,
+      },
+      createdAt: '2026-10-15T12:00:00.000Z',
+      updatedAt: '2026-10-15T12:00:00.000Z',
+    };
+
+    serviceMock.crear.mockResolvedValue(gastoEsperado);
+
+    const resultado = await controller.crear(idUsuario, dto);
+
+    expect(serviceMock.crear).toHaveBeenCalledWith(idUsuario, dto);
+    expect(resultado).toEqual(gastoEsperado);
+  });
+});

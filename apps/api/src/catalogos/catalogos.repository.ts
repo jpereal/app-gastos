@@ -51,4 +51,22 @@ export class CatalogosRepository {
       orden: r.orden,
     }));
   }
+
+  async buscarCategoria(codCategoria: number): Promise<Categoria | null> {
+    const registro = await this.prisma.categoria.findFirst({
+      where: { codCategoria, activo: true },
+    });
+
+    if (!registro) {
+      return null;
+    }
+
+    return {
+      codCategoria: registro.codCategoria,
+      codPadre: registro.codPadre,
+      nivel: registro.nivel,
+      dscCategoria: registro.dscCategoria,
+      orden: registro.orden,
+    };
+  }
 }
