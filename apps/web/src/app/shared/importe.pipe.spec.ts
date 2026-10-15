@@ -1,9 +1,42 @@
-import { describe, expect, it, vi } from 'vitest';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CatalogosService } from '../core/catalogos.service';
 import { ImportePipe } from './importe.pipe';
 
-describe('ImportePipe (RF-031, Principio III, DESIGN.md §4)', () => {
-  const pipe = new ImportePipe();
+describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () => {
+  let pipe: ImportePipe;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        ImportePipe,
+        {
+          provide: CatalogosService,
+          useValue: {
+            monedas: signal([
+              { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
+              {
+                codMoneda: 'USD',
+                simbolo: '$',
+                nombre: 'Dólar estadounidense',
+                decimales: 2,
+              },
+              {
+                codMoneda: 'GBP',
+                simbolo: '£',
+                nombre: 'Libra esterlina',
+                decimales: 2,
+              },
+            ]),
+          },
+        },
+      ],
+    });
+
+    pipe = TestBed.inject(ImportePipe);
+  });
 
   it('formatea un importe simple con dos decimales y símbolo €', () => {
     const resultado = pipe.transform('12.34', 'EUR');
@@ -26,7 +59,7 @@ describe('ImportePipe (RF-031, Principio III, DESIGN.md §4)', () => {
     expect(pipe.transform('20', 'EUR')).toBe('20,00\u00A0€');
   });
 
-  it('soporta otras monedas y símbolos conocidos', () => {
+  it('resuelve símbolos desde el catálogo de monedas inyectado (data-model.md §4.2, H-10)', () => {
     expect(pipe.transform('50.00', 'USD')).toBe('50,00\u00A0$');
     expect(pipe.transform('75.25', '$')).toBe('75,25\u00A0$');
     expect(pipe.transform('100.00', 'GBP')).toBe('100,00\u00A0£');

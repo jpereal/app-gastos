@@ -2,14 +2,6 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 
 import { CatalogosService } from '../core/catalogos.service';
 
-const SIMBOLOS_CONOCIDOS: Record<string, string> = {
-  EUR: '€',
-  USD: '$',
-  GBP: '£',
-  JPY: '¥',
-  CHF: 'CHF',
-};
-
 /**
  * Pipe de formateo monetario español según DESIGN.md §4 y Principio III.
  * Formato: 1.234,56 € (punto para miles, coma para decimales, espacio irrompible antes del símbolo).
@@ -20,19 +12,7 @@ const SIMBOLOS_CONOCIDOS: Record<string, string> = {
   standalone: true,
 })
 export class ImportePipe implements PipeTransform {
-  private readonly catalogosService: CatalogosService | null = null;
-
-  constructor(catalogosService?: CatalogosService | null) {
-    if (catalogosService !== undefined) {
-      this.catalogosService = catalogosService;
-    } else {
-      try {
-        this.catalogosService = inject(CatalogosService, { optional: true });
-      } catch {
-        this.catalogosService = null;
-      }
-    }
-  }
+  private readonly catalogosService = inject(CatalogosService, { optional: true });
 
   transform(
     valor: string | null | undefined,
@@ -89,7 +69,7 @@ export class ImportePipe implements PipeTransform {
       }
     }
 
-    // Mapa de símbolos estándar conocidos
-    return SIMBOLOS_CONOCIDOS[codMayus] ?? monedaOSimbolo;
+    // Valor de reserva: si el catálogo no está cargado, '€' para EUR o el código de moneda (data-model.md §4.2)
+    return codMayus === 'EUR' ? '€' : monedaOSimbolo;
   }
 }
