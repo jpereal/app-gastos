@@ -327,7 +327,7 @@ para construir las imágenes.
   `packages/shared/src/gasto.ts` · Req: — · Dep: T009
   ✓ `Gasto`, `GastoEntrada`, `ListaGastos` y `Resumen`, con importes tipados como cadena
 
-- [ ] **T061** · Repositorio de gastos: alta y lectura
+- [x] **T061** · Repositorio de gastos: alta y lectura
   `apps/api/src/gastos/gastos.repository.ts` · Req: RF-070 · Dep: T017, T039
   ✓ Toda consulta filtra por el sujeto del token; el identificador de usuario no es parámetro del controlador
 
