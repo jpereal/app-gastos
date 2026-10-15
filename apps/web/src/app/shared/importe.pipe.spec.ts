@@ -1,0 +1,54 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { ImportePipe } from './importe.pipe';
+
+describe('ImportePipe (RF-031, Principio III, DESIGN.md §4)', () => {
+  const pipe = new ImportePipe();
+
+  it('formatea un importe simple con dos decimales y símbolo €', () => {
+    const resultado = pipe.transform('12.34', 'EUR');
+    expect(resultado).toBe('12,34\u00A0€');
+  });
+
+  it('aplica separación de millares con puntos en formato español', () => {
+    expect(pipe.transform('1234.56', 'EUR')).toBe('1.234,56\u00A0€');
+    expect(pipe.transform('1000000.00', 'EUR')).toBe('1.000.000,00\u00A0€');
+    expect(pipe.transform('999999999.99', 'EUR')).toBe('999.999.999,99\u00A0€');
+  });
+
+  it('formatea cero correctamente', () => {
+    expect(pipe.transform('0.00', 'EUR')).toBe('0,00\u00A0€');
+    expect(pipe.transform('0', 'EUR')).toBe('0,00\u00A0€');
+  });
+
+  it('completa decimales si llega solo uno o ninguno', () => {
+    expect(pipe.transform('15.5', 'EUR')).toBe('15,50\u00A0€');
+    expect(pipe.transform('20', 'EUR')).toBe('20,00\u00A0€');
+  });
+
+  it('soporta otras monedas y símbolos conocidos', () => {
+    expect(pipe.transform('50.00', 'USD')).toBe('50,00\u00A0$');
+    expect(pipe.transform('75.25', '$')).toBe('75,25\u00A0$');
+    expect(pipe.transform('100.00', 'GBP')).toBe('100,00\u00A0£');
+  });
+
+  it('devuelve cadena vacía si el valor es null, undefined o vacío', () => {
+    expect(pipe.transform(null)).toBe('');
+    expect(pipe.transform(undefined)).toBe('');
+    expect(pipe.transform('   ')).toBe('');
+  });
+
+  it('no utiliza Number() ni parseFloat() garantizando exactitud decimal (Principio III)', () => {
+    const numberSpy = vi.spyOn(globalThis, 'Number');
+    const parseFloatSpy = vi.spyOn(globalThis, 'parseFloat');
+
+    const resultado = pipe.transform('1234567890123456.78', 'EUR');
+
+    expect(resultado).toBe('1.234.567.890.123.456,78\u00A0€');
+    expect(numberSpy).not.toHaveBeenCalled();
+    expect(parseFloatSpy).not.toHaveBeenCalled();
+
+    numberSpy.mockRestore();
+    parseFloatSpy.mockRestore();
+  });
+});

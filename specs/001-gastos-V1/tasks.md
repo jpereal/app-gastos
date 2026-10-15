@@ -355,7 +355,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/categoria-iconos.ts` · Req: RF-051 · Dep: T007
   ✓ Mapa por código de primer nivel **y un icono por defecto**: una categoría sin mapear no rompe la lista
 
-- [ ] **T068** [P] · Formateo de importes
+- [x] **T068** [P] · Formateo de importes
   `apps/web/src/app/shared/importe.pipe.ts` · Req: RF-031, Principio III · Dep: T052
   ✓ Muestra la cadena del API con el símbolo de la moneda, **sin convertirla a número**
 
