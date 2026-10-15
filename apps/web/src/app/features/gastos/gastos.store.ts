@@ -255,7 +255,15 @@ export class GastosStore {
         this.http.post<Gasto>(`${this.apiBaseUrl}/gastos`, entrada),
       );
 
-      // RF-033 y RF-066: Recalcular indicadores y recargar la lista desde el primer bloque
+      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
+      this.busquedaInterno.set('');
+      this.categoriaN1Interno.set(null);
+      this.categoriaN2Interno.set(null);
+      this.categoriaN3Interno.set(null);
+      this.desdeInterno.set(null);
+      this.hastaInterno.set(null);
+
+      // RF-033 y RF-066: Recalcular indicadores y recargar la lista limpia desde el primer bloque
       await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
 
       return nuevo;

@@ -422,6 +422,7 @@ para construir las imágenes.
 
 - [ ] **T083** · Recarga al volver al panel
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-066 · Dep: T069, T082
+  *(Nota de revisión F3: el descarte de filtros y recarga tras alta se adelantó en T069; en esta tarea se extenderá a edición y borrado)*
   ✓ Tras crear, editar o borrar, la lista se rehace desde el primer bloque y se descartan filtros y búsqueda
 
 ---
@@ -430,18 +431,22 @@ para construir las imágenes.
 
 - [ ] **T084** · Filtros por nivel de categoría
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-062, RF-064, RN-013 · Dep: T065
+  *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ Filtra **contra las columnas de nivel de la vista**; filtrar por "Alimentación" devuelve también los gastos de "Fruta y verdura"
 
 - [ ] **T085** · Filtro por rango de fechas
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-064 · Dep: T084
+  *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ `desde` y `hasta` inclusivos, opcionales, combinables con los demás mediante `AND`
 
 - [ ] **T086** · Búsqueda textual
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-054, RF-056, RF-065 · Dep: T024, T084
+  *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo y neutralización de comodines)*
   ✓ Busca en descripción del gasto y de sus categorías; **"cafe" encuentra "Café"**; opera sobre el total, no sobre el bloque cargado
 
 - [ ] **T087** · Parámetros de consulta en la ruta de lista
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-055 a RF-058 · Dep: T085, T086
+  *(Nota de revisión F3: DTO y ruta adelantados en T066; en Fase 5 se verifica su criterio completo)*
   ✓ Los ocho parámetros del contrato, validados y opcionales
 
 - [ ] **T088** · Panel de filtros
@@ -454,6 +459,7 @@ para construir las imágenes.
 
 - [ ] **T090** · Cargar más y reinicio de paginación
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-053, RF-057, RF-058 · Dep: T088, T089
+  *(Nota de revisión F3: lógica de paginación y reinicio adelantada en T069; en Fase 5 se verifica en conjunto con componentes de UI)*
   ✓ "Ver más" añade 20 **conservando** filtros; cambiar un filtro o la búsqueda **reinicia** al primer bloque
 
 - [ ] **T091** · Estado sin coincidencias

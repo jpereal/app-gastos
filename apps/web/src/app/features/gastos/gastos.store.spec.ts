@@ -311,6 +311,56 @@ describe('GastosStore (T069)', () => {
       expect(creado).toEqual(GASTO_PRUEBA_1);
       expect(store.gastos()).toHaveLength(1);
     });
+
+    it('crearGasto() descarta filtros y búsqueda activos al recargar la lista (RF-066, H-07)', async () => {
+      // 1. Establecer filtros previamente
+      const p1 = store.establecerFiltros({ busqueda: 'antiguo' });
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p1;
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      // 2. Crear gasto
+      const entrada: GastoEntrada = {
+        valueGasto: '20.00',
+        fechaGasto: '2026-10-15',
+        dscGasto: 'Nuevo gasto',
+        codCategoria: 1,
+      };
+
+      const p2 = store.crearGasto(entrada);
+      const postReq = httpMock.expectOne('http://localhost:3000/api/gastos');
+      postReq.flush({ ...GASTO_PRUEBA_1, valueGasto: '20.00' });
+      await Promise.resolve();
+
+      const resumenReq = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      // La petición de lista que se lanza NO debe llevar filtros (RF-066)
+      const listaReq = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          !r.params.has('busqueda') &&
+          r.params.get('desplazamiento') === '0',
+      );
+
+      resumenReq.flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: '2026-10', total: '20.00' }],
+      });
+      listaReq.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      });
+
+      await p2;
+
+      // Se verifica que los filtros quedaron limpios
+      expect(store.busqueda()).toBe('');
+      expect(store.tieneFiltrosActivos()).toBe(false);
+    });
   });
 
   describe('Filtros (RF-055 a RF-059)', () => {
