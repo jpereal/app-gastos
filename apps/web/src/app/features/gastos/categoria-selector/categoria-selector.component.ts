@@ -44,8 +44,8 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
         </label>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="deshabilitado()"
-          [class.pointer-events-none]="deshabilitado()"
+          [class.opacity-45]="estaDeshabilitado()"
+          [class.pointer-events-none]="estaDeshabilitado()"
         >
           <!-- Icono representativo de la categoría seleccionada (DESIGN.md §8, §10) -->
           <div
@@ -63,7 +63,7 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
 
           <select
             id="cat-nivel-1"
-            [disabled]="deshabilitado()"
+            [disabled]="estaDeshabilitado()"
             [value]="codN1() ?? ''"
             (change)="alCambiarNivel1($event)"
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
@@ -77,10 +77,8 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
 
           <!-- Chevron decorativo -->
           <svg
-            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
-            fill="none"
+            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
             viewBox="0 0 24 24"
-            stroke-width="1.8"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
@@ -106,12 +104,12 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
         </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="deshabilitado() || !codN1() || categoriasN2().length === 0"
-          [class.pointer-events-none]="deshabilitado() || !codN1() || categoriasN2().length === 0"
+          [class.opacity-45]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
+          [class.pointer-events-none]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
         >
           <select
             id="cat-nivel-2"
-            [disabled]="deshabilitado() || !codN1() || categoriasN2().length === 0"
+            [disabled]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
             [value]="codN2() ?? ''"
             (change)="alCambiarNivel2($event)"
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
@@ -126,10 +124,8 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
           </select>
 
           <svg
-            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
-            fill="none"
+            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
             viewBox="0 0 24 24"
-            stroke-width="1.8"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
@@ -155,12 +151,12 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
         </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="deshabilitado() || !codN2() || categoriasN3().length === 0"
-          [class.pointer-events-none]="deshabilitado() || !codN2() || categoriasN3().length === 0"
+          [class.opacity-45]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
+          [class.pointer-events-none]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
         >
           <select
             id="cat-nivel-3"
-            [disabled]="deshabilitado() || !codN2() || categoriasN3().length === 0"
+            [disabled]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
             [value]="codN3() ?? ''"
             (change)="alCambiarNivel3($event)"
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
@@ -175,10 +171,8 @@ import { obtenerIconoCategoria } from '../categoria-iconos';
           </select>
 
           <svg
-            class="w-5 h-5 stroke-current text-tertiary pointer-events-none absolute right-3"
-            fill="none"
+            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
             viewBox="0 0 24 24"
-            stroke-width="1.8"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
@@ -193,16 +187,16 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   private readonly catalogosService = inject(CatalogosService);
   private readonly sanitizer = inject(DomSanitizer);
 
-  readonly deshabilitadoPorEntrada = input<boolean>(false);
+  readonly estaDeshabilitadoPorEntrada = input<boolean>(false, { alias: 'deshabilitado' });
   readonly alSeleccionar = output<number | null>();
 
   readonly codN1 = signal<number | null>(null);
   readonly codN2 = signal<number | null>(null);
   readonly codN3 = signal<number | null>(null);
-  readonly deshabilitadoPorForm = signal<boolean>(false);
+  readonly estaDeshabilitadoPorForm = signal<boolean>(false);
 
-  readonly deshabilitado = computed(
-    () => this.deshabilitadoPorEntrada() || this.deshabilitadoPorForm(),
+  readonly estaDeshabilitado = computed(
+    () => this.estaDeshabilitadoPorEntrada() || this.estaDeshabilitadoPorForm(),
   );
 
   // Categorías de primer nivel (nivel === 1, codPadre === null) ordenadas por orden
@@ -334,6 +328,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   }
 
   setDisabledState(estaDeshabilitado: boolean): void {
-    this.deshabilitadoPorForm.set(estaDeshabilitado);
+    this.estaDeshabilitadoPorForm.set(estaDeshabilitado);
   }
 }

@@ -200,4 +200,14 @@ describe('CategoriaSelectorComponent (T073, RF-071, RF-072, RF-073)', () => {
 
     expect(fnCambio).toHaveBeenCalledWith(20000);
   });
+
+  it('deshabilita los selectores cuando el formulario reactivo llama a setDisabledState (CVA)', () => {
+    component.setDisabledState(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+    expect(selectN1.disabled).toBe(true);
+    expect(component.estaDeshabilitado()).toBe(true);
+  });
 });
