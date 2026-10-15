@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { GastosService } from './gastos.service';
 import type { GastosRepository } from './gastos.repository';
 import type { ResumenRepository } from './resumen.repository';
+import type { ListaRepository } from './lista.repository';
 import type { AuthRepository } from '../auth/auth.repository';
 import type { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
@@ -15,6 +16,9 @@ describe('GastosService', () => {
   };
   let resumenRepoMock: {
     obtenerAcumulados: ReturnType<typeof vi.fn>;
+  };
+  let listaRepoMock: {
+    listar: ReturnType<typeof vi.fn>;
   };
   let authRepoMock: {
     buscarPorId: ReturnType<typeof vi.fn>;
@@ -32,6 +36,9 @@ describe('GastosService', () => {
     };
     resumenRepoMock = {
       obtenerAcumulados: vi.fn(),
+    };
+    listaRepoMock = {
+      listar: vi.fn(),
     };
     authRepoMock = {
       buscarPorId: vi.fn().mockResolvedValue({
@@ -52,6 +59,7 @@ describe('GastosService', () => {
     service = new GastosService(
       gastosRepoMock as unknown as GastosRepository,
       resumenRepoMock as unknown as ResumenRepository,
+      listaRepoMock as unknown as ListaRepository,
       authRepoMock as unknown as AuthRepository,
       catalogosRepoMock as unknown as CatalogosRepository,
     );
@@ -173,6 +181,47 @@ describe('GastosService', () => {
       ).rejects.toThrow(ErrorAplicacionException);
 
       expect(resumenRepoMock.obtenerAcumulados).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listar', () => {
+    it('delega en listaRepository.listar con los parámetros normalizados (RF-050 a RF-053)', async () => {
+      const listaEsperada = {
+        datos: [],
+        total: 0,
+        limite: 20,
+        desplazamiento: 0,
+      };
+      listaRepoMock.listar.mockResolvedValue(listaEsperada);
+
+      const resultado = await service.listar(idUsuario, {
+        limite: 20,
+        desplazamiento: 0,
+        categoria_n1: 1,
+      });
+
+      expect(resultado).toEqual(listaEsperada);
+      expect(listaRepoMock.listar).toHaveBeenCalledWith(idUsuario, {
+        limite: 20,
+        desplazamiento: 0,
+        busqueda: undefined,
+        categoriaN1: 1,
+        categoriaN2: undefined,
+        categoriaN3: undefined,
+        desde: undefined,
+        hasta: undefined,
+      });
+    });
+
+    it('rechaza si la fecha desde es posterior a hasta', async () => {
+      await expect(
+        service.listar(idUsuario, {
+          desde: '2026-12-31',
+          hasta: '2026-01-01',
+        }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      expect(listaRepoMock.listar).not.toHaveBeenCalled();
     });
   });
 });

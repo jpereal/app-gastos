@@ -9,11 +9,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { Gasto, Resumen } from '@gastos/shared';
+import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
 
 import { GastosService } from './gastos.service';
 import { CrearGastoDto } from './dto/crear-gasto.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
+import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 
@@ -38,6 +39,19 @@ export class GastosController {
     @Query() consulta: ResumenConsultaDto,
   ): Promise<Resumen> {
     return this.gastosService.obtenerResumen(idUser, consulta);
+  }
+
+  /**
+   * GET /gastos
+   * Lista paginada de gastos con filtros y búsqueda (RF-050 a RF-053).
+   * Orden determinista por tres criterios: fechaGasto DESC, createdAt DESC, idGasto DESC.
+   */
+  @Get()
+  async listar(
+    @Sujeto() idUser: string,
+    @Query() consulta: ListaGastosConsultaDto,
+  ): Promise<ListaGastos> {
+    return this.gastosService.listar(idUser, consulta);
   }
 
   /**

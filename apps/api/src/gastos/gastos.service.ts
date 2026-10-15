@@ -1,13 +1,15 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Gasto, Resumen } from '@gastos/shared';
+import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
 
 import { GastosRepository } from './gastos.repository';
 import { ResumenRepository } from './resumen.repository';
+import { ListaRepository } from './lista.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
+import type { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 
 /**
  * Servicio de lógica de negocio del dominio de gastos (RF-070 a RF-080).
@@ -18,6 +20,7 @@ export class GastosService {
   constructor(
     private readonly gastosRepository: GastosRepository,
     private readonly resumenRepository: ResumenRepository,
+    private readonly listaRepository: ListaRepository,
     private readonly authRepository: AuthRepository,
     private readonly catalogosRepository: CatalogosRepository,
   ) {}
@@ -114,5 +117,32 @@ export class GastosService {
       codMoneda: usuario.codMoneda,
       periodos,
     };
+  }
+
+  /**
+   * Consulta el listado paginado de gastos con filtros y búsqueda (RF-050, RF-052, RF-053).
+   */
+  async listar(
+    idUser: string,
+    consulta: ListaGastosConsultaDto,
+  ): Promise<ListaGastos> {
+    if (consulta.desde && consulta.hasta && consulta.desde > consulta.hasta) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha desde no puede ser posterior a la fecha hasta',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    return this.listaRepository.listar(idUser, {
+      limite: consulta.limite ?? 20,
+      desplazamiento: consulta.desplazamiento ?? 0,
+      busqueda: consulta.busqueda,
+      categoriaN1: consulta.categoriaN1 ?? consulta.categoria_n1,
+      categoriaN2: consulta.categoriaN2 ?? consulta.categoria_n2,
+      categoriaN3: consulta.categoriaN3 ?? consulta.categoria_n3,
+      desde: consulta.desde,
+      hasta: consulta.hasta,
+    });
   }
 }

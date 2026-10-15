@@ -347,7 +347,7 @@ para construir las imágenes.
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-050 a RF-053 · Dep: T025, T061
   ✓ Une contra la vista plana; ordena por los **tres** criterios; devuelve el total además del bloque
 
-- [ ] **T066** · Ruta de lista
+- [x] **T066** · Ruta de lista
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-050, RF-052, RF-053 · Dep: T065
   ✓ `GET /gastos?limite=20&desplazamiento=0` devuelve el bloque y el total; cada gasto trae su categoría resuelta en tres niveles
 

@@ -9,6 +9,7 @@ describe('GastosController', () => {
   let serviceMock: {
     crear: ReturnType<typeof vi.fn>;
     obtenerResumen: ReturnType<typeof vi.fn>;
+    listar: ReturnType<typeof vi.fn>;
   };
 
   const idUsuario = 'user-uuid-123';
@@ -17,6 +18,7 @@ describe('GastosController', () => {
     serviceMock = {
       crear: vi.fn(),
       obtenerResumen: vi.fn(),
+      listar: vi.fn(),
     };
     controller = new GastosController(serviceMock as unknown as GastosService);
   });
@@ -77,5 +79,26 @@ describe('GastosController', () => {
 
     expect(serviceMock.obtenerResumen).toHaveBeenCalledWith(idUsuario, consulta);
     expect(resultado).toEqual(resumenEsperado);
+  });
+
+  it('listar delega al servicio pasando idUser y filtros de consulta (RF-050 a RF-053)', async () => {
+    const consulta = {
+      limite: 20,
+      desplazamiento: 0,
+    };
+
+    const listaEsperada = {
+      datos: [],
+      total: 0,
+      limite: 20,
+      desplazamiento: 0,
+    };
+
+    serviceMock.listar.mockResolvedValue(listaEsperada);
+
+    const resultado = await controller.listar(idUsuario, consulta);
+
+    expect(serviceMock.listar).toHaveBeenCalledWith(idUsuario, consulta);
+    expect(resultado).toEqual(listaEsperada);
   });
 });
