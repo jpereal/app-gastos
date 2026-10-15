@@ -27,3 +27,17 @@ export interface UsuarioPerfil {
   codMoneda: string;
   fechaRegistro: string;
 }
+
+export interface OpcionSexo {
+  codigo: number;
+  descripcion: string;
+}
+
+/**
+ * Catálogo canónico de sexo (1: Mujer, 2: Hombre, 3: Otro) según data-model.md §4.3 (Hallazgo 9 de revisión F2).
+ */
+export const OPCIONES_SEXO: readonly OpcionSexo[] = [
+  { codigo: 1, descripcion: 'Mujer' },
+  { codigo: 2, descripcion: 'Hombre' },
+  { codigo: 3, descripcion: 'Otro' },
+] as const;
