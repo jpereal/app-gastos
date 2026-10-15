@@ -25,14 +25,19 @@ import { CategoriaSelectorComponent } from '../categoria-selector/categoria-sele
 import { GastosStore } from '../gastos.store';
 
 /**
- * Devuelve la fecha local del día actual en formato ISO 'YYYY-MM-DD'.
+ * Devuelve la fecha actual en la zona horaria del servidor ('Europe/Madrid') en formato ISO 'YYYY-MM-DD' (C7, RF-077).
  */
-export function obtenerFechaHoy(): string {
-  const ahora = new Date();
-  const anio = ahora.getFullYear();
-  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-  const dia = String(ahora.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
+export function obtenerFechaHoy(
+  zonaHoraria = 'Europe/Madrid',
+  fecha: Date = new Date(),
+): string {
+  const formateador = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zonaHoraria,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return formateador.format(fecha);
 }
 
 /**
@@ -98,7 +103,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
       <!-- Cabecera con botón de retroceso / cancelar y título (DESIGN.md §8, §9) -->
       <header
-        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(28,27,26,0.03)] pt-safe"
+        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe"
       >
         <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
           <div class="flex items-center gap-space-sm">
@@ -110,7 +115,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
               data-testid="btn-volver"
             >
               <svg
-                class="w-6 h-6 stroke-current fill-none stroke-[2]"
+                class="w-6 h-6 stroke-current fill-none stroke-[1.75]"
                 viewBox="0 0 24 24"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -123,10 +128,11 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
               Nuevo gasto
             </h1>
           </div>
+          <!-- Botón de cancelar con objetivo táctil de 44x44px (C6, DESIGN.md §5) -->
           <button
             type="button"
             (click)="cancelar()"
-            class="font-label-md text-label-md text-tertiary hover:text-on-surface transition-colors focus:outline-none"
+            class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center font-label-md text-label-md text-tertiary hover:text-on-surface transition-colors focus:outline-none"
             data-testid="btn-cancelar"
           >
             Cancelar
@@ -148,8 +154,9 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             [class.border-error]="importeTocadoYConError()"
             [class.border-transparent]="!importeTocadoYConError()"
           >
+            <!-- Sin mayúsculas sostenidas según DESIGN.md §4 -->
             <span
-              class="font-caption text-caption uppercase text-tertiary tracking-wider mb-2 font-medium"
+              class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium"
             >
               Importe del gasto
             </span>
@@ -198,6 +205,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
               <input
                 id="campo-descripcion"
                 type="text"
+                maxlength="120"
                 formControlName="dscGasto"
                 placeholder="¿En qué has gastado?"
                 class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none"
@@ -285,7 +293,10 @@ export class FormularioComponent implements OnInit {
   private readonly catalogosService = inject(CatalogosService);
   private readonly notificacionService = inject(NotificacionService);
 
-  readonly fechaHoy = obtenerFechaHoy();
+  get fechaHoy(): string {
+    return obtenerFechaHoy();
+  }
+
   readonly guardando = signal<boolean>(false);
 
   readonly form: FormGroup = this.fb.group({
@@ -295,9 +306,13 @@ export class FormularioComponent implements OnInit {
     }),
     dscGasto: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^(?!\s*$).+/)],
+      validators: [
+        Validators.required,
+        Validators.maxLength(120),
+        Validators.pattern(/^(?!\s*$).+/),
+      ],
     }),
-    fechaGasto: new FormControl<string>(this.fechaHoy, {
+    fechaGasto: new FormControl<string>(obtenerFechaHoy(), {
       nonNullable: true,
       validators: [Validators.required, validadorFechaNoFutura],
     }),
@@ -306,7 +321,7 @@ export class FormularioComponent implements OnInit {
     }),
   });
 
-  // Simbolo de la moneda heredada del perfil (RF-078)
+  // Símbolo de la moneda heredada del perfil o almacén desde el catálogo central (M1, RF-078)
   readonly simboloMoneda = computed<string>(() => {
     const cod =
       this.authService.usuarioActual()?.codMoneda ??
@@ -314,7 +329,7 @@ export class FormularioComponent implements OnInit {
     const monedaEncontrada = this.catalogosService
       .monedas()
       .find((m) => m.codMoneda === cod);
-    return monedaEncontrada?.simbolo ?? (cod === 'USD' ? '$' : '€');
+    return monedaEncontrada?.simbolo ?? cod;
   });
 
   ngOnInit(): void {

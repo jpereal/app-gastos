@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Categoria, UsuarioPerfil } from '@gastos/shared';
+import type { Categoria, Moneda, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -96,8 +96,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
           provide: CatalogosService,
           useValue: {
             categorias: mockCategorias,
-            monedas: signal([
-              { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
+            monedas: signal<Moneda[]>([
+              { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
             ]),
             cargarCatalogos: mockCargarCatalogos,
           },
@@ -184,6 +184,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const selectMoneda = selects.find((s) => s.id.includes('moneda'));
       expect(selectMoneda).toBeUndefined();
     });
+
+    it('resuelve el símbolo del catálogo o devuelve el código si no existe (M1, RF-078)', () => {
+      mockUsuarioActual.set({ ...PERFIL_PRUEBA, codMoneda: 'GBP' });
+      fixture.detectChanges();
+      expect(component.simboloMoneda()).toBe('GBP');
+    });
   });
 
   describe('T075 · Validaciones del formulario de gasto', () => {
@@ -220,7 +226,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(controlCat?.valid).toBe(true);
     });
 
-    it('exige descripción no vacía y sin espacios en blanco solos', () => {
+    it('exige descripción no vacía y de máximo 120 caracteres', () => {
       const controlDesc = component.form.get('dscGasto');
 
       controlDesc?.setValue('');
@@ -228,6 +234,10 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       controlDesc?.setValue('   ');
       expect(controlDesc?.invalid).toBe(true);
+
+      controlDesc?.setValue('a'.repeat(121));
+      expect(controlDesc?.invalid).toBe(true);
+      expect(controlDesc?.errors?.['maxlength']).toBeDefined();
 
       controlDesc?.setValue('Compra supermercado');
       expect(controlDesc?.valid).toBe(true);
