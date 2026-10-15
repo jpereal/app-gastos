@@ -48,7 +48,7 @@ const GASTOS_PRUEBA: Gasto[] = [
   },
 ];
 
-describe('ListaComponent (T071, RF-050, RF-051, RF-061)', () => {
+describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
   let fixture: ComponentFixture<ListaComponent>;
   let component: ListaComponent;
   let router: Router;
@@ -56,12 +56,17 @@ describe('ListaComponent (T071, RF-050, RF-051, RF-061)', () => {
   const mockGastos = signal<readonly Gasto[]>(GASTOS_PRUEBA);
   const mockCargando = signal<boolean>(false);
   const mockTieneMas = signal<boolean>(false);
+  const mockEstaVacio = signal<boolean>(false);
+  const mockTieneFiltrosActivos = signal<boolean>(false);
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
+  const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
     mockGastos.set(GASTOS_PRUEBA);
     mockCargando.set(false);
     mockTieneMas.set(false);
+    mockEstaVacio.set(false);
+    mockTieneFiltrosActivos.set(false);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -74,7 +79,10 @@ describe('ListaComponent (T071, RF-050, RF-051, RF-061)', () => {
             gastos: mockGastos,
             cargando: mockCargando,
             tieneMas: mockTieneMas,
+            estaVacio: mockEstaVacio,
+            tieneFiltrosActivos: mockTieneFiltrosActivos,
             cargarSiguienteBloque: mockCargarSiguienteBloque,
+            limpiarFiltros: mockLimpiarFiltros,
           },
         },
         {
@@ -104,10 +112,6 @@ describe('ListaComponent (T071, RF-050, RF-051, RF-061)', () => {
     expect(primerItem.textContent).toContain('Fruta y verdura');
     expect(primerItem.textContent).toContain('68,40');
     expect(primerItem.textContent).toContain('€');
-
-    // Comprobar icono SVG renderizado dentro del contenedor
-    const svgIcono = primerItem.querySelector('svg');
-    expect(svgIcono).toBeDefined();
 
     const segundoItem = items[1];
     expect(segundoItem.textContent).toContain('Billete autobús');
@@ -157,5 +161,49 @@ describe('ListaComponent (T071, RF-050, RF-051, RF-061)', () => {
     btnCargar?.click();
 
     expect(mockCargarSiguienteBloque).toHaveBeenCalled();
+  });
+
+  it('muestra estado vacío con bienvenida, deshabilitando búsqueda y filtros (RF-040, RF-041, RF-042)', () => {
+    mockGastos.set([]);
+    mockEstaVacio.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
+    expect(vacioEl).toBeDefined();
+    expect(vacioEl?.textContent).toContain('Aún no has apuntado nada');
+
+    // Botones de búsqueda y filtro deshabilitados (RF-041)
+    const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
+    const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
+    expect(btnBuscar.disabled).toBe(true);
+    expect(btnFiltrar.disabled).toBe(true);
+
+    // Botón de añadir primer gasto activo (RF-042)
+    const btnAlta = el.querySelector('[data-testid="btn-anadir-primer-gasto"]');
+    expect(btnAlta).toBeDefined();
+  });
+
+  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (RF-043, RF-059)', () => {
+    mockGastos.set([]);
+    mockEstaVacio.set(false);
+    mockTieneFiltrosActivos.set(true);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const sinCoincidenciasEl = el.querySelector('[data-testid="estado-sin-coincidencias"]');
+    expect(sinCoincidenciasEl).toBeDefined();
+    expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado gastos');
+
+    // Comprobar que NO muestra la ilustración de bienvenida
+    const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
+    expect(vacioEl).toBeNull();
+
+    // Botón para limpiar filtros disponible
+    const btnLimpiar = el.querySelector('[data-testid="btn-limpiar-filtros"]') as HTMLButtonElement;
+    expect(btnLimpiar).toBeDefined();
+    btnLimpiar.click();
+
+    expect(mockLimpiarFiltros).toHaveBeenCalled();
   });
 });

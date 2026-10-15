@@ -1,0 +1,67 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+/**
+ * Componente de estado vacío cuando el usuario no tiene ningún gasto registrado (T072, RF-040 a RF-043).
+ * Muestra mensaje de bienvenida cálido e ilustración geométrica escandinava (DESIGN.md §8).
+ * Visualmente diferenciado del estado 'sin coincidencias' de filtros (RF-043).
+ */
+@Component({
+  selector: 'app-gastos-vacio',
+  standalone: true,
+  imports: [RouterLink],
+  template: `
+    <div
+      class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-12 flex flex-col items-center justify-center text-center"
+      data-testid="estado-vacio-bienvenida"
+    >
+      <!-- Ilustración geométrica escandinava limpia y serena (DESIGN.md §8, 05-panel-vacio.html) -->
+      <div class="w-32 h-32 mb-6 relative flex items-center justify-center" aria-hidden="true">
+        <div class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-xl transform scale-90"></div>
+        <svg
+          class="w-28 h-28 relative z-10"
+          fill="none"
+          viewBox="0 0 120 120"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect fill="#F2EDEB" height="74" rx="8" width="68" x="22" y="28"></rect>
+          <rect class="shadow-sm" fill="#FFFFFF" height="74" rx="8" width="68" x="28" y="20"></rect>
+          <rect fill="#E6E2DF" height="4" rx="2" width="28" x="36" y="32"></rect>
+          <rect fill="#F2EDEB" height="4" rx="2" width="46" x="36" y="42"></rect>
+          <rect fill="#F2EDEB" height="4" rx="2" width="38" x="36" y="52"></rect>
+          <circle cx="82" cy="74" fill="#FFDAD4" r="18"></circle>
+          <circle cx="82" cy="74" fill="#A83221" r="13"></circle>
+          <path
+            d="M82 69V79M77 74H87"
+            stroke="#FFFFFF"
+            stroke-linecap="round"
+            stroke-width="2"
+          ></path>
+          <path
+            d="M42 74C42 67 47 62 54 62C54 69 49 74 42 74Z"
+            fill="#29695C"
+            opacity="0.8"
+          ></path>
+        </svg>
+      </div>
+
+      <!-- Texto descriptivo en castellano sin texto de relleno (DESIGN.md §2, §4) -->
+      <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">
+        Aún no has apuntado nada
+      </h4>
+      <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-6">
+        Empieza por tu primer gasto y verás aquí el resumen detallado.
+      </p>
+
+      <!-- Acción destacada de alta de gasto (RF-042) -->
+      <a
+        routerLink="/gastos/nuevo"
+        class="inline-flex items-center px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md transition-transform active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        data-testid="btn-anadir-primer-gasto"
+      >
+        Añadir primer gasto
+      </a>
+    </div>
+  `,
+})
+export class VacioComponent {}

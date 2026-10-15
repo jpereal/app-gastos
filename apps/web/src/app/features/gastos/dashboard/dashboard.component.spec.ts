@@ -37,9 +37,12 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
   const mockGastos = signal<readonly Gasto[]>([]);
   const mockCargando = signal<boolean>(false);
   const mockTieneMas = signal<boolean>(false);
+  const mockEstaVacio = signal<boolean>(false);
+  const mockTieneFiltrosActivos = signal<boolean>(false);
   const mockCargarResumen = vi.fn().mockResolvedValue(undefined);
   const mockCargarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockReintentarResumen = vi.fn().mockResolvedValue(undefined);
+  const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
     mockUsuarioActual.set(PERFIL_PRUEBA);
@@ -51,6 +54,8 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     mockGastos.set([]);
     mockCargando.set(false);
     mockTieneMas.set(false);
+    mockEstaVacio.set(false);
+    mockTieneFiltrosActivos.set(false);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -75,9 +80,12 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
             gastos: mockGastos,
             cargando: mockCargando,
             tieneMas: mockTieneMas,
+            estaVacio: mockEstaVacio,
+            tieneFiltrosActivos: mockTieneFiltrosActivos,
             cargarResumen: mockCargarResumen,
             cargarPrimerBloque: mockCargarPrimerBloque,
             reintentarResumen: mockReintentarResumen,
+            limpiarFiltros: mockLimpiarFiltros,
           },
         },
         {

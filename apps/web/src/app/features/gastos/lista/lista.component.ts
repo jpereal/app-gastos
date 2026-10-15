@@ -13,16 +13,18 @@ import type { Gasto } from '@gastos/shared';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { GastosStore } from '../gastos.store';
+import { VacioComponent } from './vacio.component';
 
 /**
- * Componente de lista de gastos (T071, RF-050, RF-051, RF-061).
+ * Componente de lista de gastos (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061).
  * Presenta cada gasto con su icono de categoría de contorno, descripción, categoría e importe (DESIGN.md §8).
- * La selección de un elemento navega a su detalle (/gastos/:id) conforme a RF-061.
+ * En estado vacío muestra la bienvenida con búsqueda y filtros deshabilitados (RF-040 a RF-043).
+ * Diferencia visualmente el estado sin gastos del estado de búsqueda sin coincidencias (RF-043, RF-059).
  */
 @Component({
   selector: 'app-lista-gastos',
   standalone: true,
-  imports: [ImportePipe],
+  imports: [ImportePipe, VacioComponent],
   template: `
     <section aria-label="Últimos gastos" class="flex flex-col w-full">
       <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
@@ -34,9 +36,10 @@ import { GastosStore } from '../gastos.store';
           <button
             type="button"
             aria-label="Buscar gastos"
-            [disabled]="deshabilitarFiltros()"
+            [disabled]="deshabilitarFiltros() || estaVacio()"
             (click)="alBuscar.emit()"
             class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+            data-testid="btn-buscar-gastos"
           >
             <svg
               class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
@@ -51,9 +54,10 @@ import { GastosStore } from '../gastos.store';
           <button
             type="button"
             aria-label="Filtrar lista"
-            [disabled]="deshabilitarFiltros()"
+            [disabled]="deshabilitarFiltros() || estaVacio()"
             (click)="alFiltrar.emit()"
             class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary hover:text-on-surface shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:pointer-events-none"
+            data-testid="btn-filtrar-gastos"
           >
             <svg
               class="w-5 h-5 stroke-current fill-none stroke-[1.8]"
@@ -67,8 +71,29 @@ import { GastosStore } from '../gastos.store';
         </div>
       </div>
 
-      <!-- Tarjeta contenedora de elementos (DESIGN.md §8) -->
-      @if (gastos().length > 0) {
+      <!-- Estados de lista: vacía sin gastos, sin coincidencias o con elementos -->
+      @if (estaVacio()) {
+        <!-- Estado vacío inicial de bienvenida (RF-040 a RF-043, DESIGN.md §8) -->
+        <app-gastos-vacio />
+      } @else if (gastos().length === 0 && tieneFiltrosActivos()) {
+        <!-- Estado de búsqueda o filtro sin resultados: callejón sin salida (RF-043, RF-059, DESIGN.md §8) -->
+        <div
+          class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-12 flex flex-col items-center justify-center text-center"
+          data-testid="estado-sin-coincidencias"
+        >
+          <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-4">
+            No se han encontrado gastos que coincidan con los filtros aplicados.
+          </p>
+          <button
+            type="button"
+            (click)="limpiarFiltros()"
+            class="font-label-md text-label-md text-primary hover:underline focus:outline-none"
+            data-testid="btn-limpiar-filtros"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+      } @else if (gastos().length > 0) {
         <div
           class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col divide-y divide-surface-container"
           role="list"
@@ -176,6 +201,12 @@ export class ListaComponent {
 
   readonly cargando = this.gastosStore.cargando;
   readonly tieneMas = this.gastosStore.tieneMas;
+  readonly estaVacio = this.gastosStore.estaVacio;
+  readonly tieneFiltrosActivos = this.gastosStore.tieneFiltrosActivos;
+
+  limpiarFiltros(): void {
+    void this.gastosStore.limpiarFiltros();
+  }
 
   irADetalle(idGasto: number): void {
     void this.router.navigate(['/gastos', idGasto]);

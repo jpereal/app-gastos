@@ -372,7 +372,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/lista/` · Req: RF-050, RF-051, RF-061 · Dep: T067, T069
   ✓ Cada elemento muestra icono, descripción e importe; seleccionarlo navega al detalle
 
-- [ ] **T072** · Estado vacío
+- [x] **T072** · Estado vacío
   `apps/web/src/app/features/gastos/lista/vacio.component.ts` · Req: RF-040 a RF-043 · Dep: T071
   ✓ Indicadores a cero, búsqueda y filtros deshabilitados, solo activo el alta; **visualmente distinto de un filtrado sin resultados**
 
