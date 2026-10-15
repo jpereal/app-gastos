@@ -143,6 +143,79 @@ describe('GastosService', () => {
 
       expect(gastosRepoMock.crear).not.toHaveBeenCalled();
     });
+
+    it('rechaza importe cero o negativo con 400 VALIDACION (RF-074, RN-009, H-02, H-05)', async () => {
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Cero',
+          valueGasto: '0.00',
+          fechaGasto: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Negativo',
+          valueGasto: '-5.00',
+          fechaGasto: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('rechaza un importe entre 0.001 y 0.004 que redondea a cero con 400 VALIDACION (H-02)', async () => {
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Fracción insignificante',
+          valueGasto: '0.001',
+          fechaGasto: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('redondea importe con más de dos decimales usando ROUND_HALF_UP (2.345 -> 2.35) antes de insertar (RN-012)', async () => {
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        nombre: 'Supermercado',
+        codPadre: 1,
+        nivel: 2,
+        activo: true,
+      });
+
+      authRepoMock.buscarPorId.mockResolvedValue({
+        idUser: idUsuario,
+        email: 'ana@ejemplo.com',
+        nombre: 'Ana',
+        apellidos: 'García',
+        codSexo: 1,
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        fechaRegistro: new Date(),
+        fechaBaja: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      await service.crear(idUsuario, {
+        dscGasto: 'Gasolina',
+        valueGasto: '2.345',
+        fechaGasto: '2026-10-15',
+        codCategoria: 10,
+      });
+
+      expect(gastosRepoMock.crear).toHaveBeenCalledWith(
+        idUsuario,
+        expect.objectContaining({
+          valueGasto: '2.35',
+        }),
+      );
+    });
   });
 
   describe('obtenerResumen', () => {

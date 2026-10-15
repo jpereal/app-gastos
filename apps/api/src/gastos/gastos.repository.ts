@@ -1,10 +1,9 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import type { Gasto } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
-import { ErrorAplicacionException } from '../common/error.filter';
 
 export interface DatosCrearGasto {
   dscGasto: string;
@@ -45,24 +44,13 @@ export class GastosRepository {
    * Inserta un gasto asegurando el id_user obtenido de la sesión (RF-070, RF-074, RN-012, Principio I).
    */
   async crear(idUser: string, datos: DatosCrearGasto): Promise<Gasto> {
-    const valorDecimal = new Prisma.Decimal(datos.valueGasto);
-    if (valorDecimal.isZero() || valorDecimal.isNegative()) {
-      throw new ErrorAplicacionException(
-        'VALIDACION',
-        'El importe debe ser estrictamente mayor que cero',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    // RN-012: Redondeo a dos decimales al alza en caso intermedio (ROUND_HALF_UP)
-    const importeRedondeado = valorDecimal.toFixed(2, Prisma.Decimal.ROUND_HALF_UP);
     const fechaDate = new Date(`${datos.fechaGasto}T00:00:00.000Z`);
 
     const gastoCreado = await this.prisma.gasto.create({
       data: {
         idUser,
         dscGasto: datos.dscGasto,
-        valueGasto: new Prisma.Decimal(importeRedondeado),
+        valueGasto: new Prisma.Decimal(datos.valueGasto),
         codMoneda: datos.codMoneda,
         codCategoria: datos.codCategoria,
         fechaGasto: fechaDate,

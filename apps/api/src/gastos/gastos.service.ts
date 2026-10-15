@@ -15,6 +15,48 @@ import type { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
  * Servicio de lógica de negocio del dominio de gastos (RF-070 a RF-080).
  * Libre de dependencias HTTP y sin acceso directo a Prisma (CONVENTIONS.md §3).
  */
+/**
+ * Redondea un importe a 2 decimales usando ROUND_HALF_UP (RN-012) sin coma flotante (Principio III).
+ */
+export function redondearImporte(valor: string): string {
+  const limpio = valor.trim();
+  const esNegativo = limpio.startsWith('-');
+  const sinSigno = esNegativo ? limpio.slice(1) : limpio;
+  const partes = sinSigno.split('.');
+  const enteraStr = partes[0] || '0';
+  const decimalStr = partes[1] || '';
+
+  if (decimalStr.length <= 2) {
+    const pad = decimalStr.padEnd(2, '0');
+    const res = `${enteraStr}.${pad}`;
+    return esNegativo ? `-${res}` : res;
+  }
+
+  // Más de 2 decimales: miramos el tercer decimal para ROUND_HALF_UP (RN-012)
+  const dosPrimeros = decimalStr.slice(0, 2);
+  const tercerDigito = Number.parseInt(decimalStr[2], 10);
+  const centimosBase = BigInt(enteraStr) * 100n + BigInt(dosPrimeros);
+
+  const centimosFinales = tercerDigito >= 5 ? centimosBase + 1n : centimosBase;
+  const enteraFinal = centimosFinales / 100n;
+  const decimalesFinal = centimosFinales % 100n;
+  const decimalesPad = decimalesFinal.toString().padStart(2, '0');
+  const res = `${enteraFinal}.${decimalesPad}`;
+  return esNegativo ? `-${res}` : res;
+}
+
+/**
+ * Comprueba si un importe redondeado es estrictamente mayor que cero (RF-074, RN-009).
+ */
+export function esImporteEstrictamentePositivo(importeRedondeado: string): boolean {
+  if (importeRedondeado.startsWith('-')) {
+    return false;
+  }
+  const partes = importeRedondeado.split('.');
+  const centimos = BigInt(partes[0] || '0') * 100n + BigInt(partes[1] || '0');
+  return centimos > 0n;
+}
+
 @Injectable()
 export class GastosService {
   constructor(
@@ -38,6 +80,16 @@ export class GastosService {
       throw new ErrorAplicacionException(
         'VALIDACION',
         'La descripción del gasto no puede estar vacía',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // RF-074 y RN-012: Redondeo a dos decimales y comprobación de importe positivo tras el redondeo (H-02, H-05)
+    const importeRedondeado = redondearImporte(dto.valueGasto);
+    if (!esImporteEstrictamentePositivo(importeRedondeado)) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El importe debe ser estrictamente mayor que cero',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -74,7 +126,7 @@ export class GastosService {
 
     return this.gastosRepository.crear(idUser, {
       dscGasto: dto.dscGasto.trim(),
-      valueGasto: dto.valueGasto,
+      valueGasto: importeRedondeado,
       codMoneda: usuario.codMoneda,
       fechaGasto: dto.fechaGasto,
       codCategoria: dto.codCategoria,
