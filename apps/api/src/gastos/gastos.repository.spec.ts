@@ -45,15 +45,15 @@ describe('GastosRepository', () => {
       value_gasto: new Prisma.Decimal('45.50'),
       cod_moneda: 'EUR',
       fecha_gasto: '2026-10-15',
-      cod_categoria: 101,
+      cod_categoria: 20100,
       created_at: new Date('2026-10-15T12:00:00.000Z'),
       updated_at: new Date('2026-10-15T12:00:00.000Z'),
-      cod_categoria_n1: 1,
+      cod_categoria_n1: 20000,
       dsc_categoria_n1: 'Alimentación',
-      cod_categoria_n2: 10,
+      cod_categoria_n2: 20100,
       dsc_categoria_n2: 'Supermercado',
-      cod_categoria_n3: 101,
-      dsc_categoria_n3: 'Fruta y verdura',
+      cod_categoria_n3: null,
+      dsc_categoria_n3: null,
     };
 
     prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
@@ -63,7 +63,7 @@ describe('GastosRepository', () => {
       valueGasto: '45.50',
       codMoneda: 'EUR',
       fechaGasto: '2026-10-15',
-      codCategoria: 101,
+      codCategoria: 20100,
     });
 
     expect(prismaMock.gasto.create).toHaveBeenCalledWith({
@@ -72,7 +72,7 @@ describe('GastosRepository', () => {
         dscGasto: 'Compra semanal',
         valueGasto: new Prisma.Decimal('45.50'),
         codMoneda: 'EUR',
-        codCategoria: 101,
+        codCategoria: 20100,
         fechaGasto: new Date('2026-10-15T00:00:00.000Z'),
       },
     });
@@ -83,27 +83,43 @@ describe('GastosRepository', () => {
       valueGasto: '45.50',
       codMoneda: 'EUR',
       fechaGasto: '2026-10-15',
-      codCategoria: 101,
+      codCategoria: 20100,
       categoria: {
-        codN1: 1,
+        codN1: 20000,
         dscN1: 'Alimentación',
-        codN2: 10,
+        codN2: 20100,
         dscN2: 'Supermercado',
-        codN3: 101,
-        dscN3: 'Fruta y verdura',
+        codN3: null,
+        dscN3: null,
       },
       createdAt: '2026-10-15T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
     });
   });
 
-  it('buscarPorId filtra obligatoriamente por idUser y devuelve null si no existe o es de otro usuario', async () => {
+  it('buscarPorId filtra obligatoriamente por idUser e idGasto (Principio I, H-08)', async () => {
     prismaMock.$queryRaw.mockResolvedValue([]);
 
     const resultado = await repository.buscarPorId(idUsuarioValido, 999);
 
     expect(resultado).toBeNull();
     expect(prismaMock.$queryRaw).toHaveBeenCalled();
+
+    // H-08: Inspección estricta del SQL emitido a $queryRaw
+    const llamada = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamada[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    // Verificar cláusula de usuario en el SQL
+    expect(sqlTexto).toContain('g.id_user =');
+    expect(sqlTexto).toContain('g.id_gasto =');
+
+    // Verificar que idUsuarioValido viaja en los parámetros
+    const valores = Array.isArray(primerArg) ? llamada.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamada.slice(1));
+    expect(valores).toContain(idUsuarioValido);
+    expect(valores).toContain(999n);
   });
 
   it('buscarPorId mapea correctamente nombres snake_case a camelCase y formatea importes sin float', async () => {
@@ -114,13 +130,13 @@ describe('GastosRepository', () => {
       value_gasto: new Prisma.Decimal('12.00'),
       cod_moneda: 'EUR',
       fecha_gasto: new Date('2026-10-14T00:00:00.000Z'),
-      cod_categoria: 5,
+      cod_categoria: 20200,
       created_at: new Date('2026-10-14T14:30:00.000Z'),
       updated_at: new Date('2026-10-14T14:30:00.000Z'),
-      cod_categoria_n1: 5,
-      dsc_categoria_n1: 'Restauración',
-      cod_categoria_n2: null,
-      dsc_categoria_n2: null,
+      cod_categoria_n1: 20000,
+      dsc_categoria_n1: 'Alimentación',
+      cod_categoria_n2: 20200,
+      dsc_categoria_n2: 'Restauración',
       cod_categoria_n3: null,
       dsc_categoria_n3: null,
     };
@@ -135,12 +151,12 @@ describe('GastosRepository', () => {
       valueGasto: '12.00',
       codMoneda: 'EUR',
       fechaGasto: '2026-10-14',
-      codCategoria: 5,
+      codCategoria: 20200,
       categoria: {
-        codN1: 5,
-        dscN1: 'Restauración',
-        codN2: null,
-        dscN2: null,
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: 20200,
+        dscN2: 'Restauración',
         codN3: null,
         dscN3: null,
       },
