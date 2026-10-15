@@ -1,12 +1,13 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-
-import type { Gasto } from '@gastos/shared';
+import type { Gasto, Resumen } from '@gastos/shared';
 
 import { GastosRepository } from './gastos.repository';
+import { ResumenRepository } from './resumen.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
+import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 
 /**
  * Servicio de lógica de negocio del dominio de gastos (RF-070 a RF-080).
@@ -16,6 +17,7 @@ import type { CrearGastoDto } from './dto/crear-gasto.dto';
 export class GastosService {
   constructor(
     private readonly gastosRepository: GastosRepository,
+    private readonly resumenRepository: ResumenRepository,
     private readonly authRepository: AuthRepository,
     private readonly catalogosRepository: CatalogosRepository,
   ) {}
@@ -74,5 +76,43 @@ export class GastosService {
       fechaGasto: dto.fechaGasto,
       codCategoria: dto.codCategoria,
     });
+  }
+
+  /**
+   * Consulta los acumulados de gastos agrupados por periodo en un rango de fechas (RF-030 a RF-033).
+   * Asigna la moneda del perfil del usuario (RF-031).
+   */
+  async obtenerResumen(
+    idUser: string,
+    consulta: ResumenConsultaDto,
+  ): Promise<Resumen> {
+    if (consulta.desde > consulta.hasta) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha inicial no puede ser posterior a la fecha final',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Usuario no autenticado o no encontrado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const periodos = await this.resumenRepository.obtenerAcumulados(
+      idUser,
+      consulta.desde,
+      consulta.hasta,
+      consulta.agrupar ?? 'mes',
+    );
+
+    return {
+      codMoneda: usuario.codMoneda,
+      periodos,
+    };
   }
 }

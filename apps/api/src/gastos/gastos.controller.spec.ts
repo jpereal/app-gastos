@@ -8,6 +8,7 @@ describe('GastosController', () => {
   let controller: GastosController;
   let serviceMock: {
     crear: ReturnType<typeof vi.fn>;
+    obtenerResumen: ReturnType<typeof vi.fn>;
   };
 
   const idUsuario = 'user-uuid-123';
@@ -15,6 +16,7 @@ describe('GastosController', () => {
   beforeEach(() => {
     serviceMock = {
       crear: vi.fn(),
+      obtenerResumen: vi.fn(),
     };
     controller = new GastosController(serviceMock as unknown as GastosService);
   });
@@ -52,5 +54,28 @@ describe('GastosController', () => {
 
     expect(serviceMock.crear).toHaveBeenCalledWith(idUsuario, dto);
     expect(resultado).toEqual(gastoEsperado);
+  });
+
+  it('resumen delega al servicio pasando idUser y parametros de consulta (RF-030)', async () => {
+    const consulta = {
+      desde: '2026-01-01',
+      hasta: '2026-10-15',
+      agrupar: 'mes' as const,
+    };
+
+    const resumenEsperado = {
+      codMoneda: 'EUR',
+      periodos: [
+        { periodo: '2026-08', total: '150.00' },
+        { periodo: '2026-09', total: '200.00' },
+      ],
+    };
+
+    serviceMock.obtenerResumen.mockResolvedValue(resumenEsperado);
+
+    const resultado = await controller.resumen(idUsuario, consulta);
+
+    expect(serviceMock.obtenerResumen).toHaveBeenCalledWith(idUsuario, consulta);
+    expect(resultado).toEqual(resumenEsperado);
   });
 });

@@ -1,16 +1,19 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
-import type { Gasto } from '@gastos/shared';
+import type { Gasto, Resumen } from '@gastos/shared';
 
 import { GastosService } from './gastos.service';
 import { CrearGastoDto } from './dto/crear-gasto.dto';
+import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 
@@ -23,6 +26,19 @@ import { Sujeto } from '../auth/sujeto.decorator';
 @UseGuards(SesionGuard)
 export class GastosController {
   constructor(private readonly gastosService: GastosService) {}
+
+  /**
+   * GET /gastos/resumen
+   * Consulta de acumulados por periodo en un rango de fechas (RF-030 a RF-033).
+   * Una sola llamada con agrupar=mes permite obtener acumulado anual y mensual.
+   */
+  @Get('resumen')
+  async resumen(
+    @Sujeto() idUser: string,
+    @Query() consulta: ResumenConsultaDto,
+  ): Promise<Resumen> {
+    return this.gastosService.obtenerResumen(idUser, consulta);
+  }
 
   /**
    * POST /gastos

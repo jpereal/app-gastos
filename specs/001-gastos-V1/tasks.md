@@ -339,7 +339,7 @@ para construir las imágenes.
   `apps/api/src/gastos/resumen.repository.ts` · Req: RF-030, RN-003 · Dep: T061
   ✓ SQL parametrizado con agrupación; sin gastos en el rango devuelve lista vacía, no error
 
-- [ ] **T064** · Ruta de acumulados
+- [x] **T064** · Ruta de acumulados
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-030 a RF-033 · Dep: T063
   ✓ Una sola llamada con `agrupar=mes` permite obtener el acumulado del año y el del mes
 
