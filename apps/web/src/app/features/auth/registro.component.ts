@@ -10,7 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import type { ErrorRespuesta, RegistroPeticion } from '@gastos/shared';
+import { OPCIONES_SEXO, type ErrorRespuesta, type RegistroPeticion } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
@@ -74,7 +74,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
   ],
   template: `
     <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
-      <header class="w-full bg-surface/80 backdrop-blur-xl">
+      <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
         <div class="h-16 px-margin max-w-md mx-auto flex items-center gap-space-xs">
           <button
             type="button"
@@ -101,11 +101,24 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
         </div>
       </header>
 
-      <main class="flex-1 flex flex-col w-full px-margin pb-space-xl">
+      <main class="flex-1 flex flex-col w-full px-margin pb-safe pb-space-xl">
         <div class="flex flex-col w-full max-w-md mx-auto">
           <div class="pt-space-lg pb-space-lg">
             <h2 class="font-headline-lg text-headline-lg text-on-surface">Crea tu cuenta</h2>
           </div>
+
+          @if (catalogosService.errorCarga()) {
+            <div class="mb-space-md flex flex-col gap-space-xs">
+              <app-mensaje tipo="error" [texto]="catalogosService.errorCarga()" />
+              <button
+                type="button"
+                class="text-secondary font-label-md text-label-md underline self-start min-h-[44px] inline-flex items-center cursor-pointer"
+                (click)="reintentarCatalogos()"
+              >
+                Reintentar carga de catálogos
+              </button>
+            </div>
+          }
 
           <form
             class="flex flex-col gap-space-md w-full"
@@ -306,9 +319,9 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   [class]="clasesControl(false) + ' appearance-none pr-11 cursor-pointer'"
                 >
                   <option value="">Prefiero no indicarlo</option>
-                  <option value="1">Mujer</option>
-                  <option value="2">Hombre</option>
-                  <option value="3">Otro</option>
+                  @for (opcion of opcionesSexo; track opcion.codigo) {
+                    <option [value]="opcion.codigo">{{ opcion.descripcion }}</option>
+                  }
                 </select>
                 <span
                   class="absolute right-3.5 flex items-center pointer-events-none text-tertiary"
@@ -334,7 +347,11 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
             <app-mensaje tipo="error" [texto]="errorServidor()" />
 
             <div class="pt-space-sm">
-              <app-boton tipo="submit" variante="primario" [estaDeshabilitado]="enviando()">
+              <app-boton
+                tipo="submit"
+                variante="primario"
+                [estaDeshabilitado]="enviando() || !catalogosService.cargados()"
+              >
                 Crear cuenta
               </app-boton>
             </div>
@@ -362,10 +379,15 @@ export class RegistroComponent {
   private readonly router = inject(Router);
   readonly catalogosService = inject(CatalogosService);
 
+  readonly opcionesSexo = OPCIONES_SEXO;
   readonly mostrarPassword = signal(false);
   readonly enviando = signal(false);
   readonly errorServidor = signal<string | null>(null);
   private readonly intentoEnvio = signal(false);
+
+  reintentarCatalogos(): void {
+    void this.catalogosService.cargarCatalogos();
+  }
 
   readonly formulario = this.fb.nonNullable.group({
     email: [

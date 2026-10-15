@@ -12,7 +12,9 @@ import { BotonComponent } from '../../shared/boton/boton.component';
   selector: 'app-landing',
   imports: [BotonComponent],
   template: `
-    <main class="flex flex-col min-h-dvh bg-surface text-on-surface px-margin pb-space-xl">
+    <main
+      class="flex flex-col min-h-dvh bg-surface text-on-surface px-margin pt-safe pb-safe pb-space-xl"
+    >
       <div class="flex flex-col w-full max-w-md mx-auto">
         <header class="flex items-center justify-between w-full pt-space-md">
           <div class="flex items-center gap-space-xs">

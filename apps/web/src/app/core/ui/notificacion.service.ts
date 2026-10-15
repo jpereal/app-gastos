@@ -8,8 +8,15 @@ export interface NotificacionActiva {
 }
 
 /**
- * Servicio único y consistente para mostrar mensajes de confirmación y de error
+ * Servicio único y consistente para mostrar notificaciones de confirmación y de error
  * en toda la aplicación (T053, RF-130, RF-132).
+ *
+ * Frontera arquitectónica de mensajes (Hallazgo 1 de revisión F2):
+ * 1. Notificaciones transversales (operaciones asíncronas, éxitos globales, incidencias de sistema o conexión):
+ *    Se gestionan a través de este NotificacionService y se proyectan en el banner flotante superior de app.component.html.
+ * 2. Mensajes contextuales o de validación de formulario (errores de campo, credenciales inválidas en login,
+ *    email duplicado en registro): se gestionan de forma anclada al formulario mediante FormFieldComponent o
+ *    MensajeComponent en la propia vista para preservar la proximidad visual con los controles afectados.
  */
 @Injectable({ providedIn: 'root' })
 export class NotificacionService {

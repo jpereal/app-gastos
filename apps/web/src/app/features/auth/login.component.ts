@@ -34,7 +34,7 @@ import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
   ],
   template: `
     <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
-      <header class="w-full bg-surface/80 backdrop-blur-xl">
+      <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
         <div class="h-16 px-margin max-w-md mx-auto flex items-center gap-space-xs">
           <button
             type="button"
@@ -61,7 +61,7 @@ import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
         </div>
       </header>
 
-      <main class="flex-1 flex flex-col w-full px-margin pb-space-xl">
+      <main class="flex-1 flex flex-col w-full px-margin pb-safe pb-space-xl">
         <div class="flex flex-col w-full max-w-md mx-auto">
           <div class="pt-space-lg pb-space-xl">
             <h2 class="font-headline-lg text-headline-lg text-on-surface">Hola de nuevo</h2>

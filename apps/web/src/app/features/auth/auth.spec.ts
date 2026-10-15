@@ -225,5 +225,14 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
       expect(alerta?.textContent).toContain('Ya existe una cuenta con ese correo electrónico');
     });
+
+    it('pinta las opciones de sexo desde el catálogo compartido OPCIONES_SEXO (Hallazgo 9)', () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const selectSexo = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('#reg-sexo');
+      const opciones = Array.from(selectSexo?.options ?? []).map((o) => o.text);
+      expect(opciones).toEqual(['Prefiero no indicarlo', 'Mujer', 'Hombre', 'Otro']);
+    });
   });
 });
