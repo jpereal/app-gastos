@@ -381,4 +381,8 @@
       }
     </div>
   </main>
+
+  @if (mostrarModalPassword()) {
+    <app-cambio-password-modal (cerrar)="cerrarModalPassword()" />
+  }
 </div>

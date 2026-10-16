@@ -186,5 +186,22 @@ describe('PerfilComponent (T096)', () => {
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
     expect(component.perfil()?.nombre).toBe('Marta');
   });
+
+  it('abrirCambioPassword muestra el modal de contraseña y cerrarModalPassword lo oculta (RF-110, T098)', () => {
+    expect(component.mostrarModalPassword()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-cambio-password-modal')).toBeNull();
+
+    component.abrirCambioPassword();
+    fixture.detectChanges();
+
+    expect(component.mostrarModalPassword()).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-cambio-password-modal')).not.toBeNull();
+
+    component.cerrarModalPassword();
+    fixture.detectChanges();
+
+    expect(component.mostrarModalPassword()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-cambio-password-modal')).toBeNull();
+  });
 });
 
