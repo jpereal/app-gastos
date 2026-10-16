@@ -16,6 +16,7 @@ describe('PerfilComponent (T096)', () => {
   let router: Router;
   let perfilServiceMock: {
     obtenerPerfil: ReturnType<typeof vi.fn>;
+    actualizarPerfil: ReturnType<typeof vi.fn>;
   };
   let authServiceMock: {
     usuarioActual: ReturnType<typeof signal<UsuarioPerfil | null>>;
@@ -40,6 +41,7 @@ describe('PerfilComponent (T096)', () => {
   beforeEach(async () => {
     perfilServiceMock = {
       obtenerPerfil: vi.fn().mockReturnValue(of(perfilMock)),
+      actualizarPerfil: vi.fn().mockReturnValue(of({ ...perfilMock, nombre: 'Marta Elena' })),
     };
     authServiceMock = {
       usuarioActual: signal<UsuarioPerfil | null>(perfilMock),
@@ -120,6 +122,69 @@ describe('PerfilComponent (T096)', () => {
     component.cerrarSesion();
     expect(authServiceMock.cerrarSesion).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
+  });
+
+  it('al activar edición muestra los campos editables y no muestra Guardar si no hay cambios (RF-104, RF-105)', () => {
+    component.iniciarEdicion();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const inputNombre = compiled.querySelector('[data-testid="input-nombre"]') as HTMLInputElement;
+    const inputApellidos = compiled.querySelector('[data-testid="input-apellidos"]') as HTMLInputElement;
+    const selectSexo = compiled.querySelector('[data-testid="select-sexo"]') as HTMLSelectElement;
+    const selectPais = compiled.querySelector('[data-testid="select-pais"]') as HTMLSelectElement;
+
+    expect(inputNombre).not.toBeNull();
+    expect(inputApellidos).not.toBeNull();
+    expect(selectSexo).not.toBeNull();
+    expect(selectPais).not.toBeNull();
+    expect(inputNombre.value).toBe('Marta');
+
+    // El botón guardar no debe existir si no hay cambios pendientes (RF-105)
+    expect(component.hayCambiosPendientes()).toBe(false);
+    expect(compiled.querySelector('[data-testid="btn-guardar-perfil"]')).toBeNull();
+  });
+
+  it('el botón Guardar solo aparece cuando hay cambios pendientes (RF-105)', () => {
+    component.iniciarEdicion();
+    fixture.detectChanges();
+
+    let btnGuardar = fixture.nativeElement.querySelector('[data-testid="btn-guardar-perfil"]');
+    expect(btnGuardar).toBeNull();
+
+    // Modificamos un campo
+    component.form.controls.nombre.setValue('Marta Elena');
+    fixture.detectChanges();
+
+    expect(component.hayCambiosPendientes()).toBe(true);
+    btnGuardar = fixture.nativeElement.querySelector('[data-testid="btn-guardar-perfil"]');
+    expect(btnGuardar).not.toBeNull();
+
+    // Guardar los cambios envía la petición y sale del modo edición
+    component.guardarEdicion();
+    expect(perfilServiceMock.actualizarPerfil).toHaveBeenCalledWith({
+      nombre: 'Marta Elena',
+      apellidos: 'García López',
+      codSexo: 1,
+      codPais: 'ES',
+    });
+    expect(component.modoEdicion()).toBe(false);
+    expect(component.perfil()?.nombre).toBe('Marta Elena');
+  });
+
+  it('cancelar edición restaura el modo consulta descartando cambios', () => {
+    component.iniciarEdicion();
+    fixture.detectChanges();
+
+    component.form.controls.nombre.setValue('Otro nombre');
+    expect(component.hayCambiosPendientes()).toBe(true);
+
+    component.cancelarEdicion();
+    fixture.detectChanges();
+
+    expect(component.modoEdicion()).toBe(false);
+    expect(fixture.nativeElement.querySelector('input')).toBeNull();
+    expect(component.perfil()?.nombre).toBe('Marta');
   });
 });
 
