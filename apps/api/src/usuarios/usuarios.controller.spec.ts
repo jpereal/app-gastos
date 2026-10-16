@@ -6,6 +6,7 @@ import { UsuariosController } from './usuarios.controller';
 import type { UsuariosService } from './usuarios.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import { CambioPasswordDto } from './dto/cambio-password.dto';
+import { ConfirmacionPasswordDto } from './dto/confirmacion-password.dto';
 import type { UsuarioPerfil } from '@gastos/shared';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { crearValidationPipe } from '../common/validation.pipe';
@@ -211,7 +212,38 @@ describe('UsuariosController (T092)', () => {
       expect(transformado.passwordActual).toBe('ClaveActual1!');
     });
   });
+
+  describe('DELETE /usuarios/me (T095)', () => {
+    it('delega al servicio y borra cookies de sesión (SetCookieBorrado)', async () => {
+      const dto: ConfirmacionPasswordDto = {
+        password: 'ClaveActual1!',
+      };
+
+      usuariosServiceMock.eliminarCuenta = vi.fn().mockResolvedValue(undefined);
+      const cookieMock = vi.fn();
+      const resMock = { cookie: cookieMock } as unknown as Response;
+
+      await controller.eliminarCuenta(idUser, dto, resMock);
+
+      expect(usuariosServiceMock.eliminarCuenta).toHaveBeenCalledWith(idUser, dto);
+      expect(cookieMock).toHaveBeenCalled();
+    });
+
+    it('el pipe de validación rechaza contraseña vacía con 400', async () => {
+      const pipe = crearValidationPipe();
+      const metadata = { type: 'body' as const, metatype: ConfirmacionPasswordDto };
+
+      await expect(
+        pipe.transform({ password: '' }, metadata),
+      ).rejects.toThrow();
+
+      await expect(
+        pipe.transform({}, metadata),
+      ).rejects.toThrow();
+    });
+  });
 });
+
 
 
 

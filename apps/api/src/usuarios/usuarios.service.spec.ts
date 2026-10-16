@@ -27,6 +27,7 @@ describe('UsuariosService', () => {
       buscarPorId: vi.fn(),
       actualizar: vi.fn(),
       actualizarPassword: vi.fn(),
+      eliminarCuenta: vi.fn(),
     };
     hashServiceMock = {
       hashearPassword: vi.fn(),
@@ -245,6 +246,41 @@ describe('UsuariosService', () => {
       );
     });
   });
+
+  describe('eliminarCuenta (T095)', () => {
+    it('verifica contraseña y lanza PASSWORD_INCORRECTA (401) si es errónea', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockResolvedValue(false);
+
+      await expect(
+        service.eliminarCuenta('u1', { password: 'ClaveIncorrecta' }),
+      ).rejects.toThrowError(ErrorAplicacionException);
+
+      try {
+        await service.eliminarCuenta('u1', { password: 'ClaveIncorrecta' });
+      } catch (e) {
+        const err = e as ErrorAplicacionException;
+        expect(err.codigo).toBe('PASSWORD_INCORRECTA');
+        expect(err.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+      }
+    });
+
+    it('con contraseña correcta ejecuta el borrado en cascada en una sola sentencia', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockResolvedValue(true);
+
+      await service.eliminarCuenta('u1', { password: 'ClaveCorrecta1!' });
+
+      expect(repositoryMock.eliminarCuenta).toHaveBeenCalledWith('u1');
+    });
+  });
 });
+
 
 

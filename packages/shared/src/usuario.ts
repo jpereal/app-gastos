@@ -62,4 +62,12 @@ export interface CambioPassword {
   passwordNueva: string;
 }
 
+/**
+ * Petición de confirmación por contraseña (baja de cuenta) según contrato OpenAPI.
+ */
+export interface ConfirmacionPassword {
+  password: string;
+}
+
+
 

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -14,6 +15,7 @@ import type { UsuarioPerfil } from '@gastos/shared';
 import { UsuariosService } from './usuarios.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import { CambioPasswordDto } from './dto/cambio-password.dto';
+import { ConfirmacionPasswordDto } from './dto/confirmacion-password.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 import { borrarCookiesSesion } from '../auth/cookies';
@@ -50,6 +52,18 @@ export class UsuariosController {
     await this.usuariosService.cambiarPassword(idUser, dto);
     borrarCookiesSesion(res);
   }
+
+  @Delete('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminarCuenta(
+    @Sujeto() idUser: string,
+    @Body() dto: ConfirmacionPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.usuariosService.eliminarCuenta(idUser, dto);
+    borrarCookiesSesion(res);
+  }
 }
+
 
 

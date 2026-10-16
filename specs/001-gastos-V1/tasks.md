@@ -486,7 +486,7 @@ para construir las imágenes.
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-110 a RF-114 · Dep: T034, T037, T092
   ✓ Verifica la actual, exige requisitos y que sea distinta, y **revoca todas las sesiones**
 
-- [ ] **T095** · Baja de cuenta
+- [x] **T095** · Baja de cuenta
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-120 a RF-125 · Dep: T094
   ✓ Exige la contraseña; un solo `DELETE` arrastra gastos y tokens **en la misma transacción**; borra cookies
 

@@ -47,5 +47,17 @@ export class UsuariosRepository {
       data: { passHash },
     });
   }
+
+  /**
+   * Elimina la cuenta de usuario mediante una sola sentencia DELETE sobre f_usuario (RF-122, RF-123).
+   * La cascada de clave foránea de PostgreSQL (ON DELETE CASCADE) arrastra gastos y refresh_tokens
+   * de forma atómica sin borrado tabla por tabla.
+   */
+  async eliminarCuenta(idUser: string): Promise<void> {
+    await this.prisma.usuario.delete({
+      where: { idUser },
+    });
+  }
 }
+
 

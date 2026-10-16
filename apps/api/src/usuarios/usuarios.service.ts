@@ -5,6 +5,7 @@ import type { UsuarioPerfil } from '@gastos/shared';
 import { UsuariosRepository } from './usuarios.repository';
 import type { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import type { CambioPasswordDto } from './dto/cambio-password.dto';
+import type { ConfirmacionPasswordDto } from './dto/confirmacion-password.dto';
 import { HashService } from '../auth/hash.service';
 import { RefreshService } from '../auth/refresh.service';
 import { ErrorAplicacionException } from '../common/error.filter';
@@ -160,6 +161,35 @@ export class UsuariosService {
     await this.usuariosRepository.actualizarPassword(idUser, nuevoPassHash);
     await this.refreshService.revocarTodosDeUsuario(idUser);
   }
+
+  async eliminarCuenta(
+    idUser: string,
+    dto: ConfirmacionPasswordDto,
+  ): Promise<void> {
+    const usuario = await this.usuariosRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Debes iniciar sesión para continuar',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const passValida = await this.hashService.verificarPassword(
+      usuario.passHash,
+      dto.password,
+    );
+    if (!passValida) {
+      throw new ErrorAplicacionException(
+        'PASSWORD_INCORRECTA',
+        'La contraseña no es correcta',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    await this.usuariosRepository.eliminarCuenta(idUser);
+  }
 }
+
 
 
