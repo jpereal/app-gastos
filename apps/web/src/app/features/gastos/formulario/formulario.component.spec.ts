@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Categoria, Moneda, UsuarioPerfil } from '@gastos/shared';
+import type { Categoria, Gasto, Moneda, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -276,6 +276,148 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(el.querySelector('[data-testid="error-descripcion"]')).toBeDefined();
       expect(el.querySelector('[data-testid="error-categoria"]')).toBeDefined();
       expect(mockCrearGasto).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('T080 · Formulario de gasto en modo detalle (RF-090, RF-097)', () => {
+    let fixtureDetalle: ComponentFixture<FormularioComponent>;
+    let componentDetalle: FormularioComponent;
+    const mockObtenerGastoPorId = vi.fn();
+
+    const GASTO_PRUEBA: Gasto = {
+      idGasto: 101,
+      dscGasto: 'Supermercado semanal',
+      valueGasto: '45.50',
+      codMoneda: 'EUR',
+      fechaGasto: '2026-10-10',
+      codCategoria: 20100,
+      categoria: {
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: 20100,
+        dscN2: 'Supermercado',
+        codN3: null,
+        dscN3: null,
+      },
+      createdAt: '2026-10-10T12:00:00.000Z',
+      updatedAt: '2026-10-10T12:00:00.000Z',
+    };
+
+    beforeEach(async () => {
+      mockObtenerGastoPorId.mockReset();
+      mockObtenerGastoPorId.mockResolvedValue(GASTO_PRUEBA);
+
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FormularioComponent],
+        providers: [
+          provideRouter([]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: {
+                paramMap: convertToParamMap({ id: '101' }),
+              },
+            },
+          },
+          {
+            provide: AuthService,
+            useValue: {
+              usuarioActual: mockUsuarioActual,
+            },
+          },
+          {
+            provide: GastosStore,
+            useValue: {
+              codMoneda: mockCodMonedaStore,
+              crearGasto: mockCrearGasto,
+              obtenerGastoPorId: mockObtenerGastoPorId,
+            },
+          },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal<Moneda[]>([
+                { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
+              ]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: {
+              mostrarExito: mockMostrarExito,
+              mostrarError: mockMostrarError,
+            },
+          },
+        ],
+      }).compileComponents();
+
+      fixtureDetalle = TestBed.createComponent(FormularioComponent);
+      componentDetalle = fixtureDetalle.componentInstance;
+    });
+
+    it('carga por identificador y bloquea todos los campos impidiendo modificaciones accidentales (RF-090)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      expect(mockObtenerGastoPorId).toHaveBeenCalledWith(101);
+      expect(componentDetalle.modo()).toBe('consulta');
+      expect(componentDetalle.form.disabled).toBe(true);
+      expect(componentDetalle.form.getRawValue()).toEqual({
+        importe: '45.50',
+        dscGasto: 'Supermercado semanal',
+        fechaGasto: '2026-10-10',
+        codCategoria: 20100,
+      });
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
+      const inputDesc = el.querySelector('[data-testid="input-descripcion"]') as HTMLInputElement;
+      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
+
+      expect(inputImporte.readOnly).toBe(true);
+      expect(inputDesc.readOnly).toBe(true);
+      expect(inputFecha.readOnly).toBe(true);
+
+      const btnEditar = el.querySelector('[data-testid="btn-activar-edicion"]');
+      expect(btnEditar).toBeTruthy();
+      expect(btnEditar?.textContent).toContain('Editar');
+
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
+      expect(btnGuardar).toBeNull();
+    });
+
+    it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
+      mockObtenerGastoPorId.mockRejectedValue(new Error('Gasto no encontrado'));
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El gasto solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('activarEdicion pasa a modo edicion y desbloquea el formulario (RF-091)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.modo()).toBe('edicion');
+      expect(componentDetalle.form.enabled).toBe(true);
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
+      expect(btnGuardarEdicion).toBeTruthy();
     });
   });
 });

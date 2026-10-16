@@ -284,6 +284,15 @@ export class GastosStore {
   }
 
   /**
+   * Obtiene el detalle de un gasto por identificador desde la API (RF-090).
+   */
+  async obtenerGastoPorId(id: number): Promise<Gasto> {
+    return firstValueFrom(
+      this.http.get<Gasto>(`${this.apiBaseUrl}/gastos/${id}`),
+    );
+  }
+
+  /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
   establecerFiltros(filtros: Partial<GastosConsulta>): Promise<void> {

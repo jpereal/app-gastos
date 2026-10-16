@@ -38,10 +38,9 @@ export const routes: Routes = [
   {
     path: 'gastos/:id',
     canActivate: [sesionGuard],
-    // Ruta provisional de detalle para evitar que el comodín expulse a la landing al pulsar un gasto antes de la implementación completa en Fase 4 (T080, C2)
     loadComponent: () =>
-      import('./features/gastos/dashboard/dashboard.component').then(
-        (m) => m.DashboardComponent,
+      import('./features/gastos/formulario/formulario.component').then(
+        (m) => m.FormularioComponent,
       ),
   },
   {

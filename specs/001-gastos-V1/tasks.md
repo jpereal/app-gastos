@@ -392,24 +392,24 @@ para construir las imágenes.
 
 ## Fase 4 · Detalle, edición y baja de gasto
 
-- [ ] **T076** · Detalle de gasto
+- [x] **T076** · Detalle de gasto
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-090, RF-097 · Dep: T061
   *(Nota de revisión F3: consolidar la interfaz FilaGastoDb y el mapeador mapearFilaAGasto compartidos entre gastos.repository.ts y lista.repository.ts)*
   ✓ Un gasto **ajeno devuelve `404`**, indistinguible de uno inexistente
 
-- [ ] **T077** · Edición de gasto
+- [x] **T077** · Edición de gasto
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-091 a RF-093 · Dep: T076
   ✓ Modificación parcial con las mismas validaciones; sin cambios reales **no escribe** y `updated_at` no varía
 
-- [ ] **T078** · Baja de gasto
+- [x] **T078** · Baja de gasto
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-094, RF-096 · Dep: T076
   ✓ `204`; un gasto ajeno devuelve `404`
 
-- [ ] **T079** [P] · Modal de confirmación
+- [x] **T079** [P] · Modal de confirmación
   `apps/web/src/app/shared/confirm-dialog/`, `core/ui/confirm.service.ts` · Req: RF-095 · Dep: T052
   ✓ Componente en `shared`, servicio en `core`; devuelve la respuesta a quien lo invoca
 
-- [ ] **T080** · Formulario en modo detalle
+- [x] **T080** · Formulario en modo detalle
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-090 · Dep: T074, T076
   ✓ Carga por identificador, campos bloqueados, sin posibilidad de modificar por accidente
 

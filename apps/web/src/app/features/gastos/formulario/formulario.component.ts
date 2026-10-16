@@ -14,9 +14,9 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import type { GastoEntrada } from '@gastos/shared';
+import type { Gasto, GastoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -86,11 +86,13 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
   }
 }
 
+export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
+
 /**
- * Formulario de gasto en modo alta (T074, T075, RF-070 a RF-080).
- * La fecha se propone por defecto como hoy y no permite elegir fechas futuras (RF-076, RF-077).
- * No hay selector de moneda: se hereda del perfil del usuario (RF-078).
- * Cancelar vuelve a la lista sin registrar; guardar lleva al panel tras persistir (RF-079, RF-080).
+ * Formulario de gasto con tres modos de operación (alta, consulta y edición) (RF-070 a RF-080, RF-090 a RF-093).
+ * - En modo alta: campos vacíos, fecha hoy, validaciones de alta y botón "Guardar gasto".
+ * - En modo consulta: campos cargados por identificador, bloqueados para evitar modificaciones accidentales y botón "Editar" (RF-090).
+ * - En modo edición: campos desbloqueados, validaciones de alta y botón "Guardar cambios" (RF-091, RF-092).
  */
 @Component({
   selector: 'app-gasto-formulario',
@@ -98,7 +100,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
   imports: [ReactiveFormsModule, CategoriaSelectorComponent],
   template: `
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
-      <!-- Cabecera con botón de retroceso / cancelar y título (DESIGN.md §8, §9) -->
+      <!-- Cabecera con título adaptable y botones de navegación (DESIGN.md §8, §9) -->
       <header
         class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe"
       >
@@ -107,7 +109,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
             <button
               type="button"
               (click)="cancelar()"
-              aria-label="Volver sin guardar"
+              [attr.aria-label]="modo() === 'consulta' ? 'Volver' : 'Cancelar'"
               class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               data-testid="btn-volver"
             >
@@ -121,167 +123,226 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
             </button>
-            <h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
-              Nuevo gasto
+            <h1
+              class="font-headline-sm text-headline-sm text-on-surface font-semibold"
+              data-testid="titulo-formulario"
+            >
+              {{ tituloVista() }}
             </h1>
           </div>
-          <!-- Botón de cancelar con objetivo táctil de 44x44px (C6, DESIGN.md §5) -->
-          <button
-            type="button"
-            (click)="cancelar()"
-            class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center font-label-md text-label-md text-tertiary hover:text-on-surface transition-colors focus:outline-none"
-            data-testid="btn-cancelar"
-          >
-            Cancelar
-          </button>
+
+          @if (modo() !== 'consulta') {
+            <button
+              type="button"
+              (click)="cancelar()"
+              class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center font-label-md text-label-md text-tertiary hover:text-on-surface transition-colors focus:outline-none"
+              data-testid="btn-cancelar"
+            >
+              Cancelar
+            </button>
+          }
         </div>
       </header>
 
-      <!-- Formulario de alta -->
+      <!-- Contenido principal -->
       <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-20 pb-safe">
-        <form
-          [formGroup]="form"
-          (ngSubmit)="guardar()"
-          class="flex flex-col gap-4 pb-24"
-          novalidate
-        >
-          <!-- Tarjeta destacada de importe (DESIGN.md §8, 06-nuevo-gasto.html) -->
-          <section
-            class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border border-transparent transition-all"
-            [class.border-[1.5px]]="importeTocadoYConError()"
-            [class.border-error]="importeTocadoYConError()"
+        @if (cargandoDetalle()) {
+          <div
+            class="flex flex-col items-center justify-center py-20 text-tertiary"
+            data-testid="indicador-cargando"
           >
-            <!-- Sin mayúsculas sostenidas según DESIGN.md §4 -->
-            <span
-              class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium"
+            <svg
+              class="w-8 h-8 animate-spin stroke-current fill-none stroke-[2]"
+              viewBox="0 0 24 24"
             >
-              Importe del gasto
-            </span>
-            <div class="flex items-baseline justify-center gap-1.5 w-full">
-              <input
-                id="campo-importe"
-                type="text"
-                inputmode="decimal"
-                formControlName="importe"
-                placeholder="0,00"
-                aria-label="Importe en la moneda de tu cuenta"
-                class="w-full text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0"
-                data-testid="input-importe"
-              />
+              <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+              <path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+            </svg>
+            <p class="font-body-md text-body-md mt-3">Cargando gasto...</p>
+          </div>
+        } @else {
+          <form
+            [formGroup]="form"
+            (ngSubmit)="guardar()"
+            class="flex flex-col gap-4 pb-24"
+            novalidate
+          >
+            <!-- Tarjeta destacada de importe (DESIGN.md §8, 06-nuevo-gasto.html, 07-detalle-gasto.html) -->
+            <section
+              class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border border-transparent transition-all"
+              [class.border-[1.5px]]="importeTocadoYConError()"
+              [class.border-error]="importeTocadoYConError()"
+            >
               <span
-                class="font-numeric-hero text-numeric-hero font-semibold text-primary select-none pointer-events-none"
+                class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium"
               >
-                {{ simboloMoneda() }}
+                Importe del gasto
               </span>
+              <div class="flex items-baseline justify-center gap-1.5 w-full">
+                <input
+                  id="campo-importe"
+                  type="text"
+                  inputmode="decimal"
+                  formControlName="importe"
+                  placeholder="0,00"
+                  [readOnly]="modo() === 'consulta'"
+                  aria-label="Importe en la moneda de tu cuenta"
+                  class="w-full text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0 disabled:opacity-100 disabled:cursor-default"
+                  data-testid="input-importe"
+                />
+                <span
+                  class="font-numeric-hero text-numeric-hero font-semibold text-primary select-none pointer-events-none"
+                >
+                  {{ simboloMoneda() }}
+                </span>
+              </div>
+
+              @if (importeTocadoYConError()) {
+                <p
+                  class="font-body-sm text-body-sm text-on-error-container mt-2"
+                  data-testid="error-importe"
+                >
+                  El importe debe ser mayor que cero.
+                </p>
+              }
+            </section>
+
+            <!-- Campo Descripción (RF-070, RF-090, DESIGN.md §8) -->
+            <div class="flex flex-col gap-1.5">
+              <label
+                for="campo-descripcion"
+                class="font-label-md text-label-md text-on-surface font-medium"
+              >
+                Descripción
+              </label>
+              <div
+                class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
+                [class.border-[1.5px]]="descripcionTocadaYConError()"
+                [class.border-error]="descripcionTocadaYConError()"
+                [class.border-outline]="!descripcionTocadaYConError()"
+                [class.focus-within:border-[1.5px]]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-primary]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.opacity-70]="modo() === 'consulta'"
+              >
+                <input
+                  id="campo-descripcion"
+                  type="text"
+                  maxlength="120"
+                  formControlName="dscGasto"
+                  placeholder="¿En qué has gastado?"
+                  [readOnly]="modo() === 'consulta'"
+                  class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none disabled:cursor-default"
+                  data-testid="input-descripcion"
+                />
+              </div>
+              @if (descripcionTocadaYConError()) {
+                <p
+                  class="font-body-sm text-body-sm text-on-error-container"
+                  data-testid="error-descripcion"
+                >
+                  La descripción no puede estar vacía.
+                </p>
+              }
             </div>
 
-            @if (importeTocadoYConError()) {
-              <p
-                class="font-body-sm text-body-sm text-on-error-container mt-2"
-                data-testid="error-importe"
+            <!-- Campo Fecha (RF-076, RF-077, RF-090) -->
+            <div class="flex flex-col gap-1.5">
+              <label
+                for="campo-fecha"
+                class="font-label-md text-label-md text-on-surface font-medium"
               >
-                El importe debe ser mayor que cero.
-              </p>
-            }
-          </section>
-
-          <!-- Campo Descripción (RF-070, DESIGN.md §8) -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="campo-descripcion"
-              class="font-label-md text-label-md text-on-surface font-medium"
-            >
-              Descripción
-            </label>
-            <div
-              class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
-              [class.border-[1.5px]]="descripcionTocadaYConError()"
-              [class.border-error]="descripcionTocadaYConError()"
-              [class.border-outline]="!descripcionTocadaYConError()"
-              [class.focus-within:border-[1.5px]]="!descripcionTocadaYConError()"
-              [class.focus-within:border-primary]="!descripcionTocadaYConError()"
-            >
-              <input
-                id="campo-descripcion"
-                type="text"
-                maxlength="120"
-                formControlName="dscGasto"
-                placeholder="¿En qué has gastado?"
-                class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none"
-                data-testid="input-descripcion"
-              />
+                Fecha
+              </label>
+              <div
+                class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
+                [class.border-[1.5px]]="fechaTocadaYConError()"
+                [class.border-error]="fechaTocadaYConError()"
+                [class.border-outline]="!fechaTocadaYConError()"
+                [class.focus-within:border-[1.5px]]="!fechaTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-primary]="!fechaTocadaYConError() && modo() !== 'consulta'"
+                [class.opacity-70]="modo() === 'consulta'"
+              >
+                <input
+                  id="campo-fecha"
+                  type="date"
+                  [max]="fechaHoy"
+                  formControlName="fechaGasto"
+                  [readOnly]="modo() === 'consulta'"
+                  class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-none cursor-pointer disabled:cursor-default"
+                  data-testid="input-fecha"
+                />
+              </div>
+              @if (fechaTocadaYConError()) {
+                <p
+                  class="font-body-sm text-body-sm text-on-error-container"
+                  data-testid="error-fecha"
+                >
+                  La fecha no puede ser posterior a hoy.
+                </p>
+              }
             </div>
-            @if (descripcionTocadaYConError()) {
+
+            <!-- Selectores de categoría en cascada (T073, RF-071 a RF-073, RF-090) -->
+            <app-categoria-selector
+              formControlName="codCategoria"
+              [deshabilitado]="modo() === 'consulta'"
+              data-testid="selector-categoria"
+            />
+            @if (categoriaTocadaYConError()) {
               <p
-                class="font-body-sm text-body-sm text-on-error-container"
-                data-testid="error-descripcion"
+                class="font-body-sm text-body-sm text-on-error-container -mt-2"
+                data-testid="error-categoria"
               >
-                La descripción no puede estar vacía.
+                Debes seleccionar al menos una categoría principal.
               </p>
             }
-          </div>
 
-          <!-- Campo Fecha: por defecto hoy, max hoy, no permite futuras (RF-076, RF-077) -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="campo-fecha"
-              class="font-label-md text-label-md text-on-surface font-medium"
-            >
-              Fecha
-            </label>
-            <div
-              class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
-              [class.border-[1.5px]]="fechaTocadaYConError()"
-              [class.border-error]="fechaTocadaYConError()"
-              [class.border-outline]="!fechaTocadaYConError()"
-              [class.focus-within:border-[1.5px]]="!fechaTocadaYConError()"
-              [class.focus-within:border-primary]="!fechaTocadaYConError()"
-            >
-              <input
-                id="campo-fecha"
-                type="date"
-                [max]="fechaHoy"
-                formControlName="fechaGasto"
-                class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-none cursor-pointer"
-                data-testid="input-fecha"
-              />
-            </div>
-            @if (fechaTocadaYConError()) {
-              <p
-                class="font-body-sm text-body-sm text-on-error-container"
-                data-testid="error-fecha"
-              >
-                La fecha no puede ser posterior a hoy.
-              </p>
+            <!-- Botones de acción según el modo activo -->
+            @if (modo() === 'consulta') {
+              <div class="mt-4 flex flex-col gap-3">
+                <button
+                  type="button"
+                  (click)="activarEdicion()"
+                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                  data-testid="btn-activar-edicion"
+                >
+                  Editar
+                </button>
+              </div>
+            } @else if (modo() === 'edicion') {
+              <div class="mt-4 flex flex-col gap-3">
+                <button
+                  type="submit"
+                  [disabled]="guardando()"
+                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  data-testid="btn-guardar-edicion"
+                >
+                  {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+                </button>
+                <button
+                  type="button"
+                  (click)="cancelar()"
+                  class="w-full h-11 text-tertiary hover:text-on-surface font-label-md text-label-md flex items-center justify-center transition-colors active:opacity-70"
+                  data-testid="btn-cancelar-edicion"
+                >
+                  Cancelar
+                </button>
+              </div>
+            } @else {
+              <!-- Modo alta -->
+              <div class="mt-4 flex flex-col gap-3">
+                <button
+                  type="submit"
+                  [disabled]="guardando()"
+                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  data-testid="btn-guardar-gasto"
+                >
+                  {{ guardando() ? 'Guardando...' : 'Guardar gasto' }}
+                </button>
+              </div>
             }
-          </div>
-
-          <!-- Selectores de categoría en cascada en memoria (T073, RF-071, RF-072, RF-073) -->
-          <app-categoria-selector
-            formControlName="codCategoria"
-            data-testid="selector-categoria"
-          />
-          @if (categoriaTocadaYConError()) {
-            <p
-              class="font-body-sm text-body-sm text-on-error-container -mt-2"
-              data-testid="error-categoria"
-            >
-              Debes seleccionar al menos una categoría principal.
-            </p>
-          }
-
-          <!-- Botón de guardar (RF-080, DESIGN.md §8) -->
-          <div class="mt-4 flex flex-col gap-3">
-            <button
-              type="submit"
-              [disabled]="guardando()"
-              class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
-              data-testid="btn-guardar-gasto"
-            >
-              {{ guardando() ? 'Guardando...' : 'Guardar gasto' }}
-            </button>
-          </div>
-        </form>
+          </form>
+        }
       </main>
     </div>
   `,
@@ -289,6 +350,7 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
 export class FormularioComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly gastosStore = inject(GastosStore);
   private readonly authService = inject(AuthService);
   private readonly catalogosService = inject(CatalogosService);
@@ -298,7 +360,22 @@ export class FormularioComponent implements OnInit {
     return obtenerFechaHoy();
   }
 
+  readonly modo = signal<ModoFormulario>('alta');
+  readonly idGasto = signal<number | null>(null);
+  readonly gastoActual = signal<Gasto | null>(null);
+  readonly cargandoDetalle = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
+
+  readonly tituloVista = computed<string>(() => {
+    switch (this.modo()) {
+      case 'alta':
+        return 'Nuevo gasto';
+      case 'consulta':
+        return 'Detalle de gasto';
+      case 'edicion':
+        return 'Editar gasto';
+    }
+  });
 
   readonly form: FormGroup = this.fb.group({
     importe: new FormControl<string>('', {
@@ -322,9 +399,10 @@ export class FormularioComponent implements OnInit {
     }),
   });
 
-  // Símbolo de la moneda heredada del perfil o almacén desde el catálogo central (M1, RF-078)
+  // Símbolo de la moneda: conserva la del gasto si existe (RN-008), o la del usuario/almacén
   readonly simboloMoneda = computed<string>(() => {
     const cod =
+      this.gastoActual()?.codMoneda ??
       this.authService.usuarioActual()?.codMoneda ??
       this.gastosStore.codMoneda();
     const monedaEncontrada = this.catalogosService
@@ -335,6 +413,61 @@ export class FormularioComponent implements OnInit {
 
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
+
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      const id = parseInt(idParam, 10);
+      if (!isNaN(id)) {
+        this.idGasto.set(id);
+        this.modo.set('consulta');
+        void this.cargarGasto(id);
+      }
+    }
+  }
+
+  async cargarGasto(id: number): Promise<void> {
+    this.cargandoDetalle.set(true);
+    try {
+      const gasto = await this.gastosStore.obtenerGastoPorId(id);
+      this.gastoActual.set(gasto);
+      this.form.patchValue({
+        importe: gasto.valueGasto,
+        dscGasto: gasto.dscGasto,
+        fechaGasto: gasto.fechaGasto,
+        codCategoria: gasto.codCategoria,
+      });
+      this.form.disable();
+    } catch {
+      this.notificacionService.mostrarError(
+        'El gasto solicitado no existe o no tienes acceso a él.',
+      );
+      void this.router.navigate(['/gastos']);
+    } finally {
+      this.cargandoDetalle.set(false);
+    }
+  }
+
+  activarEdicion(): void {
+    this.modo.set('edicion');
+    this.form.enable();
+  }
+
+  cancelar(): void {
+    if (this.modo() === 'edicion') {
+      const gasto = this.gastoActual();
+      if (gasto) {
+        this.form.patchValue({
+          importe: gasto.valueGasto,
+          dscGasto: gasto.dscGasto,
+          fechaGasto: gasto.fechaGasto,
+          codCategoria: gasto.codCategoria,
+        });
+        this.form.disable();
+        this.modo.set('consulta');
+        return;
+      }
+    }
+    void this.router.navigate(['/gastos']);
   }
 
   importeTocadoYConError(): boolean {
@@ -357,18 +490,17 @@ export class FormularioComponent implements OnInit {
     return !!(c && c.invalid && (c.dirty || c.touched));
   }
 
-  cancelar(): void {
-    void this.router.navigate(['/gastos']);
-  }
-
   async guardar(): Promise<void> {
+    if (this.modo() === 'consulta') {
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     const { importe, dscGasto, fechaGasto, codCategoria } = this.form.getRawValue();
-
     const valueGasto = normalizarImporteCadena(importe);
 
     const entrada: GastoEntrada = {
