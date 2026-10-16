@@ -490,7 +490,7 @@ para construir las imágenes.
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-120 a RF-125 · Dep: T094
   ✓ Exige la contraseña; un solo `DELETE` arrastra gastos y tokens **en la misma transacción**; borra cookies
 
-- [ ] **T096** · Vista de perfil
+- [x] **T096** · Vista de perfil
   `apps/web/src/app/features/perfil/` · Req: RF-100, RF-101 · Dep: T092, T052
   ✓ Datos en modo consulta, con correo y moneda **marcados como no editables**
 

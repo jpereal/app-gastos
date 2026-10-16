@@ -44,6 +44,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'perfil',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
