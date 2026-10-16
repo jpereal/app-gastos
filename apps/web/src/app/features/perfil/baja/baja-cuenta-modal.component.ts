@@ -3,17 +3,29 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { BotonComponent } from '../../../shared/boton/boton.component';
+import {
+  FormFieldComponent,
+  obtenerClasesControlFormulario,
+} from '../../../shared/form-field/form-field.component';
+import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { PerfilService } from '../perfil.service';
 
 /**
  * Modal de baja y eliminación definitiva de cuenta (T099, RF-120, RF-121, RF-125).
- * Muestra advertencia inequívoca de irreversibilidad, exige la contraseña actual,
- * coloca el botón secundario Cancelar en primer lugar, y tras la confirmación redirige a la landing.
+ * Muestra advertencia inequívoca de irreversibilidad con peso visual pleno en error-container,
+ * exige la contraseña actual, coloca el botón secundario Cancelar en primer lugar,
+ * y tras la confirmación redirige a la landing.
  */
 @Component({
   selector: 'app-baja-cuenta-modal',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    BotonComponent,
+    FormFieldComponent,
+    MensajeComponent,
+  ],
   templateUrl: './baja-cuenta-modal.component.html',
 })
 export class BajaCuentaModalComponent {
@@ -25,7 +37,9 @@ export class BajaCuentaModalComponent {
 
   readonly eliminando = signal<boolean>(false);
   readonly errorMensaje = signal<string | null>(null);
-  readonly verPassword = signal<boolean>(false);
+  readonly mostrarPassword = signal<boolean>(false);
+
+  readonly obtenerClasesControl = obtenerClasesControlFormulario;
 
   readonly form = new FormGroup({
     password: new FormControl('', {
@@ -41,15 +55,15 @@ export class BajaCuentaModalComponent {
     }
   }
 
-  toggleVerPassword(): void {
-    this.verPassword.update((v) => !v);
+  alternarVisibilidadPassword(): void {
+    this.mostrarPassword.update((v) => !v);
   }
 
   cancelar(): void {
     this.cerrar.emit();
   }
 
-  onSubmit(): void {
+  confirmarBaja(): void {
     if (this.form.invalid || this.eliminando()) {
       this.form.markAllAsTouched();
       return;

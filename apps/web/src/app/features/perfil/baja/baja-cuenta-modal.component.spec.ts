@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { PerfilService } from '../perfil.service';
@@ -45,13 +45,15 @@ describe('BajaCuentaModalComponent (T099)', () => {
     fixture.detectChanges();
   });
 
-  it('muestra la advertencia inequívoca de irreversibilidad (RF-120, criterio ✓)', () => {
+  it('muestra la advertencia inequívoca de irreversibilidad con peso visual pleno en error-container (RF-120, H-08, criterio ✓)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const advertencia = compiled.querySelector('#modal-baja-descripcion');
 
     expect(advertencia).not.toBeNull();
     expect(advertencia?.textContent).toContain('Se borrarán tu cuenta y todos tus gastos');
     expect(advertencia?.textContent).toContain('Esta acción no se puede deshacer');
+    expect(advertencia?.className).toContain('bg-error-container');
+    expect(advertencia?.className).toContain('text-on-error-container');
   });
 
   it('solicita la contraseña para confirmar la eliminación (RF-121, criterio ✓)', () => {
@@ -68,21 +70,25 @@ describe('BajaCuentaModalComponent (T099)', () => {
     expect(component.form.valid).toBe(true);
   });
 
-  it('coloca el botón secundario Cancelar primero y la acción destructiva después', () => {
+  it('coloca el botón secundario Cancelar primero y la acción destructiva después con tokens de modal (DESIGN.md §8)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const botones = compiled.querySelectorAll('form button');
-
-    expect(botones.length).toBeGreaterThanOrEqual(2);
     const btnCancelar = compiled.querySelector('[data-testid="btn-cancelar-baja"]');
     const btnConfirmar = compiled.querySelector('[data-testid="btn-confirmar-baja"]');
 
     expect(btnCancelar).not.toBeNull();
     expect(btnConfirmar).not.toBeNull();
 
+    const botones = compiled.querySelectorAll('app-boton');
     const orden = Array.from(botones);
-    expect(orden.indexOf(btnCancelar as HTMLButtonElement)).toBeLessThan(
-      orden.indexOf(btnConfirmar as HTMLButtonElement),
+    expect(orden.indexOf(btnCancelar as HTMLElement)).toBeLessThan(
+      orden.indexOf(btnConfirmar as HTMLElement),
     );
+
+    // Tokens de diálogo modal: shadow-modal y headline-sm
+    const contenedor = compiled.querySelector('.shadow-modal');
+    expect(contenedor).not.toBeNull();
+    const titulo = compiled.querySelector('#modal-baja-titulo');
+    expect(titulo?.className).toContain('headline-sm');
   });
 
   it('al pulsar cancelar emite el evento cerrar', () => {
@@ -98,7 +104,7 @@ describe('BajaCuentaModalComponent (T099)', () => {
     component.cerrar.subscribe(spyCerrar);
 
     component.form.controls.password.setValue('MiClaveSegura123!');
-    component.onSubmit();
+    component.confirmarBaja();
 
     expect(perfilServiceMock.eliminarCuenta).toHaveBeenCalledWith({
       password: 'MiClaveSegura123!',
@@ -119,7 +125,7 @@ describe('BajaCuentaModalComponent (T099)', () => {
     );
 
     component.form.controls.password.setValue('ClaveErronea1!');
-    component.onSubmit();
+    component.confirmarBaja();
     fixture.detectChanges();
 
     expect(component.errorMensaje()).toBe('La contraseña introducida no es correcta');
