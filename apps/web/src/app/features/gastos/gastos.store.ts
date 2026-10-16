@@ -267,16 +267,8 @@ export class GastosStore {
         this.http.post<Gasto>(`${this.apiBaseUrl}/gastos`, entrada),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
-      this.busquedaInterno.set('');
-      this.categoriaN1Interno.set(null);
-      this.categoriaN2Interno.set(null);
-      this.categoriaN3Interno.set(null);
-      this.desdeInterno.set(null);
-      this.hastaInterno.set(null);
-
-      // RF-033 y RF-066: Recalcular indicadores y recargar la lista limpia desde el primer bloque
-      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
+      await this.reiniciarListaEIndicadores();
 
       return nuevo;
     } finally {
@@ -303,16 +295,8 @@ export class GastosStore {
         this.http.patch<Gasto>(`${this.apiBaseUrl}/gastos/${id}`, cambios),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
-      this.busquedaInterno.set('');
-      this.categoriaN1Interno.set(null);
-      this.categoriaN2Interno.set(null);
-      this.categoriaN3Interno.set(null);
-      this.desdeInterno.set(null);
-      this.hastaInterno.set(null);
-
-      // RF-033 y RF-066: Recalcular indicadores y recargar la lista limpia desde el primer bloque
-      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
+      await this.reiniciarListaEIndicadores();
 
       return actualizado;
     } finally {
@@ -330,19 +314,25 @@ export class GastosStore {
         this.http.delete<void>(`${this.apiBaseUrl}/gastos/${id}`),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
-      this.busquedaInterno.set('');
-      this.categoriaN1Interno.set(null);
-      this.categoriaN2Interno.set(null);
-      this.categoriaN3Interno.set(null);
-      this.desdeInterno.set(null);
-      this.hastaInterno.set(null);
-
-      // RF-033, RF-066 y RF-096: Recalcular indicadores y recargar la lista limpia desde el primer bloque
-      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
+      await this.reiniciarListaEIndicadores();
     } finally {
       this.cargandoInterno.set(false);
     }
+  }
+
+  /**
+   * Descarta filtros y búsqueda activos, y recarga la lista limpia desde el primer bloque e indicadores (RF-066).
+   */
+  private async reiniciarListaEIndicadores(): Promise<void> {
+    this.busquedaInterno.set('');
+    this.categoriaN1Interno.set(null);
+    this.categoriaN2Interno.set(null);
+    this.categoriaN3Interno.set(null);
+    this.desdeInterno.set(null);
+    this.hastaInterno.set(null);
+
+    await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
   }
 
   /**

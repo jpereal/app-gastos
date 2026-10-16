@@ -422,7 +422,7 @@ para construir las imágenes.
   *(Nota de revisión F3: la maquetación accesible del botón de menú ⋮ de 44x44px en la fila de gasto se adelantó inactiva en T071; en esta tarea se implementará el despliegue del menú y la acción de borrado)*
   ✓ Botón en el detalle y **menú de acciones en cada elemento de la lista, accesible con cursor y con dedo**; ambos piden confirmación
 
-- [ ] **T083** · Recarga al volver al panel
+- [x] **T083** · Recarga al volver al panel
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-066 · Dep: T069, T082
   *(Nota de revisión F3: el descarte de filtros y recarga tras alta se adelantó en T069; en esta tarea se extenderá a edición y borrado)*
   ✓ Tras crear, editar o borrar, la lista se rehace desde el primer bloque y se descartan filtros y búsqueda
