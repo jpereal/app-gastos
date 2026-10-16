@@ -29,6 +29,9 @@ function traducirMensajeValidacion(msg: string): string {
     const prop = msg.match(/property (.*) should not exist/)?.[1];
     return prop ? `El campo '${prop}' no está permitido` : 'Campo no permitido en la petición';
   }
+  if (msg.includes('Validation failed (numeric string is expected)')) {
+    return 'El valor debe ser un número entero';
+  }
   if (msg.includes('must be an email')) {
     return 'El correo electrónico no es válido';
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-import { GastosController } from './gastos.controller';
+import { GastosController, pipeIdGasto } from './gastos.controller';
 import type { GastosService } from './gastos.service';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
 
@@ -174,6 +174,19 @@ describe('GastosController', () => {
     await controller.eliminar(idUsuario, 42);
 
     expect(serviceMock.eliminar).toHaveBeenCalledWith(idUsuario, 42);
+  });
+
+  describe('pipeIdGasto (RF-131, DESIGN.md §4)', () => {
+    it('convierte un parámetro numérico válido', async () => {
+      const resultado = await pipeIdGasto.transform('42', { type: 'param', data: 'id' });
+      expect(resultado).toBe(42);
+    });
+
+    it('lanza BadRequestException con mensaje en castellano ante parámetro no numérico', async () => {
+      await expect(
+        pipeIdGasto.transform('abc', { type: 'param', data: 'id' }),
+      ).rejects.toThrow('El identificador del gasto debe ser un número entero');
+    });
   });
 });
 

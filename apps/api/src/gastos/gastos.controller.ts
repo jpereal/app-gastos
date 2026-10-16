@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -22,6 +23,15 @@ import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
+
+/**
+ * Pipe de transformación y validación del parámetro de ruta id del gasto (RF-131, DESIGN.md §4).
+ * Emite un mensaje de dominio claro en castellano si el parámetro no es numérico.
+ */
+export const pipeIdGasto = new ParseIntPipe({
+  exceptionFactory: () =>
+    new BadRequestException('El identificador del gasto debe ser un número entero'),
+});
 
 /**
  * Controlador HTTP para operaciones de gastos (openapi.yaml, CONVENTIONS.md §3).
@@ -80,7 +90,7 @@ export class GastosController {
   @Get(':id')
   async obtenerPorId(
     @Sujeto() idUser: string,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', pipeIdGasto) id: number,
   ): Promise<Gasto> {
     return this.gastosService.obtenerPorId(idUser, id);
   }
@@ -92,7 +102,7 @@ export class GastosController {
   @Patch(':id')
   async actualizar(
     @Sujeto() idUser: string,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', pipeIdGasto) id: number,
     @Body() dto: ActualizarGastoDto,
   ): Promise<Gasto> {
     return this.gastosService.actualizar(idUser, id, dto);
@@ -107,7 +117,7 @@ export class GastosController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async eliminar(
     @Sujeto() idUser: string,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', pipeIdGasto) id: number,
   ): Promise<void> {
     await this.gastosService.eliminar(idUser, id);
   }

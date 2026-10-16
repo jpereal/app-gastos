@@ -209,8 +209,8 @@ describe('GastosRepository', () => {
       },
     });
 
-    expect(resultado.dscGasto).toBe('Menú del día actualizado');
-    expect(resultado.valueGasto).toBe('14.50');
+    expect(resultado?.dscGasto).toBe('Menú del día actualizado');
+    expect(resultado?.valueGasto).toBe('14.50');
   });
 
   it('actualizar modifica codCategoria y fechaGasto usando datos unchecked para claves foráneas', async () => {
@@ -252,7 +252,7 @@ describe('GastosRepository', () => {
       },
     });
 
-    expect(resultado.codCategoria).toBe(20101);
+    expect(resultado?.codCategoria).toBe(20101);
   });
 
   it('actualizar devuelve null si el gasto no existe o es ajeno al usuario', async () => {

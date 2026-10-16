@@ -165,4 +165,20 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
 
     errorSpy.mockRestore();
   });
+
+  it('traduce el error por defecto de ParseIntPipe al castellano (RF-131)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const excepcion = new BadRequestException('Validation failed (numeric string is expected)');
+
+    filter.catch(excepcion, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+
+    expect(statusCode).toBe(HttpStatus.BAD_REQUEST);
+    expect(jsonResponse.codigo).toBe('VALIDACION');
+    expect(jsonResponse.mensaje).toBe('El valor debe ser un número entero');
+
+    errorSpy.mockRestore();
+  });
 });
