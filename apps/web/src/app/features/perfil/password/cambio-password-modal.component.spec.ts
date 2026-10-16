@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { PerfilService } from '../perfil.service';
@@ -56,12 +56,8 @@ describe('CambioPasswordModalComponent (T098)', () => {
     expect(component.form.contains('passwordNueva')).toBe(true);
   });
 
-  it('coloca el botón secundario Cancelar primero y la acción Guardar después', () => {
+  it('coloca el botón secundario Cancelar primero y la acción Guardar después con tokens de modal (DESIGN.md §8)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const botones = compiled.querySelectorAll('form button[type="button"], form button[type="submit"]');
-
-    expect(botones.length).toBeGreaterThanOrEqual(2);
-    // El primer botón de acción debe ser Cancelar (secundario)
     const btnCancelar = compiled.querySelector('[data-testid="btn-cancelar-cambio-password"]');
     const btnGuardar = compiled.querySelector('[data-testid="btn-confirmar-cambio-password"]');
 
@@ -70,11 +66,17 @@ describe('CambioPasswordModalComponent (T098)', () => {
     expect(btnCancelar?.textContent?.trim()).toContain('Cancelar');
     expect(btnGuardar?.textContent?.trim()).toContain('Guardar');
 
-    // Comprobar orden en el DOM
+    const botones = compiled.querySelectorAll('app-boton');
     const orden = Array.from(botones);
-    expect(orden.indexOf(btnCancelar as HTMLButtonElement)).toBeLessThan(
-      orden.indexOf(btnGuardar as HTMLButtonElement),
+    expect(orden.indexOf(btnCancelar as HTMLElement)).toBeLessThan(
+      orden.indexOf(btnGuardar as HTMLElement),
     );
+
+    // Tokens de diálogo modal: shadow-modal y headline-sm
+    const contenedor = compiled.querySelector('.shadow-modal');
+    expect(contenedor).not.toBeNull();
+    const titulo = compiled.querySelector('#modal-password-titulo');
+    expect(titulo?.className).toContain('headline-sm');
   });
 
   it('valida en cliente la complejidad de la nueva contraseña según RN-001 (RF-112)', () => {
@@ -113,7 +115,7 @@ describe('CambioPasswordModalComponent (T098)', () => {
     component.form.controls.passwordActual.setValue('ClaveVieja123!');
     component.form.controls.passwordNueva.setValue('ClaveNueva123!');
 
-    component.onSubmit();
+    component.guardar();
 
     expect(perfilServiceMock.cambiarPassword).toHaveBeenCalledWith({
       passwordActual: 'ClaveVieja123!',
@@ -137,7 +139,7 @@ describe('CambioPasswordModalComponent (T098)', () => {
     component.form.controls.passwordActual.setValue('ClaveIncorrecta1!');
     component.form.controls.passwordNueva.setValue('ClaveNueva123!');
 
-    component.onSubmit();
+    component.guardar();
     fixture.detectChanges();
 
     expect(component.errorMensaje()).toBe('La contraseña actual no es correcta');

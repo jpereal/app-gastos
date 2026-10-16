@@ -10,6 +10,12 @@ import {
 import { Router } from '@angular/router';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { BotonComponent } from '../../../shared/boton/boton.component';
+import {
+  FormFieldComponent,
+  obtenerClasesControlFormulario,
+} from '../../../shared/form-field/form-field.component';
+import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { PerfilService } from '../perfil.service';
 
 /**
@@ -60,12 +66,17 @@ function validadorPasswordDistinta(control: AbstractControl): ValidationErrors |
 /**
  * Modal de cambio de contraseña (T098, RF-110 a RF-114).
  * Dos campos, validación en cliente (RN-001 y no idénticas), botón secundario primero,
- * y tras el cambio se invalidan las sesiones y se redirige a /login.
+ * tokens de diálogo modal según DESIGN.md §8 y redirección a /login tras éxito.
  */
 @Component({
   selector: 'app-cambio-password-modal',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    BotonComponent,
+    FormFieldComponent,
+    MensajeComponent,
+  ],
   templateUrl: './cambio-password-modal.component.html',
 })
 export class CambioPasswordModalComponent {
@@ -75,10 +86,12 @@ export class CambioPasswordModalComponent {
 
   readonly cerrar = output<void>();
 
-  readonly enviando = signal<boolean>(false);
+  readonly guardando = signal<boolean>(false);
   readonly errorMensaje = signal<string | null>(null);
-  readonly verPasswordActual = signal<boolean>(false);
-  readonly verPasswordNueva = signal<boolean>(false);
+  readonly mostrarPasswordActual = signal<boolean>(false);
+  readonly mostrarPasswordNueva = signal<boolean>(false);
+
+  readonly obtenerClasesControl = obtenerClasesControlFormulario;
 
   readonly form = new FormGroup(
     {
@@ -96,37 +109,37 @@ export class CambioPasswordModalComponent {
 
   @HostListener('window:keydown.escape')
   alPulsarEscape(): void {
-    if (!this.enviando()) {
+    if (!this.guardando()) {
       this.cancelar();
     }
   }
 
-  toggleVerActual(): void {
-    this.verPasswordActual.update((v) => !v);
+  alternarVisibilidadActual(): void {
+    this.mostrarPasswordActual.update((v) => !v);
   }
 
-  toggleVerNueva(): void {
-    this.verPasswordNueva.update((v) => !v);
+  alternarVisibilidadNueva(): void {
+    this.mostrarPasswordNueva.update((v) => !v);
   }
 
   cancelar(): void {
     this.cerrar.emit();
   }
 
-  onSubmit(): void {
-    if (this.form.invalid || this.enviando()) {
+  guardar(): void {
+    if (this.form.invalid || this.guardando()) {
       this.form.markAllAsTouched();
       return;
     }
 
-    this.enviando.set(true);
+    this.guardando.set(true);
     this.errorMensaje.set(null);
 
     const { passwordActual, passwordNueva } = this.form.getRawValue();
 
     this.perfilService.cambiarPassword({ passwordActual, passwordNueva }).subscribe({
       next: () => {
-        this.enviando.set(false);
+        this.guardando.set(false);
         this.notificacionService.mostrarExito(
           'Contraseña cambiada correctamente. Inicia sesión con la nueva contraseña.',
         );
@@ -134,7 +147,7 @@ export class CambioPasswordModalComponent {
         void this.router.navigate(['/login']);
       },
       error: (err: unknown) => {
-        this.enviando.set(false);
+        this.guardando.set(false);
         const errorBody = (err as { error?: { codigo?: string; mensaje?: string } })?.error;
         if (errorBody?.codigo === 'PASSWORD_INCORRECTA') {
           this.errorMensaje.set('La contraseña actual no es correcta');
