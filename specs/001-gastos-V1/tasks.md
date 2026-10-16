@@ -446,7 +446,7 @@ para construir las imágenes.
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo y neutralización de comodines)*
   ✓ Busca en descripción del gasto y de sus categorías; **"cafe" encuentra "Café"**; opera sobre el total, no sobre el bloque cargado
 
-- [ ] **T087** · Parámetros de consulta en la ruta de lista
+- [x] **T087** · Parámetros de consulta en la ruta de lista
   `apps/api/src/gastos/gastos.controller.ts` · Req: RF-055 a RF-058 · Dep: T085, T086
   *(Nota de revisión F3: DTO y ruta adelantados en T066; en Fase 5 se verifica su criterio completo)*
   ✓ Los ocho parámetros del contrato, validados y opcionales

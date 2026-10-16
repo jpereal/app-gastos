@@ -1,8 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { BadRequestException } from '@nestjs/common';
+import type { ArgumentMetadata } from '@nestjs/common';
 
 import { GastosController, pipeIdGasto } from './gastos.controller';
 import type { GastosService } from './gastos.service';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
+import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
+import { crearValidationPipe } from '../common/validation.pipe';
 
 describe('GastosController', () => {
   let controller: GastosController;
@@ -174,6 +178,101 @@ describe('GastosController', () => {
     await controller.eliminar(idUsuario, 42);
 
     expect(serviceMock.eliminar).toHaveBeenCalledWith(idUsuario, 42);
+  });
+
+  it('listar delega al servicio pasando idUser y los ocho parámetros del contrato (T087 criterio ✓, RF-055 a RF-058)', async () => {
+    const consultaCompleta = {
+      limite: 10,
+      desplazamiento: 5,
+      busqueda: 'compra',
+      categoria_n1: 20000,
+      categoria_n2: 20100,
+      categoria_n3: 20101,
+      desde: '2026-10-01',
+      hasta: '2026-10-15',
+    };
+
+    const listaEsperada = {
+      datos: [],
+      total: 0,
+      limite: 10,
+      desplazamiento: 5,
+    };
+
+    serviceMock.listar.mockResolvedValue(listaEsperada);
+
+    const resultado = await controller.listar(idUsuario, consultaCompleta);
+
+    expect(serviceMock.listar).toHaveBeenCalledWith(idUsuario, consultaCompleta);
+    expect(resultado).toEqual(listaEsperada);
+  });
+
+  describe('ListaGastosConsultaDto y validación de los ocho parámetros (T087 criterio ✓)', () => {
+    const pipe = crearValidationPipe();
+    const metadata: ArgumentMetadata = {
+      type: 'query',
+      metatype: ListaGastosConsultaDto,
+      data: '',
+    };
+
+    it('acepta una consulta vacía con los valores por defecto (todos los parámetros son opcionales)', async () => {
+      const transformado = await pipe.transform({}, metadata);
+      expect(transformado).toBeInstanceOf(ListaGastosConsultaDto);
+      expect(transformado.limite).toBe(20);
+      expect(transformado.desplazamiento).toBe(0);
+      expect(transformado.busqueda).toBeUndefined();
+      expect(transformado.categoria_n1).toBeUndefined();
+      expect(transformado.categoria_n2).toBeUndefined();
+      expect(transformado.categoria_n3).toBeUndefined();
+      expect(transformado.desde).toBeUndefined();
+      expect(transformado.hasta).toBeUndefined();
+    });
+
+    it('acepta y transforma los ocho parámetros válidos según el contrato', async () => {
+      const entrada = {
+        limite: '15',
+        desplazamiento: '30',
+        busqueda: 'panadería',
+        categoria_n1: '20000',
+        categoria_n2: '20100',
+        categoria_n3: '20101',
+        desde: '2026-10-01',
+        hasta: '2026-10-15',
+      };
+
+      const transformado = await pipe.transform(entrada, metadata);
+      expect(transformado.limite).toBe(15);
+      expect(transformado.desplazamiento).toBe(30);
+      expect(transformado.busqueda).toBe('panadería');
+      expect(transformado.categoria_n1).toBe(20000);
+      expect(transformado.categoria_n2).toBe(20100);
+      expect(transformado.categoria_n3).toBe(20101);
+      expect(transformado.desde).toBe('2026-10-01');
+      expect(transformado.hasta).toBe('2026-10-15');
+    });
+
+    it('rechaza límite fuera de rango [1, 100]', async () => {
+      await expect(pipe.transform({ limite: '0' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ limite: '101' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rechaza desplazamiento negativo', async () => {
+      await expect(pipe.transform({ desplazamiento: '-1' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rechaza búsqueda que supera los 120 caracteres', async () => {
+      await expect(pipe.transform({ busqueda: 'a'.repeat(121) }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rechaza categorías que no son enteros', async () => {
+      await expect(pipe.transform({ categoria_n1: 'abc' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ categoria_n2: '12.34' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rechaza fechas con formato diferente a AAAA-MM-DD', async () => {
+      await expect(pipe.transform({ desde: '15/10/2026' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ hasta: '2026-10' }, metadata)).rejects.toThrow(BadRequestException);
+    });
   });
 
   describe('pipeIdGasto (RF-131, DESIGN.md §4)', () => {
