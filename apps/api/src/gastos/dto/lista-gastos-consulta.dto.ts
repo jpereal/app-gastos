@@ -9,10 +9,12 @@ import {
   Min,
 } from 'class-validator';
 
+import type { GastosConsulta } from '@gastos/shared';
+
 /**
  * Parámetros de consulta para el listado paginado GET /gastos (openapi.yaml).
  */
-export class ListaGastosConsultaDto {
+export class ListaGastosConsultaDto implements GastosConsulta {
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'El límite debe ser un número entero' })

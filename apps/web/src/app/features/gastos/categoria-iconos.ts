@@ -90,6 +90,8 @@ export const ICONOS_CATEGORIA: Readonly<Record<number, IconoCategoria>> = {
   },
 };
 
+import type { Categoria } from '@gastos/shared';
+
 /**
  * Obtiene el icono asignado a un código de categoría de nivel 1.
  * Si el código no está definido o no coincide con el catálogo, retorna ICONO_POR_DEFECTO.
@@ -101,4 +103,18 @@ export function obtenerIconoCategoria(
     return ICONO_POR_DEFECTO;
   }
   return ICONOS_CATEGORIA[codCategoriaN1] ?? ICONO_POR_DEFECTO;
+}
+
+/**
+ * Resuelve y ordena las categorías hijas de un nivel dado enteramente en memoria (RF-063, RF-072).
+ */
+export function filtrarCategoriasPorPadre(
+  categorias: readonly Categoria[],
+  nivel: number,
+  codPadre: number | null,
+): readonly Categoria[] {
+  return categorias
+    .filter((c) => c.nivel === nivel && c.codPadre === codPadre)
+    .slice()
+    .sort((a, b) => a.orden - b.orden);
 }

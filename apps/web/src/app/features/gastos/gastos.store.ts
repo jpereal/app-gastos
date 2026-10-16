@@ -6,6 +6,7 @@ import type {
   Gasto,
   GastoActualizacion,
   GastoEntrada,
+  GastosFiltrosEntrada,
   ListaGastos,
   ModoAgrupacion,
   Resumen,
@@ -337,16 +338,7 @@ export class GastosStore {
   /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
-  establecerFiltros(filtros: {
-    limite?: number;
-    desplazamiento?: number;
-    busqueda?: string | null;
-    categoria_n1?: number | null;
-    categoria_n2?: number | null;
-    categoria_n3?: number | null;
-    desde?: string | null;
-    hasta?: string | null;
-  }): Promise<void> {
+  establecerFiltros(filtros: GastosFiltrosEntrada): Promise<void> {
     if (filtros.busqueda !== undefined) {
       this.busquedaInterno.set(filtros.busqueda ?? '');
     }

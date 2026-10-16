@@ -13,7 +13,10 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import type { Categoria } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
-import { obtenerIconoCategoria } from '../categoria-iconos';
+import {
+  filtrarCategoriasPorPadre,
+  obtenerIconoCategoria,
+} from '../categoria-iconos';
 
 /**
  * Componente de selectores de categoría en cascada (T073, RF-071, RF-072, RF-073).
@@ -201,33 +204,21 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
 
   // Categorías de primer nivel (nivel === 1, codPadre === null) ordenadas por orden
   readonly categoriasN1 = computed<readonly Categoria[]>(() => {
-    return this.catalogosService
-      .categorias()
-      .filter((c) => c.nivel === 1 && c.codPadre === null)
-      .slice()
-      .sort((a, b) => a.orden - b.orden);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null);
   });
 
   // Categorías de segundo nivel (nivel === 2, codPadre === codN1)
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    return this.catalogosService
-      .categorias()
-      .filter((c) => c.nivel === 2 && c.codPadre === padre)
-      .slice()
-      .sort((a, b) => a.orden - b.orden);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre);
   });
 
   // Categorías de tercer nivel (nivel === 3, codPadre === codN2)
   readonly categoriasN3 = computed<readonly Categoria[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    return this.catalogosService
-      .categorias()
-      .filter((c) => c.nivel === 3 && c.codPadre === padre)
-      .slice()
-      .sort((a, b) => a.orden - b.orden);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre);
   });
 
   private onChange: (valor: number | null) => void = () => {};

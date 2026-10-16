@@ -235,17 +235,21 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
     expect(component.codN3()).toBeNull();
   });
 
-  it('emite alCerrar al pulsar sobre el backdrop o la tecla Escape', () => {
+  it('emite alCerrar al pulsar el botón de cerrar, sobre el backdrop o la tecla Escape (H-11)', () => {
     const cerrarSpy = vi.fn();
     component.alCerrar.subscribe(cerrarSpy);
 
     const el = fixture.nativeElement as HTMLElement;
-    const backdrop = el.querySelector('[data-testid="backdrop-filtros"]') as HTMLElement;
-    backdrop.click();
-
+    const btnCerrar = el.querySelector('[data-testid="btn-cerrar-filtros"]') as HTMLButtonElement;
+    expect(btnCerrar).toBeTruthy();
+    btnCerrar.click();
     expect(cerrarSpy).toHaveBeenCalledTimes(1);
 
-    component.onEscape();
+    const backdrop = el.querySelector('[data-testid="backdrop-filtros"]') as HTMLElement;
+    backdrop.click();
     expect(cerrarSpy).toHaveBeenCalledTimes(2);
+
+    component.onEscape();
+    expect(cerrarSpy).toHaveBeenCalledTimes(3);
   });
 });

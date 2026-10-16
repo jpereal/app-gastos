@@ -90,4 +90,13 @@ export class CatalogosService {
 
     return this.cargaEnVuelo;
   }
+
+  /**
+   * Obtiene las categorías de un nivel específico ordenadas según orden (RF-063, RF-072).
+   */
+  filtrarCategoriasPorPadre(nivel: number, codPadre: number | null): readonly Categoria[] {
+    return this.categorias()
+      .filter((c) => c.nivel === nivel && c.codPadre === codPadre)
+      .sort((a, b) => a.orden - b.orden);
+  }
 }

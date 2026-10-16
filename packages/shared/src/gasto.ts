@@ -94,3 +94,10 @@ export interface GastosConsulta {
   desde?: string;
   hasta?: string;
 }
+
+/**
+ * Parámetros de actualización de filtros en cliente, admitiendo null para limpiar un filtro individual.
+ */
+export type GastosFiltrosEntrada = {
+  [K in keyof GastosConsulta]?: GastosConsulta[K] | null;
+};
