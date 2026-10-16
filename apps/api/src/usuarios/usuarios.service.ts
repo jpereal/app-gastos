@@ -83,7 +83,7 @@ export class UsuariosService {
           );
         }
         if (error.code === 'P2003') {
-          const fieldName = String(
+          const nombreCampo = String(
             (error.meta as Record<string, unknown> | undefined)?.[
               'field_name'
             ] ??
@@ -92,9 +92,9 @@ export class UsuariosService {
           ).toLowerCase();
 
           let mensaje = 'El país o el sexo indicados no son válidos';
-          if (fieldName.includes('sexo')) {
+          if (nombreCampo.includes('sexo')) {
             mensaje = 'El sexo indicado no es válido';
-          } else if (fieldName.includes('pais')) {
+          } else if (nombreCampo.includes('pais')) {
             mensaje = 'El país indicado no es válido';
           }
 
