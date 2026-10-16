@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import { GastosRepository } from './gastos.repository';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { FilaGastoDb } from './gasto-db.mapeador';
 
 describe('GastosRepository', () => {
   let repository: GastosRepository;

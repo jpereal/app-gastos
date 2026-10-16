@@ -10,6 +10,9 @@ describe('GastosController', () => {
     crear: ReturnType<typeof vi.fn>;
     obtenerResumen: ReturnType<typeof vi.fn>;
     listar: ReturnType<typeof vi.fn>;
+    obtenerPorId: ReturnType<typeof vi.fn>;
+    actualizar: ReturnType<typeof vi.fn>;
+    eliminar: ReturnType<typeof vi.fn>;
   };
 
   const idUsuario = 'user-uuid-123';

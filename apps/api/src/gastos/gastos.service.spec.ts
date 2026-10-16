@@ -6,6 +6,7 @@ import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
 import type { AuthRepository } from '../auth/auth.repository';
 import type { CatalogosRepository } from '../catalogos/catalogos.repository';
+import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 describe('GastosService', () => {
