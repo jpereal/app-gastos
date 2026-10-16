@@ -248,4 +248,61 @@ describe('ListaRepository (T065)', () => {
     expect(valoresDesde).toContain('2026-10-01');
     expect(valoresDesde).toContain(null); // hasta es null (opcional con IS NULL OR)
   });
+
+  it('busca insensible a mayusculas y acentos en descripcion de gasto y categorias, y calcula el total de todas las coincidencias (T086 criterio ✓, RF-054, RF-056, RF-065)', async () => {
+    const gastoCafe = {
+      id_gasto: 301n,
+      id_user: idUsuario,
+      dsc_gasto: 'Café expreso y tostada',
+      value_gasto: new Prisma.Decimal('2.80'),
+      cod_moneda: 'EUR',
+      fecha_gasto: '2026-10-16',
+      cod_categoria: 20201,
+      created_at: new Date('2026-10-16T08:30:00.000Z'),
+      updated_at: new Date('2026-10-16T08:30:00.000Z'),
+      cod_categoria_n1: 20000,
+      dsc_categoria_n1: 'Alimentación',
+      cod_categoria_n2: 20200,
+      dsc_categoria_n2: 'Restauración',
+      cod_categoria_n3: 20201,
+      dsc_categoria_n3: 'Cafeterías',
+    };
+
+    // Simulamos que hay 25 coincidencias totales en la base de datos (opera sobre el total, no solo el bloque de 20)
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([gastoCafe])
+      .mockResolvedValueOnce([{ total: 25n }]);
+
+    const resultado = await repository.listar(idUsuario, {
+      limite: 20,
+      desplazamiento: 0,
+      busqueda: 'cafe',
+    });
+
+    expect(resultado.total).toBe(25);
+    expect(resultado.datos).toHaveLength(1);
+    expect(resultado.datos[0].dscGasto).toBe('Café expreso y tostada');
+
+    // Comprobar SQL de búsqueda: insensible a acentos y mayúsculas sobre descripción y los 3 niveles de categoría
+    const llamadaDatos = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamadaDatos[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    expect(sqlTexto).toContain('f_unaccent(lower(g.dsc_gasto)) LIKE');
+    expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n1)) LIKE');
+    expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n2)) LIKE');
+    expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n3)) LIKE');
+
+    // Comprobar que la consulta de total aplica exactamente el mismo filtro de búsqueda
+    const llamadaTotal = prismaMock.$queryRaw.mock.calls[1];
+    const primerArgTotal = llamadaTotal[0];
+    const sqlTotal = Array.isArray(primerArgTotal)
+      ? primerArgTotal.join(' ')
+      : ((primerArgTotal as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArgTotal as { text?: string })?.text ?? '');
+
+    expect(sqlTotal).toContain('COUNT(*)::bigint AS total');
+    expect(sqlTotal).toContain('f_unaccent(lower(g.dsc_gasto)) LIKE');
+  });
 });

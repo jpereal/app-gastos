@@ -441,7 +441,7 @@ para construir las imágenes.
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ `desde` y `hasta` inclusivos, opcionales, combinables con los demás mediante `AND`
 
-- [ ] **T086** · Búsqueda textual
+- [x] **T086** · Búsqueda textual
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-054, RF-056, RF-065 · Dep: T024, T084
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo y neutralización de comodines)*
   ✓ Busca en descripción del gasto y de sus categorías; **"cafe" encuentra "Café"**; opera sobre el total, no sobre el bloque cargado
