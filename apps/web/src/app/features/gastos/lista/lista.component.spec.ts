@@ -230,10 +230,11 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(btnAlta).toBeDefined();
   });
 
-  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059)', () => {
+  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059, H-01, H-09)', () => {
     mockGastos.set([]);
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(true);
+    mockCargando.set(false);
     component.buscadorVisible.set(true);
     fixture.detectChanges();
 
@@ -242,6 +243,9 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(sinCoincidenciasEl).toBeDefined();
     expect(sinCoincidenciasEl?.textContent).toContain('Ningún gasto coincide');
     expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado gastos');
+
+    // H-09: No debe contener ilustración ni SVG alguno según DESIGN.md §8 (Callejón sin salida, sin ilustración)
+    expect(sinCoincidenciasEl?.querySelector('svg')).toBeNull();
 
     // Botones de búsqueda y filtros permanecen habilitados en este estado (a diferencia del estado vacío por RF-041)
     const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
@@ -262,6 +266,28 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
     expect(mockLimpiarFiltros).toHaveBeenCalled();
     expect(component.buscadorVisible()).toBe(false);
+  });
+
+  it('no muestra estado sin coincidencias durante la carga inicial ni cuando no hay filtros activos (H-01, RF-040, RF-059)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+
+    // 1. Durante la carga con lista aún vacía: no debe mostrar "sin coincidencias" ni "bienvenida"
+    mockGastos.set([]);
+    mockCargando.set(true);
+    mockEstaVacio.set(false);
+    mockTieneFiltrosActivos.set(false);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="estado-sin-coincidencias"]')).toBeNull();
+    expect(el.querySelector('[data-testid="estado-vacio-bienvenida"]')).toBeNull();
+
+    // 2. Al concluir la carga sin gastos y sin filtros: muestra bienvenida, nunca "sin coincidencias"
+    mockCargando.set(false);
+    mockEstaVacio.set(true);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="estado-sin-coincidencias"]')).toBeNull();
+    expect(el.querySelector('[data-testid="estado-vacio-bienvenida"]')).toBeTruthy();
   });
 
   describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135)', () => {

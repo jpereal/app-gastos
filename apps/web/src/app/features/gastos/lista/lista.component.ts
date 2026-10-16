@@ -113,32 +113,17 @@ import { VacioComponent } from './vacio.component';
       } @else if (estaVacio()) {
         <!-- Estado vacío inicial de bienvenida (RF-040 a RF-043, DESIGN.md §8) -->
         <app-gastos-vacio />
-      } @else if (gastos().length === 0) {
+      } @else if (gastos().length === 0 && tieneFiltrosActivos() && !cargando()) {
         <!-- Estado de búsqueda o filtro sin resultados: callejón sin salida (RF-043, RF-059, DESIGN.md §8) -->
         <div
           class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-12 flex flex-col items-center justify-center text-center"
           data-testid="estado-sin-coincidencias"
         >
-          <div
-            class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4 text-tertiary"
-            aria-hidden="true"
-          >
-            <svg
-              class="w-8 h-8 stroke-current fill-none stroke-[1.75]"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
-              <line x1="8" x2="14" y1="11" y2="11"></line>
-            </svg>
-          </div>
-          <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1">
+          <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">
             Ningún gasto coincide
           </h4>
           <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-4">
-            No se han encontrado gastos que coincidan con los filtros aplicados.
+            No se han encontrado gastos que coincidan con la búsqueda o los filtros aplicados.
           </p>
           <button
             type="button"
