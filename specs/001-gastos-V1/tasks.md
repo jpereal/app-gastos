@@ -417,7 +417,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-091, RF-092 · Dep: T080, T077
   ✓ Activar la edición desbloquea los campos; guardar aplica el cambio y actualiza los indicadores
 
-- [ ] **T082** · Borrado desde detalle y desde la lista
+- [x] **T082** · Borrado desde detalle y desde la lista
   `apps/web/src/app/features/gastos/` · Req: RF-060, RF-094 a RF-096 · Dep: T079, T078, T081
   *(Nota de revisión F3: la maquetación accesible del botón de menú ⋮ de 44x44px en la fila de gasto se adelantó inactiva en T071; en esta tarea se implementará el despliegue del menú y la acción de borrado)*
   ✓ Botón en el detalle y **menú de acciones en cada elemento de la lista, accesible con cursor y con dedo**; ambos piden confirmación

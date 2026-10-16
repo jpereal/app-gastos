@@ -321,6 +321,31 @@ export class GastosStore {
   }
 
   /**
+   * Elimina un gasto existente y recalcula de inmediato los indicadores y la lista (RF-066, RF-094 a RF-096).
+   */
+  async eliminarGasto(id: number): Promise<void> {
+    this.cargandoInterno.set(true);
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`${this.apiBaseUrl}/gastos/${id}`),
+      );
+
+      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
+      this.busquedaInterno.set('');
+      this.categoriaN1Interno.set(null);
+      this.categoriaN2Interno.set(null);
+      this.categoriaN3Interno.set(null);
+      this.desdeInterno.set(null);
+      this.hastaInterno.set(null);
+
+      // RF-033, RF-066 y RF-096: Recalcular indicadores y recargar la lista limpia desde el primer bloque
+      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+    } finally {
+      this.cargandoInterno.set(false);
+    }
+  }
+
+  /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
   establecerFiltros(filtros: Partial<GastosConsulta>): Promise<void> {

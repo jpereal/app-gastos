@@ -4,12 +4,15 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
 import type { Gasto } from '@gastos/shared';
 
+import { ConfirmService } from '../../../core/ui/confirm.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { GastosStore } from '../gastos.store';
@@ -166,21 +169,54 @@ import { VacioComponent } from './vacio.component';
                 </span>
               </button>
 
-              <!-- Menú de acciones ⋮ de 44x44px inactivo hasta Fase 4 (RF-060, T082, C5, C6) -->
-              <button
-                type="button"
-                disabled
-                aria-label="Acciones de gasto"
-                title="Acciones disponibles en Fase 4 (T082)"
-                class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary opacity-45 cursor-not-allowed rounded-full shrink-0"
-                [attr.data-testid]="'btn-acciones-' + gasto.idGasto"
-              >
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <circle cx="12" cy="5" r="1.5"></circle>
-                  <circle cx="12" cy="12" r="1.5"></circle>
-                  <circle cx="12" cy="19" r="1.5"></circle>
-                </svg>
-              </button>
+              <!-- Menú de acciones ⋮ de 44x44px (RF-060, T082, C5, C6) -->
+              <div class="relative shrink-0">
+                <button
+                  type="button"
+                  (click)="alternarMenuAcciones(gasto.idGasto, $event)"
+                  aria-label="Acciones de gasto"
+                  [attr.aria-expanded]="menuAbiertoId() === gasto.idGasto"
+                  class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary hover:text-on-surface hover:bg-surface-container rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+                  [attr.data-testid]="'btn-acciones-' + gasto.idGasto"
+                >
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <circle cx="12" cy="5" r="1.5"></circle>
+                    <circle cx="12" cy="12" r="1.5"></circle>
+                    <circle cx="12" cy="19" r="1.5"></circle>
+                  </svg>
+                </button>
+
+                @if (menuAbiertoId() === gasto.idGasto) {
+                  <!-- Capa invisible para cerrar el menú con clic fuera (accesible con dedo y ratón) -->
+                  <div
+                    class="fixed inset-0 z-10"
+                    (click)="cerrarMenuAcciones()"
+                  ></div>
+
+                  <div
+                    class="absolute right-0 top-11 z-20 min-w-[140px] bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container-high py-1 overflow-hidden"
+                    data-testid="menu-acciones-desplegable"
+                  >
+                    <button
+                      type="button"
+                      (click)="confirmarYEliminar(gasto, $event)"
+                      class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-error hover:bg-error-container/20 text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-error-container/20"
+                      [attr.data-testid]="'btn-eliminar-accion-' + gasto.idGasto"
+                    >
+                      <svg
+                        class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
+                        viewBox="0 0 24 24"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                      <span>Eliminar</span>
+                    </button>
+                  </div>
+                }
+              </div>
             </article>
           }
         </div>
@@ -206,6 +242,11 @@ export class ListaComponent {
   private readonly router = inject(Router);
   private readonly gastosStore = inject(GastosStore);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly notificacionService = inject(NotificacionService);
+  private readonly importePipe = new ImportePipe();
+
+  readonly menuAbiertoId = signal<number | null>(null);
 
   // Permite sobreescribir la lista si se pasa desde un componente padre
   readonly gastosEntrada = input<readonly Gasto[] | null>(null);
@@ -254,5 +295,47 @@ export class ListaComponent {
   sanitizarSvg(codCategoriaN1?: number | null): SafeHtml {
     const icono = obtenerIconoCategoria(codCategoriaN1);
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
+  }
+
+  alternarMenuAcciones(idGasto: number, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.menuAbiertoId() === idGasto) {
+      this.menuAbiertoId.set(null);
+    } else {
+      this.menuAbiertoId.set(idGasto);
+    }
+  }
+
+  cerrarMenuAcciones(): void {
+    this.menuAbiertoId.set(null);
+  }
+
+  async confirmarYEliminar(gasto: Gasto, event: MouseEvent): Promise<void> {
+    event.stopPropagation();
+    this.menuAbiertoId.set(null);
+
+    const importeFormateado = this.importePipe.transform(
+      gasto.valueGasto,
+      gasto.codMoneda,
+    );
+
+    const confirmado = await this.confirmService.confirmar({
+      titulo: '¿Eliminar este gasto?',
+      mensaje: `Se borrará «${gasto.dscGasto}» de ${importeFormateado}. No podrás recuperarlo.`,
+      textoConfirmar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      tipo: 'destructivo',
+    });
+
+    if (!confirmado) return;
+
+    try {
+      await this.gastosStore.eliminarGasto(gasto.idGasto);
+      this.notificacionService.mostrarExito('Gasto eliminado correctamente');
+    } catch {
+      this.notificacionService.mostrarError(
+        'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+      );
+    }
   }
 }

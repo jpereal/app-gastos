@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Gasto } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { ConfirmService } from '../../../core/ui/confirm.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { GastosStore } from '../gastos.store';
 import { ListaComponent } from './lista.component';
 
@@ -50,6 +52,7 @@ const GASTOS_PRUEBA: Gasto[] = [
 
 describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
   let fixture: ComponentFixture<ListaComponent>;
+  let component: ListaComponent;
   let router: Router;
 
   const mockGastos = signal<readonly Gasto[]>(GASTOS_PRUEBA);
@@ -61,6 +64,10 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
+  const mockEliminarGasto = vi.fn().mockResolvedValue(undefined);
+  const mockConfirmar = vi.fn().mockResolvedValue(true);
+  const mockMostrarExito = vi.fn();
+  const mockMostrarError = vi.fn();
 
   beforeEach(async () => {
     mockGastos.set(GASTOS_PRUEBA);
@@ -87,6 +94,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             cargarSiguienteBloque: mockCargarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
+            eliminarGasto: mockEliminarGasto,
           },
         },
         {
@@ -97,11 +105,25 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             ]),
           },
         },
+        {
+          provide: ConfirmService,
+          useValue: {
+            confirmar: mockConfirmar,
+          },
+        },
+        {
+          provide: NotificacionService,
+          useValue: {
+            mostrarExito: mockMostrarExito,
+            mostrarError: mockMostrarError,
+          },
+        },
       ],
     }).compileComponents();
 
     router = TestBed.inject(Router);
     fixture = TestBed.createComponent(ListaComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
@@ -135,14 +157,14 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(navigateSpy).toHaveBeenCalledWith(['/gastos', 101]);
   });
 
-  it('mantiene el menú de acciones ⋮ inactivo hasta su implementación en Fase 4 (RF-060, T082, C5)', () => {
+  it('el menú de acciones ⋮ está activo y disponible en cada elemento (RF-060, T082, C5)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const btnAccion = el.querySelector(
       '[data-testid="btn-acciones-101"]',
     ) as HTMLButtonElement;
 
     expect(btnAccion).toBeDefined();
-    expect(btnAccion.disabled).toBe(true);
+    expect(btnAccion.disabled).toBe(false);
   });
 
   it('muestra estado de error con botón de reintento si falla la carga de la lista (C1)', () => {
@@ -220,5 +242,56 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     btnLimpiar.click();
 
     expect(mockLimpiarFiltros).toHaveBeenCalled();
+  });
+
+  describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135)', () => {
+    it('despliega menú contextual de acciones al pulsar el botón ⋮ accesible con dedo y cursor (RF-060, RF-135)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      expect(btnAcciones).toBeTruthy();
+
+      btnAcciones.click();
+      fixture.detectChanges();
+
+      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      expect(menu).toBeTruthy();
+
+      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-accion-101"]') as HTMLButtonElement;
+      expect(btnEliminar).toBeTruthy();
+      expect(btnEliminar.textContent).toContain('Eliminar');
+    });
+
+    it('elimina el gasto desde la lista solicitando confirmación explícita (RF-060, RF-095)', async () => {
+      mockConfirmar.mockResolvedValue(true);
+      const el = fixture.nativeElement as HTMLElement;
+      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      btnAcciones.click();
+      fixture.detectChanges();
+
+      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockConfirmar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          titulo: '¿Eliminar este gasto?',
+          textoConfirmar: 'Eliminar',
+          tipo: 'destructivo',
+        }),
+      );
+      expect(mockEliminarGasto).toHaveBeenCalledWith(101);
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
+    });
+
+    it('no elimina el gasto si el usuario cancela la confirmación (RF-095)', async () => {
+      mockConfirmar.mockResolvedValue(false);
+      const el = fixture.nativeElement as HTMLElement;
+      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      btnAcciones.click();
+      fixture.detectChanges();
+
+      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockConfirmar).toHaveBeenCalled();
+      expect(mockEliminarGasto).not.toHaveBeenCalled();
+    });
   });
 });

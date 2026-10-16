@@ -20,7 +20,9 @@ import type { Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
+import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { ImportePipe } from '../../../shared/importe.pipe';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { GastosStore } from '../gastos.store';
 
@@ -139,6 +141,24 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
               data-testid="btn-cancelar"
             >
               Cancelar
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="confirmarYEliminar()"
+              aria-label="Eliminar gasto"
+              class="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-tertiary hover:text-error hover:bg-surface-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-error"
+              data-testid="btn-eliminar-cabecera"
+            >
+              <svg
+                class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                viewBox="0 0 24 24"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
             </button>
           }
         </div>
@@ -308,6 +328,14 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 >
                   Editar
                 </button>
+                <button
+                  type="button"
+                  (click)="confirmarYEliminar()"
+                  class="w-full h-11 rounded-xl text-error hover:bg-error-container/20 font-label-md text-label-md flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-error"
+                  data-testid="btn-eliminar-gasto"
+                >
+                  Eliminar gasto
+                </button>
               </div>
             } @else if (modo() === 'edicion') {
               <div class="mt-4 flex flex-col gap-3">
@@ -355,6 +383,8 @@ export class FormularioComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly catalogosService = inject(CatalogosService);
   private readonly notificacionService = inject(NotificacionService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly importePipe = new ImportePipe();
 
   get fechaHoy(): string {
     return obtenerFechaHoy();
@@ -468,6 +498,37 @@ export class FormularioComponent implements OnInit {
       }
     }
     void this.router.navigate(['/gastos']);
+  }
+
+  async confirmarYEliminar(): Promise<void> {
+    const gasto = this.gastoActual();
+    const id = this.idGasto();
+    if (!gasto || !id) return;
+
+    const importeFormateado = this.importePipe.transform(
+      gasto.valueGasto,
+      gasto.codMoneda,
+    );
+
+    const confirmado = await this.confirmService.confirmar({
+      titulo: '¿Eliminar este gasto?',
+      mensaje: `Se borrará «${gasto.dscGasto}» de ${importeFormateado}. No podrás recuperarlo.`,
+      textoConfirmar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      tipo: 'destructivo',
+    });
+
+    if (!confirmado) return;
+
+    try {
+      await this.gastosStore.eliminarGasto(id);
+      this.notificacionService.mostrarExito('Gasto eliminado correctamente');
+      void this.router.navigate(['/gastos']);
+    } catch {
+      this.notificacionService.mostrarError(
+        'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+      );
+    }
   }
 
   importeTocadoYConError(): boolean {

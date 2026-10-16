@@ -7,6 +7,7 @@ import type { Categoria, Gasto, Moneda, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
+import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { GastosStore } from '../gastos.store';
 import {
@@ -284,6 +285,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     let componentDetalle: FormularioComponent;
     const mockObtenerGastoPorId = vi.fn();
     const mockActualizarGasto = vi.fn();
+    const mockEliminarGasto = vi.fn();
+    const mockConfirmar = vi.fn();
 
     const GASTO_PRUEBA: Gasto = {
       idGasto: 101,
@@ -309,6 +312,10 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       mockObtenerGastoPorId.mockResolvedValue(GASTO_PRUEBA);
       mockActualizarGasto.mockReset();
       mockActualizarGasto.mockResolvedValue(GASTO_PRUEBA);
+      mockEliminarGasto.mockReset();
+      mockEliminarGasto.mockResolvedValue(undefined);
+      mockConfirmar.mockReset();
+      mockConfirmar.mockResolvedValue(true);
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
@@ -336,6 +343,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
               crearGasto: mockCrearGasto,
               obtenerGastoPorId: mockObtenerGastoPorId,
               actualizarGasto: mockActualizarGasto,
+              eliminarGasto: mockEliminarGasto,
             },
           },
           {
@@ -353,6 +361,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
             useValue: {
               mostrarExito: mockMostrarExito,
               mostrarError: mockMostrarError,
+            },
+          },
+          {
+            provide: ConfirmService,
+            useValue: {
+              confirmar: mockConfirmar,
             },
           },
         ],
@@ -498,6 +512,43 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         codCategoria: 20100,
       });
       expect(mockActualizarGasto).not.toHaveBeenCalled();
+    });
+
+    it('ofrece eliminar el gasto y solicita confirmación explícita (RF-094, RF-095)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-gasto"]') as HTMLButtonElement;
+      expect(btnEliminar).toBeTruthy();
+
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+
+      await componentDetalle.confirmarYEliminar();
+
+      expect(mockConfirmar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          titulo: '¿Eliminar este gasto?',
+          textoConfirmar: 'Eliminar',
+          tipo: 'destructivo',
+        }),
+      );
+      expect(mockEliminarGasto).toHaveBeenCalledWith(101);
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('no elimina el gasto si el usuario cancela en el diálogo de confirmación (RF-095)', async () => {
+      mockConfirmar.mockResolvedValue(false);
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+
+      await componentDetalle.confirmarYEliminar();
+
+      expect(mockConfirmar).toHaveBeenCalled();
+      expect(mockEliminarGasto).not.toHaveBeenCalled();
     });
   });
 });

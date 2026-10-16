@@ -447,6 +447,48 @@ describe('GastosStore (T069)', () => {
       expect(store.tieneFiltrosActivos()).toBe(false);
       expect(store.acumuladoMes()).toBe('50.00');
     });
+
+    it('eliminarGasto() elimina el gasto, limpia filtros y recarga indicadores y lista (RF-066, RF-094 a RF-096)', async () => {
+      // 1. Establecer filtros previos
+      const p1 = store.establecerFiltros({ busqueda: 'mercado' });
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p1;
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      // 2. Eliminar gasto
+      const p2 = store.eliminarGasto(1);
+      const deleteReq = httpMock.expectOne('http://localhost:3000/api/gastos/1');
+      expect(deleteReq.request.method).toBe('DELETE');
+      deleteReq.flush(null);
+      await Promise.resolve();
+
+      const resumenReq = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      const listaReq = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          !r.params.has('busqueda') &&
+          r.params.get('desplazamiento') === '0',
+      );
+
+      resumenReq.flush({
+        codMoneda: 'EUR',
+        periodos: [],
+      });
+      listaReq.flush({
+        total: 0,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [],
+      });
+
+      await p2;
+      expect(store.busqueda()).toBe('');
+      expect(store.tieneFiltrosActivos()).toBe(false);
+      expect(store.acumuladoMes()).toBe('0.00');
+    });
   });
 
   describe('Filtros (RF-055 a RF-059)', () => {
