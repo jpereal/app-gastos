@@ -212,6 +212,48 @@ describe('GastosRepository', () => {
     expect(resultado.valueGasto).toBe('14.50');
   });
 
+  it('actualizar modifica codCategoria y fechaGasto usando datos unchecked para claves foráneas', async () => {
+    prismaMock.gasto.updateMany.mockResolvedValue({ count: 1 });
+
+    const filaRaw: FilaGastoDb = {
+      id_gasto: 42n,
+      id_user: idUsuarioValido,
+      dsc_gasto: 'Menú del día',
+      value_gasto: new Prisma.Decimal('12.00'),
+      cod_moneda: 'EUR',
+      fecha_gasto: '2026-10-15',
+      cod_categoria: 20101,
+      created_at: new Date('2026-10-14T14:30:00.000Z'),
+      updated_at: new Date('2026-10-15T15:00:00.000Z'),
+      cod_categoria_n1: 20000,
+      dsc_categoria_n1: 'Alimentación',
+      cod_categoria_n2: 20100,
+      dsc_categoria_n2: 'Supermercado',
+      cod_categoria_n3: 20101,
+      dsc_categoria_n3: 'Fruta y verdura',
+    };
+
+    prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
+
+    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+      codCategoria: 20101,
+      fechaGasto: '2026-10-15',
+    });
+
+    expect(prismaMock.gasto.updateMany).toHaveBeenCalledWith({
+      where: {
+        idGasto: 42n,
+        idUser: idUsuarioValido,
+      },
+      data: {
+        codCategoria: 20101,
+        fechaGasto: new Date('2026-10-15T00:00:00.000Z'),
+      },
+    });
+
+    expect(resultado.codCategoria).toBe(20101);
+  });
+
   it('eliminar elimina con deleteMany filtrando por idGasto e idUser (Principio I)', async () => {
     prismaMock.gasto.deleteMany.mockResolvedValue({ count: 1 });
 

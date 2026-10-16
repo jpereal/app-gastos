@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
-import type { Gasto } from '@gastos/shared';
+import type { Gasto, GastoActualizacion } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { type FilaGastoDb, mapearFilaAGasto } from './gasto-db.mapeador';
@@ -14,12 +14,7 @@ export interface DatosCrearGasto {
   codCategoria: number;
 }
 
-export interface DatosActualizarGasto {
-  dscGasto?: string;
-  valueGasto?: string;
-  fechaGasto?: string;
-  codCategoria?: number;
-}
+export type DatosActualizarGasto = GastoActualizacion;
 
 /**
  * Repositorio del dominio de gastos (CONVENTIONS.md §3, Principio I).
@@ -97,7 +92,7 @@ export class GastosRepository {
     idGasto: number,
     cambios: DatosActualizarGasto,
   ): Promise<Gasto> {
-    const data: Prisma.GastoUpdateInput = {};
+    const data: Prisma.GastoUncheckedUpdateManyInput = {};
     if (cambios.dscGasto !== undefined) {
       data.dscGasto = cambios.dscGasto;
     }
