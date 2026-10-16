@@ -535,4 +535,128 @@ describe('GastosStore (T069)', () => {
       expect(store.tieneFiltrosActivos()).toBe(false);
     });
   });
+
+  describe('Cargar más y reinicio de paginación (T090, RF-053, RF-057, RF-058)', () => {
+    it('cargarSiguienteBloque() añade 20 conservando los filtros y la búsqueda activos (RF-053, RF-058)', async () => {
+      // 1. Establecer filtros y cargar primer bloque de 20
+      const p1 = store.establecerFiltros({
+        busqueda: 'restaurante',
+        categoria_n1: 1,
+        desde: '2026-01-01',
+        hasta: '2026-10-15',
+      });
+
+      const r1 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '0' &&
+          r.params.get('limite') === '20' &&
+          r.params.get('busqueda') === 'restaurante' &&
+          r.params.get('categoria_n1') === '1' &&
+          r.params.get('desde') === '2026-01-01' &&
+          r.params.get('hasta') === '2026-10-15',
+      );
+
+      const bloque1 = Array.from({ length: 20 }, (_, i) => ({
+        ...GASTO_PRUEBA_1,
+        idGasto: i + 1,
+      }));
+      r1.flush({ total: 45, desplazamiento: 0, limite: 20, datos: bloque1 });
+      await p1;
+
+      expect(store.gastos()).toHaveLength(20);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.tieneMas()).toBe(true);
+
+      // 2. Cargar siguiente bloque ("Ver más")
+      const p2 = store.cargarSiguienteBloque();
+
+      const r2 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '20' &&
+          r.params.get('limite') === '20' &&
+          r.params.get('busqueda') === 'restaurante' &&
+          r.params.get('categoria_n1') === '1' &&
+          r.params.get('desde') === '2026-01-01' &&
+          r.params.get('hasta') === '2026-10-15',
+      );
+
+      const bloque2 = Array.from({ length: 20 }, (_, i) => ({
+        ...GASTO_PRUEBA_2,
+        idGasto: i + 21,
+      }));
+      r2.flush({ total: 45, desplazamiento: 20, limite: 20, datos: bloque2 });
+      await p2;
+
+      // Se han añadido 20 conservando los 20 anteriores (total 40)
+      expect(store.gastos()).toHaveLength(40);
+      expect(store.desplazamiento()).toBe(20);
+      expect(store.tieneMas()).toBe(true);
+    });
+
+    it('cambiar un filtro o la búsqueda reinicia al primer bloque con desplazamiento 0 (RF-057)', async () => {
+      // 1. Simular lista con 40 elementos y desplazamiento 20
+      const p1 = store.cargarPrimerBloque();
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({
+        total: 45,
+        desplazamiento: 0,
+        limite: 20,
+        datos: Array.from({ length: 20 }, (_, i) => ({ ...GASTO_PRUEBA_1, idGasto: i + 1 })),
+      });
+      await p1;
+
+      const p2 = store.cargarSiguienteBloque();
+      const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r2.flush({
+        total: 45,
+        desplazamiento: 20,
+        limite: 20,
+        datos: Array.from({ length: 20 }, (_, i) => ({ ...GASTO_PRUEBA_2, idGasto: i + 21 })),
+      });
+      await p2;
+      expect(store.gastos()).toHaveLength(40);
+      expect(store.desplazamiento()).toBe(20);
+
+      // 2. Modificar la búsqueda: debe reiniciar a desplazamiento 0 y reemplazar los elementos
+      const p3 = store.establecerFiltros({ busqueda: 'gasolina' });
+      const r3 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '0' &&
+          r.params.get('busqueda') === 'gasolina',
+      );
+      r3.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_1, idGasto: 99, dscGasto: 'Gasolina' }],
+      });
+      await p3;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.tieneMas()).toBe(false);
+
+      // 3. Modificar un filtro de categoría: también reinicia a desplazamiento 0
+      const p4 = store.establecerFiltros({ categoria_n1: 3 });
+      const r4 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '0' &&
+          r.params.get('categoria_n1') === '3',
+      );
+      r4.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_2, idGasto: 100 }],
+      });
+      await p4;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.desplazamiento()).toBe(0);
+    });
+  });
 });

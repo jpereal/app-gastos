@@ -456,12 +456,12 @@ para construir las imágenes.
   *(Nota de revisión F3: el botón de acceso al panel de filtros en la cabecera de la lista se adelantó inactivo en T071/T072; en esta tarea se desarrollará la hoja inferior y la aplicación de filtros)*
   ✓ Rango de fechas y tres selectores de categoría en cascada, resueltos en memoria
 
-- [ ] **T089** · Buscador
+- [x] **T089** · Buscador
   `apps/web/src/app/features/gastos/lista/buscador.component.ts` · Req: RF-054 · Dep: T087
   *(Nota de revisión F3: el botón de acceso al buscador en la cabecera de la lista se adelantó inactivo en T071/T072; en esta tarea se desarrollará el campo de búsqueda con retardo)*
   ✓ Campo de búsqueda con retardo antes de consultar, para no lanzar una petición por tecla
 
-- [ ] **T090** · Cargar más y reinicio de paginación
+- [x] **T090** · Cargar más y reinicio de paginación
   `apps/web/src/app/features/gastos/gastos.store.ts` · Req: RF-053, RF-057, RF-058 · Dep: T088, T089
   *(Nota de revisión F3: lógica de paginación y reinicio adelantada en T069; en Fase 5 se verifica en conjunto con componentes de UI)*
   ✓ "Ver más" añade 20 **conservando** filtros; cambiar un filtro o la búsqueda **reinicia** al primer bloque
