@@ -431,7 +431,7 @@ para construir las imágenes.
 
 ## Fase 5 · Búsqueda, filtros y paginación
 
-- [ ] **T084** · Filtros por nivel de categoría
+- [x] **T084** · Filtros por nivel de categoría
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-062, RF-064, RN-013 · Dep: T065
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ Filtra **contra las columnas de nivel de la vista**; filtrar por "Alimentación" devuelve también los gastos de "Fruta y verdura"

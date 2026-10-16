@@ -122,4 +122,82 @@ describe('ListaRepository (T065)', () => {
     expect(resultado.total).toBe(0);
     expect(resultado.datos).toEqual([]);
   });
+
+  it('filtra contra las columnas de nivel de v_categoria_plana de modo que filtrar por Alimentacion devuelve tambien gastos de Fruta y verdura (T084 criterio ✓, RF-055, RF-062, RF-064, RN-013)', async () => {
+    // Gasto en Fruta y verdura (nivel 3, cod 20101) con padre Supermercado (20100) y abuelo Alimentacion (20000)
+    const gastoFrutaYVerdura = {
+      id_gasto: 205n,
+      id_user: idUsuario,
+      dsc_gasto: 'Manzanas y peras',
+      value_gasto: new Prisma.Decimal('6.50'),
+      cod_moneda: 'EUR',
+      fecha_gasto: '2026-10-16',
+      cod_categoria: 20101, // Nivel 3
+      created_at: new Date('2026-10-16T09:00:00.000Z'),
+      updated_at: new Date('2026-10-16T09:00:00.000Z'),
+      cod_categoria_n1: 20000,
+      dsc_categoria_n1: 'Alimentación',
+      cod_categoria_n2: 20100,
+      dsc_categoria_n2: 'Supermercado',
+      cod_categoria_n3: 20101,
+      dsc_categoria_n3: 'Fruta y verdura',
+    };
+
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([gastoFrutaYVerdura])
+      .mockResolvedValueOnce([{ total: 1n }]);
+
+    // Filtrar por categoría N1 (Alimentación: 20000)
+    const resultado = await repository.listar(idUsuario, {
+      categoriaN1: 20000,
+    });
+
+    expect(resultado.total).toBe(1);
+    expect(resultado.datos).toHaveLength(1);
+    expect(resultado.datos[0].codCategoria).toBe(20101); // Es de Fruta y verdura
+    expect(resultado.datos[0].categoria.codN1).toBe(20000); // Pertenece a Alimentación en N1
+    expect(resultado.datos[0].categoria.dscN1).toBe('Alimentación');
+    expect(resultado.datos[0].categoria.codN3).toBe(20101);
+    expect(resultado.datos[0].categoria.dscN3).toBe('Fruta y verdura');
+
+    // Comprobar que las consultas filtran contra v.cod_categoria_n1 y no contra g.cod_categoria
+    const llamadaDatos = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamadaDatos[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    expect(sqlTexto).toContain('v.cod_categoria_n1 =');
+    expect(sqlTexto).not.toContain('g.cod_categoria =');
+
+    const valores = Array.isArray(primerArg) ? llamadaDatos.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamadaDatos.slice(1));
+    expect(valores).toContain(20000);
+  });
+
+  it('permite combinar filtros de niveles de categoría simultáneamente con AND (RF-064)', async () => {
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 0n }]);
+
+    await repository.listar(idUsuario, {
+      categoriaN1: 20000,
+      categoriaN2: 20100,
+      categoriaN3: 20101,
+    });
+
+    const llamada = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamada[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    expect(sqlTexto).toContain('v.cod_categoria_n1 =');
+    expect(sqlTexto).toContain('v.cod_categoria_n2 =');
+    expect(sqlTexto).toContain('v.cod_categoria_n3 =');
+
+    const valores = Array.isArray(primerArg) ? llamada.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamada.slice(1));
+    expect(valores).toContain(20000);
+    expect(valores).toContain(20100);
+    expect(valores).toContain(20101);
+  });
 });
