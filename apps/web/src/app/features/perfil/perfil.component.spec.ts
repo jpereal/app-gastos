@@ -1,16 +1,17 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Pais, Moneda, UsuarioPerfil } from '@gastos/shared';
-import { PerfilComponent } from './perfil.component';
-import { PerfilService } from './perfil.service';
+import type { Moneda, Pais, UsuarioPerfil } from '@gastos/shared';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
+import { NotificacionService } from '../../core/ui/notificacion.service';
+import { PerfilComponent } from './perfil.component';
+import { PerfilService } from './perfil.service';
 
-describe('PerfilComponent (T096)', () => {
+describe('PerfilComponent (T096, T097, T098, T099)', () => {
   let component: PerfilComponent;
   let fixture: ComponentFixture<PerfilComponent>;
   let router: Router;
@@ -20,12 +21,15 @@ describe('PerfilComponent (T096)', () => {
   };
   let authServiceMock: {
     usuarioActual: ReturnType<typeof signal<UsuarioPerfil | null>>;
-    cerrarSesion: ReturnType<typeof vi.fn>;
   };
   let catalogosServiceMock: {
     cargarCatalogos: ReturnType<typeof vi.fn>;
     paises: ReturnType<typeof signal<readonly Pais[]>>;
     monedas: ReturnType<typeof signal<readonly Moneda[]>>;
+  };
+  let notificacionServiceMock: {
+    mostrarExito: ReturnType<typeof vi.fn>;
+    mostrarError: ReturnType<typeof vi.fn>;
   };
 
   const perfilMock: UsuarioPerfil = {
@@ -45,7 +49,6 @@ describe('PerfilComponent (T096)', () => {
     };
     authServiceMock = {
       usuarioActual: signal<UsuarioPerfil | null>(perfilMock),
-      cerrarSesion: vi.fn().mockReturnValue(of(undefined)),
     };
     catalogosServiceMock = {
       cargarCatalogos: vi.fn().mockResolvedValue(undefined),
@@ -58,6 +61,10 @@ describe('PerfilComponent (T096)', () => {
         { codMoneda: 'USD', dscMoneda: 'Dólar', simbolo: '$' },
       ]),
     };
+    notificacionServiceMock = {
+      mostrarExito: vi.fn(),
+      mostrarError: vi.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [PerfilComponent],
@@ -66,6 +73,7 @@ describe('PerfilComponent (T096)', () => {
         { provide: PerfilService, useValue: perfilServiceMock },
         { provide: AuthService, useValue: authServiceMock },
         { provide: CatalogosService, useValue: catalogosServiceMock },
+        { provide: NotificacionService, useValue: notificacionServiceMock },
       ],
     }).compileComponents();
 
@@ -77,7 +85,7 @@ describe('PerfilComponent (T096)', () => {
     fixture.detectChanges();
   });
 
-  it('presenta los datos en modo consulta según RF-100 y RF-101', () => {
+  it('presenta los datos en modo consulta con fecha completa (RF-100, RF-101, H-12)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     const emailEl = compiled.querySelector('[data-testid="perfil-email"]');
@@ -94,10 +102,23 @@ describe('PerfilComponent (T096)', () => {
     expect(sexoEl?.textContent?.trim()).toBe('Mujer');
     expect(paisEl?.textContent?.trim()).toBe('España');
     expect(monedaEl?.textContent?.trim()).toBe('Euro (€)');
-    expect(fechaEl?.textContent?.trim()).toContain('2026');
+    // Formato de fecha completo en castellano (H-12)
+    expect(fechaEl?.textContent?.trim()).toMatch(/28 de septiembre de 2026/i);
 
     // En modo consulta no hay campos <input> para edición
     expect(compiled.querySelector('input')).toBeNull();
+  });
+
+  it('muestra un único avatar de 44px en la sección de identidad sin avatar secundario en cabecera (DESIGN.md §8, H-04)', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const cabecera = compiled.querySelector('header');
+    // La cabecera no debe contener un avatar circular con la inicial
+    expect(cabecera?.querySelector('.bg-primary, .bg-primary-fixed')).toBeNull();
+
+    // La sección de identidad sí tiene el único avatar
+    const avatarIdentidad = compiled.querySelector('section .rounded-full.bg-primary-fixed');
+    expect(avatarIdentidad).not.toBeNull();
+    expect(avatarIdentidad?.textContent?.trim()).toBe('M');
   });
 
   it('correo y moneda están marcados visiblemente como no editables (RF-102, RF-103)', () => {
@@ -118,10 +139,13 @@ describe('PerfilComponent (T096)', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/gastos']);
   });
 
-  it('cerrar sesión llama al servicio y navega a la landing', () => {
-    component.cerrarSesion();
-    expect(authServiceMock.cerrarSesion).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/']);
+  it('gestiona error si falla la carga del perfil (H-11, RF-130)', () => {
+    perfilServiceMock.obtenerPerfil.mockReturnValue(throwError(() => new Error('Error al cargar')));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.errorCarga()).toBe('No se ha podido cargar el perfil');
+    expect(notificacionServiceMock.mostrarError).toHaveBeenCalled();
   });
 
   it('al activar edición muestra los campos editables y no muestra Guardar si no hay cambios (RF-104, RF-105)', () => {
@@ -221,4 +245,3 @@ describe('PerfilComponent (T096)', () => {
     expect(fixture.nativeElement.querySelector('app-baja-cuenta-modal')).toBeNull();
   });
 });
-

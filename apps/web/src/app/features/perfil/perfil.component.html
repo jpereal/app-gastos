@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col">
-  <!-- Cabecera fija (DESIGN.md §8) -->
+  <!-- Cabecera fija sin avatar redundante (DESIGN.md §8) -->
   <header
     class="fixed top-0 inset-x-0 z-30 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"
   >
@@ -8,7 +8,7 @@
         type="button"
         aria-label="Volver"
         (click)="volver()"
-        class="w-11 h-11 flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full"
+        class="w-11 h-11 flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full cursor-pointer"
       >
         <svg class="w-6 h-6 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -21,26 +21,24 @@
         </h1>
       </div>
 
-      <!-- Avatar indicador en cabecera -->
-      <div class="flex items-center">
-        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-md text-label-md">
-          {{ inicial() }}
-        </div>
-      </div>
+      <!-- Espacio reservado para equilibrar la cabecera sin avatar secundario redundante (DESIGN.md §8) -->
+      <div class="w-11 h-11 pointer-events-none" aria-hidden="true"></div>
     </div>
   </header>
 
   <!-- Contenido principal -->
   <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
     <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
-      <!-- Identidad de usuario sin textos de relleno (RF-100, DESIGN.md §4) -->
+      @if (errorCarga()) {
+        <app-mensaje [texto]="errorCarga()" tipo="error" />
+      }
+
+      <!-- Identidad de usuario: un único avatar alineado con DESIGN.md §8 (44px, primary-fixed, texto en primary) -->
       <section class="flex flex-col items-center justify-center pt-space-xs text-center">
         <div
-          class="w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center shadow-sm select-none"
+          class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm font-semibold select-none shadow-sm"
         >
-          <span class="font-headline-lg text-headline-lg text-on-primary-fixed font-semibold">
-            {{ inicial() }}
-          </span>
+          {{ inicial() }}
         </div>
         <h2 class="mt-space-sm font-headline-md text-headline-md text-on-surface font-semibold">
           {{ perfil()?.nombre ?? 'Usuario' }}
@@ -135,7 +133,7 @@
 
           <div class="h-px bg-surface-variant w-full my-1"></div>
 
-          <!-- Fila 7: Miembro desde (RF-100) -->
+          <!-- Fila 7: Fecha de alta completa en castellano (RF-100, H-12) -->
           <div class="py-3 flex flex-col justify-center">
             <span class="font-label-sm text-label-sm text-tertiary">Miembro desde</span>
             <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-fecha-alta">
@@ -144,13 +142,13 @@
           </div>
         </section>
 
-        <!-- Lista de acciones estándar (DESIGN.md §4, §8) -->
+        <!-- Lista de acciones estándar (DESIGN.md §4, §8; sin cierre de sesión redundante según RF-035, H-10) -->
         <section aria-label="Acciones de cuenta" class="flex flex-col gap-space-sm">
           <div class="bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
             <button
               type="button"
               (click)="iniciarEdicion()"
-              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               data-testid="btn-editar-datos"
             >
               <div class="flex items-center gap-3">
@@ -171,7 +169,7 @@
             <button
               type="button"
               (click)="abrirCambioPassword()"
-              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               data-testid="btn-cambiar-password"
             >
               <div class="flex items-center gap-3">
@@ -186,27 +184,6 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
             </button>
-
-            <div class="h-px bg-surface-variant w-full ml-14 pr-14"></div>
-
-            <button
-              type="button"
-              (click)="cerrarSesion()"
-              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              data-testid="btn-cerrar-sesion"
-            >
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </div>
-                <span class="font-body-md text-body-md text-on-surface font-medium">Cerrar sesión</span>
-              </div>
-              <svg class="w-5 h-5 text-tertiary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
           </div>
         </section>
 
@@ -215,7 +192,7 @@
           <button
             type="button"
             (click)="abrirBajaCuenta()"
-            class="w-full min-h-[52px] bg-surface-container-lowest hover:bg-error-container/30 active:bg-error-container/50 px-space-md py-3 rounded-xl shadow-sm flex items-center justify-between text-left transition-colors focus:outline-none focus:ring-2 focus:ring-error"
+            class="w-full min-h-[52px] bg-surface-container-lowest hover:bg-error-container/30 active:bg-error-container/50 px-space-md py-3 rounded-xl shadow-sm flex items-center justify-between text-left transition-colors focus:outline-none focus:ring-2 focus:ring-error cursor-pointer"
             data-testid="btn-eliminar-cuenta"
           >
             <div class="flex items-center gap-3">
@@ -232,16 +209,10 @@
           </button>
         </section>
       } @else {
-        <!-- Formulario de edición (RF-104, RF-105, RF-106) -->
+        <!-- Formulario de edición con componentes compartidos (H-02, H-03, H-06, H-07, RF-104, RF-105) -->
         <form [formGroup]="form" (ngSubmit)="guardarEdicion()" class="flex flex-col gap-space-lg">
           @if (errorEdicion()) {
-            <div
-              class="p-3 rounded-xl bg-error-container text-on-error-container text-body-sm font-medium"
-              role="alert"
-              data-testid="error-edicion-alerta"
-            >
-              {{ errorEdicion() }}
-            </div>
+            <app-mensaje [texto]="errorEdicion()" tipo="error" />
           }
 
           <section
@@ -269,65 +240,73 @@
 
             <div class="h-px bg-surface-variant w-full"></div>
 
-            <!-- Campo Nombre (RF-104, RF-106) -->
-            <div class="flex flex-col">
-              <label for="perfil-input-nombre" class="font-label-sm text-label-sm text-tertiary">Nombre *</label>
+            <!-- Campo Nombre (RF-104, RF-106, DESIGN.md §8) -->
+            <app-form-field
+              etiqueta="Nombre"
+              idCampo="perfil-input-nombre"
+              [mensajeError]="form.controls.nombre.touched && form.controls.nombre.invalid ? 'El nombre es obligatorio (máx. 80 caracteres)' : null"
+            >
               <input
                 id="perfil-input-nombre"
                 type="text"
                 formControlName="nombre"
                 data-testid="input-nombre"
-                class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary mt-1 border border-outline-variant/60"
+                [class]="obtenerClasesControl(form.controls.nombre.touched && form.controls.nombre.invalid)"
               />
-              @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-                <span class="text-caption text-error mt-1" data-testid="error-nombre">
-                  El nombre es obligatorio (máx. 80 caracteres)
-                </span>
-              }
-            </div>
+            </app-form-field>
 
-            <!-- Campo Apellidos (RF-104, RF-106) -->
-            <div class="flex flex-col">
-              <label for="perfil-input-apellidos" class="font-label-sm text-label-sm text-tertiary">Apellidos</label>
+            <!-- Campo Apellidos (RF-104, RF-106, DESIGN.md §8) -->
+            <app-form-field
+              etiqueta="Apellidos"
+              idCampo="perfil-input-apellidos"
+              [esOpcional]="true"
+              [mensajeError]="form.controls.apellidos.touched && form.controls.apellidos.invalid ? 'Máximo 120 caracteres' : null"
+            >
               <input
                 id="perfil-input-apellidos"
                 type="text"
                 formControlName="apellidos"
                 data-testid="input-apellidos"
-                class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary mt-1 border border-outline-variant/60"
+                [class]="obtenerClasesControl(form.controls.apellidos.touched && form.controls.apellidos.invalid)"
               />
-            </div>
+            </app-form-field>
 
-            <!-- Campo Sexo (RF-104, RF-106) -->
-            <div class="flex flex-col">
-              <label for="perfil-select-sexo" class="font-label-sm text-label-sm text-tertiary">Sexo</label>
+            <!-- Campo Sexo (RF-104, RF-106, DESIGN.md §8) -->
+            <app-form-field
+              etiqueta="Sexo"
+              idCampo="perfil-select-sexo"
+              [esOpcional]="true"
+            >
               <select
                 id="perfil-select-sexo"
                 formControlName="codSexo"
                 data-testid="select-sexo"
-                class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary mt-1 border border-outline-variant/60"
+                [class]="obtenerClasesControl(false)"
               >
                 <option [ngValue]="null">Sin indicar</option>
                 @for (op of opcionesSexo; track op.codigo) {
                   <option [ngValue]="op.codigo">{{ op.descripcion }}</option>
                 }
               </select>
-            </div>
+            </app-form-field>
 
-            <!-- Campo País (RF-104, RF-106) -->
-            <div class="flex flex-col">
-              <label for="perfil-select-pais" class="font-label-sm text-label-sm text-tertiary">País *</label>
+            <!-- Campo País (RF-104, RF-106, DESIGN.md §8) -->
+            <app-form-field
+              etiqueta="País"
+              idCampo="perfil-select-pais"
+              [mensajeError]="form.controls.codPais.touched && form.controls.codPais.invalid ? 'El país es obligatorio' : null"
+            >
               <select
                 id="perfil-select-pais"
                 formControlName="codPais"
                 data-testid="select-pais"
-                class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary mt-1 border border-outline-variant/60"
+                [class]="obtenerClasesControl(form.controls.codPais.touched && form.controls.codPais.invalid)"
               >
                 @for (p of paisesDisponibles(); track p.codPais) {
                   <option [value]="p.codPais">{{ p.dscPais }}</option>
                 }
               </select>
-            </div>
+            </app-form-field>
 
             <div class="h-px bg-surface-variant w-full"></div>
 
@@ -351,30 +330,34 @@
             </div>
           </section>
 
-          <!-- Botones de acción: botón secundario primero, Guardar condicionado a cambios pendientes (RF-105) -->
+          <!-- Botones de acción: secundario primero, Guardar condicionado a cambios pendientes (RF-105, H-06) -->
           <div class="flex items-center gap-3 justify-end pt-2">
-            <button
-              type="button"
-              (click)="cancelarEdicion()"
-              class="min-h-[48px] px-6 rounded-full bg-surface-container-high text-on-surface font-headline-sm text-headline-sm font-semibold hover:bg-surface-variant transition-colors"
-              data-testid="btn-cancelar-edicion"
-            >
-              Cancelar
-            </button>
+            <div class="flex-1 sm:flex-initial">
+              <app-boton
+                variante="secundario"
+                tipo="button"
+                (pulsado)="cancelarEdicion()"
+                data-testid="btn-cancelar-edicion"
+              >
+                Cancelar
+              </app-boton>
+            </div>
 
             @if (hayCambiosPendientes()) {
-              <button
-                type="submit"
-                [disabled]="form.invalid || guardando()"
-                class="min-h-[48px] px-6 rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm font-semibold hover:bg-primary/90 active:bg-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                data-testid="btn-guardar-perfil"
-              >
-                @if (guardando()) {
-                  <span>Guardando...</span>
-                } @else {
-                  <span>Guardar cambios</span>
-                }
-              </button>
+              <div class="flex-1 sm:flex-initial">
+                <app-boton
+                  variante="primario"
+                  tipo="submit"
+                  [estaDeshabilitado]="form.invalid || guardando()"
+                  data-testid="btn-guardar-perfil"
+                >
+                  @if (guardando()) {
+                    <span>Guardando...</span>
+                  } @else {
+                    <span>Guardar cambios</span>
+                  }
+                </app-boton>
+              </div>
             }
           </div>
         </form>

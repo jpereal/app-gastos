@@ -1,4 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@gastos/shared';
@@ -6,6 +7,12 @@ import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@ga
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { BotonComponent } from '../../shared/boton/boton.component';
+import {
+  FormFieldComponent,
+  obtenerClasesControlFormulario,
+} from '../../shared/form-field/form-field.component';
+import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { BajaCuentaModalComponent } from './baja/baja-cuenta-modal.component';
 import { CambioPasswordModalComponent } from './password/cambio-password-modal.component';
 import { PerfilService } from './perfil.service';
@@ -18,7 +25,14 @@ import { PerfilService } from './perfil.service';
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [ReactiveFormsModule, CambioPasswordModalComponent, BajaCuentaModalComponent],
+  imports: [
+    ReactiveFormsModule,
+    BotonComponent,
+    FormFieldComponent,
+    MensajeComponent,
+    CambioPasswordModalComponent,
+    BajaCuentaModalComponent,
+  ],
   templateUrl: './perfil.component.html',
 })
 export class PerfilComponent implements OnInit {
@@ -27,16 +41,19 @@ export class PerfilComponent implements OnInit {
   private readonly catalogosService = inject(CatalogosService);
   private readonly perfilService = inject(PerfilService);
   private readonly notificacionService = inject(NotificacionService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly perfil = signal<UsuarioPerfil | null>(this.authService.usuarioActual());
   readonly modoEdicion = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
+  readonly errorCarga = signal<string | null>(null);
   readonly errorEdicion = signal<string | null>(null);
   readonly mostrarModalPassword = signal<boolean>(false);
   readonly mostrarModalBaja = signal<boolean>(false);
 
   readonly opcionesSexo = OPCIONES_SEXO;
   readonly paisesDisponibles = this.catalogosService.paises;
+  readonly obtenerClasesControl = obtenerClasesControlFormulario;
 
   readonly form = new FormGroup({
     nombre: new FormControl('', {
@@ -61,11 +78,11 @@ export class PerfilComponent implements OnInit {
   });
 
   readonly sexoDescripcion = computed(() => {
-    const cod = this.perfil()?.codSexo;
-    if (cod === null || cod === undefined) {
+    const codigoSexo = this.perfil()?.codSexo;
+    if (codigoSexo === null || codigoSexo === undefined) {
       return 'Sin indicar';
     }
-    const opcion = OPCIONES_SEXO.find((s) => s.codigo === cod);
+    const opcion = OPCIONES_SEXO.find((s) => s.codigo === codigoSexo);
     return opcion?.descripcion ?? 'Sin indicar';
   });
 
@@ -94,6 +111,7 @@ export class PerfilComponent implements OnInit {
     }
     try {
       return new Intl.DateTimeFormat('es-ES', {
+        day: 'numeric',
         month: 'long',
         year: 'numeric',
       }).format(new Date(fecha));
@@ -110,31 +128,37 @@ export class PerfilComponent implements OnInit {
     if (!actual) {
       return false;
     }
-    const val = this.valoresFormulario();
-    const nombreCambio = val.nombre.trim() !== actual.nombre.trim();
+    const valores = this.valoresFormulario();
+    const nombreCambio = valores.nombre.trim() !== actual.nombre.trim();
     const apellidosActual = (actual.apellidos ?? '').trim();
-    const apellidosNuevo = (val.apellidos ?? '').trim();
+    const apellidosNuevo = (valores.apellidos ?? '').trim();
     const apellidosCambio = apellidosActual !== apellidosNuevo;
     const sexoActual = actual.codSexo ?? null;
     const sexoNuevo =
-      val.codSexo === null || val.codSexo === undefined || String(val.codSexo) === ''
+      valores.codSexo === null || valores.codSexo === undefined || String(valores.codSexo) === ''
         ? null
-        : Number(val.codSexo);
+        : Number(valores.codSexo);
     const sexoCambio = sexoActual !== sexoNuevo;
     const paisCambio =
-      (val.codPais ?? '').trim().toUpperCase() !== actual.codPais.trim().toUpperCase();
+      (valores.codPais ?? '').trim().toUpperCase() !== actual.codPais.trim().toUpperCase();
 
     return nombreCambio || apellidosCambio || sexoCambio || paisCambio;
   });
 
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
-    this.form.valueChanges.subscribe(() => {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.valoresFormulario.set(this.form.getRawValue());
     });
     this.perfilService.obtenerPerfil().subscribe({
       next: (perfil) => {
         this.perfil.set(perfil);
+        this.errorCarga.set(null);
+      },
+      error: () => {
+        const mensaje = 'No se ha podido cargar el perfil';
+        this.errorCarga.set(mensaje);
+        this.notificacionService.mostrarError(mensaje);
       },
     });
   }
@@ -144,13 +168,13 @@ export class PerfilComponent implements OnInit {
   }
 
   iniciarEdicion(): void {
-    const p = this.perfil();
-    if (p) {
+    const perfilActual = this.perfil();
+    if (perfilActual) {
       this.form.setValue({
-        nombre: p.nombre,
-        apellidos: p.apellidos ?? '',
-        codSexo: p.codSexo ?? null,
-        codPais: p.codPais,
+        nombre: perfilActual.nombre,
+        apellidos: perfilActual.apellidos ?? '',
+        codSexo: perfilActual.codSexo ?? null,
+        codPais: perfilActual.codPais,
       });
       this.valoresFormulario.set(this.form.getRawValue());
     }
@@ -159,13 +183,13 @@ export class PerfilComponent implements OnInit {
   }
 
   cancelarEdicion(): void {
-    const p = this.perfil();
-    if (p) {
+    const perfilActual = this.perfil();
+    if (perfilActual) {
       this.form.setValue({
-        nombre: p.nombre,
-        apellidos: p.apellidos ?? '',
-        codSexo: p.codSexo ?? null,
-        codPais: p.codPais,
+        nombre: perfilActual.nombre,
+        apellidos: perfilActual.apellidos ?? '',
+        codSexo: perfilActual.codSexo ?? null,
+        codPais: perfilActual.codPais,
       });
       this.valoresFormulario.set(this.form.getRawValue());
     }
@@ -180,15 +204,17 @@ export class PerfilComponent implements OnInit {
     this.guardando.set(true);
     this.errorEdicion.set(null);
 
-    const raw = this.form.getRawValue();
+    const valoresFormulario = this.form.getRawValue();
     const peticion: PerfilActualizacion = {
-      nombre: raw.nombre.trim(),
-      apellidos: raw.apellidos?.trim() || null,
+      nombre: valoresFormulario.nombre.trim(),
+      apellidos: valoresFormulario.apellidos?.trim() || null,
       codSexo:
-        raw.codSexo === null || raw.codSexo === undefined || String(raw.codSexo) === ''
+        valoresFormulario.codSexo === null ||
+        valoresFormulario.codSexo === undefined ||
+        String(valoresFormulario.codSexo) === ''
           ? null
-          : Number(raw.codSexo),
-      codPais: raw.codPais.trim().toUpperCase(),
+          : Number(valoresFormulario.codSexo),
+      codPais: valoresFormulario.codPais.trim().toUpperCase(),
     };
 
     this.perfilService.actualizarPerfil(peticion).subscribe({
@@ -223,16 +249,5 @@ export class PerfilComponent implements OnInit {
 
   cerrarModalBaja(): void {
     this.mostrarModalBaja.set(false);
-  }
-
-  cerrarSesion(): void {
-    this.authService.cerrarSesion().subscribe({
-      next: () => {
-        void this.router.navigate(['/']);
-      },
-      error: () => {
-        void this.router.navigate(['/']);
-      },
-    });
   }
 }
