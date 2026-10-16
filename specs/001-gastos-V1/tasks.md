@@ -474,7 +474,7 @@ para construir las imágenes.
 
 ## Fase 6 · Perfil y cuenta
 
-- [ ] **T092** · Lectura del perfil
+- [x] **T092** · Lectura del perfil
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-100 · Dep: T039
   ✓ `GET /usuarios/me` devuelve el perfil; **no existe `GET /usuarios/{id}`**
 
