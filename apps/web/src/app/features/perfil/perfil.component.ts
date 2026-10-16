@@ -6,18 +6,19 @@ import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@ga
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { BajaCuentaModalComponent } from './baja/baja-cuenta-modal.component';
 import { CambioPasswordModalComponent } from './password/cambio-password-modal.component';
 import { PerfilService } from './perfil.service';
 
 /**
- * Vista de perfil del usuario (RF-100 a RF-106, T096, T097, T098).
+ * Vista de perfil del usuario (RF-100 a RF-106, T096, T097, T098, T099).
  * Presenta los datos inicialmente en modo consulta, y permite activar el modo edición
  * donde la acción de guardar solo está visible cuando hay cambios pendientes (RF-105).
  */
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [ReactiveFormsModule, CambioPasswordModalComponent],
+  imports: [ReactiveFormsModule, CambioPasswordModalComponent, BajaCuentaModalComponent],
   templateUrl: './perfil.component.html',
 })
 export class PerfilComponent implements OnInit {
@@ -32,6 +33,7 @@ export class PerfilComponent implements OnInit {
   readonly guardando = signal<boolean>(false);
   readonly errorEdicion = signal<string | null>(null);
   readonly mostrarModalPassword = signal<boolean>(false);
+  readonly mostrarModalBaja = signal<boolean>(false);
 
   readonly opcionesSexo = OPCIONES_SEXO;
   readonly paisesDisponibles = this.catalogosService.paises;
@@ -216,7 +218,11 @@ export class PerfilComponent implements OnInit {
   }
 
   abrirBajaCuenta(): void {
-    // Se implementará en modal para T099
+    this.mostrarModalBaja.set(true);
+  }
+
+  cerrarModalBaja(): void {
+    this.mostrarModalBaja.set(false);
   }
 
   cerrarSesion(): void {

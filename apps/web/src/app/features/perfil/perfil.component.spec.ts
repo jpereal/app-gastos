@@ -203,5 +203,22 @@ describe('PerfilComponent (T096)', () => {
     expect(component.mostrarModalPassword()).toBe(false);
     expect(fixture.nativeElement.querySelector('app-cambio-password-modal')).toBeNull();
   });
+
+  it('abrirBajaCuenta muestra el modal de baja y cerrarModalBaja lo oculta (RF-120, T099)', () => {
+    expect(component.mostrarModalBaja()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-baja-cuenta-modal')).toBeNull();
+
+    component.abrirBajaCuenta();
+    fixture.detectChanges();
+
+    expect(component.mostrarModalBaja()).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-baja-cuenta-modal')).not.toBeNull();
+
+    component.cerrarModalBaja();
+    fixture.detectChanges();
+
+    expect(component.mostrarModalBaja()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-baja-cuenta-modal')).toBeNull();
+  });
 });
 

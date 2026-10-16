@@ -385,4 +385,8 @@
   @if (mostrarModalPassword()) {
     <app-cambio-password-modal (cerrar)="cerrarModalPassword()" />
   }
+
+  @if (mostrarModalBaja()) {
+    <app-baja-cuenta-modal (cerrar)="cerrarModalBaja()" />
+  }
 </div>
