@@ -66,24 +66,38 @@ describe('BuscadorComponent (T089, RF-054)', () => {
     }
   });
 
-  it('muestra el botón de limpiar solo cuando hay texto y al pulsarlo restablece la búsqueda', () => {
-    const el = fixture.nativeElement as HTMLElement;
+  it('muestra el botón de limpiar solo cuando hay texto y al pulsarlo restablece la búsqueda sin petición redundante (H-12)', () => {
+    vi.useFakeTimers();
+    try {
+      const el = fixture.nativeElement as HTMLElement;
 
-    // Inicialmente vacío: no hay botón de limpiar
-    expect(el.querySelector('[data-testid="btn-limpiar-busqueda"]')).toBeNull();
+      // Inicialmente vacío: no hay botón de limpiar
+      expect(el.querySelector('[data-testid="btn-limpiar-busqueda"]')).toBeNull();
 
-    // Escribir texto
-    component.controlBusqueda.setValue('supermercado');
-    fixture.detectChanges();
+      // Escribir texto y esperar a que venza el debounce inicial
+      component.controlBusqueda.setValue('supermercado');
+      fixture.detectChanges();
+      vi.advanceTimersByTime(300);
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({ busqueda: 'supermercado' });
 
-    const btnLimpiar = el.querySelector('[data-testid="btn-limpiar-busqueda"]') as HTMLButtonElement;
-    expect(btnLimpiar).toBeTruthy();
+      const btnLimpiar = el.querySelector('[data-testid="btn-limpiar-busqueda"]') as HTMLButtonElement;
+      expect(btnLimpiar).toBeTruthy();
 
-    btnLimpiar.click();
-    fixture.detectChanges();
+      mockEstablecerFiltros.mockClear();
 
-    expect(component.controlBusqueda.value).toBe('');
-    expect(mockEstablecerFiltros).toHaveBeenCalledWith({ busqueda: '' });
+      btnLimpiar.click();
+      fixture.detectChanges();
+
+      expect(component.controlBusqueda.value).toBe('');
+      expect(mockEstablecerFiltros).toHaveBeenCalledTimes(1);
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({ busqueda: '' });
+
+      // Avanzar 300ms para confirmar que NO hay una segunda llamada redundante por valueChanges (H-12)
+      vi.advanceTimersByTime(300);
+      expect(mockEstablecerFiltros).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('al pulsar cancelar cierra el buscador y resetea la búsqueda activa', () => {
@@ -103,18 +117,34 @@ describe('BuscadorComponent (T089, RF-054)', () => {
     expect(alCerrarSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('muestra el resumen de coincidencias encontradas cuando hay búsqueda activa', () => {
+  it('limita la entrada de texto a un máximo de 120 caracteres según el contrato (H-13, RF-064)', () => {
+    const input = fixture.nativeElement.querySelector('[data-testid="input-buscador"]') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    expect(input.getAttribute('maxlength')).toBe('120');
+  });
+
+  it('sincroniza el campo de texto cuando la búsqueda se resetea externamente en el store (H-03, RF-066)', () => {
+    // Simular que el store tiene búsqueda activa
+    component.controlBusqueda.setValue('gasto previo');
+    mockBusqueda.set('gasto previo');
+    fixture.detectChanges();
+
+    expect(component.controlBusqueda.value).toBe('gasto previo');
+
+    // Ahora se limpian los filtros en el store (por ejemplo desde ListaComponent)
+    mockBusqueda.set('');
+    fixture.detectChanges();
+
+    expect(component.controlBusqueda.value).toBe('');
+    expect(component.textoBusqueda()).toBe('');
+  });
+
+  it('no muestra el contador no especificado de coincidencias para cumplir Principio VIII (H-05)', () => {
     mockBusqueda.set('cafe');
-    mockTotal.set(2);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const resumen = el.querySelector('[data-testid="resumen-coincidencias-busqueda"]');
-    expect(resumen).toBeTruthy();
-    expect(resumen?.textContent).toContain('2 coincidencias para «cafe»');
-
-    mockTotal.set(1);
-    fixture.detectChanges();
-    expect(resumen?.textContent).toContain('1 coincidencia para «cafe»');
+    expect(resumen).toBeNull();
   });
 });
