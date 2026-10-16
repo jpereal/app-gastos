@@ -230,20 +230,30 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(btnAlta).toBeDefined();
   });
 
-  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (RF-043, RF-059)', () => {
+  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059)', () => {
     mockGastos.set([]);
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(true);
+    component.buscadorVisible.set(true);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const sinCoincidenciasEl = el.querySelector('[data-testid="estado-sin-coincidencias"]');
     expect(sinCoincidenciasEl).toBeDefined();
+    expect(sinCoincidenciasEl?.textContent).toContain('Ningún gasto coincide');
     expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado gastos');
 
-    // Comprobar que NO muestra la ilustración de bienvenida
+    // Botones de búsqueda y filtros permanecen habilitados en este estado (a diferencia del estado vacío por RF-041)
+    const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
+    const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
+    expect(btnBuscar.disabled).toBe(false);
+    expect(btnFiltrar.disabled).toBe(false);
+
+    // No debe mostrar la ilustración, el mensaje de bienvenida ni el botón de alta del estado vacío (RF-043)
     const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
     expect(vacioEl).toBeNull();
+    const btnAltaVacio = el.querySelector('[data-testid="btn-anadir-primer-gasto"]');
+    expect(btnAltaVacio).toBeNull();
 
     // Botón para limpiar filtros disponible
     const btnLimpiar = el.querySelector('[data-testid="btn-limpiar-filtros"]') as HTMLButtonElement;
@@ -251,6 +261,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     btnLimpiar.click();
 
     expect(mockLimpiarFiltros).toHaveBeenCalled();
+    expect(component.buscadorVisible()).toBe(false);
   });
 
   describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135)', () => {

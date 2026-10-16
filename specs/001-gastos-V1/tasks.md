@@ -466,7 +466,7 @@ para construir las imágenes.
   *(Nota de revisión F3: lógica de paginación y reinicio adelantada en T069; en Fase 5 se verifica en conjunto con componentes de UI)*
   ✓ "Ver más" añade 20 **conservando** filtros; cambiar un filtro o la búsqueda **reinicia** al primer bloque
 
-- [ ] **T091** · Estado sin coincidencias
+- [x] **T091** · Estado sin coincidencias
   `apps/web/src/app/features/gastos/lista/` · Req: RF-059, RF-043 · Dep: T090, T072
   ✓ Mensaje propio, **distinguible del estado vacío**
 
