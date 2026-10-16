@@ -14,10 +14,11 @@ import { CatalogosService } from '../core/catalogos.service';
 export class ImportePipe implements PipeTransform {
   private readonly catalogosService = inject(CatalogosService, { optional: true });
 
-  transform(
-    valor: string | null | undefined,
-    monedaOSimbolo: string = 'EUR',
-  ): string {
+  /**
+   * Formatea exclusivamente la cifra monetaria en formato español (1.234,56)
+   * sin añadir el símbolo monetario. Opera como cadena sin conversiones a coma flotante (Principio III).
+   */
+  static formatearCifra(valor: string | null | undefined): string {
     if (valor === null || valor === undefined || valor.trim() === '') {
       return '';
     }
@@ -41,10 +42,22 @@ export class ImportePipe implements PipeTransform {
       '.',
     );
 
+    return `${parteEnteraFormateada},${parteDecimal}`;
+  }
+
+  transform(
+    valor: string | null | undefined,
+    monedaOSimbolo: string = 'EUR',
+  ): string {
+    const cifra = ImportePipe.formatearCifra(valor);
+    if (!cifra) {
+      return '';
+    }
+
     const simbolo = this.resolverSimbolo(monedaOSimbolo);
 
     // Formato español: 1.234,56 € con espacio irrompible (\u00A0)
-    return `${parteEnteraFormateada},${parteDecimal}\u00A0${simbolo}`;
+    return `${cifra}\u00A0${simbolo}`;
   }
 
   private resolverSimbolo(monedaOSimbolo: string): string {

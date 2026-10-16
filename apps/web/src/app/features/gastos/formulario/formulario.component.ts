@@ -142,24 +142,6 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
             >
               Cancelar
             </button>
-          } @else {
-            <button
-              type="button"
-              (click)="confirmarYEliminar()"
-              aria-label="Eliminar gasto"
-              class="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-tertiary hover:text-error hover:bg-surface-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-error"
-              data-testid="btn-eliminar-cabecera"
-            >
-              <svg
-                class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-                viewBox="0 0 24 24"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-            </button>
           }
         </div>
       </header>
@@ -445,13 +427,19 @@ export class FormularioComponent implements OnInit {
     void this.catalogosService.cargarCatalogos();
 
     const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      const id = parseInt(idParam, 10);
-      if (!isNaN(id)) {
-        this.idGasto.set(id);
-        this.modo.set('consulta');
-        void this.cargarGasto(id);
+    if (idParam !== null) {
+      const esEnteroValido = /^\d+$/.test(idParam) && parseInt(idParam, 10) > 0;
+      if (!esEnteroValido) {
+        this.notificacionService.mostrarError(
+          'El gasto solicitado no existe o no tienes acceso a él.',
+        );
+        void this.router.navigate(['/gastos']);
+        return;
       }
+      const id = parseInt(idParam, 10);
+      this.idGasto.set(id);
+      this.modo.set('consulta');
+      void this.cargarGasto(id);
     }
   }
 
@@ -461,7 +449,7 @@ export class FormularioComponent implements OnInit {
       const gasto = await this.gastosStore.obtenerGastoPorId(id);
       this.gastoActual.set(gasto);
       this.form.patchValue({
-        importe: gasto.valueGasto,
+        importe: ImportePipe.formatearCifra(gasto.valueGasto),
         dscGasto: gasto.dscGasto,
         fechaGasto: gasto.fechaGasto,
         codCategoria: gasto.codCategoria,
@@ -479,6 +467,12 @@ export class FormularioComponent implements OnInit {
 
   activarEdicion(): void {
     this.modo.set('edicion');
+    const gasto = this.gastoActual();
+    if (gasto) {
+      this.form.patchValue({
+        importe: gasto.valueGasto,
+      });
+    }
     this.form.enable();
   }
 
@@ -487,7 +481,7 @@ export class FormularioComponent implements OnInit {
       const gasto = this.gastoActual();
       if (gasto) {
         this.form.patchValue({
-          importe: gasto.valueGasto,
+          importe: ImportePipe.formatearCifra(gasto.valueGasto),
           dscGasto: gasto.dscGasto,
           fechaGasto: gasto.fechaGasto,
           codCategoria: gasto.codCategoria,

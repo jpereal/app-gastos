@@ -385,7 +385,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(componentDetalle.modo()).toBe('consulta');
       expect(componentDetalle.form.disabled).toBe(true);
       expect(componentDetalle.form.getRawValue()).toEqual({
-        importe: '45.50',
+        importe: '45,50',
         dscGasto: 'Supermercado semanal',
         fechaGasto: '2026-10-10',
         codCategoria: 20100,
@@ -422,7 +422,55 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
     });
 
-    it('activarEdicion pasa a modo edicion y desbloquea el formulario (RF-091)', async () => {
+    it('redirige y muestra notificación si el identificador de ruta no es un número entero válido (RF-097)', async () => {
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FormularioComponent],
+        providers: [
+          provideRouter([]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: {
+                paramMap: convertToParamMap({ id: 'abc' }),
+              },
+            },
+          },
+          { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
+          { provide: GastosStore, useValue: { codMoneda: mockCodMonedaStore } },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal([]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: {
+              mostrarExito: mockMostrarExito,
+              mostrarError: mockMostrarError,
+            },
+          },
+          { provide: ConfirmService, useValue: { confirmar: mockConfirmar } },
+        ],
+      }).compileComponents();
+
+      const fix = TestBed.createComponent(FormularioComponent);
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+
+      fix.detectChanges();
+      await fix.whenStable();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El gasto solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('activarEdicion pasa a modo edicion, repone importe en bruto y desbloquea el formulario (RF-091)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
@@ -432,6 +480,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       expect(componentDetalle.modo()).toBe('edicion');
       expect(componentDetalle.form.enabled).toBe(true);
+      expect(componentDetalle.form.controls['importe'].value).toBe('45.50');
 
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
@@ -506,7 +555,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(componentDetalle.modo()).toBe('consulta');
       expect(componentDetalle.form.disabled).toBe(true);
       expect(componentDetalle.form.getRawValue()).toEqual({
-        importe: '45.50',
+        importe: '45,50',
         dscGasto: 'Supermercado semanal',
         fechaGasto: '2026-10-10',
         codCategoria: 20100,

@@ -84,4 +84,11 @@ describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () =>
     numberSpy.mockRestore();
     parseFloatSpy.mockRestore();
   });
+
+  it('formatearCifra devuelve la cifra en formato español sin símbolo (DESIGN.md §4)', () => {
+    expect(ImportePipe.formatearCifra('45.50')).toBe('45,50');
+    expect(ImportePipe.formatearCifra('1234.50')).toBe('1.234,50');
+    expect(ImportePipe.formatearCifra('0.00')).toBe('0,00');
+    expect(ImportePipe.formatearCifra(null)).toBe('');
+  });
 });
