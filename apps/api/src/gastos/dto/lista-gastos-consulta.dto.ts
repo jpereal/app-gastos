@@ -3,13 +3,13 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  Matches,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
 
 import type { GastosConsulta } from '@gastos/shared';
+import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
  * Parámetros de consulta para el listado paginado GET /gastos (openapi.yaml).
@@ -48,15 +48,13 @@ export class ListaGastosConsultaDto implements GastosConsulta {
   @IsInt({ message: 'La categoría de nivel 3 debe ser un número entero' })
   categoria_n3?: number;
 
-
-
   @IsOptional()
   @IsString({ message: 'La fecha desde debe ser una cadena de texto' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha desde debe tener formato AAAA-MM-DD' })
+  @IsFechaValida({ message: 'La fecha desde debe tener formato AAAA-MM-DD' })
   desde?: string;
 
   @IsOptional()
   @IsString({ message: 'La fecha hasta debe ser una cadena de texto' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha hasta debe tener formato AAAA-MM-DD' })
+  @IsFechaValida({ message: 'La fecha hasta debe tener formato AAAA-MM-DD' })
   hasta?: string;
 }

@@ -1,5 +1,6 @@
-import { IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import type { ModoAgrupacion } from '@gastos/shared';
+import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
  * Parámetros de consulta para GET /gastos/resumen (openapi.yaml).
@@ -7,12 +8,12 @@ import type { ModoAgrupacion } from '@gastos/shared';
 export class ResumenConsultaDto {
   @IsString({ message: 'La fecha inicial debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La fecha inicial es obligatoria' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha inicial debe tener formato AAAA-MM-DD' })
+  @IsFechaValida({ message: 'La fecha inicial debe tener formato AAAA-MM-DD' })
   desde!: string;
 
   @IsString({ message: 'La fecha final debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La fecha final es obligatoria' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha final debe tener formato AAAA-MM-DD' })
+  @IsFechaValida({ message: 'La fecha final debe tener formato AAAA-MM-DD' })
   hasta!: string;
 
   @IsOptional()

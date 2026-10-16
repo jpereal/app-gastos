@@ -6,6 +6,7 @@ import { GastosController, pipeIdGasto } from './gastos.controller';
 import type { GastosService } from './gastos.service';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
 import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
+import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { crearValidationPipe } from '../common/validation.pipe';
 
 describe('GastosController', () => {
@@ -269,9 +270,27 @@ describe('GastosController', () => {
       await expect(pipe.transform({ categoria_n2: '12.34' }, metadata)).rejects.toThrow(BadRequestException);
     });
 
-    it('rechaza fechas con formato diferente a AAAA-MM-DD', async () => {
+    it('rechaza fechas con formato diferente a AAAA-MM-DD o fechas de calendario inexistentes (H-04)', async () => {
       await expect(pipe.transform({ desde: '15/10/2026' }, metadata)).rejects.toThrow(BadRequestException);
       await expect(pipe.transform({ hasta: '2026-10' }, metadata)).rejects.toThrow(BadRequestException);
+      // Fechas bien formadas pero imposibles en el calendario gregoriano (H-04)
+      await expect(pipe.transform({ desde: '2026-13-45' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ hasta: '2026-02-30' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ desde: '2025-02-29' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
+    it('ResumenConsultaDto rechaza fechas de calendario inexistentes (H-04)', async () => {
+      const resumenMetadata: ArgumentMetadata = {
+        type: 'query',
+        metatype: ResumenConsultaDto,
+        data: '',
+      };
+      await expect(
+        pipe.transform({ desde: '2026-13-45', hasta: '2026-10-15' }, resumenMetadata),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        pipe.transform({ desde: '2026-10-01', hasta: '2026-02-30' }, resumenMetadata),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
