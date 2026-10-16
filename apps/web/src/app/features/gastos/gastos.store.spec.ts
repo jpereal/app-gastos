@@ -5,7 +5,13 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import type { Gasto, GastoEntrada, ListaGastos, Resumen } from '@gastos/shared';
+import type {
+  Gasto,
+  GastoActualizacion,
+  GastoEntrada,
+  ListaGastos,
+  Resumen,
+} from '@gastos/shared';
 
 import { API_BASE_URL } from '../../core/auth/auth.service';
 import {
@@ -392,6 +398,54 @@ describe('GastosStore (T069)', () => {
       // Se verifica que los filtros quedaron limpios
       expect(store.busqueda()).toBe('');
       expect(store.tieneFiltrosActivos()).toBe(false);
+    });
+
+    it('actualizarGasto() actualiza el gasto, limpia filtros y recarga indicadores y lista (RF-033, RF-066, RF-091)', async () => {
+      // 1. Establecer filtros previos
+      const p1 = store.establecerFiltros({ busqueda: 'mercado' });
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p1;
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      // 2. Actualizar gasto
+      const cambios: GastoActualizacion = {
+        valueGasto: '50.00',
+        dscGasto: 'Modificado',
+      };
+
+      const p2 = store.actualizarGasto(1, cambios);
+      const patchReq = httpMock.expectOne('http://localhost:3000/api/gastos/1');
+      expect(patchReq.request.method).toBe('PATCH');
+      patchReq.flush({ ...GASTO_PRUEBA_1, valueGasto: '50.00', dscGasto: 'Modificado' });
+      await Promise.resolve();
+
+      const resumenReq = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      const listaReq = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          !r.params.has('busqueda') &&
+          r.params.get('desplazamiento') === '0',
+      );
+
+      resumenReq.flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: '2026-10', total: '50.00' }],
+      });
+      listaReq.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_1, valueGasto: '50.00' }],
+      });
+
+      const res = await p2;
+      expect(res.valueGasto).toBe('50.00');
+      expect(store.busqueda()).toBe('');
+      expect(store.tieneFiltrosActivos()).toBe(false);
+      expect(store.acumuladoMes()).toBe('50.00');
     });
   });
 

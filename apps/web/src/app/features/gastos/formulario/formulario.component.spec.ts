@@ -283,6 +283,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     let fixtureDetalle: ComponentFixture<FormularioComponent>;
     let componentDetalle: FormularioComponent;
     const mockObtenerGastoPorId = vi.fn();
+    const mockActualizarGasto = vi.fn();
 
     const GASTO_PRUEBA: Gasto = {
       idGasto: 101,
@@ -306,6 +307,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     beforeEach(async () => {
       mockObtenerGastoPorId.mockReset();
       mockObtenerGastoPorId.mockResolvedValue(GASTO_PRUEBA);
+      mockActualizarGasto.mockReset();
+      mockActualizarGasto.mockResolvedValue(GASTO_PRUEBA);
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
@@ -332,6 +335,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
               codMoneda: mockCodMonedaStore,
               crearGasto: mockCrearGasto,
               obtenerGastoPorId: mockObtenerGastoPorId,
+              actualizarGasto: mockActualizarGasto,
             },
           },
           {
@@ -418,6 +422,82 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
       expect(btnGuardarEdicion).toBeTruthy();
+    });
+
+    it('guarda cambios correctamente invocando actualizarGasto y navegando al panel (RF-091, RF-092)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.form.patchValue({
+        importe: '52,30',
+        dscGasto: 'Supermercado ampliado',
+      });
+
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+
+      await componentDetalle.guardar();
+
+      expect(mockActualizarGasto).toHaveBeenCalledWith(101, {
+        dscGasto: 'Supermercado ampliado',
+        valueGasto: '52.30',
+        fechaGasto: '2026-10-10',
+        codCategoria: 20100,
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
+
+    it('la edición aplica las mismas validaciones que el alta (RF-092)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.form.patchValue({
+        importe: '0',
+        dscGasto: '',
+      });
+
+      await componentDetalle.guardar();
+
+      expect(mockActualizarGasto).not.toHaveBeenCalled();
+      expect(componentDetalle.form.invalid).toBe(true);
+      expect(componentDetalle.form.get('importe')?.invalid).toBe(true);
+      expect(componentDetalle.form.get('dscGasto')?.invalid).toBe(true);
+    });
+
+    it('cancelar en modo edición restaura los valores originales y vuelve a bloquear los campos en modo consulta', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.form.patchValue({
+        importe: '999,99',
+        dscGasto: 'Modificación no guardada',
+      });
+
+      componentDetalle.cancelar();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.modo()).toBe('consulta');
+      expect(componentDetalle.form.disabled).toBe(true);
+      expect(componentDetalle.form.getRawValue()).toEqual({
+        importe: '45.50',
+        dscGasto: 'Supermercado semanal',
+        fechaGasto: '2026-10-10',
+        codCategoria: 20100,
+      });
+      expect(mockActualizarGasto).not.toHaveBeenCalled();
     });
   });
 });

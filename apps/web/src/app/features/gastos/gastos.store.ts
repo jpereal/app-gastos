@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   Gasto,
+  GastoActualizacion,
   GastoEntrada,
   GastosConsulta,
   ListaGastos,
@@ -290,6 +291,33 @@ export class GastosStore {
     return firstValueFrom(
       this.http.get<Gasto>(`${this.apiBaseUrl}/gastos/${id}`),
     );
+  }
+
+  /**
+   * Actualiza un gasto existente y recalcula de inmediato los indicadores y la lista (RF-033, RF-066, RF-091, RF-092).
+   */
+  async actualizarGasto(id: number, cambios: GastoActualizacion): Promise<Gasto> {
+    this.cargandoInterno.set(true);
+    try {
+      const actualizado = await firstValueFrom(
+        this.http.patch<Gasto>(`${this.apiBaseUrl}/gastos/${id}`, cambios),
+      );
+
+      // RF-066 (H-07): Descartar los filtros y la búsqueda que estuvieran activos
+      this.busquedaInterno.set('');
+      this.categoriaN1Interno.set(null);
+      this.categoriaN2Interno.set(null);
+      this.categoriaN3Interno.set(null);
+      this.desdeInterno.set(null);
+      this.hastaInterno.set(null);
+
+      // RF-033 y RF-066: Recalcular indicadores y recargar la lista limpia desde el primer bloque
+      await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+
+      return actualizado;
+    } finally {
+      this.cargandoInterno.set(false);
+    }
   }
 
   /**

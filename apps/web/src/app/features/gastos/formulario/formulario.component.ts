@@ -16,7 +16,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { Gasto, GastoEntrada } from '@gastos/shared';
+import type { Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -503,6 +503,36 @@ export class FormularioComponent implements OnInit {
     const { importe, dscGasto, fechaGasto, codCategoria } = this.form.getRawValue();
     const valueGasto = normalizarImporteCadena(importe);
 
+    this.guardando.set(true);
+
+    if (this.modo() === 'edicion') {
+      const id = this.idGasto();
+      if (!id) {
+        this.guardando.set(false);
+        return;
+      }
+
+      const cambios: GastoActualizacion = {
+        dscGasto: dscGasto.trim(),
+        valueGasto,
+        fechaGasto,
+        codCategoria: codCategoria!,
+      };
+
+      try {
+        await this.gastosStore.actualizarGasto(id, cambios);
+        this.notificacionService.mostrarExito('Gasto modificado correctamente');
+        void this.router.navigate(['/gastos']);
+      } catch {
+        this.notificacionService.mostrarError(
+          'No se ha podido modificar el gasto. Inténtalo de nuevo.',
+        );
+      } finally {
+        this.guardando.set(false);
+      }
+      return;
+    }
+
     const entrada: GastoEntrada = {
       dscGasto: dscGasto.trim(),
       valueGasto,
@@ -510,7 +540,6 @@ export class FormularioComponent implements OnInit {
       codCategoria: codCategoria!,
     };
 
-    this.guardando.set(true);
     try {
       await this.gastosStore.crearGasto(entrada);
       this.notificacionService.mostrarExito('Gasto guardado correctamente');

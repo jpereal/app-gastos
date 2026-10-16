@@ -413,7 +413,7 @@ para construir las imágenes.
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-090 · Dep: T074, T076
   ✓ Carga por identificador, campos bloqueados, sin posibilidad de modificar por accidente
 
-- [ ] **T081** · Modo edición
+- [x] **T081** · Modo edición
   `apps/web/src/app/features/gastos/formulario/` · Req: RF-091, RF-092 · Dep: T080, T077
   ✓ Activar la edición desbloquea los campos; guardar aplica el cambio y actualiza los indicadores
 
