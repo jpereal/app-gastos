@@ -9,5 +9,16 @@
       />
     </div>
   }
+  @if (confirmService.estadoActual(); as dialogo) {
+    <app-confirm-dialog
+      [titulo]="dialogo.titulo"
+      [mensaje]="dialogo.mensaje"
+      [textoConfirmar]="dialogo.textoConfirmar"
+      [textoCancelar]="dialogo.textoCancelar"
+      [tipo]="dialogo.tipo"
+      (confirmar)="confirmService.cerrar(true)"
+      (cancelar)="confirmService.cerrar(false)"
+    />
+  }
   <router-outlet />
 </div>
