@@ -349,13 +349,9 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
       expect(btnFiltrar).toBeTruthy();
       expect(btnFiltrar.disabled).toBe(false);
 
-      const alFiltrarSpy = vi.fn();
-      component.alFiltrar.subscribe(alFiltrarSpy);
-
       btnFiltrar.click();
       fixture.detectChanges();
 
-      expect(alFiltrarSpy).toHaveBeenCalledTimes(1);
       expect(component.mostrarFiltros()).toBe(true);
 
       const sheet = el.querySelector('[data-testid="panel-filtros-sheet"]');
@@ -370,13 +366,9 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
       expect(btnBuscar).toBeTruthy();
       expect(btnBuscar.disabled).toBe(false);
 
-      const alBuscarSpy = vi.fn();
-      component.alBuscar.subscribe(alBuscarSpy);
-
       btnBuscar.click();
       fixture.detectChanges();
 
-      expect(alBuscarSpy).toHaveBeenCalledTimes(1);
       expect(component.buscadorVisible()).toBe(true);
 
       const buscador = el.querySelector('[data-testid="contenedor-buscador"]');

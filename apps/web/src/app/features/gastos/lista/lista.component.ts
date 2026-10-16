@@ -1,9 +1,6 @@
 import {
   Component,
-  computed,
   inject,
-  input,
-  output,
   signal,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -42,7 +39,7 @@ import { VacioComponent } from './vacio.component';
           <button
             type="button"
             aria-label="Buscar gastos"
-            [disabled]="estaVacio() || deshabilitarFiltros()"
+            [disabled]="estaVacio()"
             (click)="alternarBuscador()"
             [title]="estaVacio() ? 'Búsqueda no disponible en estado vacío' : 'Buscar gastos'"
             class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
@@ -65,7 +62,7 @@ import { VacioComponent } from './vacio.component';
           <button
             type="button"
             aria-label="Filtrar lista"
-            [disabled]="estaVacio() || deshabilitarFiltros()"
+            [disabled]="estaVacio()"
             (click)="abrirFiltros()"
             [title]="estaVacio() ? 'Filtros no disponibles en estado vacío' : 'Filtrar lista'"
             class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
@@ -273,13 +270,6 @@ export class ListaComponent {
   readonly mostrarFiltros = signal<boolean>(false);
   readonly buscadorVisible = signal<boolean>(false);
 
-  // Permite sobreescribir la lista si se pasa desde un componente padre
-  readonly gastosEntrada = input<readonly Gasto[] | null>(null);
-  readonly deshabilitarFiltros = input<boolean>(false);
-
-  readonly alBuscar = output<void>();
-  readonly alFiltrar = output<void>();
-
   readonly busqueda = this.gastosStore.busqueda;
 
   busquedaActiva(): boolean {
@@ -287,21 +277,15 @@ export class ListaComponent {
   }
 
   alternarBuscador(): void {
-    if (this.estaVacio() || this.deshabilitarFiltros()) return;
+    if (this.estaVacio()) return;
     this.buscadorVisible.update((v) => !v);
-    if (this.buscadorVisible()) {
-      this.alBuscar.emit();
-    }
   }
 
   cerrarBuscador(): void {
     this.buscadorVisible.set(false);
   }
 
-  readonly gastos = computed(() => {
-    const entrada = this.gastosEntrada();
-    return entrada ?? this.gastosStore.gastos();
-  });
+  readonly gastos = this.gastosStore.gastos;
 
   readonly cargando = this.gastosStore.cargando;
   readonly tieneMas = this.gastosStore.tieneMas;
@@ -320,9 +304,8 @@ export class ListaComponent {
   }
 
   abrirFiltros(): void {
-    if (this.estaVacio() || this.deshabilitarFiltros()) return;
+    if (this.estaVacio()) return;
     this.mostrarFiltros.set(true);
-    this.alFiltrar.emit();
   }
 
   cerrarFiltros(): void {
