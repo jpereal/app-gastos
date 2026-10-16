@@ -494,19 +494,19 @@ para construir las imágenes.
   `apps/web/src/app/features/perfil/` · Req: RF-100, RF-101 · Dep: T092, T052
   ✓ Datos en modo consulta, con correo y moneda **marcados como no editables**
 
-- [ ] **T097** · Edición de perfil
+- [x] **T097** · Edición de perfil
   `apps/web/src/app/features/perfil/` · Req: RF-104, RF-105 · Dep: T096, T093
   ✓ Guardar solo aparece cuando hay cambios pendientes
 
-- [ ] **T098** · Modal de cambio de contraseña
+- [x] **T098** · Modal de cambio de contraseña
   `apps/web/src/app/features/perfil/password/` · Req: RF-110 a RF-114 · Dep: T096, T094
   ✓ Dos campos, validación en cliente, y tras el cambio se vuelve al login
 
-- [ ] **T099** · Modal de baja de cuenta
+- [x] **T099** · Modal de baja de cuenta
   `apps/web/src/app/features/perfil/baja/` · Req: RF-120, RF-121, RF-125 · Dep: T079, T095
   ✓ Advertencia inequívoca de irreversibilidad, campo de contraseña, y al confirmar se vuelve a la landing
 
-- [ ] **T100** · Menú de perfil y cierre de sesión
+- [x] **T100** · Menú de perfil y cierre de sesión
   `apps/web/src/app/features/gastos/dashboard/` · Req: RF-034, RF-035, RF-026 · Dep: T046, T096
   *(Nota de revisión F3: el menú de perfil en cabecera con cierre de sesión hacia la landing se adelantó en T070; la opción 'Mi perfil' permanece inactiva hasta completar T096)*
   ✓ Módulo flotante con acceso al perfil y cierre de sesión; cerrar sesión lleva a la landing
