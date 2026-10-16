@@ -247,4 +247,35 @@ describe('refrescoInterceptor (T056)', () => {
     expect(authService.usuarioActual()).toBeNull();
     expect(navigateSpy).toHaveBeenCalledWith('/login');
   });
+
+  it('no refresca ni redirige a /login cuando el 401 es PASSWORD_INCORRECTA (H-01, RF-111, RF-121)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+    let errorCapturado: HttpErrorResponse | undefined;
+
+    http.patch('http://localhost:3000/api/usuarios/me/password', {
+      passwordActual: 'Erronea1!',
+      passwordNueva: 'NuevaValida1!',
+    }).subscribe({
+      error: (err: HttpErrorResponse) => {
+        errorCapturado = err;
+      },
+    });
+
+    const peticion = httpMock.expectOne('http://localhost:3000/api/usuarios/me/password');
+    peticion.flush(
+      { codigo: 'PASSWORD_INCORRECTA', mensaje: 'Contraseña incorrecta' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    // No debe haber petición a /auth/refresh
+    httpMock.expectNone('http://localhost:3000/api/auth/refresh');
+
+    // No debe redirigir a /login
+    expect(navigateSpy).not.toHaveBeenCalled();
+
+    // El error debe llegar intacto al llamante
+    expect(errorCapturado).toBeDefined();
+    expect(errorCapturado?.status).toBe(401);
+    expect(errorCapturado?.error?.codigo).toBe('PASSWORD_INCORRECTA');
+  });
 });

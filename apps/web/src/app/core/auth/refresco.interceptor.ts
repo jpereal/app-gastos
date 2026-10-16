@@ -16,6 +16,15 @@ function esRutaExcluidaDeRefresco(url: string): boolean {
 }
 
 /**
+ * Distingue un 401 por sesión expirada/no autenticada de un 401 por credencial incorrecta
+ * (por ejemplo, PASSWORD_INCORRECTA al cambiar contraseña o dar de baja la cuenta, H-01).
+ */
+function esErrorDeSesion(error: HttpErrorResponse): boolean {
+  const codigo = (error.error as { codigo?: string } | null)?.codigo;
+  return codigo !== 'PASSWORD_INCORRECTA';
+}
+
+/**
  * Coordina una única llamada a POST /auth/refresh en vuelo cuando varias peticiones
  * reciben un 401 simultáneamente, evitando disparar la detección de reuso por rotación (D-10).
  */
@@ -72,7 +81,7 @@ export const refrescoInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>
         return throwError(() => error);
       }
 
-      if (esRutaExcluidaDeRefresco(req.url)) {
+      if (esRutaExcluidaDeRefresco(req.url) || !esErrorDeSesion(error)) {
         return throwError(() => error);
       }
 
@@ -92,7 +101,11 @@ export const refrescoInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>
           // si vuelve a fallar con 401, no se relanza otro refresco, garantizando exactamente un reintento.
           return next(req).pipe(
             catchError((errorReintento: unknown) => {
-              if (errorReintento instanceof HttpErrorResponse && errorReintento.status === 401) {
+              if (
+                errorReintento instanceof HttpErrorResponse &&
+                errorReintento.status === 401 &&
+                esErrorDeSesion(errorReintento)
+              ) {
                 coordinador.cerrarSesionYRedirigir(esSondaInicial);
               }
               return throwError(() => errorReintento);
