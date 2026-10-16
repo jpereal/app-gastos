@@ -13,6 +13,7 @@ describe('GastosService', () => {
   let gastosRepoMock: {
     crear: ReturnType<typeof vi.fn>;
     buscarPorId: ReturnType<typeof vi.fn>;
+    actualizar: ReturnType<typeof vi.fn>;
   };
   let resumenRepoMock: {
     obtenerAcumulados: ReturnType<typeof vi.fn>;
@@ -33,6 +34,7 @@ describe('GastosService', () => {
     gastosRepoMock = {
       crear: vi.fn(),
       buscarPorId: vi.fn(),
+      actualizar: vi.fn(),
     };
     resumenRepoMock = {
       obtenerAcumulados: vi.fn(),
@@ -352,5 +354,137 @@ describe('GastosService', () => {
       }
     });
   });
+
+  describe('actualizar', () => {
+    const gastoBase = {
+      idGasto: 10,
+      dscGasto: 'Cena habitual',
+      valueGasto: '25.00',
+      codMoneda: 'EUR',
+      fechaGasto: '2026-10-15',
+      codCategoria: 10,
+      categoria: {
+        codN1: 1,
+        dscN1: 'Alimentación',
+        codN2: 10,
+        dscN2: 'Supermercado',
+        codN3: null,
+        dscN3: null,
+      },
+      createdAt: '2026-10-15T12:00:00.000Z',
+      updatedAt: '2026-10-15T12:00:00.000Z',
+    };
+
+    it('sin cambios reales NO escribe y updated_at no varía (RF-093)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+
+      const resultado = await service.actualizar(idUsuario, 10, {
+        dscGasto: 'Cena habitual',
+        valueGasto: '25.000', // Mismo importe tras redondeo
+        fechaGasto: '2026-10-15',
+        codCategoria: 10,
+      });
+
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(resultado).toEqual(gastoBase);
+      expect(resultado.updatedAt).toBe(gastoBase.updatedAt);
+    });
+
+    it('con cambios reales llama a actualizar en repositorio y devuelve gasto modificado', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      const gastoModificado = {
+        ...gastoBase,
+        dscGasto: 'Cena especial',
+        valueGasto: '35.50',
+        updatedAt: '2026-10-15T13:00:00.000Z',
+      };
+      gastosRepoMock.actualizar.mockResolvedValue(gastoModificado);
+
+      const resultado = await service.actualizar(idUsuario, 10, {
+        dscGasto: 'Cena especial',
+        valueGasto: '35.50',
+      });
+
+      expect(gastosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
+        dscGasto: 'Cena especial',
+        valueGasto: '35.50',
+      });
+      expect(resultado).toEqual(gastoModificado);
+    });
+
+    it('redondea a dos decimales al alza en caso intermedio al editar (RN-012, RF-092)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      gastosRepoMock.actualizar.mockResolvedValue({
+        ...gastoBase,
+        valueGasto: '12.35',
+      });
+
+      await service.actualizar(idUsuario, 10, {
+        valueGasto: '12.345',
+      });
+
+      expect(gastosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
+        valueGasto: '12.35',
+      });
+    });
+
+    it('rechaza descripción vacía con 400 (RF-092)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { dscGasto: '   ' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza importe menor o igual que cero con 400 (RF-074, RF-092)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { valueGasto: '0.00' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { valueGasto: '-5.00' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza fecha futura con 400 (RF-077, RF-092)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { fechaGasto: '2099-01-01' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza categoría inexistente con 400 (RF-092)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue(null);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { codCategoria: 9999 }),
+      ).rejects.toThrow(ErrorAplicacionException);
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO 404 (RF-097)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(null);
+
+      await expect(
+        service.actualizar(idUsuario, 999, { dscGasto: 'Nuevo' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('un objeto vacío sin campos produce VALIDACION 400', async () => {
+      await expect(
+        service.actualizar(idUsuario, 10, {} as unknown as ActualizarGastoDto),
+      ).rejects.toThrow(ErrorAplicacionException);
+    });
+  });
 });
+
 

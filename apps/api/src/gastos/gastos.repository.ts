@@ -14,6 +14,13 @@ export interface DatosCrearGasto {
   codCategoria: number;
 }
 
+export interface DatosActualizarGasto {
+  dscGasto?: string;
+  valueGasto?: string;
+  fechaGasto?: string;
+  codCategoria?: number;
+}
+
 /**
  * Repositorio del dominio de gastos (CONVENTIONS.md §3, Principio I).
  * Única capa con acceso a la tabla f_gasto y vista v_categoria_plana.
@@ -80,5 +87,47 @@ export class GastosRepository {
     }
 
     return mapearFilaAGasto(filas[0]);
+  }
+
+  /**
+   * Modifica los campos proporcionados de un gasto perteneciente al usuario (RF-091, RF-092, Principio I).
+   */
+  async actualizar(
+    idUser: string,
+    idGasto: number,
+    cambios: DatosActualizarGasto,
+  ): Promise<Gasto> {
+    const data: Prisma.GastoUpdateInput = {};
+    if (cambios.dscGasto !== undefined) {
+      data.dscGasto = cambios.dscGasto;
+    }
+    if (cambios.valueGasto !== undefined) {
+      data.valueGasto = new Prisma.Decimal(cambios.valueGasto);
+    }
+    if (cambios.fechaGasto !== undefined) {
+      data.fechaGasto = new Date(`${cambios.fechaGasto}T00:00:00.000Z`);
+    }
+    if (cambios.codCategoria !== undefined) {
+      data.codCategoria = cambios.codCategoria;
+    }
+
+    const resultado = await this.prisma.gasto.updateMany({
+      where: {
+        idGasto: BigInt(idGasto),
+        idUser,
+      },
+      data,
+    });
+
+    if (resultado.count === 0) {
+      throw new Error('Gasto no encontrado o ajeno al usuario');
+    }
+
+    const actualizado = await this.buscarPorId(idUser, idGasto);
+    if (!actualizado) {
+      throw new Error('No se pudo recuperar el gasto recién actualizado');
+    }
+
+    return actualizado;
   }
 }

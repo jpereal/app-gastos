@@ -9,6 +9,7 @@ describe('GastosRepository', () => {
   let prismaMock: {
     gasto: {
       create: ReturnType<typeof vi.fn>;
+      updateMany: ReturnType<typeof vi.fn>;
     };
     $queryRaw: ReturnType<typeof vi.fn>;
   };
@@ -19,6 +20,7 @@ describe('GastosRepository', () => {
     prismaMock = {
       gasto: {
         create: vi.fn(),
+        updateMany: vi.fn(),
       },
       $queryRaw: vi.fn(),
     };
@@ -163,5 +165,48 @@ describe('GastosRepository', () => {
       createdAt: '2026-10-14T14:30:00.000Z',
       updatedAt: '2026-10-14T14:30:00.000Z',
     });
+  });
+
+  it('actualizar actualiza con updateMany filtrando por idGasto e idUser (Principio I)', async () => {
+    prismaMock.gasto.updateMany.mockResolvedValue({ count: 1 });
+
+    const filaRaw = {
+      id_gasto: 42n,
+      id_user: idUsuarioValido,
+      dsc_gasto: 'Menú del día actualizado',
+      value_gasto: new Prisma.Decimal('14.50'),
+      cod_moneda: 'EUR',
+      fecha_gasto: '2026-10-14',
+      cod_categoria: 20200,
+      created_at: new Date('2026-10-14T14:30:00.000Z'),
+      updated_at: new Date('2026-10-14T15:00:00.000Z'),
+      cod_categoria_n1: 20000,
+      dsc_categoria_n1: 'Alimentación',
+      cod_categoria_n2: 20200,
+      dsc_categoria_n2: 'Restauración',
+      cod_categoria_n3: null,
+      dsc_categoria_n3: null,
+    };
+
+    prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
+
+    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+      dscGasto: 'Menú del día actualizado',
+      valueGasto: '14.50',
+    });
+
+    expect(prismaMock.gasto.updateMany).toHaveBeenCalledWith({
+      where: {
+        idGasto: 42n,
+        idUser: idUsuarioValido,
+      },
+      data: {
+        dscGasto: 'Menú del día actualizado',
+        valueGasto: new Prisma.Decimal('14.50'),
+      },
+    });
+
+    expect(resultado.dscGasto).toBe('Menú del día actualizado');
+    expect(resultado.valueGasto).toBe('14.50');
   });
 });

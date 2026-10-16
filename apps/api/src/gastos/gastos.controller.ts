@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -15,6 +16,7 @@ import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
 
 import { GastosService } from './gastos.service';
 import { CrearGastoDto } from './dto/crear-gasto.dto';
+import { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
@@ -80,5 +82,18 @@ export class GastosController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<Gasto> {
     return this.gastosService.obtenerPorId(idUser, id);
+  }
+
+  /**
+   * PATCH /gastos/:id
+   * Modifica un gasto aplicando las mismas validaciones que el alta (RF-091, RF-092, RF-093).
+   */
+  @Patch(':id')
+  async actualizar(
+    @Sujeto() idUser: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ActualizarGastoDto,
+  ): Promise<Gasto> {
+    return this.gastosService.actualizar(idUser, id, dto);
   }
 }

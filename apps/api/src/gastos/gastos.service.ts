@@ -1,13 +1,14 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
 
-import { GastosRepository } from './gastos.repository';
+import { GastosRepository, type DatosActualizarGasto } from './gastos.repository';
 import { ResumenRepository } from './resumen.repository';
 import { ListaRepository } from './lista.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
+import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import type { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 
@@ -225,5 +226,106 @@ export class GastosService {
       );
     }
     return gasto;
+  }
+
+  /**
+   * Modifica un gasto aplicando las mismas validaciones que el alta (RF-091, RF-092, RF-093).
+   * Si no hay cambios reales, NO escribe en base de datos y updated_at no varía (RF-093).
+   */
+  async actualizar(
+    idUser: string,
+    idGasto: number,
+    dto: ActualizarGastoDto,
+  ): Promise<Gasto> {
+    if (!dto || Object.keys(dto).length === 0) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'Debe indicar al menos un campo para actualizar',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const gastoActual = await this.gastosRepository.buscarPorId(idUser, idGasto);
+    if (!gastoActual) {
+      throw new ErrorAplicacionException(
+        'NO_ENCONTRADO',
+        'El recurso solicitado no existe',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    if (dto.dscGasto !== undefined) {
+      const dscTrim = dto.dscGasto.trim();
+      if (dscTrim.length === 0) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'La descripción del gasto no puede estar vacía',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+    }
+
+    if (dto.valueGasto !== undefined) {
+      const importeRedondeado = redondearImporte(dto.valueGasto);
+      if (!esImporteEstrictamentePositivo(importeRedondeado)) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'El importe debe ser estrictamente mayor que cero',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+    }
+
+    if (dto.fechaGasto !== undefined) {
+      const hoy = obtenerFechaActual();
+      if (dto.fechaGasto > hoy) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'La fecha del gasto no puede ser posterior al día actual',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+    }
+
+    if (dto.codCategoria !== undefined) {
+      const categoria = await this.catalogosRepository.buscarCategoria(dto.codCategoria);
+      if (!categoria) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'La categoría seleccionada no existe o no está activa',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+    }
+
+    const dscCambia =
+      dto.dscGasto !== undefined && dto.dscGasto.trim() !== gastoActual.dscGasto;
+    const importeCambia =
+      dto.valueGasto !== undefined && redondearImporte(dto.valueGasto) !== gastoActual.valueGasto;
+    const fechaCambia =
+      dto.fechaGasto !== undefined && dto.fechaGasto !== gastoActual.fechaGasto;
+    const categoriaCambia =
+      dto.codCategoria !== undefined && dto.codCategoria !== gastoActual.codCategoria;
+
+    // RF-093: Sin cambios reales, no se escribe y se devuelve el recurso existente
+    if (!dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
+      return gastoActual;
+    }
+
+    const cambios: DatosActualizarGasto = {};
+    if (dscCambia) {
+      cambios.dscGasto = dto.dscGasto!.trim();
+    }
+    if (importeCambia) {
+      cambios.valueGasto = redondearImporte(dto.valueGasto!);
+    }
+    if (fechaCambia) {
+      cambios.fechaGasto = dto.fechaGasto!;
+    }
+    if (categoriaCambia) {
+      cambios.codCategoria = dto.codCategoria!;
+    }
+
+    return this.gastosRepository.actualizar(idUser, idGasto, cambios);
   }
 }
