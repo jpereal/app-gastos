@@ -200,4 +200,52 @@ describe('ListaRepository (T065)', () => {
     expect(valores).toContain(20100);
     expect(valores).toContain(20101);
   });
+
+  it('aplica filtro por rango de fechas desde y hasta inclusivos, opcionales y combinados con AND (T085 criterio ✓, RF-055, RF-064)', async () => {
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 0n }]);
+
+    await repository.listar(idUsuario, {
+      desde: '2026-10-01',
+      hasta: '2026-10-15',
+      categoriaN1: 20000,
+    });
+
+    const llamada = prismaMock.$queryRaw.mock.calls[0];
+    const primerArg = llamada[0];
+    const sqlTexto = Array.isArray(primerArg)
+      ? primerArg.join(' ')
+      : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+    // Criterio ✓: desde y hasta inclusivos (>= y <=) y combinables con los demás con AND
+    expect(sqlTexto).toContain('g.fecha_gasto >=');
+    expect(sqlTexto).toContain('g.fecha_gasto <=');
+    expect(sqlTexto).toContain('AND (');
+
+    const valores = Array.isArray(primerArg) ? llamada.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamada.slice(1));
+    expect(valores).toContain('2026-10-01');
+    expect(valores).toContain('2026-10-15');
+    expect(valores).toContain(20000);
+  });
+
+  it('permite omitir desde o hasta individualmente de forma opcional (RF-055)', async () => {
+    prismaMock.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 0n }]);
+
+    // Solo desde
+    await repository.listar(idUsuario, {
+      desde: '2026-10-01',
+    });
+
+    const llamadaSoloDesde = prismaMock.$queryRaw.mock.calls[0];
+    const primerArgDesde = llamadaSoloDesde[0];
+    const valoresDesde = Array.isArray(primerArgDesde)
+      ? llamadaSoloDesde.slice(1)
+      : ((primerArgDesde as { values?: unknown[] })?.values ?? llamadaSoloDesde.slice(1));
+
+    expect(valoresDesde).toContain('2026-10-01');
+    expect(valoresDesde).toContain(null); // hasta es null (opcional con IS NULL OR)
+  });
 });

@@ -436,7 +436,7 @@ para construir las imágenes.
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ Filtra **contra las columnas de nivel de la vista**; filtrar por "Alimentación" devuelve también los gastos de "Fruta y verdura"
 
-- [ ] **T085** · Filtro por rango de fechas
+- [x] **T085** · Filtro por rango de fechas
   `apps/api/src/gastos/lista.repository.ts` · Req: RF-055, RF-064 · Dep: T084
   *(Nota de revisión F3: implementación base adelantada en T065; en Fase 5 se verifica su criterio completo)*
   ✓ `desde` y `hasta` inclusivos, opcionales, combinables con los demás mediante `AND`
