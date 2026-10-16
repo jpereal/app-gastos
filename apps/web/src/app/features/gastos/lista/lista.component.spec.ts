@@ -91,6 +91,8 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
             error: mockError,
+            busqueda: signal(''),
+            total: signal(2),
             desde: signal(null),
             hasta: signal(null),
             categoriaN1: signal(null),
@@ -321,6 +323,27 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
       const sheet = el.querySelector('[data-testid="panel-filtros-sheet"]');
       expect(sheet).toBeTruthy();
+    });
+  });
+
+  describe('T089 · Buscador textual desplegable (RF-054)', () => {
+    it('el botón de búsqueda está habilitado con gastos y despliega el componente buscador al pulsarlo', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
+      expect(btnBuscar).toBeTruthy();
+      expect(btnBuscar.disabled).toBe(false);
+
+      const alBuscarSpy = vi.fn();
+      component.alBuscar.subscribe(alBuscarSpy);
+
+      btnBuscar.click();
+      fixture.detectChanges();
+
+      expect(alBuscarSpy).toHaveBeenCalledTimes(1);
+      expect(component.buscadorVisible()).toBe(true);
+
+      const buscador = el.querySelector('[data-testid="contenedor-buscador"]');
+      expect(buscador).toBeTruthy();
     });
   });
 });

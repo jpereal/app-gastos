@@ -17,6 +17,7 @@ import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { FiltrosComponent } from '../filtros/filtros.component';
 import { GastosStore } from '../gastos.store';
+import { BuscadorComponent } from './buscador.component';
 import { VacioComponent } from './vacio.component';
 
 /**
@@ -28,7 +29,7 @@ import { VacioComponent } from './vacio.component';
 @Component({
   selector: 'app-lista-gastos',
   standalone: true,
-  imports: [ImportePipe, VacioComponent, FiltrosComponent],
+  imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent],
   template: `
     <section aria-label="Últimos gastos" class="flex flex-col w-full">
       <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
@@ -37,13 +38,17 @@ import { VacioComponent } from './vacio.component';
           Últimos gastos
         </h3>
         <div class="flex items-center gap-space-xs">
-          <!-- Búsqueda inactiva hasta Fase 5 (T088, C5) -->
+          <!-- Búsqueda textual (T089, RF-054) -->
           <button
             type="button"
             aria-label="Buscar gastos"
-            disabled
-            title="Búsqueda de gastos disponible en Fase 5 (T088)"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm opacity-45 cursor-not-allowed focus:outline-none"
+            [disabled]="estaVacio() || deshabilitarFiltros()"
+            (click)="alternarBuscador()"
+            [title]="estaVacio() ? 'Búsqueda no disponible en estado vacío' : 'Buscar gastos'"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+            [class.text-primary]="buscadorVisible() || busquedaActiva()"
+            [class.text-tertiary]="!buscadorVisible() && !busquedaActiva()"
+            [class.bg-primary-fixed]="buscadorVisible() || busquedaActiva()"
             data-testid="btn-buscar-gastos"
           >
             <svg
@@ -80,6 +85,11 @@ import { VacioComponent } from './vacio.component';
           </button>
         </div>
       </div>
+
+      <!-- Campo de búsqueda textual (T089, RF-054) -->
+      @if (buscadorVisible()) {
+        <app-buscador (alCerrar)="cerrarBuscador()" />
+      }
 
       <!-- Estados de lista: error, vacía sin gastos, sin coincidencias o con elementos -->
       @if (error()) {
@@ -258,6 +268,7 @@ export class ListaComponent {
 
   readonly menuAbiertoId = signal<number | null>(null);
   readonly mostrarFiltros = signal<boolean>(false);
+  readonly buscadorVisible = signal<boolean>(false);
 
   // Permite sobreescribir la lista si se pasa desde un componente padre
   readonly gastosEntrada = input<readonly Gasto[] | null>(null);
@@ -265,6 +276,24 @@ export class ListaComponent {
 
   readonly alBuscar = output<void>();
   readonly alFiltrar = output<void>();
+
+  readonly busqueda = this.gastosStore.busqueda;
+
+  busquedaActiva(): boolean {
+    return this.busqueda().trim().length > 0;
+  }
+
+  alternarBuscador(): void {
+    if (this.estaVacio() || this.deshabilitarFiltros()) return;
+    this.buscadorVisible.update((v) => !v);
+    if (this.buscadorVisible()) {
+      this.alBuscar.emit();
+    }
+  }
+
+  cerrarBuscador(): void {
+    this.buscadorVisible.set(false);
+  }
 
   readonly gastos = computed(() => {
     const entrada = this.gastosEntrada();

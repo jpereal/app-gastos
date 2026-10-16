@@ -39,10 +39,19 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
   const mockTieneMas = signal<boolean>(false);
   const mockEstaVacio = signal<boolean>(false);
   const mockTieneFiltrosActivos = signal<boolean>(false);
+  const mockBusqueda = signal<string>('');
+  const mockTotal = signal<number>(0);
+  const mockDesde = signal<string | null>(null);
+  const mockHasta = signal<string | null>(null);
+  const mockCategoriaN1 = signal<number | null>(null);
+  const mockCategoriaN2 = signal<number | null>(null);
+  const mockCategoriaN3 = signal<number | null>(null);
   const mockCargarResumen = vi.fn().mockResolvedValue(undefined);
   const mockCargarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockReintentarResumen = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
+  const mockEstablecerFiltros = vi.fn().mockResolvedValue(undefined);
+  const mockEstablecerBusqueda = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
     mockUsuarioActual.set(PERFIL_PRUEBA);
@@ -56,6 +65,13 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     mockTieneMas.set(false);
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(false);
+    mockBusqueda.set('');
+    mockTotal.set(0);
+    mockDesde.set(null);
+    mockHasta.set(null);
+    mockCategoriaN1.set(null);
+    mockCategoriaN2.set(null);
+    mockCategoriaN3.set(null);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -82,12 +98,21 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
             tieneMas: mockTieneMas,
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
+            busqueda: mockBusqueda,
+            total: mockTotal,
+            desde: mockDesde,
+            hasta: mockHasta,
+            categoriaN1: mockCategoriaN1,
+            categoriaN2: mockCategoriaN2,
+            categoriaN3: mockCategoriaN3,
             error: signal<string | null>(null),
             cargarResumen: mockCargarResumen,
             cargarPrimerBloque: mockCargarPrimerBloque,
             reintentarPrimerBloque: vi.fn().mockResolvedValue(undefined),
             reintentarResumen: mockReintentarResumen,
             limpiarFiltros: mockLimpiarFiltros,
+            establecerFiltros: mockEstablecerFiltros,
+            establecerBusqueda: mockEstablecerBusqueda,
           },
         },
         {
