@@ -14,6 +14,7 @@ describe('GastosService', () => {
     crear: ReturnType<typeof vi.fn>;
     buscarPorId: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
+    eliminar: ReturnType<typeof vi.fn>;
   };
   let resumenRepoMock: {
     obtenerAcumulados: ReturnType<typeof vi.fn>;
@@ -35,6 +36,7 @@ describe('GastosService', () => {
       crear: vi.fn(),
       buscarPorId: vi.fn(),
       actualizar: vi.fn(),
+      eliminar: vi.fn(),
     };
     resumenRepoMock = {
       obtenerAcumulados: vi.fn(),
@@ -483,6 +485,31 @@ describe('GastosService', () => {
       await expect(
         service.actualizar(idUsuario, 10, {} as unknown as ActualizarGastoDto),
       ).rejects.toThrow(ErrorAplicacionException);
+    });
+  });
+
+  describe('eliminar', () => {
+    it('elimina un gasto existente perteneciente al usuario (RF-094, RF-096)', async () => {
+      gastosRepoMock.eliminar.mockResolvedValue(true);
+
+      await expect(service.eliminar(idUsuario, 10)).resolves.toBeUndefined();
+
+      expect(gastosRepoMock.eliminar).toHaveBeenCalledWith(idUsuario, 10);
+    });
+
+    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
+      gastosRepoMock.eliminar.mockResolvedValue(false);
+
+      await expect(service.eliminar(idUsuario, 999)).rejects.toThrow(ErrorAplicacionException);
+
+      try {
+        await service.eliminar(idUsuario, 999);
+      } catch (error) {
+        expect(error).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = error as ErrorAplicacionException;
+        expect(appErr.codigo).toBe('NO_ENCONTRADO');
+        expect(appErr.getStatus()).toBe(404);
+      }
     });
   });
 });

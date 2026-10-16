@@ -10,6 +10,7 @@ describe('GastosRepository', () => {
     gasto: {
       create: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
+      deleteMany: ReturnType<typeof vi.fn>;
     };
     $queryRaw: ReturnType<typeof vi.fn>;
   };
@@ -21,6 +22,7 @@ describe('GastosRepository', () => {
       gasto: {
         create: vi.fn(),
         updateMany: vi.fn(),
+        deleteMany: vi.fn(),
       },
       $queryRaw: vi.fn(),
     };
@@ -208,5 +210,27 @@ describe('GastosRepository', () => {
 
     expect(resultado.dscGasto).toBe('Menú del día actualizado');
     expect(resultado.valueGasto).toBe('14.50');
+  });
+
+  it('eliminar elimina con deleteMany filtrando por idGasto e idUser (Principio I)', async () => {
+    prismaMock.gasto.deleteMany.mockResolvedValue({ count: 1 });
+
+    const resultado = await repository.eliminar(idUsuarioValido, 42);
+
+    expect(prismaMock.gasto.deleteMany).toHaveBeenCalledWith({
+      where: {
+        idGasto: 42n,
+        idUser: idUsuarioValido,
+      },
+    });
+    expect(resultado).toBe(true);
+  });
+
+  it('eliminar devuelve false si el gasto no existe o es ajeno al usuario', async () => {
+    prismaMock.gasto.deleteMany.mockResolvedValue({ count: 0 });
+
+    const resultado = await repository.eliminar(idUsuarioValido, 999);
+
+    expect(resultado).toBe(false);
   });
 });

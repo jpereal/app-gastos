@@ -130,4 +130,18 @@ export class GastosRepository {
 
     return actualizado;
   }
+
+  /**
+   * Elimina un gasto asegurando que pertenezca al usuario (Principio I, RF-094).
+   * Devuelve true si se eliminó, o false si no existía o pertenecía a otro usuario.
+   */
+  async eliminar(idUser: string, idGasto: number): Promise<boolean> {
+    const resultado = await this.prisma.gasto.deleteMany({
+      where: {
+        idGasto: BigInt(idGasto),
+        idUser,
+      },
+    });
+    return resultado.count > 0;
+  }
 }

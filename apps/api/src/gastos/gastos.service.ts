@@ -328,4 +328,19 @@ export class GastosService {
 
     return this.gastosRepository.actualizar(idUser, idGasto, cambios);
   }
+
+  /**
+   * Elimina un gasto del usuario autenticado (RF-094, RF-096).
+   * Si el gasto no existe o pertenece a otro usuario, responde 404 NO_ENCONTRADO (Principio I, RF-097).
+   */
+  async eliminar(idUser: string, idGasto: number): Promise<void> {
+    const eliminado = await this.gastosRepository.eliminar(idUser, idGasto);
+    if (!eliminado) {
+      throw new ErrorAplicacionException(
+        'NO_ENCONTRADO',
+        'El recurso solicitado no existe',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+  }
 }

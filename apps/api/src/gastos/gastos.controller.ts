@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -95,5 +96,19 @@ export class GastosController {
     @Body() dto: ActualizarGastoDto,
   ): Promise<Gasto> {
     return this.gastosService.actualizar(idUser, id, dto);
+  }
+
+  /**
+   * DELETE /gastos/:id
+   * Elimina un gasto del usuario autenticado (RF-094, RF-096).
+   * Un gasto ajeno o inexistente devuelve 404 (Principio I, RF-097).
+   */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminar(
+    @Sujeto() idUser: string,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    await this.gastosService.eliminar(idUser, id);
   }
 }

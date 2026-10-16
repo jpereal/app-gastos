@@ -21,6 +21,7 @@ describe('GastosController', () => {
       listar: vi.fn(),
       obtenerPorId: vi.fn(),
       actualizar: vi.fn(),
+      eliminar: vi.fn(),
     };
     controller = new GastosController(serviceMock as unknown as GastosService);
   });
@@ -162,6 +163,14 @@ describe('GastosController', () => {
 
     expect(serviceMock.actualizar).toHaveBeenCalledWith(idUsuario, 42, dto);
     expect(resultado).toEqual(gastoActualizado);
+  });
+
+  it('eliminar delega al servicio pasando idUser e id (RF-094, RF-096)', async () => {
+    serviceMock.eliminar.mockResolvedValue(undefined);
+
+    await controller.eliminar(idUsuario, 42);
+
+    expect(serviceMock.eliminar).toHaveBeenCalledWith(idUsuario, 42);
   });
 });
 
