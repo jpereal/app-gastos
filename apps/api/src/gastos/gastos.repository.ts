@@ -91,7 +91,7 @@ export class GastosRepository {
     idUser: string,
     idGasto: number,
     cambios: DatosActualizarGasto,
-  ): Promise<Gasto> {
+  ): Promise<Gasto | null> {
     const data: Prisma.GastoUncheckedUpdateManyInput = {};
     if (cambios.dscGasto !== undefined) {
       data.dscGasto = cambios.dscGasto;
@@ -115,15 +115,10 @@ export class GastosRepository {
     });
 
     if (resultado.count === 0) {
-      throw new Error('Gasto no encontrado o ajeno al usuario');
+      return null;
     }
 
-    const actualizado = await this.buscarPorId(idUser, idGasto);
-    if (!actualizado) {
-      throw new Error('No se pudo recuperar el gasto recién actualizado');
-    }
-
-    return actualizado;
+    return this.buscarPorId(idUser, idGasto);
   }
 
   /**

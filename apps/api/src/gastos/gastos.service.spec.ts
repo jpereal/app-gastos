@@ -482,6 +482,21 @@ describe('GastosService', () => {
       expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
+    it('lanza NO_ENCONTRADO si el gasto no existe o es ajeno al actualizar en BD', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue({
+        idGasto: 10,
+        dscGasto: 'Viejo',
+        valueGasto: '10.00',
+        fechaGasto: '2026-10-10',
+        codCategoria: 1,
+      });
+      gastosRepoMock.actualizar.mockResolvedValue(null);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { dscGasto: 'Nuevo' }),
+      ).rejects.toThrow(ErrorAplicacionException);
+    });
+
     it('un objeto vacío sin campos produce VALIDACION 400', async () => {
       await expect(
         service.actualizar(idUsuario, 10, {} as unknown as ActualizarGastoDto),

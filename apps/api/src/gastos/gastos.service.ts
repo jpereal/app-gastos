@@ -326,7 +326,20 @@ export class GastosService {
       cambios.codCategoria = dto.codCategoria!;
     }
 
-    return this.gastosRepository.actualizar(idUser, idGasto, cambios);
+    const actualizado = await this.gastosRepository.actualizar(
+      idUser,
+      idGasto,
+      cambios,
+    );
+    if (!actualizado) {
+      throw new ErrorAplicacionException(
+        'NO_ENCONTRADO',
+        'Gasto no encontrado',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    return actualizado;
   }
 
   /**

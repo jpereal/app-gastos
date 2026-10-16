@@ -255,6 +255,16 @@ describe('GastosRepository', () => {
     expect(resultado.codCategoria).toBe(20101);
   });
 
+  it('actualizar devuelve null si el gasto no existe o es ajeno al usuario', async () => {
+    prismaMock.gasto.updateMany.mockResolvedValue({ count: 0 });
+
+    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+      dscGasto: 'Nuevo',
+    });
+
+    expect(resultado).toBeNull();
+  });
+
   it('eliminar elimina con deleteMany filtrando por idGasto e idUser (Principio I)', async () => {
     prismaMock.gasto.deleteMany.mockResolvedValue({ count: 1 });
 
