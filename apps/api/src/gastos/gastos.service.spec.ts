@@ -307,4 +307,50 @@ describe('GastosService', () => {
       expect(listaRepoMock.listar).not.toHaveBeenCalled();
     });
   });
+
+  describe('obtenerPorId', () => {
+    it('devuelve el detalle del gasto si existe y pertenece al usuario (RF-090)', async () => {
+      const gastoEsperado = {
+        idGasto: 10,
+        dscGasto: 'Cena',
+        valueGasto: '30.00',
+        codMoneda: 'EUR',
+        fechaGasto: '2026-10-15',
+        codCategoria: 5,
+        categoria: {
+          codN1: 5,
+          dscN1: 'Restauración',
+          codN2: null,
+          dscN2: null,
+          codN3: null,
+          dscN3: null,
+        },
+        createdAt: '2026-10-15T12:00:00.000Z',
+        updatedAt: '2026-10-15T12:00:00.000Z',
+      };
+
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoEsperado);
+
+      const resultado = await service.obtenerPorId(idUsuario, 10);
+
+      expect(gastosRepoMock.buscarPorId).toHaveBeenCalledWith(idUsuario, 10);
+      expect(resultado).toEqual(gastoEsperado);
+    });
+
+    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(null);
+
+      await expect(service.obtenerPorId(idUsuario, 999)).rejects.toThrow(ErrorAplicacionException);
+
+      try {
+        await service.obtenerPorId(idUsuario, 999);
+      } catch (error) {
+        expect(error).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = error as ErrorAplicacionException;
+        expect(appErr.codigo).toBe('NO_ENCONTRADO');
+        expect(appErr.getStatus()).toBe(404);
+      }
+    });
+  });
 });
+

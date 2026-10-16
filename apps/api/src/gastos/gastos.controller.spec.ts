@@ -19,6 +19,7 @@ describe('GastosController', () => {
       crear: vi.fn(),
       obtenerResumen: vi.fn(),
       listar: vi.fn(),
+      obtenerPorId: vi.fn(),
     };
     controller = new GastosController(serviceMock as unknown as GastosService);
   });
@@ -101,4 +102,33 @@ describe('GastosController', () => {
     expect(serviceMock.listar).toHaveBeenCalledWith(idUsuario, consulta);
     expect(resultado).toEqual(listaEsperada);
   });
+
+  it('obtenerPorId delega al servicio pasando idUser e id (RF-090, RF-097)', async () => {
+    const gastoEsperado = {
+      idGasto: 42,
+      dscGasto: 'Menú del día',
+      valueGasto: '12.00',
+      codMoneda: 'EUR',
+      fechaGasto: '2026-10-15',
+      codCategoria: 5,
+      categoria: {
+        codN1: 5,
+        dscN1: 'Restauración',
+        codN2: null,
+        dscN2: null,
+        codN3: null,
+        dscN3: null,
+      },
+      createdAt: '2026-10-15T12:00:00.000Z',
+      updatedAt: '2026-10-15T12:00:00.000Z',
+    };
+
+    serviceMock.obtenerPorId.mockResolvedValue(gastoEsperado);
+
+    const resultado = await controller.obtenerPorId(idUsuario, 42);
+
+    expect(serviceMock.obtenerPorId).toHaveBeenCalledWith(idUsuario, 42);
+    expect(resultado).toEqual(gastoEsperado);
+  });
 });
+

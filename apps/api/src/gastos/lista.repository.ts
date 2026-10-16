@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 
-import type { Gasto, ListaGastos } from '@gastos/shared';
+import type { ListaGastos } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { type FilaGastoDb, mapearFilaAGasto } from './gasto-db.mapeador';
 
 export interface ParametrosListaGastos {
   limite?: number;
@@ -14,24 +14,6 @@ export interface ParametrosListaGastos {
   categoriaN3?: number | null;
   desde?: string | null;
   hasta?: string | null;
-}
-
-interface FilaGastoDb {
-  id_gasto: bigint | number;
-  id_user: string;
-  dsc_gasto: string;
-  value_gasto: Prisma.Decimal | string;
-  cod_moneda: string;
-  fecha_gasto: string;
-  cod_categoria: number;
-  created_at: Date;
-  updated_at: Date;
-  cod_categoria_n1: number;
-  dsc_categoria_n1: string;
-  cod_categoria_n2: number | null;
-  dsc_categoria_n2: string | null;
-  cod_categoria_n3: number | null;
-  dsc_categoria_n3: string | null;
 }
 
 /**
@@ -117,41 +99,13 @@ export class ListaRepository {
     `;
 
     const total = Number(totalFilas[0]?.total ?? 0);
-    const datos = filas.map((f) => this.mapearFilaAGasto(f));
+    const datos = filas.map((f) => mapearFilaAGasto(f));
 
     return {
       datos,
       total,
       limite,
       desplazamiento,
-    };
-  }
-
-  private mapearFilaAGasto(fila: FilaGastoDb): Gasto {
-    const valueGasto =
-      typeof fila.value_gasto === 'object' && fila.value_gasto !== null && 'toFixed' in fila.value_gasto
-        ? (fila.value_gasto as Prisma.Decimal).toFixed(2)
-        : String(fila.value_gasto);
-
-    const fechaGasto = String(fila.fecha_gasto);
-
-    return {
-      idGasto: Number(fila.id_gasto),
-      dscGasto: fila.dsc_gasto,
-      valueGasto,
-      codMoneda: fila.cod_moneda,
-      fechaGasto,
-      codCategoria: fila.cod_categoria,
-      categoria: {
-        codN1: fila.cod_categoria_n1,
-        dscN1: fila.dsc_categoria_n1,
-        codN2: fila.cod_categoria_n2,
-        dscN2: fila.dsc_categoria_n2,
-        codN3: fila.cod_categoria_n3,
-        dscN3: fila.dsc_categoria_n3,
-      },
-      createdAt: fila.created_at instanceof Date ? fila.created_at.toISOString() : String(fila.created_at),
-      updatedAt: fila.updated_at instanceof Date ? fila.updated_at.toISOString() : String(fila.updated_at),
     };
   }
 }

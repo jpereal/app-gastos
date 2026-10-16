@@ -4,6 +4,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
   Post,
   Query,
   UseGuards,
@@ -65,5 +67,18 @@ export class GastosController {
     @Body() dto: CrearGastoDto,
   ): Promise<Gasto> {
     return this.gastosService.crear(idUser, dto);
+  }
+
+  /**
+   * GET /gastos/:id
+   * Detalle de un gasto (RF-090, RF-097).
+   * Un gasto ajeno o inexistente devuelve 404 (Principio I, RF-097).
+   */
+  @Get(':id')
+  async obtenerPorId(
+    @Sujeto() idUser: string,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Gasto> {
+    return this.gastosService.obtenerPorId(idUser, id);
   }
 }

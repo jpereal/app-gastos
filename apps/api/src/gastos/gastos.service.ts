@@ -210,4 +210,20 @@ export class GastosService {
       hasta: consulta.hasta,
     });
   }
+
+  /**
+   * Obtiene el detalle de un gasto perteneciente al usuario (RF-090, RF-097).
+   * Si el gasto no existe o pertenece a otro usuario, devuelve 404 NO_ENCONTRADO (Principio I).
+   */
+  async obtenerPorId(idUser: string, idGasto: number): Promise<Gasto> {
+    const gasto = await this.gastosRepository.buscarPorId(idUser, idGasto);
+    if (!gasto) {
+      throw new ErrorAplicacionException(
+        'NO_ENCONTRADO',
+        'El recurso solicitado no existe',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    return gasto;
+  }
 }
