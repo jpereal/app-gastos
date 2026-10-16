@@ -16,4 +16,29 @@ export class UsuariosRepository {
       where: { idUser },
     });
   }
+
+  async actualizar(
+    idUser: string,
+    datos: {
+      nombre?: string;
+      apellidos?: string | null;
+      codSexo?: number | null;
+      codPais?: string;
+    },
+  ): Promise<Usuario> {
+    return this.prisma.usuario.update({
+      where: { idUser },
+      data: {
+        ...(datos.nombre !== undefined && { nombre: datos.nombre.trim() }),
+        ...(datos.apellidos !== undefined && {
+          apellidos: datos.apellidos?.trim() || null,
+        }),
+        ...(datos.codSexo !== undefined && { codSexo: datos.codSexo }),
+        ...(datos.codPais !== undefined && {
+          codPais: datos.codPais.toUpperCase(),
+        }),
+      },
+    });
+  }
 }
+

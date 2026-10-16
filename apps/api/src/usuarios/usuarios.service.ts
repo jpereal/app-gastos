@@ -1,7 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { UsuarioPerfil } from '@gastos/shared';
 
 import { UsuariosRepository } from './usuarios.repository';
+import type { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
@@ -32,4 +34,71 @@ export class UsuariosService {
       fechaRegistro: usuario.fechaRegistro.toISOString(),
     };
   }
+
+  async actualizarPerfil(
+    idUser: string,
+    dto: ActualizarPerfilDto,
+  ): Promise<UsuarioPerfil> {
+    if (
+      'email' in (dto as Record<string, unknown>) ||
+      'codMoneda' in (dto as Record<string, unknown>)
+    ) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El correo electrónico y la moneda no son modificables',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    try {
+      const usuarioActualizado = await this.usuariosRepository.actualizar(
+        idUser,
+        dto,
+      );
+
+      return {
+        email: usuarioActualizado.email,
+        nombre: usuarioActualizado.nombre,
+        apellidos: usuarioActualizado.apellidos,
+        codSexo: usuarioActualizado.codSexo,
+        codPais: usuarioActualizado.codPais,
+        codMoneda: usuarioActualizado.codMoneda,
+        fechaRegistro: usuarioActualizado.fechaRegistro.toISOString(),
+      };
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2025') {
+          throw new ErrorAplicacionException(
+            'NO_AUTENTICADO',
+            'Debes iniciar sesión para continuar',
+            HttpStatus.UNAUTHORIZED,
+          );
+        }
+        if (error.code === 'P2003') {
+          const fieldName = String(
+            (error.meta as Record<string, unknown> | undefined)?.[
+              'field_name'
+            ] ??
+              error.message ??
+              '',
+          ).toLowerCase();
+
+          let mensaje = 'El país o el sexo indicados no son válidos';
+          if (fieldName.includes('sexo')) {
+            mensaje = 'El sexo indicado no es válido';
+          } else if (fieldName.includes('pais')) {
+            mensaje = 'El país indicado no es válido';
+          }
+
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            mensaje,
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+      }
+      throw error;
+    }
+  }
 }
+

@@ -478,7 +478,7 @@ para construir las imágenes.
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-100 · Dep: T039
   ✓ `GET /usuarios/me` devuelve el perfil; **no existe `GET /usuarios/{id}`**
 
-- [ ] **T093** · Edición del perfil
+- [x] **T093** · Edición del perfil
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-102 a RF-106 · Dep: T033, T092
   ✓ Admite nombre, apellidos, sexo y país; enviar `email` o `codMoneda` produce `400`
 

@@ -41,3 +41,16 @@ export const OPCIONES_SEXO: readonly OpcionSexo[] = [
   { codigo: 2, descripcion: 'Hombre' },
   { codigo: 3, descripcion: 'Otro' },
 ] as const;
+
+/**
+ * Petición de actualización de datos de perfil según contrato OpenAPI.
+ * Solo admite nombre, apellidos, codSexo y codPais.
+ * email y codMoneda no son editables en V1.
+ */
+export interface PerfilActualizacion {
+  nombre?: string;
+  apellidos?: string | null;
+  codSexo?: number | null;
+  codPais?: string;
+}
+

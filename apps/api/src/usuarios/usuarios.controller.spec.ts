@@ -3,8 +3,10 @@ import { HttpStatus } from '@nestjs/common';
 
 import { UsuariosController } from './usuarios.controller';
 import type { UsuariosService } from './usuarios.service';
+import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import type { UsuarioPerfil } from '@gastos/shared';
 import { ErrorAplicacionException } from '../common/error.filter';
+import { crearValidationPipe } from '../common/validation.pipe';
 
 describe('UsuariosController (T092)', () => {
   let controller: UsuariosController;
@@ -75,4 +77,67 @@ describe('UsuariosController (T092)', () => {
     const decoradores = Reflect.getMetadataKeys(UsuariosController);
     expect(decoradores).toBeDefined();
   });
+
+  describe('PATCH /usuarios/me (T093)', () => {
+    it('admite modificación de nombre, apellidos, sexo y país', async () => {
+      const dto = {
+        nombre: 'Marta Modificada',
+        apellidos: 'García Pérez',
+        codSexo: 2,
+        codPais: 'FR',
+      };
+
+      const perfilActualizado: UsuarioPerfil = {
+        email: 'marta@correo.com',
+        nombre: 'Marta Modificada',
+        apellidos: 'García Pérez',
+        codSexo: 2,
+        codPais: 'FR',
+        codMoneda: 'EUR',
+        fechaRegistro: '2026-09-28T10:00:00.000Z',
+      };
+
+      usuariosServiceMock.actualizarPerfil = vi.fn().mockResolvedValue(perfilActualizado);
+
+      const resultado = await controller.actualizarPerfil(idUser, dto);
+
+      expect(usuariosServiceMock.actualizarPerfil).toHaveBeenCalledWith(idUser, dto);
+      expect(resultado).toEqual(perfilActualizado);
+    });
+
+    it('el pipe de validación rechaza email y codMoneda con 400', async () => {
+      const pipe = crearValidationPipe();
+      const metadata = { type: 'body' as const, metatype: ActualizarPerfilDto };
+
+      await expect(
+        pipe.transform({ email: 'nuevo@correo.com' }, metadata),
+      ).rejects.toThrow();
+
+      await expect(
+        pipe.transform({ codMoneda: 'USD' }, metadata),
+      ).rejects.toThrow();
+    });
+
+    it('el pipe de validación admite campos editables válidos', async () => {
+      const pipe = crearValidationPipe();
+      const metadata = { type: 'body' as const, metatype: ActualizarPerfilDto };
+
+      const transformado = (await pipe.transform(
+        {
+          nombre: '  Marta  ',
+          apellidos: '  García  ',
+          codSexo: 1,
+          codPais: 'es',
+        },
+        metadata,
+      )) as ActualizarPerfilDto;
+
+      expect(transformado.nombre).toBe('Marta');
+      expect(transformado.apellidos).toBe('García');
+      expect(transformado.codSexo).toBe(1);
+      expect(transformado.codPais).toBe('ES');
+    });
+  });
 });
+
+

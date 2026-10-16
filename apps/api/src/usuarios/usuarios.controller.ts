@@ -1,7 +1,8 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import type { UsuarioPerfil } from '@gastos/shared';
 
 import { UsuariosService } from './usuarios.service';
+import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 
@@ -18,4 +19,13 @@ export class UsuariosController {
   async obtenerPerfil(@Sujeto() idUser: string): Promise<UsuarioPerfil> {
     return this.usuariosService.obtenerPerfil(idUser);
   }
+
+  @Patch('me')
+  async actualizarPerfil(
+    @Sujeto() idUser: string,
+    @Body() dto: ActualizarPerfilDto,
+  ): Promise<UsuarioPerfil> {
+    return this.usuariosService.actualizarPerfil(idUser, dto);
+  }
 }
+

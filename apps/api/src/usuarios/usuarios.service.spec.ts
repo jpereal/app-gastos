@@ -66,4 +66,79 @@ describe('UsuariosService (T092)', () => {
       expect(err.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
     }
   });
+
+  describe('actualizarPerfil (T093)', () => {
+    it('actualiza nombre, apellidos, codSexo y codPais correctamente', async () => {
+      const fecha = new Date('2026-09-28T10:00:00.000Z');
+      (repositoryMock as Record<string, unknown>).actualizar = vi
+        .fn()
+        .mockResolvedValue({
+          idUser: 'u1',
+          email: 'marta@correo.com',
+          passHash: 'hash-secreto',
+          nombre: 'Marta Modificada',
+          apellidos: 'García Pérez',
+          codSexo: 2,
+          codPais: 'FR',
+          codMoneda: 'EUR',
+          fechaRegistro: fecha,
+          updatedAt: new Date(),
+        });
+
+      const perfil = await service.actualizarPerfil('u1', {
+        nombre: 'Marta Modificada',
+        apellidos: 'García Pérez',
+        codSexo: 2,
+        codPais: 'FR',
+      });
+
+      expect(perfil).toEqual({
+        email: 'marta@correo.com',
+        nombre: 'Marta Modificada',
+        apellidos: 'García Pérez',
+        codSexo: 2,
+        codPais: 'FR',
+        codMoneda: 'EUR',
+        fechaRegistro: '2026-09-28T10:00:00.000Z',
+      });
+    });
+
+    it('rechaza con 400 VALIDACION si el DTO contiene email', async () => {
+      await expect(
+        service.actualizarPerfil('u1', {
+          nombre: 'Marta',
+          email: 'otro@correo.com',
+        } as unknown as { nombre: string }),
+      ).rejects.toThrowError(ErrorAplicacionException);
+
+      try {
+        await service.actualizarPerfil('u1', {
+          email: 'otro@correo.com',
+        } as unknown as { nombre: string });
+      } catch (e) {
+        const err = e as ErrorAplicacionException;
+        expect(err.codigo).toBe('VALIDACION');
+        expect(err.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      }
+    });
+
+    it('rechaza con 400 VALIDACION si el DTO contiene codMoneda', async () => {
+      await expect(
+        service.actualizarPerfil('u1', {
+          codMoneda: 'USD',
+        } as unknown as { nombre: string }),
+      ).rejects.toThrowError(ErrorAplicacionException);
+
+      try {
+        await service.actualizarPerfil('u1', {
+          codMoneda: 'USD',
+        } as unknown as { nombre: string });
+      } catch (e) {
+        const err = e as ErrorAplicacionException;
+        expect(err.codigo).toBe('VALIDACION');
+        expect(err.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      }
+    });
+  });
 });
+
