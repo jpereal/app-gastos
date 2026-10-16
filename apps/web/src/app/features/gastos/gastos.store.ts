@@ -6,7 +6,6 @@ import type {
   Gasto,
   GastoActualizacion,
   GastoEntrada,
-  GastosConsulta,
   ListaGastos,
   ModoAgrupacion,
   Resumen,
@@ -338,24 +337,33 @@ export class GastosStore {
   /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
-  establecerFiltros(filtros: Partial<GastosConsulta>): Promise<void> {
+  establecerFiltros(filtros: {
+    limite?: number;
+    desplazamiento?: number;
+    busqueda?: string | null;
+    categoria_n1?: number | null;
+    categoria_n2?: number | null;
+    categoria_n3?: number | null;
+    desde?: string | null;
+    hasta?: string | null;
+  }): Promise<void> {
     if (filtros.busqueda !== undefined) {
-      this.busquedaInterno.set(filtros.busqueda);
+      this.busquedaInterno.set(filtros.busqueda ?? '');
     }
     if (filtros.categoria_n1 !== undefined) {
-      this.categoriaN1Interno.set(filtros.categoria_n1);
+      this.categoriaN1Interno.set(filtros.categoria_n1 ?? null);
     }
     if (filtros.categoria_n2 !== undefined) {
-      this.categoriaN2Interno.set(filtros.categoria_n2);
+      this.categoriaN2Interno.set(filtros.categoria_n2 ?? null);
     }
     if (filtros.categoria_n3 !== undefined) {
-      this.categoriaN3Interno.set(filtros.categoria_n3);
+      this.categoriaN3Interno.set(filtros.categoria_n3 ?? null);
     }
     if (filtros.desde !== undefined) {
-      this.desdeInterno.set(filtros.desde);
+      this.desdeInterno.set(filtros.desde ?? null);
     }
     if (filtros.hasta !== undefined) {
-      this.hastaInterno.set(filtros.hasta);
+      this.hastaInterno.set(filtros.hasta ?? null);
     }
 
     return this.cargarPrimerBloque();

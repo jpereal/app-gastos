@@ -15,6 +15,7 @@ import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
+import { FiltrosComponent } from '../filtros/filtros.component';
 import { GastosStore } from '../gastos.store';
 import { VacioComponent } from './vacio.component';
 
@@ -27,7 +28,7 @@ import { VacioComponent } from './vacio.component';
 @Component({
   selector: 'app-lista-gastos',
   standalone: true,
-  imports: [ImportePipe, VacioComponent],
+  imports: [ImportePipe, VacioComponent, FiltrosComponent],
   template: `
     <section aria-label="Últimos gastos" class="flex flex-col w-full">
       <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
@@ -55,13 +56,17 @@ import { VacioComponent } from './vacio.component';
               <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
             </svg>
           </button>
-          <!-- Filtros inactivos hasta Fase 5 (T089, C5) -->
+          <!-- Filtros de lista (T088, RF-055, RF-063) -->
           <button
             type="button"
             aria-label="Filtrar lista"
-            disabled
-            title="Filtrado de gastos disponible en Fase 5 (T089)"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm opacity-45 cursor-not-allowed focus:outline-none"
+            [disabled]="estaVacio() || deshabilitarFiltros()"
+            (click)="abrirFiltros()"
+            [title]="estaVacio() ? 'Filtros no disponibles en estado vacío' : 'Filtrar lista'"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+            [class.text-primary]="tieneFiltrosActivos()"
+            [class.text-tertiary]="!tieneFiltrosActivos()"
+            [class.bg-primary-fixed]="tieneFiltrosActivos()"
             data-testid="btn-filtrar-gastos"
           >
             <svg
@@ -235,6 +240,11 @@ import { VacioComponent } from './vacio.component';
           </div>
         }
       }
+
+      <!-- Hoja inferior de filtros (T088, RF-055, RF-063) -->
+      @if (mostrarFiltros()) {
+        <app-filtros (alCerrar)="cerrarFiltros()" />
+      }
     </section>
   `,
 })
@@ -247,6 +257,7 @@ export class ListaComponent {
   private readonly importePipe = new ImportePipe();
 
   readonly menuAbiertoId = signal<number | null>(null);
+  readonly mostrarFiltros = signal<boolean>(false);
 
   // Permite sobreescribir la lista si se pasa desde un componente padre
   readonly gastosEntrada = input<readonly Gasto[] | null>(null);
@@ -272,6 +283,16 @@ export class ListaComponent {
 
   limpiarFiltros(): void {
     void this.gastosStore.limpiarFiltros();
+  }
+
+  abrirFiltros(): void {
+    if (this.estaVacio() || this.deshabilitarFiltros()) return;
+    this.mostrarFiltros.set(true);
+    this.alFiltrar.emit();
+  }
+
+  cerrarFiltros(): void {
+    this.mostrarFiltros.set(false);
   }
 
   irADetalle(idGasto: number): void {

@@ -451,7 +451,7 @@ para construir las imágenes.
   *(Nota de revisión F3: DTO y ruta adelantados en T066; en Fase 5 se verifica su criterio completo)*
   ✓ Los ocho parámetros del contrato, validados y opcionales
 
-- [ ] **T088** · Panel de filtros
+- [x] **T088** · Panel de filtros
   `apps/web/src/app/features/gastos/filtros/` · Req: RF-055, RF-063 · Dep: T073, T087
   *(Nota de revisión F3: el botón de acceso al panel de filtros en la cabecera de la lista se adelantó inactivo en T071/T072; en esta tarea se desarrollará la hoja inferior y la aplicación de filtros)*
   ✓ Rango de fechas y tres selectores de categoría en cascada, resueltos en memoria

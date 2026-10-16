@@ -91,6 +91,12 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
             error: mockError,
+            desde: signal(null),
+            hasta: signal(null),
+            categoriaN1: signal(null),
+            categoriaN2: signal(null),
+            categoriaN3: signal(null),
+            establecerFiltros: vi.fn().mockResolvedValue(undefined),
             cargarSiguienteBloque: mockCargarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
@@ -103,6 +109,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             monedas: signal([
               { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
             ]),
+            categorias: signal([]),
           },
         },
         {
@@ -293,6 +300,27 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
       expect(mockConfirmar).toHaveBeenCalled();
       expect(mockEliminarGasto).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('T088 · Acceso y apertura del panel de filtros (RF-055, RF-063)', () => {
+    it('el botón de filtros está habilitado con gastos y despliega la hoja de filtros al pulsarlo', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
+      expect(btnFiltrar).toBeTruthy();
+      expect(btnFiltrar.disabled).toBe(false);
+
+      const alFiltrarSpy = vi.fn();
+      component.alFiltrar.subscribe(alFiltrarSpy);
+
+      btnFiltrar.click();
+      fixture.detectChanges();
+
+      expect(alFiltrarSpy).toHaveBeenCalledTimes(1);
+      expect(component.mostrarFiltros()).toBe(true);
+
+      const sheet = el.querySelector('[data-testid="panel-filtros-sheet"]');
+      expect(sheet).toBeTruthy();
     });
   });
 });

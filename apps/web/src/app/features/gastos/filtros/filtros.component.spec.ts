@@ -1,0 +1,251 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Categoria } from '@gastos/shared';
+
+import { CatalogosService } from '../../../core/catalogos.service';
+import { GastosStore } from '../gastos.store';
+import { FiltrosComponent } from './filtros.component';
+
+const CATEGORIAS_PRUEBA: Categoria[] = [
+  // Nivel 1
+  { codCategoria: 20000, dscCategoria: 'Alimentación', nivel: 1, codPadre: null, orden: 1 },
+  { codCategoria: 30000, dscCategoria: 'Transporte', nivel: 1, codPadre: null, orden: 2 },
+  // Nivel 2
+  { codCategoria: 20100, dscCategoria: 'Supermercado', nivel: 2, codPadre: 20000, orden: 1 },
+  { codCategoria: 20200, dscCategoria: 'Restauración', nivel: 2, codPadre: 20000, orden: 2 },
+  // Nivel 3
+  { codCategoria: 20101, dscCategoria: 'Fruta y verdura', nivel: 3, codPadre: 20100, orden: 1 },
+  { codCategoria: 20102, dscCategoria: 'Panadería', nivel: 3, codPadre: 20100, orden: 2 },
+];
+
+describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
+  let fixture: ComponentFixture<FiltrosComponent>;
+  let component: FiltrosComponent;
+
+  const mockCategorias = signal<readonly Categoria[]>(CATEGORIAS_PRUEBA);
+  const mockDesde = signal<string | null>(null);
+  const mockHasta = signal<string | null>(null);
+  const mockCatN1 = signal<number | null>(null);
+  const mockCatN2 = signal<number | null>(null);
+  const mockCatN3 = signal<number | null>(null);
+  const mockEstablecerFiltros = vi.fn().mockResolvedValue(undefined);
+
+  beforeEach(async () => {
+    mockCategorias.set(CATEGORIAS_PRUEBA);
+    mockDesde.set(null);
+    mockHasta.set(null);
+    mockCatN1.set(null);
+    mockCatN2.set(null);
+    mockCatN3.set(null);
+    vi.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [FiltrosComponent],
+      providers: [
+        {
+          provide: CatalogosService,
+          useValue: {
+            categorias: mockCategorias,
+          },
+        },
+        {
+          provide: GastosStore,
+          useValue: {
+            desde: mockDesde,
+            hasta: mockHasta,
+            categoriaN1: mockCatN1,
+            categoriaN2: mockCatN2,
+            categoriaN3: mockCatN3,
+            establecerFiltros: mockEstablecerFiltros,
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FiltrosComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('resuelve los tres niveles de categoría en cascada enteramente en memoria (T088 criterio ✓, RF-055, RF-063)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+    const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
+    const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
+
+    expect(selectN1).toBeTruthy();
+    expect(selectN2).toBeTruthy();
+    expect(selectN3).toBeTruthy();
+
+    // Inicialmente N2 y N3 están deshabilitados porque no hay N1 seleccionado
+    expect(selectN2.disabled).toBe(true);
+    expect(selectN3.disabled).toBe(true);
+
+    // Opciones en N1 corresponden a las categorías nivel 1 en memoria
+    expect(component.categoriasN1()).toHaveLength(2);
+    expect(component.categoriasN1()[0].dscCategoria).toBe('Alimentación');
+    expect(component.categoriasN1()[1].dscCategoria).toBe('Transporte');
+
+    // Seleccionamos Alimentación (20000) en N1
+    selectN1.value = '20000';
+    selectN1.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN1()).toBe(20000);
+    expect(component.codN2()).toBeNull();
+    expect(component.codN3()).toBeNull();
+
+    // N2 ahora está habilitado y contiene las subcategorías de Alimentación
+    expect(selectN2.disabled).toBe(false);
+    expect(component.categoriasN2()).toHaveLength(2);
+    expect(component.categoriasN2()[0].dscCategoria).toBe('Supermercado');
+    expect(component.categoriasN2()[1].dscCategoria).toBe('Restauración');
+
+    // Seleccionamos Supermercado (20100) en N2
+    selectN2.value = '20100';
+    selectN2.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN2()).toBe(20100);
+    expect(component.codN3()).toBeNull();
+
+    // N3 ahora está habilitado y contiene el detalle de Supermercado
+    expect(selectN3.disabled).toBe(false);
+    expect(component.categoriasN3()).toHaveLength(2);
+    expect(component.categoriasN3()[0].dscCategoria).toBe('Fruta y verdura');
+    expect(component.categoriasN3()[1].dscCategoria).toBe('Panadería');
+
+    // Seleccionamos Fruta y verdura (20101) en N3
+    selectN3.value = '20101';
+    selectN3.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN3()).toBe(20101);
+  });
+
+  it('cambiar un nivel descarta inmediatamente las selecciones inferiores (RF-063)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+    const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
+    const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
+
+    // Seleccionamos N1 -> N2 -> N3
+    selectN1.value = '20000';
+    selectN1.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    selectN2.value = '20100';
+    selectN2.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    selectN3.value = '20101';
+    selectN3.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN1()).toBe(20000);
+    expect(component.codN2()).toBe(20100);
+    expect(component.codN3()).toBe(20101);
+
+    // Cambiar N2 descarta N3
+    selectN2.value = '20200'; // Restauración
+    selectN2.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN2()).toBe(20200);
+    expect(component.codN3()).toBeNull();
+
+    // Cambiar N1 descarta N2 y N3
+    selectN1.value = '30000'; // Transporte
+    selectN1.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN1()).toBe(30000);
+    expect(component.codN2()).toBeNull();
+    expect(component.codN3()).toBeNull();
+  });
+
+  it('permite filtrar por rango de fechas desde y hasta (RF-055)', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const inputDesde = el.querySelector('[data-testid="input-filtro-desde"]') as HTMLInputElement;
+    const inputHasta = el.querySelector('[data-testid="input-filtro-hasta"]') as HTMLInputElement;
+
+    inputDesde.value = '2026-10-01';
+    inputDesde.dispatchEvent(new Event('input'));
+
+    inputHasta.value = '2026-10-15';
+    inputHasta.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(component.form.value.desde).toBe('2026-10-01');
+    expect(component.form.value.hasta).toBe('2026-10-15');
+    expect(component.errorRangoFechas()).toBe(false);
+
+    // Aplicar filtros
+    await component.aplicar();
+
+    expect(mockEstablecerFiltros).toHaveBeenCalledWith({
+      desde: '2026-10-01',
+      hasta: '2026-10-15',
+      categoria_n1: null,
+      categoria_n2: null,
+      categoria_n3: null,
+    });
+  });
+
+  it('muestra error y bloquea el botón si fecha desde es posterior a fecha hasta', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const inputDesde = el.querySelector('[data-testid="input-filtro-desde"]') as HTMLInputElement;
+    const inputHasta = el.querySelector('[data-testid="input-filtro-hasta"]') as HTMLInputElement;
+
+    inputDesde.value = '2026-10-20';
+    inputDesde.dispatchEvent(new Event('input'));
+
+    inputHasta.value = '2026-10-10';
+    inputHasta.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(component.errorRangoFechas()).toBe(true);
+
+    const errorMsg = el.querySelector('[data-testid="error-rango-fechas"]');
+    expect(errorMsg).toBeTruthy();
+    expect(errorMsg?.textContent).toContain('La fecha desde no puede ser posterior a la fecha hasta');
+
+    const btnAplicar = el.querySelector('[data-testid="btn-aplicar-filtros"]') as HTMLButtonElement;
+    expect(btnAplicar.disabled).toBe(true);
+  });
+
+  it('la acción de limpiar resetea fechas y categorías a valores vacíos', () => {
+    component.form.patchValue({ desde: '2026-10-01', hasta: '2026-10-15' });
+    component.codN1.set(20000);
+    component.codN2.set(20100);
+    component.codN3.set(20101);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const btnLimpiar = el.querySelector('[data-testid="btn-limpiar-filtros-panel"]') as HTMLButtonElement;
+    btnLimpiar.click();
+    fixture.detectChanges();
+
+    expect(component.form.value.desde).toBe('');
+    expect(component.form.value.hasta).toBe('');
+    expect(component.codN1()).toBeNull();
+    expect(component.codN2()).toBeNull();
+    expect(component.codN3()).toBeNull();
+  });
+
+  it('emite alCerrar al pulsar sobre el backdrop o la tecla Escape', () => {
+    const cerrarSpy = vi.fn();
+    component.alCerrar.subscribe(cerrarSpy);
+
+    const el = fixture.nativeElement as HTMLElement;
+    const backdrop = el.querySelector('[data-testid="backdrop-filtros"]') as HTMLElement;
+    backdrop.click();
+
+    expect(cerrarSpy).toHaveBeenCalledTimes(1);
+
+    component.onEscape();
+    expect(cerrarSpy).toHaveBeenCalledTimes(2);
+  });
+});
