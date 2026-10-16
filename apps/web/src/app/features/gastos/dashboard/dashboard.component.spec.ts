@@ -194,6 +194,33 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 
+  it('despliega el menú de perfil y navega a /perfil al pulsar Mi perfil (RF-034, RF-035, T100)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const avatarBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Menú de perfil"]',
+    ) as HTMLButtonElement;
+
+    avatarBtn.click();
+    fixture.detectChanges();
+
+    expect(component.menuPerfilAbierto()).toBe(true);
+
+    const perfilBtn = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'button',
+      ) as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.trim() === 'Mi perfil');
+
+    expect(perfilBtn).toBeDefined();
+    expect(perfilBtn?.disabled).toBe(false);
+
+    perfilBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.menuPerfilAbierto()).toBe(false);
+    expect(navigateSpy).toHaveBeenCalledWith(['/perfil']);
+  });
+
   it('muestra el mensaje de error y permite reintentar si falla la carga del resumen', () => {
     mockErrorResumen.set('No se han podido cargar los indicadores.');
     fixture.detectChanges();

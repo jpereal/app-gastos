@@ -55,12 +55,12 @@ import { ListaComponent } from '../lista/lista.component';
                 class="absolute right-0 mt-2 w-48 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-50 border border-surface-container"
                 role="menu"
               >
-                <!-- Entrada de perfil inactiva hasta su implementación en Fase 6 (T096/T100) para evitar navegación rota a la landing (C3) -->
+                <!-- Acceso a los datos personales del perfil (RF-034, RF-035, T100) -->
                 <button
                   type="button"
-                  disabled
+                  (click)="irAPerfil()"
                   role="menuitem"
-                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-tertiary opacity-45 cursor-not-allowed"
+                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                 >
                   Mi perfil
                 </button>
@@ -185,6 +185,11 @@ export class DashboardComponent implements OnInit {
 
   cerrarMenuPerfil(): void {
     this.menuPerfilAbierto.set(false);
+  }
+
+  irAPerfil(): void {
+    this.cerrarMenuPerfil();
+    void this.router.navigate(['/perfil']);
   }
 
   cerrarSesion(): void {
