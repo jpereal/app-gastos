@@ -17,9 +17,13 @@ describe('ConfirmDialogComponent (T079)', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('#confirm-dialog-titulo')?.textContent).toContain(
-      '¿Eliminar este gasto?',
-    );
+    const tituloEl = el.querySelector('#confirm-dialog-titulo');
+    expect(tituloEl?.textContent).toContain('¿Eliminar este gasto?');
+    expect(tituloEl?.classList.contains('text-headline-sm')).toBe(true);
+
+    const dialogContainer = el.querySelector('[role="alertdialog"]');
+    expect(dialogContainer?.classList.contains('shadow-modal')).toBe(true);
+
     expect(el.querySelector('#confirm-dialog-mensaje')?.textContent).toContain(
       'Se borrará «Compra semanal» de 68,40 €',
     );
