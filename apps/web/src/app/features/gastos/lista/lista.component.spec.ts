@@ -255,6 +255,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
       const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
+      expect(menu?.classList.contains('shadow-modal')).toBe(true);
 
       const btnEliminar = el.querySelector('[data-testid="btn-eliminar-accion-101"]') as HTMLButtonElement;
       expect(btnEliminar).toBeTruthy();

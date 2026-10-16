@@ -194,7 +194,7 @@ import { VacioComponent } from './vacio.component';
                   ></div>
 
                   <div
-                    class="absolute right-0 top-11 z-20 min-w-[140px] bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container-high py-1 overflow-hidden"
+                    class="absolute right-0 top-11 z-20 min-w-[140px] bg-surface-container-lowest rounded-xl shadow-modal py-1 overflow-hidden"
                     data-testid="menu-acciones-desplegable"
                   >
                     <button
@@ -254,7 +254,6 @@ export class ListaComponent {
 
   readonly alBuscar = output<void>();
   readonly alFiltrar = output<void>();
-  readonly alAccion = output<Gasto>();
 
   readonly gastos = computed(() => {
     const entrada = this.gastosEntrada();
