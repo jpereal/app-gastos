@@ -40,5 +40,12 @@ export class UsuariosRepository {
       },
     });
   }
+
+  async actualizarPassword(idUser: string, passHash: string): Promise<Usuario> {
+    return this.prisma.usuario.update({
+      where: { idUser },
+      data: { passHash },
+    });
+  }
 }
 

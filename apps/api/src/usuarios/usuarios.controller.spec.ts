@@ -1,9 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { HttpStatus } from '@nestjs/common';
+import type { Response } from 'express';
 
 import { UsuariosController } from './usuarios.controller';
 import type { UsuariosService } from './usuarios.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
+import { CambioPasswordDto } from './dto/cambio-password.dto';
 import type { UsuarioPerfil } from '@gastos/shared';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { crearValidationPipe } from '../common/validation.pipe';
@@ -138,6 +140,78 @@ describe('UsuariosController (T092)', () => {
       expect(transformado.codPais).toBe('ES');
     });
   });
+
+  describe('PATCH /usuarios/me/password (T094)', () => {
+    it('delega al servicio y borra cookies de sesión (SetCookieBorrado)', async () => {
+      const dto: CambioPasswordDto = {
+        passwordActual: 'ClaveActual1!',
+        passwordNueva: 'NuevaClaveSegura2@',
+      };
+
+      usuariosServiceMock.cambiarPassword = vi.fn().mockResolvedValue(undefined);
+      const cookieMock = vi.fn();
+      const resMock = { cookie: cookieMock } as unknown as Response;
+
+      await controller.cambiarPassword(idUser, dto, resMock);
+
+      expect(usuariosServiceMock.cambiarPassword).toHaveBeenCalledWith(idUser, dto);
+      expect(cookieMock).toHaveBeenCalled();
+    });
+
+    it('el pipe de validación rechaza contraseñas nuevas que no cumplen RN-001', async () => {
+      const pipe = crearValidationPipe();
+      const metadata = { type: 'body' as const, metatype: CambioPasswordDto };
+
+      // Menor de 8 caracteres
+      await expect(
+        pipe.transform(
+          { passwordActual: 'Valida1!', passwordNueva: 'A1!' },
+          metadata,
+        ),
+      ).rejects.toThrow();
+
+      // Sin número
+      await expect(
+        pipe.transform(
+          { passwordActual: 'Valida1!', passwordNueva: 'SoloLetrasY!' },
+          metadata,
+        ),
+      ).rejects.toThrow();
+
+      // Sin carácter especial
+      await expect(
+        pipe.transform(
+          { passwordActual: 'Valida1!', passwordNueva: 'SoloLetrasY123' },
+          metadata,
+        ),
+      ).rejects.toThrow();
+
+      // Sin letra
+      await expect(
+        pipe.transform(
+          { passwordActual: 'Valida1!', passwordNueva: '12345678!@#' },
+          metadata,
+        ),
+      ).rejects.toThrow();
+    });
+
+    it('el pipe de validación admite contraseña válida según RN-001', async () => {
+      const pipe = crearValidationPipe();
+      const metadata = { type: 'body' as const, metatype: CambioPasswordDto };
+
+      const transformado = (await pipe.transform(
+        {
+          passwordActual: 'ClaveActual1!',
+          passwordNueva: '  NuevaClave123!  ',
+        },
+        metadata,
+      )) as CambioPasswordDto;
+
+      expect(transformado.passwordNueva).toBe('NuevaClave123!');
+      expect(transformado.passwordActual).toBe('ClaveActual1!');
+    });
+  });
 });
+
 
 

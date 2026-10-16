@@ -54,3 +54,12 @@ export interface PerfilActualizacion {
   codPais?: string;
 }
 
+/**
+ * Petición de cambio de contraseña según contrato OpenAPI.
+ */
+export interface CambioPassword {
+  passwordActual: string;
+  passwordNueva: string;
+}
+
+

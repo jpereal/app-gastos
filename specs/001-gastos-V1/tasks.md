@@ -482,7 +482,7 @@ para construir las imágenes.
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-102 a RF-106 · Dep: T033, T092
   ✓ Admite nombre, apellidos, sexo y país; enviar `email` o `codMoneda` produce `400`
 
-- [ ] **T094** · Cambio de contraseña
+- [x] **T094** · Cambio de contraseña
   `apps/api/src/usuarios/usuarios.controller.ts` · Req: RF-110 a RF-114 · Dep: T034, T037, T092
   ✓ Verifica la actual, exige requisitos y que sea distinta, y **revoca todas las sesiones**
 

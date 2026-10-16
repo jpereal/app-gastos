@@ -1,10 +1,22 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import type { UsuarioPerfil } from '@gastos/shared';
 
 import { UsuariosService } from './usuarios.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
+import { CambioPasswordDto } from './dto/cambio-password.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
+import { borrarCookiesSesion } from '../auth/cookies';
 
 /**
  * Controlador del dominio de usuarios (openapi.yaml, RF-100 a RF-125).
@@ -27,5 +39,17 @@ export class UsuariosController {
   ): Promise<UsuarioPerfil> {
     return this.usuariosService.actualizarPerfil(idUser, dto);
   }
+
+  @Patch('me/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cambiarPassword(
+    @Sujeto() idUser: string,
+    @Body() dto: CambioPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.usuariosService.cambiarPassword(idUser, dto);
+    borrarCookiesSesion(res);
+  }
 }
+
 

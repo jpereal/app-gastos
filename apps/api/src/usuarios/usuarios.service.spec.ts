@@ -3,20 +3,42 @@ import { HttpStatus } from '@nestjs/common';
 
 import { UsuariosService } from './usuarios.service';
 import type { UsuariosRepository } from './usuarios.repository';
+import type { HashService } from '../auth/hash.service';
+import type { RefreshService } from '../auth/refresh.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 
-describe('UsuariosService (T092)', () => {
+describe('UsuariosService', () => {
   let service: UsuariosService;
   let repositoryMock: {
     buscarPorId: ReturnType<typeof vi.fn>;
+    actualizar: ReturnType<typeof vi.fn>;
+    actualizarPassword: ReturnType<typeof vi.fn>;
+  };
+  let hashServiceMock: {
+    hashearPassword: ReturnType<typeof vi.fn>;
+    verificarPassword: ReturnType<typeof vi.fn>;
+  };
+  let refreshServiceMock: {
+    revocarTodosDeUsuario: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     repositoryMock = {
       buscarPorId: vi.fn(),
+      actualizar: vi.fn(),
+      actualizarPassword: vi.fn(),
+    };
+    hashServiceMock = {
+      hashearPassword: vi.fn(),
+      verificarPassword: vi.fn(),
+    };
+    refreshServiceMock = {
+      revocarTodosDeUsuario: vi.fn(),
     };
     service = new UsuariosService(
       repositoryMock as unknown as UsuariosRepository,
+      hashServiceMock as unknown as HashService,
+      refreshServiceMock as unknown as RefreshService,
     );
   });
 
@@ -140,5 +162,89 @@ describe('UsuariosService (T092)', () => {
       }
     });
   });
+
+  describe('cambiarPassword (T094)', () => {
+    it('verifica contraseña actual y lanza PASSWORD_INCORRECTA (401) si es incorrecta', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockResolvedValue(false);
+
+      await expect(
+        service.cambiarPassword('u1', {
+          passwordActual: 'ClaveErronea1!',
+          passwordNueva: 'NuevaClaveValida1!',
+        }),
+      ).rejects.toThrowError(ErrorAplicacionException);
+
+      try {
+        await service.cambiarPassword('u1', {
+          passwordActual: 'ClaveErronea1!',
+          passwordNueva: 'NuevaClaveValida1!',
+        });
+      } catch (e) {
+        const err = e as ErrorAplicacionException;
+        expect(err.codigo).toBe('PASSWORD_INCORRECTA');
+        expect(err.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+      }
+    });
+
+    it('lanza PASSWORD_REPETIDA (400) si la nueva contraseña es idéntica a la actual', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockImplementation(
+        async (_h: string, pass: string) => pass === 'MismaClave1!',
+      );
+
+      await expect(
+        service.cambiarPassword('u1', {
+          passwordActual: 'MismaClave1!',
+          passwordNueva: 'MismaClave1!',
+        }),
+      ).rejects.toThrowError(ErrorAplicacionException);
+
+      try {
+        await service.cambiarPassword('u1', {
+          passwordActual: 'MismaClave1!',
+          passwordNueva: 'MismaClave1!',
+        });
+      } catch (e) {
+        const err = e as ErrorAplicacionException;
+        expect(err.codigo).toBe('PASSWORD_REPETIDA');
+        expect(err.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      }
+    });
+
+    it('actualiza la contraseña hasheada y revoca todas las sesiones del usuario', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockImplementation(
+        async (_h: string, pass: string) => pass === 'ClaveActual1!',
+      );
+      hashServiceMock.hashearPassword.mockResolvedValue('nuevo-hash-argon2');
+
+      await service.cambiarPassword('u1', {
+        passwordActual: 'ClaveActual1!',
+        passwordNueva: 'NuevaClaveSuperSegura1!',
+      });
+
+      expect(hashServiceMock.hashearPassword).toHaveBeenCalledWith(
+        'NuevaClaveSuperSegura1!',
+      );
+      expect(repositoryMock.actualizarPassword).toHaveBeenCalledWith(
+        'u1',
+        'nuevo-hash-argon2',
+      );
+      expect(refreshServiceMock.revocarTodosDeUsuario).toHaveBeenCalledWith(
+        'u1',
+      );
+    });
+  });
 });
+
 

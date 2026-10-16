@@ -4,6 +4,9 @@ import type { UsuarioPerfil } from '@gastos/shared';
 
 import { UsuariosRepository } from './usuarios.repository';
 import type { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
+import type { CambioPasswordDto } from './dto/cambio-password.dto';
+import { HashService } from '../auth/hash.service';
+import { RefreshService } from '../auth/refresh.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
@@ -12,7 +15,11 @@ import { ErrorAplicacionException } from '../common/error.filter';
  */
 @Injectable()
 export class UsuariosService {
-  constructor(private readonly usuariosRepository: UsuariosRepository) {}
+  constructor(
+    private readonly usuariosRepository: UsuariosRepository,
+    private readonly hashService: HashService,
+    private readonly refreshService: RefreshService,
+  ) {}
 
   async obtenerPerfil(idUser: string): Promise<UsuarioPerfil> {
     const usuario = await this.usuariosRepository.buscarPorId(idUser);
@@ -100,5 +107,59 @@ export class UsuariosService {
       throw error;
     }
   }
+
+  async cambiarPassword(
+    idUser: string,
+    dto: CambioPasswordDto,
+  ): Promise<void> {
+    const usuario = await this.usuariosRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Debes iniciar sesión para continuar',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const passActualValida = await this.hashService.verificarPassword(
+      usuario.passHash,
+      dto.passwordActual,
+    );
+    if (!passActualValida) {
+      throw new ErrorAplicacionException(
+        'PASSWORD_INCORRECTA',
+        'La contraseña actual no es correcta',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    if (dto.passwordActual.trim() === dto.passwordNueva.trim()) {
+      throw new ErrorAplicacionException(
+        'PASSWORD_REPETIDA',
+        'La nueva contraseña debe ser distinta de la actual',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const esMismaPassword = await this.hashService.verificarPassword(
+      usuario.passHash,
+      dto.passwordNueva,
+    );
+    if (esMismaPassword) {
+      throw new ErrorAplicacionException(
+        'PASSWORD_REPETIDA',
+        'La nueva contraseña debe ser distinta de la actual',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const nuevoPassHash = await this.hashService.hashearPassword(
+      dto.passwordNueva,
+    );
+
+    await this.usuariosRepository.actualizarPassword(idUser, nuevoPassHash);
+    await this.refreshService.revocarTodosDeUsuario(idUser);
+  }
 }
+
 
