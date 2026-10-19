@@ -31,7 +31,7 @@ describe('T106 · Sonda de estado GET /health (plan.md §11, openapi.yaml)', () 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
     app.use(cookieParser());
-    app.setGlobalPrefix('api', { exclude: ['health', 'api/health'] });
+    app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());
     app.useGlobalInterceptors(new DecimalInterceptor());
     app.useGlobalPipes(crearValidationPipe());
@@ -50,8 +50,8 @@ describe('T106 · Sonda de estado GET /health (plan.md §11, openapi.yaml)', () 
     }
   });
 
-  it('GET /health responde HTTP 200 con estado ok y bbdd ok sin requerir autenticación', async () => {
-    const res = await fetch(`${originUrl}/health`);
+  it('GET /api/health responde HTTP 200 con estado ok y bbdd ok sin requerir autenticación (openapi.yaml)', async () => {
+    const res = await fetch(`${originUrl}/api/health`);
 
     expect(res.status).toBe(200);
     const json = (await res.json()) as { estado: string; bbdd: string };
@@ -59,12 +59,8 @@ describe('T106 · Sonda de estado GET /health (plan.md §11, openapi.yaml)', () 
     expect(json.bbdd).toBe('ok');
   });
 
-  it('GET /api/health también responde HTTP 200 conforme al contrato de openapi.yaml', async () => {
-    const res = await fetch(`${originUrl}/api/health`);
-
-    expect(res.status).toBe(200);
-    const json = (await res.json()) as { estado: string; bbdd: string };
-    expect(json.estado).toBe('ok');
-    expect(json.bbdd).toBe('ok');
+  it('GET /health en la raíz devuelve 404 al estar la API unificada bajo el prefijo /api', async () => {
+    const res = await fetch(`${originUrl}/health`);
+    expect(res.status).toBe(404);
   });
 });

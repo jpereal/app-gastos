@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface EstadoRespuesta {
@@ -11,6 +11,8 @@ export interface EstadoRespuesta {
  */
 @Injectable()
 export class HealthService {
+  private readonly logger = new Logger(HealthService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async comprobarEstado(): Promise<EstadoRespuesta> {
@@ -20,7 +22,11 @@ export class HealthService {
         estado: 'ok',
         bbdd: 'ok',
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'Error al comprobar la conexión con la base de datos en health check',
+        error,
+      );
       return {
         estado: 'ok',
         bbdd: 'error',
