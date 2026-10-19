@@ -522,7 +522,7 @@ funcionalidades. Son obligatorias.
   `apps/api/test/aislamiento.spec.ts` · Req: RF-133, CE-004, Principio I · Dep: T095
   ✓ **Para cada ruta** que devuelve o modifica datos de usuario, A no alcanza los recursos de B. Es la prueba más importante del proyecto
 
-- [ ] **T102** [P] · Prueba de exactitud de importes
+- [x] **T102** [P] · Prueba de exactitud de importes
   `apps/api/test/importes.spec.ts` · Req: CE-003, Principio III · Dep: T064
   ✓ Suma de un conjunto con decimales conflictivos, exacta al céntimo, de la base de datos a la respuesta
 
