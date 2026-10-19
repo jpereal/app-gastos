@@ -72,7 +72,7 @@ para construir las imágenes.
 
 - [x] **T004** [P] · Escribir `docker-compose.yml` para PostgreSQL local
   `docker-compose.yml` · Req: — · Dep: —
-  ✓ El fichero declara Postgres 17 con las credenciales leídas del `.env` y valores por defecto alineados con `.env.example`; verificado mediante `docker compose config` y validado para su despliegue local con persistencia en el volumen `postgres_data`.
+  ✓ `docker compose up -d` levanta PostgreSQL 17 en el contenedor `app-gastos-db` y volumen `postgres_data` con las credenciales leídas estrictamente de `.env` (sin valores por defecto que oculten fallos de configuración); `prisma migrate deploy` reconstruye las 11 migraciones desde cero, la siembra de catálogos se completa satisfactoriamente y las 223 pruebas de la API pasan al 100% contra la base de datos local.
 
 - [x] **T005** [P] · Plantilla de variables de entorno
   `.env.example`, `.gitignore` · Req: — · Dep: —
@@ -548,7 +548,7 @@ funcionalidades. Son obligatorias.
 
 - [x] **T107** [P] · Imagen de la API
   `apps/api/Dockerfile` · Req: — · Dep: T106
-  ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado
+  ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado (`node`). Verificada en ejecución conectada a PostgreSQL local respondiendo `{"estado":"ok","bbdd":"ok"}` en `GET /api/health`.
 
 - [x] **T108** [P] · Imagen del frontend
   `apps/web/Dockerfile` · Req: — · Dep: T105
