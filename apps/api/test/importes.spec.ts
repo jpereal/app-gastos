@@ -216,11 +216,15 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     }
 
     // Verificar que los importes redondeados de 3 decimales son exactamente 2.35 y 1.12
-    const gastoRedondeado1 = lista.datos.find((g: Gasto) => g.dscGasto.includes('2.345') || g.valueGasto === '2.35');
+    const gastoRedondeado1 = lista.datos.find(
+      (g: Gasto) => g.dscGasto.includes('2.345') || g.valueGasto === '2.35',
+    );
     expect(gastoRedondeado1).toBeDefined();
     expect(gastoRedondeado1?.valueGasto).toBe('2.35');
 
-    const gastoRedondeado2 = lista.datos.find((g: Gasto) => g.dscGasto.includes('1.115') || g.valueGasto === '1.12');
+    const gastoRedondeado2 = lista.datos.find(
+      (g: Gasto) => g.dscGasto.includes('1.115') || g.valueGasto === '1.12',
+    );
     expect(gastoRedondeado2).toBeDefined();
     expect(gastoRedondeado2?.valueGasto).toBe('1.12');
   });

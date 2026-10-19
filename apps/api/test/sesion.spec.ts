@@ -286,8 +286,12 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
 
       // Las cookies enviadas por Set-Cookie tienen Max-Age=0 (borrado)
       const setCookies = resLogout.headers.getSetCookie();
-      expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(true);
-      expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(true);
+      expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(
+        true,
+      );
+      expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(
+        true,
+      );
 
       // Intentar refrescar con el token que se acaba de cerrar devuelve 401
       const resIntentoRefresh = await fetch(`${baseUrl}/auth/refresh`, {

@@ -187,8 +187,12 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
 
     // Verificar borrado de cookies en la respuesta
     const setCookies = resDelete.headers.getSetCookie();
-    expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(true);
-    expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(true);
+    expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(
+      true,
+    );
+    expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(
+      true,
+    );
 
     // VERIFICACIÓN EN BASE DE DATOS: Borrado en cascada total y sin datos residuales
     const usuarioDespues = await prisma.usuario.findFirst({ where: { idUser } });
