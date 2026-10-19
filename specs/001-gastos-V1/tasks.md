@@ -563,7 +563,7 @@ funcionalidades. Son obligatorias.
 
 - [x] **T109** · Verificación final contra la constitución
   `specs/001-gastos-v1/plan.md` §12, §13 · Req: Todos · Dep: T101–T108
-  ✓ Los nueve principios revisados uno a uno; entregable formal post-implementación registrado en `plan.md` §12 y deuda técnica en §13 (v1.10.0), sin excepciones pendientes.
+  ✓ Los nueve principios revisados uno a uno; entregable formal post-implementación registrado en `plan.md` §12 y deuda técnica en §13 (v1.11.0), sin excepciones pendientes.
 
 ---
 
