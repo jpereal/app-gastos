@@ -1,0 +1,234 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as dotenv from 'dotenv';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { ErrorFilter } from '../src/common/error.filter';
+import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { crearValidationPipe } from '../src/common/validation.pipe';
+import type { ListaGastos, UsuarioPerfil } from '@gastos/shared';
+
+function extraerCookies(res: Response): string {
+  const cabecerasSetCookie = res.headers.getSetCookie();
+  return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
+}
+
+describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T095)', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let prisma: PrismaService;
+
+  const timestamp = Date.now();
+  const passwordValida = 'PasswordCascada123!';
+  const emailCascada = `cascada_${timestamp}@ejemplo.com`;
+
+  const datosRegistro = {
+    email: emailCascada,
+    password: passwordValida,
+    nombre: 'Usuario Cascada',
+    codPais: 'ES',
+    codMoneda: 'EUR',
+  };
+
+  let cookiesAuth = '';
+  let idUser = '';
+
+  beforeAll(async () => {
+    app = await NestFactory.create(AppModule, { logger: false });
+    app.use(cookieParser());
+    app.setGlobalPrefix('api');
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(new DecimalInterceptor());
+    app.useGlobalPipes(crearValidationPipe());
+
+    await app.listen(0);
+    const servidor = app.getHttpServer() as { address: () => { port: number } };
+    const puerto = servidor.address().port;
+    baseUrl = `http://127.0.0.1:${puerto}/api`;
+
+    prisma = app.get(PrismaService);
+  }, 60000);
+
+  afterAll(async () => {
+    try {
+      if (prisma) {
+        await prisma.usuario.deleteMany({
+          where: {
+            email: {
+              contains: `cascada_`,
+            },
+          },
+        });
+      }
+    } finally {
+      if (app) {
+        const servidor = app.getHttpServer() as { closeAllConnections?: () => void };
+        servidor?.closeAllConnections?.();
+        await app.close();
+      }
+    }
+  });
+
+  it('eliminar la cuenta con contraseña incorrecta es rechazado y no elimina nada (RF-121, RF-123)', async () => {
+    // 1. Registro del usuario
+    const resReg = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datosRegistro),
+    });
+    expect(resReg.status).toBe(201);
+    cookiesAuth = extraerCookies(resReg);
+
+    const usuarioDb = await prisma.usuario.findFirst({
+      where: { email: emailCascada.toLowerCase() },
+    });
+    expect(usuarioDb).toBeDefined();
+    idUser = usuarioDb!.idUser;
+
+    // 2. Crear un gasto
+    const resGasto = await fetch(`${baseUrl}/gastos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiesAuth,
+      },
+      body: JSON.stringify({
+        dscGasto: 'Gasto protegido contra fallo en baja',
+        valueGasto: '30.00',
+        fechaGasto: '2026-10-15',
+        codCategoria: 10000,
+      }),
+    });
+    expect(resGasto.status).toBe(201);
+
+    // 3. Intento de baja con contraseña errónea
+    const resDeleteFallo = await fetch(`${baseUrl}/usuarios/me`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiesAuth,
+      },
+      body: JSON.stringify({
+        password: 'PasswordIncorrecta999!',
+      }),
+    });
+    expect(resDeleteFallo.status).toBe(401);
+
+    // 4. Verificar que todo permanece intacto en base de datos
+    const userSigue = await prisma.usuario.findFirst({ where: { idUser } });
+    expect(userSigue).toBeDefined();
+
+    const gastosSiguen = await prisma.gasto.count({ where: { idUser } });
+    expect(gastosSiguen).toBe(1);
+  });
+
+  it('baja definitiva de la cuenta elimina en cascada usuario, gastos y tokens (RF-122, RF-123)', async () => {
+    // Añadimos 2 gastos más para tener múltiples registros asociados
+    for (let i = 2; i <= 3; i++) {
+      const resGasto = await fetch(`${baseUrl}/gastos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesAuth,
+        },
+        body: JSON.stringify({
+          dscGasto: `Gasto adicional ${i}`,
+          valueGasto: '15.50',
+          fechaGasto: '2026-10-16',
+          codCategoria: 10000,
+        }),
+      });
+      expect(resGasto.status).toBe(201);
+    }
+
+    // Refrescamos sesión para generar otro registro en refresh_token
+    await fetch(`${baseUrl}/auth/refresh`, {
+      method: 'POST',
+      headers: { Cookie: cookiesAuth },
+    });
+
+    // Comprobamos estado previo en BD
+    const gastosAntes = await prisma.gasto.count({ where: { idUser } });
+    expect(gastosAntes).toBe(3);
+
+    const tokensAntes = await prisma.refreshToken.count({ where: { idUser } });
+    expect(tokensAntes).toBeGreaterThanOrEqual(2);
+
+    // Ejecutar baja definitiva con la contraseña correcta
+    const resDelete = await fetch(`${baseUrl}/usuarios/me`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiesAuth,
+      },
+      body: JSON.stringify({
+        password: passwordValida,
+      }),
+    });
+    expect(resDelete.status).toBe(204);
+
+    // Verificar borrado de cookies en la respuesta
+    const setCookies = resDelete.headers.getSetCookie();
+    expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(true);
+    expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(true);
+
+    // VERIFICACIÓN EN BASE DE DATOS: Borrado en cascada total y sin datos residuales
+    const usuarioDespues = await prisma.usuario.findFirst({ where: { idUser } });
+    expect(usuarioDespues).toBeNull();
+
+    const gastosDespues = await prisma.gasto.count({ where: { idUser } });
+    expect(gastosDespues).toBe(0);
+
+    const tokensDespues = await prisma.refreshToken.count({ where: { idUser } });
+    expect(tokensDespues).toBe(0);
+  });
+
+  it('el correo electrónico queda libre para un nuevo alta tras la baja (RF-124)', async () => {
+    // Intentar registrarse nuevamente con el mismo correo electrónico exacto
+    const resNuevoRegistro = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailCascada,
+        password: 'NuevaPassword456!',
+        nombre: 'Usuario Renacido',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      }),
+    });
+
+    expect(resNuevoRegistro.status).toBe(201);
+    const nuevoPerfil = (await resNuevoRegistro.json()) as UsuarioPerfil;
+    expect(nuevoPerfil.email).toBe(emailCascada.toLowerCase());
+    expect(nuevoPerfil.nombre).toBe('Usuario Renacido');
+
+    const nuevasCookies = extraerCookies(resNuevoRegistro);
+
+    // La nueva cuenta arranca completamente limpia (0 gastos)
+    const resGastos = await fetch(`${baseUrl}/gastos`, {
+      headers: { Cookie: nuevasCookies },
+    });
+    expect(resGastos.status).toBe(200);
+    const lista = (await resGastos.json()) as ListaGastos;
+    expect(lista.total).toBe(0);
+    expect(lista.datos.length).toBe(0);
+  });
+});

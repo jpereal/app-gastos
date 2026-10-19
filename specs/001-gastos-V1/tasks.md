@@ -530,7 +530,7 @@ funcionalidades. Son obligatorias.
   `apps/api/test/sesion.spec.ts` · Req: RF-024 a RF-027 · Dep: T094
   ✓ Caducidad, refresco, rotación, **detección de reuso**, revocación al cerrar sesión y al cambiar contraseña
 
-- [ ] **T104** [P] · Prueba de borrado en cascada
+- [x] **T104** [P] · Prueba de borrado en cascada
   `apps/api/test/cascada.spec.ts` · Req: RF-122, RF-123, RF-124 · Dep: T095
   ✓ Tras la baja no queda ninguna fila asociada y el correo **queda libre** para un nuevo registro
 
