@@ -534,7 +534,7 @@ funcionalidades. Son obligatorias.
   `apps/api/test/cascada.spec.ts` · Req: RF-122, RF-123, RF-124 · Dep: T095
   ✓ Tras la baja no queda ninguna fila asociada y el correo **queda libre** para un nuevo registro
 
-- [ ] **T105** · Revisión responsive
+- [x] **T105** · Revisión responsive
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T100
   ✓ Todas las pantallas utilizables a 360 px y a 1280 px, sin desbordamientos; **toda acción ejecutable con cursor y con dedo**
 
