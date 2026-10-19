@@ -55,23 +55,8 @@ export function parsearDuracionMs(duracion: string, nombreVariable = 'duración'
   }
 }
 
-export function validarEntorno(
-  env: NodeJS.ProcessEnv = process.env,
-): ConfiguracionEntorno {
+export function validarEntorno(env: NodeJS.ProcessEnv = process.env): ConfiguracionEntorno {
   const faltantes: string[] = [];
-
-  for (const key of Object.keys(env)) {
-    const v = env[key];
-    if (typeof v === 'string') {
-      const trimmed = v.trim();
-      if (
-        (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-        (trimmed.startsWith("'") && trimmed.endsWith("'"))
-      ) {
-        env[key] = trimmed.slice(1, -1);
-      }
-    }
-  }
 
   for (const variable of VARIABLES_OBLIGATORIAS) {
     const valor = env[variable];
@@ -83,7 +68,7 @@ export function validarEntorno(
   if (faltantes.length > 0) {
     throw new Error(
       `Faltan variables de entorno obligatorias: ${faltantes.join(', ')}. ` +
-      `La aplicación no puede arrancar sin ellas (Principio II, Plan sección 9).`
+        `La aplicación no puede arrancar sin ellas (Principio II, Plan sección 9).`,
     );
   }
 
