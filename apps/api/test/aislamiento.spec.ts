@@ -222,6 +222,37 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     });
   });
 
+  describe('2b. POST /api/auth/refresh', () => {
+    it('refrescar la sesión con el token de A emite credenciales de A sin alterar ni revocar la sesión de B', async () => {
+      const resRefreshA = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: { Cookie: cookiesA },
+      });
+      expect(resRefreshA.status).toBe(204);
+      const cookiesRefrescadasA = extraerCookies(resRefreshA);
+
+      // El nuevo access token de A resuelve estrictamente al perfil de A en /auth/me
+      const resMeA = await fetch(`${baseUrl}/auth/me`, {
+        headers: { Cookie: cookiesRefrescadasA },
+      });
+      expect(resMeA.status).toBe(200);
+      const perfilA = (await resMeA.json()) as UsuarioPerfil;
+      expect(perfilA.email).toBe(credencialesA.email.toLowerCase());
+      expect(perfilA.email).not.toBe(credencialesB.email.toLowerCase());
+
+      // La sesión de B y su familia de tokens permanecen intactas e inalteradas
+      const resMeB = await fetch(`${baseUrl}/auth/me`, {
+        headers: { Cookie: cookiesB },
+      });
+      expect(resMeB.status).toBe(200);
+      const perfilB = (await resMeB.json()) as UsuarioPerfil;
+      expect(perfilB.email).toBe(credencialesB.email.toLowerCase());
+
+      // Actualizar cookiesA para las siguientes pruebas
+      cookiesA = cookiesRefrescadasA;
+    });
+  });
+
   describe('3. GET /api/usuarios/me', () => {
     it('el usuario A obtiene únicamente sus datos y no los de B, incluso si intenta enviar parámetros', async () => {
       const resA = await fetch(`${baseUrl}/usuarios/me?id=${idUserB}&idUser=${idUserB}`, {
@@ -332,6 +363,33 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       expect(resB.status).toBe(200);
 
       // Las credenciales de B siguen siendo las suyas
+      const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: credencialesB.email,
+          password: credencialesB.password,
+        }),
+      });
+      expect(resLoginB.status).toBe(200);
+    });
+
+    it('intentar inyectar idUser / idUsuario en el cuerpo produce HTTP 400 y no altera las credenciales de B', async () => {
+      const res = await fetch(`${baseUrl}/usuarios/me/password`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({
+          idUser: idUserB,
+          passwordActual: credencialesA.password,
+          passwordNueva: 'NuevaPasswordInyectada123!',
+        }),
+      });
+      expect(res.status).toBe(400);
+
+      // La contraseña de B permanece inalterada
       const resLoginB = await fetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -508,21 +566,85 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
   });
 
   describe('9. GET /api/gastos/resumen (Acumulados)', () => {
+    let cookiesResumenA: string;
+    let cookiesResumenB: string;
+
+    beforeAll(async () => {
+      const stamp = Date.now();
+      const resRegA = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: `aislamiento_resumen_a_${stamp}@ejemplo.com`,
+          password: passwordComun,
+          nombre: 'Resumen A',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+      cookiesResumenA = extraerCookies(resRegA);
+
+      const resRegB = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: `aislamiento_resumen_b_${stamp}@ejemplo.com`,
+          password: passwordComun,
+          nombre: 'Resumen B',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+      cookiesResumenB = extraerCookies(resRegB);
+
+      await fetch(`${baseUrl}/gastos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
+        body: JSON.stringify({
+          dscGasto: 'Gasto 1 de A para resumen',
+          valueGasto: '35.50',
+          fechaGasto: '2026-10-15',
+          codCategoria: 10000,
+        }),
+      });
+      await fetch(`${baseUrl}/gastos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
+        body: JSON.stringify({
+          dscGasto: 'Gasto 2 de A para resumen',
+          valueGasto: '22.00',
+          fechaGasto: '2026-10-16',
+          codCategoria: 10000,
+        }),
+      });
+
+      await fetch(`${baseUrl}/gastos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenB },
+        body: JSON.stringify({
+          dscGasto: 'Gasto 1 de B para resumen',
+          valueGasto: '99.90',
+          fechaGasto: '2026-10-16',
+          codCategoria: 10000,
+        }),
+      });
+    });
+
     it('el resumen de A suma únicamente los gastos de A sin incluir importes de B', async () => {
       const resA = await fetch(
         `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
-        { headers: { Cookie: cookiesA } },
+        { headers: { Cookie: cookiesResumenA } },
       );
       expect(resA.status).toBe(200);
       const resumenA = (await resA.json()) as Resumen;
 
-      // Gasto 1 de A: 45.50, Gasto 2 de A: 12.00 -> Total = 57.50
+      // Gasto 1 (35.50) + Gasto 2 (22.00) = 57.50
       expect(resumenA.periodos.length).toBe(1);
       expect(resumenA.periodos[0].total).toBe('57.50');
 
       const resB = await fetch(
         `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
-        { headers: { Cookie: cookiesB } },
+        { headers: { Cookie: cookiesResumenB } },
       );
       expect(resB.status).toBe(200);
       const resumenB = (await resB.json()) as Resumen;
