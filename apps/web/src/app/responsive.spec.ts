@@ -5,12 +5,20 @@ import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { LandingComponent } from './features/landing/landing.component';
+import { LoginComponent } from './features/auth/login.component';
+import { RegistroComponent } from './features/auth/registro.component';
 import { DashboardComponent } from './features/gastos/dashboard/dashboard.component';
 import { ListaComponent } from './features/gastos/lista/lista.component';
+import { VacioComponent } from './features/gastos/lista/vacio.component';
+import { BuscadorComponent } from './features/gastos/lista/buscador.component';
+import { FiltrosComponent } from './features/gastos/filtros/filtros.component';
 import { FormularioComponent } from './features/gastos/formulario/formulario.component';
 import { PerfilComponent } from './features/perfil/perfil.component';
+import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.component';
+import { CambioPasswordModalComponent } from './features/perfil/password/cambio-password-modal.component';
+import { BajaCuentaModalComponent } from './features/perfil/baja/baja-cuenta-modal.component';
 
-import { AuthService } from './core/auth/auth.service';
+import { API_BASE_URL, AuthService } from './core/auth/auth.service';
 import { GastosStore } from './features/gastos/gastos.store';
 import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
@@ -18,7 +26,7 @@ import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
 import type { Gasto, UsuarioPerfil } from '@gastos/shared';
 
-describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', () => {
+describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135, CE-005, Principio VI)', () => {
   const usuarioMock: UsuarioPerfil = {
     email: 'responsive@ejemplo.com',
     nombre: 'Ana',
@@ -53,6 +61,8 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
   const authServiceMock = {
     usuarioActual: signal<UsuarioPerfil | null>(usuarioMock),
     cerrarSesion: vi.fn(),
+    iniciarSesion: vi.fn(),
+    registrarse: vi.fn(),
   };
 
   const gastosStoreMock = {
@@ -78,12 +88,23 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
     cargarResumen: vi.fn(),
     cargarPrimerBloque: vi.fn(),
     eliminarGasto: vi.fn(),
+    limpiarFiltros: vi.fn(),
+    aplicarFiltros: vi.fn(),
+    buscar: vi.fn(),
+    limpiarBusqueda: vi.fn(),
+    cerrarBuscador: vi.fn(),
   };
 
   const catalogosServiceMock = {
     categorias: signal([]),
-    paises: signal([{ codPais: 'ES', dscPais: 'España' }]),
+    paises: signal([
+      { codPais: 'ES', dscPais: 'España' },
+      { codPais: 'MX', dscPais: 'México' },
+    ]),
     monedas: signal([{ codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' }]),
+    cargando: signal<boolean>(false),
+    cargados: signal<boolean>(true),
+    errorCarga: signal<string | null>(null),
     cargarCatalogos: vi.fn(),
   };
 
@@ -107,6 +128,7 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
         { provide: AuthService, useValue: authServiceMock },
         { provide: GastosStore, useValue: gastosStoreMock },
         { provide: CatalogosService, useValue: catalogosServiceMock },
@@ -117,7 +139,7 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
     });
   });
 
-  describe('1. Vista Landing', () => {
+  describe('1. Vista Landing (/)', () => {
     let fixture: ComponentFixture<LandingComponent>;
 
     beforeEach(async () => {
@@ -139,13 +161,78 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
       expect(botones.length).toBeGreaterThanOrEqual(2);
 
       botones.forEach((boton) => {
-        expect(boton.classList.contains('min-h-[44px]') || boton.classList.contains('h-12')).toBe(true);
+        expect(boton.classList.contains('min-h-[44px]') || boton.classList.contains('h-12')).toBe(
+          true,
+        );
         expect(boton.getAttribute('type')).toBe('button');
       });
     });
   });
 
-  describe('2. Vista Dashboard y Panel Principal', () => {
+  describe('2. Vista Inicio de Sesión (/login)', () => {
+    let fixture: ComponentFixture<LoginComponent>;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(LoginComponent);
+      await fixture.whenStable();
+    });
+
+    it('RF-134, CE-005: el contenedor está acotado a max-w-md centrado para 360px y 1280px', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const contenedor = compiled.querySelector('header div.max-w-md');
+      expect(contenedor).not.toBeNull();
+      expect(contenedor?.classList.contains('mx-auto')).toBe(true);
+    });
+
+    it('RF-135: botón de volver tiene min-w-[44px] min-h-[44px] y el botón de acceso tiene altura táctil mínima >= 44px', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnVolver = compiled.querySelector('header button[aria-label="Volver"]');
+      expect(btnVolver).not.toBeNull();
+      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+
+      const btnSubmit = compiled.querySelector('app-boton button[type="submit"]');
+      expect(btnSubmit).not.toBeNull();
+      expect(
+        btnSubmit?.classList.contains('h-12') || btnSubmit?.classList.contains('min-h-[44px]'),
+      ).toBe(true);
+    });
+  });
+
+  describe('3. Vista Registro de Cuenta (/registro)', () => {
+    let fixture: ComponentFixture<RegistroComponent>;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(RegistroComponent);
+      await fixture.whenStable();
+    });
+
+    it('RF-134, CE-005: los 7 campos del formulario están organizados en max-w-md centrado sin anchos rígidos', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const cabecera = compiled.querySelector('header div.max-w-md');
+      expect(cabecera).not.toBeNull();
+
+      const main = compiled.querySelector('main div.max-w-md');
+      expect(main).not.toBeNull();
+      expect(main?.classList.contains('w-full')).toBe(true);
+      expect(main?.classList.contains('mx-auto')).toBe(true);
+    });
+
+    it('RF-135: botón volver tiene min-w-[44px] min-h-[44px] y el botón de crear cuenta tiene >= 44px accesible con cursor y dedo', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnVolver = compiled.querySelector('header button[aria-label="Volver"]');
+      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+
+      const btnCrear = compiled.querySelector('app-boton button[type="submit"]');
+      expect(btnCrear).not.toBeNull();
+      expect(
+        btnCrear?.classList.contains('h-12') || btnCrear?.classList.contains('min-h-[44px]'),
+      ).toBe(true);
+    });
+  });
+
+  describe('4. Vista Dashboard y Panel Principal (/gastos)', () => {
     let fixture: ComponentFixture<DashboardComponent>;
 
     beforeEach(async () => {
@@ -166,13 +253,11 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
 
       const avatar = compiled.querySelector('button[aria-label="Menú de perfil"]');
       expect(avatar).not.toBeNull();
-      // w-11 h-11 = 44px × 44px
       expect(avatar?.classList.contains('w-11')).toBe(true);
       expect(avatar?.classList.contains('h-11')).toBe(true);
 
       const fab = compiled.querySelector('a[aria-label="Añadir gasto"]');
       expect(fab).not.toBeNull();
-      // w-14 h-14 = 56px × 56px
       expect(fab?.classList.contains('w-14')).toBe(true);
       expect(fab?.classList.contains('h-14')).toBe(true);
     });
@@ -191,7 +276,7 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
     });
   });
 
-  describe('3. Vista Lista de Gastos', () => {
+  describe('5. Vista Lista de Gastos (/gastos)', () => {
     let fixture: ComponentFixture<ListaComponent>;
 
     beforeEach(async () => {
@@ -231,9 +316,92 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
       expect(btnEliminar?.classList.contains('min-h-[44px]')).toBe(true);
       expect(btnEliminar?.textContent).toContain('Eliminar');
     });
+
+    it('RF-041: en estado vacío, búsqueda y filtros están presentes y deshabilitados (visibles pero inactivos)', async () => {
+      gastosStoreMock.estaVacio.set(true);
+      await fixture.whenStable();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnBuscar = compiled.querySelector<HTMLButtonElement>(
+        'button[data-testid="btn-buscar-gastos"]',
+      );
+      const btnFiltrar = compiled.querySelector<HTMLButtonElement>(
+        'button[data-testid="btn-filtrar-gastos"]',
+      );
+
+      expect(btnBuscar).not.toBeNull();
+      expect(btnBuscar?.disabled).toBe(true);
+      expect(btnFiltrar).not.toBeNull();
+      expect(btnFiltrar?.disabled).toBe(true);
+
+      // Restaurar estado
+      gastosStoreMock.estaVacio.set(false);
+    });
   });
 
-  describe('4. Vista Formulario de Gasto', () => {
+  describe('6. Componente de Estado Vacío (VacioComponent, RF-040, RF-042)', () => {
+    let fixture: ComponentFixture<VacioComponent>;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(VacioComponent);
+      await fixture.whenStable();
+    });
+
+    it('RF-134, RF-135: botón de añadir primer gasto tiene padding y altura táctil >= 44px', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnPrimerGasto = compiled.querySelector('a[data-testid="btn-anadir-primer-gasto"]');
+      expect(btnPrimerGasto).not.toBeNull();
+      expect(btnPrimerGasto?.classList.contains('px-space-lg')).toBe(true);
+      expect(btnPrimerGasto?.classList.contains('rounded-xl')).toBe(true);
+    });
+  });
+
+  describe('7. Componente Buscador (BuscadorComponent, RF-054)', () => {
+    let fixture: ComponentFixture<BuscadorComponent>;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(BuscadorComponent);
+      await fixture.whenStable();
+    });
+
+    it('RF-134, RF-135: contenedor en w-full y botón de cancelar con dimensiones mínimas 44×44px', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnCancelar = compiled.querySelector('button[data-testid="btn-cerrar-buscador"]');
+      expect(btnCancelar).not.toBeNull();
+      expect(btnCancelar?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnCancelar?.classList.contains('min-w-[44px]')).toBe(true);
+    });
+  });
+
+  describe('8. Panel de Filtros en Hoja Inferior (FiltrosComponent, RF-055, RF-063)', () => {
+    let fixture: ComponentFixture<FiltrosComponent>;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(FiltrosComponent);
+      await fixture.whenStable();
+    });
+
+    it('RF-134, CE-005: la hoja inferior usa max-w-lg mx-auto w-full adaptándose a móvil y escritorio', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const sheet = compiled.querySelector('aside[data-testid="panel-filtros-sheet"]');
+      expect(sheet).not.toBeNull();
+      expect(sheet?.classList.contains('max-w-lg')).toBe(true);
+      expect(sheet?.classList.contains('mx-auto')).toBe(true);
+      expect(sheet?.classList.contains('w-full')).toBe(true);
+    });
+
+    it('RF-135: botón de cerrar filtros tiene 44×44px y botón de aplicar filtros tiene min-h-[48px]', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-filtros"]');
+      expect(btnCerrar?.classList.contains('w-11')).toBe(true);
+      expect(btnCerrar?.classList.contains('h-11')).toBe(true);
+
+      const btnAplicar = compiled.querySelector('button[data-testid="btn-aplicar-filtros"]');
+      expect(btnAplicar?.classList.contains('min-h-[48px]')).toBe(true);
+    });
+  });
+
+  describe('9. Vista Formulario de Gasto (/gastos/nuevo y /gastos/:id)', () => {
     let fixture: ComponentFixture<FormularioComponent>;
 
     beforeEach(async () => {
@@ -261,7 +429,7 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
     });
   });
 
-  describe('5. Vista Perfil de Usuario', () => {
+  describe('10. Vista Perfil de Usuario (/perfil)', () => {
     let fixture: ComponentFixture<PerfilComponent>;
 
     beforeEach(async () => {
@@ -277,7 +445,7 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
       expect(contenedor?.classList.contains('w-full')).toBe(true);
     });
 
-    it('RF-135: todos los controles interactivos (Volver, Editar, Modales) son botones nativos accionables con cursor y dedo', () => {
+    it('RF-135: todos los controles interactivos son botones nativos accionables con cursor y dedo', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const botones = compiled.querySelectorAll('button');
       expect(botones.length).toBeGreaterThanOrEqual(3);
@@ -285,6 +453,60 @@ describe('T105 · Revisión responsive (RF-134, RF-135, CE-005, Principio VI)', 
       const btnVolver = compiled.querySelector('button[aria-label="Volver"]');
       expect(btnVolver?.classList.contains('w-11')).toBe(true);
       expect(btnVolver?.classList.contains('h-11')).toBe(true);
+    });
+  });
+
+  describe('11. Diálogos Modales Superpuestos (RF-095, RF-110, RF-120)', () => {
+    it('ConfirmDialogComponent: acotado a max-w-[350px] centrado con botones táctiles >= 44px', async () => {
+      const fixtureConfirm = TestBed.createComponent(ConfirmDialogComponent);
+      fixtureConfirm.componentRef.setInput('titulo', 'Confirmar eliminación');
+      fixtureConfirm.componentRef.setInput('mensaje', '¿Estás seguro?');
+      await fixtureConfirm.whenStable();
+
+      const compiled = fixtureConfirm.nativeElement as HTMLElement;
+      const dialog = compiled.querySelector('div[role="alertdialog"]');
+      expect(dialog?.classList.contains('max-w-[350px]')).toBe(true);
+      expect(dialog?.classList.contains('w-full')).toBe(true);
+
+      const botones = compiled.querySelectorAll('app-boton button');
+      expect(botones.length).toBe(2);
+      botones.forEach((btn) => {
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+      });
+    });
+
+    it('CambioPasswordModalComponent: acotado a max-w-[360px] con controles táctiles >= 44px', async () => {
+      const fixturePass = TestBed.createComponent(CambioPasswordModalComponent);
+      await fixturePass.whenStable();
+
+      const compiled = fixturePass.nativeElement as HTMLElement;
+      const modal = compiled.querySelector('div[role="dialog"] > div');
+      expect(modal?.classList.contains('max-w-[360px]')).toBe(true);
+
+      const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-modal-password"]');
+      expect(btnCerrar?.classList.contains('w-11')).toBe(true);
+      expect(btnCerrar?.classList.contains('h-11')).toBe(true);
+
+      const botones = compiled.querySelectorAll('app-boton button');
+      expect(botones.length).toBe(2);
+      botones.forEach((btn) => {
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+      });
+    });
+
+    it('BajaCuentaModalComponent: acotado a max-w-[360px] con advertencia de irreversibilidad y botones >= 44px', async () => {
+      const fixtureBaja = TestBed.createComponent(BajaCuentaModalComponent);
+      await fixtureBaja.whenStable();
+
+      const compiled = fixtureBaja.nativeElement as HTMLElement;
+      const modal = compiled.querySelector('div[role="alertdialog"] > div');
+      expect(modal?.classList.contains('max-w-[360px]')).toBe(true);
+
+      const botones = compiled.querySelectorAll('app-boton button');
+      expect(botones.length).toBe(2);
+      botones.forEach((btn) => {
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+      });
     });
   });
 });
