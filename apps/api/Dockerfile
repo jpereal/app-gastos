@@ -42,6 +42,17 @@ RUN pnpm --filter api --legacy --prod deploy /prod/api
 # Generar el cliente Prisma de producción dentro del despliegue aislado
 RUN cd /prod/api && /app/apps/api/node_modules/.bin/prisma generate --schema=prisma/schema.prisma
 
+# Podar utillaje de desarrollo arrastrado como peer dependencies (prisma CLI, typescript, @prisma/engines)
+RUN rm -rf /prod/api/node_modules/.bin/prisma \
+           /prod/api/node_modules/.bin/tsc \
+           /prod/api/node_modules/.bin/tsserver \
+           /prod/api/node_modules/prisma \
+           /prod/api/node_modules/typescript \
+           /prod/api/node_modules/@prisma/engines \
+           /prod/api/node_modules/.pnpm/prisma@* \
+           /prod/api/node_modules/.pnpm/typescript@* \
+           /prod/api/node_modules/.pnpm/@prisma+engines@*
+
 # Etapa final de producción mínima
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app

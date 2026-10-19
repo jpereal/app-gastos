@@ -555,7 +555,7 @@ funcionalidades. Son obligatorias.
 
 - [x] **T107** [P] · Imagen de la API
   `apps/api/Dockerfile` · Req: — · Dep: T106
-  ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado (`node`). Verificada en ejecución conectada a PostgreSQL local respondiendo `{"estado":"ok","bbdd":"ok"}` en `GET /api/health`.
+  ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado (`node`). Tras generar el cliente Prisma de producción se poda activamente el utillaje de desarrollo arrastrado como dependencias de pares (`prisma` CLI, `typescript`, `@prisma/engines`), reduciendo `node_modules` de 277 MB a 185 MB sin alterar el runtime. Verificada en ejecución conectada a PostgreSQL local respondiendo `{"estado":"ok","bbdd":"ok"}` en `GET /api/health`.
 
 - [x] **T108** [P] · Imagen del frontend
   `apps/web/Dockerfile` · Req: — · Dep: T105
