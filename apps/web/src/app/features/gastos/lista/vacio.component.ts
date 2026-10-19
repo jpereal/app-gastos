@@ -17,7 +17,9 @@ import { RouterLink } from '@angular/router';
     >
       <!-- Ilustración geométrica escandinava limpia y serena (DESIGN.md §8, 05-panel-vacio.html) -->
       <div class="w-32 h-32 mb-6 relative flex items-center justify-center" aria-hidden="true">
-        <div class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-xl transform scale-90"></div>
+        <div
+          class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-xl transform scale-90"
+        ></div>
         <svg
           class="w-28 h-28 relative z-10"
           fill="none"
@@ -25,8 +27,22 @@ import { RouterLink } from '@angular/router';
           xmlns="http://www.w3.org/2000/svg"
         >
           <rect class="fill-surface-container" height="74" rx="8" width="68" x="22" y="28"></rect>
-          <rect class="fill-surface-container-lowest shadow-sm" height="74" rx="8" width="68" x="28" y="20"></rect>
-          <rect class="fill-surface-container-highest" height="4" rx="2" width="28" x="36" y="32"></rect>
+          <rect
+            class="fill-surface-container-lowest shadow-sm"
+            height="74"
+            rx="8"
+            width="68"
+            x="28"
+            y="20"
+          ></rect>
+          <rect
+            class="fill-surface-container-highest"
+            height="4"
+            rx="2"
+            width="28"
+            x="36"
+            y="32"
+          ></rect>
           <rect class="fill-surface-container" height="4" rx="2" width="46" x="36" y="42"></rect>
           <rect class="fill-surface-container" height="4" rx="2" width="38" x="36" y="52"></rect>
           <circle cx="82" cy="74" class="fill-primary-fixed" r="18"></circle>
@@ -54,7 +70,7 @@ import { RouterLink } from '@angular/router';
       <!-- Acción destacada de alta de gasto (RF-042) -->
       <a
         routerLink="/gastos/nuevo"
-        class="inline-flex items-center px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md transition-transform active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md transition-transform active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         data-testid="btn-anadir-primer-gasto"
       >
         Añadir primer gasto

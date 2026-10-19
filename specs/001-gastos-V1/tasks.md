@@ -532,15 +532,22 @@ funcionalidades. Son obligatorias.
 - [x] **T105** · Revisión responsive
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T100
   ✓ Todas las pantallas utilizables a 360 px y a 1280 px, sin desbordamientos; **toda acción ejecutable con cursor y con dedo**
-  - **Constancia de revisión visual (360 px móvil y 1280 px escritorio):**
-    - `/` (Landing): `max-w-md mx-auto w-full`, botones principales con objetivo táctil >= 44px, sin desbordamiento horizontal.
-    - `/login` (Acceso): contenedor `max-w-md`, botón volver `min-w-[44px] min-h-[44px]`, botón submit `h-12`.
-    - `/registro` (Alta, 7 campos): contenedor `max-w-md w-full`, inputs fluidos, botón volver `min-w-[44px] min-h-[44px]`, submit `h-12`.
-    - `/gastos` (Dashboard y Lista): `max-w-lg mx-auto px-margin`, avatar 44×44px (`w-11 h-11`), FAB 56×56px (`w-14 h-14`), buscador y filtros 44×44px, menú ⋮ 44×44px. Párrafos con `truncate`. En estado vacío (RF-041), botones de buscar y filtrar están presentes y deshabilitados (`disabled`).
-    - `/gastos/nuevo` y `/gastos/:id` (Formulario): layout `max-w-lg mx-auto`, botón volver `w-11 h-11`, botón cancelar >= 44px.
-    - `/perfil` (Perfil de usuario): contenedor `max-w-[480px] mx-auto w-full`, botones de acción nativos con >= 44px.
-    - Elementos superpuestos: Hoja de filtros (`max-w-lg mx-auto`, cerrar 44×44px, aplicar `min-h-[48px]`), Buscador (limpiar 44×44px, cancelar >= 44px), Diálogo de confirmación (`max-w-[350px]`, botones >= 44px), Modal cambio de contraseña (`max-w-[360px]`, botones >= 44px), Modal baja de cuenta (`max-w-[360px]`, botones >= 44px).
-    - Suite automatizada verificada: 24 pruebas en `apps/web/src/app/responsive.spec.ts`.
+  - **Constancia de medición visual con navegador real (360 px móvil y 1280 px escritorio):**
+    - Medición ejecutada con motor Chromium/Edge headless y API local con usuario y gasto de prueba autenticado. Desbordamiento horizontal: ninguno (`document.documentElement.scrollWidth <= window.innerWidth` en todas las pantallas).
+    - `/` (Landing): a 360 px (viewport 360 px, doc 360 px, 0 desbordamiento; 2 botones de 320×48 px) y a 1280 px (doc 1280 px; botones de 448×48 px).
+    - `/login` (Acceso): a 360 px (doc 360 px, 0 desbordamiento; volver 44×44 px, inputs 320×48 px, botón ver contraseña 44×44 px, submit 320×48 px, enlace «Crear una» 75.55×44 px con `min-w-[44px]`) y a 1280 px (doc 1280 px; volver 44×44 px, inputs 448×48 px, submit 448×48 px, enlace «Crear una» 75.55×44 px).
+    - `/registro` (Alta): a 360 px (doc 360 px, 0 desbordamiento; volver 44×44 px, reintentar 204.2×44 px, inputs/selects 320×48 px, submit 320×48 px, enlace «Entrar» 49.86×44 px con `min-w-[44px] min-h-[44px]` garantizado) y a 1280 px (doc 1265 px, 0 desbordamiento; enlace «Entrar» 49.86×44 px).
+    - `/gastos` (Dashboard y Lista): a 360 px (doc 360 px, 0 desbordamiento; avatar 44×44 px, buscar 44×44 px, filtrar 44×44 px, FAB 56×56 px, botón estado vacío 183.06×44 px con `min-h-[44px] min-w-[44px]`, menú ⋮ 44×44 px con item eliminar 140×44 px) y a 1280 px (doc 1265 px, 0 desbordamiento; mismos controles ≥ 44×44 px).
+    - `/gastos/nuevo` (Alta gasto): a 360 px (doc 360 px, 0 desbordamiento; volver 44×44 px, cancelar 84.97×44 px, input importe 242.91×44 px con `min-h-[44px]`, inputs/selects 286×46 px, submit 320×48 px) y a 1280 px (doc 1265 px; input importe 394.91×44 px, submit 472×48 px).
+    - `/gastos/:id` (Consulta y Edición): a 360 px (doc 360 px, 0 desbordamiento; volver 44×44 px, input importe 242.91×44 px con `min-h-[44px]`, inputs/selects 286×46 px, botón editar 320×48 px, botón eliminar 320×44 px) y a 1280 px (doc 1265 px; input importe 394.91×44 px, botón editar 472×48 px, botón eliminar 472×44 px).
+    - `/perfil` (Perfil usuario): a 360 px (doc 360 px, 0 desbordamiento; volver 44×44 px, botones de acción en tarjeta 320×56 px) y a 1280 px (doc 1265 px; volver 44×44 px, botones de acción en tarjeta 440×56 px).
+    - Elementos superpuestos:
+      - Buscador en `/gastos`: botón borrar 44×44 px, botón cerrar 44×44 px.
+      - Hoja de filtros: botón cerrar 44×44 px, limpiar 44×44 px (`min-w-[44px] min-h-[44px]`), inputs 48 px, aplicar 48 px.
+      - Diálogo confirmación eliminación: a 360 px botones cancelar/eliminar de 272×48 px; a 1280 px cancelar 92.97×48 px y eliminar 86.38×48 px.
+      - Modal cambio de contraseña: cerrar 44×44 px, inputs 48 px, visibilidad 44×48 px, botones cancelar/guardar 48 px.
+      - Modal baja de cuenta: visibilidad 44×48 px, botones cancelar 48 px y eliminar cuenta 48 px.
+    - Suite automatizada verificada: 26 pruebas en `apps/web/src/app/responsive.spec.ts` (194 pruebas totales pasando en web).
 
 - [x] **T106** [P] · Sonda de estado
   `apps/api/src/health/` · Req: — · Dep: T013

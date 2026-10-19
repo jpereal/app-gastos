@@ -1,10 +1,4 @@
-import {
-  Component,
-  computed,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -29,10 +23,7 @@ import { GastosStore } from '../gastos.store';
 /**
  * Devuelve la fecha actual en la zona horaria del servidor ('Europe/Madrid') en formato ISO 'YYYY-MM-DD' (C7, RF-077).
  */
-export function obtenerFechaHoy(
-  zonaHoraria = 'Europe/Madrid',
-  fecha: Date = new Date(),
-): string {
+export function obtenerFechaHoy(zonaHoraria = 'Europe/Madrid', fecha: Date = new Date()): string {
   const formateador = new Intl.DateTimeFormat('en-CA', {
     timeZone: zonaHoraria,
     year: 'numeric',
@@ -101,11 +92,11 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
   standalone: true,
   imports: [ReactiveFormsModule, CategoriaSelectorComponent],
   template: `
-    <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
+    <div
+      class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative"
+    >
       <!-- Cabecera con título adaptable y botones de navegación (DESIGN.md §8, §9) -->
-      <header
-        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe"
-      >
+      <header class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
         <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
           <div class="flex items-center gap-space-sm">
             <button
@@ -175,9 +166,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
               [class.border-[1.5px]]="importeTocadoYConError()"
               [class.border-error]="importeTocadoYConError()"
             >
-              <span
-                class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium"
-              >
+              <span class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium">
                 Importe del gasto
               </span>
               <div class="flex items-baseline justify-center gap-1.5 w-full">
@@ -189,7 +178,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                   placeholder="0,00"
                   [readOnly]="modo() === 'consulta'"
                   aria-label="Importe en la moneda de tu cuenta"
-                  class="w-full text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0 disabled:opacity-100 disabled:cursor-default"
+                  class="w-full min-h-[44px] text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0 disabled:opacity-100 disabled:cursor-default"
                   data-testid="input-importe"
                 />
                 <span
@@ -222,8 +211,12 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 [class.border-[1.5px]]="descripcionTocadaYConError()"
                 [class.border-error]="descripcionTocadaYConError()"
                 [class.border-outline]="!descripcionTocadaYConError()"
-                [class.focus-within:border-[1.5px]]="!descripcionTocadaYConError() && modo() !== 'consulta'"
-                [class.focus-within:border-primary]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-[1.5px]]="
+                  !descripcionTocadaYConError() && modo() !== 'consulta'
+                "
+                [class.focus-within:border-primary]="
+                  !descripcionTocadaYConError() && modo() !== 'consulta'
+                "
                 [class.opacity-70]="modo() === 'consulta'"
               >
                 <input
@@ -260,8 +253,12 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 [class.border-[1.5px]]="fechaTocadaYConError()"
                 [class.border-error]="fechaTocadaYConError()"
                 [class.border-outline]="!fechaTocadaYConError()"
-                [class.focus-within:border-[1.5px]]="!fechaTocadaYConError() && modo() !== 'consulta'"
-                [class.focus-within:border-primary]="!fechaTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-[1.5px]]="
+                  !fechaTocadaYConError() && modo() !== 'consulta'
+                "
+                [class.focus-within:border-primary]="
+                  !fechaTocadaYConError() && modo() !== 'consulta'
+                "
                 [class.opacity-70]="modo() === 'consulta'"
               >
                 <input
@@ -417,9 +414,7 @@ export class FormularioComponent implements OnInit {
       this.gastoActual()?.codMoneda ??
       this.authService.usuarioActual()?.codMoneda ??
       this.gastosStore.codMoneda();
-    const monedaEncontrada = this.catalogosService
-      .monedas()
-      .find((m) => m.codMoneda === cod);
+    const monedaEncontrada = this.catalogosService.monedas().find((m) => m.codMoneda === cod);
     return monedaEncontrada?.simbolo ?? cod;
   });
 
@@ -499,10 +494,7 @@ export class FormularioComponent implements OnInit {
     const id = this.idGasto();
     if (!gasto || !id) return;
 
-    const importeFormateado = this.importePipe.transform(
-      gasto.valueGasto,
-      gasto.codMoneda,
-    );
+    const importeFormateado = this.importePipe.transform(gasto.valueGasto, gasto.codMoneda);
 
     const confirmado = await this.confirmService.confirmar({
       titulo: '¿Eliminar este gasto?',

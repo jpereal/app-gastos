@@ -62,9 +62,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       await router.navigateByUrl('/');
       await fixture.whenStable();
 
-      const botones = Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
-      );
+      const botones = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
       const botonRegistro = botones.find((b) => b.textContent?.includes('Crear cuenta'));
       expect(botonRegistro).toBeDefined();
 
@@ -230,7 +228,9 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       const fixture = TestBed.createComponent(RegistroComponent);
       fixture.detectChanges();
 
-      const selectSexo = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('#reg-sexo');
+      const selectSexo = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+        '#reg-sexo',
+      );
       const opciones = Array.from(selectSexo?.options ?? []).map((o) => o.text);
       expect(opciones).toEqual(['Prefiero no indicarlo', 'Mujer', 'Hombre', 'Otro']);
     });

@@ -197,6 +197,14 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         btnSubmit?.classList.contains('h-12') || btnSubmit?.classList.contains('min-h-[44px]'),
       ).toBe(true);
     });
+
+    it('RF-135, DESIGN.md §5: el enlace hacia registro tiene objetivo táctil mínimo garantizado >= 44×44px en ambos ejes', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const enlace = compiled.querySelector('a[routerLink="/registro"]');
+      expect(enlace).not.toBeNull();
+      expect(enlace?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(enlace?.classList.contains('min-w-[44px]')).toBe(true);
+    });
   });
 
   describe('3. Vista Registro de Cuenta (/registro)', () => {
@@ -229,6 +237,14 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(
         btnCrear?.classList.contains('h-12') || btnCrear?.classList.contains('min-h-[44px]'),
       ).toBe(true);
+    });
+
+    it('RF-135, DESIGN.md §5: el enlace hacia login tiene objetivo táctil mínimo garantizado >= 44×44px en ambos ejes', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const enlace = compiled.querySelector('a[routerLink="/login"]');
+      expect(enlace).not.toBeNull();
+      expect(enlace?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(enlace?.classList.contains('min-w-[44px]')).toBe(true);
     });
   });
 
@@ -347,12 +363,14 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
     });
 
-    it('RF-134, RF-135: botón de añadir primer gasto tiene padding y altura táctil >= 44px', () => {
+    it('RF-134, RF-135: botón de añadir primer gasto tiene padding y altura táctil >= 44px garantizada en ambos ejes', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnPrimerGasto = compiled.querySelector('a[data-testid="btn-anadir-primer-gasto"]');
       expect(btnPrimerGasto).not.toBeNull();
       expect(btnPrimerGasto?.classList.contains('px-space-lg')).toBe(true);
       expect(btnPrimerGasto?.classList.contains('rounded-xl')).toBe(true);
+      expect(btnPrimerGasto?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnPrimerGasto?.classList.contains('min-w-[44px]')).toBe(true);
     });
   });
 
@@ -417,7 +435,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(main?.classList.contains('px-margin')).toBe(true);
     });
 
-    it('RF-135: el botón Volver y el botón Cancelar tienen dimensiones táctiles mínimas >= 44px', () => {
+    it('RF-135: el botón Volver, botón Cancelar y el campo de importe tienen dimensiones táctiles mínimas >= 44px', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnVolver = compiled.querySelector('button[data-testid="btn-volver"]');
       expect(btnVolver?.classList.contains('w-11')).toBe(true);
@@ -426,6 +444,9 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const btnCancelar = compiled.querySelector('button[data-testid="btn-cancelar"]');
       expect(btnCancelar?.classList.contains('min-h-[44px]')).toBe(true);
       expect(btnCancelar?.classList.contains('min-w-[44px]')).toBe(true);
+
+      const inputImporte = compiled.querySelector('input[data-testid="input-importe"]');
+      expect(inputImporte?.classList.contains('min-h-[44px]')).toBe(true);
     });
   });
 

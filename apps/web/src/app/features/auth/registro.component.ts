@@ -65,13 +65,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
  */
 @Component({
   selector: 'app-registro',
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    BotonComponent,
-    FormFieldComponent,
-    MensajeComponent,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent],
   template: `
     <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
       <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
@@ -112,7 +106,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               <app-mensaje tipo="error" [texto]="catalogosService.errorCarga()" />
               <button
                 type="button"
-                class="text-secondary font-label-md text-label-md underline self-start min-h-[44px] inline-flex items-center cursor-pointer"
+                class="text-secondary font-label-md text-label-md underline self-start min-h-[44px] min-w-[44px] inline-flex items-center cursor-pointer"
                 (click)="reintentarCatalogos()"
               >
                 Reintentar carga de catálogos
@@ -177,7 +171,9 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                       <path
                         d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
                       />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path
+                        d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+                      />
                       <line x1="1" y1="1" x2="23" y2="23" />
                     </svg>
                   } @else {
@@ -232,16 +228,14 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               />
             </app-form-field>
 
-            <app-form-field
-              etiqueta="País"
-              idCampo="reg-pais"
-              [mensajeError]="obtenerErrorPais()"
-            >
+            <app-form-field etiqueta="País" idCampo="reg-pais" [mensajeError]="obtenerErrorPais()">
               <div class="relative flex items-center">
                 <select
                   id="reg-pais"
                   formControlName="codPais"
-                  [class]="clasesControl(!!obtenerErrorPais()) + ' appearance-none pr-11 cursor-pointer'"
+                  [class]="
+                    clasesControl(!!obtenerErrorPais()) + ' appearance-none pr-11 cursor-pointer'
+                  "
                 >
                   @for (pais of catalogosService.paises(); track pais.codPais) {
                     <option [value]="pais.codPais">{{ pais.dscPais }}</option>
@@ -278,7 +272,9 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                 <select
                   id="reg-moneda"
                   formControlName="codMoneda"
-                  [class]="clasesControl(!!obtenerErrorMoneda()) + ' appearance-none pr-11 cursor-pointer'"
+                  [class]="
+                    clasesControl(!!obtenerErrorMoneda()) + ' appearance-none pr-11 cursor-pointer'
+                  "
                 >
                   @for (moneda of catalogosService.monedas(); track moneda.codMoneda) {
                     <option [value]="moneda.codMoneda">
@@ -307,11 +303,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               </div>
             </app-form-field>
 
-            <app-form-field
-              etiqueta="Sexo"
-              idCampo="reg-sexo"
-              [esOpcional]="true"
-            >
+            <app-form-field etiqueta="Sexo" idCampo="reg-sexo" [esOpcional]="true">
               <div class="relative flex items-center">
                 <select
                   id="reg-sexo"
@@ -362,7 +354,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               ¿Ya tienes cuenta?
               <a
                 routerLink="/login"
-                class="min-h-[44px] inline-flex items-center font-label-md text-label-md text-secondary font-semibold ml-space-xs hover:underline"
+                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-space-xs font-label-md text-label-md text-secondary font-semibold ml-space-xs hover:underline"
               >
                 Entrar
               </a>
