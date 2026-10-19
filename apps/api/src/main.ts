@@ -42,7 +42,7 @@ async function bootstrap() {
   app.enableCors(configurarCors(config.CORS_ORIGIN));
   app.use(cookieParser());
 
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api', { exclude: ['health', 'api/health'] });
   app.useGlobalFilters(new ErrorFilter());
   app.useGlobalInterceptors(new DecimalInterceptor());
   app.useGlobalPipes(crearValidationPipe());

@@ -538,7 +538,7 @@ funcionalidades. Son obligatorias.
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T100
   ✓ Todas las pantallas utilizables a 360 px y a 1280 px, sin desbordamientos; **toda acción ejecutable con cursor y con dedo**
 
-- [ ] **T106** [P] · Sonda de estado
+- [x] **T106** [P] · Sonda de estado
   `apps/api/src/health/` · Req: — · Dep: T013
   ✓ `GET /health` informa del servicio y de la conexión a la base de datos
 
