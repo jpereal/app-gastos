@@ -555,8 +555,8 @@ funcionalidades. Son obligatorias.
   ✓ Compilación y servicio estático con nginx; usuario no privilegiado
 
 - [x] **T109** · Verificación final contra la constitución
-  — · Req: Todos · Dep: T101–T108
-  ✓ Los nueve principios revisados uno a uno; cualquier incumplimiento se corrige o se registra como excepción justificada
+  `specs/001-gastos-v1/plan.md` §12, §13 · Req: Todos · Dep: T101–T108
+  ✓ Los nueve principios revisados uno a uno; entregable formal post-implementación registrado en `plan.md` §12 y deuda técnica en §13 (v1.10.0), sin excepciones pendientes.
 
 ---
 

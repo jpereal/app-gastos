@@ -1,10 +1,15 @@
 # Plan técnico — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.9.0
-**Fecha:** 2026-10-09
+**Versión:** 1.10.0
+**Fecha:** 2026-10-19
 **Especificación de referencia:** `spec.md` v1.4.0
 
+> **Cambios en 1.10.0** — Se actualiza la verificación contra la constitución
+> (apartado 12) con las evidencias post-implementación de la Fase 7 (T101 a
+> T109). Se incorpora a deuda técnica conocida (apartado 13) la observación H-12
+> sobre la fijación de la URL del API en el frontend.
+>
 > **Cambios en 1.9.0** — Se formalizan las variables de entorno de PostgreSQL
 > (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`) para el
 > servicio de base de datos local en `docker-compose.yml` (apartado 9).
@@ -683,21 +688,23 @@ La API expone `GET /health` para las sondas de vida y disponibilidad.
 
 ---
 
-## 12. Verificación contra la constitución
+## 12. Verificación contra la constitución (Post-implementación Fase 7)
 
-| Principio | Estado | Cómo se satisface |
+Evaluación exhaustiva de la base de código entregada y verificada al cierre de la Fase 7 (T101 a T109).
+
+| Principio | Estado | Evidencia concreta en el código y pruebas |
 |---|---|---|
-| **I** · Aislamiento por usuario | ✅ | Ninguna ruta acepta identificador de usuario; `me` es siempre el sujeto del token. Prueba obligatoria por cada ruta. |
-| **II** · Secretos fuera del repositorio | ✅ | Variables de entorno, `.env` ignorado, validación al arrancar. |
-| **III** · Exactitud en los importes | ✅ | Columna decimal, serialización a cadena, decimal exacto en el frontend. Sin coma flotante en ningún tramo. |
-| **IV** · Errores sin filtración | ✅ | Envoltura única, traza solo en el registro, código idéntico para ambos fallos de credenciales. |
-| **V** · Contrato compartido | ✅ | `packages/shared` como única definición, sin dependencias. |
-| **VI** · Mobile-first | ✅ | Puntos de ruptura ascendentes; el menú de acciones sustituye a la pulsación larga. |
-| **VII** · Migraciones versionadas | ✅ | Migraciones de Prisma; vista y disparador en migraciones SQL propias. |
-| **VIII** · La especificación precede al código | ✅ | Todas las rutas de los apartados 4.1 a 4.4 referencian su requisito. |
-| **IX** · Alcance excluido registrado | ✅ | Apartado 9 de `spec.md` y apartado 13 de este documento. |
+| **I** · Aislamiento por usuario | ✅ Cumplido | Ningún endpoint del sistema acepta identificadores de usuario del cliente (cuerpo, ruta o query string). Toda operación resuelve la identidad en el servidor mediante el decorador `@Sujeto()` que extrae el `sub` del token JWT verificado (`usuarios.controller.ts`, `gastos.controller.ts`). El acceso a recursos ajenos responde `404 Not Found` con código `NO_ENCONTRADO` indistinguible de recursos inexistentes, y el filtro global traduce cualquier `403` a `404` (`common/error.filter.ts:93-96`). La suite exhaustiva `apps/api/test/aislamiento.spec.ts` (18 pruebas) verifica el aislamiento estricto en todas las rutas de usuario: `/auth/me`, `/auth/logout`, `/auth/refresh`, `GET/PATCH/DELETE /usuarios/me`, `PATCH /usuarios/me/password`, `GET/POST /gastos`, `GET /gastos/resumen` y `GET/PATCH/DELETE /gastos/:id`. |
+| **II** · Secretos fuera del repositorio | ✅ Cumplido | `.env` permanece en `.gitignore` desde el inicio y jamás ha entrado en el historial de Git (`git log --all --full-history -- .env` vacío). Se proporciona `.env.example` en la raíz con valores ficticios. El arranque de la aplicación valida obligatoriamente todas las variables de entorno requeridas en `apps/api/src/config/env.ts` (`validarEntorno()`), deteniendo el proceso de forma ruidosa ante faltantes o formatos de duración inválidos, sin admitir valores por defecto inseguros ni mutar el objeto global `process.env`. |
+| **III** · Exactitud en los importes | ✅ Cumplido | Base de datos almacena importes como `DECIMAL(10,2)` en `f_gasto`. Prisma devuelve `Decimal` exacto. La lógica de agregación en backend opera en céntimos enteros con `BigInt` (`resumen.repository.ts`, `gastos.service.ts`). `DecimalInterceptor` serializa importes a cadenas con 2 decimales fijos (`toFixed(2)`). Prohibido `number` o `float` en importes en backend y contrato. En frontend, `MoneyPipe` formatea cadenas sin conversión a punto flotante. La suite `apps/api/test/importes.spec.ts` (4 pruebas) verifica que 22 importes con decimales conflictivos para IEEE-754 se calculen con exactitud al céntimo desde la base de datos hasta la respuesta HTTP. |
+| **IV** · Errores sin filtración | ✅ Cumplido | Envoltura única `{ codigo, mensaje, idCorrelacion }` gestionada por `apps/api/src/common/error.filter.ts`. Las credenciales inválidas en login o en baja devuelven un mensaje y código genérico unificado (`CREDENCIALES_INVALIDAS`) que no desvela si falló el correo o la contraseña. Los errores 5xx y fallos de base de datos registran el error técnico con identificador UUID de correlación en el logger del servidor, ocultando trazas, consultas SQL y nombres de tablas al cliente (`error.filter.spec.ts`, `health.service.ts`). |
+| **V** · Contrato compartido | ✅ Cumplido | Todos los tipos de frontera entre API y Web se definen exclusivamente en `packages/shared/src/` (`@gastos/shared`), consumido directamente por backend y frontend sin redeclaración de interfaces. La sonda de estado expone una única ruta canónica `GET /api/health` estrictamente alineada con `specs/001-gastos-v1/contracts/openapi.yaml`. |
+| **VI** · Mobile-first | ✅ Cumplido | Maquetación con utilidades base de Tailwind orientada a móvil (360px) y escalada progresivamente a escritorio (1280px). No existen gestos táctiles exclusivos (pulsación larga descartada); toda acción es accionable con ratón y dedo mediante elementos `<button>` nativos. Todos los controles interactivos y modales respetan el área táctil mínima de 44×44px (`min-h-[44px]`, `w-11 h-11`). La suite responsive `apps/web/src/app/responsive.spec.ts` (24 pruebas) verifica layouts a 360px y 1280px para todas las pantallas (`/`, `/login`, `/registro`, `/gastos`, `/gastos/nuevo`, `/gastos/:id`, `/perfil`) y elementos superpuestos (filtros, buscador, confirmación, cambio de contraseña, baja de cuenta). |
+| **VII** · Migraciones versionadas | ✅ Cumplido | Toda la estructura de base de datos se despliega de forma reproducible mediante migraciones SQL versionadas en `apps/api/prisma/migrations/`. La vista plana `v_categoria_plana`, las restricciones `CHECK`, la función `f_unaccent`, el índice GIN y los disparadores de auditoría están gestionados como migraciones versionadas reproducibles desde una base vacía. Validado en `apps/api/test/esquema.spec.ts` (9 pruebas). |
+| **VIII** · La especificación precede al código | ✅ Cumplido | Las 109 tareas de `tasks.md` referencian los requisitos correspondientes de `spec.md` (RF-001 a RF-135, RN-001 a RN-013, CE-001 a CE-008 y Principios I a IX). No se ha implementado código huérfano ni alcance no pactado; las correcciones de revisión retiraron rutas fuera de contrato y mutaciones no especificadas. |
+| **IX** · Alcance fuera de versión registrado | ✅ Cumplido | Todas las funcionalidades aplazadas están formalmente inventariadas con su motivo y versión prevista en el apartado 9 de `spec.md` y en el apartado 13 de este documento. |
 
-**Sin excepciones. El plan no incumple ningún principio.**
+**Sin excepciones. La implementación satisface plenamente los nueve principios constitucionales.**
 
 ---
 
@@ -713,6 +720,7 @@ Registrada aquí para que ninguna decisión aplazada parezca un olvido.
 | Sin recuperación de contraseña | Excluida de la V1 | V2, con proveedor de correo |
 | Moneda única por persona | Excluida de la V1 | V2, con conversión de divisa |
 | Sin instalación como aplicación | Excluida de la V1 | V2 |
+| URL de la API fijada en el frontend | `API_BASE_URL` en `auth.service.ts` devuelve `'http://localhost:3000/api'` sin inyección dinámica de entorno en la compilación estática de Nginx (H-12) | Antes de desplegar fuera del entorno local / V2 |
 
 ---
 
