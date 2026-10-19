@@ -55,8 +55,23 @@ export function parsearDuracionMs(duracion: string, nombreVariable = 'duración'
   }
 }
 
-export function validarEntorno(env: NodeJS.ProcessEnv = process.env): ConfiguracionEntorno {
+export function validarEntorno(
+  env: NodeJS.ProcessEnv = process.env,
+): ConfiguracionEntorno {
   const faltantes: string[] = [];
+
+  for (const key of Object.keys(env)) {
+    const v = env[key];
+    if (typeof v === 'string') {
+      const trimmed = v.trim();
+      if (
+        (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+        (trimmed.startsWith("'") && trimmed.endsWith("'"))
+      ) {
+        env[key] = trimmed.slice(1, -1);
+      }
+    }
+  }
 
   for (const variable of VARIABLES_OBLIGATORIAS) {
     const valor = env[variable];
