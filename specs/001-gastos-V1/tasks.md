@@ -542,15 +542,15 @@ funcionalidades. Son obligatorias.
   `apps/api/src/health/` · Req: — · Dep: T013
   ✓ `GET /health` informa del servicio y de la conexión a la base de datos
 
-- [ ] **T107** [P] · Imagen de la API
+- [x] **T107** [P] · Imagen de la API
   `apps/api/Dockerfile` · Req: — · Dep: T106
   ✓ Multietapa desde la raíz del monorepo, con Corepack y las herramientas que necesita el módulo nativo de argon2; sin dependencias de desarrollo y con usuario no privilegiado
 
-- [ ] **T108** [P] · Imagen del frontend
+- [x] **T108** [P] · Imagen del frontend
   `apps/web/Dockerfile` · Req: — · Dep: T105
   ✓ Compilación y servicio estático con nginx; usuario no privilegiado
 
-- [ ] **T109** · Verificación final contra la constitución
+- [x] **T109** · Verificación final contra la constitución
   — · Req: Todos · Dep: T101–T108
   ✓ Los nueve principios revisados uno a uno; cualquier incumplimiento se corrige o se registra como excepción justificada
 
