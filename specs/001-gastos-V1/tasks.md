@@ -518,7 +518,7 @@ para construir las imágenes.
 Las cuatro primeras tareas verifican **principios de la constitución**, no
 funcionalidades. Son obligatorias.
 
-- [ ] **T101** · Prueba de aislamiento por usuario
+- [x] **T101** · Prueba de aislamiento por usuario
   `apps/api/test/aislamiento.spec.ts` · Req: RF-133, CE-004, Principio I · Dep: T095
   ✓ **Para cada ruta** que devuelve o modifica datos de usuario, A no alcanza los recursos de B. Es la prueba más importante del proyecto
 
