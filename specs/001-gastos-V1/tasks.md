@@ -526,7 +526,7 @@ funcionalidades. Son obligatorias.
   `apps/api/test/importes.spec.ts` · Req: CE-003, Principio III · Dep: T064
   ✓ Suma de un conjunto con decimales conflictivos, exacta al céntimo, de la base de datos a la respuesta
 
-- [ ] **T103** [P] · Prueba del ciclo de tokens
+- [x] **T103** [P] · Prueba del ciclo de tokens
   `apps/api/test/sesion.spec.ts` · Req: RF-024 a RF-027 · Dep: T094
   ✓ Caducidad, refresco, rotación, **detección de reuso**, revocación al cerrar sesión y al cambiar contraseña
 
