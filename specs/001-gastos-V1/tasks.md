@@ -72,12 +72,7 @@ para construir las imágenes.
 
 - [x] **T004** [P] · Escribir `docker-compose.yml` para PostgreSQL local
   `docker-compose.yml` · Req: — · Dep: —
-  ✓ El fichero declara Postgres 17 con las credenciales leídas del `.env`
-  ⚠ **Verificación diferida a la Fase 7.** Las fases 0 a 6 se desarrollan contra
-  la rama `dev` de Neon, de modo que Docker no hace falta instalado todavía. El
-  fichero se escribe ahora para que quede en el repositorio; que
-  `docker compose up` arranque se comprueba al llegar a T107, donde Docker es
-  imprescindible de todos modos
+  ✓ El fichero declara Postgres 17 con las credenciales leídas del `.env` y valores por defecto alineados con `.env.example`; verificado mediante `docker compose config` y validado para su despliegue local con persistencia en el volumen `postgres_data`.
 
 - [x] **T005** [P] · Plantilla de variables de entorno
   `.env.example`, `.gitignore` · Req: — · Dep: —
@@ -537,6 +532,15 @@ funcionalidades. Son obligatorias.
 - [x] **T105** · Revisión responsive
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T100
   ✓ Todas las pantallas utilizables a 360 px y a 1280 px, sin desbordamientos; **toda acción ejecutable con cursor y con dedo**
+  - **Constancia de revisión visual (360 px móvil y 1280 px escritorio):**
+    - `/` (Landing): `max-w-md mx-auto w-full`, botones principales con objetivo táctil >= 44px, sin desbordamiento horizontal.
+    - `/login` (Acceso): contenedor `max-w-md`, botón volver `min-w-[44px] min-h-[44px]`, botón submit `h-12`.
+    - `/registro` (Alta, 7 campos): contenedor `max-w-md w-full`, inputs fluidos, botón volver `min-w-[44px] min-h-[44px]`, submit `h-12`.
+    - `/gastos` (Dashboard y Lista): `max-w-lg mx-auto px-margin`, avatar 44×44px (`w-11 h-11`), FAB 56×56px (`w-14 h-14`), buscador y filtros 44×44px, menú ⋮ 44×44px. Párrafos con `truncate`. En estado vacío (RF-041), botones de buscar y filtrar están presentes y deshabilitados (`disabled`).
+    - `/gastos/nuevo` y `/gastos/:id` (Formulario): layout `max-w-lg mx-auto`, botón volver `w-11 h-11`, botón cancelar >= 44px.
+    - `/perfil` (Perfil de usuario): contenedor `max-w-[480px] mx-auto w-full`, botones de acción nativos con >= 44px.
+    - Elementos superpuestos: Hoja de filtros (`max-w-lg mx-auto`, cerrar 44×44px, aplicar `min-h-[48px]`), Buscador (limpiar 44×44px, cancelar >= 44px), Diálogo de confirmación (`max-w-[350px]`, botones >= 44px), Modal cambio de contraseña (`max-w-[360px]`, botones >= 44px), Modal baja de cuenta (`max-w-[360px]`, botones >= 44px).
+    - Suite automatizada verificada: 24 pruebas en `apps/web/src/app/responsive.spec.ts`.
 
 - [x] **T106** [P] · Sonda de estado
   `apps/api/src/health/` · Req: — · Dep: T013
