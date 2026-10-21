@@ -77,6 +77,7 @@ para construir las imágenes.
 - [x] **T005** [P] · Plantilla de variables de entorno
   `.env.example`, `.gitignore` · Req: — · Dep: —
   ✓ Están las seis variables del apartado 9 del plan, con valores ficticios, y `.env` está ignorado
+  - Corrección revisión F7 bloque 3 (hallazgo B-02): eliminadas las comillas dobles en los valores de `.env.example` para evitar que `docker run --env-file` las interprete como parte del valor literal, alineando el comportamiento entre `dotenv`, `docker compose` y `docker run`.
 
 - [x] **T006** · Esqueleto de la API con NestJS
   `apps/api/` · Req: — · Dep: T002
