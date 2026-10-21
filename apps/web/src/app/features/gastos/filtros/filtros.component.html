@@ -39,10 +39,7 @@
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
-      <h2
-        id="sheet-title"
-        class="font-headline-md text-headline-md text-on-surface font-semibold"
-      >
+      <h2 id="sheet-title" class="font-headline-md text-headline-md text-on-surface font-semibold">
         Filtrar gastos
       </h2>
     </div>
@@ -65,21 +62,21 @@
   >
     <!-- Sección 1: Rango de fechas (RF-055) -->
     <section class="flex flex-col gap-2">
-      <span class="font-label-md text-label-md font-medium text-tertiary">
-        Fechas
-      </span>
+      <span class="font-label-md text-label-md font-medium text-tertiary"> Fechas </span>
       <div class="grid grid-cols-2 gap-3">
         <!-- Campo Desde -->
         <div class="flex flex-col gap-1">
           <label for="filtro-desde" class="font-caption text-caption text-tertiary font-medium">
             Desde
           </label>
-          <div class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all">
+          <div
+            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+          >
             <input
               id="filtro-desde"
               type="date"
               formControlName="desde"
-              class="w-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
+              class="w-full h-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
               data-testid="input-filtro-desde"
             />
           </div>
@@ -90,12 +87,14 @@
           <label for="filtro-hasta" class="font-caption text-caption text-tertiary font-medium">
             Hasta
           </label>
-          <div class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all">
+          <div
+            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+          >
             <input
               id="filtro-hasta"
               type="date"
               formControlName="hasta"
-              class="w-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
+              class="w-full h-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
               data-testid="input-filtro-hasta"
             />
           </div>
@@ -103,7 +102,10 @@
       </div>
 
       @if (errorRangoFechas()) {
-        <p class="font-caption text-caption text-error font-medium mt-1" data-testid="error-rango-fechas">
+        <p
+          class="font-caption text-caption text-error font-medium mt-1"
+          data-testid="error-rango-fechas"
+        >
           La fecha desde no puede ser posterior a la fecha hasta
         </p>
       }
@@ -114,14 +116,21 @@
       <!-- Selector Nivel 1: Categoría principal -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
-          <label for="filtro-categoria-n1" class="font-label-md text-label-md font-medium text-on-surface">
+          <label
+            for="filtro-categoria-n1"
+            class="font-label-md text-label-md font-medium text-on-surface"
+          >
             Categoría
           </label>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption">
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+          >
             opcional
           </span>
         </div>
-        <div class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all">
+        <div
+          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+        >
           <select
             id="filtro-categoria-n1"
             [value]="codN1() ?? ''"
@@ -148,10 +157,15 @@
       <!-- Selector Nivel 2: Subcategoría (RF-063) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
-          <label for="filtro-categoria-n2" class="font-label-md text-label-md font-medium text-on-surface">
+          <label
+            for="filtro-categoria-n2"
+            class="font-label-md text-label-md font-medium text-on-surface"
+          >
             Subcategoría
           </label>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption">
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+          >
             opcional
           </span>
         </div>
@@ -169,7 +183,13 @@
             data-testid="select-filtro-n2"
           >
             <option value="">
-              {{ !codN1() ? 'Selecciona primero una categoría' : (categoriasN2().length === 0 ? 'Sin subcategorías' : 'Todas las subcategorías') }}
+              {{
+                !codN1()
+                  ? 'Selecciona primero una categoría'
+                  : categoriasN2().length === 0
+                    ? 'Sin subcategorías'
+                    : 'Todas las subcategorías'
+              }}
             </option>
             @for (cat of categoriasN2(); track cat.codCategoria) {
               <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
@@ -189,10 +209,15 @@
       <!-- Selector Nivel 3: Detalle (RF-063) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
-          <label for="filtro-categoria-n3" class="font-label-md text-label-md font-medium text-on-surface">
+          <label
+            for="filtro-categoria-n3"
+            class="font-label-md text-label-md font-medium text-on-surface"
+          >
             Detalle
           </label>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption">
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+          >
             opcional
           </span>
         </div>
@@ -210,7 +235,13 @@
             data-testid="select-filtro-n3"
           >
             <option value="">
-              {{ !codN2() ? 'Selecciona primero una subcategoría' : (categoriasN3().length === 0 ? 'Sin más detalle' : 'Todo el detalle') }}
+              {{
+                !codN2()
+                  ? 'Selecciona primero una subcategoría'
+                  : categoriasN3().length === 0
+                    ? 'Sin más detalle'
+                    : 'Todo el detalle'
+              }}
             </option>
             @for (cat of categoriasN3(); track cat.codCategoria) {
               <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>

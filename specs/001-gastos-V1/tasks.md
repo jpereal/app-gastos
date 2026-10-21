@@ -548,6 +548,7 @@ funcionalidades. Son obligatorias.
       - Modal cambio de contraseña: cerrar 44×44 px, inputs 48 px, visibilidad 44×48 px, botones cancelar/guardar 48 px.
       - Modal baja de cuenta: visibilidad 44×48 px, botones cancelar 48 px y eliminar cuenta 48 px.
     - Suite automatizada verificada: 26 pruebas en `apps/web/src/app/responsive.spec.ts` (194 pruebas totales pasando en web).
+    - Corrección revisión F7 bloque 3 (hallazgo B-01): asegurada altura completa con clase `h-full` en los elementos `<input>` de buscador (165.03×46 px) y filtros de fecha `desde`/`hasta` (128×46 px), garantizando que el elemento interactivo real cubra todo el alto del contenedor (≥ 44 px) sin zonas muertas de pulsación.
 
 - [x] **T106** [P] · Sonda de estado
   `apps/api/src/health/` · Req: — · Dep: T013

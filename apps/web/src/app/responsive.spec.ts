@@ -382,8 +382,12 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
     });
 
-    it('RF-134, RF-135: contenedor en w-full y botón de cancelar con dimensiones mínimas 44×44px', () => {
+    it('RF-134, RF-135: contenedor en w-full, input con h-full y botón de cancelar con dimensiones mínimas 44×44px', () => {
       const compiled = fixture.nativeElement as HTMLElement;
+      const input = compiled.querySelector('input[data-testid="input-buscador"]');
+      expect(input).not.toBeNull();
+      expect(input?.classList.contains('h-full')).toBe(true);
+
       const btnCancelar = compiled.querySelector('button[data-testid="btn-cerrar-buscador"]');
       expect(btnCancelar).not.toBeNull();
       expect(btnCancelar?.classList.contains('min-h-[44px]')).toBe(true);
@@ -408,11 +412,17 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(sheet?.classList.contains('w-full')).toBe(true);
     });
 
-    it('RF-135: botón de cerrar filtros tiene 44×44px y botón de aplicar filtros tiene min-h-[48px]', () => {
+    it('RF-135: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-[48px] e inputs de fecha tienen h-full', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-filtros"]');
       expect(btnCerrar?.classList.contains('w-11')).toBe(true);
       expect(btnCerrar?.classList.contains('h-11')).toBe(true);
+
+      const inputDesde = compiled.querySelector('input[data-testid="input-filtro-desde"]');
+      expect(inputDesde?.classList.contains('h-full')).toBe(true);
+
+      const inputHasta = compiled.querySelector('input[data-testid="input-filtro-hasta"]');
+      expect(inputHasta?.classList.contains('h-full')).toBe(true);
 
       const btnAplicar = compiled.querySelector('button[data-testid="btn-aplicar-filtros"]');
       expect(btnAplicar?.classList.contains('min-h-[48px]')).toBe(true);
