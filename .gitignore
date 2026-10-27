@@ -30,3 +30,9 @@ Thumbs.db
 
 # Notas locales
 comandos_docker.md
+.claude/
+document_for_developer/
+specs/001-gastos-V1/bugs_v1/
+specs/002-gastos-V2
+specs/003-gastos-V3
+
