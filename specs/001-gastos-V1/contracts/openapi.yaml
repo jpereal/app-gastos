@@ -184,6 +184,9 @@ paths:
               $ref: '#/components/headers/SetCookieSesion'
         '401':
           description: Token de refresco ausente, caducado, revocado o ya utilizado
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
           content:
             application/json:
               schema:
