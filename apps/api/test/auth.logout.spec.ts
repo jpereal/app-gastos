@@ -65,6 +65,56 @@ describe('T046 · Cierre de sesión (RF-026)', () => {
     );
   });
 
+  it('petición solo con cookie refresh_token llama a cerrarSesion y borra ambas cookies (EM-026)', async () => {
+    const cookieMock = vi.fn();
+    const reqMock = {
+      cookies: {
+        [NOMBRE_COOKIE_REFRESH]: 'refresh-token-activo',
+      },
+    } as unknown as Request;
+    const resMock = {
+      cookie: cookieMock,
+    } as unknown as Response;
+
+    await authController.cerrarSesion(reqMock, resMock);
+
+    expect(authServiceMock.cerrarSesion).toHaveBeenCalledWith('refresh-token-activo');
+    expect(cookieMock).toHaveBeenCalledWith(
+      NOMBRE_COOKIE_ACCESS,
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(cookieMock).toHaveBeenCalledWith(
+      NOMBRE_COOKIE_REFRESH,
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+  });
+
+  it('petición sin ninguna cookie no llama a cerrarSesion y borra ambas cookies (EM-026)', async () => {
+    const cookieMock = vi.fn();
+    const reqMock = {
+      cookies: {},
+    } as unknown as Request;
+    const resMock = {
+      cookie: cookieMock,
+    } as unknown as Response;
+
+    await authController.cerrarSesion(reqMock, resMock);
+
+    expect(authServiceMock.cerrarSesion).not.toHaveBeenCalled();
+    expect(cookieMock).toHaveBeenCalledWith(
+      NOMBRE_COOKIE_ACCESS,
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(cookieMock).toHaveBeenCalledWith(
+      NOMBRE_COOKIE_REFRESH,
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+  });
+
   it('el token revocado ya no sirve para refrescar la sesión en RefreshService', async () => {
     const refreshServiceMock = {
       revocar: vi.fn().mockResolvedValue(undefined),

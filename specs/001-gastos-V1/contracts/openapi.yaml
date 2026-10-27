@@ -201,18 +201,25 @@ paths:
       operationId: cerrarSesion
       summary: Cierra la sesión
       description: |
+        Actúa solo con la cookie `refresh_token` y no exige token de acceso: el
+        acceso caduca a los 15 minutos y el cierre debe funcionar igualmente.
+        Responde `204` y borra las cookies aunque no haya sesión. No puede revocar
+        otra sesión que la del propio navegador, y `SameSite=Lax` impide que otro
+        sitio lo fuerce.
+
         Revoca el token de refresco en base de datos **y** borra ambas cookies.
         Borrar solo la cookie no bastaría: el token seguiría siendo válido para
         quien tuviera una copia.
       x-requisitos: [RF-026]
+      security: []
       responses:
         '204':
           description: Sesión cerrada
           headers:
             Set-Cookie:
               $ref: '#/components/headers/SetCookieBorrado'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 
   /auth/me:
     get:

@@ -304,6 +304,42 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
       const json = (await resIntentoRefresh.json()) as { codigo: string };
       expect(json.codigo).toBe('SESION_EXPIRADA');
     });
+
+    it('cerrar sesión enviando solo refresh_token revoca la sesión en base de datos (EM-026)', async () => {
+      const resLogin = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: usuarioPrueba.email,
+          password: usuarioPrueba.password,
+        }),
+      });
+      expect(resLogin.status).toBe(200);
+
+      const refresh = extraerCookie(resLogin, 'refresh_token')!;
+
+      const resLogout = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Cookie: `refresh_token=${refresh}`,
+        },
+      });
+      expect(resLogout.status).toBe(204);
+
+      const setCookies = resLogout.headers.getSetCookie();
+      expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(true);
+      expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(true);
+
+      const resIntentoRefresh = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          Cookie: `refresh_token=${refresh}`,
+        },
+      });
+      expect(resIntentoRefresh.status).toBe(401);
+      const json = (await resIntentoRefresh.json()) as { codigo: string };
+      expect(json.codigo).toBe('SESION_EXPIRADA');
+    });
   });
 
   describe('5. Revocación total al cambiar la contraseña (RF-027, Dep: T094)', () => {

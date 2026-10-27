@@ -90,19 +90,18 @@ export class AuthController {
   }
 
   @Post('logout')
-  @UseGuards(SesionGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async cerrarSesion(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
+    borrarCookiesSesion(res);
     const refreshToken = (req.cookies as Record<string, string> | undefined)?.[
       NOMBRE_COOKIE_REFRESH
     ];
     if (refreshToken) {
       await this.authService.cerrarSesion(refreshToken);
     }
-    borrarCookiesSesion(res);
   }
 
   @Get('me')

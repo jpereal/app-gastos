@@ -58,7 +58,7 @@ DEAD["Se borran ambas cookies (Max-Age=0)"] --> TO_LOGIN(["Redirige al Login. Se
 %% ===== CIERRES EXPLICITOS =====
 SESION --> LOGOUT["POST /auth/logout"]
 LOGOUT --> REVOKE1["Revoca ese refresh en BBDD + borra cookies"] --> TO_LOGIN
-REVOKE1 -.-> EXPL_LOGOUT["Borrar solo la cookie NO basta: el refresh seguiria siendo valido si alguien lo copio."]
+REVOKE1 -.-> EXPL_LOGOUT["Borrar solo la cookie NO basta: el refresh seguiria siendo valido si alguien lo copio.<br>No requiere access_token válido: funciona con el acceso caducado (EM-026)."]
 
 SESION --> CHPASS["PATCH /usuarios/me/password"]
 CHPASS --> REVOKE_ALL["Revoca TODOS los refresh del usuario"] --> TO_LOGIN

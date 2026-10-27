@@ -289,6 +289,36 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(cookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
       expect(cookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
     });
+
+    it('devuelve HTTP 204 y cookies con Max-Age=0 solo con refresh_token sin verificarAccessToken (EM-026)', async () => {
+      tokenServiceMock.verificarAccessToken.mockClear();
+      authServiceMock.cerrarSesion.mockResolvedValue(undefined);
+
+      const res = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Cookie: 'refresh_token=token-refresco-solo',
+        },
+      });
+
+      expect(res.status).toBe(204);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(tokenServiceMock.verificarAccessToken).not.toHaveBeenCalled();
+      expect(authServiceMock.cerrarSesion).toHaveBeenCalledWith('token-refresco-solo');
+    });
+
+    it('devuelve HTTP 204 sin cookies (EM-026)', async () => {
+      const res = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+      });
+
+      expect(res.status).toBe(204);
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
+    });
   });
 
   describe('T047 · GET /auth/me', () => {
