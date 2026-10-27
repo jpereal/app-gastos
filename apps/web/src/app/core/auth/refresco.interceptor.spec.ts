@@ -8,6 +8,7 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import type { UsuarioPerfil } from '@gastos/shared';
@@ -15,7 +16,11 @@ import type { UsuarioPerfil } from '@gastos/shared';
 import { routes } from '../../app.routes';
 import { API_BASE_URL, AuthService, ES_SONDA_INICIAL } from './auth.service';
 import { credencialesInterceptor } from './credenciales.interceptor';
-import { refrescoInterceptor } from './refresco.interceptor';
+import {
+  CoordinadorRefresco,
+  NOMBRE_BLOQUEO_REFRESCO,
+  refrescoInterceptor,
+} from './refresco.interceptor';
 
 const PERFIL_ACTIVO: UsuarioPerfil = {
   email: 'ana@ejemplo.com',
@@ -277,5 +282,151 @@ describe('refrescoInterceptor (T056)', () => {
     expect(errorCapturado).toBeDefined();
     expect(errorCapturado?.status).toBe(401);
     expect(errorCapturado?.error?.codigo).toBe('PASSWORD_INCORRECTA');
+  });
+  it('coordina el refresco con navigator.locks cuando la Web Locks API está disponible (EM-027)', async () => {
+    let colaBloqueo: Promise<unknown> = Promise.resolve();
+    let callbackEjecutado = false;
+    const requestSpy = vi.fn(async <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+      const operacion = colaBloqueo.then(async () => {
+        callbackEjecutado = true;
+        return await callback();
+      });
+      colaBloqueo = operacion.catch(() => {});
+      return (await operacion) as T;
+    });
+
+    const originalLocks = (navigator as unknown as { locks?: unknown }).locks;
+    Object.defineProperty(navigator, 'locks', {
+      value: { request: requestSpy },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      let respuestaRecibida: { total: number } | undefined;
+
+      http.get<{ total: number }>('http://localhost:3000/api/gastos').subscribe((res) => {
+        respuestaRecibida = res;
+      });
+
+      const intento1 = httpMock.expectOne('http://localhost:3000/api/gastos');
+      intento1.flush(
+        { codigo: 'NO_AUTENTICADO', mensaje: 'Caducado', idCorrelacion: '1' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+
+      await vi.waitFor(() => {
+        expect(requestSpy).toHaveBeenCalledWith(NOMBRE_BLOQUEO_REFRESCO, expect.any(Function));
+        expect(callbackEjecutado).toBe(true);
+      });
+
+      const reqRefresh = httpMock.expectOne('http://localhost:3000/api/auth/refresh');
+      expect(reqRefresh.request.method).toBe('POST');
+      reqRefresh.flush(null, { status: 204, statusText: 'No Content' });
+
+      await vi.waitFor(() => {
+        const reintento = httpMock.expectOne('http://localhost:3000/api/gastos');
+        reintento.flush({ total: 10 });
+      });
+
+      expect(respuestaRecibida).toEqual({ total: 10 });
+    } finally {
+      if (originalLocks !== undefined) {
+        Object.defineProperty(navigator, 'locks', {
+          value: originalLocks,
+          configurable: true,
+          writable: true,
+        });
+      } else {
+        delete (navigator as { locks?: unknown }).locks;
+      }
+    }
+  });
+
+  it('dos instancias independientes de CoordinadorRefresco serializan sus llamadas a /auth/refresh con navigator.locks (EM-027)', async () => {
+    let colaBloqueo: Promise<unknown> = Promise.resolve();
+    const requestSpy = vi.fn(async <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+      const operacion = colaBloqueo.then(async () => {
+        return await callback();
+      });
+      colaBloqueo = operacion.catch(() => {});
+      return (await operacion) as T;
+    });
+
+    const originalLocks = (navigator as unknown as { locks?: unknown }).locks;
+    Object.defineProperty(navigator, 'locks', {
+      value: { request: requestSpy },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const coordinadorPestana1 = TestBed.runInInjectionContext(() => new CoordinadorRefresco());
+      const coordinadorPestana2 = TestBed.runInInjectionContext(() => new CoordinadorRefresco());
+
+      const sujetoRefresh1 = new Subject<void>();
+      const sujetoRefresh2 = new Subject<void>();
+      let llamadasRefrescar = 0;
+
+      vi.spyOn(authService, 'refrescar').mockImplementation(() => {
+        llamadasRefrescar++;
+        if (llamadasRefrescar === 1) {
+          return sujetoRefresh1.asObservable();
+        }
+        return sujetoRefresh2.asObservable();
+      });
+
+      let resueltoPestana1 = false;
+      let resueltoPestana2 = false;
+
+      coordinadorPestana1.obtenerRefrescoCompartido().subscribe(() => {
+        resueltoPestana1 = true;
+      });
+      coordinadorPestana2.obtenerRefrescoCompartido().subscribe(() => {
+        resueltoPestana2 = true;
+      });
+
+      // La pestaña 1 adquiere el bloqueo y llama a authService.refrescar
+      await vi.waitFor(() => {
+        expect(llamadasRefrescar).toBe(1);
+      });
+
+      // La pestaña 2 está esperando el bloqueo: su refresco aún no ha empezado
+      expect(llamadasRefrescar).toBe(1);
+      expect(resueltoPestana1).toBe(false);
+      expect(resueltoPestana2).toBe(false);
+
+      // La pestaña 1 completa su refresco y libera el bloqueo
+      sujetoRefresh1.next();
+      sujetoRefresh1.complete();
+
+      await vi.waitFor(() => {
+        expect(resueltoPestana1).toBe(true);
+      });
+
+      // Ahora que la pestaña 1 liberó el bloqueo, la pestaña 2 arranca su refresco
+      await vi.waitFor(() => {
+        expect(llamadasRefrescar).toBe(2);
+      });
+      expect(resueltoPestana2).toBe(false);
+
+      // La pestaña 2 completa su refresco
+      sujetoRefresh2.next();
+      sujetoRefresh2.complete();
+
+      await vi.waitFor(() => {
+        expect(resueltoPestana2).toBe(true);
+      });
+    } finally {
+      if (originalLocks !== undefined) {
+        Object.defineProperty(navigator, 'locks', {
+          value: originalLocks,
+          configurable: true,
+          writable: true,
+        });
+      } else {
+        delete (navigator as { locks?: unknown }).locks;
+      }
+    }
   });
 });

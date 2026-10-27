@@ -5,9 +5,21 @@ import {
 } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, finalize, Observable, share, switchMap, throwError } from 'rxjs';
+import {
+  catchError,
+  finalize,
+  firstValueFrom,
+  from,
+  map,
+  Observable,
+  share,
+  switchMap,
+  throwError,
+} from 'rxjs';
 
 import { AuthService, ES_SONDA_INICIAL } from './auth.service';
+
+export const NOMBRE_BLOQUEO_REFRESCO = 'gastos-refresco-sesion';
 
 const RUTAS_EXCLUIDAS_REFRESCO = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
@@ -35,13 +47,25 @@ export class CoordinadorRefresco {
 
   private refrescoEnVuelo$: Observable<void> | null = null;
 
+  private refrescarConBloqueoEntrePestanas(): Observable<void> {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    if (!locks) {
+      return this.authService.refrescar();
+    }
+    return from(
+      locks.request(NOMBRE_BLOQUEO_REFRESCO, () =>
+        firstValueFrom(this.authService.refrescar()),
+      ),
+    ).pipe(map(() => undefined));
+  }
+
   /**
    * Obtiene la llamada de refresco compartida en vuelo.
    * Si falla, limpia la sesión globalmente una sola vez (Hallazgo 10).
    */
   obtenerRefrescoCompartido(): Observable<void> {
     if (!this.refrescoEnVuelo$) {
-      this.refrescoEnVuelo$ = this.authService.refrescar().pipe(
+      this.refrescoEnVuelo$ = this.refrescarConBloqueoEntrePestanas().pipe(
         catchError((error: unknown) => {
           this.authService.limpiarSesion();
           return throwError(() => error);
