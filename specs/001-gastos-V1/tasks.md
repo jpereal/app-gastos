@@ -629,4 +629,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-038 | T045 | Todo refresco fallido borra las dos cookies | Todo `401` de `/auth/refresh` lleva las dos cookies a `Max-Age=0` | 64e6d03 |
 | EM-026 | T046 | `POST /auth/logout` sin `SesionGuard`: actúa con la cookie de refresco y responde `204` siempre. Contrato actualizado | Con el acceso caducado, el logout revoca el refresh y borra las cookies | 8919233 |
 | EM-027 | T037 | Marcado de token usado condicional dentro de la transacción de rotación | Dos refrescos simultáneos nunca dejan dos tokens activos de la misma familia | 5525d5b |
-| EM-027 | T056 | Coordinación del refresco entre pestañas con Web Locks API | Dos pestañas con 401 concurrente no cierran la sesión | Corregido |
+| EM-027 | T056 | Coordinación del refresco entre pestañas con Web Locks API | Dos pestañas con 401 concurrente no cierran la sesión | 6b6b1c9 |
+| EM-025 | — | Cache-Control: private, no-store en rutas con datos personales | Toda respuesta sensible lleva la cabecera; catálogos mantienen ETag | Corregido |

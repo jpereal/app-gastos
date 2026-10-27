@@ -25,6 +25,7 @@ import { ErrorFilter } from './common/error.filter';
 import { DecimalInterceptor } from './common/decimal.interceptor';
 import { crearValidationPipe } from './common/validation.pipe';
 import { configurarCors } from './config/cors';
+import { sinCacheMiddleware } from './common/sin-cache.middleware';
 
 async function bootstrap() {
   const config = validarEntorno();
@@ -41,6 +42,7 @@ async function bootstrap() {
 
   app.enableCors(configurarCors(config.CORS_ORIGIN));
   app.use(cookieParser());
+  app.use(sinCacheMiddleware);
 
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());

@@ -12,6 +12,7 @@ import { CategoriasController } from '../src/catalogos/categorias.controller';
 import { CatalogosService } from '../src/catalogos/catalogos.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { sinCacheMiddleware } from '../src/common/sin-cache.middleware';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import { TokenService } from '../src/auth/token.service';
 import { SesionGuard } from '../src/auth/sesion.guard';
@@ -87,6 +88,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       abortOnError: false,
     });
     app.use(cookieParser());
+    // Replica main.ts (EM-025)
+    app.use(sinCacheMiddleware);
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());
     app.useGlobalInterceptors(new DecimalInterceptor());
@@ -337,6 +340,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       });
 
       expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
       const body = await res.json();
       expect(body).toEqual(perfilMock);
     });
@@ -344,6 +348,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     it('devuelve HTTP 401 NO_AUTENTICADO cuando no hay cookie de acceso', async () => {
       const res = await fetch(`${baseUrl}/auth/me`);
       expect(res.status).toBe(401);
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
       const json = await res.json();
       expect(json.codigo).toBe('NO_AUTENTICADO');
     });
@@ -356,7 +361,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
 
       const resPaises = await fetch(`${baseUrl}/paises`);
       expect(resPaises.status).toBe(200);
-      expect(resPaises.headers.get('cache-control')).toBeDefined();
+      expect(resPaises.headers.get('cache-control')).toMatch(/^public/);
+      expect(resPaises.headers.get('cache-control')).not.toBe('private, no-store');
       const etagPaises = resPaises.headers.get('etag');
       expect(etagPaises).toBeDefined();
 
@@ -366,6 +372,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
         },
       });
       expect(res304Paises.status).toBe(304);
+      expect(res304Paises.headers.get('cache-control')).toMatch(/^public/);
+      expect(res304Paises.headers.get('cache-control')).not.toBe('private, no-store');
       expect(await res304Paises.text()).toBe('');
 
       const resMonedas = await fetch(`${baseUrl}/monedas`);
