@@ -8,7 +8,7 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { NEVER, Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import type { UsuarioPerfil } from '@gastos/shared';
@@ -18,6 +18,7 @@ import { API_BASE_URL, AuthService, ES_SONDA_INICIAL } from './auth.service';
 import { credencialesInterceptor } from './credenciales.interceptor';
 import {
   CoordinadorRefresco,
+  LIMITE_REFRESCO_MS,
   NOMBRE_BLOQUEO_REFRESCO,
   refrescoInterceptor,
 } from './refresco.interceptor';
@@ -418,6 +419,88 @@ describe('refrescoInterceptor (T056)', () => {
         expect(resueltoPestana2).toBe(true);
       });
     } finally {
+      if (originalLocks !== undefined) {
+        Object.defineProperty(navigator, 'locks', {
+          value: originalLocks,
+          configurable: true,
+          writable: true,
+        });
+      } else {
+        delete (navigator as { locks?: unknown }).locks;
+      }
+    }
+  });
+  it('un refresco colgado dentro del bloqueo libera el bloqueo a los 10 s permitiendo que la otra pestaña refresque (R1-2)', async () => {
+    vi.useFakeTimers();
+
+    let colaBloqueo: Promise<unknown> = Promise.resolve();
+    const requestSpy = vi.fn(async <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+      const operacion = colaBloqueo.then(async () => {
+        return await callback();
+      });
+      colaBloqueo = operacion.catch(() => {});
+      return (await operacion) as T;
+    });
+
+    const originalLocks = (navigator as unknown as { locks?: unknown }).locks;
+    Object.defineProperty(navigator, 'locks', {
+      value: { request: requestSpy },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const coordinadorPestana1 = TestBed.runInInjectionContext(() => new CoordinadorRefresco());
+      const coordinadorPestana2 = TestBed.runInInjectionContext(() => new CoordinadorRefresco());
+
+      const sujetoRefresh2 = new Subject<void>();
+      let llamadasRefrescar = 0;
+
+      vi.spyOn(authService, 'refrescar').mockImplementation(() => {
+        llamadasRefrescar++;
+        if (llamadasRefrescar === 1) {
+          return NEVER;
+        }
+        return sujetoRefresh2.asObservable();
+      });
+
+      let errorPestana1: unknown;
+      let resueltoPestana2 = false;
+
+      coordinadorPestana1.obtenerRefrescoCompartido().subscribe({
+        error: (err) => {
+          errorPestana1 = err;
+        },
+      });
+      coordinadorPestana2.obtenerRefrescoCompartido().subscribe(() => {
+        resueltoPestana2 = true;
+      });
+
+      // Se ejecuta el primer refresco (pestaña 1 entra en el lock)
+      await vi.advanceTimersByTimeAsync(1);
+      expect(llamadasRefrescar).toBe(1);
+      expect(errorPestana1).toBeUndefined();
+
+      // Antes de que venza LIMITE_REFRESCO_MS, la segunda pestaña no ha empezado su refresco
+      await vi.advanceTimersByTimeAsync(LIMITE_REFRESCO_MS - 1000);
+      expect(llamadasRefrescar).toBe(1);
+      expect(errorPestana1).toBeUndefined();
+      expect(resueltoPestana2).toBe(false);
+
+      // Al avanzar más allá de 10 s, la primera termina con error y la segunda empieza
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(errorPestana1).toBeDefined();
+      expect(llamadasRefrescar).toBe(2);
+      expect(resueltoPestana2).toBe(false);
+
+      // La pestaña 2 completa su refresco
+      sujetoRefresh2.next();
+      sujetoRefresh2.complete();
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(resueltoPestana2).toBe(true);
+    } finally {
+      vi.useRealTimers();
       if (originalLocks !== undefined) {
         Object.defineProperty(navigator, 'locks', {
           value: originalLocks,

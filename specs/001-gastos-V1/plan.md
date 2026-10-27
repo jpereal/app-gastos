@@ -768,6 +768,9 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   `gastos-refresco-sesion`), con el comportamiento anterior como alternativa
   si el navegador no la ofrece. No hay margen de gracia: la detección de reuso
   de D-10 no se debilita.
+  El refresco que se ejecuta dentro del bloqueo tiene un límite de 10 segundos;
+  agotarlo equivale a un refresco fallido y libera el bloqueo para las demás
+  pestañas (revisión EM bloque 1).
 - **Refresco fallido (EM-038).** Todo `401` de `/auth/refresh` borra las dos
   cookies, como indica el diagrama de tokens.
 - **TTL del token de acceso (EM-030).** `TokenService` firma con el TTL

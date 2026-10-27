@@ -15,11 +15,13 @@ import {
   share,
   switchMap,
   throwError,
+  timeout,
 } from 'rxjs';
 
 import { AuthService, ES_SONDA_INICIAL } from './auth.service';
 
 export const NOMBRE_BLOQUEO_REFRESCO = 'gastos-refresco-sesion';
+export const LIMITE_REFRESCO_MS = 10_000;
 
 const RUTAS_EXCLUIDAS_REFRESCO = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
@@ -54,7 +56,7 @@ export class CoordinadorRefresco {
     }
     return from(
       locks.request(NOMBRE_BLOQUEO_REFRESCO, () =>
-        firstValueFrom(this.authService.refrescar()),
+        firstValueFrom(this.authService.refrescar().pipe(timeout(LIMITE_REFRESCO_MS))),
       ),
     ).pipe(map(() => undefined));
   }
