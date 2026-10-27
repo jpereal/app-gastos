@@ -379,8 +379,8 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
       expect(resLogout.status).toBe(204);
 
       const setCookies = resLogout.headers.getSetCookie();
-      expect(setCookies.some((c) => c.includes('access_token=;') || c.includes('Max-Age=0'))).toBe(true);
-      expect(setCookies.some((c) => c.includes('refresh_token=;') || c.includes('Max-Age=0'))).toBe(true);
+      expect(setCookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(setCookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
 
       const resIntentoRefresh = await fetch(`${baseUrl}/auth/refresh`, {
         method: 'POST',
