@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 
+import { parsearDuracionMs } from '../config/env';
+
 export interface TokenPayload {
   sub: string;
   iat: number;
@@ -14,7 +16,7 @@ export interface TokenPayload {
 @Injectable()
 export class TokenService {
   private readonly secreto: string;
-  private readonly accessTtl: string;
+  private readonly accessTtlSegundos: number;
 
   constructor() {
     const secreto = process.env.JWT_SECRET;
@@ -28,7 +30,7 @@ export class TokenService {
     }
 
     this.secreto = secreto;
-    this.accessTtl = ttl;
+    this.accessTtlSegundos = Math.floor(parsearDuracionMs(ttl, 'JWT_ACCESS_TTL') / 1000);
   }
 
   /**
@@ -38,7 +40,7 @@ export class TokenService {
   firmarAccessToken(sub: string): string {
     return jwt.sign({ sub }, this.secreto, {
       algorithm: 'HS256',
-      expiresIn: this.accessTtl as jwt.SignOptions['expiresIn'],
+      expiresIn: this.accessTtlSegundos,
     });
   }
 

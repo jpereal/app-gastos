@@ -611,3 +611,18 @@ final.
 **T101 no es una tarea más.** Es la que verifica que nadie puede ver los datos de
 otra persona. Si solo pudiera ejecutarse una prueba de todo el proyecto, sería
 esa.
+
+
+---
+
+## Anexo A · Correcciones posteriores a la V1
+
+Correcciones derivadas de `errores_&_mejorasV1.md`. No añaden tareas al plan:
+cada fila corrige una tarea existente, o se registra aquí cuando no hay tarea
+que corregir. El hallazgo `EM-NNN` y su análisis están en
+`bugs_v1/errores_&_mejorasV1.md`; la solución, en
+`bugs_v1/soluciones-EM-bloque-N.md`.
+
+| Hallazgo | Tarea | Cambio | Criterio ✓ | Commit |
+|---|---|---|---|---|
+| EM-030 | T035 | El JWT se firma con el TTL convertido a segundos (número) | `exp - iat` coincide con el `Max-Age` de la cookie para `900`, `15m` y `1h` | Corregido |

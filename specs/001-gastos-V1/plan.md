@@ -743,3 +743,38 @@ Registrada aquí para que ninguna decisión aplazada parezca un olvido.
 | Contrato detallado de cada ruta | `contracts/openapi.yaml` |
 | Descomposición en tareas con dependencias | `tasks.md` |
 | Ciclo completo de los tokens con todos sus caminos | `flujo-tokens.md` |
+
+
+---
+
+## Anexo A · Cambios de diseño posteriores a la V1
+
+Cambios introducidos al corregir los hallazgos de
+`bugs_v1/errores_&_mejorasV1.md`.
+Prevalecen sobre el texto anterior de este documento donde lo contradigan.
+
+### A.1 Sesión (bloque 1)
+
+- **Cierre de sesión sin token de acceso (EM-026).** `POST /auth/logout` no usa
+  `SesionGuard`. Actúa con la cookie `refresh_token`: revoca si existe, borra
+  las cookies siempre y responde `204`. Motivo: el acceso caduca a los 15
+  minutos y el cierre debe revocar igualmente (RF-026). Es seguro porque solo
+  afecta al token del propio navegador y `SameSite=Lax` impide forzarlo desde
+  otro sitio.
+- **Rotación sin carreras (EM-027).** El servidor marca el token como usado con
+  `UPDATE … WHERE usado_en IS NULL AND revocado_en IS NULL` dentro de la
+  transacción. Si no lo consigue, se trata como reuso. El frontend coordina el
+  refresco entre pestañas con la Web Locks API (`navigator.locks`, bloqueo
+  `gastos-refresco-sesion`), con el comportamiento anterior como alternativa
+  si el navegador no la ofrece. No hay margen de gracia: la detección de reuso
+  de D-10 no se debilita.
+- **Refresco fallido (EM-038).** Todo `401` de `/auth/refresh` borra las dos
+  cookies, como indica el diagrama de tokens.
+- **TTL del token de acceso (EM-030).** `TokenService` firma con el TTL
+  convertido a segundos por `parsearDuracionMs`, la misma función que fija el
+  `Max-Age` de la cookie. Un valor sin unidad son segundos en los dos sitios.
+- **Caché de respuestas (EM-025).** Un middleware de Express
+  (`common/sin-cache.middleware.ts`, registrado en `main.ts`) fija
+  `Cache-Control: private, no-store` en todas las respuestas. Los catálogos la
+  sobrescriben con su política pública (§4.4). Amplía §4.4, que solo
+  mencionaba `/gastos` y `/usuarios`, a `/auth/*` y `/health`.
