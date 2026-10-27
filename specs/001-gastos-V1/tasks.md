@@ -626,8 +626,8 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | Hallazgo | Tarea | Cambio | Criterio ✓ | Commit |
 |---|---|---|---|---|
 | EM-030 | T035 | El JWT se firma con el TTL convertido a segundos (número) | `exp - iat` coincide con el `Max-Age` de la cookie para `900`, `15m` y `1h` | 361040a |
-| EM-038 | T045 | Todo refresco fallido borra las dos cookies | Todo `401` de `/auth/refresh` lleva las dos cookies a `Max-Age=0` | 64e6d03 |
+| EM-038 | T045 | Todo `401` de refresco borra las dos cookies | Todo `401` de `/auth/refresh` lleva las dos cookies a `Max-Age=0` | 64e6d03 |
 | EM-026 | T046 | `POST /auth/logout` sin `SesionGuard`: actúa con la cookie de refresco y responde `204` siempre. Contrato actualizado | Con el acceso caducado, el logout revoca el refresh y borra las cookies | 8919233 |
 | EM-027 | T037 | Marcado de token usado condicional dentro de la transacción de rotación | Dos refrescos simultáneos nunca dejan dos tokens activos de la misma familia | 5525d5b |
 | EM-027 | T056 | Coordinación del refresco entre pestañas con Web Locks API | Dos pestañas con 401 concurrente no cierran la sesión | 6b6b1c9 |
-| EM-025 | — | Cache-Control: private, no-store en rutas con datos personales | Toda respuesta sensible lleva la cabecera; catálogos mantienen ETag | Corregido |
+| EM-025 | — (sin tarea; exigencia de `plan.md` §4.4) | Middleware `Cache-Control: private, no-store` en toda la API salvo catálogos. Commit con prefijo `EM-025:` por no existir tarea | Toda respuesta salvo catálogos lleva `private, no-store` | dfb6b98 |
