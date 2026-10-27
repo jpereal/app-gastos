@@ -475,7 +475,7 @@ reciben un `401` a la vez y cada una llama a `/auth/refresh` por su cuenta, con
 rotación activa todas menos la primera usan un token ya anulado y disparan la
 detección de reuso. El resultado sería que el propio mecanismo antirrobo cierra
 la sesión de alguien legítimo. El interceptor debe compartir un único refresco en
-vuelo entre todas las peticiones en espera.
+vuelo entre todas las peticiones en espera. El refresco se coordina también entre pestañas mediante la Web Locks API, y el servidor marca el token como usado de forma condicional, de modo que solo una rotación por token puede tener éxito (EM-027, ver anexo de `plan.md`).
 
 ---
 

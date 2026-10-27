@@ -257,6 +257,58 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
       const jsonTrasReuso = (await resRefresh2TrasReuso.json()) as { codigo: string };
       expect(jsonTrasReuso.codigo).toBe('SESION_EXPIRADA');
     });
+
+    it('dos refrescos simultáneos del mismo token no dejan dos tokens activos de la misma familia (EM-027)', async () => {
+      for (let i = 0; i < 5; i++) {
+        const resLogin = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: usuarioPrueba.email,
+            password: usuarioPrueba.password,
+          }),
+        });
+        expect(resLogin.status).toBe(200);
+        const refreshToken = extraerCookie(resLogin, 'refresh_token')!;
+
+        const hash = hashService.hashearToken(refreshToken);
+        const tokenRec = await prisma.refreshToken.findUnique({ where: { tokenHash: hash } });
+        const idFamilia = tokenRec!.idFamilia;
+
+        const [res1, res2] = await Promise.all([
+          fetch(`${baseUrl}/auth/refresh`, {
+            method: 'POST',
+            headers: { Cookie: `refresh_token=${refreshToken}` },
+          }),
+          fetch(`${baseUrl}/auth/refresh`, {
+            method: 'POST',
+            headers: { Cookie: `refresh_token=${refreshToken}` },
+          }),
+        ]);
+
+        const statuses = [res1.status, res2.status].sort();
+        expect(statuses).toEqual([204, 401]);
+
+        const resGanador = res1.status === 204 ? res1 : res2;
+        const nuevoToken = extraerCookie(resGanador, 'refresh_token');
+        if (nuevoToken) {
+          const resNuevo = await fetch(`${baseUrl}/auth/refresh`, {
+            method: 'POST',
+            headers: { Cookie: `refresh_token=${nuevoToken}` },
+          });
+          expect(resNuevo.status).toBe(401);
+        }
+
+        const activos = await prisma.refreshToken.count({
+          where: {
+            idFamilia,
+            usadoEn: null,
+            revocadoEn: null,
+          },
+        });
+        expect(activos).toBeLessThanOrEqual(1);
+      }
+    });
   });
 
   describe('4. Revocación al cerrar sesión (RF-026)', () => {

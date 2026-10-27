@@ -171,9 +171,9 @@ paths:
         de los dos casos se ha producido.
 
         El cliente debe compartir un único refresco en vuelo entre todas las
-        peticiones en espera. Varias llamadas concurrentes harían que todas menos
-        la primera presentaran un token ya anulado, disparando la detección de
-        reuso sobre una sesión legítima.
+        peticiones en espera, **también entre pestañas**. Si dos peticiones
+        presentan a la vez el mismo token, solo una rota; la otra se trata como
+        reuso.
       x-requisitos: [RF-024, RF-025]
       security: []
       responses:

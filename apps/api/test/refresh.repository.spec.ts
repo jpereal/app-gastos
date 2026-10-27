@@ -85,29 +85,34 @@ describe('RefreshRepository (T036, RF-024, D-10 - revisión F2)', () => {
     expect(encontrado?.tokenHash).toBe(hashEsperado);
   });
 
-  it('marca el token como usado con fecha actual', async () => {
+  it('marca el token como usado de forma condicional y devuelve true si count === 1 (EM-027)', async () => {
     const mockPrisma = crearMockPrisma();
     const repo = new RefreshRepository(mockPrisma, hashService);
 
-    const fechaUso = new Date();
-    vi.mocked(mockPrisma.refreshToken.update).mockResolvedValue({
-      id: 'uuid-1',
-      idUser: 'user-1',
-      idFamilia: 'fam-1',
-      tokenHash: 'hash-1',
-      expiraEn: new Date(),
-      usadoEn: fechaUso,
-      revocadoEn: null,
-      createdAt: new Date(),
-    } as never);
+    vi.mocked(mockPrisma.refreshToken.updateMany).mockResolvedValue({ count: 1 });
 
     const resultado = await repo.marcarUsado('uuid-1');
 
-    expect(mockPrisma.refreshToken.update).toHaveBeenCalledWith({
-      where: { id: 'uuid-1' },
+    expect(mockPrisma.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { id: 'uuid-1', usadoEn: null, revocadoEn: null },
       data: { usadoEn: expect.any(Date) },
     });
-    expect(resultado.usadoEn).toBe(fechaUso);
+    expect(resultado).toBe(true);
+  });
+
+  it('devuelve false si el token ya estaba usado o revocado (count === 0, EM-027)', async () => {
+    const mockPrisma = crearMockPrisma();
+    const repo = new RefreshRepository(mockPrisma, hashService);
+
+    vi.mocked(mockPrisma.refreshToken.updateMany).mockResolvedValue({ count: 0 });
+
+    const resultado = await repo.marcarUsado('uuid-1');
+
+    expect(mockPrisma.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { id: 'uuid-1', usadoEn: null, revocadoEn: null },
+      data: { usadoEn: expect.any(Date) },
+    });
+    expect(resultado).toBe(false);
   });
 
   it('marca el token como revocado con fecha actual', async () => {

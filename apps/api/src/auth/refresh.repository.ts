@@ -63,15 +63,15 @@ export class RefreshRepository {
   /**
    * Marca un token de refresco como usado durante la rotación.
    * Admite opcionalmente un cliente de transacción Prisma (H-08).
+   * Devuelve true si el token estaba activo y se marcó, false si ya estaba usado o revocado (EM-027).
    */
-  async marcarUsado(id: string, tx?: Prisma.TransactionClient): Promise<RefreshToken> {
+  async marcarUsado(id: string, tx?: Prisma.TransactionClient): Promise<boolean> {
     const client = tx ?? this.prisma;
-    return client.refreshToken.update({
-      where: { id },
-      data: {
-        usadoEn: new Date(),
-      },
+    const { count } = await client.refreshToken.updateMany({
+      where: { id, usadoEn: null, revocadoEn: null },
+      data: { usadoEn: new Date() },
     });
+    return count === 1;
   }
 
   /**

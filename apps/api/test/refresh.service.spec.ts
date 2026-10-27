@@ -63,7 +63,7 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
     };
 
     vi.mocked(mockRepo.buscarPorToken).mockResolvedValue(registro);
-    vi.mocked(mockRepo.marcarUsado).mockResolvedValue({} as RefreshToken);
+    vi.mocked(mockRepo.marcarUsado).mockResolvedValue(true);
     vi.mocked(mockRepo.guardar).mockResolvedValue({} as RefreshToken);
 
     const resultado = await service.rotar(tokenEntrante);
@@ -83,6 +83,32 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
       }),
       expect.anything(),
     );
+  });
+
+  it('si marcarUsado devuelve false, se revoca la familia y se lanza SESION_EXPIRADA (EM-027)', async () => {
+    const tokenEntrante = 'token-carrera';
+    const idFamilia = 'familia-carrera';
+    const idUser = 'user-carrera';
+
+    const registro: RefreshToken = {
+      id: 'reg-carrera',
+      idUser,
+      idFamilia,
+      tokenHash: 'hash-carrera',
+      expiraEn: new Date(Date.now() + 1000000),
+      usadoEn: null,
+      revocadoEn: null,
+      createdAt: new Date(),
+    };
+
+    vi.mocked(mockRepo.buscarPorToken).mockResolvedValue(registro);
+    vi.mocked(mockRepo.marcarUsado).mockResolvedValue(false);
+
+    await expect(service.rotar(tokenEntrante)).rejects.toThrow(
+      ErrorAplicacionException,
+    );
+
+    expect(mockRepo.revocarFamilia).toHaveBeenCalledWith(idFamilia);
   });
 
   it('presentar un token ya usado dispara detección de reuso y REVOCA LA FAMILIA ENTERA devolviendo mensaje indistinguible', async () => {

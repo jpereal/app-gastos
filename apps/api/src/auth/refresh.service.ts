@@ -20,6 +20,16 @@ export interface RotacionTokenResultado {
 }
 
 /**
+ * Error interno para señalar colisión de rotación concurrente y abortar la transacción (EM-027).
+ */
+class TokenYaRotadoError extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'TokenYaRotadoError';
+  }
+}
+
+/**
  * Servicio de ciclo de vida de tokens de refresco (RF-024, RF-025, D-10).
  * Implementa emisión inicial, rotación atómica y detección de reuso con revocación de familia.
  */
@@ -59,11 +69,11 @@ export class RefreshService {
   }
 
   /**
-   * Rota el token de refresco de forma ATÓMICA (H-08, D-10):
+   * Rota el token de refresco de forma ATÓMICA (H-08, D-10, EM-027):
    * 1. Si no existe o ya está revocado -> Error SESION_EXPIRADA.
    * 2. Si ya ha sido usado (reuso detectado) -> Revoca TODA la familia y lanza SESION_EXPIRADA.
    * 3. Si ha caducado -> Revoca y lanza SESION_EXPIRADA.
-   * 4. Si es válido -> En una sola transacción Prisma, marca el actual como usado y emite uno nuevo en la misma familia.
+   * 4. Si es válido -> En una sola transacción Prisma, marca el actual como usado condicionalmente y emite uno nuevo en la misma familia.
    */
   async rotar(tokenEntrante: string): Promise<RotacionTokenResultado> {
     const registro = await this.refreshRepository.buscarPorToken(tokenEntrante);
@@ -111,22 +121,40 @@ export class RefreshService {
       );
     }
 
-    // 4. Token válido: anular entrante y emitir nuevo dentro de una transacción atómica (H-08)
+    // 4. Token válido: anular entrante y emitir nuevo dentro de una transacción atómica (H-08, EM-027)
     const tokenNuevo = randomBytes(32).toString('hex');
     const expiraEn = new Date(Date.now() + this.refreshTtlMs);
 
-    await this.prisma.$transaction(async (tx) => {
-      await this.refreshRepository.marcarUsado(registro.id, tx);
-      await this.refreshRepository.guardar(
-        {
-          idUser: registro.idUser,
-          idFamilia: registro.idFamilia,
-          token: tokenNuevo,
-          expiraEn,
-        },
-        tx,
-      );
-    });
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const conseguido = await this.refreshRepository.marcarUsado(registro.id, tx);
+        if (!conseguido) {
+          throw new TokenYaRotadoError(`El token ${registro.id} ya ha sido rotado`);
+        }
+        await this.refreshRepository.guardar(
+          {
+            idUser: registro.idUser,
+            idFamilia: registro.idFamilia,
+            token: tokenNuevo,
+            expiraEn,
+          },
+          tx,
+        );
+      });
+    } catch (err: unknown) {
+      if (err instanceof TokenYaRotadoError) {
+        await this.refreshRepository.revocarFamilia(registro.idFamilia);
+        this.logger.warn(
+          `Detección de reuso de token de refresco para familia ${registro.idFamilia}`,
+        );
+        throw new ErrorAplicacionException(
+          'SESION_EXPIRADA',
+          'La sesión ha caducado',
+          HttpStatus.UNAUTHORIZED,
+        );
+      }
+      throw err;
+    }
 
     return {
       tokenNuevo,

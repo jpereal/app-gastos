@@ -627,4 +627,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 |---|---|---|---|---|
 | EM-030 | T035 | El JWT se firma con el TTL convertido a segundos (número) | `exp - iat` coincide con el `Max-Age` de la cookie para `900`, `15m` y `1h` | 361040a |
 | EM-038 | T045 | Todo refresco fallido borra las dos cookies | Todo `401` de `/auth/refresh` lleva las dos cookies a `Max-Age=0` | 64e6d03 |
-| EM-026 | T046 | `POST /auth/logout` sin `SesionGuard`: actúa con la cookie de refresco y responde `204` siempre. Contrato actualizado | Con el acceso caducado, el logout revoca el refresh y borra las cookies | Corregido |
+| EM-026 | T046 | `POST /auth/logout` sin `SesionGuard`: actúa con la cookie de refresco y responde `204` siempre. Contrato actualizado | Con el acceso caducado, el logout revoca el refresh y borra las cookies | 8919233 |
+| EM-027 | T037 | Marcado de token usado condicional dentro de la transacción de rotación | Dos refrescos simultáneos nunca dejan dos tokens activos de la misma familia | Corregido |
