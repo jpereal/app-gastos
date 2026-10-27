@@ -84,7 +84,12 @@ export class AuthController {
       const resultado = await this.authService.refrescar(refreshToken);
       establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
     } catch (err: unknown) {
-      borrarCookiesSesion(res);
+      if (
+        err instanceof ErrorAplicacionException &&
+        err.codigo === 'SESION_EXPIRADA'
+      ) {
+        borrarCookiesSesion(res);
+      }
       throw err;
     }
   }

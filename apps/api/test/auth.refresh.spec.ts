@@ -137,4 +137,22 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
       expect(ex.codigo).toBe('SESION_EXPIRADA');
     }
   });
+  it('error genérico (500) en authService.refrescar no borra las cookies y relanza el error (R1-1)', async () => {
+    const errorGenerico = new Error('Fallo de conexión con la base de datos');
+    authServiceMock.refrescar.mockRejectedValue(errorGenerico);
+
+    const reqMock = {
+      cookies: {
+        [NOMBRE_COOKIE_REFRESH]: 'token-valido',
+      },
+    } as unknown as Request;
+    const cookieMock = vi.fn();
+    const resMock = {
+      cookie: cookieMock,
+    } as unknown as Response;
+
+    await expect(authController.refrescar(reqMock, resMock)).rejects.toThrow(errorGenerico);
+
+    expect(cookieMock).not.toHaveBeenCalled();
+  });
 });
