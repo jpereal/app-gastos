@@ -291,13 +291,12 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
 
         const resGanador = res1.status === 204 ? res1 : res2;
         const nuevoToken = extraerCookie(resGanador, 'refresh_token');
-        if (nuevoToken) {
-          const resNuevo = await fetch(`${baseUrl}/auth/refresh`, {
-            method: 'POST',
-            headers: { Cookie: `refresh_token=${nuevoToken}` },
-          });
-          expect(resNuevo.status).toBe(401);
-        }
+        expect(nuevoToken).toBeDefined();
+        const resNuevo = await fetch(`${baseUrl}/auth/refresh`, {
+          method: 'POST',
+          headers: { Cookie: `refresh_token=${nuevoToken!}` },
+        });
+        expect(resNuevo.status).toBe(401);
 
         const activos = await prisma.refreshToken.count({
           where: {
