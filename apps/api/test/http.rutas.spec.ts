@@ -253,7 +253,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(cookies.some((c) => c.includes('refresh_token=nuevo-refresh'))).toBe(true);
     });
 
-    it('devuelve HTTP 401 SESION_EXPIRADA sin cookie de refresco', async () => {
+    it('devuelve HTTP 401 SESION_EXPIRADA sin cookie de refresco y borra las cookies (EM-038)', async () => {
       const res = await fetch(`${baseUrl}/auth/refresh`, {
         method: 'POST',
       });
@@ -262,6 +262,9 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       const json = await res.json();
       expect(json.codigo).toBe('SESION_EXPIRADA');
       expect(json.mensaje).toBe('La sesión ha caducado');
+      const cookies = res.headers.getSetCookie();
+      expect(cookies.some((c) => c.includes('access_token=;') && c.includes('Max-Age=0'))).toBe(true);
+      expect(cookies.some((c) => c.includes('refresh_token=;') && c.includes('Max-Age=0'))).toBe(true);
     });
   });
 

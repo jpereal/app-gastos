@@ -625,4 +625,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 
 | Hallazgo | Tarea | Cambio | Criterio ✓ | Commit |
 |---|---|---|---|---|
-| EM-030 | T035 | El JWT se firma con el TTL convertido a segundos (número) | `exp - iat` coincide con el `Max-Age` de la cookie para `900`, `15m` y `1h` | Corregido |
+| EM-030 | T035 | El JWT se firma con el TTL convertido a segundos (número) | `exp - iat` coincide con el `Max-Age` de la cookie para `900`, `15m` y `1h` | 361040a |
+| EM-038 | T045 | Todo refresco fallido borra las dos cookies | Todo `401` de `/auth/refresh` lleva las dos cookies a `Max-Age=0` | Corregido |

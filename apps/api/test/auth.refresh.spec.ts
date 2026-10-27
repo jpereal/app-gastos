@@ -60,16 +60,28 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
     );
   });
 
-  it('token de refresco ausente devuelve 401 SESION_EXPIRADA', async () => {
+  it('token de refresco ausente devuelve 401 SESION_EXPIRADA y borra las cookies (EM-038)', async () => {
     const reqMock = {
       cookies: {},
     } as unknown as Request;
+    const cookieMock = vi.fn();
     const resMock = {
-      cookie: vi.fn(),
+      cookie: cookieMock,
     } as unknown as Response;
 
     await expect(authController.refrescar(reqMock, resMock)).rejects.toThrow(
       ErrorAplicacionException,
+    );
+
+    expect(cookieMock).toHaveBeenCalledWith(
+      'access_token',
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(cookieMock).toHaveBeenCalledWith(
+      'refresh_token',
+      '',
+      expect.objectContaining({ maxAge: 0 }),
     );
 
     try {
@@ -82,7 +94,7 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
     }
   });
 
-  it('token caducado, revocado o reusado devuelve 401 SESION_EXPIRADA', async () => {
+  it('token caducado, revocado o reusado devuelve 401 SESION_EXPIRADA y borra las cookies (EM-038)', async () => {
     authServiceMock.refrescar.mockRejectedValue(
       new ErrorAplicacionException(
         'SESION_EXPIRADA',
@@ -96,12 +108,24 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
         [NOMBRE_COOKIE_REFRESH]: 'token-caducado-o-reusado',
       },
     } as unknown as Request;
+    const cookieMock = vi.fn();
     const resMock = {
-      cookie: vi.fn(),
+      cookie: cookieMock,
     } as unknown as Response;
 
     await expect(authController.refrescar(reqMock, resMock)).rejects.toThrow(
       ErrorAplicacionException,
+    );
+
+    expect(cookieMock).toHaveBeenCalledWith(
+      'access_token',
+      '',
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(cookieMock).toHaveBeenCalledWith(
+      'refresh_token',
+      '',
+      expect.objectContaining({ maxAge: 0 }),
     );
 
     try {

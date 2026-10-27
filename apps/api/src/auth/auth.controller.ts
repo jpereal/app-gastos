@@ -72,6 +72,7 @@ export class AuthController {
       typeof refreshToken !== 'string' ||
       refreshToken.trim() === ''
     ) {
+      borrarCookiesSesion(res);
       throw new ErrorAplicacionException(
         'SESION_EXPIRADA',
         'La sesión ha caducado',
@@ -79,8 +80,13 @@ export class AuthController {
       );
     }
 
-    const resultado = await this.authService.refrescar(refreshToken);
-    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+    try {
+      const resultado = await this.authService.refrescar(refreshToken);
+      establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+    } catch (err: unknown) {
+      borrarCookiesSesion(res);
+      throw err;
+    }
   }
 
   @Post('logout')
