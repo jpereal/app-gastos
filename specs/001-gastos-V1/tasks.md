@@ -654,5 +654,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-040 | T008 | `parsearDuracionMs` rechaza una duración de cero | Un TTL de cero, con o sin unidad, hace fallar el arranque nombrando la variable | 854532b |
 | EM-020 | T017 (también T016) | Migración `fk_catalogos_no_action`: las cuatro claves hacia catálogos sin cascada | Renumerar un código en uso falla en el motor | 3add8fe |
 | EM-023 | T029 | Pruebas de comportamiento contra la base efímera de `esquema.spec.ts` para T021, T022, T023, T026 y T086 | Eliminar una `CHECK`, un disparador, el índice de `lower(email)` o `f_unaccent` rompe la suite | 5ecb79b |
-| EM-017 | T042 (también T093 y T028) | Los DTO de registro y perfil usan `CODIGOS_SEXO` de `@gastos/shared`; una prueba compara `OPCIONES_SEXO` con `d_sexo` | 1911b41 |
+| EM-017 | T042 (también T093 y T028) | Los DTO de registro y perfil usan `CODIGOS_SEXO` de `@gastos/shared`; una prueba compara `OPCIONES_SEXO` con `d_sexo` | Ningún DTO escribe a mano los códigos de sexo | 1911b41 |
 | EM-022 | T018 | Limpieza de `refresh_token` registrada como deuda técnica; `data-model.md` §5.4 en futuro. También en `specs/003-gastos-V3/pendientes-futuras-versiones.md` | Ningún documento afirma que exista | 5db274b |
