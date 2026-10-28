@@ -31,6 +31,10 @@ function traducirMensajeValidacion(msg: string): string {
   if (msg.includes('JSON')) {
     return 'El cuerpo de la petición no es un JSON válido';
   }
+  // Errores de decodificación de URI en parámetros de ruta (router de Express)
+  if (msg.includes('Failed to decode param')) {
+    return 'La ruta de la petición no es válida';
+  }
   if (msg.includes('should not exist')) {
     const prop = msg.match(/property (.*) should not exist/)?.[1];
     return prop ? `El campo '${prop}' no está permitido` : 'Campo no permitido en la petición';

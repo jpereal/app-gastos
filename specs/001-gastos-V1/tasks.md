@@ -640,7 +640,7 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-015 | T013 | `app.enableShutdownHooks()` en `main.ts` | `docker stop` de la imagen de la API termina en menos de 2 s, sin `SIGKILL` | ac42352 |
 | EM-011 | T031 | Un `403` convertido en `404` lleva el código y el mensaje de recurso inexistente | Un `403` es indistinguible de un gasto inexistente | 28b4500 |
 | EM-012 | T031 | `4xx` registrados como `warn` sin traza; `5xx` como `error` con traza | Nivel según estado, siempre con `idCorrelacion` | e0427cd |
-| EM-014 | T031 | Mensaje en castellano para JSON mal formado | JSON mal formado → `400` sin texto del parser | 653f1f2 |
+| EM-014 | T031 | Mensaje en castellano para JSON mal formado y URI inválida | JSON mal formado → `400` sin texto del parser | 653f1f2 |
 | EM-010 | T062 | `@IsFechaValida` en `fechaGasto` del alta | `2026-02-30` y `2026-13-01` → `400` | 2b8fa9b |
 | EM-010 | T077 | `@IsFechaValida` en `fechaGasto` de la edición | Ídem en la edición | 579608e |
 | EM-034 | T062, T077 | Importe redondeado por encima de `9999999999.99` → `400` en alta y edición | `9999999999.995` → `400`, nunca `500` | 6d4a052 |

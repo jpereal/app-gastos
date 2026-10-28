@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { Module, HttpStatus } from '@nestjs/common';
+import { Module, HttpStatus, Controller, Get } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -65,8 +65,16 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     { codCategoria: 1, codPadre: null, nivel: 1, dscCategoria: 'Vivienda', orden: 1 },
   ];
 
+  @Controller('gastos')
+  class TestGastosController {
+    @Get(':id')
+    obtener() {
+      return {};
+    }
+  }
+
   @Module({
-    controllers: [AuthController, PaisesController, MonedasController, CategoriasController],
+    controllers: [AuthController, PaisesController, MonedasController, CategoriasController, TestGastosController],
     providers: [
       { provide: AuthService, useValue: authServiceMock },
       { provide: CatalogosService, useValue: catalogosServiceMock },
