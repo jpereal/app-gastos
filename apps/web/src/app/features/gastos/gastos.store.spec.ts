@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -265,6 +266,36 @@ describe('GastosStore (T069)', () => {
       expect(store.acumuladoAnio()).toBe('0.00');
       expect(store.acumuladoMes()).toBe('0.00');
       expect(store.errorResumen()).toBeNull();
+    });
+
+    it('cargarResumen() calcula el rango anual y mensual con el reloj local del dispositivo (EM-033)', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date(2026, 2, 31, 23, 30));
+
+        const promesa = store.cargarResumen();
+        const req = httpMock.expectOne((r) =>
+          r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+        );
+        expect(req.request.params.get('desde')).toBe('2026-01-01');
+        expect(req.request.params.get('hasta')).toBe('2026-03-31');
+        expect(req.request.params.get('agrupar')).toBe('mes');
+
+        req.flush({
+          codMoneda: 'EUR',
+          periodos: [
+            { periodo: '2026-01', total: '10.00' },
+            { periodo: '2026-02', total: '20.00' },
+            { periodo: '2026-03', total: '30.00' },
+          ],
+        });
+        await promesa;
+
+        expect(store.acumuladoMes()).toBe('30.00');
+        expect(store.acumuladoAnio()).toBe('60.00');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('cargarResumen() expone errorResumen ante un fallo HTTP sin falsear con 0.00 (H-01)', async () => {

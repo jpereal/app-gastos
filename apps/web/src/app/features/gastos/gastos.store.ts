@@ -13,6 +13,7 @@ import type {
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
+import { obtenerFechaHoy } from '../../shared/fechas';
 
 /**
  * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
@@ -156,13 +157,10 @@ export class GastosStore {
     this.cargandoResumenInterno.set(true);
     this.errorResumenInterno.set(null);
 
-    const hoy = new Date();
-    const anio = hoy.getFullYear();
-    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-    const dia = String(hoy.getDate()).padStart(2, '0');
-    const hoyLocal = `${anio}-${mes}-${dia}`;
+    const hoyLocal = obtenerFechaHoy();
+    const anio = hoyLocal.slice(0, 4);
     const primerDiaAnio = `${anio}-01-01`;
-    const mesActualKey = `${anio}-${mes}`;
+    const mesActualKey = hoyLocal.slice(0, 7);
 
     try {
       const modo: ModoAgrupacion = 'mes';

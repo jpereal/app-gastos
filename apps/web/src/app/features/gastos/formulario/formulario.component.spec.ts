@@ -11,11 +11,11 @@ import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { GastosStore } from '../gastos.store';
+import { obtenerFechaHoy } from '../../../shared/fechas';
 import {
   FormularioComponent,
   mensajeDeError,
   normalizarImporteCadena,
-  obtenerFechaHoy,
 } from './formulario.component';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {

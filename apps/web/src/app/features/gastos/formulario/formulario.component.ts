@@ -17,22 +17,12 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { obtenerFechaHoy } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { GastosStore } from '../gastos.store';
 
-/**
- * Devuelve la fecha actual en la zona horaria del servidor ('Europe/Madrid') en formato ISO 'YYYY-MM-DD' (C7, RF-077).
- */
-export function obtenerFechaHoy(zonaHoraria = 'Europe/Madrid', fecha: Date = new Date()): string {
-  const formateador = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zonaHoraria,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formateador.format(fecha);
-}
+
 
 /**
  * Expresión regular que admite importes enteros o decimales con coma o punto, hasta 6 decimales.
