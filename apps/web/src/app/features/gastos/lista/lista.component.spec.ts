@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -339,6 +340,34 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
       expect(mockConfirmar).toHaveBeenCalled();
       expect(mockEliminarGasto).not.toHaveBeenCalled();
+    });
+
+    it('muestra el mensaje del servidor cuando eliminarGasto falla con un 4xx (T082, EM-035, R-4)', async () => {
+      mockConfirmar.mockResolvedValue(true);
+      const error404 = new HttpErrorResponse({
+        status: 404,
+        error: { codigo: 'NO_ENCONTRADO', mensaje: 'El recurso solicitado no existe' },
+      });
+      mockEliminarGasto.mockRejectedValue(error404);
+
+      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockMostrarError).toHaveBeenCalledWith('El recurso solicitado no existe');
+    });
+
+    it('muestra el mensaje genérico cuando eliminarGasto falla con un 500 o error de red (T082, EM-035, R-4)', async () => {
+      mockConfirmar.mockResolvedValue(true);
+      const error500 = new HttpErrorResponse({
+        status: 500,
+        error: { codigo: 'ERROR_INTERNO', mensaje: 'Error interno del servidor' },
+      });
+      mockEliminarGasto.mockRejectedValue(error500);
+
+      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+      );
     });
   });
 

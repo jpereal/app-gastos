@@ -13,6 +13,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { FiltrosComponent } from '../filtros/filtros.component';
+import { mensajeDeError } from '../formulario/formulario.component';
 import { GastosStore } from '../gastos.store';
 import { BuscadorComponent } from './buscador.component';
 import { VacioComponent } from './vacio.component';
@@ -369,9 +370,12 @@ export class ListaComponent {
     try {
       await this.gastosStore.eliminarGasto(gasto.idGasto);
       this.notificacionService.mostrarExito('Gasto eliminado correctamente');
-    } catch {
+    } catch (error) {
       this.notificacionService.mostrarError(
-        'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+        mensajeDeError(
+          error,
+          'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+        ),
       );
     }
   }
