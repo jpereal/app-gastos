@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Injectable, HttpStatus } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
@@ -31,6 +32,13 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly refreshService: RefreshService,
   ) {}
+
+  private hashFicticio: Promise<string> | null = null;
+
+  private obtenerHashFicticio(): Promise<string> {
+    this.hashFicticio ??= this.hashService.hashearPassword(randomBytes(16).toString('hex'));
+    return this.hashFicticio;
+  }
 
   async registrar(dto: RegistroDto): Promise<RegistroResultado> {
     const emailNormalizado = dto.email.trim().toLowerCase();
@@ -116,19 +124,11 @@ export class AuthService {
 
     const usuario = await this.authRepository.buscarPorEmail(emailNormalizado);
 
-    // RF-021: Si el usuario no existe, se rechaza con el mismo error que contraseña errónea
-    if (!usuario) {
-      throw new ErrorAplicacionException(
-        'CREDENCIALES_INVALIDAS',
-        'El correo o la contraseña no son correctos',
-        HttpStatus.UNAUTHORIZED,
-      );
-    }
+    // RF-021, EM-028: Se verifica siempre contra argon2 para evitar diferencias de tiempo
+    const hash = usuario?.passHash ?? (await this.obtenerHashFicticio());
+    const valida = await this.hashService.verificarPassword(hash, dto.password);
 
-    const contrasenaValida = await this.hashService.verificarPassword(usuario.passHash, dto.password);
-
-    // RF-021: Si la contraseña no coincide, se rechaza con el mismo código que usuario no existente
-    if (!contrasenaValida) {
+    if (!usuario || !valida) {
       throw new ErrorAplicacionException(
         'CREDENCIALES_INVALIDAS',
         'El correo o la contraseña no son correctos',

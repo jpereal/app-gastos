@@ -150,6 +150,59 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     expect(resCorreo.mensaje).toBe('El correo o la contraseña no son correctos');
   });
 
+  describe('Tiempo de respuesta y hash ficticio (EM-028, RF-021)', () => {
+    it('con usuario inexistente llama a verificarPassword una vez y lanza CREDENCIALES_INVALIDAS', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      const spyVerificar = vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
+
+      const dto: LoginDto = {
+        email: 'inexistente@ejemplo.com',
+        password: 'Password1!',
+      };
+
+      await expect(authService.autenticar(dto)).rejects.toThrow(ErrorAplicacionException);
+      expect(spyVerificar).toHaveBeenCalledTimes(1);
+    });
+
+    it('con usuario existente y contraseña mala llama a verificarPassword una vez y lanza el mismo error y código', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioDbMock);
+      const spyVerificar = vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
+
+      const dto: LoginDto = {
+        email: 'test@ejemplo.com',
+        password: 'PasswordMala1!',
+      };
+
+      try {
+        await authService.autenticar(dto);
+        expect.unreachable('Debería haber lanzado ErrorAplicacionException');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = err as ErrorAplicacionException;
+        expect(appErr.codigo).toBe('CREDENCIALES_INVALIDAS');
+        const res = appErr.getResponse() as { codigo: string; mensaje: string };
+        expect(res.mensaje).toBe('El correo o la contraseña no son correctos');
+      }
+      expect(spyVerificar).toHaveBeenCalledTimes(1);
+    });
+
+    it('hashearPassword se llama una sola vez aunque haya dos logins seguidos con correo inexistente', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
+      const spyHashear = vi.spyOn(hashService, 'hashearPassword');
+
+      const dto: LoginDto = {
+        email: 'inexistente@ejemplo.com',
+        password: 'Password1!',
+      };
+
+      await expect(authService.autenticar(dto)).rejects.toThrow(ErrorAplicacionException);
+      await expect(authService.autenticar(dto)).rejects.toThrow(ErrorAplicacionException);
+
+      expect(spyHashear).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('cuerpo con datos inválidos falla en el ValidationPipe con 400', async () => {
     const pipe = crearValidationPipe();
     const metadata = { type: 'body' as const, metatype: LoginDto, data: '' };
