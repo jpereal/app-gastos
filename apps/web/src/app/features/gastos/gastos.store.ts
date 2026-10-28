@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
@@ -12,7 +12,7 @@ import type {
   Resumen,
 } from '@gastos/shared';
 
-import { API_BASE_URL } from '../../core/auth/auth.service';
+import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
 
 /**
  * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
@@ -63,6 +63,14 @@ export function sumarCadenasImporte(a: string, b: string): string {
 export class GastosStore {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = inject(API_BASE_URL);
+  private readonly authService = inject(AuthService);
+
+  /** Al cerrarse la sesión, no debe quedar ningún dato de la persona anterior (EM-032). */
+  private readonly reinicioAlCerrarSesion = effect(() => {
+    if (this.authService.usuarioActual() === null) {
+      untracked(() => this.reiniciar());
+    }
+  });
 
   // Estado de lista y paginación
   private readonly gastosInterno = signal<readonly Gasto[]>([]);
@@ -345,8 +353,32 @@ export class GastosStore {
   }
 
   /**
-   * Descarta filtros y búsqueda activos, y recarga la lista limpia desde el primer bloque e indicadores (RF-066).
+   * Restablece el estado completo del store al valor inicial e invalida peticiones en curso (EM-032).
    */
+  reiniciar(): void {
+    ++this.generacionLista;
+    ++this.generacionResumen;
+
+    this.gastosInterno.set([]);
+    this.totalInterno.set(0);
+    this.desplazamientoInterno.set(0);
+    this.cargandoInterno.set(false);
+    this.errorInterno.set(null);
+
+    this.acumuladoAnioInterno.set('0.00');
+    this.acumuladoMesInterno.set('0.00');
+    this.codMonedaInterno.set('EUR');
+    this.cargandoResumenInterno.set(false);
+    this.errorResumenInterno.set(null);
+
+    this.busquedaInterno.set('');
+    this.categoriaN1Interno.set(null);
+    this.categoriaN2Interno.set(null);
+    this.categoriaN3Interno.set(null);
+    this.desdeInterno.set(null);
+    this.hastaInterno.set(null);
+  }
+
   private async reiniciarListaEIndicadores(): Promise<void> {
     this.busquedaInterno.set('');
     this.categoriaN1Interno.set(null);

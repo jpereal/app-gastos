@@ -13,7 +13,7 @@ import type {
   Resumen,
 } from '@gastos/shared';
 
-import { API_BASE_URL } from '../../core/auth/auth.service';
+import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
 import {
   aCentimosBigInt,
   centimosACadena,
@@ -62,6 +62,7 @@ const GASTO_PRUEBA_2: Gasto = {
 describe('GastosStore (T069)', () => {
   let store: GastosStore;
   let httpMock: HttpTestingController;
+  let authService: AuthService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -69,12 +70,14 @@ describe('GastosStore (T069)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
+        AuthService,
         GastosStore,
       ],
     });
 
     store = TestBed.inject(GastosStore);
     httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
   });
 
   afterEach(() => {
@@ -782,6 +785,143 @@ describe('GastosStore (T069)', () => {
       expect(store.acumuladoMes()).toBe('50.00');
       expect(store.acumuladoAnio()).toBe('50.00');
       expect(store.cargandoResumen()).toBe(false);
+    });
+  });
+
+  describe('Limpieza de estado al cerrar sesión (EM-032)', () => {
+    const USUARIO_PRUEBA = {
+      email: 'usuario@prueba.com',
+      nombre: 'Usuario',
+      apellidos: 'Prueba',
+      codSexo: null,
+      codPais: 'ESP',
+      codMoneda: 'EUR',
+      fechaRegistro: '2026-10-01T00:00:00.000Z',
+    };
+
+    it('datos de la sesión anterior: limpia lista, resumen, búsqueda y filtros al cerrar sesión', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const pLista = store.cargarPrimerBloque();
+      const reqLista = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      reqLista.flush({
+        total: 10,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      });
+      await pLista;
+
+      const pResumen = store.cargarResumen();
+      const reqResumen = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos/resumen');
+      const hoy = new Date();
+      const mesKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+      reqResumen.flush({
+        codMoneda: 'USD',
+        periodos: [{ periodo: mesKey, total: '75.00' }],
+      });
+      await pResumen;
+
+      const pFiltros = store.establecerFiltros({
+        busqueda: 'restaurante',
+        categoria_n1: 1,
+        categoria_n2: 101,
+        desde: '2026-01-01',
+        hasta: '2026-10-10',
+      });
+      const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      reqFiltros.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      });
+      await pFiltros;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.total()).toBe(1);
+      expect(store.codMoneda()).toBe('USD');
+      expect(store.acumuladoMes()).toBe('75.00');
+      expect(store.busqueda()).toBe('restaurante');
+      expect(store.categoriaN1()).toBe(1);
+      expect(store.categoriaN2()).toBe(101);
+
+      authService.limpiarSesion();
+      TestBed.tick();
+
+      expect(store.gastos()).toEqual([]);
+      expect(store.total()).toBe(0);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.cargando()).toBe(false);
+      expect(store.error()).toBeNull();
+
+      expect(store.acumuladoAnio()).toBe('0.00');
+      expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.codMoneda()).toBe('EUR');
+      expect(store.cargandoResumen()).toBe(false);
+      expect(store.errorResumen()).toBeNull();
+
+      expect(store.busqueda()).toBe('');
+      expect(store.categoriaN1()).toBeNull();
+      expect(store.categoriaN2()).toBeNull();
+      expect(store.categoriaN3()).toBeNull();
+      expect(store.desde()).toBeNull();
+      expect(store.hasta()).toBeNull();
+    });
+
+    it('respuesta tardía de la sesión anterior: una petición en curso antes de cerrar sesión no altera el store', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const pLista = store.cargarPrimerBloque();
+      const reqLista = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+
+      authService.limpiarSesion();
+      TestBed.tick();
+
+      reqLista.flush({
+        total: 10,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [GASTO_PRUEBA_1],
+      });
+      await pLista;
+
+      expect(store.gastos()).toEqual([]);
+      expect(store.total()).toBe(0);
+      expect(store.cargando()).toBe(false);
+    });
+
+    it('el siguiente usuario empieza limpio: cargarPrimerBloque tras el reinicio envía petición sin búsqueda ni filtros', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const pFiltros = store.establecerFiltros({ busqueda: 'viaje', categoria_n1: 2 });
+      const reqA = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      reqA.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await pFiltros;
+
+      authService.limpiarSesion();
+      TestBed.tick();
+
+      authService.establecerUsuario({ ...USUARIO_PRUEBA, email: 'usuario2@prueba.com' });
+      TestBed.tick();
+
+      const pNuevo = store.cargarPrimerBloque();
+      const reqB = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+
+      expect(reqB.request.params.has('busqueda')).toBe(false);
+      expect(reqB.request.params.has('categoria_n1')).toBe(false);
+      expect(reqB.request.params.has('categoria_n2')).toBe(false);
+      expect(reqB.request.params.has('categoria_n3')).toBe(false);
+      expect(reqB.request.params.has('desde')).toBe(false);
+      expect(reqB.request.params.has('hasta')).toBe(false);
+      expect(reqB.request.params.get('desplazamiento')).toBe('0');
+      expect(reqB.request.params.get('limite')).toBe('20');
+
+      reqB.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await pNuevo;
     });
   });
 

@@ -848,3 +848,8 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   no es la vigente se descarta sin tocar el estado, y solo la petición vigente
   apaga el indicador de carga. "Ver más" no abre generación nueva: se descarta
   si los filtros cambiaron mientras estaba en vuelo.
+- **Cierre de sesión (EM-032).** `GastosStore` observa
+  `AuthService.usuarioActual` con un `effect`. Al pasar a `null`, lo que ocurre
+  en toda salida de sesión a través de `limpiarSesion()`, se reinicia por
+  completo e invalida las peticiones en vuelo. Se hace así para no crear una
+  dependencia de `core/` hacia `features/`.
