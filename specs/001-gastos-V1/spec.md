@@ -1,10 +1,14 @@
 # Especificación funcional — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.5.0
+**Versión:** 1.6.0
 **Fecha:** 2026-09-28
 **Estado:** lista para planificación
 
+> **Cambios en 1.6.0** — Se define el día actual como el del dispositivo de la
+> persona usuaria, para la fecha propuesta, la fecha máxima y los indicadores
+> (RF-076, RF-077, RN-003; corrección EM-033).
+>
 > **Cambios en 1.5.0** — Se aclara que cualquier letra, con o sin tilde y de
 > cualquier alfabeto, satisface RN-001, y que el límite de RN-002 se aplica
 > también a la verificación de la contraseña actual dentro del perfil
@@ -285,8 +289,8 @@ final del ciclo sin bloquear a las anteriores.
 | **RF-073** | Cambiar la selección de un nivel DEBE descartar las selecciones de los niveles inferiores. |
 | **RF-074** | El importe DEBE ser estrictamente mayor que cero. |
 | **RF-075** | El importe DEBE admitir dos decimales. Si se introducen más, el sistema DEBE redondearlo a dos decimales conforme a **RN-012** en lugar de rechazarlo. |
-| **RF-076** | La fecha DEBE proponerse por defecto como la del día actual. |
-| **RF-077** | La fecha máxima seleccionable DEBE ser el día actual. El selector NO DEBE permitir elegir fechas posteriores, y el sistema DEBE rechazarlas si llegan por cualquier otra vía. |
+| **RF-076** | La fecha DEBE proponerse por defecto como la del día actual. El día actual es el del dispositivo de la persona usuaria. |
+| **RF-077** | La fecha máxima seleccionable DEBE ser el día actual del dispositivo de la persona usuaria. El selector NO DEBE permitir elegir fechas posteriores. Si llegan por cualquier otra vía, el sistema DEBE rechazar las fechas que sean futuras en cualquier lugar del mundo. |
 | **RF-078** | La moneda del gasto DEBE heredarse de la persona usuaria sin solicitarse en el formulario. |
 | **RF-079** | El formulario DEBE ofrecer cancelar el alta y volver sin registrar nada. |
 | **RF-080** | Tras un alta correcta, el sistema DEBE volver a la pantalla principal. |
@@ -356,7 +360,7 @@ final del ciclo sin bloquear a las anteriores.
 |---|---|
 | **RN-001** | Una contraseña válida tiene entre 8 y 64 caracteres e incluye al menos: una letra, un número y un carácter especial. No se distingue entre mayúsculas y minúsculas a efectos de este requisito: basta con que haya una letra, sea del tipo que sea, con o sin tilde y de cualquier alfabeto (por ejemplo, `ñ`, `á` o `ç` cuentan como letra). Se consideran caracteres especiales los no alfanuméricos imprimibles del conjunto ASCII. Los espacios iniciales y finales se descartan; los intermedios son válidos. |
 | **RN-002** | Se admiten como máximo 5 intentos de autenticación fallidos por minuto desde un mismo origen de red. Un intento correcto no reinicia la cuenta. La verificación de la contraseña actual que exigen el cambio de contraseña y la eliminación de cuenta admite como máximo 5 fallos por minuto para una misma cuenta. |
-| **RN-003** | Los indicadores se calculan sobre el año natural y el mes natural en curso, según la fecha del gasto. |
+| **RN-003** | Los indicadores se calculan sobre el año natural y el mes natural en curso, según la fecha del gasto. El año y el mes en curso son los del día actual en el dispositivo de la persona usuaria. |
 | **RN-004** | La jerarquía de categorías tiene tres niveles. El primero es obligatorio en todo gasto; el segundo y el tercero son opcionales. |
 | **RN-005** | El catálogo de categorías lo define el sistema. En V1 no existen categorías creadas por la persona usuaria. |
 | **RN-006** | El correo electrónico es el identificador de la cuenta y no es modificable en V1. |
@@ -390,6 +394,7 @@ final del ciclo sin bloquear a las anteriores.
 | Se registran dos gastos con la misma fecha y se pagina | Ningún gasto se repite ni se omite entre bloques (**RF-050**). |
 | Se registra un gasto teniendo filtros aplicados en la lista | Al volver a la pantalla principal los filtros se descartan y el gasto recién creado es visible (**RF-066**). |
 | Se selecciona categoría de nivel 3 y después se cambia la de nivel 1 | Las selecciones de niveles 2 y 3 se descartan (**RF-073**). |
+| La persona está en una zona horaria distinta de la peninsular española | La fecha propuesta, la fecha máxima y los indicadores siguen su propio reloj (**RF-076**, **RF-077**, **RN-003**) |
 
 ---
 
