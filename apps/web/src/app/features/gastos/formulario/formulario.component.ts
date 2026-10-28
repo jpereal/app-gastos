@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -10,7 +11,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
+import type { ErrorRespuesta, Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -50,6 +51,25 @@ export function normalizarImporteCadena(valor: string): string {
 /**
  * Validador síncrono para asegurar que la fecha no sea futura (RF-077).
  */
+/**
+ * Devuelve el mensaje del servidor en los errores 4xx, pensado para mostrarse (ErrorRespuesta.mensaje),
+ * y el genérico en los demás casos: red, 5xx, o 401 (lo gestiona el interceptor de refresco) (EM-035).
+ */
+export function mensajeDeError(error: unknown, generico: string): string {
+  if (
+    error instanceof HttpErrorResponse &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 401
+  ) {
+    const mensaje = (error.error as Partial<ErrorRespuesta> | null)?.mensaje;
+    if (typeof mensaje === 'string' && mensaje.trim() !== '') {
+      return mensaje;
+    }
+  }
+  return generico;
+}
+
 export function validadorFechaNoFutura(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return null;
   const hoy = obtenerFechaHoy();
@@ -450,10 +470,16 @@ export class FormularioComponent implements OnInit {
         codCategoria: gasto.codCategoria,
       });
       this.form.disable();
-    } catch {
-      this.notificacionService.mostrarError(
-        'El gasto solicitado no existe o no tienes acceso a él.',
-      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.notificacionService.mostrarError(
+          'El gasto solicitado no existe o no tienes acceso a él.',
+        );
+      } else {
+        this.notificacionService.mostrarError(
+          'No se ha podido cargar el gasto. Inténtalo de nuevo.',
+        );
+      }
       void this.router.navigate(['/gastos']);
     } finally {
       this.cargandoDetalle.set(false);
@@ -510,9 +536,9 @@ export class FormularioComponent implements OnInit {
       await this.gastosStore.eliminarGasto(id);
       this.notificacionService.mostrarExito('Gasto eliminado correctamente');
       void this.router.navigate(['/gastos']);
-    } catch {
+    } catch (error) {
       this.notificacionService.mostrarError(
-        'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+        mensajeDeError(error, 'No se ha podido eliminar el gasto. Inténtalo de nuevo.'),
       );
     }
   }
@@ -538,6 +564,8 @@ export class FormularioComponent implements OnInit {
   }
 
   async guardar(): Promise<void> {
+    if (this.guardando()) return;
+
     if (this.modo() === 'consulta') {
       return;
     }
@@ -570,9 +598,9 @@ export class FormularioComponent implements OnInit {
         await this.gastosStore.actualizarGasto(id, cambios);
         this.notificacionService.mostrarExito('Gasto modificado correctamente');
         void this.router.navigate(['/gastos']);
-      } catch {
+      } catch (error) {
         this.notificacionService.mostrarError(
-          'No se ha podido modificar el gasto. Inténtalo de nuevo.',
+          mensajeDeError(error, 'No se ha podido modificar el gasto. Inténtalo de nuevo.'),
         );
       } finally {
         this.guardando.set(false);
@@ -591,9 +619,9 @@ export class FormularioComponent implements OnInit {
       await this.gastosStore.crearGasto(entrada);
       this.notificacionService.mostrarExito('Gasto guardado correctamente');
       void this.router.navigate(['/gastos']);
-    } catch {
+    } catch (error) {
       this.notificacionService.mostrarError(
-        'No se ha podido guardar el gasto. Inténtalo de nuevo.',
+        mensajeDeError(error, 'No se ha podido guardar el gasto. Inténtalo de nuevo.'),
       );
     } finally {
       this.guardando.set(false);

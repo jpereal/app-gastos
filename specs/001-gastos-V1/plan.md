@@ -853,3 +853,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   en toda salida de sesión a través de `limpiarSesion()`, se reinicia por
   completo e invalida las peticiones en vuelo. Se hace así para no crear una
   dependencia de `core/` hacia `features/`.
+- **Mensajes del formulario (EM-035).** Completa §8.4. El formulario de gasto
+  muestra el `mensaje` de `ErrorRespuesta` en los `4xx`, salvo `401`, que es del
+  interceptor, y el genérico en el resto. La traducción de error a mensaje sigue
+  repartida entre componentes; está pendiente de decidir en EM-003.

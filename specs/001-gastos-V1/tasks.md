@@ -647,4 +647,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-034 | T076 | Pipe de identificador: fuera de rango → `404` indistinguible | `GET /gastos/99999999999999999999` → `404` | de381e6 |
 | EM-039 | T106 | `GET /health` es sonda de vida (sin base de datos); nueva `GET /health/ready` de disponibilidad con `503`. Contrato actualizado. Sustituye el cuerpo citado en el criterio de T107 | `/health` `200` siempre; `/health/ready` `503` si la base falla | 94b8c45 |
 | EM-031 | T090 | Contadores de generación en `GastosStore`: se descartan las respuestas de consultas que ya no son la vigente | Con varias consultas en vuelo, la lista y los indicadores reflejan la última | 9eb0dad |
-| EM-032 | T069 | `GastosStore.reiniciar()` disparado por un `effect` cuando `usuarioActual` pasa a `null` | Tras cerrar la sesión no queda ningún dato de la persona anterior en el store | Corregido |
+| EM-032 | T069 | `GastosStore.reiniciar()` disparado por un `effect` cuando `usuarioActual` pasa a `null` | Tras cerrar la sesión no queda ningún dato de la persona anterior en el store | ca2f84e |
+| EM-035 | T081 (también T074 y T082) | El formulario muestra el `mensaje` del servidor en los `4xx` salvo `401`, distingue el `404` al cargar e ignora una segunda llamada a `guardar()` | Doble pulsación → un único gasto; los `4xx` muestran el mensaje del servidor | Corregido |

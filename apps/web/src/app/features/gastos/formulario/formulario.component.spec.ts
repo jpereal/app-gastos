@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
@@ -12,6 +13,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { GastosStore } from '../gastos.store';
 import {
   FormularioComponent,
+  mensajeDeError,
   normalizarImporteCadena,
   obtenerFechaHoy,
 } from './formulario.component';
@@ -79,7 +81,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     await TestBed.configureTestingModule({
       imports: [FormularioComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         {
           provide: AuthService,
           useValue: {
@@ -321,7 +323,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await TestBed.configureTestingModule({
         imports: [FormularioComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([{ path: '**', children: [] }]),
           {
             provide: ActivatedRoute,
             useValue: {
@@ -409,9 +411,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
-      mockObtenerGastoPorId.mockRejectedValue(new Error('Gasto no encontrado'));
+      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
       const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
@@ -427,7 +429,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await TestBed.configureTestingModule({
         imports: [FormularioComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([{ path: '**', children: [] }]),
           {
             provide: ActivatedRoute,
             useValue: {
@@ -459,7 +461,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       const fix = TestBed.createComponent(FormularioComponent);
       const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
       fix.detectChanges();
       await fix.whenStable();
@@ -501,7 +503,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       });
 
       const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
       await componentDetalle.guardar();
 
@@ -573,7 +575,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(btnEliminar).toBeTruthy();
 
       const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate');
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
       await componentDetalle.confirmarYEliminar();
 
@@ -599,5 +601,143 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(mockConfirmar).toHaveBeenCalled();
       expect(mockEliminarGasto).not.toHaveBeenCalled();
     });
+
+    it('cargarGasto() distingue 404 (no existe) de otros errores como 500 (fallo de carga) (EM-035)', async () => {
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
+
+      mockMostrarError.mockClear();
+      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+
+      await componentDetalle.cargarGasto(101);
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El gasto solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+
+      mockMostrarError.mockClear();
+      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+
+      await componentDetalle.cargarGasto(101);
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'No se ha podido cargar el gasto. Inténtalo de nuevo.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+    });
   });
+  describe('Mensajes del servidor y robustez en formulario (EM-035)', () => {
+    describe('mensajeDeError', () => {
+      it('devuelve el mensaje del servidor en los errores 400 con cuerpo y mensaje', () => {
+        const error = new HttpErrorResponse({
+          status: 400,
+          error: { codigo: 'VALIDACION', mensaje: 'La categoría seleccionada no existe o no está activa' },
+        });
+        expect(mensajeDeError(error, 'Error genérico')).toBe(
+          'La categoría seleccionada no existe o no está activa',
+        );
+      });
+
+      it('devuelve el mensaje genérico ante un error 401 aunque contenga mensaje', () => {
+        const error = new HttpErrorResponse({
+          status: 401,
+          error: { codigo: 'NO_AUTENTICADO', mensaje: 'Sesión expirada' },
+        });
+        expect(mensajeDeError(error, 'Error genérico')).toBe('Error genérico');
+      });
+
+      it('devuelve el mensaje genérico ante un error 500', () => {
+        const error = new HttpErrorResponse({
+          status: 500,
+          error: { codigo: 'ERROR_INTERNO', mensaje: 'Error interno en la base de datos' },
+        });
+        expect(mensajeDeError(error, 'Error genérico')).toBe('Error genérico');
+      });
+
+      it('devuelve el mensaje genérico ante un error de red (status 0)', () => {
+        const error = new HttpErrorResponse({
+          status: 0,
+          error: new ProgressEvent('error'),
+        });
+        expect(mensajeDeError(error, 'Error genérico')).toBe('Error genérico');
+      });
+
+      it('devuelve el mensaje genérico ante un error 400 sin cuerpo o con mensaje en blanco', () => {
+        const errorSinCuerpo = new HttpErrorResponse({ status: 400, error: null });
+        expect(mensajeDeError(errorSinCuerpo, 'Error genérico')).toBe('Error genérico');
+
+        const errorVacio = new HttpErrorResponse({ status: 400, error: { mensaje: '   ' } });
+        expect(mensajeDeError(errorVacio, 'Error genérico')).toBe('Error genérico');
+      });
+    });
+
+    it('guardar() en alta muestra el mensaje del servidor cuando crearGasto rechaza con 400', async () => {
+      mockCrearGasto.mockRejectedValue(
+        new HttpErrorResponse({
+          status: 400,
+          error: {
+            codigo: 'VALIDACION',
+            mensaje: 'La categoría seleccionada no existe o no está activa',
+          },
+        }),
+      );
+
+      component.form.patchValue({
+        importe: '12,50',
+        dscGasto: 'Café',
+        fechaGasto: '2026-10-10',
+        codCategoria: 20100,
+      });
+
+      await component.guardar();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'La categoría seleccionada no existe o no está activa',
+      );
+    });
+
+    it('doble envío: dos guardar() seguidos sin esperar invocan a crearGasto una sola vez (spec.md §6)', async () => {
+      let resolverCrear!: (g: Gasto) => void;
+      mockCrearGasto.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolverCrear = resolve;
+          }),
+      );
+
+      component.form.patchValue({
+        importe: '12,50',
+        dscGasto: 'Café',
+        fechaGasto: '2026-10-10',
+        codCategoria: 20100,
+      });
+
+      const p1 = component.guardar();
+      const p2 = component.guardar();
+
+      expect(mockCrearGasto).toHaveBeenCalledTimes(1);
+
+      resolverCrear({
+        idGasto: 1,
+        valueGasto: '12.50',
+        codMoneda: 'EUR',
+        fechaGasto: '2026-10-10',
+        dscGasto: 'Café',
+        codCategoria: 20100,
+        categoria: {
+          codN1: 20000,
+          dscN1: 'Alimentación',
+          codN2: 20100,
+          dscN2: 'Supermercado',
+          codN3: null,
+          dscN3: null,
+        },
+        createdAt: '2026-10-10T10:00:00.000Z',
+        updatedAt: '2026-10-10T10:00:00.000Z',
+      });
+
+      await Promise.all([p1, p2]);
+      expect(mockCrearGasto).toHaveBeenCalledTimes(1);
+    });
+  });
+
 });
