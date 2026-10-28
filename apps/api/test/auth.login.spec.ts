@@ -201,6 +201,36 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
 
       expect(spyHashear).toHaveBeenCalledTimes(1);
     });
+
+    it('un fallo al calcular el hash ficticio no se conserva y el siguiente intento lo vuelve a calcular (R2-1)', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+      vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
+      const spyHashear = vi
+        .spyOn(hashService, 'hashearPassword')
+        .mockRejectedValueOnce(new Error('Fallo de memoria al hashear'))
+        .mockResolvedValueOnce('$argon2id$v=19$m=65536,t=3,p=4$simulado$hash');
+
+      const dto: LoginDto = {
+        email: 'inexistente@ejemplo.com',
+        password: 'Password1!',
+      };
+
+      // 1. El primer login con correo inexistente falla con el error de hashearPassword
+      await expect(authService.autenticar(dto)).rejects.toThrow('Fallo de memoria al hashear');
+
+      // 2. El segundo login con correo inexistente lanza CREDENCIALES_INVALIDAS, no el error anterior
+      try {
+        await authService.autenticar(dto);
+        expect.unreachable('Debería haber lanzado ErrorAplicacionException');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = err as ErrorAplicacionException;
+        expect(appErr.codigo).toBe('CREDENCIALES_INVALIDAS');
+      }
+
+      // 3. hashearPassword se ha llamado dos veces
+      expect(spyHashear).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('cuerpo con datos inválidos falla en el ValidationPipe con 400', async () => {

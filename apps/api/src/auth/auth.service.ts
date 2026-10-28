@@ -36,7 +36,14 @@ export class AuthService {
   private hashFicticio: Promise<string> | null = null;
 
   private obtenerHashFicticio(): Promise<string> {
-    this.hashFicticio ??= this.hashService.hashearPassword(randomBytes(16).toString('hex'));
+    if (!this.hashFicticio) {
+      this.hashFicticio = this.hashService
+        .hashearPassword(randomBytes(16).toString('hex'))
+        .catch((err: unknown) => {
+          this.hashFicticio = null;
+          throw err;
+        });
+    }
     return this.hashFicticio;
   }
 
