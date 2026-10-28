@@ -635,4 +635,4 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-028 | T043 | Con correo inexistente se verifica contra un hash ficticio | El login ejecuta argon2 tanto si el correo existe como si no | 87adafb |
 | EM-037 | T094 | Actualización de contraseña y revocación de sesiones en una única transacción | Un fallo en la revocación deja la contraseña anterior | 9b16dd2 |
 | EM-029 | T044 | Un login correcto ya no reinicia el contador de fallos por IP | El sexto fallo en un minuto da `429` aunque haya aciertos intercalados | 0a88005 |
-| EM-029 | T094 | Límite de 5 fallos de contraseña por minuto y cuenta en `PATCH /usuarios/me/password` y `DELETE /usuarios/me`. RN-002 aclarada y `429` en el contrato | El sexto fallo da `429` solo para esa cuenta | Corregido |
+| EM-029 | T094 | Límite de 5 fallos de contraseña por minuto y cuenta en `PATCH /usuarios/me/password` y `DELETE /usuarios/me`. RN-002 aclarada y `429` en el contrato | El sexto fallo da `429` solo para esa cuenta | 314334c |
