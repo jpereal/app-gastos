@@ -87,6 +87,11 @@ export class GastosStore {
   private readonly desdeInterno = signal<string | null>(null);
   private readonly hastaInterno = signal<string | null>(null);
 
+  /** Identifica la consulta de lista vigente; las respuestas de otra generación se descartan (EM-031). */
+  private generacionLista = 0;
+  /** Ídem para el resumen de indicadores (EM-031, EM-032). */
+  private generacionResumen = 0;
+
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
   readonly gastos = this.gastosInterno.asReadonly();
   readonly total = this.totalInterno.asReadonly();
@@ -139,6 +144,7 @@ export class GastosStore {
    * Si la llamada falla, expone el error en errorResumen sin falsear los indicadores con 0.00 (H-01).
    */
   async cargarResumen(): Promise<void> {
+    const generacion = ++this.generacionResumen;
     this.cargandoResumenInterno.set(true);
     this.errorResumenInterno.set(null);
 
@@ -161,6 +167,8 @@ export class GastosStore {
         this.http.get<Resumen>(`${this.apiBaseUrl}/gastos/resumen`, { params }),
       );
 
+      if (generacion !== this.generacionResumen) return;
+
       this.codMonedaInterno.set(resumen.codMoneda);
 
       if (!resumen.periodos || resumen.periodos.length === 0) {
@@ -182,10 +190,13 @@ export class GastosStore {
       );
       this.acumuladoMesInterno.set(periodoMes ? periodoMes.total : '0.00');
     } catch {
+      if (generacion !== this.generacionResumen) return;
       // H-01: No falsear con 0.00; exponer error observable para permitir al usuario reintentar
       this.errorResumenInterno.set('No se han podido cargar los indicadores.');
     } finally {
-      this.cargandoResumenInterno.set(false);
+      if (generacion === this.generacionResumen) {
+        this.cargandoResumenInterno.set(false);
+      }
     }
   }
 
@@ -200,6 +211,7 @@ export class GastosStore {
    * Carga el primer bloque de 20 gastos aplicando los filtros activos (RF-050, RF-052).
    */
   async cargarPrimerBloque(): Promise<void> {
+    const generacion = ++this.generacionLista;
     this.cargandoInterno.set(true);
     this.errorInterno.set(null);
 
@@ -209,13 +221,18 @@ export class GastosStore {
         this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
       );
 
+      if (generacion !== this.generacionLista) return;
+
       this.gastosInterno.set(respuesta.datos);
       this.totalInterno.set(respuesta.total);
       this.desplazamientoInterno.set(0);
     } catch {
+      if (generacion !== this.generacionLista) return;
       this.errorInterno.set('No se han podido cargar los gastos.');
     } finally {
-      this.cargandoInterno.set(false);
+      if (generacion === this.generacionLista) {
+        this.cargandoInterno.set(false);
+      }
     }
   }
 
@@ -234,6 +251,7 @@ export class GastosStore {
       return;
     }
 
+    const generacion = this.generacionLista;
     const siguienteDesplazamiento =
       this.desplazamientoInterno() + this.limiteInterno();
     this.cargandoInterno.set(true);
@@ -247,13 +265,18 @@ export class GastosStore {
         this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
       );
 
+      if (generacion !== this.generacionLista) return;
+
       this.gastosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
       this.totalInterno.set(respuesta.total);
       this.desplazamientoInterno.set(siguienteDesplazamiento);
     } catch {
+      if (generacion !== this.generacionLista) return;
       this.errorInterno.set('No se ha podido cargar el siguiente bloque.');
     } finally {
-      this.cargandoInterno.set(false);
+      if (generacion === this.generacionLista) {
+        this.cargandoInterno.set(false);
+      }
     }
   }
 

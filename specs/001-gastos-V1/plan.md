@@ -841,4 +841,10 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   identificador de gasto fuera del rango seguro responde `404` con el mismo
   mensaje que uno inexistente (`MENSAJE_RECURSO_INEXISTENTE`).
 
+### A.4 Frontend: estado y fechas (bloque 4)
 
+- **Consultas obsoletas (EM-031).** `GastosStore` numera las consultas de lista
+  y de resumen con un contador de generación. Una respuesta cuya generación ya
+  no es la vigente se descarta sin tocar el estado, y solo la petición vigente
+  apaga el indicador de carga. "Ver más" no abre generación nueva: se descarta
+  si los filtros cambiaron mientras estaba en vuelo.

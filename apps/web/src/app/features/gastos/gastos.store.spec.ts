@@ -659,4 +659,130 @@ describe('GastosStore (T069)', () => {
       expect(store.desplazamiento()).toBe(0);
     });
   });
+  describe('Gestión de respuestas obsoletas y concurrencia (EM-031)', () => {
+    it('filtros que se adelantan: descarta la respuesta antigua y conserva solo la última consulta', async () => {
+      const p1 = store.establecerFiltros({ busqueda: 'a' });
+      const p2 = store.establecerFiltros({ busqueda: 'b' });
+
+      const reqA = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('busqueda') === 'a',
+      );
+      const reqB = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('busqueda') === 'b',
+      );
+
+      // Responder primero b y después a
+      reqB.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_2, idGasto: 200, dscGasto: 'b' }],
+      });
+      await p2;
+
+      reqA.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_1, idGasto: 100, dscGasto: 'a' }],
+      });
+      await p1;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.gastos()[0].idGasto).toBe(200);
+      expect(store.cargando()).toBe(false);
+    });
+
+    it('ver más que llega tarde: no anexa el bloque desactualizado si los filtros cambiaron', async () => {
+      // 1. Cargar primer bloque con más datos disponibles
+      const pInicial = store.cargarPrimerBloque();
+      const reqInicial = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '0',
+      );
+      reqInicial.flush({
+        total: 40,
+        desplazamiento: 0,
+        limite: 20,
+        datos: Array.from({ length: 20 }, (_, i) => ({ ...GASTO_PRUEBA_1, idGasto: i + 1 })),
+      });
+      await pInicial;
+
+      // 2. Pedir siguiente bloque sin responder
+      const pSiguiente = store.cargarSiguienteBloque();
+      const reqSiguiente = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('desplazamiento') === '20',
+      );
+
+      // 3. Cambiar filtros y responder su primer bloque
+      const pFiltros = store.establecerFiltros({ busqueda: 'nuevo' });
+      const reqFiltros = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/gastos' &&
+          r.params.get('busqueda') === 'nuevo',
+      );
+      reqFiltros.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [{ ...GASTO_PRUEBA_2, idGasto: 999, dscGasto: 'nuevo' }],
+      });
+      await pFiltros;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.desplazamiento()).toBe(0);
+
+      // 4. Responder después la petición de siguiente bloque de la consulta anterior
+      reqSiguiente.flush({
+        total: 40,
+        desplazamiento: 20,
+        limite: 20,
+        datos: Array.from({ length: 20 }, (_, i) => ({ ...GASTO_PRUEBA_1, idGasto: i + 21 })),
+      });
+      await pSiguiente;
+
+      expect(store.gastos()).toHaveLength(1);
+      expect(store.gastos()[0].idGasto).toBe(999);
+      expect(store.desplazamiento()).toBe(0);
+      expect(store.cargando()).toBe(false);
+    });
+
+    it('resumen fuera de orden: descarta la respuesta del resumen anterior si llega más tarde', async () => {
+      const pResumen1 = store.cargarResumen();
+      const pResumen2 = store.cargarResumen();
+
+      const peticiones = httpMock.match((r) => r.url === 'http://localhost:3000/api/gastos/resumen');
+      expect(peticiones).toHaveLength(2);
+
+      const hoy = new Date();
+      const mesActualKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+
+      // Se responde antes la segunda llamada
+      peticiones[1].flush({
+        codMoneda: 'USD',
+        periodos: [{ periodo: mesActualKey, total: '50.00' }],
+      });
+      await pResumen2;
+
+      // Luego se responde la primera llamada (obsoleta)
+      peticiones[0].flush({
+        codMoneda: 'GBP',
+        periodos: [{ periodo: mesActualKey, total: '100.00' }],
+      });
+      await pResumen1;
+
+      expect(store.codMoneda()).toBe('USD');
+      expect(store.acumuladoMes()).toBe('50.00');
+      expect(store.acumuladoAnio()).toBe('50.00');
+      expect(store.cargandoResumen()).toBe(false);
+    });
+  });
+
 });
