@@ -22,8 +22,6 @@ import { ImportePipe } from '../../../shared/importe.pipe';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { GastosStore } from '../gastos.store';
 
-
-
 /**
  * Expresión regular que admite importes enteros o decimales con coma o punto, hasta 6 decimales.
  * No admite signo negativo, notación científica ni caracteres extraños.
@@ -38,9 +36,6 @@ export function normalizarImporteCadena(valor: string): string {
   return valor.trim().replace(/\s/g, '').replace(',', '.');
 }
 
-/**
- * Validador síncrono para asegurar que la fecha no sea futura (RF-077).
- */
 /**
  * Devuelve el mensaje del servidor en los errores 4xx, pensado para mostrarse (ErrorRespuesta.mensaje),
  * y el genérico en los demás casos: red, 5xx, o 401 (lo gestiona el interceptor de refresco) (EM-035).
@@ -60,6 +55,9 @@ export function mensajeDeError(error: unknown, generico: string): string {
   return generico;
 }
 
+/**
+ * Validador síncrono para asegurar que la fecha no sea futura (RF-077).
+ */
 export function validadorFechaNoFutura(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return null;
   const hoy = obtenerFechaHoy();
