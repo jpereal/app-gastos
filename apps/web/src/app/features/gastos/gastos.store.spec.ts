@@ -1036,6 +1036,54 @@ describe('GastosStore (T069)', () => {
       expect(store.cargando()).toBe(false);
       expect(store.gastos()).toEqual([GASTO_PRUEBA_1]);
     });
+    it('eliminarGasto() con cambio de filtro en vuelo: recalcula indicadores y limpia filtros (R-7)', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const pEliminar = store.eliminarGasto(1);
+      const reqDelete = httpMock.expectOne('http://localhost:3000/api/gastos/1');
+      expect(reqDelete.request.method).toBe('DELETE');
+
+      // Mientras el DELETE está en vuelo, se lanza una consulta de filtros
+      const pFiltros = store.establecerFiltros({ busqueda: 'x' });
+      const reqFiltro = httpMock.expectOne(
+        (r) => r.url === 'http://localhost:3000/api/gastos' && r.params.get('busqueda') === 'x',
+      );
+
+      // Responde el DELETE con 204
+      reqDelete.flush(null, { status: 204, statusText: 'No Content' });
+      await Promise.resolve();
+
+      // Se debe enviar la recarga de resumen y la de lista SIN busqueda (RF-033, RF-066, R-7)
+      const reqRecargaResumen = httpMock.expectOne((r) =>
+        r.url.startsWith('http://localhost:3000/api/gastos/resumen'),
+      );
+      const reqRecargaLista = httpMock.expectOne(
+        (r) => r.url === 'http://localhost:3000/api/gastos' && !r.params.has('busqueda'),
+      );
+
+      // Respondemos la petición de filtros que quedó obsoleta
+      reqFiltro.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await pFiltros;
+
+      // Respondemos las peticiones vigentes de la recarga
+      reqRecargaResumen.flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: '2026-10', total: '0.00' }],
+      });
+      reqRecargaLista.flush({
+        total: 0,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [],
+      });
+
+      await pEliminar;
+
+      expect(store.busqueda()).toBe('');
+      expect(store.tieneFiltrosActivos()).toBe(false);
+      expect(store.cargando()).toBe(false);
+    });
   });
 });
 

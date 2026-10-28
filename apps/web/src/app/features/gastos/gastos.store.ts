@@ -290,6 +290,7 @@ export class GastosStore {
    * Registra un nuevo gasto y recalcula de inmediato los indicadores y la lista (RF-033, RF-066).
    */
   async crearGasto(entrada: GastoEntrada): Promise<Gasto> {
+    const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
@@ -298,8 +299,8 @@ export class GastosStore {
         this.http.post<Gasto>(`${this.apiBaseUrl}/gastos`, entrada),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
-      if (generacionInicial === this.generacionLista) {
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
+      if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
       }
@@ -326,6 +327,7 @@ export class GastosStore {
    * Actualiza un gasto existente y recalcula de inmediato los indicadores y la lista (RF-033, RF-066, RF-091, RF-092).
    */
   async actualizarGasto(id: number, cambios: GastoActualizacion): Promise<Gasto> {
+    const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
@@ -334,8 +336,8 @@ export class GastosStore {
         this.http.patch<Gasto>(`${this.apiBaseUrl}/gastos/${id}`, cambios),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
-      if (generacionInicial === this.generacionLista) {
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
+      if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
       }
@@ -353,6 +355,7 @@ export class GastosStore {
    * Elimina un gasto existente y recalcula de inmediato los indicadores y la lista (RF-066, RF-094 a RF-096).
    */
   async eliminarGasto(id: number): Promise<void> {
+    const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
@@ -361,8 +364,8 @@ export class GastosStore {
         this.http.delete<void>(`${this.apiBaseUrl}/gastos/${id}`),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista
-      if (generacionInicial === this.generacionLista) {
+      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
+      if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
       }
