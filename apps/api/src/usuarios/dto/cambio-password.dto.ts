@@ -17,6 +17,7 @@ export class CambioPasswordDto implements CambioPassword {
   )
   @IsString({ message: 'La contraseña actual debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La contraseña actual no puede estar vacía' })
+  @MaxLength(64, { message: 'La contraseña no puede superar los 64 caracteres' })
   passwordActual!: string;
 
   @Transform(({ value }: { value: unknown }) =>

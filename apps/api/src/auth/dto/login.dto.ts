@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 import type { LoginPeticion } from '@gastos/shared';
@@ -18,5 +18,6 @@ export class LoginDto implements LoginPeticion {
   )
   @IsString({ message: 'La contraseña debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La contraseña no puede estar vacía' })
+  @MaxLength(64, { message: 'La contraseña no puede superar los 64 caracteres' })
   password!: string;
 }

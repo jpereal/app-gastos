@@ -92,6 +92,12 @@ describe('CambioPasswordModalComponent (T098)', () => {
     expect(component.form.valid).toBe(true);
   });
 
+  it('acepta una nueva contraseña con letra Unicode como ñ sin incumplimiento de letra (EM-036)', () => {
+    component.form.controls.passwordActual.setValue('ClaveActual1!');
+    component.form.controls.passwordNueva.setValue('ñ1234567!');
+    expect(component.form.controls.passwordNueva.valid).toBe(true);
+  });
+
   it('valida en cliente que la nueva contraseña no coincida con la actual (RF-113)', () => {
     component.form.controls.passwordActual.setValue('ClaveSegura123!');
     component.form.controls.passwordNueva.setValue('ClaveSegura123!');

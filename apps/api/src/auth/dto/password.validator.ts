@@ -18,7 +18,7 @@ export function TieneLetra(validationOptions?: ValidationOptions) {
       },
       validator: {
         validate(value: unknown) {
-          return typeof value === 'string' && /[a-zA-Z]/.test(value);
+          return typeof value === 'string' && /\p{L}/u.test(value);
         },
       },
     });

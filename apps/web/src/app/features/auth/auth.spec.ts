@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { FormControl } from '@angular/forms';
 import { provideRouter, Router } from '@angular/router';
 
 import type { Moneda, Pais, UsuarioPerfil } from '@gastos/shared';
@@ -233,6 +234,12 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       );
       const opciones = Array.from(selectSexo?.options ?? []).map((o) => o.text);
       expect(opciones).toEqual(['Prefiero no indicarlo', 'Mujer', 'Hombre', 'Otro']);
+    });
+
+    it('acepta una contraseña con letra Unicode como ñ sin incumplimiento de letra (EM-036)', () => {
+      const control = new FormControl('ñ1234567!');
+      const resultado = validarPasswordRn001(control);
+      expect(resultado).toBeNull();
     });
   });
 });

@@ -43,7 +43,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
   if (valor.length > 64) {
     incumplimientos.push('máximo 64 caracteres');
   }
-  if (!/[a-zA-Z]/.test(valor)) {
+  if (!/\p{L}/u.test(valor)) {
     incumplimientos.push('una letra');
   }
   if (!/[0-9]/.test(valor)) {

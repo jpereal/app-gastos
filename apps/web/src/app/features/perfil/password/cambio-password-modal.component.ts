@@ -34,7 +34,7 @@ function validadorPasswordRn001(control: AbstractControl): ValidationErrors | nu
   if (valor.length > 64) {
     incumplimientos.push('máximo 64 caracteres');
   }
-  if (!/[a-zA-Z]/.test(valor)) {
+  if (!/\p{L}/u.test(valor)) {
     incumplimientos.push('al menos una letra');
   }
   if (!/[0-9]/.test(valor)) {

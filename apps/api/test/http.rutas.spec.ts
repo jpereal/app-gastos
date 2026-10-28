@@ -141,6 +141,28 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(json.passHash).toBeUndefined();
     });
 
+    it('acepta una contraseña con letra Unicode (ñ1234567!) y devuelve HTTP 201 (EM-036)', async () => {
+      authServiceMock.registrar.mockResolvedValue({
+        perfil: perfilMock,
+        accessToken: 'access-token-123',
+        refreshToken: 'refresh-token-456',
+      });
+
+      const res = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'ñ1234567!',
+          nombre: 'Ana',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        }),
+      });
+
+      expect(res.status).toBe(201);
+    });
+
     it('devuelve HTTP 400 cuando la contraseña no cumple la política', async () => {
       const res = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
