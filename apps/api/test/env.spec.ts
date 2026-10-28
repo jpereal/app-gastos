@@ -1,16 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { validarEntorno } from '../src/config/env';
+import { parsearDuracionMs, validarEntorno } from '../src/config/env';
 
-describe('Validación de entorno (EM-007)', () => {
-  const baseEnv: NodeJS.ProcessEnv = {
-    DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
-    DATABASE_URL_UNPOOLED: 'postgresql://user:pass@localhost:5432/db',
-    JWT_SECRET: 'secreto-de-prueba-muy-largo-y-seguro-1234567890',
+function entornoValido(): NodeJS.ProcessEnv {
+  return {
+    DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
+    DATABASE_URL_UNPOOLED: 'postgresql://u:p@localhost:5432/db',
+    JWT_SECRET: 'clave-de-prueba',
     JWT_ACCESS_TTL: '15m',
     JWT_REFRESH_TTL: '7d',
     CORS_ORIGIN: 'http://localhost:4200',
     NODE_ENV: 'test',
   };
+}
+
+describe('Validación de entorno (EM-007)', () => {
+  const baseEnv = entornoValido();
 
   describe('validación de PORT', () => {
     it.each(['abc', '0', '65536', '3000.5', '-1'])(
@@ -55,4 +59,114 @@ describe('Validación de entorno (EM-007)', () => {
       expect(configVacio.PORT).toBeUndefined();
     });
   });
+});
+
+describe('T008 · validarEntorno (EM-005)', () => {
+  it('no lanza con entorno completo y devuelve los siete valores obligatorios', () => {
+    const env = entornoValido();
+    let config: ReturnType<typeof validarEntorno>;
+    expect(() => {
+      config = validarEntorno(env);
+    }).not.toThrow();
+
+    expect(config!).toEqual({
+      DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
+      DATABASE_URL_UNPOOLED: 'postgresql://u:p@localhost:5432/db',
+      JWT_SECRET: 'clave-de-prueba',
+      JWT_ACCESS_TTL: '15m',
+      JWT_REFRESH_TTL: '7d',
+      CORS_ORIGIN: 'http://localhost:4200',
+      NODE_ENV: 'test',
+      CATALOGOS_MAX_AGE: undefined,
+      PORT: undefined,
+      TRUST_PROXY: undefined,
+    });
+  });
+
+  it.each([
+    'DATABASE_URL',
+    'DATABASE_URL_UNPOOLED',
+    'JWT_SECRET',
+    'JWT_ACCESS_TTL',
+    'JWT_REFRESH_TTL',
+    'CORS_ORIGIN',
+    'NODE_ENV',
+  ])('falla si falta la variable obligatoria %s nombrando la variable', (variable) => {
+    const env = entornoValido();
+    delete env[variable];
+    expect(() => validarEntorno(env)).toThrowError(new RegExp(variable));
+  });
+
+  it('falla si una variable obligatoria está vacía o con solo espacios nombrando la variable', () => {
+    const envVacio = { ...entornoValido(), JWT_SECRET: '' };
+    expect(() => validarEntorno(envVacio)).toThrowError(/JWT_SECRET/);
+
+    const envEspacios = { ...entornoValido(), CORS_ORIGIN: '   ' };
+    expect(() => validarEntorno(envEspacios)).toThrowError(/CORS_ORIGIN/);
+  });
+
+  it('falla con un único error si faltan tres obligatorias a la vez, nombrándolas a las tres', () => {
+    const env = entornoValido();
+    delete env.DATABASE_URL;
+    delete env.JWT_SECRET;
+    delete env.NODE_ENV;
+
+    try {
+      validarEntorno(env);
+      expect.unreachable('Debería haber lanzado un error');
+    } catch (error: unknown) {
+      const err = error as Error;
+      expect(err.message).toContain('DATABASE_URL');
+      expect(err.message).toContain('JWT_SECRET');
+      expect(err.message).toContain('NODE_ENV');
+    }
+  });
+
+  it('falla si un TTL tiene formato inválido con el nombre de la variable en el mensaje', () => {
+    expect(() =>
+      validarEntorno({ ...entornoValido(), JWT_ACCESS_TTL: '15 minutos' }),
+    ).toThrowError(/JWT_ACCESS_TTL/);
+
+    expect(() =>
+      validarEntorno({ ...entornoValido(), JWT_REFRESH_TTL: '7x' }),
+    ).toThrowError(/JWT_REFRESH_TTL/);
+  });
+
+  it('no lanza si las variables opcionales están ausentes', () => {
+    const env = entornoValido();
+    delete env.CATALOGOS_MAX_AGE;
+    delete env.TRUST_PROXY;
+    delete env.PORT;
+
+    expect(() => validarEntorno(env)).not.toThrow();
+  });
+});
+
+describe('parsearDuracionMs', () => {
+  it('convierte "60s" a 60000', () => {
+    expect(parsearDuracionMs('60s')).toBe(60_000);
+  });
+
+  it('convierte "15m" a 900000', () => {
+    expect(parsearDuracionMs('15m')).toBe(900_000);
+  });
+
+  it('convierte "24h" a 86400000', () => {
+    expect(parsearDuracionMs('24h')).toBe(86_400_000);
+  });
+
+  it('convierte "7d" a 604800000', () => {
+    expect(parsearDuracionMs('7d')).toBe(604_800_000);
+  });
+
+  it('convierte "900" sin unidad como segundos a 900000', () => {
+    expect(parsearDuracionMs('900')).toBe(900_000);
+  });
+
+  it.each(['', 'abc', '1.5h', '-5m'])(
+    'lanza error ante valor no interpretable "%s"',
+    (duracionInvalida) => {
+      expect(() => parsearDuracionMs(duracionInvalida)).toThrow();
+    },
+  );
 });

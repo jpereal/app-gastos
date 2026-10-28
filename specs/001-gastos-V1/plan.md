@@ -866,3 +866,8 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
     registrar durante unas 12-13 horas al día un gasto con la fecha de mañana.
     Por la interfaz es imposible y solo afecta a sus propios datos.
   - D-06 no cambia: `fecha_gasto` sigue siendo `DATE` sin zona.
+
+### A.5 Base de datos y pruebas (bloque 5)
+
+- **Validación del entorno (EM-005, EM-040).** `test/env.spec.ts` cubre
+  `validarEntorno` y `parsearDuracionMs`.
