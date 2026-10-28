@@ -8,7 +8,13 @@ import { TokenService } from './token.service';
 import { RefreshRepository } from './refresh.repository';
 import { RefreshService } from './refresh.service';
 import { SesionGuard } from './sesion.guard';
-import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from './throttle';
+import {
+  ThrottleGuard,
+  ThrottleInterceptor,
+  ThrottlePerfilGuard,
+  ThrottlePerfilInterceptor,
+  ThrottleService,
+} from './throttle';
 
 /**
  * Módulo del dominio auth (H-07, CONVENTIONS.md §3).
@@ -27,6 +33,8 @@ import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from './throttle'
     ThrottleService,
     ThrottleGuard,
     ThrottleInterceptor,
+    ThrottlePerfilGuard,
+    ThrottlePerfilInterceptor,
   ],
   exports: [
     AuthRepository,
@@ -39,6 +47,8 @@ import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from './throttle'
     ThrottleService,
     ThrottleGuard,
     ThrottleInterceptor,
+    ThrottlePerfilGuard,
+    ThrottlePerfilInterceptor,
   ],
 })
 export class AuthModule {}

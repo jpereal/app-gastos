@@ -8,6 +8,7 @@ import {
   Patch,
   Res,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import type { UsuarioPerfil } from '@gastos/shared';
@@ -19,6 +20,7 @@ import { ConfirmacionPasswordDto } from './dto/confirmacion-password.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 import { borrarCookiesSesion } from '../auth/cookies';
+import { ThrottlePerfilGuard, ThrottlePerfilInterceptor } from '../auth/throttle';
 
 /**
  * Controlador del dominio de usuarios (openapi.yaml, RF-100 a RF-125).
@@ -43,6 +45,8 @@ export class UsuariosController {
   }
 
   @Patch('me/password')
+  @UseGuards(ThrottlePerfilGuard)
+  @UseInterceptors(ThrottlePerfilInterceptor)
   @HttpCode(HttpStatus.NO_CONTENT)
   async cambiarPassword(
     @Sujeto() idUser: string,
@@ -54,6 +58,8 @@ export class UsuariosController {
   }
 
   @Delete('me')
+  @UseGuards(ThrottlePerfilGuard)
+  @UseInterceptors(ThrottlePerfilInterceptor)
   @HttpCode(HttpStatus.NO_CONTENT)
   async eliminarCuenta(
     @Sujeto() idUser: string,

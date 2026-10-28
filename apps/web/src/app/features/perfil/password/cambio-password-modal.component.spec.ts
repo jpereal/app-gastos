@@ -151,4 +151,26 @@ describe('CambioPasswordModalComponent (T098)', () => {
     expect(component.errorMensaje()).toBe('La contraseña actual no es correcta');
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  it('muestra mensaje de error ante DEMASIADOS_INTENTOS (429) y no navega (RN-002, EM-029)', () => {
+    perfilServiceMock.cambiarPassword.mockReturnValue(
+      throwError(() => ({
+        error: {
+          codigo: 'DEMASIADOS_INTENTOS',
+          mensaje: 'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+        },
+      })),
+    );
+
+    component.form.controls.passwordActual.setValue('ClaveIncorrecta1!');
+    component.form.controls.passwordNueva.setValue('ClaveNueva123!');
+
+    component.guardar();
+    fixture.detectChanges();
+
+    expect(component.errorMensaje()).toBe(
+      'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+    );
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
 });

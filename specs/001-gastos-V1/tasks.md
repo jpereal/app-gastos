@@ -634,4 +634,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-036 | T042 | RN-001 aclarada: cualquier letra Unicode cuenta como letra (`\p{L}`) en backend y en los dos validadores del frontend. `@MaxLength(64)` en login, cambio (actual) y baja | `ñ1234567!` se acepta en alta y cambio; más de 64 caracteres da `400` en las cinco entradas | 1c5f155 |
 | EM-028 | T043 | Con correo inexistente se verifica contra un hash ficticio | El login ejecuta argon2 tanto si el correo existe como si no | 87adafb |
 | EM-037 | T094 | Actualización de contraseña y revocación de sesiones en una única transacción | Un fallo en la revocación deja la contraseña anterior | 9b16dd2 |
-| EM-029 | T044 | Un login correcto ya no reinicia el contador de fallos por IP | El sexto fallo en un minuto da `429` aunque haya aciertos intercalados | Corregido |
+| EM-029 | T044 | Un login correcto ya no reinicia el contador de fallos por IP | El sexto fallo en un minuto da `429` aunque haya aciertos intercalados | 0a88005 |
+| EM-029 | T094 | Límite de 5 fallos de contraseña por minuto y cuenta en `PATCH /usuarios/me/password` y `DELETE /usuarios/me`. RN-002 aclarada y `429` en el contrato | El sexto fallo da `429` solo para esa cuenta | Corregido |

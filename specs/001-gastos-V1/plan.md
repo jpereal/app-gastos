@@ -781,3 +781,31 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   `Cache-Control: private, no-store` en todas las respuestas. Los catálogos la
   sobrescriben con su política pública (§4.4). Amplía §4.4, que solo
   mencionaba `/gastos` y `/usuarios`, a `/auth/*` y `/health`.
+
+### A.2 Credenciales (bloque 2)
+
+- **Login de tiempo constante (EM-028).** Si el correo no existe, se verifica la
+  contraseña contra un hash ficticio, calculado una vez con los mismos parámetros
+  de argon2id. **Riesgo aceptado:** `POST /auth/register` revela por diseño si un
+  correo está registrado (`409`, RF-012), y además no tiene límite de intentos.
+  Se revisará en V2 junto con la verificación de correo.
+- **Limitación de intentos (EM-029).** Sustituye a §6.2, que hablaba de
+  `@nestjs/throttler`. La implementación es propia (`auth/throttle.ts`):
+  - **Login:** 5 fallos por minuto e IP; un acierto no reinicia el contador.
+  - **Perfil:** 5 fallos de contraseña por minuto y cuenta (clave
+    `usuario:<sub>`) en el cambio de contraseña y en la baja.
+  - El estado vive **en memoria del proceso**: con varias réplicas el límite se
+    multiplica por el número de instancias. Válido para la V1, de una sola
+    instancia. Para escalar (§11), mover el estado a un almacén compartido.
+- **Contraseñas (EM-036).** RN-001 acepta cualquier letra Unicode. El límite de
+  64 caracteres se aplica en toda entrada de contraseña, por coherencia con
+  RN-001. **Corrige §6.1:** argon2id no se encarece con entradas largas
+  (medido: 90 000 caracteres ≈ 48 ms frente a 43 ms con 9), así que el límite
+  no protege contra saturación; el tamaño máximo lo acota el límite de 100 KB
+  del cuerpo de Express.
+- **Deuda:** el validador de RN-001 del frontend está duplicado en
+  `registro.component.ts` y `cambio-password-modal.component.ts`.
+- **Cambio de contraseña atómico (EM-037).** El nuevo hash se calcula fuera de
+  la transacción; la actualización y la revocación de sesiones van dentro de la
+  misma `prisma.$transaction`.
+

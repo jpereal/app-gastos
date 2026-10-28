@@ -131,4 +131,24 @@ describe('BajaCuentaModalComponent (T099)', () => {
     expect(component.errorMensaje()).toBe('La contraseña introducida no es correcta');
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  it('muestra mensaje de error ante DEMASIADOS_INTENTOS (429) y no navega (RN-002, EM-029)', () => {
+    perfilServiceMock.eliminarCuenta.mockReturnValue(
+      throwError(() => ({
+        error: {
+          codigo: 'DEMASIADOS_INTENTOS',
+          mensaje: 'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+        },
+      })),
+    );
+
+    component.form.controls.password.setValue('ClaveErronea1!');
+    component.confirmarBaja();
+    fixture.detectChanges();
+
+    expect(component.errorMensaje()).toBe(
+      'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+    );
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
 });

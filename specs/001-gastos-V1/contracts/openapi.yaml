@@ -308,6 +308,8 @@ paths:
         aplicación y conviene exigir algo que solo pueda aportar quien es titular.
 
         Tras la eliminación, el correo queda libre para un nuevo registro.
+
+        Más de 5 fallos de contraseña por minuto para la misma cuenta devuelven `429` (RN-002).
       x-requisitos: [RF-120, RF-121, RF-122, RF-123, RF-124, RF-125]
       requestBody:
         required: true
@@ -333,6 +335,8 @@ paths:
                 codigo: PASSWORD_INCORRECTA
                 mensaje: La contraseña no es correcta
                 idCorrelacion: a3f2c891
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
 
   /usuarios/me/password:
     patch:
@@ -346,6 +350,8 @@ paths:
         Un cambio correcto **revoca todas las sesiones** de esa persona, incluida
         la que ha realizado la operación. Es lo que cierra la sesión en los demás
         dispositivos.
+
+        Más de 5 fallos de contraseña por minuto para la misma cuenta devuelven `429` (RN-002).
       x-requisitos: [RF-110, RF-111, RF-112, RF-113, RF-114, RN-001]
       requestBody:
         required: true
@@ -382,6 +388,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorRespuesta'
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
 
   # ──────────────────────────────────────────────────────────── gastos
 

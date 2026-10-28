@@ -153,3 +153,66 @@ export class ThrottleInterceptor implements NestInterceptor {
     );
   }
 }
+
+/**
+ * Clave de almacenamiento en ThrottleService para operaciones de perfil (RN-002, EM-029).
+ */
+export function claveThrottlePerfil(sub: string): string {
+  return `usuario:${sub}`;
+}
+
+/**
+ * Guard que limita los intentos fallidos de verificación de contraseña en las rutas de perfil
+ * a un máximo de 5 por minuto por cuenta (RN-002, EM-029).
+ */
+@Injectable()
+export class ThrottlePerfilGuard implements CanActivate {
+  constructor(private readonly throttleService: ThrottleService) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const req = context.switchToHttp().getRequest<{ user?: { sub?: string } }>();
+    const sub = req.user?.sub;
+
+    if (!sub) {
+      return true;
+    }
+
+    if (this.throttleService.estaBloqueado(claveThrottlePerfil(sub))) {
+      throw new ErrorAplicacionException(
+        'DEMASIADOS_INTENTOS',
+        'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    return true;
+  }
+}
+
+/**
+ * Interceptor que registra fallos de contraseña (PASSWORD_INCORRECTA) en las rutas de perfil
+ * contra la clave de la cuenta actual (RN-002, EM-029).
+ */
+@Injectable()
+export class ThrottlePerfilInterceptor implements NestInterceptor {
+  constructor(private readonly throttleService: ThrottleService) {}
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const req = context.switchToHttp().getRequest<{ user?: { sub?: string } }>();
+    const sub = req.user?.sub;
+
+    return next.handle().pipe(
+      catchError((err: unknown) => {
+        if (
+          sub &&
+          err instanceof ErrorAplicacionException &&
+          err.codigo === 'PASSWORD_INCORRECTA'
+        ) {
+          this.throttleService.registrarFallo(claveThrottlePerfil(sub));
+        }
+        return throwError(() => err);
+      }),
+    );
+  }
+}
+
