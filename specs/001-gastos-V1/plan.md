@@ -874,6 +874,10 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   `cod_categoria`) son `ON DELETE NO ACTION ON UPDATE NO ACTION`. Renumerar un
   código en uso falla en el motor, de modo que la regla de códigos permanentes
   no depende solo de la disciplina. Migración `fk_catalogos_no_action`.
+- **Pruebas de las normas de la base (EM-023).** `esquema.spec.ts` ya no solo
+  comprueba que las restricciones existen: las ejecuta contra la base efímera
+  que crea desde las migraciones, incluida la consulta real de búsqueda de
+  `ListaRepository` con `f_unaccent`.
 - **Validación del entorno (EM-005, EM-040).** `test/env.spec.ts` cubre
   `validarEntorno` y `parsearDuracionMs`. Las duraciones de los TTL deben ser
   mayores que cero; una duración de cero hace fallar el arranque.

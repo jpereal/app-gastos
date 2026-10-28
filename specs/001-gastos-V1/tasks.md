@@ -653,3 +653,4 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-005 | T008 | Prueba automatizada de `validarEntorno` y `parsearDuracionMs` en `test/env.spec.ts` | Falta, vacío o TTL inválido → `validarEntorno` lanza nombrando la variable | Corregido |
 | EM-040 | T008 | `parsearDuracionMs` rechaza una duración de cero | Un TTL de cero, con o sin unidad, hace fallar el arranque nombrando la variable | Corregido |
 | EM-020 | T017 (también T016) | Migración `fk_catalogos_no_action`: las cuatro claves hacia catálogos sin cascada | Renumerar un código en uso falla en el motor | Corregido |
+| EM-023 | T029 | Pruebas de comportamiento contra la base efímera de `esquema.spec.ts` para T021, T022, T023, T026 y T086 | Eliminar una `CHECK`, un disparador, el índice de `lower(email)` o `f_unaccent` rompe la suite | Corregido |
