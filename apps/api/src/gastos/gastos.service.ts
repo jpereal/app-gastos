@@ -47,9 +47,15 @@ export function redondearImporte(valor: string): string {
 }
 
 /**
- * Obtiene la fecha actual 'YYYY-MM-DD' en la zona horaria de negocio de referencia (RF-077, D-06, H-03).
+ * Zona horaria más adelantada del mundo (UTC+14, sin horario de verano). El servidor no conoce la zona
+ * de la persona: una fecha posterior al día actual en esta zona es futura en cualquier lugar (RF-077, EM-033).
  */
-export function obtenerFechaActual(zonaHoraria = 'Europe/Madrid', fecha: Date = new Date()): string {
+export const ZONA_HORARIA_MAS_ADELANTADA = 'Pacific/Kiritimati';
+
+/**
+ * Obtiene la fecha actual 'YYYY-MM-DD' en la zona horaria indicada (RF-077, D-06, EM-033).
+ */
+export function obtenerFechaActual(zonaHoraria: string, fecha: Date = new Date()): string {
   const formateador = new Intl.DateTimeFormat('en-CA', {
     timeZone: zonaHoraria,
     year: 'numeric',
@@ -125,8 +131,8 @@ export class GastosService {
       );
     }
 
-    // RF-077: La fecha no puede ser posterior al día actual (calculado en zona de negocio Europe/Madrid, H-03)
-    const hoy = obtenerFechaActual();
+    // RF-077: La fecha no puede ser posterior al día actual (calculado en zona UTC+14 Pacific/Kiritimati, EM-033)
+    const hoy = obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA);
     if (dto.fechaGasto > hoy) {
       throw new ErrorAplicacionException(
         'VALIDACION',
@@ -301,7 +307,8 @@ export class GastosService {
     }
 
     if (dto.fechaGasto !== undefined) {
-      const hoy = obtenerFechaActual();
+      // RF-077: La fecha no puede ser posterior al día actual (calculado en zona UTC+14 Pacific/Kiritimati, EM-033)
+      const hoy = obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA);
       if (dto.fechaGasto > hoy) {
         throw new ErrorAplicacionException(
           'VALIDACION',

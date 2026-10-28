@@ -857,3 +857,12 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   muestra el `mensaje` de `ErrorRespuesta` en los `4xx`, salvo `401`, que es del
   interceptor, y el genérico en el resto. La traducción de error a mensaje sigue
   repartida entre componentes; está pendiente de decidir en EM-003.
+- **Día actual (EM-033).** Sustituye la zona fija `Europe/Madrid`:
+  - En la web, "hoy" es la fecha local del dispositivo, con una única definición
+    en `shared/fechas.ts`, usada por el formulario y por los indicadores.
+  - La API no conoce la zona de la persona: rechaza solo las fechas posteriores a
+    "hoy" en `Pacific/Kiritimati` (UTC+14), es decir, futuras en cualquier lugar.
+  - **Margen aceptado:** por llamada directa a la API, alguien en España puede
+    registrar durante unas 12-13 horas al día un gasto con la fecha de mañana.
+    Por la interfaz es imposible y solo afecta a sus propios datos.
+  - D-06 no cambia: `fecha_gasto` sigue siendo `DATE` sin zona.

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-import { GastosService, obtenerFechaActual, superaImporteMaximo } from './gastos.service';
+import { GastosService, obtenerFechaActual, superaImporteMaximo, ZONA_HORARIA_MAS_ADELANTADA } from './gastos.service';
 import type { GastosRepository } from './gastos.repository';
 import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
@@ -131,14 +131,10 @@ describe('GastosService', () => {
       expect(gastosRepoMock.crear).not.toHaveBeenCalled();
     });
 
-    it('calcula la fecha actual en la zona de negocio Europe/Madrid evitando el desfase UTC de madrugada (H-03, D-06)', () => {
-      // En verano (UTC+2): 22:30 UTC del 31 de julio son las 00:30 del 1 de agosto en Madrid
-      const veranoMedianocheUtc = new Date('2026-07-31T22:30:00.000Z');
-      expect(obtenerFechaActual('Europe/Madrid', veranoMedianocheUtc)).toBe('2026-08-01');
-
-      // En invierno (UTC+1): 23:30 UTC del 31 de diciembre son las 00:30 del 1 de enero en Madrid
-      const inviernoMedianocheUtc = new Date('2026-12-31T23:30:00.000Z');
-      expect(obtenerFechaActual('Europe/Madrid', inviernoMedianocheUtc)).toBe('2027-01-01');
+    it('calcula la fecha actual en la zona horaria indicada evitando el desfase respecto a UTC (H-03, D-06, EM-033)', () => {
+      // A las 12:00 UTC del 27 de octubre, en Pacific/Kiritimati (UTC+14) ya son las 02:00 del 28 de octubre
+      const mediodiaUtc = new Date('2026-10-27T12:00:00.000Z');
+      expect(obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA, mediodiaUtc)).toBe('2026-10-28');
     });
 
     it('rechaza una categoría inexistente o inactiva (RF-071)', async () => {
@@ -610,6 +606,98 @@ describe('GastosService', () => {
       }
     });
   });
+  describe('Validación de fecha máxima respecto a UTC+14 Pacific/Kiritimati (RF-077, EM-033)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-10-27T12:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('crear() acepta la fecha del día actual en Kiritimati (2026-10-28)', async () => {
+      gastosRepoMock.crear.mockResolvedValue({
+        idGasto: 1,
+        dscGasto: 'Gasto',
+        valueGasto: '10.00',
+        codMoneda: 'EUR',
+        fechaGasto: '2026-10-28',
+        codCategoria: 10,
+        createdAt: '2026-10-27T12:00:00Z',
+        updatedAt: '2026-10-27T12:00:00Z',
+      });
+
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Gasto',
+          valueGasto: '10.00',
+          fechaGasto: '2026-10-28',
+          codCategoria: 10,
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it('crear() rechaza una fecha posterior al día actual en Kiritimati (2026-10-29) con 400', async () => {
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Gasto',
+          valueGasto: '10.00',
+          fechaGasto: '2026-10-29',
+          codCategoria: 10,
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'La fecha del gasto no puede ser posterior al día actual',
+        },
+      });
+    });
+
+    it('actualizar() acepta la fecha del día actual en Kiritimati (2026-10-28)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue({
+        idGasto: 1,
+        idUser: idUsuario,
+        valueGasto: '10.00',
+        fechaGasto: '2026-10-20',
+        codCategoria: 10,
+        dscGasto: 'Gasto original',
+      });
+      gastosRepoMock.actualizar.mockResolvedValue({
+        idGasto: 1,
+        fechaGasto: '2026-10-28',
+      });
+
+      await expect(
+        service.actualizar(1, idUsuario, {
+          fechaGasto: '2026-10-28',
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it('actualizar() rechaza una fecha posterior al día actual en Kiritimati (2026-10-29) con 400', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue({
+        idGasto: 1,
+        idUser: idUsuario,
+        valueGasto: '10.00',
+        fechaGasto: '2026-10-20',
+        codCategoria: 10,
+        dscGasto: 'Gasto original',
+      });
+
+      await expect(
+        service.actualizar(1, idUsuario, {
+          fechaGasto: '2026-10-29',
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'La fecha del gasto no puede ser posterior al día actual',
+        },
+      });
+    });
+  });
+
 });
 
 
