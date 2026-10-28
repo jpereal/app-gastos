@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Usuario } from '@prisma/client';
+import type { Prisma, Usuario } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -41,8 +41,13 @@ export class UsuariosRepository {
     });
   }
 
-  async actualizarPassword(idUser: string, passHash: string): Promise<Usuario> {
-    return this.prisma.usuario.update({
+  async actualizarPassword(
+    idUser: string,
+    passHash: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<Usuario> {
+    const client = tx ?? this.prisma;
+    return client.usuario.update({
       where: { idUser },
       data: { passHash },
     });

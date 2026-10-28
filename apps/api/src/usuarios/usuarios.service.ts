@@ -8,6 +8,7 @@ import type { CambioPasswordDto } from './dto/cambio-password.dto';
 import type { ConfirmacionPasswordDto } from './dto/confirmacion-password.dto';
 import { HashService } from '../auth/hash.service';
 import { RefreshService } from '../auth/refresh.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 /**
@@ -20,6 +21,7 @@ export class UsuariosService {
     private readonly usuariosRepository: UsuariosRepository,
     private readonly hashService: HashService,
     private readonly refreshService: RefreshService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async obtenerPerfil(idUser: string): Promise<UsuarioPerfil> {
@@ -158,8 +160,10 @@ export class UsuariosService {
       dto.passwordNueva,
     );
 
-    await this.usuariosRepository.actualizarPassword(idUser, nuevoPassHash);
-    await this.refreshService.revocarTodosDeUsuario(idUser);
+    await this.prisma.$transaction(async (tx) => {
+      await this.usuariosRepository.actualizarPassword(idUser, nuevoPassHash, tx);
+      await this.refreshService.revocarTodosDeUsuario(idUser, tx);
+    });
   }
 
   async eliminarCuenta(

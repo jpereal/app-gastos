@@ -632,4 +632,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-027 | T056 | Coordinación del refresco entre pestañas con Web Locks API | Dos pestañas con 401 concurrente no cierran la sesión | 6b6b1c9 |
 | EM-025 | — (sin tarea; exigencia de `plan.md` §4.4) | Middleware `Cache-Control: private, no-store` en toda la API salvo catálogos. Commit con prefijo `EM-025:` por no existir tarea | Toda respuesta salvo catálogos lleva `private, no-store` | dfb6b98 |
 | EM-036 | T042 | RN-001 aclarada: cualquier letra Unicode cuenta como letra (`\p{L}`) en backend y en los dos validadores del frontend. `@MaxLength(64)` en login, cambio (actual) y baja | `ñ1234567!` se acepta en alta y cambio; más de 64 caracteres da `400` en las cinco entradas | 1c5f155 |
-| EM-028 | T043 | Con correo inexistente se verifica contra un hash ficticio | El login ejecuta argon2 tanto si el correo existe como si no | Corregido |
+| EM-028 | T043 | Con correo inexistente se verifica contra un hash ficticio | El login ejecuta argon2 tanto si el correo existe como si no | 87adafb |
+| EM-037 | T094 | Actualización de contraseña y revocación de sesiones en una única transacción | Un fallo en la revocación deja la contraseña anterior | Corregido |

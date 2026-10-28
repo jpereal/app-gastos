@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
@@ -177,7 +178,14 @@ export class RefreshService {
   /**
    * Revoca todas las sesiones activas de un usuario (ej. cambio de contraseña, RF-027 → T094).
    */
-  async revocarTodosDeUsuario(idUser: string): Promise<void> {
-    await this.refreshRepository.revocarTodosDeUsuario(idUser);
+  async revocarTodosDeUsuario(
+    idUser: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    if (tx) {
+      await this.refreshRepository.revocarTodosDeUsuario(idUser, tx);
+    } else {
+      await this.refreshRepository.revocarTodosDeUsuario(idUser);
+    }
   }
 }

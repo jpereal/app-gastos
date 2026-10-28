@@ -5,6 +5,7 @@ import { UsuariosService } from './usuarios.service';
 import type { UsuariosRepository } from './usuarios.repository';
 import type { HashService } from '../auth/hash.service';
 import type { RefreshService } from '../auth/refresh.service';
+import type { PrismaService } from '../prisma/prisma.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 
 describe('UsuariosService', () => {
@@ -21,6 +22,9 @@ describe('UsuariosService', () => {
   let refreshServiceMock: {
     revocarTodosDeUsuario: ReturnType<typeof vi.fn>;
   };
+  let prismaMock: {
+    $transaction: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     repositoryMock = {
@@ -36,10 +40,14 @@ describe('UsuariosService', () => {
     refreshServiceMock = {
       revocarTodosDeUsuario: vi.fn(),
     };
+    prismaMock = {
+      $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => cb('mock-tx')),
+    };
     service = new UsuariosService(
       repositoryMock as unknown as UsuariosRepository,
       hashServiceMock as unknown as HashService,
       refreshServiceMock as unknown as RefreshService,
+      prismaMock as unknown as PrismaService,
     );
   });
 
@@ -240,10 +248,31 @@ describe('UsuariosService', () => {
       expect(repositoryMock.actualizarPassword).toHaveBeenCalledWith(
         'u1',
         'nuevo-hash-argon2',
+        'mock-tx',
       );
       expect(refreshServiceMock.revocarTodosDeUsuario).toHaveBeenCalledWith(
         'u1',
+        'mock-tx',
       );
+    });
+
+    it('propaga el error si revocarTodosDeUsuario falla dentro de la transacción (EM-037)', async () => {
+      repositoryMock.buscarPorId.mockResolvedValue({
+        idUser: 'u1',
+        passHash: 'hash-actual',
+      });
+      hashServiceMock.verificarPassword.mockImplementation(
+        async (_h: string, pass: string) => pass === 'ClaveActual1!',
+      );
+      hashServiceMock.hashearPassword.mockResolvedValue('nuevo-hash-argon2');
+      refreshServiceMock.revocarTodosDeUsuario.mockRejectedValue(new Error('Fallo de revocación'));
+
+      await expect(
+        service.cambiarPassword('u1', {
+          passwordActual: 'ClaveActual1!',
+          passwordNueva: 'NuevaClaveSuperSegura1!',
+        }),
+      ).rejects.toThrow('Fallo de revocación');
     });
   });
 

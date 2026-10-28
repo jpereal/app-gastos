@@ -105,8 +105,12 @@ export class RefreshRepository {
    * Revoca todas las sesiones activas de un usuario (ej. cambio de contraseña, RF-027).
    * Nota (H-11): Infraestructura transversal consumida en T094.
    */
-  async revocarTodosDeUsuario(idUser: string): Promise<{ count: number }> {
-    return this.prisma.refreshToken.updateMany({
+  async revocarTodosDeUsuario(
+    idUser: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<{ count: number }> {
+    const client = tx ?? this.prisma;
+    return client.refreshToken.updateMany({
       where: {
         idUser,
         revocadoEn: null,
