@@ -456,9 +456,11 @@ revoca la familia completa (D-10).
 | Rotado con normalidad | con valor | `NULL` |
 | Revocado | indiferente | con valor |
 
-**Limpieza.** Los tokens caducados no se borran solos. Un proceso periódico
-elimina los que llevan más de 30 días vencidos. No es crítico en V1 —la tabla
-crece muy despacio— pero conviene que exista antes de abrir el sistema.
+**Limpieza.** Los tokens caducados no se borran solos. **Está previsto** un
+proceso periódico que elimine los que lleven más de 30 días vencidos. No
+existe en la V1 —la tabla crece despacio y las consultas usan el índice
+único del hash— y está registrado como deuda técnica (`plan.md`, anexo A,
+EM-022). Conviene que exista antes de abrir el sistema.
 
 ---
 

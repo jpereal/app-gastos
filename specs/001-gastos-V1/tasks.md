@@ -655,3 +655,4 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-020 | T017 (también T016) | Migración `fk_catalogos_no_action`: las cuatro claves hacia catálogos sin cascada | Renumerar un código en uso falla en el motor | Corregido |
 | EM-023 | T029 | Pruebas de comportamiento contra la base efímera de `esquema.spec.ts` para T021, T022, T023, T026 y T086 | Eliminar una `CHECK`, un disparador, el índice de `lower(email)` o `f_unaccent` rompe la suite | Corregido |
 | EM-017 | T042 (también T093 y T028) | Los DTO de registro y perfil usan `CODIGOS_SEXO` de `@gastos/shared`; una prueba compara `OPCIONES_SEXO` con `d_sexo` | Ningún DTO escribe a mano los códigos de sexo | Corregido |
+| EM-022 | T018 | Limpieza de `refresh_token` registrada como deuda técnica; `data-model.md` §5.4 en futuro. También en `specs/003-gastos-V3/pendientes-futuras-versiones.md` | Ningún documento afirma que exista | Corregido |

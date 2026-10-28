@@ -885,3 +885,9 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   `@gastos/shared` son la fuente para los DTO y la web. La tabla `d_sexo` y la
   siembra se mantienen por separado, para no hacer depender la siembra de la
   construcción del paquete compartido; una prueba vigila que coincidan.
+- **Deuda: limpieza de `refresh_token` (EM-022).** Registrada también en
+  `specs/003-gastos-V3/pendientes-futuras-versiones.md`.
+
+  | Deuda | Origen | Cuándo revisarla |
+  |---|---|---|
+  | Limpieza periódica de tokens de refresco caducados | `data-model.md` §5.4 la prevé (vencidos hace más de 30 días); no existe en la V1. La tabla crece con cada inicio de sesión y refresco, sin efecto en el rendimiento gracias al índice único del hash | Antes de abrir el sistema a usuarios no conocidos / V2. Con varias réplicas, coordinar la ejecución |
