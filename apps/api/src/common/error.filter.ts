@@ -26,9 +26,18 @@ const CODIGOS_ERROR_VALIDOS = new Set<CodigoError>([
   'ERROR_INTERNO',
 ]);
 
+function esErrorParserJson(msg: string): boolean {
+  return (
+    msg.includes('is not valid JSON') ||
+    msg.includes('JSON input') ||
+    msg.includes('in JSON at') ||
+    (msg.startsWith('Unexpected ') && msg.includes('JSON'))
+  );
+}
+
 function traducirMensajeValidacion(msg: string): string {
   // Errores del parser de cuerpo (SyntaxError de JSON.parse, mapeado por Nest a 400)
-  if (msg.includes('JSON')) {
+  if (esErrorParserJson(msg)) {
     return 'El cuerpo de la petición no es un JSON válido';
   }
   // Errores de decodificación de URI en parámetros de ruta (router de Express)

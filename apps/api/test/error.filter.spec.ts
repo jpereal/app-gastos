@@ -265,5 +265,25 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
         warnSpy.mockRestore();
       },
     );
+
+    it("un campo no permitido llamado JSON responde con 'El campo \"JSON\" no está permitido' y no como error de parser (R-3)", () => {
+      const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+      const { host, obtenerResultado } = crearMockHost();
+      const excepcionArray = new BadRequestException(['property JSON should not exist']);
+
+      filter.catch(excepcionArray, host);
+
+      const { statusCode, jsonResponse } = obtenerResultado();
+      expect(statusCode).toBe(HttpStatus.BAD_REQUEST);
+      expect(jsonResponse.codigo).toBe('VALIDACION');
+      expect(jsonResponse.mensaje).toBe("El campo 'JSON' no está permitido");
+
+      const excepcionString = new BadRequestException('property JSON should not exist');
+      filter.catch(excepcionString, host);
+      const resString = obtenerResultado();
+      expect(resString.jsonResponse.mensaje).toBe("El campo 'JSON' no está permitido");
+
+      warnSpy.mockRestore();
+    });
   });
 });
