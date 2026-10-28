@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { Observable, throwError } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 
 import { ErrorAplicacionException } from '../common/error.filter';
 
@@ -74,10 +74,6 @@ export class ThrottleService implements OnModuleDestroy {
     return intentos.length >= LIMITE_INTENTOS_FALLIDOS;
   }
 
-  limpiar(ip: string): void {
-    this.intentosPorIp.delete(ip);
-  }
-
   /**
    * Purga global de todas las IPs cuyas marcas de tiempo han vencido sin esperar a su reconsulta.
    */
@@ -133,8 +129,8 @@ export class ThrottleGuard implements CanActivate {
 }
 
 /**
- * Interceptor que registra fallos de credenciales en ThrottleService o limpia el registro
- * si la autenticación resulta exitosa.
+ * Interceptor que registra fallos de credenciales en ThrottleService ante CREDENCIALES_INVALIDAS.
+ * Un intento exitoso no reinicia el contador de fallos (RN-002, EM-029).
  */
 @Injectable()
 export class ThrottleInterceptor implements NestInterceptor {
@@ -145,9 +141,6 @@ export class ThrottleInterceptor implements NestInterceptor {
     const ip = obtenerIpCliente(req);
 
     return next.handle().pipe(
-      tap(() => {
-        this.throttleService.limpiar(ip);
-      }),
       catchError((err: unknown) => {
         if (
           err instanceof ErrorAplicacionException &&

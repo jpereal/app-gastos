@@ -38,6 +38,8 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
   };
 
   beforeEach(() => {
+    vi.stubEnv('JWT_ACCESS_TTL', '15m');
+    vi.stubEnv('JWT_REFRESH_TTL', '7d');
     throttleService = new ThrottleService();
     throttleGuard = new ThrottleGuard(throttleService);
     throttleInterceptor = new ThrottleInterceptor(throttleService);
@@ -45,6 +47,7 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
 
   afterEach(() => {
     throttleService?.onModuleDestroy();
+    vi.unstubAllEnvs();
   });
 
   it('permite hasta 5 intentos fallidos y bloquea el sexto con 429', () => {
@@ -185,5 +188,86 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
     expect(servicePequeno.estaBloqueado('10.0.0.3', ahora)).toBe(false);
 
     servicePequeno.onModuleDestroy();
+  });
+
+  it('un login correcto no reinicia el contador de fallos: el sexto fallo en un minuto recibe 429 (EM-029)', async () => {
+    const authServiceMock = {
+      autenticar: vi.fn(),
+    } as unknown as AuthService;
+
+    const controller = new AuthController(authServiceMock);
+    const dto: LoginDto = {
+      email: 'usuario@ejemplo.com',
+      password: 'Password123!',
+    };
+    const resMock = {
+      cookie: vi.fn(),
+    } as unknown as Response;
+
+    const simularFallo = async () => {
+      vi.mocked(authServiceMock.autenticar).mockRejectedValueOnce(
+        new ErrorAplicacionException(
+          'CREDENCIALES_INVALIDAS',
+          'El correo o la contraseña no son correctos',
+          HttpStatus.UNAUTHORIZED,
+        ),
+      );
+      const ctx = crearContextoHttp();
+      throttleGuard.canActivate(ctx);
+      try {
+        await lastValueFrom(
+          throttleInterceptor.intercept(ctx, {
+            handle: () => defer(() => controller.autenticar(dto, resMock)),
+          }),
+        );
+      } catch {
+        // 401 esperado
+      }
+    };
+
+    const simularExito = async () => {
+      vi.mocked(authServiceMock.autenticar).mockResolvedValueOnce({
+        perfil: {
+          email: 'usuario@ejemplo.com',
+          nombre: 'Usuario',
+          apellidos: 'Prueba',
+          codSexo: 1,
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          fechaRegistro: new Date().toISOString(),
+        },
+        accessToken: 'tok',
+        refreshToken: 'ref',
+      });
+      const ctx = crearContextoHttp();
+      throttleGuard.canActivate(ctx);
+      await lastValueFrom(
+        throttleInterceptor.intercept(ctx, {
+          handle: () => defer(() => controller.autenticar(dto, resMock)),
+        }),
+      );
+    };
+
+    // 1. 4 fallos
+    for (let i = 0; i < 4; i++) {
+      await simularFallo();
+    }
+
+    // 2. 1 login correcto
+    await simularExito();
+
+    // 3. 1 fallo más (5.º fallo en total en el minuto)
+    await simularFallo();
+
+    // 4. El siguiente intento (6.º) recibe 429 DEMASIADOS_INTENTOS desde el Guard
+    const ctxBloqueado = crearContextoHttp();
+    expect(() => throttleGuard.canActivate(ctxBloqueado)).toThrow(ErrorAplicacionException);
+    try {
+      throttleGuard.canActivate(ctxBloqueado);
+    } catch (err) {
+      const ex = err as ErrorAplicacionException;
+      expect(ex.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect(ex.codigo).toBe('DEMASIADOS_INTENTOS');
+    }
   });
 });
