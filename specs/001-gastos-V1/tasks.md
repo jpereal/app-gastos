@@ -643,4 +643,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-014 | T031 | Mensaje en castellano para JSON mal formado | JSON mal formado → `400` sin texto del parser | 653f1f2 |
 | EM-010 | T062 | `@IsFechaValida` en `fechaGasto` del alta | `2026-02-30` y `2026-13-01` → `400` | 2b8fa9b |
 | EM-010 | T077 | `@IsFechaValida` en `fechaGasto` de la edición | Ídem en la edición | 579608e |
-| EM-034 | T062, T077 | Importe redondeado por encima de `9999999999.99` → `400` en alta y edición | `9999999999.995` → `400`, nunca `500` | Corregido |
+| EM-034 | T062, T077 | Importe redondeado por encima de `9999999999.99` → `400` en alta y edición | `9999999999.995` → `400`, nunca `500` | 6d4a052 |
+| EM-034 | T076 | Pipe de identificador: fuera de rango → `404` indistinguible | `GET /gastos/99999999999999999999` → `404` | Corregido |

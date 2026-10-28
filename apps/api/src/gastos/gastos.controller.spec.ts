@@ -8,6 +8,7 @@ import type { CrearGastoDto } from './dto/crear-gasto.dto';
 import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { crearValidationPipe } from '../common/validation.pipe';
+import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 
 describe('GastosController', () => {
   let controller: GastosController;
@@ -294,16 +295,38 @@ describe('GastosController', () => {
     });
   });
 
-  describe('pipeIdGasto (RF-131, DESIGN.md §4)', () => {
-    it('convierte un parámetro numérico válido', async () => {
-      const resultado = await pipeIdGasto.transform('42', { type: 'param', data: 'id' });
+  describe('pipeIdGasto (RF-131, DESIGN.md §4, EM-034)', () => {
+    it('convierte un parámetro numérico válido (42)', () => {
+      const resultado = pipeIdGasto.transform('42', { type: 'param', data: 'id' });
       expect(resultado).toBe(42);
     });
 
-    it('lanza BadRequestException con mensaje en castellano ante parámetro no numérico', async () => {
-      await expect(
-        pipeIdGasto.transform('abc', { type: 'param', data: 'id' }),
-      ).rejects.toThrow('El identificador del gasto debe ser un número entero');
+    it('lanza BadRequestException con mensaje en castellano ante parámetro no entero (abc, 1.5)', () => {
+      expect(() => pipeIdGasto.transform('abc', { type: 'param', data: 'id' })).toThrow(
+        new BadRequestException('El identificador del gasto debe ser un número entero'),
+      );
+      expect(() => pipeIdGasto.transform('1.5', { type: 'param', data: 'id' })).toThrow(
+        new BadRequestException('El identificador del gasto debe ser un número entero'),
+      );
+    });
+
+    it('lanza 404 NO_ENCONTRADO con MENSAJE_RECURSO_INEXISTENTE para identificador fuera de rango o <= 0 (EM-034)', () => {
+      const casos = ['99999999999999999999', '9223372036854775808', '0', '-5'];
+      for (const valor of casos) {
+        try {
+          pipeIdGasto.transform(valor, { type: 'param', data: 'id' });
+          expect.unreachable(`Debería haber fallado para ${valor}`);
+        } catch (error) {
+          expect(error).toBeInstanceOf(ErrorAplicacionException);
+          const appErr = error as ErrorAplicacionException;
+          expect(appErr.codigo).toBe('NO_ENCONTRADO');
+          expect(appErr.getStatus()).toBe(404);
+          expect(appErr.getResponse()).toEqual({
+            codigo: 'NO_ENCONTRADO',
+            mensaje: MENSAJE_RECURSO_INEXISTENTE,
+          });
+        }
+      }
     });
   });
 });

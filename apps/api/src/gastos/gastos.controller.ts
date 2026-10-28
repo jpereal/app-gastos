@@ -7,7 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  PipeTransform,
   Patch,
   Post,
   Query,
@@ -23,15 +23,25 @@ import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
+import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 
 /**
- * Pipe de transformación y validación del parámetro de ruta id del gasto (RF-131, DESIGN.md §4).
- * Emite un mensaje de dominio claro en castellano si el parámetro no es numérico.
+ * Pipe de transformación y validación del parámetro de ruta id del gasto (RF-131, DESIGN.md §4, EM-034).
+ * Emite un mensaje de dominio claro en castellano si el parámetro no es numérico,
+ * y 404 NO_ENCONTRADO si está fuera del rango seguro o es menor que 1.
  */
-export const pipeIdGasto = new ParseIntPipe({
-  exceptionFactory: () =>
-    new BadRequestException('El identificador del gasto debe ser un número entero'),
-});
+export const pipeIdGasto: PipeTransform<string, number> = {
+  transform(valor: string): number {
+    if (!/^-?\d+$/.test(valor)) {
+      throw new BadRequestException('El identificador del gasto debe ser un número entero');
+    }
+    const id = Number(valor);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      throw new ErrorAplicacionException('NO_ENCONTRADO', MENSAJE_RECURSO_INEXISTENTE, HttpStatus.NOT_FOUND);
+    }
+    return id;
+  },
+};
 
 /**
  * Controlador HTTP para operaciones de gastos (openapi.yaml, CONVENTIONS.md §3).
