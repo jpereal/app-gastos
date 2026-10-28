@@ -239,4 +239,31 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
     warnSpy.mockRestore();
     errorSpy.mockRestore();
   });
+
+  describe('errores del parser JSON y URI (EM-014)', () => {
+    it.each(['{"a":', '{a:1}', '{"a":1,}'])(
+      'traduce el error de JSON.parse("%s") a mensaje en castellano',
+      (jsonInvalido) => {
+        let mensajeError = '';
+        try {
+          JSON.parse(jsonInvalido);
+        } catch (e) {
+          mensajeError = (e as Error).message;
+        }
+
+        const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+        const { host, obtenerResultado } = crearMockHost();
+        const excepcion = new BadRequestException(mensajeError);
+
+        filter.catch(excepcion, host);
+
+        const { statusCode, jsonResponse } = obtenerResultado();
+        expect(statusCode).toBe(HttpStatus.BAD_REQUEST);
+        expect(jsonResponse.codigo).toBe('VALIDACION');
+        expect(jsonResponse.mensaje).toBe('El cuerpo de la petición no es un JSON válido');
+
+        warnSpy.mockRestore();
+      },
+    );
+  });
 });

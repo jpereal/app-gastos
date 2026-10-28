@@ -416,4 +416,19 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(json).toEqual(categoriasMock);
     });
   });
+  describe('Errores de parser JSON y ruta mal formada (EM-014)', () => {
+    it('POST con JSON mal formado devuelve 400 VALIDACION con mensaje en castellano', async () => {
+      const res = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"a":',
+      });
+      expect(res.status).toBe(HttpStatus.BAD_REQUEST);
+      const json = await res.json();
+      expect(json.codigo).toBe('VALIDACION');
+      expect(json.mensaje).toBe('El cuerpo de la petición no es un JSON válido');
+      expect(json.idCorrelacion).toBeDefined();
+    });
+
+  });
 });

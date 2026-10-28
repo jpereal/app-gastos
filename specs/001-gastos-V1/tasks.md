@@ -639,4 +639,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-007 | T008 | `PORT`, si está presente, debe ser un entero entre 1 y 65535 | Un `PORT` no válido hace fallar el arranque con un mensaje que lo nombra | 072cbe8 |
 | EM-015 | T013 | `app.enableShutdownHooks()` en `main.ts` | `docker stop` de la imagen de la API termina en menos de 2 s, sin `SIGKILL` | ac42352 |
 | EM-011 | T031 | Un `403` convertido en `404` lleva el código y el mensaje de recurso inexistente | Un `403` es indistinguible de un gasto inexistente | 28b4500 |
-| EM-012 | T031 | `4xx` registrados como `warn` sin traza; `5xx` como `error` con traza | Nivel según estado, siempre con `idCorrelacion` | Corregido |
+| EM-012 | T031 | `4xx` registrados como `warn` sin traza; `5xx` como `error` con traza | Nivel según estado, siempre con `idCorrelacion` | e0427cd |
+| EM-014 | T031 | Mensaje en castellano para JSON mal formado | JSON mal formado → `400` sin texto del parser | Corregido |

@@ -821,5 +821,8 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   - Un `403` sale como `404` con el código y el mensaje de recurso inexistente.
   - Los `4xx` se registran como `warn` sin traza y los `5xx` como `error` con
     traza.
+  - Los errores del parser JSON se traducen a castellano en
+    `traducirMensajeValidacion`, reconociéndolos por su texto, porque Nest no
+    conserva la causa.
 
 

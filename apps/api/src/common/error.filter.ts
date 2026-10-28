@@ -27,6 +27,10 @@ const CODIGOS_ERROR_VALIDOS = new Set<CodigoError>([
 ]);
 
 function traducirMensajeValidacion(msg: string): string {
+  // Errores del parser de cuerpo (SyntaxError de JSON.parse, mapeado por Nest a 400)
+  if (msg.includes('JSON')) {
+    return 'El cuerpo de la petición no es un JSON válido';
+  }
   if (msg.includes('should not exist')) {
     const prop = msg.match(/property (.*) should not exist/)?.[1];
     return prop ? `El campo '${prop}' no está permitido` : 'Campo no permitido en la petición';
