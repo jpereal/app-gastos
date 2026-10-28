@@ -199,4 +199,44 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
 
     errorSpy.mockRestore();
   });
+
+  it('registra los 4xx como warn sin traza y con idCorrelacion (EM-012)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const badRequest = new BadRequestException('Petición incorrecta');
+
+    filter.catch(badRequest, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+    expect(statusCode).toBe(HttpStatus.BAD_REQUEST);
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0].length).toBe(1);
+    expect(warnSpy.mock.calls[0][0]).toContain(jsonResponse.idCorrelacion);
+    expect(errorSpy).not.toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  it('registra los 5xx como error con traza y con idCorrelacion (EM-012)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const errorGenerico = new Error('Fallo inesperado del sistema');
+
+    filter.catch(errorGenerico, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+    expect(statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy.mock.calls[0][0]).toContain(jsonResponse.idCorrelacion);
+    expect(errorSpy.mock.calls[0][1]).toBeDefined();
+    expect(warnSpy).not.toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
 });

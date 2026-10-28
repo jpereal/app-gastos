@@ -819,5 +819,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   EM-004).
 - **Filtro de errores (EM-011, EM-012, EM-014).**
   - Un `403` sale como `404` con el código y el mensaje de recurso inexistente.
+  - Los `4xx` se registran como `warn` sin traza y los `5xx` como `error` con
+    traza.
 
 

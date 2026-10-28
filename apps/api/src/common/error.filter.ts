@@ -144,10 +144,12 @@ export class ErrorFilter implements ExceptionFilter {
     // Registrar traza técnica completa únicamente en el servidor, vinculada al idCorrelacion
     const traza = exception instanceof Error ? exception.stack : JSON.stringify(exception);
     const mensajeDetallado = exception instanceof Error ? exception.message : String(exception);
-    this.logger.error(
-      `[${idCorrelacion}] ${request?.method ?? 'UNKNOWN'} ${request?.url ?? ''} - ${status} ${codigo}: ${mensajeDetallado}`,
-      traza,
-    );
+    const linea = `[${idCorrelacion}] ${request?.method ?? 'UNKNOWN'} ${request?.url ?? ''} - ${status} ${codigo}: ${mensajeDetallado}`;
+    if (status >= 500) {
+      this.logger.error(linea, traza);
+    } else {
+      this.logger.warn(linea);
+    }
 
     const cuerpoRespuesta: ErrorRespuesta = {
       codigo,
