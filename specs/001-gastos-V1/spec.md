@@ -1,10 +1,15 @@
 # Especificación funcional — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.4.0
+**Versión:** 1.5.0
 **Fecha:** 2026-09-28
 **Estado:** lista para planificación
 
+> **Cambios en 1.5.0** — Se aclara que cualquier letra, con o sin tilde y de
+> cualquier alfabeto, satisface RN-001, y que el límite de RN-002 se aplica
+> también a la verificación de la contraseña actual dentro del perfil
+> (correcciones EM-036 y EM-029).
+>
 > **Cambios en 1.4.0** — Se cierra CA-01: el catálogo de categorías queda
 > definido y el icono pasa al frontend.
 >
@@ -349,8 +354,8 @@ final del ciclo sin bloquear a las anteriores.
 
 | ID | Regla |
 |---|---|
-| **RN-001** | Una contraseña válida tiene entre 8 y 64 caracteres e incluye al menos: una letra, un número y un carácter especial. No se distingue entre mayúsculas y minúsculas a efectos de este requisito: basta con que haya una letra, sea del tipo que sea. Se consideran caracteres especiales los no alfanuméricos imprimibles del conjunto ASCII. Los espacios iniciales y finales se descartan; los intermedios son válidos. |
-| **RN-002** | Se admiten como máximo 5 intentos de autenticación fallidos por minuto desde un mismo origen de red. |
+| **RN-001** | Una contraseña válida tiene entre 8 y 64 caracteres e incluye al menos: una letra, un número y un carácter especial. No se distingue entre mayúsculas y minúsculas a efectos de este requisito: basta con que haya una letra, sea del tipo que sea, con o sin tilde y de cualquier alfabeto (por ejemplo, `ñ`, `á` o `ç` cuentan como letra). Se consideran caracteres especiales los no alfanuméricos imprimibles del conjunto ASCII. Los espacios iniciales y finales se descartan; los intermedios son válidos. |
+| **RN-002** | Se admiten como máximo 5 intentos de autenticación fallidos por minuto desde un mismo origen de red. Un intento correcto no reinicia la cuenta. La verificación de la contraseña actual que exigen el cambio de contraseña y la eliminación de cuenta admite como máximo 5 fallos por minuto para una misma cuenta. |
 | **RN-003** | Los indicadores se calculan sobre el año natural y el mes natural en curso, según la fecha del gasto. |
 | **RN-004** | La jerarquía de categorías tiene tres niveles. El primero es obligatorio en todo gasto; el segundo y el tercero son opcionales. |
 | **RN-005** | El catálogo de categorías lo define el sistema. En V1 no existen categorías creadas por la persona usuaria. |
@@ -377,6 +382,7 @@ final del ciclo sin bloquear a las anteriores.
 | Dos pestañas abiertas y se cierra sesión en una | La otra requiere autenticación en su siguiente operación (**RF-026**). |
 | Se elimina un gasto desde una pestaña y se intenta abrir desde otra | Se responde como si no existiera (**RF-097**). |
 | Se solicita la eliminación de la cuenta con la contraseña incorrecta | No se elimina nada y se informa del fallo (**RF-121**). |
+| Se introduce mal la contraseña actual más de 5 veces en un minuto al cambiarla o al eliminar la cuenta | Se rechazan los siguientes intentos hasta que pase el minuto, con el mensaje de demasiados intentos (**RN-002**) |
 | Se pulsa dos veces seguidas el guardado de un gasto | Se registra un único gasto. |
 | Importe con más de dos decimales | Se redondea a dos decimales y se registra el valor redondeado (**RF-075**, **RN-012**). |
 | Se filtra por una categoría de nivel 1 | Aparecen también los gastos clasificados en sus niveles 2 y 3 (**RF-062**, **RN-013**). |
