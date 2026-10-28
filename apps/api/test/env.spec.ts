@@ -132,6 +132,18 @@ describe('T008 · validarEntorno (EM-005)', () => {
     ).toThrowError(/JWT_REFRESH_TTL/);
   });
 
+  it('falla si JWT_ACCESS_TTL es "0m" con mensaje que nombra la variable (EM-040)', () => {
+    expect(() =>
+      validarEntorno({ ...entornoValido(), JWT_ACCESS_TTL: '0m' }),
+    ).toThrowError(/JWT_ACCESS_TTL/);
+  });
+
+  it('falla si JWT_REFRESH_TTL es "0d" con mensaje que nombra la variable (EM-040)', () => {
+    expect(() =>
+      validarEntorno({ ...entornoValido(), JWT_REFRESH_TTL: '0d' }),
+    ).toThrowError(/JWT_REFRESH_TTL/);
+  });
+
   it('no lanza si las variables opcionales están ausentes', () => {
     const env = entornoValido();
     delete env.CATALOGOS_MAX_AGE;
@@ -162,6 +174,19 @@ describe('parsearDuracionMs', () => {
   it('convierte "900" sin unidad como segundos a 900000', () => {
     expect(parsearDuracionMs('900')).toBe(900_000);
   });
+
+  it('convierte "1s" al mínimo válido de 1000', () => {
+    expect(parsearDuracionMs('1s')).toBe(1000);
+  });
+
+  it.each(['0', '0s', '0m', '0h', '0d'])(
+    'rechaza duración de cero "%s" con mensaje que nombra la variable y contiene "mayor que cero"',
+    (ceroVal) => {
+      expect(() => parsearDuracionMs(ceroVal, 'MI_VARIABLE')).toThrowError(
+        /Formato de MI_VARIABLE no válido: ".*"\. La duración debe ser mayor que cero/,
+      );
+    },
+  );
 
   it.each(['', 'abc', '1.5h', '-5m'])(
     'lanza error ante valor no interpretable "%s"',

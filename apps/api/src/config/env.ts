@@ -23,7 +23,7 @@ const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
 
 /**
  * Convierte expresiones de tiempo tipo '15m', '7d', '24h', '60s' o segundos numéricos
- * a milisegundos de forma estricta (H-06, H-09).
+ * a milisegundos de forma estricta, siempre mayores que cero (H-06, H-09).
  * Falla de forma ruidosa si el valor no es interpretable.
  */
 export function parsearDuracionMs(duracion: string, nombreVariable = 'duración'): number {
@@ -39,6 +39,12 @@ export function parsearDuracionMs(duracion: string, nombreVariable = 'duración'
   }
 
   const valor = parseInt(match[1], 10);
+  if (valor === 0) {
+    throw new Error(
+      `Formato de ${nombreVariable} no válido: "${duracion}". La duración debe ser mayor que cero`,
+    );
+  }
+
   const unidad = match[2];
 
   switch (unidad) {

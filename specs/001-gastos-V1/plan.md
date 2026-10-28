@@ -870,4 +870,5 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 ### A.5 Base de datos y pruebas (bloque 5)
 
 - **Validación del entorno (EM-005, EM-040).** `test/env.spec.ts` cubre
-  `validarEntorno` y `parsearDuracionMs`.
+  `validarEntorno` y `parsearDuracionMs`. Las duraciones de los TTL deben ser
+  mayores que cero; una duración de cero hace fallar el arranque.
