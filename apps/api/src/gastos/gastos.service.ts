@@ -71,6 +71,16 @@ export function esImporteEstrictamentePositivo(importeRedondeado: string): boole
   return centimos > 0n;
 }
 
+export const IMPORTE_MAXIMO_CENTIMOS = 999_999_999_999n; // 9.999.999.999,99 (NUMERIC(12,2), data-model.md §4)
+
+export function superaImporteMaximo(importeRedondeado: string): boolean {
+  const limpio = importeRedondeado.trim();
+  const sinSigno = limpio.startsWith('-') ? limpio.slice(1) : limpio;
+  const [enteros, decimales = ''] = sinSigno.split('.');
+  const centimos = BigInt(enteros || '0') * 100n + BigInt((decimales + '00').slice(0, 2));
+  return centimos > IMPORTE_MAXIMO_CENTIMOS;
+}
+
 @Injectable()
 export class GastosService {
   constructor(
@@ -104,6 +114,13 @@ export class GastosService {
       throw new ErrorAplicacionException(
         'VALIDACION',
         'El importe debe ser estrictamente mayor que cero',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (superaImporteMaximo(importeRedondeado)) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El importe no puede superar 9.999.999.999,99',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -271,6 +288,13 @@ export class GastosService {
         throw new ErrorAplicacionException(
           'VALIDACION',
           'El importe debe ser estrictamente mayor que cero',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      if (superaImporteMaximo(importeRedondeado)) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'El importe no puede superar 9.999.999.999,99',
           HttpStatus.BAD_REQUEST,
         );
       }

@@ -825,6 +825,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
     `traducirMensajeValidacion`, reconociéndolos por su texto, porque Nest no
     conserva la causa.
 - **Validación de fechas e importes (EM-010, EM-034).** `fechaGasto` usa
-  `@IsFechaValida` en alta y edición, como ya hacían las consultas.
+  `@IsFechaValida` en alta y edición, como ya hacían las consultas. El importe
+  redondeado no puede superar `9999999999.99` (`NUMERIC(12,2)`).
 
 

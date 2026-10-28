@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-import { GastosService, obtenerFechaActual } from './gastos.service';
+import { GastosService, obtenerFechaActual, superaImporteMaximo } from './gastos.service';
 import type { GastosRepository } from './gastos.repository';
 import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
@@ -68,6 +68,16 @@ describe('GastosService', () => {
       authRepoMock as unknown as AuthRepository,
       catalogosRepoMock as unknown as CatalogosRepository,
     );
+  });
+
+  describe('superaImporteMaximo', () => {
+    it('devuelve false para el importe máximo 9999999999.99', () => {
+      expect(superaImporteMaximo('9999999999.99')).toBe(false);
+    });
+
+    it('devuelve true para un importe que supera el máximo (10000000000.00)', () => {
+      expect(superaImporteMaximo('10000000000.00')).toBe(true);
+    });
   });
 
   describe('crear', () => {
@@ -192,6 +202,62 @@ describe('GastosService', () => {
       ).rejects.toThrow(ErrorAplicacionException);
 
       expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('rechaza con 400 VALIDACION un importe que supera el maximo tras redondear (9999999999.995 -> 10000000000.00) sin llamar al repositorio (EM-034)', async () => {
+      await expect(
+        service.crear(idUsuario, {
+          dscGasto: 'Gasto desorbitado',
+          valueGasto: '9999999999.995',
+          fechaGasto: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          response: {
+            codigo: 'VALIDACION',
+            mensaje: 'El importe no puede superar 9.999.999.999,99',
+          },
+        }),
+      );
+
+      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('acepta y guarda 9999999999.99 cuando el importe 9999999999.994 redondea hacia abajo al maximo (EM-034)', async () => {
+      gastosRepoMock.crear.mockResolvedValue({
+        idGasto: 1,
+        dscGasto: 'Gasto en el límite',
+        valueGasto: '9999999999.99',
+        codMoneda: 'EUR',
+        fechaGasto: '2026-10-15',
+        codCategoria: 10,
+        categoria: {
+          codN1: 1,
+          dscN1: 'Alimentación',
+          codN2: 10,
+          dscN2: 'Supermercado',
+          codN3: null,
+          dscN3: null,
+        },
+        createdAt: '2026-10-15T10:00:00.000Z',
+        updatedAt: '2026-10-15T10:00:00.000Z',
+      });
+
+      const res = await service.crear(idUsuario, {
+        dscGasto: 'Gasto en el límite',
+        valueGasto: '9999999999.994',
+        fechaGasto: '2026-10-15',
+        codCategoria: 10,
+      });
+
+      expect(gastosRepoMock.crear).toHaveBeenCalledWith(
+        idUsuario,
+        expect.objectContaining({
+          valueGasto: '9999999999.99',
+        }),
+      );
+      expect(res.valueGasto).toBe('9999999999.99');
     });
 
     it('redondea importe con más de dos decimales usando ROUND_HALF_UP (2.345 -> 2.35) antes de insertar (RN-012)', async () => {
@@ -495,6 +561,22 @@ describe('GastosService', () => {
       await expect(
         service.actualizar(idUsuario, 10, { dscGasto: 'Nuevo' }),
       ).rejects.toThrow(ErrorAplicacionException);
+    });
+
+    it('rechaza con 400 VALIDACION un importe que supera el maximo tras redondear al actualizar (EM-034)', async () => {
+      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 10, { valueGasto: '9999999999.995' }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          response: {
+            codigo: 'VALIDACION',
+            mensaje: 'El importe no puede superar 9.999.999.999,99',
+          },
+        }),
+      );
+      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
     it('un objeto vacío sin campos produce VALIDACION 400', async () => {
