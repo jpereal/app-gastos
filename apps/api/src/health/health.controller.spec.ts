@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { HealthController } from './health.controller';
 import { HealthService } from './health.service';
 import type { PrismaService } from '../prisma/prisma.service';
 
-describe('HealthController (T106, plan.md §11)', () => {
+describe('HealthController (T106, plan.md §11, EM-039)', () => {
   let controller: HealthController;
   let service: HealthService;
   let prismaMock: {
@@ -18,10 +19,19 @@ describe('HealthController (T106, plan.md §11)', () => {
     controller = new HealthController(service);
   });
 
-  it('GET /health devuelve estado ok y bbdd ok cuando la base de datos responde', async () => {
+  it('estado() (vida) devuelve { estado: "ok" } sin llamar a la base de datos', () => {
+    const res = controller.estado();
+
+    expect(res).toEqual({
+      estado: 'ok',
+    });
+    expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('disponibilidad() devuelve { estado: "ok", bbdd: "ok" } cuando la base de datos responde', async () => {
     prismaMock.$queryRaw.mockResolvedValue([{ '?column?': 1 }]);
 
-    const res = await controller.estado();
+    const res = await controller.disponibilidad();
 
     expect(res).toEqual({
       estado: 'ok',
@@ -30,15 +40,12 @@ describe('HealthController (T106, plan.md §11)', () => {
     expect(prismaMock.$queryRaw).toHaveBeenCalled();
   });
 
-  it('GET /health devuelve estado ok y bbdd error cuando la base de datos no responde', async () => {
+  it('disponibilidad() lanza ServiceUnavailableException cuando la base de datos no responde', async () => {
     prismaMock.$queryRaw.mockRejectedValue(new Error('Fallo de conexión'));
 
-    const res = await controller.estado();
-
-    expect(res).toEqual({
-      estado: 'ok',
-      bbdd: 'error',
-    });
+    await expect(controller.disponibilidad()).rejects.toThrow(
+      ServiceUnavailableException,
+    );
     expect(prismaMock.$queryRaw).toHaveBeenCalled();
   });
 });

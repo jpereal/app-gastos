@@ -811,6 +811,17 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 
 ### A.3 API de gastos, errores y salud (bloque 3)
 
+- **Sondas (EM-039).** Sustituye la frase de §11 *"La API expone `GET /health`
+  para las sondas de vida y disponibilidad"*:
+  - `GET /api/health` es la sonda de **vida**: responde `200 {"estado":"ok"}`
+    sin consultar la base.
+  - `GET /api/health/ready` es la de **disponibilidad**: `SELECT 1`, y `503` con
+    la envoltura de error si la base no responde.
+
+  En un orquestador, la de vida decide los reinicios y la de disponibilidad el
+  tráfico. Nunca usar `/health/ready` como sonda de vida: una caída de la base,
+  o la reanudación de Neon tras suspenderse, reiniciaría todas las réplicas en
+  bucle. La fila de deuda de §13 sobre `bbdd: "error"` queda superada.
 - **Apagado ordenado (EM-015).** `main.ts` activa `enableShutdownHooks()`. En la
   imagen, `node` es el PID 1 y sin manejador ignoraría `SIGTERM`; con él, Nest
   cierra Prisma y termina al recibir la señal.

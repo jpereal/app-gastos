@@ -644,4 +644,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-010 | T062 | `@IsFechaValida` en `fechaGasto` del alta | `2026-02-30` y `2026-13-01` → `400` | 2b8fa9b |
 | EM-010 | T077 | `@IsFechaValida` en `fechaGasto` de la edición | Ídem en la edición | 579608e |
 | EM-034 | T062, T077 | Importe redondeado por encima de `9999999999.99` → `400` en alta y edición | `9999999999.995` → `400`, nunca `500` | 6d4a052 |
-| EM-034 | T076 | Pipe de identificador: fuera de rango → `404` indistinguible | `GET /gastos/99999999999999999999` → `404` | Corregido |
+| EM-034 | T076 | Pipe de identificador: fuera de rango → `404` indistinguible | `GET /gastos/99999999999999999999` → `404` | de381e6 |
+| EM-039 | T106 | `GET /health` es sonda de vida (sin base de datos); nueva `GET /health/ready` de disponibilidad con `503`. Contrato actualizado. Sustituye el cuerpo citado en el criterio de T107 | `/health` `200` siempre; `/health/ready` `503` si la base falla | Corregido |

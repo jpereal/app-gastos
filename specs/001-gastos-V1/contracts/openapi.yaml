@@ -720,11 +720,36 @@ paths:
     get:
       tags: [sistema]
       operationId: estado
-      summary: Sonda de vida y disponibilidad
+      summary: Sonda de vida
+      description: |
+        Responde mientras el proceso esté vivo. No consulta la base de datos:
+        un fallo de la base no debe provocar el reinicio del servicio.
       security: []
       responses:
         '200':
-          description: El servicio responde
+          description: El proceso está vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum: [ok]
+                required: [estado]
+
+  /health/ready:
+    get:
+      tags: [sistema]
+      operationId: disponibilidad
+      summary: Sonda de disponibilidad
+      description: |
+        Comprueba la conexión con la base de datos. `503` si no responde: el
+        servicio no debe recibir tráfico.
+      security: []
+      responses:
+        '200':
+          description: El servicio puede atender peticiones
           content:
             application/json:
               schema:
@@ -735,8 +760,10 @@ paths:
                     enum: [ok]
                   bbdd:
                     type: string
-                    enum: [ok, error]
+                    enum: [ok]
                 required: [estado, bbdd]
+        '503':
+          $ref: '#/components/responses/ErrorInterno'
 
 components:
 

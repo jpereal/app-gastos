@@ -1,13 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
-export interface EstadoRespuesta {
+export interface EstadoVida {
   estado: 'ok';
-  bbdd: 'ok' | 'error';
+}
+
+export interface EstadoDisponibilidad {
+  estado: 'ok';
+  bbdd: 'ok';
 }
 
 /**
- * Servicio para verificar el estado de disponibilidad del sistema y la base de datos (T106, plan.md §11).
+ * Servicio para verificar el estado de vida y disponibilidad del sistema (T106, plan.md §11, EM-039).
  */
 @Injectable()
 export class HealthService {
@@ -15,7 +19,13 @@ export class HealthService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async comprobarEstado(): Promise<EstadoRespuesta> {
+  comprobarVida(): EstadoVida {
+    return {
+      estado: 'ok',
+    };
+  }
+
+  async comprobarDisponibilidad(): Promise<EstadoDisponibilidad> {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
       return {
@@ -27,10 +37,7 @@ export class HealthService {
         'Error al comprobar la conexión con la base de datos en health check',
         error,
       );
-      return {
-        estado: 'ok',
-        bbdd: 'error',
-      };
+      throw new ServiceUnavailableException();
     }
   }
 }

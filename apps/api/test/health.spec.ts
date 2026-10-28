@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -23,8 +23,9 @@ import { AppModule } from '../src/app.module';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
+import { PrismaService } from '../src/prisma/prisma.service';
 
-describe('T106 · Sonda de estado GET /health (plan.md §11, openapi.yaml)', () => {
+describe('T106 · Sondas de vida y disponibilidad (plan.md §11, openapi.yaml, EM-039)', () => {
   let app: INestApplication;
   let originUrl: string;
 
@@ -50,13 +51,35 @@ describe('T106 · Sonda de estado GET /health (plan.md §11, openapi.yaml)', () 
     }
   });
 
-  it('GET /api/health responde HTTP 200 con estado ok y bbdd ok sin requerir autenticación (openapi.yaml)', async () => {
+  it('GET /api/health responde HTTP 200 con { estado: "ok" } (sonda de vida)', async () => {
     const res = await fetch(`${originUrl}/api/health`);
 
     expect(res.status).toBe(200);
+    const json = (await res.json()) as { estado: string };
+    expect(json).toEqual({ estado: 'ok' });
+  });
+
+  it('GET /api/health/ready responde HTTP 200 con { estado: "ok", bbdd: "ok" } cuando la base de datos responde', async () => {
+    const res = await fetch(`${originUrl}/api/health/ready`);
+
+    expect(res.status).toBe(200);
     const json = (await res.json()) as { estado: string; bbdd: string };
-    expect(json.estado).toBe('ok');
-    expect(json.bbdd).toBe('ok');
+    expect(json).toEqual({ estado: 'ok', bbdd: 'ok' });
+  });
+
+  it('GET /api/health/ready responde HTTP 503 con envoltura de error cuando la base de datos no responde', async () => {
+    const prisma = app.get(PrismaService);
+    const spy = vi.spyOn(prisma, '$queryRaw').mockRejectedValueOnce(new Error('Fallo de conexión'));
+
+    const res = await fetch(`${originUrl}/api/health/ready`);
+
+    expect(res.status).toBe(503);
+    const json = (await res.json()) as { codigo: string; mensaje: string; idCorrelacion: string };
+    expect(json.codigo).toBe('ERROR_INTERNO');
+    expect(json.mensaje).toBe('Ha ocurrido un error. Inténtalo de nuevo más tarde');
+    expect(json.idCorrelacion).toBeDefined();
+
+    spy.mockRestore();
   });
 
   it('GET /health en la raíz devuelve 404 al estar la API unificada bajo el prefijo /api', async () => {
