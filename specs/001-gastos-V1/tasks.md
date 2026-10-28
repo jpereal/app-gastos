@@ -652,3 +652,4 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-033 | T075 (también T069 y T062) | "Hoy" es la fecha del dispositivo (`shared/fechas.ts`) en formulario e indicadores; la API rechaza solo lo futuro en UTC+14. `spec.md` 1.6.0 | Sin `Europe/Madrid` en el código; formulario e indicadores usan el reloj del dispositivo | 3cf5cf6 |
 | EM-005 | T008 | Prueba automatizada de `validarEntorno` y `parsearDuracionMs` en `test/env.spec.ts` | Falta, vacío o TTL inválido → `validarEntorno` lanza nombrando la variable | Corregido |
 | EM-040 | T008 | `parsearDuracionMs` rechaza una duración de cero | Un TTL de cero, con o sin unidad, hace fallar el arranque nombrando la variable | Corregido |
+| EM-020 | T017 (también T016) | Migración `fk_catalogos_no_action`: las cuatro claves hacia catálogos sin cascada | Renumerar un código en uso falla en el motor | Corregido |

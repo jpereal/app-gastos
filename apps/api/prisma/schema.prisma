@@ -70,8 +70,8 @@ model Usuario {
   updatedAt     DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
   sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo], onDelete: NoAction, onUpdate: NoAction)
-  pais          Pais           @relation(fields: [codPais], references: [codPais])
-  moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda])
+  pais          Pais           @relation(fields: [codPais], references: [codPais], onDelete: NoAction, onUpdate: NoAction)
+  moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
   gastos        Gasto[]
   refreshTokens RefreshToken[]
 
@@ -90,8 +90,8 @@ model Gasto {
   updatedAt    DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
 
   usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
-  moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda])
-  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria])
+  moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
+  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([idUser, fechaGasto(sort: Desc), createdAt(sort: Desc), idGasto(sort: Desc)], map: "idx_gasto_usuario_orden")
   @@map("f_gasto")

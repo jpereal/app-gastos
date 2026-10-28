@@ -869,6 +869,11 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 
 ### A.5 Base de datos y pruebas (bloque 5)
 
+- **Claves foráneas hacia catálogos (EM-020).** Las seis claves hacia
+  catálogos (`cod_padre`, `cod_sexo`, `cod_pais`, las dos `cod_moneda` y
+  `cod_categoria`) son `ON DELETE NO ACTION ON UPDATE NO ACTION`. Renumerar un
+  código en uso falla en el motor, de modo que la regla de códigos permanentes
+  no depende solo de la disciplina. Migración `fk_catalogos_no_action`.
 - **Validación del entorno (EM-005, EM-040).** `test/env.spec.ts` cubre
   `validarEntorno` y `parsearDuracionMs`. Las duraciones de los TTL deben ser
   mayores que cero; una duración de cero hace fallar el arranque.

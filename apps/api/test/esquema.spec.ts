@@ -167,14 +167,21 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresTriggers).toContain('trg_usuario_auditoria');
   });
 
-  it('debe tener acciones referenciales NO ACTION en claves foráneas opcionales de catálogo', async () => {
+  it('debe tener acciones referenciales NO ACTION en todas las claves foráneas hacia catálogos', async () => {
     const fkeys = await testClient.$queryRaw<Array<{ conname: string; confdeltype: string; confupdtype: string }>>`
       SELECT conname, confdeltype, confupdtype
       FROM pg_constraint
-      WHERE conname IN ('d_categoria_cod_padre_fkey', 'f_usuario_cod_sexo_fkey')
+      WHERE conname IN (
+        'd_categoria_cod_padre_fkey',
+        'f_usuario_cod_sexo_fkey',
+        'f_usuario_cod_pais_fkey',
+        'f_usuario_cod_moneda_fkey',
+        'f_gasto_cod_moneda_fkey',
+        'f_gasto_cod_categoria_fkey'
+      )
     `;
 
-    expect(fkeys).toHaveLength(2);
+    expect(fkeys).toHaveLength(6);
     for (const fk of fkeys) {
       expect(fk.confdeltype).toBe('a'); // 'a' = NO ACTION
       expect(fk.confupdtype).toBe('a'); // 'a' = NO ACTION
