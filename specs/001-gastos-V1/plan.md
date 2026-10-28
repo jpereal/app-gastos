@@ -817,5 +817,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 - **Entorno (EM-007).** `PORT` es opcional; si está presente, debe ser un entero
   entre 1 y 65535. Completa la tabla de §9, que no lo listaba (ver también
   EM-004).
+- **Filtro de errores (EM-011, EM-012, EM-014).**
+  - Un `403` sale como `404` con el código y el mensaje de recurso inexistente.
 
 

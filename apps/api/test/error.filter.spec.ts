@@ -121,6 +121,24 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
     expect(statusCode).toBe(HttpStatus.NOT_FOUND);
     expect(statusCode).not.toBe(HttpStatus.FORBIDDEN);
     expect(jsonResponse.codigo).toBe('NO_ENCONTRADO');
+    expect(jsonResponse.mensaje).toBe('El recurso solicitado no existe');
+
+    errorSpy.mockRestore();
+  });
+
+  it('new ForbiddenException() sin argumentos sale como 404 NO_ENCONTRADO con mensaje de recurso inexistente (EM-011)', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const { host, obtenerResultado } = crearMockHost();
+    const error403 = new ForbiddenException();
+
+    filter.catch(error403, host);
+
+    const { statusCode, jsonResponse } = obtenerResultado();
+
+    expect(statusCode).toBe(HttpStatus.NOT_FOUND);
+    expect(jsonResponse.codigo).toBe('NO_ENCONTRADO');
+    expect(jsonResponse.mensaje).toBe('El recurso solicitado no existe');
+    expect(JSON.stringify(jsonResponse)).not.toContain('Forbidden');
 
     errorSpy.mockRestore();
   });

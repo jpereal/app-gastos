@@ -6,7 +6,7 @@ import { ResumenRepository } from './resumen.repository';
 import { ListaRepository } from './lista.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
-import { ErrorAplicacionException } from '../common/error.filter';
+import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 import type { CrearGastoDto } from './dto/crear-gasto.dto';
 import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
@@ -221,7 +221,7 @@ export class GastosService {
     if (!gasto) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
-        'El recurso solicitado no existe',
+        MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
       );
     }
@@ -249,7 +249,7 @@ export class GastosService {
     if (!gastoActual) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
-        'El recurso solicitado no existe',
+        MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
       );
     }
@@ -351,7 +351,7 @@ export class GastosService {
     if (!eliminado) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
-        'El recurso solicitado no existe',
+        MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
       );
     }

@@ -11,6 +11,8 @@ import { randomBytes } from 'crypto';
 
 import type { CodigoError, ErrorRespuesta } from '@gastos/shared';
 
+export const MENSAJE_RECURSO_INEXISTENTE = 'El recurso solicitado no existe';
+
 const CODIGOS_ERROR_VALIDOS = new Set<CodigoError>([
   'VALIDACION',
   'CREDENCIALES_INVALIDAS',
@@ -91,6 +93,7 @@ export class ErrorFilter implements ExceptionFilter {
       const res = exception.getResponse();
 
       // Principio I / Contrato OpenAPI: No se devuelve 403 en ningún punto
+      const eraProhibido = status === HttpStatus.FORBIDDEN;
       if (status === HttpStatus.FORBIDDEN) {
         status = HttpStatus.NOT_FOUND;
       }
@@ -129,6 +132,11 @@ export class ErrorFilter implements ExceptionFilter {
           mensaje = status === HttpStatus.NOT_FOUND && res.startsWith('Cannot ')
             ? 'No se ha encontrado el recurso solicitado'
             : res;
+        }
+
+        if (eraProhibido) {
+          codigo = 'NO_ENCONTRADO';
+          mensaje = MENSAJE_RECURSO_INEXISTENTE;
         }
       }
     }
