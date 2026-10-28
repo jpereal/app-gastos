@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
-import type { RegistroPeticion } from '@gastos/shared';
+import { CODIGOS_SEXO, type RegistroPeticion } from '@gastos/shared';
 
 import {
   TieneLetra,
@@ -59,7 +59,7 @@ export class RegistroDto implements RegistroPeticion {
 
   @IsOptional()
   @IsInt({ message: 'El código de sexo debe ser un número entero' })
-  @IsIn([1, 2, 3], { message: 'El código de sexo debe ser 1 (Mujer), 2 (Hombre) o 3 (Otro)' })
+  @IsIn(CODIGOS_SEXO, { message: 'El código de sexo debe ser 1 (Mujer), 2 (Hombre) o 3 (Otro)' })
   codSexo?: number | null;
 
   @Transform(({ value }: { value: unknown }) =>

@@ -6,6 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import { ListaRepository } from '../src/gastos/lista.repository';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { OPCIONES_SEXO } from '@gastos/shared';
 
 function buscarRaizMonorepo(desde: string): string {
   let dir = desde;
@@ -200,6 +201,13 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(numMonedas).toBe(23);
     expect(numPaises).toBe(249);
     expect(numCategorias).toBe(147);
+  });
+
+  it('d_sexo coincide con OPCIONES_SEXO de @gastos/shared (EM-017)', async () => {
+    const filas = await testClient.sexo.findMany({ orderBy: { codSexo: 'asc' } });
+    expect(filas.map((f) => ({ codigo: f.codSexo, descripcion: f.dscSexo }))).toEqual([
+      ...OPCIONES_SEXO,
+    ]);
   });
 
   it('debe cumplir la coherencia jerárquica de los 147 nodos de categorías', async () => {

@@ -881,3 +881,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 - **Validación del entorno (EM-005, EM-040).** `test/env.spec.ts` cubre
   `validarEntorno` y `parsearDuracionMs`. Las duraciones de los TTL deben ser
   mayores que cero; una duración de cero hace fallar el arranque.
+- **Catálogo de sexo (EM-017).** `CODIGOS_SEXO` y `OPCIONES_SEXO` de
+  `@gastos/shared` son la fuente para los DTO y la web. La tabla `d_sexo` y la
+  siembra se mantienen por separado, para no hacer depender la siembra de la
+  construcción del paquete compartido; una prueba vigila que coincidan.

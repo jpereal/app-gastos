@@ -42,6 +42,8 @@ export const OPCIONES_SEXO: readonly OpcionSexo[] = [
   { codigo: 3, descripcion: 'Otro' },
 ] as const;
 
+export const CODIGOS_SEXO: readonly number[] = OPCIONES_SEXO.map((o) => o.codigo);
+
 /**
  * Petición de actualización de datos de perfil según contrato OpenAPI.
  * Solo admite nombre, apellidos, codSexo y codPais.
