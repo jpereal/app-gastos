@@ -809,3 +809,10 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   la transacción; la actualización y la revocación de sesiones van dentro de la
   misma `prisma.$transaction`.
 
+### A.3 API de gastos, errores y salud (bloque 3)
+
+- **Entorno (EM-007).** `PORT` es opcional; si está presente, debe ser un entero
+  entre 1 y 65535. Completa la tabla de §9, que no lo listaba (ver también
+  EM-004).
+
+

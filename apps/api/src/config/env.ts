@@ -76,6 +76,16 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
   parsearDuracionMs(env.JWT_ACCESS_TTL!, 'JWT_ACCESS_TTL');
   parsearDuracionMs(env.JWT_REFRESH_TTL!, 'JWT_REFRESH_TTL');
 
+  const puerto = env.PORT?.trim();
+  if (puerto) {
+    const numero = Number(puerto);
+    if (!/^\d+$/.test(puerto) || numero < 1 || numero > 65535) {
+      throw new Error(
+        `Formato de PORT no válido: "${env.PORT}". Debe ser un entero entre 1 y 65535`,
+      );
+    }
+  }
+
   return {
     DATABASE_URL: env.DATABASE_URL!,
     DATABASE_URL_UNPOOLED: env.DATABASE_URL_UNPOOLED!,
