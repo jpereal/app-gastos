@@ -1,4 +1,5 @@
 import { IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsFechaValida } from '../../common/fecha-validator';
 import type { GastoActualizacion, Importe } from '@gastos/shared';
 
 /**
@@ -21,9 +22,7 @@ export class ActualizarGastoDto implements GastoActualizacion {
 
   @IsOptional()
   @IsString({ message: 'La fecha debe ser una cadena de texto' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
-    message: 'La fecha debe tener formato AAAA-MM-DD',
-  })
+  @IsFechaValida({ message: 'La fecha del gasto debe ser una fecha válida con formato AAAA-MM-DD' })
   fechaGasto?: string;
 
   @IsOptional()
