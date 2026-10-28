@@ -95,7 +95,7 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     CORS_ORIGIN: env.CORS_ORIGIN!,
     NODE_ENV: env.NODE_ENV!,
     CATALOGOS_MAX_AGE: env.CATALOGOS_MAX_AGE,
-    PORT: env.PORT,
+    PORT: puerto || undefined,
     TRUST_PROXY: env.TRUST_PROXY,
   };
 }

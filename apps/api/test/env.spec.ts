@@ -37,7 +37,22 @@ describe('Validación de entorno (EM-007)', () => {
     it('acepta PORT ausente', () => {
       const envSinPuerto = { ...baseEnv };
       delete envSinPuerto.PORT;
-      expect(() => validarEntorno(envSinPuerto)).not.toThrow();
+      const config = validarEntorno(envSinPuerto);
+      expect(config.PORT).toBeUndefined();
+    });
+
+    it('acepta PORT con solo espacios o vacío tratándolo como ausente', () => {
+      const configEspacios = validarEntorno({
+        ...baseEnv,
+        PORT: '   ',
+      });
+      expect(configEspacios.PORT).toBeUndefined();
+
+      const configVacio = validarEntorno({
+        ...baseEnv,
+        PORT: '',
+      });
+      expect(configVacio.PORT).toBeUndefined();
     });
   });
 });
