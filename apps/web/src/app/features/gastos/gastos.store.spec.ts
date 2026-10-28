@@ -954,6 +954,88 @@ describe('GastosStore (T069)', () => {
       reqB.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
       await pNuevo;
     });
-  });
+    it('eliminarGasto() con sesión cerrada en vuelo: no recarga lista ni indicadores y mantiene el store limpio (R-1)', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
 
+      const pEliminar = store.eliminarGasto(1);
+      const reqDelete = httpMock.expectOne('http://localhost:3000/api/gastos/1');
+      expect(reqDelete.request.method).toBe('DELETE');
+
+      authService.limpiarSesion();
+      TestBed.tick();
+
+      reqDelete.flush(null, { status: 204, statusText: 'No Content' });
+      await pEliminar;
+
+      httpMock.expectNone('http://localhost:3000/api/gastos');
+      httpMock.expectNone((r) => r.url.startsWith('http://localhost:3000/api/gastos/resumen'));
+
+      expect(store.gastos()).toEqual([]);
+      expect(store.total()).toBe(0);
+      expect(store.error()).toBeNull();
+      expect(store.errorResumen()).toBeNull();
+      expect(store.cargando()).toBe(false);
+    });
+
+    it('crearGasto() con sesión cerrada en vuelo: no recarga lista ni indicadores y mantiene el store limpio (R-1)', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const entrada = {
+        dscGasto: 'Gasto prueba',
+        valueGasto: '12.50',
+        fechaGasto: '2026-10-28',
+        codCategoria: 10,
+      };
+
+      const pCrear = store.crearGasto(entrada);
+      const reqPost = httpMock.expectOne('http://localhost:3000/api/gastos');
+      expect(reqPost.request.method).toBe('POST');
+
+      authService.limpiarSesion();
+      TestBed.tick();
+
+      reqPost.flush({ ...GASTO_PRUEBA_1, ...entrada });
+      await pCrear;
+
+      httpMock.expectNone('http://localhost:3000/api/gastos');
+      httpMock.expectNone((r) => r.url.startsWith('http://localhost:3000/api/gastos/resumen'));
+
+      expect(store.gastos()).toEqual([]);
+      expect(store.total()).toBe(0);
+      expect(store.error()).toBeNull();
+      expect(store.errorResumen()).toBeNull();
+      expect(store.cargando()).toBe(false);
+    });
+
+    it('fin de escritura no apaga cargando() si hay una consulta vigente en vuelo (R-1)', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      const pEliminar = store.eliminarGasto(1);
+      const reqDelete = httpMock.expectOne('http://localhost:3000/api/gastos/1');
+      reqDelete.flush(null, { status: 204, statusText: 'No Content' });
+      await Promise.resolve();
+
+      const reqRecargaLista = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos');
+      const reqRecargaResumen = httpMock.expectOne((r) => r.url.startsWith('http://localhost:3000/api/gastos/resumen'));
+
+      const pFiltros = store.establecerFiltros({ busqueda: 'taxi' });
+      const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/gastos' && r.params.get('busqueda') === 'taxi');
+
+      reqRecargaLista.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      reqRecargaResumen.flush({ codMoneda: 'EUR', periodos: [] });
+      await pEliminar;
+
+      expect(store.cargando()).toBe(true);
+
+      reqFiltros.flush({ total: 1, desplazamiento: 0, limite: 20, datos: [GASTO_PRUEBA_1] });
+      await pFiltros;
+
+      expect(store.cargando()).toBe(false);
+      expect(store.gastos()).toEqual([GASTO_PRUEBA_1]);
+    });
+  });
 });
+
