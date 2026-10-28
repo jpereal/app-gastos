@@ -824,5 +824,7 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   - Los errores del parser JSON se traducen a castellano en
     `traducirMensajeValidacion`, reconociéndolos por su texto, porque Nest no
     conserva la causa.
+- **Validación de fechas e importes (EM-010, EM-034).** `fechaGasto` usa
+  `@IsFechaValida` en alta y edición, como ya hacían las consultas.
 
 
