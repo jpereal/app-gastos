@@ -30,6 +30,7 @@ import { sinCacheMiddleware } from './common/sin-cache.middleware';
 async function bootstrap() {
   const config = validarEntorno();
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance();
   const trustProxyEnv = config.TRUST_PROXY;

@@ -811,6 +811,9 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 
 ### A.3 API de gastos, errores y salud (bloque 3)
 
+- **Apagado ordenado (EM-015).** `main.ts` activa `enableShutdownHooks()`. En la
+  imagen, `node` es el PID 1 y sin manejador ignoraría `SIGTERM`; con él, Nest
+  cierra Prisma y termina al recibir la señal.
 - **Entorno (EM-007).** `PORT` es opcional; si está presente, debe ser un entero
   entre 1 y 65535. Completa la tabla de §9, que no lo listaba (ver también
   EM-004).
