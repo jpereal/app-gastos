@@ -1,7 +1,13 @@
 import { FormControl, Validators } from '@angular/forms';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { campoVacio, debeMostrarError } from './validacion';
+import {
+  campoVacio,
+  debeMostrarError,
+  entrarEnCampo,
+  salirDelCampo,
+  visibilidadConFoco,
+} from './validacion';
 
 describe('validacion (BU-010)', () => {
   const obligatorio = (valor: string | null = '') =>
@@ -65,4 +71,100 @@ describe('validacion (BU-010)', () => {
       expect(debeMostrarError(control, true)).toBe(true);
     });
   });
+
+  describe('con el campo enfocado (BU-011)', () => {
+    const controles: FormControl[] = [];
+    const crear = (valor: string) => {
+      const control = obligatorio(valor);
+      controles.push(control);
+      return control;
+    };
+    afterEach(() => {
+      for (const c of controles.splice(0)) salirDelCampo(c);
+    });
+
+    it('si el error no estaba visible al entrar, se oculta mientras se escribe y sale al salir', () => {
+      const control = crear('');
+      control.markAsTouched(); // se pasó antes por el campo vacío
+      expect(debeMostrarError(control, false)).toBe(false);
+
+      entrarEnCampo(control);
+      control.setValue('texto demasiado largo');
+      expect(debeMostrarError(control, false)).toBe(false);
+
+      salirDelCampo(control);
+      expect(debeMostrarError(control, false)).toBe(true);
+    });
+
+    it('si el error ya estaba visible al entrar, se mantiene mientras se corrige y se suelta al ser correcto', () => {
+      const control = crear('demasiado largo');
+      control.markAsTouched();
+      expect(debeMostrarError(control, false)).toBe(true);
+
+      entrarEnCampo(control);
+      expect(debeMostrarError(control, false)).toBe(true);
+      control.setValue('todavía largo');
+      expect(debeMostrarError(control, false)).toBe(true);
+
+      control.setValue('ok');
+      expect(debeMostrarError(control, false)).toBe(false);
+    });
+
+    it('una vez corregido, si vuelve a quedar mal en la misma visita no reaparece hasta salir', () => {
+      const control = crear('demasiado largo');
+      control.markAsTouched();
+      expect(debeMostrarError(control, false)).toBe(true);
+
+      entrarEnCampo(control);
+      control.setValue('ok');
+      expect(debeMostrarError(control, false)).toBe(false);
+
+      control.setValue('otra vez demasiado largo');
+      expect(debeMostrarError(control, false)).toBe(false);
+
+      salirDelCampo(control);
+      expect(debeMostrarError(control, false)).toBe(true);
+    });
+
+    it('tras un intento de envío, el error de un campo vacío se mantiene y desaparece al escribir', () => {
+      const control = crear('');
+      expect(debeMostrarError(control, true)).toBe(true);
+
+      entrarEnCampo(control);
+      expect(debeMostrarError(control, true)).toBe(true);
+
+      control.setValue('a');
+      expect(debeMostrarError(control, true)).toBe(false);
+    });
+
+    it('el foco en un campo no afecta al error de otro', () => {
+      const a = crear('demasiado largo');
+      const b = crear('también demasiado largo');
+      a.markAsTouched();
+      b.markAsTouched();
+      expect(debeMostrarError(a, false)).toBe(true);
+      expect(debeMostrarError(b, false)).toBe(true);
+
+      entrarEnCampo(a);
+      a.setValue('ok');
+      expect(debeMostrarError(a, false)).toBe(false);
+      expect(debeMostrarError(b, false)).toBe(true);
+    });
+
+    it('los avisos cruzados con clave propia siguen la misma regla sin mezclarse con el del campo', () => {
+      const control = crear('ok');
+      control.markAsTouched();
+
+      expect(visibilidadConFoco(control, true, 'identica')).toBe(true);
+      expect(visibilidadConFoco(control, false, 'otra')).toBe(false);
+
+      entrarEnCampo(control);
+      expect(visibilidadConFoco(control, true, 'identica')).toBe(true); // ya estaba visible
+      expect(visibilidadConFoco(control, true, 'otra')).toBe(false); // no lo estaba: se oculta al escribir
+
+      expect(visibilidadConFoco(control, false, 'identica')).toBe(false); // se corrigió
+      expect(visibilidadConFoco(control, true, 'identica')).toBe(false); // no reaparece en la visita
+    });
+  });
+
 });

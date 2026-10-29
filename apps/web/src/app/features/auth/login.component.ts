@@ -20,13 +20,14 @@ import {
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../shared/validacion';
+import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 
 /**
  * Vista de inicio de sesión con formulario reactivo y manejo de errores (T059, RF-003, RF-020, RF-021, RF-022).
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent],
+  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent, FocoCampoDirective],
   template: `
     <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
       <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">

@@ -17,6 +17,7 @@ import {
 } from '../../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../../shared/validacion';
+import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { PerfilService } from '../perfil.service';
 
 /**
@@ -33,6 +34,7 @@ import { PerfilService } from '../perfil.service';
     BotonComponent,
     FormFieldComponent,
     MensajeComponent,
+    FocoCampoDirective,
   ],
   templateUrl: './baja-cuenta-modal.component.html',
 })

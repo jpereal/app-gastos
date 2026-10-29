@@ -21,6 +21,7 @@ import {
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../shared/validacion';
+import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 import { BajaCuentaModalComponent } from './baja/baja-cuenta-modal.component';
 import { CambioPasswordModalComponent } from './password/cambio-password-modal.component';
 import { PerfilService } from './perfil.service';
@@ -40,6 +41,7 @@ import { PerfilService } from './perfil.service';
     MensajeComponent,
     CambioPasswordModalComponent,
     BajaCuentaModalComponent,
+    FocoCampoDirective,
   ],
   templateUrl: './perfil.component.html',
 })

@@ -17,7 +17,8 @@ import {
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
-import { campoVacio, debeMostrarError } from '../../../shared/validacion';
+import { campoVacio, debeMostrarError, visibilidadConFoco } from '../../../shared/validacion';
+import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { PerfilService } from '../perfil.service';
 
 /**
@@ -78,6 +79,7 @@ function validadorPasswordDistinta(control: AbstractControl): ValidationErrors |
     BotonComponent,
     FormFieldComponent,
     MensajeComponent,
+    FocoCampoDirective,
   ],
   templateUrl: './cambio-password-modal.component.html',
 })
@@ -101,10 +103,14 @@ export class CambioPasswordModalComponent {
 
   /** «Distinta de la actual»: se muestra al intentar guardar o si la nueva ya tiene algo escrito y se salió del campo. */
   readonly mostrarErrorIdentica = (): boolean => {
-    const nueva = this.form.controls.passwordNueva;
-    return (
+    const { passwordActual, passwordNueva } = this.form.controls;
+    const bruto =
       !!this.form.errors?.['passwordIdentica'] &&
-      (this.intentoEnvio() || (nueva.touched && !campoVacio(nueva.value)))
+      (this.intentoEnvio() || (passwordNueva.touched && !campoVacio(passwordNueva.value)));
+    // Aviso de dos campos: sigue la regla del foco con cualquiera de los dos (BU-011)
+    return (
+      visibilidadConFoco(passwordNueva, bruto, 'identica') &&
+      visibilidadConFoco(passwordActual, bruto, 'identica')
     );
   };
 

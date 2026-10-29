@@ -170,6 +170,56 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       await promesaCat;
     });
 
+    it('registro: no se avisa mientras se escribe en el correo, el error sale al salir y se mantiene mientras se corrige (BU-011)', () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const campo = el.querySelector('#reg-email') as HTMLInputElement;
+      const alertas = () =>
+        Array.from(el.querySelectorAll('[role="alert"]'))
+          .map((a) => a.textContent?.trim())
+          .join(' | ');
+      const entrar = () => {
+        campo.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        fixture.detectChanges();
+      };
+      const salir = () => {
+        campo.dispatchEvent(new Event('blur'));
+        campo.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        fixture.detectChanges();
+      };
+      const escribir = (texto: string) => {
+        campo.value = texto;
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+      };
+
+      // Se pasa por el correo vacío (queda «tocado») y se vuelve a él
+      entrar();
+      salir();
+      expect(alertas()).toBe('');
+
+      entrar();
+      escribir('s');
+      expect(alertas()).not.toContain('formato válido'); // el caso reportado: no salta al escribir
+
+      salir();
+      expect(alertas()).toContain('El correo electrónico no tiene un formato válido');
+
+      // Ya visible al entrar: se mantiene mientras se corrige y desaparece al ser correcto
+      entrar();
+      escribir('sa');
+      expect(alertas()).toContain('formato válido');
+      escribir('ana@ejemplo.es');
+      expect(alertas()).not.toContain('formato válido');
+
+      // Si vuelve a quedar mal en la misma visita, no reaparece hasta salir
+      escribir('ana@');
+      expect(alertas()).not.toContain('formato válido');
+      salir();
+      expect(alertas()).toContain('formato válido');
+    });
+
     it('registro: pasar por campos vacíos no muestra error; el contenido inválido sí, al salir; y al enviar salen los vacíos (BU-010)', async () => {
       const fixture = TestBed.createComponent(RegistroComponent);
       fixture.detectChanges();

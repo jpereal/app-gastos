@@ -21,6 +21,7 @@ import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { debeMostrarError } from '../../../shared/validacion';
+import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { GastosStore } from '../gastos.store';
 
@@ -140,7 +141,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
 @Component({
   selector: 'app-gasto-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, CategoriaSelectorComponent],
+  imports: [ReactiveFormsModule, CategoriaSelectorComponent, FocoCampoDirective],
   template: `
     <div
       class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative"

@@ -216,4 +216,36 @@ describe('CambioPasswordModalComponent (T098)', () => {
       expect(textoAlertas()).toContain('Introduce la contraseña actual');
     });
   });
+
+  describe('BU-011 · Aviso «distinta de la actual» y foco', () => {
+    it('no aparece mientras se escribe la nueva contraseña, sino al salir del campo', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const campo = (testid: string) =>
+        el.querySelector(`[data-testid="${testid}"]`) as HTMLInputElement;
+      const alertas = () =>
+        Array.from(el.querySelectorAll('[role="alert"]'))
+          .map((a) => a.textContent?.trim())
+          .join(' | ');
+      const escribir = (testid: string, texto: string) => {
+        campo(testid).value = texto;
+        campo(testid).dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+      };
+
+      campo('input-password-actual').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      escribir('input-password-actual', 'Abcdef1!x');
+      campo('input-password-actual').dispatchEvent(new Event('blur'));
+      campo('input-password-actual').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      fixture.detectChanges();
+
+      campo('input-password-nueva').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      escribir('input-password-nueva', 'Abcdef1!x');
+      expect(alertas()).not.toContain('distinta de la actual');
+
+      campo('input-password-nueva').dispatchEvent(new Event('blur'));
+      campo('input-password-nueva').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      fixture.detectChanges();
+      expect(alertas()).toContain('La nueva contraseña debe ser distinta de la actual');
+    });
+  });
 });

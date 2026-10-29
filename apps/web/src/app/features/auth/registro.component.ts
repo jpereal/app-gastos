@@ -21,6 +21,7 @@ import {
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../shared/validacion';
+import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 
 /**
  * Validador de contraseña conforme a RN-001 y RF-014:
@@ -66,7 +67,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
  */
 @Component({
   selector: 'app-registro',
-  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent],
+  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent, FocoCampoDirective],
   template: `
     <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
       <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
