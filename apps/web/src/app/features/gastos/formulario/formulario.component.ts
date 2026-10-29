@@ -384,7 +384,11 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 <button
                   type="submit"
                   [disabled]="guardando()"
-                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  [class.active:scale-95]="puedeGuardar()"
+                  [class.opacity-45]="!puedeGuardar()"
+                  [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-edicion"
                 >
                   {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
@@ -404,7 +408,11 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 <button
                   type="submit"
                   [disabled]="guardando()"
-                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
+                  [class.active:scale-95]="puedeGuardar()"
+                  [class.opacity-45]="!puedeGuardar()"
+                  [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-gasto"
                 >
                   {{ guardando() ? 'Guardando...' : 'Guardar gasto' }}
@@ -688,6 +696,20 @@ export class FormularioComponent implements OnInit {
   categoriaTocadaYConError(): boolean {
     const c = this.form.get('codCategoria');
     return !!(c && c.invalid && (c.dirty || c.touched));
+  }
+
+  /**
+   * El gasto se puede guardar: todos los campos necesarios son válidos y no se está guardando (BU-009).
+   * El importe se evalúa ya limpiado (12, → 12), como hace guardar(); si no, el botón se apagaría
+   * mientras se escribe y haría falta un segundo clic. El botón inactivo sigue pudiéndose pulsar:
+   * no guarda, pero marca los errores para que se vea qué falta.
+   */
+  puedeGuardar(): boolean {
+    if (this.guardando()) return false;
+    const controles = this.form.controls;
+    const importeLimpio = limpiarImporteAlSalir(controles['importe'].value ?? '');
+    if (validadorImporteMayorQueCero(new FormControl(importeLimpio)) !== null) return false;
+    return Object.keys(controles).every((nombre) => nombre === 'importe' || controles[nombre].valid);
   }
 
   async guardar(): Promise<void> {

@@ -374,6 +374,64 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
   });
 
+  describe('BU-009 · Botón de guardar inactivo mientras el gasto no sea válido (alta)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const boton = () => el().querySelector('[data-testid="btn-guardar-gasto"]') as HTMLButtonElement;
+    const estaInactivo = () =>
+      boton().getAttribute('aria-disabled') === 'true' && boton().classList.contains('opacity-45');
+    const valido = () => ({
+      importe: '15,80',
+      dscGasto: 'Cena',
+      fechaGasto: obtenerFechaHoy(),
+      codCategoria: 20000 as number | null,
+    });
+    const rellenar = (cambios: Partial<ReturnType<typeof valido>> = {}) => {
+      component.form.setValue({ ...valido(), ...cambios });
+      fixture.detectChanges();
+    };
+
+    it('nace inactivo con el formulario vacío y se activa al completar los campos necesarios', () => {
+      expect(estaInactivo()).toBe(true);
+      expect(boton().classList.contains('cursor-not-allowed')).toBe(true);
+
+      rellenar();
+      expect(estaInactivo()).toBe(false);
+      expect(boton().hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('se inactiva si falta el importe, la descripción o la categoría, o si la fecha es futura', () => {
+      const casos: [string, Partial<ReturnType<typeof valido>>][] = [
+        ['importe vacío', { importe: '' }],
+        ['importe cero', { importe: '0' }],
+        ['descripción vacía', { dscGasto: '' }],
+        ['sin categoría', { codCategoria: null }],
+        ['fecha futura', { fechaGasto: '2099-12-31' }],
+      ];
+      for (const [nombre, cambios] of casos) {
+        rellenar(cambios);
+        expect(estaInactivo(), nombre).toBe(true);
+      }
+    });
+
+    it('sigue activo con el importe a medias («12,»), porque guardar lo limpia', () => {
+      rellenar({ importe: '12,' });
+      expect(estaInactivo()).toBe(false);
+    });
+
+    it('pulsarlo estando inactivo no guarda pero marca los errores para enseñar qué falta', () => {
+      rellenar({ importe: '', dscGasto: '' });
+      expect(component.form.controls['importe'].touched).toBe(false);
+
+      boton().click();
+      fixture.detectChanges();
+
+      expect(mockCrearGasto).not.toHaveBeenCalled();
+      expect(component.form.controls['importe'].touched).toBe(true);
+      expect(component.form.controls['dscGasto'].touched).toBe(true);
+      expect(el().querySelector('[data-testid="error-importe"]')).toBeTruthy();
+    });
+  });
+
   describe('T075 · Validaciones del formulario de gasto', () => {
     it('exige importe estrictamente mayor que cero sin coerción float (Principio III, RF-074, B2)', () => {
       const controlImporte = component.form.get('importe');
@@ -731,6 +789,34 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
       expect(btnGuardarEdicion).toBeTruthy();
+    });
+
+    it('en edición el botón se inactiva si queda algún campo necesario vacío o con error (BU-009)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const boton = () =>
+        el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
+
+      expect(boton().hasAttribute('aria-disabled')).toBe(false);
+
+      componentDetalle.form.patchValue({ importe: '' });
+      fixtureDetalle.detectChanges();
+      expect(boton().getAttribute('aria-disabled')).toBe('true');
+      expect(boton().classList.contains('opacity-45')).toBe(true);
+
+      componentDetalle.form.patchValue({ importe: '45,50', dscGasto: '' });
+      fixtureDetalle.detectChanges();
+      expect(boton().getAttribute('aria-disabled')).toBe('true');
+
+      componentDetalle.form.patchValue({ dscGasto: 'Supermercado semanal' });
+      fixtureDetalle.detectChanges();
+      expect(boton().hasAttribute('aria-disabled')).toBe(false);
     });
 
     it('guarda cambios correctamente invocando actualizarGasto y navegando al panel (RF-091, RF-092)', async () => {
