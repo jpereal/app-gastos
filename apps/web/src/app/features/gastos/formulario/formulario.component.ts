@@ -30,11 +30,24 @@ import { GastosStore } from '../gastos.store';
 const PATRON_IMPORTE = /^(0|[1-9]\d{0,9})([.,]\d{1,6})?$/;
 
 /**
- * Normaliza el separador decimal del importe (coma a punto) y elimina espacios (Principio III).
+ * Importe en formato español con punto de millares y coma decimal (1.234,56), el mismo que muestra
+ * el detalle (BU-005). El punto solo se toma como millares si hay coma decimal: sin coma, "1.234"
+ * sigue siendo un decimal (1,234), como antes, para no cambiar el valor de lo que ya se escribía.
+ * Hasta 10 cifras enteras y 6 decimales, igual que PATRON_IMPORTE.
+ */
+const PATRON_IMPORTE_MILLARES = /^[1-9]\d{0,2}(\.\d{3}){1,3},\d{1,6}$/;
+
+/**
+ * Normaliza el importe a cadena con punto decimal: elimina espacios y puntos de millares y convierte
+ * la coma decimal en punto (Principio III).
  * El redondeo a dos decimales con exactitud BigInt se ejecuta exclusivamente en el servidor conforme a RN-012.
  */
 export function normalizarImporteCadena(valor: string): string {
-  return valor.trim().replace(/\s/g, '').replace(',', '.');
+  const limpio = valor.trim().replace(/\s/g, '');
+  if (PATRON_IMPORTE_MILLARES.test(limpio)) {
+    return limpio.replace(/\./g, '').replace(',', '.');
+  }
+  return limpio.replace(',', '.');
 }
 
 /**
@@ -52,10 +65,10 @@ export function validadorFechaNoFutura(control: AbstractControl): ValidationErro
 export function validadorImporteMayorQueCero(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return { requerido: true };
   const limpio = String(control.value).trim().replace(/\s/g, '');
-  if (!PATRON_IMPORTE.test(limpio)) {
+  if (!PATRON_IMPORTE.test(limpio) && !PATRON_IMPORTE_MILLARES.test(limpio)) {
     return { importeInvalido: true };
   }
-  const normalizado = limpio.replace(',', '.');
+  const normalizado = normalizarImporteCadena(limpio);
   const [enteraStr, decimalStr = ''] = normalizado.split('.');
   try {
     const entera = BigInt(enteraStr);
@@ -462,7 +475,8 @@ export class FormularioComponent implements OnInit {
     const gasto = this.gastoActual();
     if (gasto) {
       this.form.patchValue({
-        importe: gasto.valueGasto,
+        // Mismo formato que el detalle (1.234,56): el validador admite el punto de millares (BU-005)
+        importe: ImportePipe.formatearCifra(gasto.valueGasto),
       });
     }
     this.form.enable();

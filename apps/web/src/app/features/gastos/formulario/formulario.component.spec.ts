@@ -235,6 +235,31 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(normalizarImporteCadena('7')).toBe('7');
     });
 
+    it('admite el punto de millares solo junto a una coma decimal (BU-005)', () => {
+      const controlImporte = component.form.get('importe');
+
+      for (const valido of ['1.234,56', '12.345,6', '1.234.567,89', '999.999.999,99', '1234,56']) {
+        controlImporte?.setValue(valido);
+        expect(controlImporte?.valid, valido).toBe(true);
+      }
+
+      for (const invalido of ['1.23,45', '12.34,56', '1.234.56', '1.234,', '.234,56', '01.234,56', '1.234,5678901']) {
+        controlImporte?.setValue(invalido);
+        expect(controlImporte?.invalid, invalido).toBe(true);
+      }
+    });
+
+    it('con punto y sin coma el punto sigue siendo decimal, nunca millares (BU-005)', () => {
+      expect(normalizarImporteCadena('1.234')).toBe('1.234');
+      expect(normalizarImporteCadena('12.345')).toBe('12.345');
+    });
+
+    it('quita los puntos de millares y convierte la coma decimal en punto (BU-005)', () => {
+      expect(normalizarImporteCadena('1.234,56')).toBe('1234.56');
+      expect(normalizarImporteCadena(' 1.234.567,5 ')).toBe('1234567.5');
+      expect(normalizarImporteCadena('999.999.999,99')).toBe('999999999.99');
+    });
+
     it('exige categoría de primer nivel obligatoria (RF-071)', () => {
       const controlCat = component.form.get('codCategoria');
 
@@ -497,7 +522,21 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
     });
 
-    it('activarEdicion pasa a modo edicion, repone importe en bruto y desbloquea el formulario (RF-091)', async () => {
+    it('activarEdicion con importe de miles muestra el mismo formato que el detalle y sigue siendo válido (BU-005)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.gastoActual.set({ ...GASTO_PRUEBA, valueGasto: '1234.50' });
+      componentDetalle.activarEdicion();
+
+      const control = componentDetalle.form.controls['importe'];
+      expect(control.value).toBe('1.234,50');
+      expect(control.valid).toBe(true);
+      expect(normalizarImporteCadena(control.value)).toBe('1234.50');
+    });
+
+    it('activarEdicion pasa a modo edicion, muestra el importe en formato español y desbloquea el formulario (RF-091)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
@@ -507,7 +546,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       expect(componentDetalle.modo()).toBe('edicion');
       expect(componentDetalle.form.enabled).toBe(true);
-      expect(componentDetalle.form.controls['importe'].value).toBe('45.50');
+      expect(componentDetalle.form.controls['importe'].value).toBe('45,50');
 
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
