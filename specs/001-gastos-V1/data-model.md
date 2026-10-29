@@ -384,12 +384,12 @@ CREATE FUNCTION f_unaccent(TEXT) RETURNS TEXT AS
   $$ SELECT public.unaccent('public.unaccent'::regdictionary, $1) $$
   LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
 
-> Se cualifican el esquema y el diccionario para que la función no dependa del
-> `search_path`, requisito para declararla `IMMUTABLE` con seguridad.
-
 CREATE INDEX idx_gasto_busqueda
   ON f_gasto USING gin (f_unaccent(lower(dsc_gasto)) gin_trgm_ops);
 ```
+
+> Se cualifican el esquema y el diccionario para que la función no dependa del
+> `search_path`, requisito para declararla `IMMUTABLE` con seguridad.
 
 **`idx_gasto_usuario_orden` replica exactamente el `ORDER BY` de la consulta de
 lista**, incluyendo el sentido descendente de cada columna. Es el índice más
