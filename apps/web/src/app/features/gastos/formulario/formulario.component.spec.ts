@@ -409,6 +409,32 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(btnGuardar).toBeNull();
     });
 
+    it('en consulta oculta los niveles de categoría sin dato y la etiqueta «opcional»; al editar muestra los tres (BU-003)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const selector = (nivel: number) =>
+        el.querySelector(`[data-testid="select-categoria-n${nivel}"]`);
+      const opcionales = () =>
+        Array.from(el.querySelectorAll('app-categoria-selector span')).filter(
+          (s) => s.textContent?.trim() === 'opcional',
+        );
+
+      // El gasto de prueba tiene categoría de nivel 2 (20100): solo niveles 1 y 2
+      expect(selector(1)).toBeTruthy();
+      expect(selector(2)).toBeTruthy();
+      expect(selector(3)).toBeNull();
+      expect(opcionales()).toHaveLength(0);
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      expect(selector(3)).toBeTruthy();
+      expect(opcionales()).toHaveLength(2);
+    });
+
     it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
       mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
       const routerLocal = TestBed.inject(Router);

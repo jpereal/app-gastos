@@ -93,102 +93,110 @@ import {
       </div>
 
       <!-- Selector Nivel 2: Subcategoría (Opcional, habilitada con N1, RF-071, RF-072) -->
-      <div class="flex flex-col gap-1.5">
-        <div class="flex items-center gap-2">
-          <label
-            for="cat-nivel-2"
-            class="font-label-md text-label-md text-on-surface font-medium"
-          >
-            Subcategoría
-          </label>
-          <span
-            class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
-          >
-            opcional
-          </span>
-        </div>
-        <div
-          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
-          [class.pointer-events-none]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
-        >
-          <select
-            id="cat-nivel-2"
-            [disabled]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
-            [value]="codN2() ?? ''"
-            (change)="alCambiarNivel2($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-            data-testid="select-categoria-n2"
-          >
-            <option value="" [selected]="codN2() === null">
-              {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
-            </option>
-            @for (cat of categoriasN2(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
-                {{ cat.dscCategoria }}
-              </option>
+      @if (!soloConsulta() || codN2()) {
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <label
+              for="cat-nivel-2"
+              class="font-label-md text-label-md text-on-surface font-medium"
+            >
+              Subcategoría
+            </label>
+            @if (!soloConsulta()) {
+              <span
+                class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
+              >
+                opcional
+              </span>
             }
-          </select>
-
-          <svg
-            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+          </div>
+          <div
+            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+            [class.opacity-45]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
+            [class.pointer-events-none]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
           >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+            <select
+              id="cat-nivel-2"
+              [disabled]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
+              [value]="codN2() ?? ''"
+              (change)="alCambiarNivel2($event)"
+              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              data-testid="select-categoria-n2"
+            >
+              <option value="" [selected]="codN2() === null">
+                {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
+              </option>
+              @for (cat of categoriasN2(); track cat.codCategoria) {
+                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
+                  {{ cat.dscCategoria }}
+                </option>
+              }
+            </select>
+
+            <svg
+              class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
         </div>
-      </div>
+      }
 
       <!-- Selector Nivel 3: Detalle / Subcategoría 3 (Opcional, habilitada con N2, RF-071, RF-072) -->
-      <div class="flex flex-col gap-1.5">
-        <div class="flex items-center gap-2">
-          <label
-            for="cat-nivel-3"
-            class="font-label-md text-label-md text-on-surface font-medium"
-          >
-            Detalle
-          </label>
-          <span
-            class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
-          >
-            opcional
-          </span>
-        </div>
-        <div
-          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
-          [class.pointer-events-none]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
-        >
-          <select
-            id="cat-nivel-3"
-            [disabled]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
-            [value]="codN3() ?? ''"
-            (change)="alCambiarNivel3($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-            data-testid="select-categoria-n3"
-          >
-            <option value="" [selected]="codN3() === null">
-              {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
-            </option>
-            @for (cat of categoriasN3(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
-                {{ cat.dscCategoria }}
-              </option>
+      @if (!soloConsulta() || codN3()) {
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <label
+              for="cat-nivel-3"
+              class="font-label-md text-label-md text-on-surface font-medium"
+            >
+              Detalle
+            </label>
+            @if (!soloConsulta()) {
+              <span
+                class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
+              >
+                opcional
+              </span>
             }
-          </select>
-
-          <svg
-            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+          </div>
+          <div
+            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
+            [class.opacity-45]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
+            [class.pointer-events-none]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
           >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+            <select
+              id="cat-nivel-3"
+              [disabled]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
+              [value]="codN3() ?? ''"
+              (change)="alCambiarNivel3($event)"
+              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              data-testid="select-categoria-n3"
+            >
+              <option value="" [selected]="codN3() === null">
+                {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
+              </option>
+              @for (cat of categoriasN3(); track cat.codCategoria) {
+                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
+                  {{ cat.dscCategoria }}
+                </option>
+              }
+            </select>
+
+            <svg
+              class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
         </div>
-      </div>
+      }
     </div>
   `,
 })
@@ -197,6 +205,8 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   private readonly sanitizer = inject(DomSanitizer);
 
   readonly estaDeshabilitadoPorEntrada = input<boolean>(false, { alias: 'deshabilitado' });
+  /** Vista de detalle (BU-003): sin etiquetas «opcional» y solo los niveles con dato guardado. */
+  readonly soloConsulta = input<boolean>(false);
   readonly alSeleccionar = output<number | null>();
 
   readonly codN1 = signal<number | null>(null);

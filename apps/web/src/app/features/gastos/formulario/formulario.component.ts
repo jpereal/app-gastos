@@ -275,6 +275,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
             <app-categoria-selector
               formControlName="codCategoria"
               [deshabilitado]="modo() === 'consulta'"
+              [soloConsulta]="modo() === 'consulta'"
               data-testid="selector-categoria"
             />
             @if (categoriaTocadaYConError()) {

@@ -236,4 +236,55 @@ describe('CategoriaSelectorComponent (T073, RF-071, RF-072, RF-073)', () => {
     const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
     expect(selectN1.value).toBe('');
   });
+
+  describe('modo consulta (BU-003)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const selector = (nivel: number) =>
+      el().querySelector(`[data-testid="select-categoria-n${nivel}"]`);
+    const etiquetasOpcional = () =>
+      Array.from(el().querySelectorAll('span')).filter((s) => s.textContent?.trim() === 'opcional');
+
+    it('con solo nivel 1 guardado muestra únicamente ese selector y ninguna etiqueta «opcional»', () => {
+      component.writeValue(20000);
+      fixture.componentRef.setInput('soloConsulta', true);
+      fixture.detectChanges();
+
+      expect(selector(1)).toBeTruthy();
+      expect(selector(2)).toBeNull();
+      expect(selector(3)).toBeNull();
+      expect(etiquetasOpcional()).toHaveLength(0);
+    });
+
+    it('con niveles 1 y 2 guardados muestra esos dos selectores', () => {
+      component.writeValue(20100);
+      fixture.componentRef.setInput('soloConsulta', true);
+      fixture.detectChanges();
+
+      expect(selector(1)).toBeTruthy();
+      expect(selector(2)).toBeTruthy();
+      expect(selector(3)).toBeNull();
+      expect(etiquetasOpcional()).toHaveLength(0);
+    });
+
+    it('con los tres niveles guardados muestra los tres selectores sin etiquetas «opcional»', () => {
+      component.writeValue(20101);
+      fixture.componentRef.setInput('soloConsulta', true);
+      fixture.detectChanges();
+
+      expect(selector(1)).toBeTruthy();
+      expect(selector(2)).toBeTruthy();
+      expect(selector(3)).toBeTruthy();
+      expect(etiquetasOpcional()).toHaveLength(0);
+    });
+
+    it('fuera de consulta (alta y edición) muestra siempre los tres selectores con «opcional»', () => {
+      component.writeValue(20000);
+      fixture.detectChanges();
+
+      expect(selector(1)).toBeTruthy();
+      expect(selector(2)).toBeTruthy();
+      expect(selector(3)).toBeTruthy();
+      expect(etiquetasOpcional()).toHaveLength(2);
+    });
+  });
 });
