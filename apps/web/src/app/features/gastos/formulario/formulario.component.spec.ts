@@ -14,6 +14,8 @@ import { GastosStore } from '../gastos.store';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import {
   FormularioComponent,
+  limpiarImporteAlSalir,
+  motivoRechazoEntradaImporte,
   normalizarImporteCadena,
 } from './formulario.component';
 
@@ -191,6 +193,184 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       mockUsuarioActual.set({ ...PERFIL_PRUEBA, codMoneda: 'GBP' });
       fixture.detectChanges();
       expect(component.simboloMoneda()).toBe('GBP');
+    });
+  });
+
+  describe('BU-006 · Entrada del campo de importe', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const campo = () => el().querySelector('[data-testid="input-importe"]') as HTMLInputElement;
+    const aviso = () => el().querySelector('[data-testid="aviso-importe"]')?.textContent?.trim();
+    const error = () => el().querySelector('[data-testid="error-importe"]')?.textContent?.trim();
+
+    const escribir = (texto: string) => {
+      const evento = new InputEvent('beforeinput', {
+        data: texto,
+        inputType: 'insertText',
+        cancelable: true,
+        bubbles: true,
+      });
+      campo().dispatchEvent(evento);
+      fixture.detectChanges();
+      return evento;
+    };
+    const pegar = (texto: string) => {
+      const evento = new Event('paste', { cancelable: true, bubbles: true });
+      Object.defineProperty(evento, 'clipboardData', { value: { getData: () => texto } });
+      campo().dispatchEvent(evento);
+      fixture.detectChanges();
+      return evento;
+    };
+    const fijar = (valor: string) => {
+      campo().value = valor;
+      campo().dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+    const entrar = () => {
+      campo().dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+    };
+    const salir = () => {
+      campo().dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    };
+
+    it('descarta al instante cualquier carácter que no sea cifra o coma, y avisa', () => {
+      for (const caracter of ['a', '.', ' ', '+', 'e']) {
+        const evento = escribir(caracter);
+        expect(evento.defaultPrevented, caracter).toBe(true);
+        expect(aviso(), caracter).toBe('Solo se admiten cifras y coma.');
+      }
+    });
+
+    it('descarta el signo menos y avisa de que el importe debe ser mayor que cero', () => {
+      const evento = escribir('-');
+      expect(evento.defaultPrevented).toBe(true);
+      expect(aviso()).toBe('El importe debe ser mayor que cero.');
+    });
+
+    it('admite cifras y una coma, y quita el aviso al escribir algo válido', () => {
+      escribir('a');
+      expect(aviso()).toBeDefined();
+
+      const evento = escribir('5');
+      expect(evento.defaultPrevented).toBe(false);
+      expect(aviso()).toBeUndefined();
+
+      fijar('12');
+      expect(escribir(',').defaultPrevented).toBe(false);
+    });
+
+    it('descarta una segunda coma con su aviso', () => {
+      fijar('12,5');
+      const evento = escribir(',');
+      expect(evento.defaultPrevented).toBe(true);
+      expect(aviso()).toBe('Usa una sola coma.');
+    });
+
+    it('descarta lo que pase de 10 cifras enteras o de 6 decimales, con su aviso', () => {
+      fijar('1234567890');
+      expect(escribir('1').defaultPrevented).toBe(true);
+      expect(aviso()).toBe('Se permiten números hasta 10 cifras enteras y 6 decimales.');
+
+      fijar('1,123456');
+      expect(escribir('7').defaultPrevented).toBe(true);
+      expect(aviso()).toBe('Se permiten números hasta 10 cifras enteras y 6 decimales.');
+    });
+
+    it('al pegar rechaza el signo menos, los puntos y otros caracteres, y acepta cifras y coma', () => {
+      const negativo = pegar('-5');
+      expect(negativo.defaultPrevented).toBe(true);
+      expect(aviso()).toBe('El importe debe ser mayor que cero.');
+
+      const conPuntos = pegar('1.234,56');
+      expect(conPuntos.defaultPrevented).toBe(true);
+      expect(aviso()).toBe('Solo se admiten cifras y coma.');
+
+      const valido = pegar('12,5');
+      expect(valido.defaultPrevented).toBe(false);
+      expect(aviso()).toBeUndefined();
+    });
+
+    it('si algo se cuela sin pasar por beforeinput (teclados con composición) lo filtra al escribir', () => {
+      fijar('12a');
+      expect(campo().value).toBe('12');
+      expect(component.form.controls['importe'].value).toBe('12');
+      expect(aviso()).toBe('Solo se admiten cifras y coma.');
+
+      fijar('12-');
+      expect(campo().value).toBe('12');
+      expect(aviso()).toBe('El importe debe ser mayor que cero.');
+    });
+
+    it('no marca error mientras se escribe «12,» y al salir quita la coma sobrante', () => {
+      fijar('12,');
+      expect(error()).toBeUndefined();
+
+      salir();
+      expect(component.form.controls['importe'].value).toBe('12');
+      expect(error()).toBeUndefined();
+    });
+
+    it('el error de importe cero solo aparece al salir del campo', () => {
+      fijar('0');
+      expect(error()).toBeUndefined();
+
+      salir();
+      expect(error()).toBe('El importe debe ser mayor que cero.');
+    });
+
+    it('al salir agrupa los millares y al entrar los quita', () => {
+      fijar('1234,5');
+      salir();
+      expect(component.form.controls['importe'].value).toBe('1.234,5');
+
+      entrar();
+      expect(component.form.controls['importe'].value).toBe('1234,5');
+    });
+
+    it('al salir con miles y sin coma añade «,00» para no confundirlo con un decimal', () => {
+      fijar('1234');
+      salir();
+      expect(component.form.controls['importe'].value).toBe('1.234,00');
+      expect(normalizarImporteCadena('1.234,00')).toBe('1234.00');
+    });
+
+    it('guardar limpia el importe incompleto antes de validar y envía el valor correcto', async () => {
+      component.form.setValue({
+        importe: '12,',
+        dscGasto: 'Cena',
+        fechaGasto: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+
+      await component.guardar();
+
+      expect(mockCrearGasto).toHaveBeenCalledWith({
+        dscGasto: 'Cena',
+        valueGasto: '12',
+        fechaGasto: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+    });
+
+    it('funciones puras: motivo de rechazo y limpieza al salir', () => {
+      expect(motivoRechazoEntradaImporte('5', '12', 2, 2)).toBeNull();
+      expect(motivoRechazoEntradaImporte(',', '12', 2, 2)).toBeNull();
+      expect(motivoRechazoEntradaImporte(',', '12,5', 4, 4)).toBe('Usa una sola coma.');
+      expect(motivoRechazoEntradaImporte('9', '12345678', 8, 8)).toBeNull();
+      expect(motivoRechazoEntradaImporte('x', '12', 2, 2)).toBe('Solo se admiten cifras y coma.');
+      expect(motivoRechazoEntradaImporte('-', '', 0, 0)).toBe('El importe debe ser mayor que cero.');
+      // Reemplazar la selección no suma longitud
+      expect(motivoRechazoEntradaImporte('5', '1234567890', 0, 10)).toBeNull();
+
+      expect(limpiarImporteAlSalir('12,')).toBe('12');
+      expect(limpiarImporteAlSalir('1234,')).toBe('1.234,00');
+      expect(limpiarImporteAlSalir('1.234,')).toBe('1.234,00');
+      expect(limpiarImporteAlSalir('1234,5')).toBe('1.234,5');
+      expect(limpiarImporteAlSalir('1.234,56')).toBe('1.234,56');
+      expect(limpiarImporteAlSalir('999')).toBe('999');
+      expect(limpiarImporteAlSalir('12,345678')).toBe('12,345678');
+      expect(limpiarImporteAlSalir('')).toBe('');
     });
   });
 

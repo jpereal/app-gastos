@@ -50,6 +50,52 @@ export function normalizarImporteCadena(valor: string): string {
   return limpio.replace(',', '.');
 }
 
+/** Avisos inmediatos del campo de importe cuando se descarta lo que se intenta escribir (BU-006). */
+export const AVISO_IMPORTE_CARACTER = 'Solo se admiten cifras y coma.';
+export const AVISO_IMPORTE_NEGATIVO = 'El importe debe ser mayor que cero.';
+export const AVISO_IMPORTE_COMA = 'Usa una sola coma.';
+export const AVISO_IMPORTE_LIMITE = 'Se permiten números hasta 10 cifras enteras y 6 decimales.';
+
+const agruparMillares = (entera: string): string => entera.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/**
+ * Comprueba un texto que se quiere insertar en el importe (tecleado o pegado) y devuelve el aviso
+ * de rechazo, o null si se admite. Solo cifras y una coma, hasta 10 cifras enteras y 6 decimales.
+ * El signo menos tiene su propio aviso: un importe negativo nunca es válido (RF-074, RN-009).
+ */
+export function motivoRechazoEntradaImporte(
+  texto: string,
+  actual: string,
+  inicio: number,
+  fin: number,
+): string | null {
+  if (texto.includes('-')) return AVISO_IMPORTE_NEGATIVO;
+  if (/[^0-9,]/.test(texto)) return AVISO_IMPORTE_CARACTER;
+  const resultado = actual.slice(0, inicio) + texto + actual.slice(fin);
+  if ((resultado.match(/,/g) ?? []).length > 1) return AVISO_IMPORTE_COMA;
+  return /^\d{0,10}(,\d{0,6})?$/.test(resultado) ? null : AVISO_IMPORTE_LIMITE;
+}
+
+/**
+ * Deja el importe como se muestra en reposo (BU-006): sin coma final y con los millares agrupados
+ * (1234,5 → 1.234,5). Con miles y sin coma añade «,00» (1234 → 1.234,00): un punto sin coma se
+ * leería como decimal (normalizarImporteCadena), y 1.234 se guardaría como 1,234. Solo cadenas.
+ */
+export function limpiarImporteAlSalir(valor: string): string {
+  let v = valor.trim();
+  if (PATRON_IMPORTE_MILLARES.test(v)) v = v.replace(/\./g, '');
+  if (v.endsWith(',')) {
+    v = v.slice(0, -1);
+    // «1.234,» → «1234»: sin coma, el punto de millares se confundiría con un decimal
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  }
+  const [entera, decimales] = v.split(',');
+  if (decimales === undefined) {
+    return /^[1-9]\d{3,}$/.test(entera) ? `${agruparMillares(entera)},00` : v;
+  }
+  return `${agruparMillares(entera)},${decimales}`;
+}
+
 /**
  * Validador síncrono para asegurar que la fecha no sea futura (RF-077).
  */
@@ -166,8 +212,8 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
             <!-- Tarjeta destacada de importe (DESIGN.md §8, 06-nuevo-gasto.html, 07-detalle-gasto.html) -->
             <section
               class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border border-transparent transition-all"
-              [class.border-[1.5px]]="importeTocadoYConError()"
-              [class.border-error]="importeTocadoYConError()"
+              [class.border-[1.5px]]="importeTocadoYConError() || !!avisoImporte()"
+              [class.border-error]="importeTocadoYConError() || !!avisoImporte()"
             >
               <span class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium">
                 Importe del gasto
@@ -181,6 +227,11 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                   placeholder="0,00"
                   [readOnly]="modo() === 'consulta'"
                   aria-label="Importe en la moneda de tu cuenta"
+                  (beforeinput)="alAntesDeEscribirImporte($event)"
+                  (paste)="alPegarImporte($event)"
+                  (input)="alEscribirImporte($event)"
+                  (focus)="alEntrarImporte()"
+                  (blur)="alSalirImporte()"
                   class="w-full min-h-[44px] text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0 disabled:opacity-100 disabled:cursor-default"
                   data-testid="input-importe"
                 />
@@ -191,7 +242,15 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                 </span>
               </div>
 
-              @if (importeTocadoYConError()) {
+              @if (avisoImporte(); as aviso) {
+                <p
+                  role="alert"
+                  class="font-body-sm text-body-sm text-on-error-container mt-2"
+                  data-testid="aviso-importe"
+                >
+                  {{ aviso }}
+                </p>
+              } @else if (importeTocadoYConError()) {
                 <p
                   class="font-body-sm text-body-sm text-on-error-container mt-2"
                   data-testid="error-importe"
@@ -376,6 +435,8 @@ export class FormularioComponent implements OnInit {
   readonly modo = signal<ModoFormulario>('alta');
   readonly idGasto = signal<number | null>(null);
   readonly gastoActual = signal<Gasto | null>(null);
+  /** Aviso inmediato cuando se descarta lo que se intenta escribir en el importe (BU-006). */
+  readonly avisoImporte = signal<string | null>(null);
   readonly cargandoDetalle = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
 
@@ -528,9 +589,90 @@ export class FormularioComponent implements OnInit {
     }
   }
 
+  /** El error de importe solo se enseña al salir del campo o al guardar, no mientras se escribe (BU-006). */
   importeTocadoYConError(): boolean {
     const c = this.form.get('importe');
-    return !!(c && c.invalid && (c.dirty || c.touched));
+    return !!(c && c.invalid && c.touched);
+  }
+
+  alAntesDeEscribirImporte(evento: Event): void {
+    const entrada = evento as InputEvent;
+    if (entrada.inputType !== 'insertText' && entrada.inputType !== 'insertFromDrop') {
+      if (entrada.inputType?.startsWith('delete')) this.avisoImporte.set(null);
+      return;
+    }
+    this.comprobarInsercionImporte(
+      evento,
+      entrada.data ?? entrada.dataTransfer?.getData('text') ?? '',
+    );
+  }
+
+  alPegarImporte(evento: Event): void {
+    this.comprobarInsercionImporte(
+      evento,
+      (evento as ClipboardEvent).clipboardData?.getData('text') ?? '',
+    );
+  }
+
+  /** Red de seguridad para teclados con composición, cuyo beforeinput no se puede cancelar. */
+  alEscribirImporte(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const original = campo.value;
+    let filtrado = original.replace(/[^0-9,]/g, '');
+    const primeraComa = filtrado.indexOf(',');
+    if (primeraComa >= 0) {
+      filtrado = filtrado.slice(0, primeraComa + 1) + filtrado.slice(primeraComa + 1).replace(/,/g, '');
+    }
+    if (filtrado === original) return;
+
+    const posicion = Math.max(
+      0,
+      (campo.selectionStart ?? original.length) - (original.length - filtrado.length),
+    );
+    campo.value = filtrado;
+    campo.setSelectionRange(posicion, posicion);
+    this.form.controls['importe'].setValue(filtrado);
+    this.avisoImporte.set(
+      original.includes('-')
+        ? AVISO_IMPORTE_NEGATIVO
+        : /[^0-9,]/.test(original)
+          ? AVISO_IMPORTE_CARACTER
+          : AVISO_IMPORTE_COMA,
+    );
+  }
+
+  /** Al entrar se quitan los puntos de millares para editar solo con cifras y coma (BU-006). */
+  alEntrarImporte(): void {
+    if (this.modo() === 'consulta') return;
+    const control = this.form.controls['importe'];
+    const valor = control.value ?? '';
+    if (PATRON_IMPORTE_MILLARES.test(valor)) control.setValue(valor.replace(/\./g, ''));
+    this.avisoImporte.set(null);
+  }
+
+  alSalirImporte(): void {
+    if (this.modo() === 'consulta') return;
+    this.limpiarImporte();
+    this.avisoImporte.set(null);
+  }
+
+  private limpiarImporte(): void {
+    const control = this.form.controls['importe'];
+    const limpio = limpiarImporteAlSalir(control.value ?? '');
+    if (limpio !== control.value) control.setValue(limpio);
+  }
+
+  private comprobarInsercionImporte(evento: Event, texto: string): void {
+    const campo = evento.target as HTMLInputElement;
+    const actual = campo.value;
+    const motivo = motivoRechazoEntradaImporte(
+      texto,
+      actual,
+      campo.selectionStart ?? actual.length,
+      campo.selectionEnd ?? actual.length,
+    );
+    if (motivo) evento.preventDefault();
+    this.avisoImporte.set(motivo);
   }
 
   descripcionTocadaYConError(): boolean {
@@ -554,6 +696,8 @@ export class FormularioComponent implements OnInit {
     if (this.modo() === 'consulta') {
       return;
     }
+
+    this.limpiarImporte();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
