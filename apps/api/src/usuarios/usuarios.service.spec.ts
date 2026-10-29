@@ -14,6 +14,7 @@ describe('UsuariosService', () => {
     buscarPorId: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
     actualizarPassword: ReturnType<typeof vi.fn>;
+    eliminarCuenta: ReturnType<typeof vi.fn>;
   };
   let hashServiceMock: {
     hashearPassword: ReturnType<typeof vi.fn>;
@@ -78,8 +79,8 @@ describe('UsuariosService', () => {
       fechaRegistro: '2026-09-28T10:00:00.000Z',
     });
     // Principio IV / D-01: El hash y el idUser no deben exponerse en UsuarioPerfil
-    expect((perfil as Record<string, unknown>).passHash).toBeUndefined();
-    expect((perfil as Record<string, unknown>).idUser).toBeUndefined();
+    expect((perfil as unknown as Record<string, unknown>).passHash).toBeUndefined();
+    expect((perfil as unknown as Record<string, unknown>).idUser).toBeUndefined();
   });
 
   it('obtenerPerfil lanza 401 NO_AUTENTICADO si el usuario no existe', async () => {

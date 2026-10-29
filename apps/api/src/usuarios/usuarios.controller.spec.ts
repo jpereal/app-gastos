@@ -15,6 +15,9 @@ describe('UsuariosController (T092)', () => {
   let controller: UsuariosController;
   let usuariosServiceMock: {
     obtenerPerfil: ReturnType<typeof vi.fn>;
+    actualizarPerfil: ReturnType<typeof vi.fn>;
+    cambiarPassword: ReturnType<typeof vi.fn>;
+    eliminarCuenta: ReturnType<typeof vi.fn>;
   };
 
   const idUser = 'test-uuid-user-1';
@@ -22,6 +25,9 @@ describe('UsuariosController (T092)', () => {
   beforeEach(() => {
     usuariosServiceMock = {
       obtenerPerfil: vi.fn(),
+      actualizarPerfil: vi.fn(),
+      cambiarPassword: vi.fn(),
+      eliminarCuenta: vi.fn(),
     };
     controller = new UsuariosController(
       usuariosServiceMock as unknown as UsuariosService,
