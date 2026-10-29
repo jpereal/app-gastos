@@ -274,9 +274,10 @@ borra todos los datos.** Revisa qué cambió y recógelo en una migración.
 **El frontend recibe 401 en todas las peticiones aunque acabes de entrar.**
 Casi siempre son las cookies. Comprueba que `CORS_ORIGIN` coincide **exactamente**
 con la URL del frontend, incluido el puerto, que CORS tiene `credentials: true`, y
-que el cliente HTTP envía las peticiones con credenciales. Si el navegador
-rechaza cookies `Secure` sobre `http://localhost`, desactívalo por variable de
-entorno solo en desarrollo.
+que el cliente HTTP envía las peticiones con credenciales. Las cookies son siempre `Secure` (T040): los navegadores actuales las aceptan
+en `http://localhost`, así que en desarrollo local no hace falta desactivar
+nada. Si accedes por una IP o un nombre distinto de `localhost` sin HTTPS, el
+navegador las descartará.
 
 **La sesión se cierra sola al cargar una pantalla con varias peticiones.**
 Es la detección de reuso de tokens haciendo su trabajo sobre un fallo propio: si
