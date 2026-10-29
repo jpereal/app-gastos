@@ -96,12 +96,12 @@ gastos/
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma
 │   │   │   ├── migrations/
-│   │   │   └── seed.ts         Catálogos: países, monedas, categorías
+│   │   │   └── seed.ts         Catálogos: países, monedas y sexo (categorías: por migración)
 │   │   ├── src/
 │   │   │   ├── auth/
 │   │   │   ├── usuarios/
 │   │   │   ├── gastos/
-│   │   │   ├── categorias/
+│   │   │   ├── catalogos/       Países, monedas y categorías
 │   │   │   ├── common/         Filtros, interceptores, decoradores
 │   │   │   └── main.ts
 │   │   └── test/
@@ -115,7 +115,7 @@ gastos/
 │       └── src/
 │           ├── gasto.ts
 │           ├── usuario.ts
-│           ├── categoria.ts
+│           ├── catalogo.ts
 │           └── api.ts          Envolturas de respuesta y error
 ├── docker-compose.yml          Postgres local para desarrollo
 ├── .env.example
@@ -301,13 +301,13 @@ cambio aplicado a mano produce una derivación respecto al historial de
 migraciones, y la respuesta por defecto de Prisma ante una derivación es proponer
 el reinicio completo de la base de datos.
 
-Tres elementos no son expresables en el lenguaje de `schema.prisma`: la vista
-`v_categoria_plana`, la restricción `chk_jerarquia` y el disparador que protege
-la inmutabilidad de `created_at`. Para ellos se usa
-`prisma migrate dev --create-only`, que genera el fichero de migración sin
-aplicarlo, se escribe el SQL a mano dentro y después se aplica con normalidad.
-Siguen siendo migraciones versionadas del repositorio: lo único que cambia es
-quién ha escrito el SQL.
+Cinco elementos no son expresables en el lenguaje de `schema.prisma`: la vista
+`v_categoria_plana`, las restricciones `CHECK`, el índice único sobre
+`lower(email)`, la función `f_unaccent` con su índice GIN y los disparadores de
+auditoría. Para ellos se usa `prisma migrate dev --create-only`, que genera el
+fichero de migración sin aplicarlo, se escribe el SQL a mano dentro y después se
+aplica con normalidad. Siguen siendo migraciones versionadas del repositorio:
+lo único que cambia es quién ha escrito el SQL.
 
 **Siembra.** Cuatro catálogos: países según ISO 3166-1 alfa-2, monedas según ISO
 4217, sexo, y el árbol de categorías. Todos idempotentes: ejecutarlos dos veces no
@@ -504,17 +504,19 @@ contraseña incorrecta (RF-021). El fallo de sistema usa un código distinto
 
 ```
 src/app/
-├── core/                       Singleton, con estado, toda la app
+├── core/
 │   ├── auth/
-│   │   ├── auth.service.ts        signal usuarioActual, login, logout
-│   │   ├── auth.guard.ts          CanActivateFn
-│   │   └── auth.interceptor.ts    credenciales, 401, refresco y reintento
-│   ├── http/error.interceptor.ts
-│   └── ui/confirm.service.ts      abre el modal y devuelve la respuesta
-├── shared/                     Sin estado, reutilizable
-│   ├── confirm-dialog/
-│   ├── money.pipe.ts
-│   └── form-field/
+│   │   ├── auth.service.ts             signal usuarioActual, login, logout
+│   │   ├── sesion.guard.ts             CanActivateFn
+│   │   ├── credenciales.interceptor.ts withCredentials en toda petición
+│   │   └── refresco.interceptor.ts     401, refresco compartido y reintento
+│   ├── catalogos.service.ts
+│   └── ui/                             confirm.service.ts, notificacion.service.ts
+├── shared/
+│   ├── boton/, confirm-dialog/, form-field/, mensaje/
+│   ├── importe.pipe.ts
+│   ├── errores.ts                      mensajeDeError (EM-003)
+│   └── fechas.ts                       obtenerFechaHoy (EM-033)
 └── features/                   Carga perezosa por ruta
     ├── landing/
     ├── auth/                   login, registro
@@ -555,10 +557,16 @@ Duplicarlo significaría duplicar las validaciones y verlas divergir.
 Dos, en este orden:
 
 1. **Credenciales** — añade `withCredentials` a toda petición a la API.
-2. **Errores** — ante un `401`, llama a `/auth/refresh` y reintenta la petición
+2. **Refresco** — ante un `401`, llama a `/auth/refresh` y reintenta la petición
    original una sola vez. Si el refresco también falla, limpia el signal y navega
-   al login. Los demás errores se traducen a un mensaje para el servicio de
-   notificación.
+   al login.
+
+Un `401` con código `PASSWORD_INCORRECTA` no es una sesión caducada: es la
+contraseña actual mal escrita al cambiarla o al dar de baja la cuenta. El
+interceptor no refresca y deja que el componente muestre el error. Los demás
+errores no los trata ningún interceptor: cada componente los muestra con
+`NotificacionService` aplicando la misma regla, `mensajeDeError()` de
+`shared/errores.ts` (RF-130).
 
 **Un solo reintento, y las peticiones simultáneas comparten el refresco.** Si
 tres peticiones reciben un `401` a la vez, se lanza un único `/auth/refresh` y
@@ -597,6 +605,9 @@ Todo por variables de entorno, con `.env.example` en el repositorio y `.env` en
 | `JWT_SECRET` | Clave de firma |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones |
 | `CORS_ORIGIN` | Origen exacto del frontend |
+| `PORT` | Opcional. Puerto de la API (`3000` si falta); entero entre 1 y 65535 (ver A.3) |
+| `TRUST_PROXY` | Opcional. Valor de `trust proxy` de Express: número de saltos o `true`/`false`. Determina la IP que usa la limitación de intentos |
+| `CATALOGOS_MAX_AGE` | Opcional. `max-age` en segundos de los catálogos; por defecto `3600` en producción y `0` en el resto |
 | `NODE_ENV` | Entorno |
 | `POSTGRES_USER` | Usuario de PostgreSQL para desarrollo local con Docker |
 | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL para desarrollo local con Docker |
@@ -612,9 +623,11 @@ CLI de Prisma buscan `.env` en su propio directorio**, y al ejecutarse con
 `pnpm --filter api ...` ese directorio es `apps/api`, de modo que no lo
 encuentran. Hay que apuntarlos a la raíz:
 
-- **NestJS:** `ConfigModule.forRoot({ envFilePath: '../../.env' })`
-- **Prisma:** se declara la ruta en su configuración, o se envuelven los
-  comandos de la CLI con `dotenv-cli` apuntando a `../../.env`
+- **NestJS:** `main.ts` busca la raíz del monorepo (`buscarRaizMonorepo`: la
+  primera carpeta ascendente con `pnpm-workspace.yaml`) y carga su `.env` con
+  `dotenv`. No se usa `@nestjs/config`.
+- **Prisma:** `apps/api/prisma.config.ts` hace lo mismo antes de que la CLI
+  lea las variables.
 
 Sin esto, el arranque falla por variables ausentes y la salida más fácil —crear
 un segundo `.env` dentro de `apps/api/`— deja las credenciales duplicadas en dos
@@ -638,7 +651,8 @@ En desarrollo local, contra el PostgreSQL de Docker, ambas apuntan al mismo
 sitio: no hay agrupador.
 
 **La aplicación no arranca si falta una variable obligatoria.** Se valida el
-entorno al inicio con un esquema y se falla de forma ruidosa. Arrancar con un
+entorno al inicio con una función propia (`validarEntorno`, `config/env.ts`) y se
+falla de forma ruidosa. Arrancar con un
 valor por defecto para `JWT_SECRET` es la clase de error que nadie detecta hasta
 que es tarde.
 
@@ -705,7 +719,7 @@ Evaluación exhaustiva de la base de código entregada y verificada al cierre de
 | **I** · Aislamiento por usuario | ✅ Cumplido | Ningún endpoint del sistema acepta identificadores de usuario del cliente (cuerpo, ruta o query string). Toda operación resuelve la identidad en el servidor mediante el decorador `@Sujeto()` que extrae el `sub` del token JWT verificado (`usuarios.controller.ts`, `gastos.controller.ts`). El acceso a recursos ajenos responde `404 Not Found` con código `NO_ENCONTRADO` indistinguible de recursos inexistentes, y el filtro global traduce cualquier `403` a `404` (`common/error.filter.ts:93-96`). La suite exhaustiva `apps/api/test/aislamiento.spec.ts` (18 pruebas) verifica el aislamiento estricto en todas las rutas de usuario: `/auth/me`, `/auth/logout`, `/auth/refresh`, `GET/PATCH/DELETE /usuarios/me`, `PATCH /usuarios/me/password`, `GET/POST /gastos`, `GET /gastos/resumen` y `GET/PATCH/DELETE /gastos/:id`. |
 | **II** · Secretos fuera del repositorio | ✅ Cumplido | `.env` permanece en `.gitignore` desde el inicio y jamás ha entrado en el historial de Git (`git log --all --full-history -- .env` vacío). Se proporciona `.env.example` en la raíz con valores ficticios. El arranque de la aplicación valida obligatoriamente todas las variables de entorno requeridas en `apps/api/src/config/env.ts` (`validarEntorno()`), deteniendo el proceso de forma ruidosa ante faltantes o formatos de duración inválidos, sin admitir valores por defecto inseguros ni mutar el objeto global `process.env`. |
 | **III** · Exactitud en los importes | ✅ Cumplido | Base de datos almacena importes como `DECIMAL(12,2)` en `f_gasto` (`schema.prisma:85`, `migration.sql:62`, `data-model.md` D-05). Prisma devuelve `Decimal` exacto. La agregación de acumulados se realiza directamente en base de datos mediante `SUM()` en SQL exacto y se serializa con `Prisma.Decimal.toFixed(2)` (`resumen.repository.ts:84`), mientras que el redondeo determinista de importes opera en céntimos enteros con `BigInt` (`gastos.service.ts:39,70`). `DecimalInterceptor` serializa importes a cadenas con 2 decimales fijos (`toFixed(2)`). Prohibido `number` o `float` en importes en backend y contrato. En frontend, `ImportePipe` (`apps/web/src/app/shared/importe.pipe.ts`) formatea cadenas sin conversión a punto flotante. La suite `apps/api/test/importes.spec.ts` (4 pruebas) verifica que 22 importes con decimales conflictivos para IEEE-754 se calculen con exactitud al céntimo desde la base de datos hasta la respuesta HTTP. |
-| **IV** · Errores sin filtración | ✅ Cumplido | Envoltura única `{ codigo, mensaje, idCorrelacion }` gestionada por `apps/api/src/common/error.filter.ts`. En login, las credenciales inválidas devuelven un mensaje y código genérico unificado (`CREDENCIALES_INVALIDAS`) que no desvela si falló el correo o la contraseña. En la baja de cuenta autenticada (`DELETE /api/usuarios/me`), donde la identidad ya está comprobada, una contraseña errónea devuelve el código específico `PASSWORD_INCORRECTA` (`usuarios.service.ts:184`, `openapi.yaml:321`), evitando dar información ambigua al usuario legítimo. Los errores 5xx y fallos de base de datos registran el error técnico con identificador UUID de correlación en el logger del servidor, ocultando trazas, consultas SQL y nombres de tablas al cliente (`error.filter.spec.ts`, `health.service.ts`). |
+| **IV** · Errores sin filtración | ✅ Cumplido | Envoltura única `{ codigo, mensaje, idCorrelacion }` gestionada por `apps/api/src/common/error.filter.ts`. En login, las credenciales inválidas devuelven un mensaje y código genérico unificado (`CREDENCIALES_INVALIDAS`) que no desvela si falló el correo o la contraseña. En la baja de cuenta autenticada (`DELETE /api/usuarios/me`), donde la identidad ya está comprobada, una contraseña errónea devuelve el código específico `PASSWORD_INCORRECTA` (`usuarios.service.ts:184`, `openapi.yaml:321`), evitando dar información ambigua al usuario legítimo. Los errores 5xx y fallos de base de datos registran el error técnico con identificador de correlación (8 caracteres hexadecimales) en el logger del servidor, ocultando trazas, consultas SQL y nombres de tablas al cliente (`error.filter.spec.ts`, `health.service.ts`). |
 | **V** · Contrato compartido | ✅ Cumplido | Todos los tipos de frontera entre API y Web se definen exclusivamente en `packages/shared/src/` (`@gastos/shared`), consumido directamente por backend y frontend sin redeclaración de interfaces. La sonda de estado expone una única ruta canónica `GET /api/health` estrictamente alineada con `specs/001-gastos-v1/contracts/openapi.yaml`. |
 | **VI** · Mobile-first | ✅ Cumplido | Maquetación con utilidades base de Tailwind orientada a móvil (360px) y escalada progresivamente a escritorio (1280px). No existen gestos táctiles exclusivos (pulsación larga descartada); toda acción es ejecutable con ratón y dedo mediante elementos `<button>` nativos o enlaces accesibles. Todos los controles interactivos y modales respetan el área táctil mínima de 44×44px (`min-h-[44px] min-w-[44px]`, `w-11 h-11`). La suite responsive `apps/web/src/app/responsive.spec.ts` (26 pruebas) valida las restricciones estructurales y dimensiones táctiles mínimas en ambos ejes sobre el DOM. Adicionalmente, se verificó mediante medición en navegador real Chromium/Edge a 360 px y 1280 px que las 7 pantallas (`/`, `/login`, `/registro`, `/gastos`, `/gastos/nuevo`, `/gastos/:id`, `/perfil`) y los 5 elementos superpuestos (buscador, filtros, confirmación, cambio de contraseña, baja de cuenta) presentan cero desbordamiento horizontal y objetivos táctiles reales >= 44x44px sin excepciones (`tasks.md:535-550`). |
 | **VII** · Migraciones versionadas | ✅ Cumplido | Toda la estructura de base de datos se despliega de forma reproducible mediante migraciones SQL versionadas en `apps/api/prisma/migrations/`. La vista plana `v_categoria_plana`, las restricciones `CHECK`, la función `f_unaccent`, el índice GIN y los disparadores de auditoría están gestionados como migraciones versionadas reproducibles desde una base vacía. Validado en `apps/api/test/esquema.spec.ts` (9 pruebas). |
@@ -901,3 +915,21 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 - **Mensajes de error (EM-003).** Completa §8.4: no hay interceptor de errores.
   Cada componente usa `NotificacionService` con `mensajeDeError()`
   (`shared/errores.ts`), una única regla para toda la aplicación (RF-130).
+- **Erratas corregidas en el cuerpo:**
+  - §2: carpeta `catalogos/`, `catalogo.ts` y alcance de `seed.ts` (EM-002,
+    EM-008);
+  - §5: cinco elementos no expresables (EM-021);
+  - §8.1 y §8.4: nombres reales y excepción de `PASSWORD_INCORRECTA` (EM-003,
+    EM-009);
+  - §9: mecanismo de carga del `.env` y variables opcionales (EM-004);
+  - §11: la limitación de intentos es estado por instancia (EM-045);
+  - §12: el identificador de correlación son 8 caracteres hexadecimales
+    (EM-013);
+  - §14: ruta real del diagrama de tokens (EM-042).
+- **Deuda (EM-006, descartado).** Cuatro ficheros (`auth/cookies.ts`,
+  `auth/refresh.service.ts`, `auth/token.service.ts` y `catalogos/cache.ts`)
+  leen `process.env` en lugar de recibir la configuración validada por
+  `validarEntorno()`. No se corrige en V1: no hay requisito que lo pida, la
+  validación ocurre antes de instanciar los servicios y la refactorización
+  tocaría la parte más sensible (sesión y cookies). Revisar si se introduce
+  configuración por entorno más compleja.
