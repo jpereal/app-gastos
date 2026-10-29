@@ -252,4 +252,23 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
     component.onEscape();
     expect(cerrarSpy).toHaveBeenCalledTimes(3);
   });
+
+  it('muestra en los selectores las categorías guardadas en los filtros vigentes (BU-002)', () => {
+    mockCatN1.set(20000);
+    mockCatN2.set(20100);
+    mockCatN3.set(20101);
+
+    const otro = TestBed.createComponent(FiltrosComponent);
+    otro.detectChanges();
+
+    const el = otro.nativeElement as HTMLElement;
+    const textoElegido = (nivel: number) => {
+      const select = el.querySelector(`[data-testid="select-filtro-n${nivel}"]`) as HTMLSelectElement;
+      return select.selectedOptions[0]?.text.trim();
+    };
+
+    expect(textoElegido(1)).toBe('Alimentación');
+    expect(textoElegido(2)).toBe('Supermercado');
+    expect(textoElegido(3)).toBe('Fruta y verdura');
+  });
 });

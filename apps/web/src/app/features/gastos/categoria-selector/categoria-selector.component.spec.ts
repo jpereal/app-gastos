@@ -210,4 +210,30 @@ describe('CategoriaSelectorComponent (T073, RF-071, RF-072, RF-073)', () => {
     expect(selectN1.disabled).toBe(true);
     expect(component.estaDeshabilitado()).toBe(true);
   });
+
+  it('muestra en cada selector la categoría guardada al cargar un valor (BU-002)', () => {
+    component.writeValue(20101);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const textoElegido = (nivel: number) => {
+      const select = el.querySelector(`[data-testid="select-categoria-n${nivel}"]`) as HTMLSelectElement;
+      return select.selectedOptions[0]?.text.trim();
+    };
+
+    expect(textoElegido(1)).toBe('Alimentación');
+    expect(textoElegido(2)).toBe('Supermercado');
+    expect(textoElegido(3)).toBe('Fruta y verdura');
+  });
+
+  it('vuelve a la opción de relleno al vaciar el valor (BU-002)', () => {
+    component.writeValue(20101);
+    fixture.detectChanges();
+    component.writeValue(null);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+    expect(selectN1.value).toBe('');
+  });
 });

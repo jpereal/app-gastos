@@ -138,9 +138,11 @@
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8"
             data-testid="select-filtro-n1"
           >
-            <option value="">Todas las categorías</option>
+            <option value="" [selected]="codN1() === null">Todas las categorías</option>
             @for (cat of categoriasN1(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
           <svg
@@ -182,7 +184,7 @@
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
             data-testid="select-filtro-n2"
           >
-            <option value="">
+            <option value="" [selected]="codN2() === null">
               {{
                 !codN1()
                   ? 'Selecciona primero una categoría'
@@ -192,7 +194,9 @@
               }}
             </option>
             @for (cat of categoriasN2(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
           <svg
@@ -234,7 +238,7 @@
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
             data-testid="select-filtro-n3"
           >
-            <option value="">
+            <option value="" [selected]="codN3() === null">
               {{
                 !codN2()
                   ? 'Selecciona primero una subcategoría'
@@ -244,7 +248,9 @@
               }}
             </option>
             @for (cat of categoriasN3(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
           <svg

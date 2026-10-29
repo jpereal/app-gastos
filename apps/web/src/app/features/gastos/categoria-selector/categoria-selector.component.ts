@@ -72,9 +72,11 @@ import {
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
             data-testid="select-categoria-n1"
           >
-            <option value="">Selecciona una categoría</option>
+            <option value="" [selected]="codN1() === null">Selecciona una categoría</option>
             @for (cat of categoriasN1(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
 
@@ -118,11 +120,13 @@ import {
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
             data-testid="select-categoria-n2"
           >
-            <option value="">
+            <option value="" [selected]="codN2() === null">
               {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
             </option>
             @for (cat of categoriasN2(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
 
@@ -165,11 +169,13 @@ import {
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
             data-testid="select-categoria-n3"
           >
-            <option value="">
+            <option value="" [selected]="codN3() === null">
               {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
             </option>
             @for (cat of categoriasN3(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria">{{ cat.dscCategoria }}</option>
+              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
+                {{ cat.dscCategoria }}
+              </option>
             }
           </select>
 
