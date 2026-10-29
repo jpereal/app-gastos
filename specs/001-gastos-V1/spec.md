@@ -1,10 +1,13 @@
 # Especificación funcional — App de Control de Gastos, V1
 
 **Feature:** `001-gastos-v1`
-**Versión:** 1.6.0
+**Versión:** 1.6.1
 **Fecha:** 2026-09-28
 **Estado:** lista para planificación
 
+> **Cambios en 1.6.1** — Se corrige la redacción de CA-03, que conservaba el
+> valor de la versión 1.1.0 (corrección EM-001).
+>
 > **Cambios en 1.6.0** — Se define el día actual como el del dispositivo de la
 > persona usuaria, para la fecha propuesta, la fecha máxima y los indicadores
 > (RF-076, RF-077, RN-003; corrección EM-033).
@@ -478,4 +481,5 @@ Ninguna.
 - **CA-02** — *Tratamiento de importes con más de dos decimales.* Resuelta en la
   versión 1.1.0: se redondean, no se rechazan. Ver **RF-075** y **RN-012**.
 - **CA-03** — *Duración del periodo de inactividad.* Resuelta en la versión
-  1.1.0: un mes natural. Ver **RF-025**.
+  1.1.0 con un mes natural y **reducida a 7 días en la versión 1.2.0**. Ver
+  **RF-025**.
