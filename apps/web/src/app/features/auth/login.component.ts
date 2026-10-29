@@ -95,6 +95,7 @@ import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
                   id="login-password"
                   [type]="mostrarPassword() ? 'text' : 'password'"
                   formControlName="password"
+                  placeholder="••••••••"
                   autocomplete="current-password"
                   [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
                 />

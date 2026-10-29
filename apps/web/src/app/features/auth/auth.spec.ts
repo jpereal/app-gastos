@@ -74,6 +74,16 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
   });
 
   describe('LoginComponent (RF-003, RF-020, RF-021, RF-022)', () => {
+    it('el campo contraseña lleva el mismo placeholder que «contraseña actual» del cambio de contraseña (BU-007)', () => {
+      const fixture = TestBed.createComponent(LoginComponent);
+      fixture.detectChanges();
+
+      const campo = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        '#login-password',
+      );
+      expect(campo?.placeholder).toBe('••••••••');
+    });
+
     it('autentica con credenciales válidas, actualiza usuarioActual y navega a /gastos', async () => {
       const fixture = TestBed.createComponent(LoginComponent);
       fixture.detectChanges();
@@ -136,6 +146,16 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       httpMock.expectOne(`${baseUrl}/monedas`).flush(MONEDAS_CATALOGO);
       httpMock.expectOne(`${baseUrl}/categorias`).flush([]);
       await promesaCat;
+    });
+
+    it('el campo contraseña lleva el mismo placeholder que «contraseña nueva» del cambio de contraseña (BU-007)', () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const campo = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        '#reg-password',
+      );
+      expect(campo?.placeholder).toBe('••••••••••••');
     });
 
     it('indica qué requisitos de RN-001 incumple una contraseña débil (RF-014)', () => {

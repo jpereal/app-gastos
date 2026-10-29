@@ -146,6 +146,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   id="reg-password"
                   [type]="mostrarPassword() ? 'text' : 'password'"
                   formControlName="password"
+                  placeholder="••••••••••••"
                   autocomplete="new-password"
                   [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
                 />
