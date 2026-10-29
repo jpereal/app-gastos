@@ -153,4 +153,24 @@ describe('BajaCuentaModalComponent (T099)', () => {
     );
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  describe('BU-010 · Cuándo se muestra el error de la contraseña', () => {
+    const textoAlertas = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="alert"]'))
+        .map((a) => a.textContent?.trim())
+        .join(' | ');
+
+    it('entrar y salir del campo vacío no muestra error, pero sí al intentar confirmar', () => {
+      const campo = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="input-password-baja"]',
+      ) as HTMLInputElement;
+      campo.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(textoAlertas()).not.toContain('Introduce tu contraseña');
+
+      component.confirmarBaja();
+      fixture.detectChanges();
+      expect(textoAlertas()).toContain('Introduce tu contraseña para continuar');
+    });
+  });
 });

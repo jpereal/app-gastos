@@ -20,6 +20,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
+import { debeMostrarError } from '../../../shared/validacion';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { GastosStore } from '../gastos.store';
 
@@ -443,6 +444,8 @@ export class FormularioComponent implements OnInit {
   readonly modo = signal<ModoFormulario>('alta');
   readonly idGasto = signal<number | null>(null);
   readonly gastoActual = signal<Gasto | null>(null);
+  /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
+  readonly intentoEnvio = signal(false);
   /** Aviso inmediato cuando se descarta lo que se intenta escribir en el importe (BU-006). */
   readonly avisoImporte = signal<string | null>(null);
   readonly cargandoDetalle = signal<boolean>(false);
@@ -562,6 +565,7 @@ export class FormularioComponent implements OnInit {
           codCategoria: gasto.codCategoria,
         });
         this.form.disable();
+        this.intentoEnvio.set(false);
         this.modo.set('consulta');
         return;
       }
@@ -597,10 +601,13 @@ export class FormularioComponent implements OnInit {
     }
   }
 
-  /** El error de importe solo se enseña al salir del campo o al guardar, no mientras se escribe (BU-006). */
+  /**
+   * Los cuatro campos siguen el criterio de debeMostrarError (BU-010, antes BU-006 para el importe):
+   * error al salir del campo si tiene algo escrito, o al intentar guardar. Nunca mientras se escribe.
+   */
   importeTocadoYConError(): boolean {
     const c = this.form.get('importe');
-    return !!(c && c.invalid && c.touched);
+    return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
   alAntesDeEscribirImporte(evento: Event): void {
@@ -685,17 +692,17 @@ export class FormularioComponent implements OnInit {
 
   descripcionTocadaYConError(): boolean {
     const c = this.form.get('dscGasto');
-    return !!(c && c.invalid && (c.dirty || c.touched));
+    return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
   fechaTocadaYConError(): boolean {
     const c = this.form.get('fechaGasto');
-    return !!(c && c.invalid && (c.dirty || c.touched));
+    return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
   categoriaTocadaYConError(): boolean {
     const c = this.form.get('codCategoria');
-    return !!(c && c.invalid && (c.dirty || c.touched));
+    return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
   /**
@@ -719,6 +726,7 @@ export class FormularioComponent implements OnInit {
       return;
     }
 
+    this.intentoEnvio.set(true);
     this.limpiarImporte();
 
     if (this.form.invalid) {

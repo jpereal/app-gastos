@@ -432,6 +432,43 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
   });
 
+  describe('BU-010 · Cuándo se muestran los errores del gasto', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const campo = (testid: string) =>
+      el().querySelector(`[data-testid="${testid}"]`) as HTMLInputElement;
+    const salir = (testid: string) => {
+      campo(testid).dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    };
+
+    it('pasar por la descripción y el importe vacíos no muestra error', () => {
+      salir('input-descripcion');
+      salir('input-importe');
+
+      expect(component.descripcionTocadaYConError()).toBe(false);
+      expect(component.importeTocadoYConError()).toBe(false);
+      expect(el().querySelector('[data-testid="error-importe"]')).toBeNull();
+    });
+
+    it('una descripción demasiado larga muestra el error al salir del campo', () => {
+      campo('input-descripcion').value = 'a'.repeat(121);
+      campo('input-descripcion').dispatchEvent(new Event('input'));
+      salir('input-descripcion');
+
+      expect(component.descripcionTocadaYConError()).toBe(true);
+    });
+
+    it('al intentar guardar se muestran los errores de los campos vacíos', async () => {
+      await component.guardar();
+      fixture.detectChanges();
+
+      expect(component.descripcionTocadaYConError()).toBe(true);
+      expect(component.importeTocadoYConError()).toBe(true);
+      expect(component.categoriaTocadaYConError()).toBe(true);
+      expect(el().querySelector('[data-testid="error-importe"]')).toBeTruthy();
+    });
+  });
+
   describe('T075 · Validaciones del formulario de gasto', () => {
     it('exige importe estrictamente mayor que cero sin coerción float (Principio III, RF-074, B2)', () => {
       const controlImporte = component.form.get('importe');

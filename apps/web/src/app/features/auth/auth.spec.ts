@@ -74,6 +74,28 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
   });
 
   describe('LoginComponent (RF-003, RF-020, RF-021, RF-022)', () => {
+    it('login: pasar por un campo vacío no muestra error; un correo mal escrito sí, al salir; y al enviar salen los vacíos (BU-010)', async () => {
+      const fixture = TestBed.createComponent(LoginComponent);
+      fixture.detectChanges();
+      const comp = fixture.componentInstance;
+      const { email, password } = comp.formulario.controls;
+
+      email.markAsTouched();
+      password.markAsTouched();
+      expect(comp.obtenerErrorEmail()).toBeNull();
+      expect(comp.obtenerErrorPassword()).toBeNull();
+
+      email.setValue('abc');
+      expect(comp.obtenerErrorEmail()).toBe('El correo electrónico no tiene un formato válido');
+
+      email.setValue('');
+      expect(comp.obtenerErrorEmail()).toBeNull();
+
+      await comp.enviar();
+      expect(comp.obtenerErrorEmail()).toBe('Introduce tu correo electrónico');
+      expect(comp.obtenerErrorPassword()).toBe('Introduce tu contraseña');
+    });
+
     it('el campo contraseña lleva el mismo placeholder que «contraseña actual» del cambio de contraseña (BU-007)', () => {
       const fixture = TestBed.createComponent(LoginComponent);
       fixture.detectChanges();
@@ -146,6 +168,39 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       httpMock.expectOne(`${baseUrl}/monedas`).flush(MONEDAS_CATALOGO);
       httpMock.expectOne(`${baseUrl}/categorias`).flush([]);
       await promesaCat;
+    });
+
+    it('registro: pasar por campos vacíos no muestra error; el contenido inválido sí, al salir; y al enviar salen los vacíos (BU-010)', async () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+      const comp = fixture.componentInstance;
+      const { email, password, nombre, apellidos } = comp.formulario.controls;
+
+      for (const control of [email, password, nombre, apellidos]) control.markAsTouched();
+      expect(comp.obtenerErrorEmail()).toBeNull();
+      expect(comp.obtenerErrorPassword()).toBeNull();
+      expect(comp.obtenerErrorNombre()).toBeNull();
+      expect(comp.obtenerErrorApellidos()).toBeNull();
+
+      nombre.setValue('   ');
+      expect(comp.obtenerErrorNombre()).toBeNull();
+
+      nombre.setValue('a'.repeat(81));
+      expect(comp.obtenerErrorNombre()).toBe('El nombre no puede superar los 80 caracteres');
+      apellidos.setValue('a'.repeat(121));
+      expect(comp.obtenerErrorApellidos()).toBe('Los apellidos no pueden superar los 120 caracteres');
+      password.setValue('abc');
+      expect(comp.obtenerErrorPassword()).toContain('La contraseña debe incluir');
+
+      nombre.setValue('');
+      apellidos.setValue('');
+      password.setValue('');
+      expect(comp.obtenerErrorNombre()).toBeNull();
+
+      await comp.enviar();
+      expect(comp.obtenerErrorEmail()).toBe('Introduce tu correo electrónico');
+      expect(comp.obtenerErrorPassword()).toBe('Introduce una contraseña');
+      expect(comp.obtenerErrorNombre()).toBe('Introduce tu nombre');
     });
 
     it('el campo contraseña lleva el mismo placeholder que «contraseña nueva» del cambio de contraseña (BU-007)', () => {

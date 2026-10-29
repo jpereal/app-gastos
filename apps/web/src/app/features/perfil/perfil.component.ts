@@ -1,6 +1,12 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@gastos/shared';
 
@@ -14,6 +20,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { debeMostrarError } from '../../shared/validacion';
 import { BajaCuentaModalComponent } from './baja/baja-cuenta-modal.component';
 import { CambioPasswordModalComponent } from './password/cambio-password-modal.component';
 import { PerfilService } from './perfil.service';
@@ -47,6 +54,8 @@ export class PerfilComponent implements OnInit {
   readonly perfil = signal<UsuarioPerfil | null>(this.authService.usuarioActual());
   readonly modoEdicion = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
+  /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
+  readonly intentoEnvio = signal<boolean>(false);
   readonly errorCarga = signal<string | null>(null);
   readonly errorEdicion = signal<string | null>(null);
   readonly mostrarModalPassword = signal<boolean>(false);
@@ -55,6 +64,8 @@ export class PerfilComponent implements OnInit {
   readonly opcionesSexo = OPCIONES_SEXO;
   readonly paisesDisponibles = this.catalogosService.paises;
   readonly obtenerClasesControl = obtenerClasesControlFormulario;
+  readonly mostrarError = (control: AbstractControl): boolean =>
+    debeMostrarError(control, this.intentoEnvio());
 
   readonly form = new FormGroup({
     nombre: new FormControl('', {
@@ -180,6 +191,7 @@ export class PerfilComponent implements OnInit {
       this.valoresFormulario.set(this.form.getRawValue());
     }
     this.errorEdicion.set(null);
+    this.intentoEnvio.set(false);
     this.modoEdicion.set(true);
   }
 
@@ -195,10 +207,12 @@ export class PerfilComponent implements OnInit {
       this.valoresFormulario.set(this.form.getRawValue());
     }
     this.errorEdicion.set(null);
+    this.intentoEnvio.set(false);
     this.modoEdicion.set(false);
   }
 
   guardarEdicion(): void {
+    this.intentoEnvio.set(true);
     if (!this.hayCambiosPendientes() || this.form.invalid || this.guardando()) {
       return;
     }

@@ -175,4 +175,45 @@ describe('CambioPasswordModalComponent (T098)', () => {
     );
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  describe('BU-010 · Cuándo se muestran los errores', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const textoAlertas = () =>
+      Array.from(el().querySelectorAll('[role="alert"]'))
+        .map((a) => a.textContent?.trim())
+        .join(' | ');
+    const escribir = (testid: string, valor: string) => {
+      const campo = el().querySelector(`[data-testid="${testid}"]`) as HTMLInputElement;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+      campo.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    };
+
+    it('pasar por los campos vacíos no muestra error', () => {
+      escribir('input-password-actual', '');
+      escribir('input-password-nueva', '');
+      expect(textoAlertas()).toBe('');
+    });
+
+    it('una contraseña nueva que incumple los requisitos los muestra al salir del campo', () => {
+      escribir('input-password-nueva', 'abc');
+      expect(textoAlertas()).toContain('Falta:');
+    });
+
+    it('«distinta de la actual» solo se muestra si la nueva tiene algo escrito, o al intentar guardar', () => {
+      escribir('input-password-actual', 'Abcdef1!x');
+      escribir('input-password-nueva', '');
+      expect(textoAlertas()).not.toContain('distinta de la actual');
+
+      escribir('input-password-nueva', 'Abcdef1!x');
+      expect(textoAlertas()).toContain('La nueva contraseña debe ser distinta de la actual');
+    });
+
+    it('al intentar guardar con los campos vacíos se muestran los errores', () => {
+      component.guardar();
+      fixture.detectChanges();
+      expect(textoAlertas()).toContain('Introduce la contraseña actual');
+    });
+  });
 });

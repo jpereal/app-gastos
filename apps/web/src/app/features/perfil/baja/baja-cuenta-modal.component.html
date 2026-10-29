@@ -49,7 +49,7 @@
       <app-form-field
         etiqueta="Escribe tu contraseña para confirmar"
         idCampo="baja-password"
-        [mensajeError]="form.controls.password.touched && form.controls.password.invalid ? 'Introduce tu contraseña para continuar' : null"
+        [mensajeError]="mostrarError(form.controls.password) ? 'Introduce tu contraseña para continuar' : null"
       >
         <div class="relative flex items-center w-full">
           <input
@@ -59,7 +59,7 @@
             placeholder="••••••••"
             autocomplete="current-password"
             data-testid="input-password-baja"
-            [class]="obtenerClasesControl(form.controls.password.touched && form.controls.password.invalid) + ' pr-12'"
+            [class]="obtenerClasesControl(mostrarError(form.controls.password)) + ' pr-12'"
           />
           <button
             type="button"

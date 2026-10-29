@@ -19,6 +19,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { debeMostrarError } from '../../shared/validacion';
 
 /**
  * Vista de inicio de sesión con formulario reactivo y manejo de errores (T059, RF-003, RF-020, RF-021, RF-022).
@@ -212,7 +213,7 @@ export class LoginComponent {
 
   obtenerErrorEmail(): string | null {
     const control = this.formulario.controls.email;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     if (control.hasError('required')) {
@@ -226,7 +227,7 @@ export class LoginComponent {
 
   obtenerErrorPassword(): string | null {
     const control = this.formulario.controls.password;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     if (control.hasError('required')) {

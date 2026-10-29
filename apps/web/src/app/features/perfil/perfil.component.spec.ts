@@ -299,4 +299,50 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     expect(component.mostrarModalBaja()).toBe(false);
     expect(fixture.nativeElement.querySelector('app-baja-cuenta-modal')).toBeNull();
   });
+
+  describe('BU-010 · Cuándo se muestran los errores en la edición del perfil', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const textoAlertas = () =>
+      Array.from(el().querySelectorAll('[role="alert"]'))
+        .map((a) => a.textContent?.trim())
+        .join(' | ');
+    const escribir = (testid: string, valor: string) => {
+      const campo = el().querySelector(`[data-testid="${testid}"]`) as HTMLInputElement;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+      campo.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      component.iniciarEdicion();
+      fixture.detectChanges();
+    });
+
+    it('vaciar el nombre y salir del campo no muestra error hasta intentar guardar', () => {
+      escribir('input-nombre', '');
+      expect(textoAlertas()).not.toContain('El nombre es obligatorio');
+
+      component.guardarEdicion();
+      fixture.detectChanges();
+      expect(textoAlertas()).toContain('El nombre es obligatorio');
+    });
+
+    it('unos apellidos demasiado largos muestran el error al salir del campo', () => {
+      escribir('input-apellidos', 'a'.repeat(121));
+      expect(textoAlertas()).toContain('Máximo 120 caracteres');
+    });
+
+    it('cancelar la edición y volver a editar no arrastra los errores del intento anterior', () => {
+      escribir('input-nombre', '');
+      component.guardarEdicion();
+      fixture.detectChanges();
+      expect(textoAlertas()).toContain('El nombre es obligatorio');
+
+      component.cancelarEdicion();
+      component.iniciarEdicion();
+      fixture.detectChanges();
+      expect(textoAlertas()).not.toContain('El nombre es obligatorio');
+    });
+  });
 });

@@ -17,6 +17,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
+import { campoVacio, debeMostrarError } from '../../../shared/validacion';
 import { PerfilService } from '../perfil.service';
 
 /**
@@ -88,11 +89,24 @@ export class CambioPasswordModalComponent {
   readonly cerrar = output<void>();
 
   readonly guardando = signal<boolean>(false);
+  /** Se ha pulsado el botón de guardar: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
+  readonly intentoEnvio = signal<boolean>(false);
   readonly errorMensaje = signal<string | null>(null);
   readonly mostrarPasswordActual = signal<boolean>(false);
   readonly mostrarPasswordNueva = signal<boolean>(false);
 
   readonly obtenerClasesControl = obtenerClasesControlFormulario;
+  readonly mostrarError = (control: AbstractControl): boolean =>
+    debeMostrarError(control, this.intentoEnvio());
+
+  /** «Distinta de la actual»: se muestra al intentar guardar o si la nueva ya tiene algo escrito y se salió del campo. */
+  readonly mostrarErrorIdentica = (): boolean => {
+    const nueva = this.form.controls.passwordNueva;
+    return (
+      !!this.form.errors?.['passwordIdentica'] &&
+      (this.intentoEnvio() || (nueva.touched && !campoVacio(nueva.value)))
+    );
+  };
 
   readonly form = new FormGroup(
     {
@@ -128,6 +142,7 @@ export class CambioPasswordModalComponent {
   }
 
   guardar(): void {
+    this.intentoEnvio.set(true);
     if (this.form.invalid || this.guardando()) {
       this.form.markAllAsTouched();
       return;

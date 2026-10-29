@@ -1,5 +1,11 @@
 import { Component, HostListener, inject, output, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
@@ -10,6 +16,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
+import { debeMostrarError } from '../../../shared/validacion';
 import { PerfilService } from '../perfil.service';
 
 /**
@@ -37,10 +44,14 @@ export class BajaCuentaModalComponent {
   readonly cerrar = output<void>();
 
   readonly eliminando = signal<boolean>(false);
+  /** Se ha pulsado el botón de confirmar: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
+  readonly intentoEnvio = signal<boolean>(false);
   readonly errorMensaje = signal<string | null>(null);
   readonly mostrarPassword = signal<boolean>(false);
 
   readonly obtenerClasesControl = obtenerClasesControlFormulario;
+  readonly mostrarError = (control: AbstractControl): boolean =>
+    debeMostrarError(control, this.intentoEnvio());
 
   readonly form = new FormGroup({
     password: new FormControl('', {
@@ -65,6 +76,7 @@ export class BajaCuentaModalComponent {
   }
 
   confirmarBaja(): void {
+    this.intentoEnvio.set(true);
     if (this.form.invalid || this.eliminando()) {
       this.form.markAllAsTouched();
       return;

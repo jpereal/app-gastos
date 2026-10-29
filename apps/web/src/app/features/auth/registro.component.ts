@@ -20,6 +20,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { debeMostrarError } from '../../shared/validacion';
 
 /**
  * Validador de contraseña conforme a RN-001 y RF-014:
@@ -420,7 +421,7 @@ export class RegistroComponent {
 
   obtenerErrorEmail(): string | null {
     const control = this.formulario.controls.email;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     if (control.hasError('required')) {
@@ -434,7 +435,7 @@ export class RegistroComponent {
 
   obtenerErrorPassword(): string | null {
     const control = this.formulario.controls.password;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     if (control.hasError('required')) {
@@ -449,16 +450,12 @@ export class RegistroComponent {
 
   obtenerErrorNombre(): string | null {
     const control = this.formulario.controls.nombre;
-    const vacioTrasRecorte =
-      (control.touched || this.intentoEnvio()) && control.value.trim().length === 0;
-    if (!control.invalid && !vacioTrasRecorte) {
-      return null;
+    // Vacío o solo espacios: no es un error hasta que se intenta enviar (BU-010)
+    if (control.value.trim().length === 0) {
+      return this.intentoEnvio() ? 'Introduce tu nombre' : null;
     }
-    if (!control.touched && !this.intentoEnvio()) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
-    }
-    if (control.hasError('required') || vacioTrasRecorte) {
-      return 'Introduce tu nombre';
     }
     if (control.hasError('maxlength')) {
       return 'El nombre no puede superar los 80 caracteres';
@@ -468,7 +465,7 @@ export class RegistroComponent {
 
   obtenerErrorApellidos(): string | null {
     const control = this.formulario.controls.apellidos;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     if (control.hasError('maxlength')) {
@@ -479,7 +476,7 @@ export class RegistroComponent {
 
   obtenerErrorPais(): string | null {
     const control = this.formulario.controls.codPais;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     return 'Selecciona un país';
@@ -487,7 +484,7 @@ export class RegistroComponent {
 
   obtenerErrorMoneda(): string | null {
     const control = this.formulario.controls.codMoneda;
-    if (!control.invalid || (!control.touched && !this.intentoEnvio())) {
+    if (!debeMostrarError(control, this.intentoEnvio())) {
       return null;
     }
     return 'Selecciona una moneda';

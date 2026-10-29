@@ -244,14 +244,14 @@
             <app-form-field
               etiqueta="Nombre"
               idCampo="perfil-input-nombre"
-              [mensajeError]="form.controls.nombre.touched && form.controls.nombre.invalid ? 'El nombre es obligatorio (máx. 80 caracteres)' : null"
+              [mensajeError]="mostrarError(form.controls.nombre) ? 'El nombre es obligatorio (máx. 80 caracteres)' : null"
             >
               <input
                 id="perfil-input-nombre"
                 type="text"
                 formControlName="nombre"
                 data-testid="input-nombre"
-                [class]="obtenerClasesControl(form.controls.nombre.touched && form.controls.nombre.invalid)"
+                [class]="obtenerClasesControl(mostrarError(form.controls.nombre))"
               />
             </app-form-field>
 
@@ -260,14 +260,14 @@
               etiqueta="Apellidos"
               idCampo="perfil-input-apellidos"
               [esOpcional]="true"
-              [mensajeError]="form.controls.apellidos.touched && form.controls.apellidos.invalid ? 'Máximo 120 caracteres' : null"
+              [mensajeError]="mostrarError(form.controls.apellidos) ? 'Máximo 120 caracteres' : null"
             >
               <input
                 id="perfil-input-apellidos"
                 type="text"
                 formControlName="apellidos"
                 data-testid="input-apellidos"
-                [class]="obtenerClasesControl(form.controls.apellidos.touched && form.controls.apellidos.invalid)"
+                [class]="obtenerClasesControl(mostrarError(form.controls.apellidos))"
               />
             </app-form-field>
 
@@ -294,13 +294,13 @@
             <app-form-field
               etiqueta="País"
               idCampo="perfil-select-pais"
-              [mensajeError]="form.controls.codPais.touched && form.controls.codPais.invalid ? 'El país es obligatorio' : null"
+              [mensajeError]="mostrarError(form.controls.codPais) ? 'El país es obligatorio' : null"
             >
               <select
                 id="perfil-select-pais"
                 formControlName="codPais"
                 data-testid="select-pais"
-                [class]="obtenerClasesControl(form.controls.codPais.touched && form.controls.codPais.invalid)"
+                [class]="obtenerClasesControl(mostrarError(form.controls.codPais))"
               >
                 @for (p of paisesDisponibles(); track p.codPais) {
                   <option [value]="p.codPais">{{ p.dscPais }}</option>
