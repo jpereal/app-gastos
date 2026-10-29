@@ -662,4 +662,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-021 | — | `data-model.md` (§5.3, §6, §9, §11), `seed-categorias.sql`, `AGENTS.md` y `README.md` alineados con el código | Los siete puntos coinciden con el código y la base | a56b030 |
 | EM-043 | — | README: siete tablas | Coincide con la base | 1805559 |
 | EM-044 | T040 | README: sin variable inexistente para desactivar `Secure` | Ninguna variable citada falta en `.env.example` ni en `config/env.ts` | a1f7695 |
-| EM-002, EM-003, EM-004, EM-008, EM-013 | T109 | Erratas de `plan.md` §2, §5, §8.1, §8.4, §9 y §12 corregidas en el cuerpo | Ver `plan.md` A.6 | Corregido |
+| EM-002, EM-003, EM-004, EM-008, EM-013 | T109 | Erratas de `plan.md` §2, §5, §8.1, §8.4, §9 y §12 corregidas en el cuerpo | Ver `plan.md` A.6 | c90fa75 |
+| EM-045 | T109 | `plan.md` §11 reconoce el estado en memoria de la limitación de intentos | §11 remite a A.2 | Corregido |

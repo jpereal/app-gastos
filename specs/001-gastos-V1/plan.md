@@ -703,8 +703,10 @@ de argon2.
 
 **Kubernetes.** Fuera del alcance de la V1, pero las decisiones ya lo contemplan:
 la sesión es sin estado en el servidor, la configuración entra por entorno y
-ninguna instancia guarda nada en disco. Cualquier réplica puede atender cualquier
-petición sin sesiones pegajosas ni almacén compartido.
+ninguna instancia guarda nada en disco. Cualquier réplica puede atender cualquier petición sin sesiones pegajosas. La
+única excepción es la limitación de intentos, que vive en memoria de cada
+instancia: con varias réplicas, el límite se multiplica por su número (ver
+A.2). Antes de escalar habrá que moverla a un almacén compartido.
 
 La API expone `GET /health` para las sondas de vida y disponibilidad.
 
