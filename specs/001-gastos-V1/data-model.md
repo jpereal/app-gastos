@@ -381,8 +381,11 @@ CREATE INDEX idx_gasto_usuario_orden
 
 -- Búsqueda textual insensible a acentos (RF-065)
 CREATE FUNCTION f_unaccent(TEXT) RETURNS TEXT AS
-  $$ SELECT unaccent('unaccent', $1) $$
+  $$ SELECT public.unaccent('public.unaccent'::regdictionary, $1) $$
   LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE;
+
+> Se cualifican el esquema y el diccionario para que la función no dependa del
+> `search_path`, requisito para declararla `IMMUTABLE` con seguridad.
 
 CREATE INDEX idx_gasto_busqueda
   ON f_gasto USING gin (f_unaccent(lower(dsc_gasto)) gin_trgm_ops);
@@ -466,7 +469,7 @@ EM-022). Conviene que exista antes de abrir el sistema.
 
 ## 6. Vista `v_categoria_plana`
 
-Convierte la tabla autorreferenciada en la tabla plana de siete columnas que
+Convierte la tabla autorreferenciada en la tabla plana de nueve columnas que
 resulta cómoda para consultar y filtrar (D-07). Se resuelve con dos autouniones
 —padre y abuelo— porque la profundidad es fija.
 
@@ -503,26 +506,26 @@ Con este contenido en `d_categoria`:
 
 | cod | padre | nivel | descripción |
 |---|---|---|---|
-| 100 | — | 1 | Alimentación |
-| 110 | 100 | 2 | Supermercado |
-| 111 | 110 | 3 | Fruta y verdura |
+| 20000 | — | 1 | Alimentación |
+| 20100 | 20000 | 2 | Supermercado |
+| 20101 | 20100 | 3 | Frutas y verduras |
 
 La vista devuelve:
 
 | cod_categoria | n1 | dsc_n1 | n2 | dsc_n2 | n3 | dsc_n3 |
 |---|---|---|---|---|---|---|
-| 100 | 100 | Alimentación | — | — | — | — |
-| 110 | 100 | Alimentación | 110 | Supermercado | — | — |
-| 111 | 100 | Alimentación | 110 | Supermercado | 111 | Fruta y verdura |
+| 20000 | 20000 | Alimentación | — | — | — | — |
+| 20100 | 20000 | Alimentación | 20100 | Supermercado | — | — |
+| 20101 | 20000 | Alimentación | 20100 | Supermercado | 20101 | Frutas y verduras |
 
 ### Por qué los filtros van contra la vista
 
 Una categoría de nivel 1 es su propio `cod_categoria_n1`. Esa es la propiedad que
-hace funcionar RN-013: un gasto clasificado en "Fruta y verdura" y otro
+hace funcionar RN-013: un gasto clasificado en "Frutas y verduras" y otro
 clasificado directamente en "Alimentación" comparten el mismo `cod_categoria_n1`,
 de modo que **ambos aparecen al filtrar por Alimentación**.
 
-Filtrar en cambio por `f_gasto.cod_categoria = 100` devolvería solo el segundo, y
+Filtrar en cambio por `f_gasto.cod_categoria = 20000` devolvería solo el segundo, y
 ocultaría precisamente los gastos que alguien se molestó en clasificar con más
 detalle (RF-062).
 
@@ -634,7 +637,7 @@ necesidad de ninguna lógica adicional.
 
 ## 9. Siembra
 
-El script `prisma/seed.ts` carga los catálogos. Es **idempotente**: se puede
+El script `prisma/seed.ts` carga los catálogos de países, monedas y sexo. Es **idempotente**: se puede
 ejecutar varias veces sin duplicar nada, usando inserción con actualización sobre
 conflicto de clave.
 
@@ -643,7 +646,7 @@ conflicto de clave.
 | `d_pais` | Lista ISO 3166-1 alfa-2, descripciones en castellano | ~249 |
 | `d_moneda` | Lista ISO 4217, restringida a las de dos decimales | ~20 en V1 |
 | `d_sexo` | Fijo: Mujer, Hombre, Otro | 3 |
-| `d_categoria` | **Pendiente de CA-01** | Por definir |
+| `d_categoria` | Migración `20261010145301_seed_categorias`, generada desde `categorias_gastos.json` (CA-01, resuelta) | 147 |
 
 Los catálogos no son datos de prueba: forman parte del esquema funcional y se
 cargan en todos los entornos, incluido el de producción.
@@ -723,18 +726,22 @@ La vista se consulta mediante SQL parametrizado, no como modelo de Prisma.
 
 ## 11. Orden de las migraciones
 
-Las dependencias obligan a esta secuencia:
+> Orden real de `apps/api/prisma/migrations/`. Las extensiones se instalan
+> después de las tablas porque ninguna tabla las necesita; sí las necesitan la
+> función `f_unaccent` y su índice, que van detrás.
 
-1. Extensiones `unaccent` y `pg_trgm`
-2. Catálogos: `d_pais`, `d_moneda`, `d_sexo`
-3. `d_categoria` con sus restricciones y su índice de hermanas
-4. `f_usuario` con el índice único funcional del correo
-5. `f_gasto` con sus índices
-6. `refresh_token`
-7. Función `f_unaccent` e índice GIN de búsqueda
-8. Vista `v_categoria_plana`
-9. Función y disparadores de auditoría
-10. Siembra de catálogos
+1. `20261010143703_init` — catálogos, `f_usuario`, `f_gasto`, `refresh_token`
+2. `20261010143804_extensiones` — `unaccent` y `pg_trgm`
+3. `20261010143941_checks_categoria`
+4. `20261010144100_uq_email` — índice único sobre `lower(email)`
+5. `20261010144221_checks` — restricciones de `f_gasto`
+6. `20261010144401_busqueda` — `f_unaccent` e índice GIN
+7. `20261010144905_vista_categorias`
+8. `20261010145041_auditoria` — disparadores
+9. `20261010145301_seed_categorias` — 147 categorías
+10. `20261010170355_fix_acciones_referenciales`
+11. `20261010170547_verificar_volumen_categorias`
+12. `20261028193750_fk_catalogos_no_action` — claves foráneas hacia catálogos sin cascada
 
 ---
 

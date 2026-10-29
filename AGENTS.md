@@ -166,7 +166,7 @@ pnpm --filter web test
 declara `directUrl = env("DATABASE_URL_UNPOOLED")`. Si una migración falla con un
 error de conexión contra Neon, es que está usando la cadena con `-pooler`.
 
-**Cuatro elementos no son expresables en `schema.prisma`** y requieren
+**Cinco elementos no son expresables en `schema.prisma`** y requieren
 `--create-only` con SQL escrito a mano: la vista `v_categoria_plana`, las
 restricciones `CHECK`, el índice único sobre `lower(email)`, la función
 `f_unaccent` con su índice GIN, y los disparadores de auditoría.

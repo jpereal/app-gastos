@@ -658,4 +658,5 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-022 | T018 | Limpieza de `refresh_token` registrada como deuda técnica; `data-model.md` §5.4 en futuro. También en `specs/003-gastos-V3/pendientes-futuras-versiones.md` | Ningún documento afirma que exista | 5db274b |
 | EM-018 | T009 | `prestart` / `prestart:dev` construyen `@gastos/shared`; el README explica `dist/` | Con `shared/dist` borrado, las apps arrancan sin pasos manuales | ca657c2 |
 | EM-003 | T053 | Política única de mensajes de error (`shared/errores.ts`) en formulario, lista, perfil y modales | Todos los componentes aplican la misma regla | 7efbbd2 |
-| EM-001 | — | CA-03 remite a los 7 días de la versión 1.2.0 (`spec.md` 1.6.1) | Ningún texto vigente contradice RF-025 | Corregido |
+| EM-001 | — | CA-03 remite a los 7 días de la versión 1.2.0 (`spec.md` 1.6.1) | Ningún texto vigente contradice RF-025 | a79b8ae |
+| EM-021 | — | `data-model.md` (§5.3, §6, §9, §11), `seed-categorias.sql`, `AGENTS.md` y `README.md` alineados con el código | Los siete puntos coinciden con el código y la base | Corregido |

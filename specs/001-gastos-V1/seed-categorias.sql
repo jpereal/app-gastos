@@ -1,3 +1,10 @@
+-- NOTA: fichero de referencia. La fuente vigente es la migración
+-- apps/api/prisma/migrations/20261010145301_seed_categorias (más la
+-- verificación de volumen de 20261010170547_verificar_volumen_categorias).
+-- La migración no lleva BEGIN/COMMIT porque Prisma ya ejecuta cada migración
+-- en su propia transacción; el recuento de volumen está en una migración
+-- aparte porque una migración aplicada no se edita (8705ab2).
+
 -- Siembra del catálogo de categorías · d_categoria
 -- Generado a partir de categorias_gastos.json v1.0
 -- Resuelve CA-01 de spec.md · Requisitos RF-071, RF-072, RN-004, RN-005

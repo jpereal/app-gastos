@@ -151,7 +151,7 @@ produce una derivación respecto al historial, y la respuesta por defecto de
 Prisma ante una derivación es proponer el **reinicio completo de la base de
 datos**.
 
-Cuatro elementos no son expresables en `schema.prisma` y requieren
+Cinco elementos no son expresables en `schema.prisma` y requieren
 `--create-only` con SQL escrito a mano: la vista `v_categoria_plana`, las
 restricciones `CHECK`, el índice único sobre `lower(email)` y la función
 `f_unaccent` con su índice, y los disparadores de auditoría.
