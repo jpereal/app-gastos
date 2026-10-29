@@ -329,7 +329,7 @@ consumir el plan gratuito durante el desarrollo diario.
 
 ## 6. Autenticación y sesión
 
-El ciclo completo, con todos los caminos, está en `flujo-tokens.md`. Aquí solo
+El ciclo completo, con todos los caminos, está en `diagrams/Diagrama de flujo tokens.md`. Aquí solo
 los parámetros.
 
 ### 6.1 · Parámetros
@@ -758,7 +758,7 @@ Registrada aquí para que ninguna decisión aplazada parezca un olvido.
 | Esquema completo, tipos, claves, índices, vista y cascada | `data-model.md` |
 | Contrato detallado de cada ruta | `contracts/openapi.yaml` |
 | Descomposición en tareas con dependencias | `tasks.md` |
-| Ciclo completo de los tokens con todos sus caminos | `flujo-tokens.md` |
+| Ciclo completo de los tokens con todos sus caminos | `diagrams/Diagrama de flujo tokens.md` |
 
 
 ---

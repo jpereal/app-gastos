@@ -4,8 +4,6 @@ Diagrama de apoyo de `plan.md`. Cubre el ciclo completo de los tokens de sesión
 emisión, uso en cada petición, refresco con rotación, detección de reuso y los
 tres cierres explícitos.
 
-Fuente del diagrama también disponible en `flujo-tokens.mmd`.
-
 ---
 
 ```mermaid

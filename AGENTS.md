@@ -184,7 +184,7 @@ Antes de escribir código, lee en este orden:
 3. La tarea concreta en `tasks.md`, con su criterio de terminación.
 4. Los requisitos que esa tarea referencia en `spec.md`.
 5. El documento específico que toque: contrato si es un endpoint, modelo de datos
-   si toca la base de datos, `flujo-tokens.md` si toca la sesión.
+   si toca la base de datos, `diagrams/Diagrama de flujo tokens.md` si toca la sesión.
 
 **No leas los siete documentos enteros cada vez.** El mapa de arriba está para
 que vayas a lo que necesitas.
