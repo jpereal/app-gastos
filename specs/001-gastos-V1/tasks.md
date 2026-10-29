@@ -668,3 +668,4 @@ que corregir. El hallazgo `EM-NNN` y su análisis están en
 | EM-041 | T037 | Diagrama de tokens: reuso por `usado_en`; revocado como rama propia | `CHK` coincide con `rotar()` | 757e9ce |
 | EM-042 | — | Referencias a `flujo-tokens.md` / `.mmd` sustituidas por el fichero real | Toda referencia apunta a un fichero existente | Corregido |
 | EM-006 | — | Descartado: refactorización sin requisito; anotado como deuda en plan.md A.6 | — | — |
+| EM-016, EM-046 | T002 | `typecheck` propio en `web` (dos `tsc -p`), `api` y `shared`; la raíz construye `shared` y ejecuta `pnpm -r typecheck` | `pnpm typecheck` funciona sin `shared/dist` y falla ante un error de tipos en la web | <hash> |

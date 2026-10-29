@@ -6,7 +6,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "lint": "eslint .",
-    "typecheck": "pnpm -r exec tsc --noEmit"
+    "typecheck": "pnpm --filter @gastos/shared build && pnpm -r typecheck"
   },
   "devDependencies": {
     "eslint": "^10.12.0",

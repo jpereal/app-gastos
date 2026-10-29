@@ -911,6 +911,11 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 
 ### A.6 Herramientas y erratas (bloque 6)
 
+- **Comprobación de tipos (EM-016, EM-046).** Cada paquete tiene su script
+  `typecheck`. La web comprueba sus dos configuraciones (`tsconfig.app.json` y
+  `tsconfig.spec.json`), porque `tsconfig.json` es de tipo solución y `tsc`
+  sin `-p` no compilaba nada. La raíz construye antes `@gastos/shared`. Las
+  plantillas las comprueban `ng build` y `ng test`.
 - **Paquete compartido (EM-018).** Las apps consumen `@gastos/shared` compilado
   (`dist/`). `prestart`, `prestart:dev` y `pretest` lo construyen. No hay modo
   *watch*: tras cambiar `shared`, se reinician las apps.
