@@ -98,7 +98,7 @@ pnpm --filter api exec prisma migrate dev
 pnpm --filter api exec prisma db seed
 ```
 
-Esto crea las seis tablas, la vista de categorías, los índices y los
+Esto crea las siete tablas, la vista de categorías, los índices y los
 disparadores, y carga los cuatro catálogos: países, monedas, sexo y las 147
 categorías de gasto.
 
