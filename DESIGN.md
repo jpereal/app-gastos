@@ -375,6 +375,12 @@ Tres selectores apilados. El segundo está deshabilitado hasta que el primero
 tiene valor, y el tercero hasta que lo tiene el segundo. Cambiar un nivel
 descarta los inferiores. Los niveles 2 y 3 llevan la etiqueta `opcional`.
 
+**Excepción en la vista de detalle (modo consulta).** No se muestra la etiqueta
+`opcional`, porque solo tiene sentido al rellenar. Y solo se muestran los niveles
+con dato guardado: el primero siempre, el segundo y el tercero únicamente si el
+gasto los tiene. Es la excepción a «el elemento deshabilitado se mantiene visible»,
+que sigue valiendo en alta y edición, donde se ven siempre los tres niveles.
+
 ### Tarjeta de indicador
 
 Fondo `surface-container-lowest`, radio 12px, relleno 24px, sombra de tarjeta.
