@@ -47,8 +47,10 @@ CODE --"No"--> REFRESH["POST /auth/refresh"]
 REFRESH --> CHK{"Comprueba el refresh en BBDD"}
 
 CHK --"No existe o expira_en pasado"--> DEAD
-CHK --"revocado_en != null (token ya usado: alguien lo copio)"--> REUSE["REUSO DETECTADO"]
+CHK --"usado_en != null (token ya usado: alguien lo copio)"--> REUSE["REUSO DETECTADO"]
+CHK --"revocado_en != null (sesion cerrada o familia revocada)"--> DEAD
 CHK --"Valido y sin usar"--> ROTATE["Rotacion: marca el actual como usado y emite un par nuevo"]
+ROTATE -.-> EXPL_ROTATE["El marcado es condicional (usado_en IS NULL): si otra petición lo rotó antes, se trata como reuso (EM-027)"]
 
 ROTATE --> SETCOOKIE2["Set-Cookie x2 nuevas"] --> RETRY["Reintenta la peticion original"]
 RETRY --> SESION
@@ -72,6 +74,7 @@ DELUSER --> CASCADE["ON DELETE CASCADE elimina usuario, gastos y tokens"] --> TO
 style EXPL_EMIT stroke-dasharray: 1
 style EXPL_COOKIE stroke-dasharray: 1
 style EXPL_RETRY stroke-dasharray: 1
+style EXPL_ROTATE stroke-dasharray: 1
 style EXPL_LOGOUT stroke-dasharray: 1
 style EXPL_CHPASS stroke-dasharray: 1
 style REUSE fill:#fbeaea,stroke:#c94c4c
@@ -91,6 +94,7 @@ style REVOKE_FAM fill:#fbeaea,stroke:#c94c4c
 | `401 PASSWORD_INCORRECTA` | No es sesión caducada: no se refresca y el componente muestra el error |
 | Refresh válido | Rotación: se anula el anterior y se emite uno nuevo |
 | Refresh caducado | Se borran las cookies y se vuelve al login |
+| Refresh revocado | 401 y se borran las cookies, sin revocar la familia |
 | Refresh reusado | Se revoca la familia completa de tokens del usuario |
 | Cierre de sesión | Se revoca ese refresh y se borran las cookies |
 | Cambio de contraseña | Se revocan todos los refresh del usuario |
