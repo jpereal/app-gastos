@@ -564,9 +564,13 @@ Dos, en este orden:
 Un `401` con código `PASSWORD_INCORRECTA` no es una sesión caducada: es la
 contraseña actual mal escrita al cambiarla o al dar de baja la cuenta. El
 interceptor no refresca y deja que el componente muestre el error. Los demás
-errores no los trata ningún interceptor: cada componente los muestra con
-`NotificacionService` aplicando la misma regla, `mensajeDeError()` de
-`shared/errores.ts` (RF-130).
+errores no los trata ningún interceptor. En las pantallas autenticadas
+(formulario, lista, perfil y modales), los errores se traducen con
+`mensajeDeError()` de `shared/errores.ts` (RF-130); los modales muestran el
+mensaje en el propio modal y el resto de componentes a través de
+`NotificacionService`. El login y el registro quedan al margen de esta regla:
+tienen su propia traducción porque en ellos el `401` y el `409` son respuestas
+esperadas con texto específico.
 
 **Un solo reintento, y las peticiones simultáneas comparten el refresco.** Si
 tres peticiones reciben un `401` a la vez, se lanza un único `/auth/refresh` y
@@ -920,8 +924,11 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   (`dist/`). `prestart`, `prestart:dev` y `pretest` lo construyen. No hay modo
   *watch*: tras cambiar `shared`, se reinician las apps.
 - **Mensajes de error (EM-003).** Completa §8.4: no hay interceptor de errores.
-  Cada componente usa `NotificacionService` con `mensajeDeError()`
-  (`shared/errores.ts`), una única regla para toda la aplicación (RF-130).
+  `mensajeDeError()` (`shared/errores.ts`) es la regla unificada para las
+  pantallas autenticadas: formulario, lista y perfil la muestran mediante
+  `NotificacionService`, mientras que los modales la muestran en el propio
+  modal. Login y registro tienen traducción propia porque `401` y `409` son
+  respuestas esperadas con texto específico (RF-130).
 - **Erratas corregidas en el cuerpo:**
   - §2: carpeta `catalogos/`, `catalogo.ts` y alcance de `seed.ts` (EM-002,
     EM-008);
