@@ -55,6 +55,10 @@ pnpm install
 pnpm build
 ```
 
+> `pnpm build` compila también `packages/shared`. Las dos aplicaciones lo
+> consumen ya compilado desde su carpeta `dist/`, que no está en el
+> repositorio.
+
 ### 2. Configurar el entorno
 
 ```bash
@@ -106,6 +110,9 @@ En dos terminales:
 pnpm --filter api start:dev     # http://localhost:3000
 pnpm --filter web start         # http://localhost:4200
 ```
+
+> Cada arranque recompila `packages/shared`. Si cambias algo en ese paquete
+> con las aplicaciones en marcha, reinícialas: no lo vigilan.
 
 ---
 

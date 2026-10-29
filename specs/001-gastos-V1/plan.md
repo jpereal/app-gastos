@@ -891,3 +891,10 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
   | Deuda | Origen | Cuándo revisarla |
   |---|---|---|
   | Limpieza periódica de tokens de refresco caducados | `data-model.md` §5.4 la prevé (vencidos hace más de 30 días); no existe en la V1. La tabla crece con cada inicio de sesión y refresco, sin efecto en el rendimiento gracias al índice único del hash | Antes de abrir el sistema a usuarios no conocidos / V2. Con varias réplicas, coordinar la ejecución |
+
+
+### A.6 Herramientas y erratas (bloque 6)
+
+- **Paquete compartido (EM-018).** Las apps consumen `@gastos/shared` compilado
+  (`dist/`). `prestart`, `prestart:dev` y `pretest` lo construyen. No hay modo
+  *watch*: tras cambiar `shared`, se reinician las apps.
