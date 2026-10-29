@@ -41,7 +41,9 @@ GUARD --"Caducada (>15 min)"--> R401
 R401 --> INTERCEPT["Interceptor de Angular captura el 401"]
 
 %% ===== REFRESH =====
-INTERCEPT --> REFRESH["POST /auth/refresh"]
+INTERCEPT --> CODE{"¿Codigo PASSWORD_INCORRECTA?"}
+CODE --"Si (contraseña actual mal escrita al cambiarla o al dar de baja)"--> NOREFRESH["No refresca. El componente muestra el error"]
+CODE --"No"--> REFRESH["POST /auth/refresh"]
 REFRESH --> CHK{"Comprueba el refresh en BBDD"}
 
 CHK --"No existe o expira_en pasado"--> DEAD
@@ -86,6 +88,7 @@ style REVOKE_FAM fill:#fbeaea,stroke:#c94c4c
 | Access válido | La consulta se ejecuta filtrando por el `sub` del token |
 | Access caducado | El interceptor refresca y reintenta, de forma transparente |
 | Firma inválida | 401, mismo tratamiento que un token caducado |
+| `401 PASSWORD_INCORRECTA` | No es sesión caducada: no se refresca y el componente muestra el error |
 | Refresh válido | Rotación: se anula el anterior y se emite uno nuevo |
 | Refresh caducado | Se borran las cookies y se vuelve al login |
 | Refresh reusado | Se revoca la familia completa de tokens del usuario |
