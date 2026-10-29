@@ -412,6 +412,25 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(sheet?.classList.contains('w-full')).toBe(true);
     });
 
+    it('BU-008: en móvil es una hoja inferior y desde md (768px) un diálogo centrado de cuatro esquinas redondeadas sin asa', () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+      const sheet = compiled.querySelector('aside[data-testid="panel-filtros-sheet"]');
+
+      // Móvil (sin prefijo): pegada abajo, solo esquinas superiores redondeadas
+      expect(sheet?.classList.contains('bottom-0')).toBe(true);
+      expect(sheet?.classList.contains('rounded-t-xl')).toBe(true);
+
+      // Desde md: centrada en vertical y con las cuatro esquinas redondeadas
+      expect(sheet?.classList.contains('md:bottom-auto')).toBe(true);
+      expect(sheet?.classList.contains('md:top-1/2')).toBe(true);
+      expect(sheet?.classList.contains('md:-translate-y-1/2')).toBe(true);
+      expect(sheet?.classList.contains('md:rounded-xl')).toBe(true);
+
+      // El asa de arrastre solo se ve en móvil
+      const asa = compiled.querySelector('[data-testid="asa-filtros"]');
+      expect(asa?.classList.contains('md:hidden')).toBe(true);
+    });
+
     it('RF-135: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-[48px] e inputs de fecha tienen h-full', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-filtros"]');
