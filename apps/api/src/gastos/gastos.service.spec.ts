@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 import { GastosService, obtenerFechaActual, superaImporteMaximo, ZONA_HORARIA_MAS_ADELANTADA } from './gastos.service';
 import type { GastosRepository } from './gastos.repository';
@@ -669,7 +669,7 @@ describe('GastosService', () => {
       });
 
       await expect(
-        service.actualizar(1, idUsuario, {
+        service.actualizar(idUsuario, 1, {
           fechaGasto: '2026-10-28',
         }),
       ).resolves.toBeDefined();
@@ -686,7 +686,7 @@ describe('GastosService', () => {
       });
 
       await expect(
-        service.actualizar(1, idUsuario, {
+        service.actualizar(idUsuario, 1, {
           fechaGasto: '2026-10-29',
         }),
       ).rejects.toMatchObject({
