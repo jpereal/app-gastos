@@ -431,6 +431,11 @@ oscurecido con desenfoque.
 Para filtros. Radio 12px solo en las esquinas superiores, asa de arrastre
 centrada, sombra de modal, fondo oscurecido.
 
+**En pantallas de 768px o más (`md`)** deja de ser una hoja pegada abajo y pasa a
+ser un diálogo centrado en la pantalla: radio de 12px en las cuatro esquinas, sin
+asa de arrastre (no hay gesto táctil), con el mismo ancho máximo, sombra de modal y
+fondo oscurecido. En móvil no cambia.
+
 ### Bloque de estado vacío
 
 **Dos estados distintos que no deben confundirse:**
