@@ -7,6 +7,7 @@ import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@ga
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { mensajeDeError } from '../../shared/errores';
 import { BotonComponent } from '../../shared/boton/boton.component';
 import {
   FormFieldComponent,
@@ -155,8 +156,8 @@ export class PerfilComponent implements OnInit {
         this.perfil.set(perfil);
         this.errorCarga.set(null);
       },
-      error: () => {
-        const mensaje = 'No se ha podido cargar el perfil';
+      error: (err: unknown) => {
+        const mensaje = mensajeDeError(err, 'No se ha podido cargar el perfil');
         this.errorCarga.set(mensaje);
         this.notificacionService.mostrarError(mensaje);
       },
@@ -226,9 +227,7 @@ export class PerfilComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.guardando.set(false);
-        const mensaje =
-          (err as { error?: { mensaje?: string } })?.error?.mensaje ??
-          'No se han podido guardar los cambios';
+        const mensaje = mensajeDeError(err, 'No se han podido guardar los cambios');
         this.errorEdicion.set(mensaje);
         this.notificacionService.mostrarError(mensaje);
       },

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -146,6 +147,60 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
 
     expect(component.errorCarga()).toBe('No se ha podido cargar el perfil');
     expect(notificacionServiceMock.mostrarError).toHaveBeenCalled();
+  });
+
+  it('gestiona error 400 con mensaje al cargar el perfil mostrando ese mensaje (EM-003)', () => {
+    const error400 = new HttpErrorResponse({
+      status: 400,
+      error: { codigo: 'VALIDACION', mensaje: 'Perfil bloqueado temporalmente' },
+    });
+    perfilServiceMock.obtenerPerfil.mockReturnValue(throwError(() => error400));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.errorCarga()).toBe('Perfil bloqueado temporalmente');
+    expect(notificacionServiceMock.mostrarError).toHaveBeenCalledWith('Perfil bloqueado temporalmente');
+  });
+
+  it('gestiona error 500 al cargar el perfil mostrando el mensaje genérico (EM-003)', () => {
+    const error500 = new HttpErrorResponse({
+      status: 500,
+      error: { codigo: 'ERROR_INTERNO', mensaje: 'Fallo interno' },
+    });
+    perfilServiceMock.obtenerPerfil.mockReturnValue(throwError(() => error500));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.errorCarga()).toBe('No se ha podido cargar el perfil');
+    expect(notificacionServiceMock.mostrarError).toHaveBeenCalledWith('No se ha podido cargar el perfil');
+  });
+
+  it('al fallar el guardado con 400 muestra el mensaje del servidor (EM-003)', () => {
+    const error400 = new HttpErrorResponse({
+      status: 400,
+      error: { codigo: 'VALIDACION', mensaje: 'Los datos no son válidos' },
+    });
+    perfilServiceMock.actualizarPerfil.mockReturnValue(throwError(() => error400));
+    component.iniciarEdicion();
+    component.form.controls.nombre.setValue('Nuevo');
+    component.guardarEdicion();
+
+    expect(component.errorEdicion()).toBe('Los datos no son válidos');
+    expect(notificacionServiceMock.mostrarError).toHaveBeenCalledWith('Los datos no son válidos');
+  });
+
+  it('al fallar el guardado con 500 muestra el mensaje genérico (EM-003)', () => {
+    const error500 = new HttpErrorResponse({
+      status: 500,
+      error: { codigo: 'ERROR_INTERNO', mensaje: 'Fallo de BD' },
+    });
+    perfilServiceMock.actualizarPerfil.mockReturnValue(throwError(() => error500));
+    component.iniciarEdicion();
+    component.form.controls.nombre.setValue('Nuevo');
+    component.guardarEdicion();
+
+    expect(component.errorEdicion()).toBe('No se han podido guardar los cambios');
+    expect(notificacionServiceMock.mostrarError).toHaveBeenCalledWith('No se han podido guardar los cambios');
   });
 
   it('al activar edición muestra los campos editables y no muestra Guardar si no hay cambios (RF-104, RF-105)', () => {

@@ -13,7 +13,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { FiltrosComponent } from '../filtros/filtros.component';
-import { mensajeDeError } from '../formulario/formulario.component';
+import { mensajeDeError } from '../../../shared/errores';
 import { GastosStore } from '../gastos.store';
 import { BuscadorComponent } from './buscador.component';
 import { VacioComponent } from './vacio.component';

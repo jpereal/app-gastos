@@ -342,6 +342,19 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
       expect(mockEliminarGasto).not.toHaveBeenCalled();
     });
 
+    it('muestra el mensaje del servidor cuando eliminarGasto falla con un 400 (EM-003)', async () => {
+      mockConfirmar.mockResolvedValue(true);
+      const error400 = new HttpErrorResponse({
+        status: 400,
+        error: { codigo: 'VALIDACION', mensaje: 'Gasto bloqueado por auditoría' },
+      });
+      mockEliminarGasto.mockRejectedValue(error400);
+
+      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockMostrarError).toHaveBeenCalledWith('Gasto bloqueado por auditoría');
+    });
+
     it('muestra el mensaje del servidor cuando eliminarGasto falla con un 4xx (T082, EM-035, R-4)', async () => {
       mockConfirmar.mockResolvedValue(true);
       const error404 = new HttpErrorResponse({

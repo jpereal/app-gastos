@@ -11,12 +11,13 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { ErrorRespuesta, Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
+import type { Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
@@ -34,25 +35,6 @@ const PATRON_IMPORTE = /^(0|[1-9]\d{0,9})([.,]\d{1,6})?$/;
  */
 export function normalizarImporteCadena(valor: string): string {
   return valor.trim().replace(/\s/g, '').replace(',', '.');
-}
-
-/**
- * Devuelve el mensaje del servidor en los errores 4xx, pensado para mostrarse (ErrorRespuesta.mensaje),
- * y el genérico en los demás casos: red, 5xx, o 401 (lo gestiona el interceptor de refresco) (EM-035).
- */
-export function mensajeDeError(error: unknown, generico: string): string {
-  if (
-    error instanceof HttpErrorResponse &&
-    error.status >= 400 &&
-    error.status < 500 &&
-    error.status !== 401
-  ) {
-    const mensaje = (error.error as Partial<ErrorRespuesta> | null)?.mensaje;
-    if (typeof mensaje === 'string' && mensaje.trim() !== '') {
-      return mensaje;
-    }
-  }
-  return generico;
 }
 
 /**

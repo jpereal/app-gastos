@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { BotonComponent } from '../../../shared/boton/boton.component';
+import { mensajeDeError } from '../../../shared/errores';
 import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
@@ -155,7 +156,7 @@ export class CambioPasswordModalComponent {
           this.errorMensaje.set('La nueva contraseña debe ser distinta de la actual');
         } else {
           this.errorMensaje.set(
-            errorBody?.mensaje ?? 'No se ha podido cambiar la contraseña. Inténtalo de nuevo.',
+            mensajeDeError(err, 'No se ha podido cambiar la contraseña. Inténtalo de nuevo.'),
           );
         }
       },

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { BotonComponent } from '../../../shared/boton/boton.component';
+import { mensajeDeError } from '../../../shared/errores';
 import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
@@ -88,7 +89,7 @@ export class BajaCuentaModalComponent {
           this.errorMensaje.set('La contraseña introducida no es correcta');
         } else {
           this.errorMensaje.set(
-            errorBody?.mensaje ?? 'No se ha podido eliminar la cuenta. Inténtalo de nuevo.',
+            mensajeDeError(err, 'No se ha podido eliminar la cuenta. Inténtalo de nuevo.'),
           );
         }
       },

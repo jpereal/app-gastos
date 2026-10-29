@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -134,7 +135,8 @@ describe('BajaCuentaModalComponent (T099)', () => {
 
   it('muestra mensaje de error ante DEMASIADOS_INTENTOS (429) y no navega (RN-002, EM-029)', () => {
     perfilServiceMock.eliminarCuenta.mockReturnValue(
-      throwError(() => ({
+      throwError(() => new HttpErrorResponse({
+        status: 429,
         error: {
           codigo: 'DEMASIADOS_INTENTOS',
           mensaje: 'Demasiados intentos. Inténtalo de nuevo en unos minutos',

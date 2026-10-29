@@ -898,3 +898,6 @@ Prevalecen sobre el texto anterior de este documento donde lo contradigan.
 - **Paquete compartido (EM-018).** Las apps consumen `@gastos/shared` compilado
   (`dist/`). `prestart`, `prestart:dev` y `pretest` lo construyen. No hay modo
   *watch*: tras cambiar `shared`, se reinician las apps.
+- **Mensajes de error (EM-003).** Completa §8.4: no hay interceptor de errores.
+  Cada componente usa `NotificacionService` con `mensajeDeError()`
+  (`shared/errores.ts`), una única regla para toda la aplicación (RF-130).
