@@ -512,11 +512,11 @@ Con este contenido en `d_categoria`:
 
 La vista devuelve:
 
-| cod_categoria | n1 | dsc_n1 | n2 | dsc_n2 | n3 | dsc_n3 |
-|---|---|---|---|---|---|---|
-| 20000 | 20000 | Alimentación | — | — | — | — |
-| 20100 | 20000 | Alimentación | 20100 | Supermercado | — | — |
-| 20101 | 20000 | Alimentación | 20100 | Supermercado | 20101 | Frutas y verduras |
+| cod_categoria | nivel | activo | cod_categoria_n1 | dsc_categoria_n1 | cod_categoria_n2 | dsc_categoria_n2 | cod_categoria_n3 | dsc_categoria_n3 |
+|---|---|---|---|---|---|---|---|---|
+| 20000 | 1 | true | 20000 | Alimentación | — | — | — | — |
+| 20100 | 2 | true | 20000 | Alimentación | 20100 | Supermercado | — | — |
+| 20101 | 3 | true | 20000 | Alimentación | 20100 | Supermercado | 20101 | Frutas y verduras |
 
 ### Por qué los filtros van contra la vista
 
