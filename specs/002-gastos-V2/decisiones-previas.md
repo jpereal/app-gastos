@@ -3,8 +3,14 @@
 **Feature:** `002-gastos-v2`
 **Estado:** cerrado; volcado en `spec.md` y en los documentos técnicos de la V2
 **Fecha:** 2026-10-28
-**Documentos de referencia:** `specs/001-gastos-V1/` (constitución, `spec.md`,
-`research.md`, `data-model.md`)
+**Documentos de referencia:** `specs/constitution.md` y `specs/001-gastos-V1/`
+(`spec.md`, `research.md`, `data-model.md`)
+
+> **Registro histórico.** Todas estas decisiones ya están volcadas en `spec.md`
+> y en los documentos técnicos de la V2. Este fichero no se edita: se conserva
+> porque esos documentos citan sus `DP-NN` como origen y porque guarda el
+> razonamiento y las opciones descartadas. **Si algo de aquí contradice a
+> `spec.md` o a otro documento de la V2, manda el otro documento.**
 
 > **Qué es este documento.** Recoge las decisiones de producto tomadas por la
 > responsable del proyecto antes de redactar la especificación de la V2. **No
