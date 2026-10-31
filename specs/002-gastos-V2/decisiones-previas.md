@@ -56,6 +56,13 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
 - **DP-03 · Moneda.** El ingreso hereda la moneda del perfil igual que el gasto
   (RF-078, D-08). Se da por hecho; no se ha planteado otra cosa.
 
+- **DP-51 · Se elimina el sexo de la aplicación.** El campo no aporta valor y
+  resulta extraño a las personas usuarias. Desaparece del alta (RF-011), del
+  perfil (RF-100, RF-104), de la base de datos (`f_usuario.cod_sexo` y el
+  catálogo `d_sexo`), del contrato y de `packages/shared`. Quedan sin objeto
+  el debate sobre «No binario» y la ruta `/sexos` aplazada en EM-017. Decidido
+  el 2026-10-31.
+
 ### 2.2 Categorías de ingreso del sistema
 
 - **DP-04 · Árbol propio.** Los ingresos tienen su propio árbol dentro de
@@ -417,6 +424,7 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
 | RN-009 | Se mantiene el importe positivo, pero deja de ser cierto que no hay ingresos | DP-01 |
 | RF-030 a RF-033 | Nuevos indicadores de mes y año, con balance | DP-29, DP-41 |
 | RF-040 a RF-043 | El estado vacío pasa a ser «sin ningún movimiento» | DP-42 |
+| RF-011, RF-100, RF-104 | Se retira el sexo del alta y del perfil | DP-51 |
 | RF-034, RF-042 | Acceso a alta de gasto e ingreso; acceso a «Mis categorías» desde el perfil | DP-20, DP-30 |
 | RF-051 | El elemento de la lista añade el indicador de tipo; la lista se agrupa por día | DP-28, DP-47 |
 | RF-053 | «Ver más» pasa a carga continua | DP-24 |

@@ -70,10 +70,12 @@ Procedente de `plan.md` §13 y de `research.md`.
 
 ## 3. Decisiones de catálogo y de producto aplazadas
 
+> «No binario» en el catálogo de sexo y la ruta `GET /sexos` (EM-017) figuraban
+> en esta tabla. Quedaron sin objeto el 2026-10-31: la V2 elimina el sexo de la
+> aplicación (DP-51 de `specs/002-gastos-V2/decisiones-previas.md`).
+
 | Cuestión | Situación | Fuente |
 |---|---|---|
-| «No binario» en el catálogo de sexo | Se decidió mantener tres valores (Mujer, Hombre, Otro). Ampliarlo es una fila nueva en la siembra, sin cambio de esquema | `data-model.md` §4.3, `design/README.md` |
-| Ruta `GET /sexos` para el catálogo de sexo | Decidido el 2026-10-27 no crearla en la V1 (EM-017, opción A): los DTO usan la constante de `@gastos/shared` y una prueba vigila que coincida con `d_sexo`. Una ruta de catálogo sería alcance nuevo (especificación, contrato y tareas). Revisar solo si el catálogo de sexo pasa a cambiar con frecuencia o a depender de la persona usuaria; para añadir «No binario» basta con la fila de la siembra y la constante | `errores_&_mejorasV1.md` EM-017, `soluciones-EM-bloque-5.md` |
 | Vista de categorías materializada | Solo si el catálogo creciera mucho; no aplica con un catálogo fijo. Con las categorías personalizadas de la V2 el catálogo deja de ser fijo: la decisión se revisa al especificar la V2 | `research.md` D-07 |
 | Proveedor de autenticación externo | Revisar si aparecen requisitos de autenticación federada o si el consumo se acerca a los límites de la capa gratuita de Neon | `research.md` D-01 |
 
@@ -95,7 +97,8 @@ decisión de especificación.
   - **EM-033**: «hoy» es la fecha del dispositivo de la persona; la API solo
     rechaza fechas futuras en UTC+14 (`spec.md` 1.6.0).
   - **EM-017**: los DTO usan la constante compartida y una prueba vigila la
-    tabla; la ruta `/sexos` queda aplazada (ver §3).
+    tabla. La ruta `/sexos` se aplazó, y quedó sin objeto el 2026-10-31 al
+    eliminarse el sexo de la aplicación en la V2 (DP-51).
 - **Aplazados** por la responsable: EM-006 (configuración inyectable), EM-019
   (`vitest.config.ts` sin uso) y EM-024 (procedimiento de migración y siembra en
   despliegue). Se descartaron para la V1 el 2026-10-27, se aplazaron a la V2 el
@@ -190,7 +193,7 @@ en la V2: lo resuelven DP-45 y RF-136, con el cursor de paginación de DP-25.
      (en Kubernetes, un `Job` o un `initContainer`).
 - **Criterio ✓ propuesto:** siguiendo solo lo escrito, una base vacía de un
   entorno desplegado queda migrada y sembrada con los catálogos vigentes
-  (categorías de gasto e ingreso, iconos, países, monedas y sexo), y la API
+  (categorías de gasto e ingreso, iconos, países y monedas), y la API
   responde sin errores a las rutas de catálogo.
 
 ### BU-001 · Desplegables y calendarios nativos sin el estilo de `DESIGN.md`

@@ -10,7 +10,7 @@
 > `spec.md` de la V1, que queda como histórico. Incorpora ingresos, categorías
 > personalizadas, duplicado de movimientos, carga continua de la lista, lista
 > agrupada por día, nuevos indicadores con balance e identificadores no
-> deducibles en las direcciones.
+> deducibles en las direcciones. Retira el sexo del alta y del perfil (RF-011).
 
 ---
 
@@ -26,7 +26,9 @@
 > aunque cambie su texto, para que el código y las pruebas que los citan sigan
 > siendo válidos. Los nuevos toman identificadores libres. La columna
 > **Origen** de cada tabla indica si el requisito se **mantiene**, se
-> **modifica** o es **nuevo**, y de qué decisión previa (`DP-NN`) procede.
+> **modifica**, es **nuevo** o queda **retirado**, y de qué decisión previa
+> (`DP-NN`) procede. Un requisito retirado conserva su fila tachada, para que
+> su identificador no se reutilice.
 
 ---
 
@@ -285,7 +287,7 @@ final del ciclo sin bloquear a las anteriores.
 | ID | Requisito | Origen |
 |---|---|---|
 | **RF-010** | El formulario de alta DEBE solicitar: correo electrónico, contraseña, nombre, apellidos, país y moneda. | Se mantiene |
-| **RF-011** | El formulario de alta DEBE ofrecer el campo de sexo como **opcional**, incluyendo la opción explícita de no indicarlo. | Se mantiene |
+| **RF-011** | ~~El formulario de alta DEBE ofrecer el campo de sexo como opcional.~~ **Retirado en la V2:** la aplicación no solicita, guarda ni muestra el sexo de la persona usuaria. | Retirado · DP-51 |
 | **RF-012** | El sistema DEBE rechazar el alta si el correo ya está registrado, indicándolo con claridad. | Se mantiene |
 | **RF-013** | El sistema DEBE rechazar el alta si el correo no tiene un formato válido. | Se mantiene |
 | **RF-014** | El sistema DEBE rechazar el alta si la contraseña no cumple los requisitos definidos en **RN-001**, indicando cuáles incumple. | Se mantiene |
@@ -395,11 +397,11 @@ final del ciclo sin bloquear a las anteriores.
 
 | ID | Requisito | Origen |
 |---|---|---|
-| **RF-100** | El perfil DEBE mostrar: correo, nombre, apellidos, sexo, país, moneda y fecha de alta. | Se mantiene |
+| **RF-100** | El perfil DEBE mostrar: correo, nombre, apellidos, país, moneda y fecha de alta. | Se modifica · DP-51 |
 | **RF-101** | Los datos DEBEN presentarse inicialmente en modo consulta. | Se mantiene |
 | **RF-102** | El correo NO DEBE ser modificable (ver **RN-006**). | Se mantiene |
 | **RF-103** | La moneda NO DEBE ser modificable (ver **RN-007**). | Se mantiene |
-| **RF-104** | Nombre, apellidos, sexo y país DEBEN ser modificables. | Se mantiene |
+| **RF-104** | Nombre, apellidos y país DEBEN ser modificables. | Se modifica · DP-51 |
 | **RF-105** | La acción de guardar DEBE estar disponible únicamente cuando haya cambios pendientes. | Se mantiene |
 | **RF-106** | Las modificaciones DEBEN validarse con los mismos criterios que en el alta. | Se mantiene |
 

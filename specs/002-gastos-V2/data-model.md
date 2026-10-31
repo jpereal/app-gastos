@@ -11,7 +11,8 @@
 > `data-model.md` de la V1, que queda como histórico. `f_gasto` pasa a
 > `f_movimiento`, con tipo e identificador público; `d_categoria` admite
 > categorías propias, tipo e icono; se añade el catálogo `d_icono`; la vista
-> plana se amplía y el catálogo de categorías se rehace.
+> plana se amplía y el catálogo de categorías se rehace. Se eliminan
+> `f_usuario.cod_sexo` y el catálogo `d_sexo` (DP-51).
 
 ---
 
@@ -62,7 +63,6 @@ PostgreSQL 13. Sin cambios respecto a la V1.
 erDiagram
     d_pais      ||--o{ f_usuario : "reside en"
     d_moneda    ||--o{ f_usuario : "opera en"
-    d_sexo      ||--o{ f_usuario : "opcional"
     f_usuario   ||--o{ f_movimiento : "registra (CASCADE)"
     f_usuario   ||--o{ refresh_token : "sesiones (CASCADE)"
     f_usuario   |o--o{ d_categoria : "dueña de las propias (CASCADE)"
@@ -77,7 +77,6 @@ erDiagram
         text pass_hash
         text nombre
         text apellidos
-        smallint cod_sexo FK
         char cod_pais FK
         char cod_moneda FK
         timestamptz fecha_registro
@@ -139,19 +138,15 @@ erDiagram
         text simbolo
     }
 
-    d_sexo {
-        smallint cod_sexo PK
-        text dsc_sexo
-    }
 ```
 
 ---
 
 ## 4. Catálogos
 
-### 4.1 · `d_pais`, `d_moneda` y `d_sexo`
+### 4.1 · `d_pais` y `d_moneda`
 
-**Sin cambios respecto a la V1.**
+**Sin cambios respecto a la V1.** El catálogo `d_sexo` desaparece (DP-51).
 
 ```sql
 CREATE TABLE d_pais (
@@ -166,11 +161,6 @@ CREATE TABLE d_moneda (
   simbolo     TEXT     NOT NULL,           -- '€', '$', '£'
   activo      BOOLEAN  NOT NULL DEFAULT TRUE
 );
-
-CREATE TABLE d_sexo (
-  cod_sexo  SMALLINT  PRIMARY KEY,
-  dsc_sexo  TEXT      NOT NULL
-);
 ```
 
 - El código ISO es la clave de país y moneda (D-16). Las descripciones van en
@@ -178,10 +168,6 @@ CREATE TABLE d_sexo (
 - Todas las monedas del catálogo tienen dos decimales, acorde con
   `NUMERIC(12,2)`. Una moneda sin decimales exigiría una columna de decimales y
   revisar el formateo.
-- `d_sexo` tiene tres valores: `(1, 'Mujer')`, `(2, 'Hombre')`, `(3, 'Otro')`.
-  «Prefiero no indicarlo» se guarda como `NULL` en `f_usuario.cod_sexo`
-  (RF-011). Añadir «No binario» queda fuera de alcance; sería una fila nueva en
-  la siembra.
 
 ### 4.2 · `d_icono` — nuevo
 
@@ -354,7 +340,7 @@ presentación la gobierna `orden`.
 
 ### 5.1 · `f_usuario`
 
-**Sin cambios respecto a la V1.**
+**Un cambio respecto a la V1:** desaparece `cod_sexo` (DP-51, RF-011 retirado).
 
 ```sql
 CREATE TABLE f_usuario (
@@ -363,7 +349,6 @@ CREATE TABLE f_usuario (
   pass_hash       TEXT         NOT NULL,
   nombre          TEXT         NOT NULL,
   apellidos       TEXT         NULL,
-  cod_sexo        SMALLINT     NULL REFERENCES d_sexo(cod_sexo),
   cod_pais        CHAR(2)      NOT NULL REFERENCES d_pais(cod_pais),
   cod_moneda      CHAR(3)      NOT NULL REFERENCES d_moneda(cod_moneda),
   fecha_registro  TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -703,7 +688,6 @@ el borrado y la transacción entera se deshace.
 |---|---|---|---|
 | `d_pais` | `prisma/seed.ts` | ISO 3166-1 alfa-2, en castellano | ~249 |
 | `d_moneda` | `prisma/seed.ts` | ISO 4217, de dos decimales | ~20 |
-| `d_sexo` | `prisma/seed.ts` | Mujer, Hombre, Otro | 3 |
 | `d_icono` | **Migración** | Lista cerrada de iconos (CA-V2-01, CA-V2-02) | Pendiente |
 | `d_categoria` | **Migración** | `categorias_gastos.json` v2.0 y `categorias_ingresos.json` v1.0 | 222 |
 
@@ -830,6 +814,7 @@ orientativos; la fecha la pone Prisma al crearlas.
 | 18 | `v2_vista_categorias` | `v_categoria_plana` recreada con las columnas nuevas |
 | 19 | `v2_catalogo` | Carga el catálogo de gastos v2.0 y el de ingresos v1.0, de nivel 1 a nivel 3, con sus iconos |
 | 20 | `v2_verificar_catalogo` | Comprueba volúmenes (184 y 38), esquema de códigos, un icono por cada nivel 1 y ninguno en los demás |
+| 21 | `v2_eliminar_sexo` | Elimina la columna `f_usuario.cod_sexo`, con su clave foránea, y la tabla `d_sexo` (DP-51) |
 
 **Por qué se vacía el catálogo antes de cambiar su estructura.** `d_categoria`
 nunca está vacía: la V1 la sembró en una migración. Si las columnas nuevas y
@@ -843,6 +828,9 @@ con la clave `NO ACTION` de los movimientos hacia su categoría. Un fallo ruidos
 es mejor que reasignar datos sin que nadie lo decida. Borrar el catálogo antiguo
 no es borrar datos de usuario: es deshacer la siembra de la migración 9.
 
+**La migración 21 no falla con datos:** borra el sexo de las personas que ya
+existan, que es justo lo decidido en DP-51.
+
 **En local, una vez:** `prisma migrate reset`, con confirmación expresa
 (`AGENTS.md`). Borra también los usuarios de prueba. La rama de desarrollo de
 Neon necesitará lo mismo en la V3.
@@ -855,7 +843,7 @@ Neon necesitará lo mismo en la V3.
 |---|---|
 | `uq_usuario_email` sobre `lower(email)` | RF-012, RF-015 |
 | `pass_hash` | RN-001, D-09 |
-| `cod_sexo` nullable | RF-011 |
+| Sin `cod_sexo` ni `d_sexo` | RF-011 (retirado), RF-100, RF-104, DP-51 |
 | `cod_moneda` en `f_usuario` y en `f_movimiento` | RN-007, RN-008, RF-078 |
 | `f_movimiento` con `tipo_movimiento` | RN-014, RF-081, D-18 |
 | `chk_importe_positivo` | RF-074, RN-009 |
