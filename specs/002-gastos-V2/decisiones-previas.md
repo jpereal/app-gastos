@@ -445,23 +445,59 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
 
 ## 4. Cuestiones abiertas
 
-- **CA-V2-01 · Iconos de las categorías de ingreso de nivel 1.** Propuesta
-  pendiente de confirmar:
+- ~~**CA-V2-01 · Iconos de las categorías de nivel 1 del sistema.**~~
+  **Resuelta el 2026-10-31.** Registrados en `DESIGN.md` §10.
+
+  **Gastos: decididos el 2026-10-31.** Los iconos «nuevo» o «cambia» hay que
+  dibujarlos con el estilo de `DESIGN.md` §10; el resto ya existe en la V1.
+  Los de «cambia» y «nuevo» se han acordado sobre bocetos originales; el SVG
+  definitivo se pule al implementarlo.
+
+  | Código | Categoría | Icono | Estado |
+  |---|---|---|---|
+  | `10000` | Hogar | Casa | V1 |
+  | `20000` | Alimentación | Cesta de la compra | V1 |
+  | `30000` | Ocio y cultura | Máscaras de teatro | Cambia |
+  | `40000` | Compras y servicios digitales | Bolsa de compras | Cambia |
+  | `50000` | Finanzas y seguros | Calculadora | Cambia |
+  | `60000` | Transporte | Autobús | V1 |
+  | `70000` | Cuidado personal | Cabeza de perfil con corazón dentro, cuello corto | Cambia |
+  | `80000` | Salud | Corazón con pulso | V1 |
+  | `90000` | Educación y desarrollo | Birrete | V1 |
+  | `100000` | Hijos y familia | Familia (dos adultos y un niño) | Nuevo |
+  | `110000` | Viajes y vacaciones | Avión | V1 |
+  | `120000` | Mascotas | Huella | Nuevo |
+  | `130000` | Donaciones y solidaridad | Mano con corazón | Nuevo |
+  | `140000` | Otros gastos | Círculo discontinuo | V1 |
+
+  El icono por defecto sigue siendo «Recibo», fuera de la lista elegible. Se
+  asume que tres iconos llevan corazón (Cuidado personal, Salud y Donaciones):
+  en cada uno lo acompaña un elemento distinto.
+
+  **Ingresos: decididos el 2026-10-31.** Todos son nuevos.
 
   | Código | Categoría | Icono |
   |---|---|---|
   | `500000` | Trabajo | Maletín |
   | `510000` | Actividad profesional | Portátil |
   | `520000` | Inversiones y ahorro | Gráfico ascendente |
-  | `530000` | Inmuebles | Llave |
+  | `530000` | Inmuebles | Llavero: anilla de trazo fino y dos llaves separadas, colgando de ella |
   | `540000` | Prestaciones y ayudas | Mano con moneda |
   | `550000` | Devoluciones y reembolsos | Flecha de retorno |
-  | `560000` | Regalos y herencias | Regalo |
+  | `560000` | Familia, regalos y herencias | Regalo |
   | `570000` | Ventas | Etiqueta |
   | `580000` | Otros ingresos | Círculo discontinuo (el mismo que en gastos) |
 
-- **CA-V2-02 · Iconos genéricos para las propias (DP-32).** Falta decidir
-  cuántos y cuáles.
+  El llavero es la única excepción al trazo uniforme de 1,75 px: su anilla va a
+  1,1 px, para que se lea más ligera que las llaves. Queda anotado en
+  `DESIGN.md` §10.
+
+- ~~**CA-V2-02 · Iconos genéricos para las propias (DP-32).**~~ **Resuelta el
+  2026-10-31.** Doce genéricos: Estrella, Bandera, Marcador, Cartera, Hucha,
+  Calendario, Llave inglesa, Hoja, Nota musical, Balón, Taza de café y Bombilla.
+  Registrados en `DESIGN.md` §10. Copiar los SVG de una biblioteca libre en
+  lugar de dibujarlos queda anotado para versiones futuras
+  (`specs/003-gastos-V3/pendientes-futuras-versiones.md`).
 - ~~**CA-V2-03 · Búsqueda textual.**~~ **Resuelta el 2026-10-30** en DP-40.
 
 ---

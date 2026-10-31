@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 1.2.0
+version: 1.3.0
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -510,6 +510,90 @@ Cada icono de categoría va dentro de un círculo de 40px con fondo
 **El icono por defecto no es decorativo.** Cubre el caso de una categoría sin
 icono asignado, de modo que la lista nunca se rompe por eso. La constante vive en
 el frontend, no en la base de datos.
+
+### Iconos de la V2 · pendientes de implementar
+
+> Decididos el 2026-10-31 (`specs/002-gastos-V2/decisiones-previas.md`,
+> CA-V2-01). **Sustituyen a la tabla anterior cuando se implemente la V2**;
+> hasta entonces, el código sigue la de la V1. Los códigos son los del catálogo
+> de la V2, renumerado. Los iconos marcados como «cambia» o «nuevo» se
+> acordaron sobre bocetos originales y su SVG definitivo se pule al
+> implementarlos.
+
+En la V2 el icono deja de indexarse por código de categoría: cada categoría de
+nivel 1 guarda un `cod_icono` del catálogo `d_icono`, y la constante del
+frontend se indexa por ese código (D-23). Las categorías de nivel 2 y 3
+muestran el icono de su nivel 1.
+
+**Gastos (14)**
+
+| Código | Categoría | Icono | Estado |
+|---|---|---|---|
+| `10000` | Hogar | Casa | Se mantiene |
+| `20000` | Alimentación | Cesta de la compra | Se mantiene |
+| `30000` | Ocio y cultura | Máscaras de teatro | Cambia (antes, Entrada) |
+| `40000` | Compras y servicios digitales | Bolsa de compras | Cambia (antes, Paquete) |
+| `50000` | Finanzas y seguros | Calculadora | Cambia (antes, Edificio con columnas) |
+| `60000` | Transporte | Autobús | Se mantiene |
+| `70000` | Cuidado personal | Cabeza de perfil con un corazón dentro, cuello corto | Cambia (antes, Tijeras) |
+| `80000` | Salud | Corazón con pulso | Se mantiene |
+| `90000` | Educación y desarrollo | Birrete | Se mantiene |
+| `100000` | Hijos y familia | Familia: dos adultos y un niño | Nuevo |
+| `110000` | Viajes y vacaciones | Avión | Se mantiene |
+| `120000` | Mascotas | Huella | Nuevo |
+| `130000` | Donaciones y solidaridad | Mano con corazón | Nuevo |
+| `140000` | Otros gastos | Círculo discontinuo | Se mantiene |
+
+**Ingresos (9)**
+
+| Código | Categoría | Icono |
+|---|---|---|
+| `500000` | Trabajo | Maletín |
+| `510000` | Actividad profesional | Portátil |
+| `520000` | Inversiones y ahorro | Gráfico ascendente |
+| `530000` | Inmuebles | Llavero: anilla y dos llaves separadas que cuelgan de ella |
+| `540000` | Prestaciones y ayudas | Mano con moneda |
+| `550000` | Devoluciones y reembolsos | Flecha de retorno |
+| `560000` | Familia, regalos y herencias | Regalo |
+| `570000` | Ventas | Etiqueta de precio, sin símbolo de moneda |
+| `580000` | Otros ingresos | Círculo discontinuo, el mismo que «Otros gastos» |
+
+El icono por defecto sigue siendo **Recibo** y no forma parte de la lista que
+pueden elegir las categorías propias.
+
+**Excepción al trazo uniforme.** La anilla del llavero de Inmuebles va a
+**1,1 px**, para que se lea más ligera que las llaves. Es la única excepción a
+los 1,75 px de este apartado.
+
+**Iconos con corazón.** Tres categorías llevan corazón: Cuidado personal, Salud
+y Donaciones. Se asume conscientemente: en cada una el corazón va acompañado de
+un elemento distinto (la cabeza, el pulso, la mano), y es ese elemento el que
+las diferencia.
+
+**Etiqueta sin moneda.** La de Ventas no lleva `€`: la aplicación admite varias
+monedas y un símbolo fijo sería falso para quien use otra.
+
+**Genéricos (12)**, solo para las categorías propias de nivel 1. Además de
+estos, una categoría propia puede elegir cualquiera de los iconos de nivel 1 de
+las tablas anteriores (RN-018).
+
+| Icono | Para qué |
+|---|---|
+| Estrella | Lo favorito, lo importante |
+| Bandera | Objetivos, proyectos |
+| Marcador | Algo que seguir |
+| Cartera | Dinero de bolsillo |
+| Hucha | Ahorro con un fin |
+| Calendario | Pagos de fecha fija |
+| Llave inglesa | Arreglos, bricolaje |
+| Hoja | Jardín, plantas |
+| Nota musical | Música, instrumentos |
+| Balón | Deporte de equipo |
+| Taza de café | Caprichos diarios |
+| Bombilla | Ideas, proyectos propios |
+
+Se eligieron para no parecerse a ningún icono del sistema. Los códigos de
+`d_icono` están en `specs/002-gastos-V2/data-model.md` §4.2.
 
 ---
 

@@ -191,8 +191,17 @@ nivel 1 pueden elegir cualquiera de ellos.
 por `cod_icono` (D-23). Una prueba comprueba que la constante y esta tabla
 tienen exactamente los mismos códigos.
 
-**Contenido pendiente.** Los iconos concretos dependen de CA-V2-01 y CA-V2-02 de
-`spec.md`. Hasta que se cierren, la siembra no puede escribirse (apartado 9).
+**Contenido** (`DESIGN.md` §10). 34 iconos distintos, con estos códigos:
+
+| Códigos | Iconos |
+|---|---|
+| `1` a `14` | Los de las categorías de gasto de nivel 1, en el orden del catálogo. El `14`, Círculo discontinuo, lo comparten «Otros gastos» y «Otros ingresos» |
+| `21` a `28` | Los de las categorías de ingreso de nivel 1, en el orden del catálogo, salvo «Otros ingresos» |
+| `41` a `52` | Los doce genéricos, en el orden de `DESIGN.md` §10 |
+
+Los huecos entre bloques permiten añadir iconos sin renumerar. El icono por
+defecto (Recibo) no está en `d_icono`: es solo una constante del frontend para
+un código desconocido.
 
 ### 4.3 · `d_categoria` — ampliada
 
@@ -688,17 +697,13 @@ el borrado y la transacción entera se deshace.
 |---|---|---|---|
 | `d_pais` | `prisma/seed.ts` | ISO 3166-1 alfa-2, en castellano | ~249 |
 | `d_moneda` | `prisma/seed.ts` | ISO 4217, de dos decimales | ~20 |
-| `d_icono` | **Migración** | Lista cerrada de iconos (CA-V2-01, CA-V2-02) | Pendiente |
+| `d_icono` | **Migración** | Lista cerrada de iconos (`DESIGN.md` §10) | 34 |
 | `d_categoria` | **Migración** | `categorias_gastos.json` v2.0 y `categorias_ingresos.json` v1.0 | 222 |
 
 **`d_icono` y `d_categoria` se cargan en migraciones**, como las categorías de
 la V1. Son parte del esquema funcional: `chk_categoria_icono` exige un icono a
 cada categoría de nivel 1, así que ambas tienen que existir antes de que la
 aplicación arranque.
-
-**Dependencia abierta.** La migración del catálogo necesita el `cod_icono` de
-cada categoría de nivel 1 del sistema. No se puede escribir hasta cerrar
-CA-V2-01 y CA-V2-02.
 
 `seed.ts` sigue siendo idempotente. Los catálogos no son datos de prueba: se
 cargan en todos los entornos.

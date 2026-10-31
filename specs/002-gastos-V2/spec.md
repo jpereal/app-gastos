@@ -669,14 +669,7 @@ Son decisiones técnicas o de proceso. Se trasladan a `research.md`,
 
 ### Abiertas
 
-No bloquean la redacción de los documentos técnicos, pero deben cerrarse antes
-de generar `tasks.md`.
-
-- **CA-V2-01** — *Iconos de las categorías de nivel 1 del sistema.* Hay que
-  asignar un icono a cada una de las 14 categorías de gasto y las 9 de ingreso.
-  Se decide en `DESIGN.md`.
-- **CA-V2-02** — *Iconos genéricos para las categorías propias.* Falta decidir
-  cuántos y cuáles (**RN-018**). Se decide en `DESIGN.md`, después de CA-V2-01.
+Ninguna.
 
 ### Resueltas
 
@@ -687,6 +680,10 @@ de generar `tasks.md`.
 - **CA-02 (V1)** — *Tratamiento de importes con más de dos decimales.* Se
   redondean, no se rechazan. Ver **RF-075** y **RN-012**.
 - **CA-03 (V1)** — *Duración del periodo de inactividad.* 7 días. Ver **RF-025**.
+- **CA-V2-01** — *Iconos de las categorías de nivel 1 del sistema.* Resuelta
+  el 2026-10-31: 14 de gasto y 9 de ingreso, en `DESIGN.md` §10.
+- **CA-V2-02** — *Iconos genéricos para las categorías propias.* Resuelta el
+  2026-10-31: doce genéricos, en `DESIGN.md` §10 (**RN-018**).
 - **CA-V2-03** — *Búsqueda textual y categorías propias.* Resuelta en
   **RF-054**.
 - **CA-V2-05** — *Reactivación de una rama.* Resuelta el 2026-10-31: se

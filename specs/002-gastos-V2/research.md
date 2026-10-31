@@ -1187,7 +1187,7 @@ No son omisiones: se han debatido y se ha decidido no decidirlas todavía.
 | Cuestión | Motivo del aplazamiento | Cuándo |
 |---|---|---|
 | ~~Catálogo concreto de categorías~~ | **Resuelta.** `categorias_gastos.json` v2.0 y `categorias_ingresos.json` v1.0 | — |
-| ~~Sistema de iconos de categoría~~ | **Resuelta.** D-23. Quedan por elegir los iconos concretos (CA-V2-01 y CA-V2-02 de `spec.md`) | Antes de `tasks.md` |
+| ~~Sistema de iconos de categoría~~ | **Resuelta.** D-23, con los iconos concretos en `DESIGN.md` §10 (CA-V2-01 y CA-V2-02, resueltas el 2026-10-31) | — |
 | Proveedor de correo | Solo hace falta para recuperar contraseña y cambiar el correo, fuera de alcance | V3+ |
 | Servicio de tipos de cambio | Solo hace falta con varias monedas, fuera de alcance | V3+ |
 | Componentes de desplegable y calendario (BU-001) | Cosmético; exige elegir una dependencia y probarla | Ver `specs/003-gastos-V3/pendientes-futuras-versiones.md` §5 |

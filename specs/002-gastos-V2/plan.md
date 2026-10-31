@@ -773,7 +773,7 @@ evidencias al cerrar la implementación.
 | Reset de la rama de desarrollo de Neon | D-27 | V3 |
 | Poda de utillaje en la imagen de la API | N-01 de la V1 | Mantener o migrar a empaquetado aislado |
 | Autorrelación de Prisma con clave compuesta | data-model §10 | Al implementar la migración 17 |
-| Iconos concretos de nivel 1 y genéricos | CA-V2-01, CA-V2-02 | **Antes de generar `tasks.md`**: bloquea la siembra (migraciones 15 y 19) |
+| Dibujar los iconos nuevos y los que cambian (7 de gasto, 8 de ingreso y 12 genéricos) | `DESIGN.md` §10 | Al implementar; copiarlos de una biblioteca libre queda para versiones futuras |
 
 ---
 
