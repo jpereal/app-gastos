@@ -193,7 +193,7 @@ orientativa.**
 
 | Documento | Contenido |
 |---|---|
-| `constitution.md` | Nueve principios no negociables |
+| `constitution.md` | Nueve principios no negociables. Está en `specs/`, porque rige para todas las versiones |
 | `spec.md` | Qué hace el sistema: historias, 96 requisitos, reglas de negocio |
 | `plan.md` | Cómo se construye: arquitectura, stack, decisiones estructurales |
 | `research.md` | Por qué: 17 decisiones con sus alternativas descartadas |

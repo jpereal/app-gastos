@@ -1,8 +1,16 @@
 # Constitución del proyecto — App de Control de Gastos
 
-**Versión:** 1.0.0
+**Versión:** 1.1.0
 **Fecha de ratificación:** 2026-09-28
-**Última modificación:** 2026-09-28
+**Última modificación:** 2026-10-31
+
+> **Cambios en 1.1.0** — Revisión al cerrar la planificación de la V2. Ningún
+> principio se elimina ni se redefine. Se amplían los principios I (datos de
+> usuario que comparten tabla con datos comunes, y verificación de las rutas que
+> modifican) y III (restas y balances negativos), se aclara el IX (registro de
+> pendientes de versiones futuras) y se añade el ámbito a la gobernanza. El
+> documento pasa de `specs/001-gastos-v1/` a `specs/`, porque rige para todas
+> las versiones.
 
 ---
 
@@ -29,13 +37,18 @@ filtrar por el identificador obtenido de la sesión autenticada en el servidor.
 El identificador de usuario NUNCA se acepta desde la petición del cliente: ni en
 el cuerpo, ni en la ruta, ni en la query string.
 
-**Por qué.** Es la única barrera que impide que una persona vea los gastos de
-otra. Si el identificador llega desde el cliente, basta con cambiar un número en
+Esto incluye los datos de usuario que comparten tabla con datos comunes a todo
+el mundo, como las categorías propias junto a las del sistema: también se
+filtran por su dueña, y un dato ajeno se trata como inexistente en cualquier
+papel en que aparezca.
+
+**Por qué.** Es la única barrera que impide que una persona vea los movimientos
+o las categorías de otra. Si el identificador llega desde el cliente, basta con cambiar un número en
 la URL para acceder a datos ajenos. No es una capa de seguridad: es *la* capa.
 
-**Cómo se verifica.** Toda ruta que devuelva datos de usuario tiene un test
-automatizado que comprueba que el usuario A no puede leer ni modificar recursos
-del usuario B.
+**Cómo se verifica.** Toda ruta que devuelva o modifique datos de usuario tiene
+un test automatizado que comprueba que el usuario A no puede leer, modificar ni
+usar en sus propias operaciones los recursos del usuario B.
 
 ---
 
@@ -63,11 +76,13 @@ flotante en cualquier punto del sistema: base de datos, backend, contrato de API
 o frontend.
 
 **Por qué.** En coma flotante, sumar 0,1 y 0,2 no da 0,3. En una aplicación cuyo
-producto principal es una suma de dinero, ese error se acumula en cada
-agregación y el usuario ve un total que no cuadra con sus gastos.
+producto principal son sumas y restas de dinero, ese error se acumula en cada
+agregación y el usuario ve un total o un balance que no cuadra con sus
+movimientos.
 
-**Cómo se verifica.** Existe un test que suma un conjunto de importes con
-decimales conflictivos y comprueba que el total es exacto al céntimo.
+**Cómo se verifica.** Existe un test que suma y resta un conjunto de importes
+con decimales conflictivos y comprueba que los totales y el balance, también
+cuando es negativo, son exactos al céntimo.
 
 ---
 
@@ -155,8 +170,9 @@ tarea sin requisito es alcance no acordado.
 ## Principio IX — El alcance fuera de versión se registra, no se descarta
 
 **Regla.** Toda funcionalidad debatida y excluida de la versión actual queda
-anotada de forma explícita en el apartado *Fuera de alcance*, con el motivo de
-la exclusión y la versión prevista.
+anotada de forma explícita en el apartado *Fuera de alcance* de `spec.md`, o en
+el registro de pendientes de versiones futuras de la carpeta de la versión
+siguiente, con el motivo de la exclusión y la versión prevista.
 
 **Por qué.** Una decisión de posponer que no se registra es indistinguible de un
 olvido. Meses después nadie recuerda si algo falta porque se decidió o porque se
@@ -167,6 +183,9 @@ pasó por alto.
 ## Gobernanza
 
 Esta constitución prevalece sobre cualquier otra práctica del proyecto.
+
+**Ámbito.** Rige para todas las versiones. Por eso vive en `specs/`, fuera de
+las carpetas de cada versión, y no se copia en ellas.
 
 **Enmiendas.** Requieren modificar este documento, incrementar su versión y
 anotar el motivo. El versionado es semántico:

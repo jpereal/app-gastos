@@ -1,7 +1,7 @@
 # Decisiones previas — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Estado:** borrador previo a `spec.md`
+**Estado:** cerrado; volcado en `spec.md` y en los documentos técnicos de la V2
 **Fecha:** 2026-10-28
 **Documentos de referencia:** `specs/001-gastos-V1/` (constitución, `spec.md`,
 `research.md`, `data-model.md`)

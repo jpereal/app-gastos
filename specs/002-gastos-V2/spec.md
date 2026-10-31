@@ -1,9 +1,9 @@
 # Especificación funcional — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.0-borrador
+**Versión:** 2.0.0
 **Fecha:** 2026-10-30
-**Estado:** borrador, pendiente de revisión por la responsable del proyecto
+**Estado:** revisado por la responsable del proyecto, listo para implementación
 **Origen:** `spec.md` v1.6.1 de la V1 y `decisiones-previas.md` de esta carpeta
 
 > **Cambios en 2.0.0** — Documento completo y autónomo para la V2. Sustituye al

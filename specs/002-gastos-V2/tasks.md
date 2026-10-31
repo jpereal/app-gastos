@@ -1,11 +1,11 @@
 # Tareas — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-V2`
-**Versión:** 2.0.0-borrador
+**Versión:** 2.0.0
 **Fecha:** 2026-10-31
-**Documentos de referencia:** `spec.md` v2.0.0-borrador, `plan.md` v2.0.0-borrador,
-`research.md` v2.0.0-borrador, `data-model.md` v2.0.0-borrador,
-`contracts/openapi.yaml` v2.0.0-borrador, `DESIGN.md` v2.0.0
+**Documentos de referencia:** `spec.md` v2.0.0, `plan.md` v2.0.0,
+`research.md` v2.0.0, `data-model.md` v2.0.0,
+`contracts/openapi.yaml` v2.0.0, `DESIGN.md` v2.0.0
 
 ---
 

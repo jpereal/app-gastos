@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: API de Control de Gastos
-  version: 2.0.0-borrador
+  version: 2.0.0
   summary: Contrato de la V2
   description: |
     Contrato de la API de la aplicación de control de gastos e ingresos

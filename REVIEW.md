@@ -51,12 +51,12 @@ decide cómo resolverlo. Si la causa no es evidente, dilo en lugar de adivinar.
 ## Qué leer
 
 **Se está construyendo la V2.** Su documentación está en `specs/002-gastos-V2/`.
-La de `specs/001-gastos-v1/` es histórico, salvo la constitución, que sigue
-vigente.
+La de `specs/001-gastos-v1/` es histórico. La constitución, común a todas las
+versiones, está en `specs/constitution.md`.
 
 | Documento | Para qué |
 |---|---|
-| `specs/001-gastos-v1/constitution.md` | **Siempre.** Nueve principios no negociables, los mismos en la V2 |
+| `specs/constitution.md` | **Siempre.** Nueve principios no negociables, comunes a todas las versiones |
 | `specs/002-gastos-V2/tasks.md` | Qué debía hacer cada commit y su criterio de terminación (T110–T191) |
 | `specs/002-gastos-V2/spec.md` | Los requisitos que cada tarea referencia |
 | `specs/002-gastos-V2/contracts/openapi.yaml` | El contrato de cada endpoint |

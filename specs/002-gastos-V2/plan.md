@@ -1,9 +1,9 @@
 # Plan técnico — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.0-borrador
+**Versión:** 2.0.0
 **Fecha:** 2026-10-31
-**Estado:** borrador, pendiente de revisión por la responsable del proyecto
+**Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
 `data-model.md` v2.0.0, `contracts/openapi.yaml` v2.0.0 y `plan.md` v1.11.0 de
 la V1

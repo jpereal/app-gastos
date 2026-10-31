@@ -14,8 +14,8 @@ planificado siguiendo *spec-driven development*.
 
 **Se está construyendo la V2.** Su documentación está en `specs/002-gastos-V2/`
 y **es vinculante**, no orientativa. La de `specs/001-gastos-v1/` queda como
-histórico, con dos excepciones que siguen vigentes: la constitución y el
-diagrama de flujo de tokens.
+histórico, salvo el diagrama de flujo de tokens, que sigue vigente. La
+constitución, común a todas las versiones, está en `specs/constitution.md`.
 
 ---
 
@@ -85,7 +85,7 @@ Todo está en `specs/002-gastos-V2/`, salvo lo que se indica.
 
 | Documento | Cuándo lo necesitas |
 |---|---|
-| `specs/001-gastos-v1/constitution.md` | **Siempre.** 9 principios no negociables. Es la misma para la V2 |
+| `specs/constitution.md` | **Siempre.** 9 principios no negociables, comunes a todas las versiones |
 | `tasks.md` | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
 | `spec.md` | Antes de implementar cualquier comportamiento. El qué y el porqué |
 | `plan.md` | Para saber dónde va cada cosa y con qué tecnología |
@@ -208,7 +208,7 @@ mano.
 Antes de escribir código, lee en este orden:
 
 1. Este fichero, entero.
-2. `specs/001-gastos-v1/constitution.md`. Son nueve principios: cabe.
+2. `specs/constitution.md`. Son nueve principios: cabe.
 3. La tarea concreta en `specs/002-gastos-V2/tasks.md`, con su criterio de
    terminación.
 4. Los requisitos que esa tarea referencia en `spec.md`.
