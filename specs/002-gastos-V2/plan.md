@@ -1,0 +1,813 @@
+# Plan técnico — App de Control de Gastos, V2
+
+**Feature:** `002-gastos-v2`
+**Versión:** 2.0.0-borrador
+**Fecha:** 2026-10-31
+**Estado:** borrador, pendiente de revisión por la responsable del proyecto
+**Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
+`data-model.md` v2.0.0, `contracts/openapi.yaml` v2.0.0 y `plan.md` v1.11.0 de
+la V1
+
+> **Cambios en 2.0.0** — Documento completo y autónomo para la V2. Sustituye al
+> `plan.md` de la V1, que queda como histórico. Integra en el cuerpo los cambios
+> del Anexo A de la V1, que ya no existe como anexo, y añade lo que trae la V2:
+> movimientos con tipo, identificador público, paginación por cursor, resumen
+> con balance, duplicado, categorías propias, iconos en base de datos y retirada
+> del sexo.
+
+---
+
+> **Nota sobre este documento.** `spec.md` describe **qué** hace el sistema. Este
+> documento describe **cómo** se construye. Toda decisión aquí recogida es
+> reemplazable sin tocar la especificación.
+>
+> Las justificaciones y las alternativas descartadas están en `research.md`. El
+> esquema completo, en `data-model.md`. El detalle de cada ruta, en
+> `contracts/openapi.yaml`. Aquí se recogen las decisiones tomadas y sus
+> consecuencias estructurales.
+
+---
+
+## 1. Contexto técnico
+
+| Ámbito | Elección | Versión |
+|---|---|---|
+| Lenguaje | TypeScript | 5.x |
+| Entorno de ejecución | Node.js | 22 LTS |
+| Backend | NestJS | 11 |
+| Frontend | Angular | 21, standalone y zoneless |
+| Base de datos | PostgreSQL en Neon (local: Docker) | 17 |
+| Acceso a datos | Prisma | 6.x |
+| Gestión del repositorio | pnpm workspaces | 10.x |
+| Pruebas | Vitest (ambos lados) + Supertest | — |
+| Empaquetado | Docker, multietapa | — |
+
+**Sin dependencias nuevas.** La V2 no añade ninguna biblioteca. Los iconos
+siguen siendo SVG copiados a una constante (D-23), la paginación por cursor y la
+carga continua se hacen con el código del proyecto y las API del navegador, y
+los desplegables y calendarios siguen siendo nativos (BU-001 queda fuera,
+`specs/003-gastos-V3/pendientes-futuras-versiones.md` §5).
+
+**Angular 21 se mantiene durante la V2** (D-11, revisión V2). Soporte de
+seguridad hasta junio de 2027. Se reevalúa antes de publicar o al acercarse esa
+fecha.
+
+---
+
+## 2. Estructura del repositorio
+
+Monorepo con `pnpm workspaces`: un repositorio, tres paquetes. En negrita, lo
+que cambia en la V2.
+
+```
+gastos/
+├── apps/
+│   ├── api/                        NestJS
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma
+│   │   │   ├── migrations/          V1 (1-12) + V2 (13-21), data-model.md §11
+│   │   │   └── seed.ts              Países y monedas (ya no sexo)
+│   │   ├── src/
+│   │   │   ├── auth/
+│   │   │   ├── usuarios/
+│   │   │   ├── movimientos/         **Antes gastos/**. Lista, resumen, CRUD y duplicado
+│   │   │   ├── categorias/          **Nuevo.** Categorías propias
+│   │   │   ├── catalogos/           Categorías del sistema, países, monedas e **iconos**
+│   │   │   ├── health/
+│   │   │   ├── prisma/
+│   │   │   ├── config/
+│   │   │   ├── common/              Filtros, interceptores, decoradores, middleware
+│   │   │   └── main.ts
+│   │   └── test/
+│   └── web/                        Angular
+│       └── src/app/
+│           ├── core/
+│           ├── shared/
+│           └── features/
+│               ├── landing/, auth/, perfil/
+│               ├── movimientos/     **Antes gastos/**
+│               └── categorias/      **Nuevo.** «Mis categorías»
+├── packages/
+│   └── shared/                     Tipos y constantes comunes
+│       └── src/
+│           ├── movimiento.ts        **Antes gasto.ts**
+│           ├── categoria.ts         **Nuevo.** Categorías propias y sus peticiones
+│           ├── icono.ts             **Nuevo.** Códigos de icono
+│           ├── usuario.ts           **Sin sexo**
+│           ├── catalogo.ts
+│           └── api.ts               Envolturas de respuesta y error
+├── docker-compose.yml
+├── .env.example
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+└── package.json
+```
+
+**El paquete compartido es la frontera del sistema** (Principio V). Todo tipo que
+cruce entre `api` y `web` vive ahí. No depende de Prisma, Angular ni NestJS:
+solo tipos y constantes.
+
+**Renombrar no es reescribir.** `gastos/` pasa a `movimientos/` con
+`git mv`, para conservar el historial de cada fichero, y después se cambian los
+nombres de dominio dentro (DP-02, D-18).
+
+---
+
+## 3. Arquitectura general
+
+Sin cambios respecto a la V1.
+
+```mermaid
+flowchart TB
+
+  subgraph WEB["apps/web · Angular 21"]
+    direction TB
+    NAV["Navegador"]
+    NAV --> INT["Interceptores: credenciales y refresco"]
+    INT --> GUARDS["Guards de ruta"]
+  end
+
+  subgraph SHARED["packages/shared"]
+    TYPES["Tipos y constantes comunes"]
+  end
+
+  subgraph API["apps/api · NestJS 11"]
+    direction TB
+    GUARD["Guard de sesion: verifica y expone sub"]
+    CTRL["Controlador: valida el DTO entrante"]
+    SVC["Servicio: reglas de negocio y transacciones"]
+    REPO["Repositorio: Prisma y SQL parametrizado"]
+    GUARD --> CTRL --> SVC --> REPO
+  end
+
+  DB[("PostgreSQL")]
+
+  WEB --"HTTPS con cookies HttpOnly"--> GUARD
+  REPO --> DB
+  TYPES -.-> WEB
+  TYPES -.-> API
+```
+
+- **Controlador:** traduce HTTP. Valida el DTO, extrae el `sub`, delega y
+  devuelve. Sin lógica de negocio.
+- **Servicio:** reglas de negocio, orquestación y transacciones. No conoce HTTP.
+- **Repositorio:** única capa que habla con la base de datos, y único sitio
+  donde se convierte entre `snake_case` y `camelCase`.
+
+---
+
+## 4. Módulos del backend
+
+### 4.1 · `auth`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `POST /auth/register` | Alta de cuenta y emisión de sesión | RF-010, RF-012 a RF-017 |
+| `POST /auth/login` | Autenticación | RF-020 a RF-023 |
+| `POST /auth/refresh` | Renovación del par de tokens | RF-024, RF-025 |
+| `POST /auth/logout` | Cierre de sesión con revocación | RF-026 |
+| `GET /auth/me` | Estado de sesión y datos básicos | RF-004 |
+
+**Cambio en la V2:** el DTO de alta pierde `codSexo` (DP-51). Con
+`forbidNonWhitelisted`, si llega se rechaza con `400`.
+
+El resto no cambia; el detalle de sesión está en el apartado 6.
+
+### 4.2 · `usuarios`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /usuarios/me` | Datos del perfil | RF-100, RF-101 |
+| `PATCH /usuarios/me` | Edición de nombre, apellidos y país | RF-104 a RF-106 |
+| `PATCH /usuarios/me/password` | Cambio de contraseña | RF-110 a RF-114 |
+| `DELETE /usuarios/me` | Baja definitiva | RF-120 a RF-125 |
+
+- Ninguna ruta acepta un identificador de usuario: `me` es siempre el sujeto del
+  token (Principio I).
+- `PATCH /usuarios/me` rechaza `email`, `codMoneda` y, desde la V2, `codSexo`.
+- La baja borra también las categorías propias, por cascada (data-model §8).
+- El cambio de contraseña actualiza el hash y revoca las sesiones en la misma
+  transacción; el hash se calcula antes, fuera de ella.
+
+### 4.3 · `movimientos` — antes `gastos`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /movimientos` | Lista paginada por cursor, con búsqueda y filtros | RF-050 a RF-067, RF-172 |
+| `GET /movimientos/resumen` | Ingresos, gastos y balance de un periodo | RF-030 a RF-033, RF-036, RF-038 |
+| `GET /movimientos/{codPublico}` | Detalle | RF-090, RF-097, RF-136 |
+| `POST /movimientos` | Alta | RF-070 a RF-081 |
+| `PATCH /movimientos/{codPublico}` | Edición, con cambio de tipo | RF-091 a RF-093, RF-098, RF-099 |
+| `DELETE /movimientos/{codPublico}` | Baja | RF-094 a RF-096 |
+| `POST /movimientos/{codPublico}/duplicado` | Copia con la fecha del dispositivo | RF-140 a RF-144 |
+
+**Identificación** (D-21). Las rutas buscan por `cod_publico` **y** `id_user` en
+la misma consulta. Si no hay fila, `404` sin distinguir entre inexistente y
+ajeno (RF-097). Un `codPublico` que no es un UUID válido responde también `404`
+con el mismo mensaje, no `400`: un formato distinto no debe dar más pistas que
+un identificador desconocido. `id_movimiento` nunca se serializa; una prueba lo
+comprueba (apartado 10).
+
+**Validación de la categoría** en alta, edición y duplicado, en este orden:
+
+1. Se busca entre las del sistema y las propias de la persona. Si no está, o es
+   de otro tipo: `400 CATEGORIA_NO_VALIDA` (RF-176).
+2. Si está desactivada: `409 CATEGORIA_DESACTIVADA` (RF-071, RF-143). En la
+   edición solo se comprueba si la categoría cambia (RF-099).
+
+La clave compuesta de la base de datos es la red de seguridad de la regla de
+tipo (D-19).
+
+**Resumen** (D-24). Una consulta SQL con `SUM(...) FILTER (WHERE
+tipo_movimiento = …)` y el balance restado en SQL. Con `agrupar=total` devuelve
+siempre un periodo, con ceros si no hay datos. El panel hace dos llamadas: mes en
+curso y año en curso.
+
+**Duplicado** (D-25). El servicio lee el original por `codPublico` e `id_user`,
+comprueba que su categoría siga activa e inserta una fila nueva con la fecha
+recibida. La fecha se valida con la misma regla que el alta (apartado 7.4).
+
+### 4.4 · `categorias` — nuevo
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /categorias/propias` | Categorías propias, activas y desactivadas | RF-150 a RF-152, RF-172, RF-175 |
+| `POST /categorias/propias` | Alta de una rama | RF-155 a RF-159 |
+| `PATCH /categorias/propias/{codCategoria}` | Renombrar, mover o reactivar | RF-160, RF-161, RF-173 |
+| `DELETE /categorias/propias/{codCategoria}` | Borrar o desactivar, con recategorización opcional | RF-165 a RF-170 |
+
+**Toda operación de escritura** (D-26):
+
+1. Abre una transacción.
+2. Bloquea la fila de la persona: `SELECT 1 FROM f_usuario WHERE id_user = $1
+   FOR UPDATE`. Las operaciones de categorías de una misma persona quedan en
+   fila; las de personas distintas no se estorban.
+3. Comprueba las reglas leyendo con la transacción ya bloqueada: límite de 100
+   por tipo (RN-017), nombres frente a las hermanas del sistema (RN-016),
+   niveles (RN-004, RN-019) y madre activa.
+4. Escribe y confirma.
+
+**Alta de rama.** El cuerpo trae el árbol (raíz y `subcategorias` anidadas). Se
+valida entero antes de escribir. Si un nodo falla, el mensaje lo nombra:
+«Ya existe una categoría «Perfumería» en ese mismo lugar». Se inserta de la raíz
+a las hojas, porque el disparador de jerarquía comprueba la madre de cada fila.
+
+**Mover.** Se valida la profundidad final de la rama, que la nueva madre no
+pertenezca a la propia rama, que sea del mismo tipo y que esté activa. Se
+actualiza de arriba abajo: `cod_padre`, `nivel` y `cod_icono` de la raíz, y
+después el `nivel` de hijas y nietas. Los movimientos no se tocan: siguen
+apuntando a las mismas categorías, que ahora cuelgan de otra rama (RF-161).
+
+**Eliminar.** El servicio cuenta los movimientos de la rama dentro de la
+transacción y decide (contrato, `DELETE`):
+
+- Sin movimientos: borra la rama, de las nietas a la raíz.
+- Con movimientos y `recategorizarEn`: `UPDATE f_movimiento SET cod_categoria`
+  para toda la rama y después borra la rama.
+- Con movimientos y sin destino: `UPDATE d_categoria SET activo = false` en toda
+  la rama.
+
+**Reactivar.** Comprueba que la madre esté activa y que ningún nombre de la rama
+choque con una hermana activa (`409 NOMBRE_REPETIDO`). Reactiva toda la rama.
+
+**Rama.** Con tres niveles como máximo, la rama de una categoría se obtiene con
+dos autouniones sobre `cod_padre`, sin recursión.
+
+**`tieneMovimientosEnRama`** se calcula en la consulta de `GET
+/categorias/propias` con un `EXISTS` contra `f_movimiento` unido a la vista
+plana.
+
+### 4.5 · `catalogos`
+
+| Ruta | Cometido | Requisitos |
+|---|---|---|
+| `GET /categorias` | Categorías del sistema, de gastos e ingresos | RF-063, RF-071, RF-072 |
+| `GET /iconos` | Lista cerrada de iconos | RF-155, RF-161 |
+| `GET /paises` | Catálogo de países | RF-017 |
+| `GET /monedas` | Catálogo de monedas | RF-017 |
+
+Catálogos iguales para todo el mundo y sin sesión. `GET /categorias` filtra
+`id_user IS NULL`: las propias no salen nunca por aquí.
+
+**Caché.** Todas las respuestas llevan `Cache-Control: private, no-store` por
+un middleware global (EM-025). Los catálogos lo sustituyen por:
+
+```
+Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+ETag: "<hash del contenido>"
+```
+
+El `ETag` se calcula sobre el JSON servido y cambia solo cuando cambia el
+catálogo. En desarrollo, `max-age=0` (`CATALOGOS_MAX_AGE`).
+
+El frontend los pide una vez al arrancar y los mantiene en signals.
+
+---
+
+## 5. Persistencia
+
+**Prisma para el CRUD, SQL parametrizado para las lecturas complejas** (D-04):
+
+| Operación | Vía |
+|---|---|
+| Alta, detalle, edición, baja y duplicado de movimientos | Cliente de Prisma |
+| Todo lo de usuarios | Cliente de Prisma |
+| Lista de movimientos (cursor, filtros, búsqueda) | SQL parametrizado |
+| Resumen | SQL parametrizado |
+| Lectura de categorías propias con `tieneMovimientosEnRama` | SQL parametrizado |
+| Escrituras de categorías propias | Cliente de Prisma, dentro de `$transaction`, más el bloqueo por SQL |
+
+**Parametrizado significa parametrizado.** `$queryRaw` con plantilla etiquetada,
+nunca `$queryRawUnsafe` con cadenas concatenadas, ni siquiera para números.
+
+**Migraciones incrementales** (D-27). Las 12 de la V1 no se tocan. La V2 añade
+las 13 a 21 de `data-model.md` §11.2, escritas para una base sin movimientos.
+Las que Prisma no sabe expresar (`CHECK`, índices parciales y funcionales,
+secuencia, vista, disparadores, siembra) se crean con `--create-only` y SQL a
+mano.
+
+**La base de datos no se modifica nunca por fuera de una migración.**
+
+**Reset puntual.** Para aplicar las migraciones de la V2 en local hay que
+ejecutar una vez `prisma migrate reset`, **con confirmación expresa de la
+responsable en ese momento** (`AGENTS.md`). Borra también los usuarios de
+prueba, que hay que volver a crear.
+
+**Siembra.**
+
+- `seed.ts`: países y monedas, idempotente. Pierde `d_sexo`.
+- Migraciones: `d_icono` (15) y el catálogo de categorías (19), generado desde
+  `categorias_gastos.json` v2.0 y `categorias_ingresos.json` v1.0. Termina con la
+  migración 20, que verifica volúmenes, esquema de códigos e iconos.
+
+**Entornos.** En la V2 solo se trabaja en local, con el PostgreSQL de Docker.
+La rama de desarrollo de Neon sigue con el esquema de la V1 hasta su reset, en la
+V3.
+
+---
+
+## 6. Autenticación y sesión
+
+Sin cambios funcionales respecto a la V1. Se recoge aquí el estado final, con
+las correcciones de la V1 integradas. El ciclo completo está en
+`specs/001-gastos-V1/diagrams/Diagrama de flujo tokens.md`, que sigue vigente.
+
+### 6.1 · Parámetros
+
+| Elemento | Decisión |
+|---|---|
+| Algoritmo de firma | HS256, clave en variable de entorno |
+| Token de acceso | 15 minutos, no se almacena |
+| Contenido del token | `sub`, `iat`, `exp`. Nada más |
+| Token de refresco | 7 días, almacenado **hasheado** |
+| Rotación | En cada uso, con detección de reuso |
+| Transporte | Cookies `HttpOnly`, `Secure`, `SameSite=Lax` |
+| Hasheado de contraseña | argon2id (19 MB, 2 iteraciones, 1 hilo) |
+
+- **El frontend nunca toca los tokens.** El único ajuste en Angular es
+  `withCredentials: true`.
+- **Rotación sin carreras.** El servidor marca el token como usado con
+  `UPDATE … WHERE usado_en IS NULL AND revocado_en IS NULL` dentro de la
+  transacción; si no lo consigue, es reuso y se revoca la familia. El frontend
+  coordina el refresco entre pestañas con Web Locks (`gastos-refresco-sesion`),
+  con un límite de 10 segundos.
+- **Todo `401` de `/auth/refresh` borra las dos cookies.**
+- **Cierre de sesión sin token de acceso.** `POST /auth/logout` actúa con la
+  cookie de refresco: revoca si existe, borra siempre y responde `204`.
+- **TTL coherente.** El JWT y la cookie usan la misma conversión
+  (`parsearDuracionMs`); un valor sin unidad son segundos en los dos.
+- **Login de tiempo constante.** Si el correo no existe, se verifica contra un
+  hash ficticio con los mismos parámetros.
+
+### 6.2 · Limitación de intentos
+
+Implementación propia (`auth/throttle.ts`), en memoria del proceso:
+
+- **Login:** 5 fallos por minuto e IP; un acierto no reinicia el contador.
+- **Perfil:** 5 fallos de contraseña por minuto y cuenta, en el cambio de
+  contraseña y en la baja.
+
+Con varias réplicas, el límite se multiplicaría por su número (deuda, §13).
+
+### 6.3 · CORS
+
+Origen exacto por variable de entorno y credenciales habilitadas. El comodín no
+es válido con cookies.
+
+---
+
+## 7. Contrato de API
+
+### 7.1 · Convenciones
+
+- **Importes como cadena.** Un interceptor global serializa los `Decimal` a
+  cadena con dos decimales. Los totales y el balance llegan ya calculados: el
+  frontend nunca suma ni resta (Principio III, D-24).
+- **Fechas en ISO 8601.** `fechaMovimiento` como `"2026-09-24"`; las marcas de
+  auditoría con instante y zona.
+- **Nombres de dominio en castellano**, `snake_case` en la base de datos y
+  `camelCase` en JSON y TypeScript. La conversión vive solo en el repositorio
+  (`CONVENTIONS.md`).
+
+### 7.2 · Paginación por cursor
+
+```
+GET /movimientos?limite=20&tipo=ingreso&busqueda=nomina
+GET /movimientos?limite=20&tipo=ingreso&busqueda=nomina&cursor=eyJmIjoiMjAyNi0x…
+```
+
+```json
+{
+  "datos": [ ... ],
+  "siguienteCursor": "eyJmIjoiMjAyNi0xMC0yNCIsImMiOiIyMDI2LTEw…"
+}
+```
+
+**El cursor** (D-20) es el último movimiento del bloque en los tres criterios
+de orden: `{"f": fechaMovimiento, "c": createdAt, "p": codPublico}`, en JSON y
+codificado en base64url. `createdAt` viaja con precisión de microsegundos, la de
+`TIMESTAMPTZ`: con milisegundos, dos movimientos registrados en el mismo
+milisegundo podrían repetirse u omitirse.
+
+**Se piden 21 para devolver 20.** Si llegan 21, hay más: se devuelven 20 y el
+cursor se construye con el vigésimo. Si llegan 20 o menos, `siguienteCursor` es
+`null`. Así no hace falta una consulta de recuento.
+
+**Validación del cursor.** Se decodifica, se comprueba que tiene las tres claves
+con formato de fecha, instante y UUID, y si algo falla, `400 VALIDACION`. El
+cursor no se firma: solo contiene datos de su titular y la consulta filtra por
+`id_user` igualmente.
+
+**Orden determinista** (RF-050):
+
+```sql
+ORDER BY m.fecha_movimiento DESC, m.created_at DESC, m.cod_publico DESC
+```
+
+### 7.3 · Filtros y búsqueda
+
+```sql
+FROM f_movimiento m
+JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+WHERE m.id_user = $1
+  AND (v.id_user IS NULL OR v.id_user = $1)
+  AND ($2::text IS NULL OR m.tipo_movimiento = $2)
+  AND ($3::int  IS NULL OR v.cod_categoria_n1 = $3)
+  AND ($4::int  IS NULL OR v.cod_categoria_n2 = $4)
+  AND ($5::int  IS NULL OR v.cod_categoria_n3 = $5)
+  AND ($6::date IS NULL OR m.fecha_movimiento >= $6)
+  AND ($7::date IS NULL OR m.fecha_movimiento <= $7)
+  AND ($8::date IS NULL OR (m.fecha_movimiento, m.created_at, m.cod_publico) < ($8, $9, $10))
+  AND ($11::text IS NULL OR f_unaccent(lower(m.dsc_movimiento)) LIKE $11
+                         OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE $11
+                         OR f_unaccent(lower(v.dsc_categoria_n2)) LIKE $11
+                         OR f_unaccent(lower(v.dsc_categoria_n3)) LIKE $11)
+ORDER BY m.fecha_movimiento DESC, m.created_at DESC, m.cod_publico DESC
+LIMIT $12
+```
+
+- **Se filtra por las columnas de nivel de la vista**, nunca por
+  `m.cod_categoria` (RF-062, RN-013). Una rama mixta, con niveles del sistema y
+  propios, funciona igual.
+- **`v.id_user IS NULL OR v.id_user = $1`** es redundante con
+  `m.id_user = $1`, porque un movimiento solo puede tener categorías del sistema
+  o de su dueña. Se mantiene a propósito: es la regla de la vista (data-model §6)
+  y cuesta nada.
+- **Una categoría ajena en el filtro** no devuelve nada: no hay ningún
+  movimiento de la persona en ella.
+- **La búsqueda** recibe el texto ya normalizado (`%` + `f_unaccent(lower(...))`
+  + `%`) como parámetro y cubre descripción y nombres de categoría, activas o
+  desactivadas (RF-054, RF-065). Los caracteres `%` y `_` del texto se escapan.
+
+### 7.4 · Fechas futuras
+
+La API no conoce la zona de la persona. Rechaza una fecha de movimiento solo si
+es posterior a «hoy» en `Pacific/Kiritimati` (UTC+14): futura en cualquier lugar
+del mundo (RF-077). Vale para alta, edición y duplicado. Por la interfaz es
+imposible elegir una fecha futura del dispositivo.
+
+### 7.5 · Errores
+
+Envoltura única: `{ codigo, mensaje, idCorrelacion }`. Un filtro global captura
+todo; el detalle técnico va al registro con el identificador de correlación (8
+caracteres hexadecimales) y al cliente solo llega el mensaje (Principio IV).
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `VALIDACION` | 400 | Cuerpo, parámetros o cursor no válidos |
+| `CATEGORIA_NO_VALIDA` | 400 | Categoría inexistente, ajena o de otro tipo, sin distinguir |
+| `CREDENCIALES_INVALIDAS` | 401 | Correo o contraseña, sin distinguir |
+| `NO_AUTENTICADO`, `SESION_EXPIRADA` | 401 | Sesión |
+| `PASSWORD_INCORRECTA` | 401 | Contraseña actual al cambiarla o al dar de baja |
+| `NO_ENCONTRADO` | 404 | Inexistente o ajeno; también un `403` interno |
+| `EMAIL_YA_REGISTRADO` | 409 | Alta |
+| `CATEGORIA_DESACTIVADA` | 409 | Categoría desactivada donde no se admite |
+| `NOMBRE_REPETIDO` | 409 | Nombre de hermana repetido |
+| `LIMITE_CATEGORIAS` | 409 | Más de 100 propias de un tipo |
+| `PASSWORD_REPETIDA` | 400 | Nueva contraseña igual a la actual |
+| `DEMASIADOS_INTENTOS` | 429 | Limitación de intentos |
+| `ERROR_INTERNO` | 500, 503 | Fallos del servidor |
+
+- Los `4xx` se registran como `warn` sin traza; los `5xx`, como `error` con
+  traza.
+- Un error del disparador de jerarquía o de una restricción de la base es un
+  fallo del servicio, que debió rechazar antes: sale como `ERROR_INTERNO`.
+- Los mensajes del parser JSON se traducen a castellano.
+
+---
+
+## 8. Frontend
+
+### 8.1 · Organización
+
+```
+src/app/
+├── core/
+│   ├── auth/                         auth.service, sesion.guard, interceptores
+│   ├── catalogos.service.ts          Catálogos públicos, incluidos los iconos
+│   ├── categorias.service.ts         **Nuevo.** Une las del sistema y las propias
+│   └── ui/                           confirm.service, notificacion.service
+├── shared/
+│   ├── boton/, confirm-dialog/, form-field/, mensaje/
+│   ├── importe.pipe.ts               **Amplía** el formato con signo del balance
+│   ├── iconos.ts                     **Antes features/gastos/categoria-iconos.ts.** SVG por `codIcono`
+│   ├── errores.ts                    mensajeDeError
+│   ├── fechas.ts                     obtenerFechaHoy y **formatearCabeceraDia**
+│   └── validacion.ts
+└── features/                         Carga perezosa por ruta
+    ├── landing/
+    ├── auth/                         login, registro (sin sexo)
+    ├── movimientos/                  **Antes gastos/.** dashboard, lista, detalle, formulario, filtros
+    ├── categorias/                   **Nuevo.** «Mis categorías» y alta de rama
+    └── perfil/                       sin sexo
+```
+
+**`core` tiene estado y es único; `shared` no tiene estado y se repite.** Las
+categorías pasan a `core` porque las usan tres features: movimientos (selectores
+y filtros), categorías y, para el icono, todas las listas. Los iconos pasan a
+`shared` porque los pintan movimientos y categorías.
+
+### 8.2 · Estado
+
+Signals y servicios, sin biblioteca de estado (D-12).
+
+- **`AuthService`** expone `usuarioActual`, alimentado por `GET /auth/me`.
+- **`CategoriasService`** (nuevo, en `core`):
+  - carga las del sistema (`GET /categorias`) y las propias
+    (`GET /categorias/propias`) y expone signals derivados por tipo;
+  - para alta y edición, solo activas (RF-071);
+  - para filtros, activas y desactivadas con `tieneMovimientosEnRama`
+    (RF-172);
+  - recarga las propias tras cualquier operación de «Mis categorías», y se
+    vacía al cerrar sesión, igual que el store de movimientos.
+- **`MovimientosStore`** (antes `GastosStore`):
+  - mantiene los bloques cargados, el `siguienteCursor`, los filtros (incluido
+    el tipo) y la búsqueda;
+  - numera las consultas con un contador de generación: una respuesta de una
+    generación anterior se descarta (EM-031). Cargar el bloque siguiente no
+    abre generación nueva, pero se descarta si los filtros cambiaron mientras
+    estaba en vuelo;
+  - se reinicia al pasar `usuarioActual` a `null`, con un `effect` (EM-032);
+  - **al volver tras alta, edición o baja** descarta todo y vuelve al primer
+    bloque sin filtros (RF-066); **tras duplicar** vuelve al primer bloque
+    **conservando** filtros y búsqueda (RF-142);
+  - pide el resumen del mes y del año tras cada escritura (RF-033).
+- **La agrupación por día** es un `computed` sobre la lista cargada (D-28): como
+  llega ordenada por fecha, agrupar consecutivos basta, y un día partido entre
+  dos bloques se une solo (RF-069).
+
+### 8.3 · Formularios
+
+Formularios reactivos clásicos, no Signal Forms (experimentales en Angular 21).
+
+- **Un único formulario de movimiento** para alta, consulta y edición:
+  - En alta, el tipo llega fijado por la opción del botón (RF-081) y el
+    formulario lo muestra sin permitir cambiarlo.
+  - En consulta, solo se pintan los niveles de categoría asignados (RF-090). En
+    edición, los tres selectores (RF-091).
+  - En edición se puede cambiar el tipo: se vacían los selectores de categoría y
+    pasan a ofrecer el otro árbol; no se puede guardar sin elegir (RF-098).
+  - Si la categoría actual está desactivada, se muestra con una marca y se
+    conserva mientras no se toque; al cambiarla, solo se ofrecen activas
+    (RF-099).
+- **Formulario de categoría propia** con un `FormArray` anidado para las
+  subcategorías (RF-157). La profundidad máxima depende de la madre elegida: con
+  madre de nivel 2 no se pueden añadir subcategorías; con madre de nivel 1, una
+  capa; sin madre, dos. El icono aparece solo si la raíz queda en nivel 1.
+
+### 8.4 · Interceptores y errores
+
+Dos interceptores, en este orden:
+
+1. **Credenciales:** `withCredentials` en toda petición a la API.
+2. **Refresco:** ante un `401`, un único `/auth/refresh` compartido entre todas
+   las peticiones y pestañas, y un solo reintento. Si falla, limpia la sesión y
+   navega al login. Un `401 PASSWORD_INCORRECTA` no refresca.
+
+No hay interceptor de errores. En las pantallas autenticadas,
+`mensajeDeError()` traduce la envoltura (RF-130): los modales muestran el
+mensaje dentro, el resto de pantallas con `NotificacionService`. Login y
+registro tienen su propia traducción.
+
+**Errores nuevos con tratamiento específico:**
+
+- `CATEGORIA_DESACTIVADA` al duplicar: la lista se recarga para reflejar el
+  estado real de la categoría.
+- `NOMBRE_REPETIDO` al reactivar: se abre la petición de nuevo nombre (RF-173).
+- `NOMBRE_REPETIDO` y `LIMITE_CATEGORIAS` en el alta de rama: se muestran en el
+  formulario sin perder lo escrito.
+
+### 8.5 · Lista y pantalla principal
+
+- **Carga continua** (RF-053). Un elemento centinela al final de la lista,
+  vigilado con `IntersectionObserver`: cuando entra en pantalla y hay
+  `siguienteCursor` y ninguna carga en vuelo, se pide el bloque siguiente. Sin
+  dependencias.
+- **Cabeceras de día** (RF-068, RF-069) con `formatearCabeceraDia('2026-10-24')`
+  → `24 oct 2026`, operando sobre la cadena y con meses abreviados propios
+  (D-28). La cabecera es un `<h3>` dentro de la lista, para que los lectores de
+  pantalla puedan saltar entre días.
+- **Botón de alta con dos opciones** (RF-037): el botón flotante abre un menú
+  con «Gasto» e «Ingreso», cada uno un `<button>` real con objetivo táctil de
+  44×44 px.
+- **Indicadores** (RF-030, RF-036, RF-039): mes en grande y año como información
+  complementaria. El balance pasa por `ImportePipe` con la opción de signo: `+`
+  si es positivo, `−` (U+2212) si es negativo y sin signo si es cero, siempre
+  operando sobre la cadena.
+- **Estado vacío** (RF-040 a RF-045): se decide con la primera carga sin
+  filtros. Si llega vacía, es estado vacío; si una carga con filtros llega
+  vacía, es «sin coincidencias».
+
+### 8.6 · Iconos
+
+La constante de `shared/iconos.ts` pasa a indexarse por `codIcono` (D-23). La
+categoría resuelta de cada movimiento ya trae el `codIcono` de su nivel 1, de
+modo que la lista no cruza nada con el catálogo. El icono por defecto se
+mantiene para un código que no esté en la constante. Los SVG se siguen pintando
+con `bypassSecurityTrustHtml`, aceptable porque el contenido es una constante del
+código.
+
+### 8.7 · Estilos
+
+Tailwind CSS y mobile-first (D-13, Principio VI). Los componentes base viven en
+`shared/`. Los valores visuales de la V2 (indicador de tipo, balance, cabecera
+de día, botón de alta, «Mis categorías», estados deshabilitados) se definen en
+`DESIGN.md` **antes** de implementar las pantallas (DP-31). Los desplegables y
+calendarios siguen siendo nativos (BU-001 fuera de alcance).
+
+---
+
+## 9. Configuración y secretos
+
+Sin variables nuevas en la V2.
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Cadena **agrupada**. La usa la aplicación |
+| `DATABASE_URL_UNPOOLED` | Cadena **directa**. La usa la CLI de Prisma para migrar |
+| `JWT_SECRET` | Clave de firma |
+| `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | Duraciones, mayores que cero |
+| `CORS_ORIGIN` | Origen exacto del frontend |
+| `PORT` | Opcional. Entero entre 1 y 65535; `3000` si falta |
+| `TRUST_PROXY` | Opcional. Saltos de proxy o `true`/`false` |
+| `CATALOGOS_MAX_AGE` | Opcional. `max-age` de los catálogos |
+| `NODE_ENV` | Entorno |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | PostgreSQL local con Docker |
+
+- **Un solo `.env`, en la raíz.** `main.ts` y `prisma.config.ts` buscan la raíz
+  del monorepo y cargan su `.env`.
+- **La aplicación no arranca si falta una variable obligatoria**
+  (`validarEntorno`, `config/env.ts`).
+
+---
+
+## 10. Estrategia de pruebas
+
+| Nivel | Herramienta | Qué cubre |
+|---|---|---|
+| Unitarias, backend | Vitest | Servicios, reglas, validaciones, cursor |
+| Integración, backend | Vitest + Supertest + base efímera | Rutas completas contra base real migrada |
+| Unitarias, frontend | Vitest | Servicios, store, guards, interceptores, formateo |
+| Componentes | Vitest + Testing Library | Formularios, lista, estados vacíos, «Mis categorías» |
+
+**Conjuntos obligatorios**, porque verifican principios de la constitución o
+garantías del diseño:
+
+1. **Aislamiento** (Principio I, CE-004). Para cada ruta que devuelve o modifica
+   datos, la persona A no alcanza los recursos de B. En la V2 se añaden:
+   - movimientos por `codPublico` (detalle, edición, baja, duplicado);
+   - categorías propias en todas sus rutas, y como categoría de un movimiento,
+     madre, destino de recategorización y filtro;
+   - `GET /categorias` no devuelve ninguna propia.
+2. **Exactitud de importes** (Principio III, CE-003). Ingresos, gastos y balance
+   con decimales conflictivos, comprobados al céntimo, incluido un balance
+   negativo.
+3. **Ciclo de tokens.** Sin cambios.
+4. **Borrado en cascada** (RF-122, RF-123). Tras la baja no queda ninguna fila
+   asociada, tampoco en `d_categoria`.
+5. **Paginación** (RF-067, CE-010). Muchos movimientos con la misma fecha y el
+   mismo `created_at`; altas, duplicados y bajas entre bloques; ninguno se
+   repite ni se omite.
+6. **Identificador interno** (RF-136). Ninguna respuesta de la API contiene
+   `idMovimiento` ni `id_movimiento`.
+7. **Normas de la base** (Principio VII). Sobre la base creada desde las
+   migraciones: claves compuestas de tipo, `chk_categoria_rango`,
+   `chk_categoria_icono`, índices de nombres de hermanas, disparador de
+   jerarquía y volumen del catálogo.
+8. **Constante de iconos.** Los códigos de `shared/iconos.ts` y de `d_icono`
+   coinciden.
+
+---
+
+## 11. Empaquetado y despliegue
+
+Sin cambios respecto a la V1.
+
+- **Desarrollo local:** `docker-compose` levanta PostgreSQL; API y web en modo
+  desarrollo fuera del contenedor.
+- **Imágenes:** dos `Dockerfile` multietapa desde la raíz del monorepo, con pnpm
+  por Corepack y `pnpm fetch`. La API poda la CLI de Prisma de la imagen final.
+- **Sondas:** `GET /api/health` (vida, sin base de datos) y `GET
+  /api/health/ready` (disponibilidad, `SELECT 1`, `503` si falla).
+- **Apagado ordenado:** `enableShutdownHooks()`.
+- **La V2 no se despliega** (S-06). Migrar y sembrar un entorno desplegado sigue
+  sin procedimiento escrito (EM-024, pendiente).
+
+---
+
+## 12. Verificación contra la constitución (pre-implementación)
+
+Verificación del diseño de la V2 antes de generar las tareas. Se repetirá con
+evidencias al cerrar la implementación.
+
+| Principio | Estado | Cómo lo cumple el diseño |
+|---|---|---|
+| **I** · Aislamiento por usuario | ✅ Cumple | Ninguna ruta nueva acepta identificador de usuario. Movimientos por `codPublico` + `sub`; categorías propias filtradas por dueña en toda consulta (vista incluida); categoría ajena tratada como inexistente; disparador que impide colgar de una categoría ajena. Pruebas ampliadas (§10.1) |
+| **II** · Secretos fuera del repositorio | ✅ Cumple | Sin variables ni secretos nuevos. El cursor no se firma porque no protege nada |
+| **III** · Exactitud en los importes | ✅ Cumple | Totales y balance calculados en SQL con `NUMERIC` y servidos como cadena. El frontend no suma ni resta; el signo del balance se añade sobre la cadena |
+| **IV** · Errores sin filtración | ✅ Cumple | Envoltura única; `CATEGORIA_NO_VALIDA` no distingue inexistente de ajena; `codPublico` mal formado responde como inexistente; errores de restricciones de la base salen como `ERROR_INTERNO` |
+| **V** · Contrato compartido | ✅ Cumple | Tipos nuevos en `packages/shared` (`movimiento.ts`, `categoria.ts`, `icono.ts`); contrato 2.0.0 como fuente |
+| **VI** · Mobile-first | ✅ Cumple | Botón de alta con menú de `<button>` reales; carga continua sin gestos; acciones de «Mis categorías» con cursor y dedo. Revisión a 360 y 1280 px de las pantallas nuevas |
+| **VII** · Migraciones versionadas | ✅ Cumple | Nueve migraciones nuevas, incrementales; reset puntual en local con confirmación; ninguna migración borra datos de usuario |
+| **VIII** · La especificación precede al código | ✅ Cumple | Toda ruta del contrato cita sus requisitos; las tareas citarán RF de `spec.md` 2.0.0 o la deuda registrada |
+| **IX** · Alcance fuera de versión registrado | ✅ Cumple | `spec.md` §9 y `specs/003-gastos-V3/pendientes-futuras-versiones.md` |
+
+**Sin excepciones.**
+
+---
+
+## 13. Deuda técnica conocida
+
+| Deuda | Origen | Cuándo revisarla |
+|---|---|---|
+| Angular 21 fuera de soporte activo | D-11, decisión consciente | Antes de publicar o al acercarse junio de 2027 |
+| URL de la API fijada en el frontend (`http://localhost:3000/api`) | H-12 de la V1 | Antes de desplegar fuera del entorno local |
+| Limitación de intentos en memoria por instancia | A.2 de la V1 | Antes de tener varias réplicas |
+| `POST /auth/register` sin limitación de intentos y revelando correos registrados | Riesgo aceptado en la V1 | Junto con la verificación de correo |
+| Validador de RN-001 duplicado en dos componentes | A.2 de la V1 | Cuando se toque cualquiera de los dos |
+| Limpieza periódica de `refresh_token` | EM-022 | Antes de abrir el sistema, o con el primer proceso programado |
+| Configuración validada no reutilizada | EM-006 | Al complicarse la configuración o al tocar la sesión |
+| `apps/web/vitest.config.ts` sin uso | EM-019 | En la primera tarea que toque las pruebas de la web |
+| Procedimiento de migración y siembra en despliegue | EM-024 | Antes del primer despliegue |
+| Desplegables y calendarios nativos | BU-001 | Pendiente, ver V3 §5 |
+| Reset de la rama de desarrollo de Neon | D-27 | V3 |
+| Poda de utillaje en la imagen de la API | N-01 de la V1 | Mantener o migrar a empaquetado aislado |
+| Autorrelación de Prisma con clave compuesta | data-model §10 | Al implementar la migración 17 |
+| Iconos concretos de nivel 1 y genéricos | CA-V2-01, CA-V2-02 | **Antes de generar `tasks.md`**: bloquea la siembra (migraciones 15 y 19) |
+
+---
+
+## 14. Mapa de cambios sobre el código de la V1
+
+Para orientar `tasks.md`. No sustituye a las tareas.
+
+| Área | Cambio |
+|---|---|
+| Base de datos | Migraciones 13 a 21 (`data-model.md` §11.2) y reset local |
+| `packages/shared` | `gasto.ts` → `movimiento.ts`; `categoria.ts` e `icono.ts` nuevos; `usuario.ts` sin `OPCIONES_SEXO` ni `CODIGOS_SEXO` |
+| `apps/api/src/gastos` | Pasa a `movimientos/`: renombrado, `codPublico`, tipo, cursor, resumen con balance, duplicado |
+| `apps/api/src/categorias` | Módulo nuevo de categorías propias |
+| `apps/api/src/catalogos` | Categorías con tipo e icono, solo del sistema; ruta de iconos |
+| `apps/api/src/auth`, `usuarios` | DTO y repositorios sin sexo; la baja cubre categorías propias por cascada |
+| `apps/api/prisma/seed.ts` | Sin `d_sexo` |
+| `apps/api/test` | Conjuntos del §10; la prueba de EM-017 (constante de sexo frente a `d_sexo`) se elimina |
+| `apps/web/core` | `CategoriasService` nuevo; `CatalogosService` con iconos |
+| `apps/web/shared` | `iconos.ts` (antes `categoria-iconos.ts`), `ImportePipe` con signo, `formatearCabeceraDia` |
+| `apps/web/features/gastos` | Pasa a `movimientos/`: store con cursor, carga continua, agrupación, filtro de tipo, botón de alta con dos opciones, indicadores, duplicado, detalle por niveles, cambio de tipo |
+| `apps/web/features/categorias` | Feature nueva: «Mis categorías», alta de rama, mover, eliminar, reactivar |
+| `apps/web/features/auth`, `perfil` | Sin sexo |
+| `DESIGN.md` | Valores visuales de la V2 (DP-31), antes de las pantallas |
+
+---
+
+## 15. Qué no está en este documento
+
+| Contenido | Dónde vive |
+|---|---|
+| Justificación de cada decisión y alternativas descartadas | `research.md` |
+| Esquema completo, tipos, claves, índices, vista, disparadores y migraciones | `data-model.md` |
+| Contrato detallado de cada ruta | `contracts/openapi.yaml` |
+| Descomposición en tareas con dependencias | `tasks.md` |
+| Ciclo completo de los tokens | `specs/001-gastos-V1/diagrams/Diagrama de flujo tokens.md` |
+| Valores de diseño | `DESIGN.md` |
+| Decisiones de producto previas a la especificación | `decisiones-previas.md` |
