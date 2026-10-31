@@ -3,9 +3,15 @@
 Aplicación web para llevar el control de gastos personales. Pensada
 principalmente para el móvil, utilizable también desde el escritorio.
 
-**Versión actual: V1.** Alta de cuenta, autenticación, registro de gastos con
-categorización en tres niveles, indicadores de mes y año, búsqueda, filtros y
-gestión del perfil.
+**Versión implementada: V1.** Alta de cuenta, autenticación, registro de gastos
+con categorización en tres niveles, indicadores de mes y año, búsqueda, filtros
+y gestión del perfil.
+
+**En construcción: V2.** Ingresos con su propio árbol de categorías, panel con
+balance, categorías propias («Mis categorías»), duplicar un movimiento, lista con
+carga continua agrupada por día y retirada del campo de sexo. Está planificada en
+`specs/002-gastos-V2/` y se implementa siguiendo su `tasks.md`, de T110 a T191.
+Mientras no se complete, el código sigue siendo el de la V1.
 
 ---
 
@@ -16,11 +22,11 @@ gestión del perfil.
 | Monorepo | pnpm workspaces |
 | Backend | NestJS 11 + Prisma 6 |
 | Frontend | Angular 21, componentes independientes y zoneless, con Tailwind |
-| Base de datos | PostgreSQL 17 en Neon |
+| Base de datos | PostgreSQL 17 en Neon; en local con Docker durante el desarrollo de la V2 |
 | Pruebas | Vitest + Supertest |
 
 Las razones de cada elección, con sus alternativas descartadas, están en
-`specs/001-gastos-v1/research.md`.
+`specs/002-gastos-V2/research.md`, que recoge también las de la V1.
 
 ---
 
@@ -30,7 +36,7 @@ Las razones de cada elección, con sus alternativas descartadas, están en
 |---|---|---|---|
 | Node.js | 22 LTS | `node --version` | Desde el principio |
 | pnpm | 10.x | `pnpm --version` | Desde el principio |
-| Docker | cualquiera reciente | `docker --version` | **Solo desde la Fase 7**, para construir las imágenes |
+| Docker | cualquiera reciente | `docker --version` | **Desde el principio en la V2**: la base de desarrollo es local |
 
 Si no tienes pnpm, actívalo con Corepack en lugar de instalarlo a mano:
 
@@ -77,19 +83,22 @@ openssl rand -base64 48
 
 ### 3. Apuntar a la base de datos
 
-El desarrollo va contra la rama `dev` de Neon. Copia sus dos cadenas de conexión
-al `.env` y listo: no hay nada que levantar.
-
-**Docker es opcional hasta la Fase 7.** El `docker-compose.yml` del repositorio
-levanta un PostgreSQL local equivalente si lo prefieres:
+**En la V2 el desarrollo va contra el PostgreSQL local** que levanta el
+`docker-compose.yml` del repositorio:
 
 ```bash
 docker compose up -d
 ```
 
-Trabajar contra Neon desde el principio tiene una ventaja concreta: sus
-particularidades —conexión agrupada, SSL, arranque en frío tras inactividad—
-aparecen durante el desarrollo y no el día del despliegue.
+Las dos cadenas de conexión del `.env` apuntan a esa base. Sus migraciones están
+escritas para una base sin movimientos, y la base local se limpia una sola vez
+con `prisma migrate reset` al empezar (T110). Ese reset borra todos los datos y
+**se confirma expresamente antes de lanzarlo**.
+
+**La rama `dev` de Neon no se usa en la V2.** Conserva el esquema de la V1, que
+fue donde se desarrolló, y necesitará el mismo reset antes de recibir las
+migraciones de la V2. Eso queda para la V3
+(`specs/003-gastos-V3/pendientes-futuras-versiones.md`).
 
 ### 4. Aplicar migraciones y sembrar
 
@@ -98,9 +107,14 @@ pnpm --filter api exec prisma migrate dev
 pnpm --filter api exec prisma db seed
 ```
 
-Esto crea las siete tablas, la vista de categorías, los índices y los
-disparadores, y carga los cuatro catálogos: países, monedas, sexo y las 147
-categorías de gasto.
+Con las migraciones de la V1, las que hay hoy en el repositorio, esto crea las
+siete tablas, la vista de categorías, los índices y los disparadores, y carga los
+cuatro catálogos: países, monedas, sexo y las 147 categorías de gasto.
+
+Las migraciones de la V2 (13 a 21, `specs/002-gastos-V2/data-model.md` §11.2)
+cambian el resultado: `f_gasto` pasa a ser `f_movimiento`, se añade el catálogo
+de 34 iconos, el catálogo de categorías se rehace con 184 de gasto y 38 de
+ingreso, y desaparece el sexo.
 
 ### 5. Arrancar
 
@@ -151,10 +165,12 @@ produce una derivación respecto al historial, y la respuesta por defecto de
 Prisma ante una derivación es proponer el **reinicio completo de la base de
 datos**.
 
-Cinco elementos no son expresables en `schema.prisma` y requieren
-`--create-only` con SQL escrito a mano: la vista `v_categoria_plana`, las
-restricciones `CHECK`, el índice único sobre `lower(email)` y la función
-`f_unaccent` con su índice, y los disparadores de auditoría.
+Parte del esquema no es expresable en `schema.prisma` y requiere
+`--create-only` con SQL escrito a mano. De la V1: la vista `v_categoria_plana`,
+las restricciones `CHECK`, el índice único sobre `lower(email)`, la función
+`f_unaccent` con su índice y los disparadores de auditoría. De la V2, además: la
+secuencia de categorías propias, los índices de nombres de hermanas, el
+disparador de jerarquía, la carga del catálogo y su verificación.
 
 ---
 
@@ -168,7 +184,7 @@ gastos/
 │   │   └── src/
 │   │       ├── auth/       Sesión, tokens, guard
 │   │       ├── usuarios/   Perfil y cuenta
-│   │       ├── gastos/     Gastos e indicadores
+│   │       ├── gastos/     Gastos e indicadores (en la V2, movimientos/ y categorias/)
 │   │       ├── catalogos/  Países, monedas y categorías
 │   │       └── common/     Filtros, interceptores, decoradores
 │   └── web/                Angular
@@ -178,9 +194,15 @@ gastos/
 │           └── features/   Una carpeta por área funcional
 ├── packages/
 │   └── shared/             Tipos comunes. Sin dependencias
-├── specs/001-gastos-v1/    Documentación de planificación
+├── specs/
+│   ├── constitution.md     Principios comunes a todas las versiones
+│   ├── 001-gastos-v1/      Planificación de la V1 (histórico)
+│   ├── 002-gastos-V2/      Planificación de la V2 (vigente)
+│   └── 003-gastos-V3/      Pendientes para versiones futuras
 ├── AGENTS.md               Instrucciones para agentes de IA
+├── REVIEW.md               Instrucciones para el agente revisor
 ├── CONVENTIONS.md          Nomenclatura y estilo de código
+├── DESIGN.md               Valores de diseño
 └── docker-compose.yml
 ```
 
@@ -188,25 +210,31 @@ gastos/
 
 ## Documentación
 
-Toda la planificación está en `specs/001-gastos-v1/`. **Es vinculante, no
-orientativa.**
+La planificación vigente es la de la V2, en `specs/002-gastos-V2/`. **Es
+vinculante, no orientativa.** La de `specs/001-gastos-v1/` queda como histórico.
 
 | Documento | Contenido |
 |---|---|
-| `constitution.md` | Nueve principios no negociables. Está en `specs/`, porque rige para todas las versiones |
-| `spec.md` | Qué hace el sistema: historias, 96 requisitos, reglas de negocio |
+| `specs/constitution.md` | Nueve principios no negociables, comunes a todas las versiones |
+| `spec.md` | Qué hace el sistema: historias, 131 requisitos funcionales, 22 reglas de negocio y 10 criterios de éxito |
 | `plan.md` | Cómo se construye: arquitectura, stack, decisiones estructurales |
-| `research.md` | Por qué: 17 decisiones con sus alternativas descartadas |
-| `data-model.md` | Esquema completo: tipos, claves, índices, vista, cascadas |
-| `contracts/openapi.yaml` | Contrato de la API: 19 operaciones |
-| `tasks.md` | 109 tareas con dependencias y criterios de terminación |
-| `Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos |
+| `research.md` | Por qué: 28 decisiones con sus alternativas descartadas |
+| `data-model.md` | Esquema completo: tipos, claves, índices, vista, cascadas y migraciones |
+| `contracts/openapi.yaml` | Contrato de la API: 26 operaciones |
+| `tasks.md` | 82 tareas, de T110 a T191, con dependencias y criterios de terminación |
+| `decisiones-previas.md` | Las decisiones de producto de las que salen los requisitos |
+| `categorias_gastos.json`, `categorias_ingresos.json` | El catálogo de categorías del sistema |
+| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos. Sin cambios en la V2 |
+
+Lo que se ha pospuesto a versiones futuras, con su motivo, está en
+`specs/003-gastos-V3/pendientes-futuras-versiones.md`.
 
 En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
-- **`DESIGN.md`** — valores de diseño: paleta, tipografía, componentes.
+- **`DESIGN.md`** — valores de diseño: paleta, tipografía, componentes. Los
+  cambios de la V2 están en su §12 y los iconos en su §10.
 - **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
   construye. El revisor es de solo lectura: reporta, no arregla.
 
@@ -242,7 +270,7 @@ que declarar el origen exacto.
 **Una tarea de `tasks.md` por commit**, con el identificador delante:
 
 ```
-T042: endpoint de alta de gasto
+T146: consulta de lista por cursor
 ```
 
 Así, cuando algo se rompa, se sabe qué tarea lo rompió.
@@ -265,6 +293,13 @@ lock.**
 Estás usando la cadena agrupada para migrar. `DATABASE_URL_UNPOOLED` debe ser la
 directa, sin `-pooler` en el host, y `schema.prisma` debe declararla en
 `directUrl`.
+
+**Las migraciones 13 o 16 de la V2 fallan por una columna `NOT NULL` o por una
+clave foránea.**
+Es deliberado: están escritas para una base sin movimientos (D-27) y fallan en
+lugar de inventar un tipo o reasignar categorías. La base tiene movimientos de
+la V1. En local, la salida prevista es el reset de T110, con confirmación
+expresa antes de lanzarlo.
 
 **Prisma avisa de una derivación del esquema y propone reiniciar la base de
 datos.**
