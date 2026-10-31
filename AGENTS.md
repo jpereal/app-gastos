@@ -7,11 +7,15 @@ Instrucciones para cualquier agente de IA que trabaje en este repositorio.
 
 ## El proyecto en un párrafo
 
-Aplicación web de control de gastos personales, de uso principalmente móvil.
-Monorepo con tres paquetes: una API en NestJS, un frontend en Angular y un
-paquete de tipos compartidos. PostgreSQL alojado en Neon. El proyecto se ha
-planificado siguiendo *spec-driven development*: **toda la documentación de
-`specs/001-gastos-v1/` es vinculante**, no orientativa.
+Aplicación web de control de gastos e ingresos personales, de uso principalmente
+móvil. Monorepo con tres paquetes: una API en NestJS, un frontend en Angular y
+un paquete de tipos compartidos. PostgreSQL alojado en Neon. El proyecto se ha
+planificado siguiendo *spec-driven development*.
+
+**Se está construyendo la V2.** Su documentación está en `specs/002-gastos-V2/`
+y **es vinculante**, no orientativa. La de `specs/001-gastos-v1/` queda como
+histórico, con dos excepciones que siguen vigentes: la constitución y el
+diagrama de flujo de tokens.
 
 ---
 
@@ -48,6 +52,8 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Angular Material | Tailwind con componentes propios (D-13) |
 | Express, TypeORM, bcrypt, npm, Jest | NestJS, Prisma, argon2id, pnpm, Vitest |
 | Angular 22 | La 21 es deliberada y está razonada (D-11) |
+| Una biblioteca de iconos | SVG en una constante del frontend (D-17, D-23) |
+| Paginación por desplazamiento | Cursor sobre tres criterios (D-20, que sustituye a D-14) |
 
 ---
 
@@ -75,25 +81,28 @@ hace.
 
 ## Qué leer y cuándo
 
-Todo está en `specs/001-gastos-v1/`.
+Todo está en `specs/002-gastos-V2/`, salvo lo que se indica.
 
 | Documento | Cuándo lo necesitas |
 |---|---|
-| `constitution.md` | **Siempre.** 9 principios no negociables |
+| `specs/001-gastos-v1/constitution.md` | **Siempre.** 9 principios no negociables. Es la misma para la V2 |
 | `tasks.md` | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
 | `spec.md` | Antes de implementar cualquier comportamiento. El qué y el porqué |
 | `plan.md` | Para saber dónde va cada cosa y con qué tecnología |
 | `data-model.md` | Para cualquier cosa que toque la base de datos |
 | `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
 | `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión |
+| `decisiones-previas.md` | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `categorias_gastos.json`, `categorias_ingresos.json` | Fuente del catálogo del sistema. Solo para la migración que lo carga |
+| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión. Sin cambios en la V2 |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
-| `DESIGN.md` | Valores de diseño. En la raíz. Vinculante para el frontend |
+| `DESIGN.md` | Valores de diseño. En la raíz. Vinculante para el frontend; los cambios de la V2 están en su §12 y los iconos en su §10 |
 | `REVIEW.md` | **No es para ti.** Son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
-17 decisiones están ahí con su alternativa descartada y su motivo. Proponer la
-alternativa que ya se descartó, sin argumento nuevo, es ruido.
+28 decisiones (D-01 a D-28) están ahí con su alternativa descartada y su motivo.
+D-14 y D-17 están sustituidas por D-20 y D-23. Proponer la alternativa que ya se
+descartó, sin argumento nuevo, es ruido.
 
 ---
 
@@ -108,20 +117,28 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Aceptar un identificador de usuario del cliente | Siempre el `sub` del token verificado |
 | Guardar tokens en `localStorage` o `sessionStorage` | Cookies `HttpOnly`, que el frontend nunca lee |
 | Usar `number` o `float` para un importe | `Decimal` en el backend, cadena en el API |
+| Sumar o restar importes en el frontend, también para el balance | Totales y balance calculados en SQL (D-24); el signo se añade sobre la cadena |
 | Devolver `403` ante un recurso ajeno | `404`, indistinguible de uno inexistente |
+| Exponer `id_movimiento` en una URL o una respuesta | `codPublico`, UUID v4 (D-21) |
+| Revelar que existe una categoría propia de otra persona | Tratarla como inexistente: `404` o `CATEGORIA_NO_VALIDA` |
+| Devolver categorías propias por `GET /categorias` | Solo las del sistema; las propias, por `/categorias/propias` |
 | Exponer trazas, SQL o nombres de tabla en una respuesta | Código, mensaje e identificador de correlación |
 | Distinguir "correo no existe" de "contraseña incorrecta" | Un único código para ambos |
-| Concatenar valores del cliente dentro de una cadena SQL | Siempre parámetros, incluso para números |
+| Concatenar valores del cliente dentro de una cadena SQL | Siempre parámetros, incluso para números y para el cursor |
 | Escribir un secreto en el repositorio | Variable de entorno y `.env.example` |
+| Pedir, guardar o mostrar el sexo de la persona | Retirado en la V2 (DP-51) |
 
 ### Base de datos
 
 | Prohibido | En su lugar |
 |---|---|
 | Modificar el esquema desde la consola de Neon o con SQL suelto | Siempre una migración versionada |
-| Ejecutar `prisma migrate reset` | **Nunca.** Borra todos los datos. Pregunta antes |
-| Renumerar códigos de categoría | Son permanentes. El orden lo da la columna `orden` |
+| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. La V2 prevé uno solo, en local (T110), y aun así se confirma antes de lanzarlo |
+| Tocar la rama de desarrollo de Neon en la V2 | La V2 se desarrolla en local; su reset en Neon es de la V3 |
+| Editar una migración ya aplicada | Una migración nueva |
+| Renumerar códigos de categoría | Son permanentes. La V2 los renumeró **una vez**, en la migración 19, sobre una base sin movimientos. El orden lo da la columna `orden` |
 | Actualizar `created_at` en una edición | Es inmutable. Para eso está `updated_at` |
+| Escribir en categorías propias sin bloquear a la persona | Transacción con `SELECT … FOR UPDATE` sobre su fila de `f_usuario` (D-26) |
 
 ### Herramientas
 
@@ -132,6 +149,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Crear un segundo `.env` dentro de `apps/api/` | **Uno solo, en la raíz.** Si NestJS o Prisma no lo encuentran, se les configura la ruta, no se duplica el fichero |
 | Redeclarar en el frontend un tipo que ya existe en el backend | Impórtalo de `packages/shared` |
 | Actualizar Angular a la versión 22 | Se usa la 21 deliberadamente. Está en `research.md` D-11 |
+| Mover o renombrar ficheros copiándolos | `git mv`, para conservar el historial (`gastos/` pasa a `movimientos/`) |
 
 ---
 
@@ -141,7 +159,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 # Instalación (desde la raíz)
 pnpm install
 
-# Base de datos local
+# Base de datos local: en la V2 es el entorno de desarrollo
 docker compose up -d
 
 # Migraciones
@@ -162,14 +180,24 @@ pnpm --filter api test
 pnpm --filter web test
 ```
 
+**En la V2 se desarrolla contra el PostgreSQL local**, no contra Neon. El único
+`.env` de la raíz apunta a la base de `docker-compose` (T110).
+
 **Las migraciones usan la conexión directa**, no la agrupada. `schema.prisma`
 declara `directUrl = env("DATABASE_URL_UNPOOLED")`. Si una migración falla con un
 error de conexión contra Neon, es que está usando la cadena con `-pooler`.
 
-**Cinco elementos no son expresables en `schema.prisma`** y requieren
-`--create-only` con SQL escrito a mano: la vista `v_categoria_plana`, las
-restricciones `CHECK`, el índice único sobre `lower(email)`, la función
-`f_unaccent` con su índice GIN, y los disparadores de auditoría.
+**Parte del esquema no es expresable en `schema.prisma`** y requiere
+`--create-only` con SQL escrito a mano. De la V1: la vista `v_categoria_plana`,
+las restricciones `CHECK`, el índice único sobre `lower(email)`, la función
+`f_unaccent` con su índice GIN y los disparadores de auditoría. De la V2, además:
+la secuencia de categorías propias, los índices de nombres de hermanas, el
+disparador de jerarquía, la carga del catálogo y su verificación.
+`data-model.md` §11.2 dice qué lleva cada migración.
+
+**Antes de cada migración se actualiza `schema.prisma`** en lo que sea
+expresable. Si no, Prisma propone después una migración que deshace lo escrito a
+mano.
 
 ---
 
@@ -180,19 +208,23 @@ restricciones `CHECK`, el índice único sobre `lower(email)`, la función
 Antes de escribir código, lee en este orden:
 
 1. Este fichero, entero.
-2. `constitution.md`. Son nueve principios: cabe.
-3. La tarea concreta en `tasks.md`, con su criterio de terminación.
+2. `specs/001-gastos-v1/constitution.md`. Son nueve principios: cabe.
+3. La tarea concreta en `specs/002-gastos-V2/tasks.md`, con su criterio de
+   terminación.
 4. Los requisitos que esa tarea referencia en `spec.md`.
 5. El documento específico que toque: contrato si es un endpoint, modelo de datos
-   si toca la base de datos, `diagrams/Diagrama de flujo tokens.md` si toca la sesión.
+   si toca la base de datos, `DESIGN.md` si es una pantalla, el diagrama de
+   flujo de tokens si toca la sesión.
 
-**No leas los siete documentos enteros cada vez.** El mapa de arriba está para
+**No leas todos los documentos enteros cada vez.** El mapa de arriba está para
 que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` tiene 109 tareas numeradas con sus dependencias. Trabaja en la que se
-te indique, no en la siguiente que te parezca lógica.
+`tasks.md` de la V2 tiene 82 tareas, de **T110 a T191**, con sus dependencias. La
+numeración continúa la de la V1 (T001–T109), y las fases también: la V2 va de la
+8 a la 14. Trabaja en la que se te indique, no en la siguiente que te parezca
+lógica.
 
 Para cada tarea:
 
@@ -210,8 +242,8 @@ puedes comprobarlo, dilo en lugar de darlo por bueno.
 Uno por tarea, con el identificador delante:
 
 ```
-T042: endpoint de alta de gasto
-T043: autenticación con mensaje genérico de credenciales
+T146: consulta de lista por cursor
+T157: alta de una rama de categorías propias
 ```
 
 Así, cuando algo se rompa, se sabe exactamente qué tarea lo rompió.
@@ -275,35 +307,53 @@ Cosas que se harán mal por inercia si no se tiene cuidado:
 
 **Mezclar inglés y castellano.** El dominio está en castellano: tablas, columnas,
 campos del API y nombres de dominio en el código. Consulta `CONVENTIONS.md` y
-mantén la coherencia. No escribas `createExpense` junto a `dsc_gasto`.
+mantén la coherencia. No escribas `createMovement` junto a `dsc_movimiento`.
+
+**Dejar restos de «gasto» al renombrar.** En la V2 la entidad es el movimiento, y
+«gasto» solo es uno de sus dos tipos. Un `GastosStore` o un `dsc_gasto` que
+sobrevive al renombrado es un error.
 
 **Convertir importes a número.** Prisma devuelve `Decimal`. Un `Number(valor)` en
 cualquier punto rompe el Principio III y nadie lo detecta hasta que un total no
-cuadra.
+cuadra. Lo mismo vale para el balance y para su signo.
 
 **Filtrar categorías por `cod_categoria`.** Los filtros van contra las columnas
-de nivel de `v_categoria_plana`. Filtrar por el código directo oculta los gastos
-clasificados en subcategorías, que es justo lo contrario de lo que se quiere.
+de nivel de `v_categoria_plana`. Filtrar por el código directo oculta los
+movimientos clasificados en subcategorías, que es justo lo contrario de lo que
+se quiere.
+
+**Olvidar a la dueña de una categoría.** Toda consulta que toque categorías
+propias, la vista incluida, filtra por la persona del token. Una categoría ajena
+usada como categoría de un movimiento, como madre, como filtro o como destino de
+una recategorización se trata como inexistente.
+
+**Olvidar el tipo.** Cada tipo de movimiento tiene su propio árbol. Una categoría
+del otro tipo no es válida, y el mismo nombre puede existir en los dos árboles
+(«Otros gastos» y «Otros ingresos» están separados por eso).
 
 **Refrescar la sesión varias veces a la vez.** Si tres peticiones reciben un
 `401` simultáneamente y cada una llama a `/auth/refresh`, la rotación detecta
 reuso y cierra la sesión de un usuario legítimo. El interceptor debe compartir un
 único refresco en vuelo.
 
-**Ordenar la lista solo por fecha.** Hacen falta los tres criterios:
-`fecha_gasto`, `created_at` e `id_gasto`. Con menos, la paginación repite u omite
-elementos.
+**Ordenar o paginar la lista con menos de tres criterios.** Hacen falta
+`fecha_movimiento`, `created_at` y `cod_publico`, en el orden y en el cursor.
+Con menos, la carga continua repite u omite elementos.
+
+**Mezclar respuestas de consultas viejas.** Si los filtros cambian mientras un
+bloque está en vuelo, su respuesta se descarta (contador de generación, EM-031).
 
 **Inventar el diseño visual.** Hay una dirección de diseño definida. No improvises
-paleta, tipografía ni espaciado, y no uses emojis como iconos.
+paleta, tipografía ni espaciado, y no uses emojis como iconos. El color marca el
+tipo de movimiento, nunca el importe (`DESIGN.md` §12.2).
 
 ---
 
 ## Hay un revisor independiente
 
-Otro agente revisa este código en los cierres de fase y en seis tareas de
-control (T031, T038, T039, T056, T061, T065, T101). **No escribe código: solo
-reporta hallazgos.**
+Otro agente revisa este código en los siete cierres de fase de la V2 y en siete
+tareas de control: **T115, T126, T146, T154, T161, T163 y T182**. **No escribe
+código: solo reporta hallazgos.**
 
 Eso significa dos cosas para ti:
 
@@ -312,7 +362,7 @@ se corrige en un commit propio, con el identificador de la tarea afectada y una
 nota de que viene de revisión:
 
 ```
-T042: corrige el filtro de categoría contra la vista plana (revisión F3)
+T146: corrige la comparación de tupla del cursor (revisión F10)
 ```
 
 **El commit por tarea importa más de lo que parece.** El revisor usa el historial
