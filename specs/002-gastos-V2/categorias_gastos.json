@@ -1,0 +1,1603 @@
+{
+  "version": "2.0",
+  "tipo": "gasto",
+  "levels": 3,
+  "categories": [
+    {
+      "code": "HOG",
+      "name": "Hogar",
+      "sort_order": 1,
+      "children": [
+        {
+          "code": "HOG.VIV",
+          "name": "Vivienda",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "HOG.VIV.ALQ1",
+              "name": "Alquiler",
+              "sort_order": 1,
+              "cod_categoria": 10101,
+              "cod_padre": 10100,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.VIV.HIP2",
+              "name": "Hipoteca",
+              "sort_order": 2,
+              "cod_categoria": 10102,
+              "cod_padre": 10100,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.VIV.COM3",
+              "name": "Comunidad",
+              "sort_order": 3,
+              "cod_categoria": 10103,
+              "cod_padre": 10100,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.VIV.IBI4",
+              "name": "IBI y tasas",
+              "sort_order": 4,
+              "cod_categoria": 10104,
+              "cod_padre": 10100,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.VIV.SEG5",
+              "name": "Seguro del hogar",
+              "sort_order": 5,
+              "cod_categoria": 10105,
+              "cod_padre": 10100,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.VIV.ALA6",
+              "name": "Alarma y seguridad",
+              "sort_order": 6,
+              "cod_categoria": 10106,
+              "cod_padre": 10100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 10100,
+          "cod_padre": 10000,
+          "nivel": 2
+        },
+        {
+          "code": "HOG.SUM",
+          "name": "Suministros",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "HOG.SUM.ELE1",
+              "name": "Electricidad",
+              "sort_order": 1,
+              "cod_categoria": 10201,
+              "cod_padre": 10200,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.SUM.GAS2",
+              "name": "Gas",
+              "sort_order": 2,
+              "cod_categoria": 10202,
+              "cod_padre": 10200,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.SUM.AGU3",
+              "name": "Agua",
+              "sort_order": 3,
+              "cod_categoria": 10203,
+              "cod_padre": 10200,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.SUM.INT4",
+              "name": "Internet y telefonía fija",
+              "sort_order": 4,
+              "cod_categoria": 10204,
+              "cod_padre": 10200,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.SUM.BAS5",
+              "name": "Basuras",
+              "sort_order": 5,
+              "cod_categoria": 10205,
+              "cod_padre": 10200,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.SUM.TEL6",
+              "name": "Telefonía móvil",
+              "sort_order": 6,
+              "cod_categoria": 10206,
+              "cod_padre": 10200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 10200,
+          "cod_padre": 10000,
+          "nivel": 2
+        },
+        {
+          "code": "HOG.MAN",
+          "name": "Mantenimiento y reparaciones",
+          "sort_order": 3,
+          "children": [
+            {
+              "code": "HOG.MAN.REP1",
+              "name": "Reparaciones menores",
+              "sort_order": 1,
+              "cod_categoria": 10301,
+              "cod_padre": 10300,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MAN.FON2",
+              "name": "Fontanería",
+              "sort_order": 2,
+              "cod_categoria": 10302,
+              "cod_padre": 10300,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MAN.INS3",
+              "name": "Instalación eléctrica",
+              "sort_order": 3,
+              "cod_categoria": 10303,
+              "cod_padre": 10300,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MAN.PIN4",
+              "name": "Pintura",
+              "sort_order": 4,
+              "cod_categoria": 10304,
+              "cod_padre": 10300,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MAN.ELE5",
+              "name": "Electrodomésticos",
+              "sort_order": 5,
+              "cod_categoria": 10305,
+              "cod_padre": 10300,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 10300,
+          "cod_padre": 10000,
+          "nivel": 2
+        },
+        {
+          "code": "HOG.MOB",
+          "name": "Mobiliario y decoración",
+          "sort_order": 4,
+          "children": [
+            {
+              "code": "HOG.MOB.MUE1",
+              "name": "Muebles",
+              "sort_order": 1,
+              "cod_categoria": 10401,
+              "cod_padre": 10400,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MOB.TEX2",
+              "name": "Textiles del hogar",
+              "sort_order": 2,
+              "cod_categoria": 10402,
+              "cod_padre": 10400,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MOB.MEN3",
+              "name": "Menaje",
+              "sort_order": 3,
+              "cod_categoria": 10403,
+              "cod_padre": 10400,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.MOB.OBJ4",
+              "name": "Objetos decorativos",
+              "sort_order": 4,
+              "cod_categoria": 10404,
+              "cod_padre": 10400,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 10400,
+          "cod_padre": 10000,
+          "nivel": 2
+        },
+        {
+          "code": "HOG.LIM",
+          "name": "Limpieza y hogar",
+          "sort_order": 5,
+          "children": [
+            {
+              "code": "HOG.LIM.PRO1",
+              "name": "Productos de limpieza",
+              "sort_order": 1,
+              "cod_categoria": 10501,
+              "cod_padre": 10500,
+              "nivel": 3
+            },
+            {
+              "code": "HOG.LIM.SER2",
+              "name": "Servicio doméstico",
+              "sort_order": 2,
+              "cod_categoria": 10502,
+              "cod_padre": 10500,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 10500,
+          "cod_padre": 10000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 10000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "ALI",
+      "name": "Alimentación",
+      "sort_order": 2,
+      "children": [
+        {
+          "code": "ALI.SUP",
+          "name": "Supermercado",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "ALI.SUP.FRU1",
+              "name": "Frutas y verduras",
+              "sort_order": 1,
+              "cod_categoria": 20101,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.CAR2",
+              "name": "Carne",
+              "sort_order": 2,
+              "cod_categoria": 20102,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.PES3",
+              "name": "Pescado",
+              "sort_order": 3,
+              "cod_categoria": 20103,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.LAC4",
+              "name": "Lácteos",
+              "sort_order": 4,
+              "cod_categoria": 20104,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.PAN5",
+              "name": "Panadería",
+              "sort_order": 5,
+              "cod_categoria": 20105,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.BEB6",
+              "name": "Bebidas",
+              "sort_order": 6,
+              "cod_categoria": 20106,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.CON7",
+              "name": "Congelados",
+              "sort_order": 7,
+              "cod_categoria": 20107,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.APE8",
+              "name": "Aperitivos y picoteo",
+              "sort_order": 8,
+              "cod_categoria": 20108,
+              "cod_padre": 20100,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.SUP.OTR9",
+              "name": "Otros",
+              "sort_order": 9,
+              "cod_categoria": 20109,
+              "cod_padre": 20100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 20100,
+          "cod_padre": 20000,
+          "nivel": 2
+        },
+        {
+          "code": "ALI.RES",
+          "name": "Restauración",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "ALI.RES.RES1",
+              "name": "Restaurantes",
+              "sort_order": 1,
+              "cod_categoria": 20201,
+              "cod_padre": 20200,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.RES.CAF2",
+              "name": "Cafeterías",
+              "sort_order": 2,
+              "cod_categoria": 20202,
+              "cod_padre": 20200,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.RES.COM3",
+              "name": "Comida a domicilio",
+              "sort_order": 3,
+              "cod_categoria": 20203,
+              "cod_padre": 20200,
+              "nivel": 3
+            },
+            {
+              "code": "ALI.RES.MEN4",
+              "name": "Menú del día",
+              "sort_order": 4,
+              "cod_categoria": 20204,
+              "cod_padre": 20200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 20200,
+          "cod_padre": 20000,
+          "nivel": 2
+        },
+        {
+          "code": "ALI.BAR",
+          "name": "Bares y copas",
+          "sort_order": 3,
+          "cod_categoria": 20300,
+          "cod_padre": 20000,
+          "nivel": 2,
+          "children": []
+        }
+      ],
+      "cod_categoria": 20000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "OCI",
+      "name": "Ocio y cultura",
+      "sort_order": 3,
+      "children": [
+        {
+          "code": "OCI.ENT",
+          "name": "Entretenimiento",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "OCI.ENT.CIN1",
+              "name": "Cine",
+              "sort_order": 1,
+              "cod_categoria": 30101,
+              "cod_padre": 30100,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.ENT.CON2",
+              "name": "Conciertos",
+              "sort_order": 2,
+              "cod_categoria": 30102,
+              "cod_padre": 30100,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.ENT.EVE3",
+              "name": "Eventos deportivos",
+              "sort_order": 3,
+              "cod_categoria": 30103,
+              "cod_padre": 30100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 30100,
+          "cod_padre": 30000,
+          "nivel": 2
+        },
+        {
+          "code": "OCI.SUS",
+          "name": "Suscripciones digitales",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "OCI.SUS.STR1",
+              "name": "Streaming de vídeo",
+              "sort_order": 1,
+              "cod_categoria": 30201,
+              "cod_padre": 30200,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.SUS.SMU2",
+              "name": "Streaming de música",
+              "sort_order": 2,
+              "cod_categoria": 30202,
+              "cod_padre": 30200,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.SUS.VID3",
+              "name": "Videojuegos",
+              "sort_order": 3,
+              "cod_categoria": 30203,
+              "cod_padre": 30200,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.SUS.PRE4",
+              "name": "Prensa digital",
+              "sort_order": 4,
+              "cod_categoria": 30204,
+              "cod_padre": 30200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 30200,
+          "cod_padre": 30000,
+          "nivel": 2
+        },
+        {
+          "code": "OCI.CUL",
+          "name": "Cultura",
+          "sort_order": 3,
+          "children": [
+            {
+              "code": "OCI.CUL.LIB1",
+              "name": "Libros",
+              "sort_order": 1,
+              "cod_categoria": 30301,
+              "cod_padre": 30300,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.CUL.MUS2",
+              "name": "Museos",
+              "sort_order": 2,
+              "cod_categoria": 30302,
+              "cod_padre": 30300,
+              "nivel": 3
+            },
+            {
+              "code": "OCI.CUL.TEA3",
+              "name": "Teatros",
+              "sort_order": 3,
+              "cod_categoria": 30303,
+              "cod_padre": 30300,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 30300,
+          "cod_padre": 30000,
+          "nivel": 2
+        },
+        {
+          "code": "OCI.AFI",
+          "name": "Aficiones",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 30400,
+          "cod_padre": 30000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 30000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "COM",
+      "name": "Compras y servicios digitales",
+      "sort_order": 4,
+      "children": [
+        {
+          "code": "COM.ELE",
+          "name": "Electrónica",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "COM.ELE.MOV1",
+              "name": "Móviles",
+              "sort_order": 1,
+              "cod_categoria": 40101,
+              "cod_padre": 40100,
+              "nivel": 3
+            },
+            {
+              "code": "COM.ELE.ORD2",
+              "name": "Ordenadores",
+              "sort_order": 2,
+              "cod_categoria": 40102,
+              "cod_padre": 40100,
+              "nivel": 3
+            },
+            {
+              "code": "COM.ELE.AUR3",
+              "name": "Auriculares y audio",
+              "sort_order": 3,
+              "cod_categoria": 40103,
+              "cod_padre": 40100,
+              "nivel": 3
+            },
+            {
+              "code": "COM.ELE.ACC4",
+              "name": "Accesorios",
+              "sort_order": 4,
+              "cod_categoria": 40104,
+              "cod_padre": 40100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 40100,
+          "cod_padre": 40000,
+          "nivel": 2
+        },
+        {
+          "code": "COM.SOF",
+          "name": "Software y servicios",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "COM.SOF.APP1",
+              "name": "Apps",
+              "sort_order": 1,
+              "cod_categoria": 40201,
+              "cod_padre": 40200,
+              "nivel": 3
+            },
+            {
+              "code": "COM.SOF.CLO2",
+              "name": "Cloud",
+              "sort_order": 2,
+              "cod_categoria": 40202,
+              "cod_padre": 40200,
+              "nivel": 3
+            },
+            {
+              "code": "COM.SOF.HER3",
+              "name": "Herramientas de desarrollo",
+              "sort_order": 3,
+              "cod_categoria": 40203,
+              "cod_padre": 40200,
+              "nivel": 3
+            },
+            {
+              "code": "COM.SOF.SUS4",
+              "name": "Suscripciones IA",
+              "sort_order": 4,
+              "cod_categoria": 40204,
+              "cod_padre": 40200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 40200,
+          "cod_padre": 40000,
+          "nivel": 2
+        },
+        {
+          "code": "COM.ROP",
+          "name": "Ropa y calzado",
+          "sort_order": 3,
+          "children": [
+            {
+              "code": "COM.ROP.ROP1",
+              "name": "Ropa",
+              "sort_order": 1,
+              "cod_categoria": 40301,
+              "cod_padre": 40300,
+              "nivel": 3
+            },
+            {
+              "code": "COM.ROP.CAL2",
+              "name": "Calzado",
+              "sort_order": 2,
+              "cod_categoria": 40302,
+              "cod_padre": 40300,
+              "nivel": 3
+            },
+            {
+              "code": "COM.ROP.COM3",
+              "name": "Complementos",
+              "sort_order": 3,
+              "cod_categoria": 40303,
+              "cod_padre": 40300,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 40300,
+          "cod_padre": 40000,
+          "nivel": 2
+        },
+        {
+          "code": "COM.REG",
+          "name": "Regalos",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 40400,
+          "cod_padre": 40000,
+          "nivel": 2
+        },
+        {
+          "code": "COM.CAP",
+          "name": "Caprichos",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 40500,
+          "cod_padre": 40000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 40000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "FIN",
+      "name": "Finanzas y seguros",
+      "sort_order": 5,
+      "children": [
+        {
+          "code": "FIN.IMP",
+          "name": "Impuestos",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "FIN.IMP.IRP1",
+              "name": "IRPF",
+              "sort_order": 1,
+              "cod_categoria": 50101,
+              "cod_padre": 50100,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.IMP.OTR2",
+              "name": "Otros impuestos",
+              "sort_order": 2,
+              "cod_categoria": 50102,
+              "cod_padre": 50100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 50100,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.COM",
+          "name": "Comisiones bancarias",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 50200,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.SEG",
+          "name": "Seguros",
+          "sort_order": 3,
+          "children": [
+            {
+              "code": "FIN.SEG.VID1",
+              "name": "Vida",
+              "sort_order": 1,
+              "cod_categoria": 50301,
+              "cod_padre": 50300,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.SEG.ACC2",
+              "name": "Accidentes",
+              "sort_order": 2,
+              "cod_categoria": 50302,
+              "cod_padre": 50300,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.SEG.RES3",
+              "name": "Responsabilidad civil",
+              "sort_order": 3,
+              "cod_categoria": 50303,
+              "cod_padre": 50300,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 50300,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.PRE",
+          "name": "Préstamos y deudas",
+          "sort_order": 4,
+          "children": [
+            {
+              "code": "FIN.PRE.CUO1",
+              "name": "Cuotas",
+              "sort_order": 1,
+              "cod_categoria": 50401,
+              "cod_padre": 50400,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.PRE.INT2",
+              "name": "Intereses",
+              "sort_order": 2,
+              "cod_categoria": 50402,
+              "cod_padre": 50400,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 50400,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.AHO",
+          "name": "Ahorro e inversión",
+          "sort_order": 5,
+          "children": [
+            {
+              "code": "FIN.AHO.APO1",
+              "name": "Aportación a fondo",
+              "sort_order": 1,
+              "cod_categoria": 50501,
+              "cod_padre": 50500,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.AHO.ETF2",
+              "name": "ETF",
+              "sort_order": 2,
+              "cod_categoria": 50502,
+              "cod_padre": 50500,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.AHO.ACC3",
+              "name": "Acciones",
+              "sort_order": 3,
+              "cod_categoria": 50503,
+              "cod_padre": 50500,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.AHO.PLA4",
+              "name": "Plan de pensiones",
+              "sort_order": 4,
+              "cod_categoria": 50504,
+              "cod_padre": 50500,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 50500,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.MUL",
+          "name": "Multas y sanciones",
+          "sort_order": 6,
+          "children": [],
+          "cod_categoria": 50600,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.GES",
+          "name": "Gestoría y asesoría",
+          "sort_order": 7,
+          "children": [],
+          "cod_categoria": 50700,
+          "cod_padre": 50000,
+          "nivel": 2
+        },
+        {
+          "code": "FIN.CUO",
+          "name": "Cuotas y afiliaciones",
+          "sort_order": 8,
+          "children": [
+            {
+              "code": "FIN.CUO.SIN1",
+              "name": "Sindicato",
+              "sort_order": 1,
+              "cod_categoria": 50801,
+              "cod_padre": 50800,
+              "nivel": 3
+            },
+            {
+              "code": "FIN.CUO.COL2",
+              "name": "Colegio profesional",
+              "sort_order": 2,
+              "cod_categoria": 50802,
+              "cod_padre": 50800,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 50800,
+          "cod_padre": 50000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 50000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "TRA",
+      "name": "Transporte",
+      "sort_order": 6,
+      "children": [
+        {
+          "code": "TRA.VEH",
+          "name": "Vehículo propio",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "TRA.VEH.COM1",
+              "name": "Combustible",
+              "sort_order": 1,
+              "cod_categoria": 60101,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.SEG2",
+              "name": "Seguro",
+              "sort_order": 2,
+              "cod_categoria": 60102,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.MAN3",
+              "name": "Mantenimiento",
+              "sort_order": 3,
+              "cod_categoria": 60103,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.ITV4",
+              "name": "ITV",
+              "sort_order": 4,
+              "cod_categoria": 60104,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.IMP5",
+              "name": "Impuesto de circulación",
+              "sort_order": 5,
+              "cod_categoria": 60105,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.PAR6",
+              "name": "Parking",
+              "sort_order": 6,
+              "cod_categoria": 60106,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.PEA7",
+              "name": "Peajes",
+              "sort_order": 7,
+              "cod_categoria": 60107,
+              "cod_padre": 60100,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.VEH.LAV8",
+              "name": "Lavado",
+              "sort_order": 8,
+              "cod_categoria": 60108,
+              "cod_padre": 60100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 60100,
+          "cod_padre": 60000,
+          "nivel": 2
+        },
+        {
+          "code": "TRA.TRA",
+          "name": "Transporte público",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "TRA.TRA.MET1",
+              "name": "Metro y bus",
+              "sort_order": 1,
+              "cod_categoria": 60201,
+              "cod_padre": 60200,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.TRA.ABO2",
+              "name": "Abono transporte",
+              "sort_order": 2,
+              "cod_categoria": 60202,
+              "cod_padre": 60200,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.TRA.TRE3",
+              "name": "Tren de cercanías",
+              "sort_order": 3,
+              "cod_categoria": 60203,
+              "cod_padre": 60200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 60200,
+          "cod_padre": 60000,
+          "nivel": 2
+        },
+        {
+          "code": "TRA.TAX",
+          "name": "Taxi y VTC",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 60300,
+          "cod_padre": 60000,
+          "nivel": 2
+        },
+        {
+          "code": "TRA.DES",
+          "name": "Desplazamientos largos",
+          "sort_order": 4,
+          "children": [
+            {
+              "code": "TRA.DES.AVI1",
+              "name": "Avión",
+              "sort_order": 1,
+              "cod_categoria": 60401,
+              "cod_padre": 60400,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.DES.TRE2",
+              "name": "Tren largo recorrido",
+              "sort_order": 2,
+              "cod_categoria": 60402,
+              "cod_padre": 60400,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 60400,
+          "cod_padre": 60000,
+          "nivel": 2
+        },
+        {
+          "code": "TRA.MOV",
+          "name": "Movilidad compartida",
+          "sort_order": 5,
+          "children": [
+            {
+              "code": "TRA.MOV.BIC1",
+              "name": "Bicicleta y patinete",
+              "sort_order": 1,
+              "cod_categoria": 60501,
+              "cod_padre": 60500,
+              "nivel": 3
+            },
+            {
+              "code": "TRA.MOV.CAR2",
+              "name": "Carsharing",
+              "sort_order": 2,
+              "cod_categoria": 60502,
+              "cod_padre": 60500,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 60500,
+          "cod_padre": 60000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 60000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "CUI",
+      "name": "Cuidado personal",
+      "sort_order": 7,
+      "children": [
+        {
+          "code": "CUI.GIM",
+          "name": "Gimnasio y deporte",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "CUI.GIM.CUO1",
+              "name": "Cuota gimnasio",
+              "sort_order": 1,
+              "cod_categoria": 70101,
+              "cod_padre": 70100,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.GIM.MAT2",
+              "name": "Material deportivo",
+              "sort_order": 2,
+              "cod_categoria": 70102,
+              "cod_padre": 70100,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.GIM.CLA3",
+              "name": "Clases",
+              "sort_order": 3,
+              "cod_categoria": 70103,
+              "cod_padre": 70100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 70100,
+          "cod_padre": 70000,
+          "nivel": 2
+        },
+        {
+          "code": "CUI.PEL",
+          "name": "Peluquería y estética",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "CUI.PEL.PEL1",
+              "name": "Peluquería",
+              "sort_order": 1,
+              "cod_categoria": 70201,
+              "cod_padre": 70200,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.PEL.BAR2",
+              "name": "Barbería",
+              "sort_order": 2,
+              "cod_categoria": 70202,
+              "cod_padre": 70200,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.PEL.EST3",
+              "name": "Estética",
+              "sort_order": 3,
+              "cod_categoria": 70203,
+              "cod_padre": 70200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 70200,
+          "cod_padre": 70000,
+          "nivel": 2
+        },
+        {
+          "code": "CUI.HIG",
+          "name": "Higiene y cosmética",
+          "sort_order": 3,
+          "children": [
+            {
+              "code": "CUI.HIG.PRO1",
+              "name": "Productos de higiene",
+              "sort_order": 1,
+              "cod_categoria": 70301,
+              "cod_padre": 70300,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.HIG.PER2",
+              "name": "Perfumería",
+              "sort_order": 2,
+              "cod_categoria": 70302,
+              "cod_padre": 70300,
+              "nivel": 3
+            },
+            {
+              "code": "CUI.HIG.MAQ3",
+              "name": "Maquillaje",
+              "sort_order": 3,
+              "cod_categoria": 70303,
+              "cod_padre": 70300,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 70300,
+          "cod_padre": 70000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 70000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "SAL",
+      "name": "Salud",
+      "sort_order": 8,
+      "children": [
+        {
+          "code": "SAL.CON",
+          "name": "Consultas médicas",
+          "sort_order": 1,
+          "children": [
+            {
+              "code": "SAL.CON.MED1",
+              "name": "Médico privado",
+              "sort_order": 1,
+              "cod_categoria": 80101,
+              "cod_padre": 80100,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.CON.DEN2",
+              "name": "Dentista",
+              "sort_order": 2,
+              "cod_categoria": 80102,
+              "cod_padre": 80100,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.CON.FIS3",
+              "name": "Fisioterapia",
+              "sort_order": 3,
+              "cod_categoria": 80103,
+              "cod_padre": 80100,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.CON.PSI4",
+              "name": "Psicología",
+              "sort_order": 4,
+              "cod_categoria": 80104,
+              "cod_padre": 80100,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.CON.ANA5",
+              "name": "Análisis y pruebas",
+              "sort_order": 5,
+              "cod_categoria": 80105,
+              "cod_padre": 80100,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.CON.URG6",
+              "name": "Urgencias y hospital",
+              "sort_order": 6,
+              "cod_categoria": 80106,
+              "cod_padre": 80100,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 80100,
+          "cod_padre": 80000,
+          "nivel": 2
+        },
+        {
+          "code": "SAL.FAR",
+          "name": "Farmacia",
+          "sort_order": 2,
+          "children": [
+            {
+              "code": "SAL.FAR.MED1",
+              "name": "Medicamentos",
+              "sort_order": 1,
+              "cod_categoria": 80201,
+              "cod_padre": 80200,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.FAR.PAR2",
+              "name": "Parafarmacia",
+              "sort_order": 2,
+              "cod_categoria": 80202,
+              "cod_padre": 80200,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 80200,
+          "cod_padre": 80000,
+          "nivel": 2
+        },
+        {
+          "code": "SAL.SEG",
+          "name": "Seguros de salud",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 80300,
+          "cod_padre": 80000,
+          "nivel": 2
+        },
+        {
+          "code": "SAL.OPT",
+          "name": "Óptica y audición",
+          "sort_order": 4,
+          "children": [
+            {
+              "code": "SAL.OPT.GAF1",
+              "name": "Gafas",
+              "sort_order": 1,
+              "cod_categoria": 80401,
+              "cod_padre": 80400,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.OPT.LEN2",
+              "name": "Lentillas",
+              "sort_order": 2,
+              "cod_categoria": 80402,
+              "cod_padre": 80400,
+              "nivel": 3
+            },
+            {
+              "code": "SAL.OPT.AUD3",
+              "name": "Audífonos",
+              "sort_order": 3,
+              "cod_categoria": 80403,
+              "cod_padre": 80400,
+              "nivel": 3
+            }
+          ],
+          "cod_categoria": 80400,
+          "cod_padre": 80000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 80000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "EDU",
+      "name": "Educación y desarrollo",
+      "sort_order": 9,
+      "children": [
+        {
+          "code": "EDU.FOR",
+          "name": "Formación reglada",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 90100,
+          "cod_padre": 90000,
+          "nivel": 2
+        },
+        {
+          "code": "EDU.CUR",
+          "name": "Cursos online",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 90200,
+          "cod_padre": 90000,
+          "nivel": 2
+        },
+        {
+          "code": "EDU.LIB",
+          "name": "Libros y material",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 90300,
+          "cod_padre": 90000,
+          "nivel": 2
+        },
+        {
+          "code": "EDU.CER",
+          "name": "Certificaciones",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 90400,
+          "cod_padre": 90000,
+          "nivel": 2
+        },
+        {
+          "code": "EDU.IDI",
+          "name": "Idiomas",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 90500,
+          "cod_padre": 90000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 90000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "FAM",
+      "name": "Hijos y familia",
+      "sort_order": 10,
+      "children": [
+        {
+          "code": "FAM.GUA",
+          "name": "Guardería",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 100100,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.COL",
+          "name": "Colegio y matrícula",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 100200,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.MAT",
+          "name": "Material escolar",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 100300,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.EXT",
+          "name": "Extraescolares",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 100400,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.ROP",
+          "name": "Ropa infantil",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 100500,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.CAN",
+          "name": "Canguro",
+          "sort_order": 6,
+          "children": [],
+          "cod_categoria": 100600,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.CUI",
+          "name": "Cuidado de mayores",
+          "sort_order": 7,
+          "children": [],
+          "cod_categoria": 100700,
+          "cod_padre": 100000,
+          "nivel": 2
+        },
+        {
+          "code": "FAM.PEN",
+          "name": "Pensión alimenticia",
+          "sort_order": 8,
+          "children": [],
+          "cod_categoria": 100800,
+          "cod_padre": 100000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 100000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "VIA",
+      "name": "Viajes y vacaciones",
+      "sort_order": 11,
+      "children": [
+        {
+          "code": "VIA.ALO",
+          "name": "Alojamiento",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 110100,
+          "cod_padre": 110000,
+          "nivel": 2
+        },
+        {
+          "code": "VIA.TRA",
+          "name": "Transporte del viaje",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 110200,
+          "cod_padre": 110000,
+          "nivel": 2
+        },
+        {
+          "code": "VIA.ACT",
+          "name": "Actividades y excursiones",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 110300,
+          "cod_padre": 110000,
+          "nivel": 2
+        },
+        {
+          "code": "VIA.COM",
+          "name": "Comidas durante el viaje",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 110400,
+          "cod_padre": 110000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 110000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "MAS",
+      "name": "Mascotas",
+      "sort_order": 12,
+      "children": [
+        {
+          "code": "MAS.ALI",
+          "name": "Alimentación",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 120100,
+          "cod_padre": 120000,
+          "nivel": 2
+        },
+        {
+          "code": "MAS.VET",
+          "name": "Veterinario",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 120200,
+          "cod_padre": 120000,
+          "nivel": 2
+        },
+        {
+          "code": "MAS.SEG",
+          "name": "Seguro",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 120300,
+          "cod_padre": 120000,
+          "nivel": 2
+        },
+        {
+          "code": "MAS.ACC",
+          "name": "Accesorios y juguetes",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 120400,
+          "cod_padre": 120000,
+          "nivel": 2
+        },
+        {
+          "code": "MAS.PEL",
+          "name": "Peluquería y residencia",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 120500,
+          "cod_padre": 120000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 120000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "DON",
+      "name": "Donaciones y solidaridad",
+      "sort_order": 13,
+      "children": [
+        {
+          "code": "DON.ONG",
+          "name": "ONG y causas",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 130100,
+          "cod_padre": 130000,
+          "nivel": 2
+        },
+        {
+          "code": "DON.DON",
+          "name": "Donaciones puntuales",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 130200,
+          "cod_padre": 130000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 130000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "OTR",
+      "name": "Otros",
+      "sort_order": 14,
+      "children": [
+        {
+          "code": "OTR.GAS",
+          "name": "Gastos imprevistos",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 140100,
+          "cod_padre": 140000,
+          "nivel": 2
+        },
+        {
+          "code": "OTR.CEL",
+          "name": "Celebraciones y eventos",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 140200,
+          "cod_padre": 140000,
+          "nivel": 2
+        },
+        {
+          "code": "OTR.TAB",
+          "name": "Tabaco",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 140300,
+          "cod_padre": 140000,
+          "nivel": 2
+        },
+        {
+          "code": "OTR.LOT",
+          "name": "Lotería y apuestas",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 140400,
+          "cod_padre": 140000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 140000,
+      "cod_padre": null,
+      "nivel": 1
+    }
+  ],
+  "codigo_esquema": "cod = N1*10000 + N2*100 + N3, con N1 = 1..14 para gastos. El codigo implica el nivel y la madre. Los codigos se congelan desde la primera publicacion con datos reales (DP-38); el orden de presentacion lo gobierna sort_order.",
+  "nota_criterio": "Una categoria se elige por la finalidad del gasto: el transporte del dia a dia va en Transporte y el de vacaciones en Viajes y vacaciones; las suscripciones de entretenimiento van en Ocio y cultura y las herramientas en Compras y servicios digitales (DP-39).",
+  "nota_iconos": "Solo el nivel 1 tiene icono; sus hijas lo heredan. La BBDD guarda el identificador (cod_icono, catalogo d_icono) y el SVG vive en una constante del frontend (DP-12, DP-35)."
+}

@@ -1,0 +1,361 @@
+{
+  "version": "1.0",
+  "tipo": "ingreso",
+  "levels": 3,
+  "categories": [
+    {
+      "code": "TRB",
+      "name": "Trabajo",
+      "sort_order": 1,
+      "children": [
+        {
+          "code": "TRB.NOM",
+          "name": "Nómina",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 500100,
+          "cod_padre": 500000,
+          "nivel": 2
+        },
+        {
+          "code": "TRB.PAG",
+          "name": "Pagas extra",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 500200,
+          "cod_padre": 500000,
+          "nivel": 2
+        },
+        {
+          "code": "TRB.BON",
+          "name": "Bonus e incentivos",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 500300,
+          "cod_padre": 500000,
+          "nivel": 2
+        },
+        {
+          "code": "TRB.DIE",
+          "name": "Dietas y kilometraje",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 500400,
+          "cod_padre": 500000,
+          "nivel": 2
+        },
+        {
+          "code": "TRB.ATR",
+          "name": "Atrasos y finiquito",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 500500,
+          "cod_padre": 500000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 500000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "PRF",
+      "name": "Actividad profesional",
+      "sort_order": 2,
+      "children": [
+        {
+          "code": "PRF.FAC",
+          "name": "Facturación",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 510100,
+          "cod_padre": 510000,
+          "nivel": 2
+        },
+        {
+          "code": "PRF.DER",
+          "name": "Derechos de autor y royalties",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 510200,
+          "cod_padre": 510000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 510000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "INV",
+      "name": "Inversiones y ahorro",
+      "sort_order": 3,
+      "children": [
+        {
+          "code": "INV.INT",
+          "name": "Intereses",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 520100,
+          "cod_padre": 520000,
+          "nivel": 2
+        },
+        {
+          "code": "INV.DIV",
+          "name": "Dividendos",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 520200,
+          "cod_padre": 520000,
+          "nivel": 2
+        },
+        {
+          "code": "INV.VAC",
+          "name": "Venta de activos",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 520300,
+          "cod_padre": 520000,
+          "nivel": 2
+        },
+        {
+          "code": "INV.RES",
+          "name": "Rescate de planes y fondos",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 520400,
+          "cod_padre": 520000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 520000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "INM",
+      "name": "Inmuebles",
+      "sort_order": 4,
+      "children": [
+        {
+          "code": "INM.ALQ",
+          "name": "Alquiler cobrado",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 530100,
+          "cod_padre": 530000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 530000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "PRE",
+      "name": "Prestaciones y ayudas",
+      "sort_order": 5,
+      "children": [
+        {
+          "code": "PRE.DES",
+          "name": "Desempleo",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 540100,
+          "cod_padre": 540000,
+          "nivel": 2
+        },
+        {
+          "code": "PRE.PEN",
+          "name": "Pensión",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 540200,
+          "cod_padre": 540000,
+          "nivel": 2
+        },
+        {
+          "code": "PRE.INC",
+          "name": "Incapacidad temporal",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 540300,
+          "cod_padre": 540000,
+          "nivel": 2
+        },
+        {
+          "code": "PRE.BEC",
+          "name": "Becas",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 540400,
+          "cod_padre": 540000,
+          "nivel": 2
+        },
+        {
+          "code": "PRE.AYU",
+          "name": "Ayudas públicas",
+          "sort_order": 5,
+          "children": [],
+          "cod_categoria": 540500,
+          "cod_padre": 540000,
+          "nivel": 2
+        },
+        {
+          "code": "PRE.NAC",
+          "name": "Nacimiento y cuidado de menores",
+          "sort_order": 6,
+          "children": [],
+          "cod_categoria": 540600,
+          "cod_padre": 540000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 540000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "DEV",
+      "name": "Devoluciones y reembolsos",
+      "sort_order": 6,
+      "children": [
+        {
+          "code": "DEV.IMP",
+          "name": "Devolución de impuestos",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 550100,
+          "cod_padre": 550000,
+          "nivel": 2
+        },
+        {
+          "code": "DEV.REC",
+          "name": "Reembolso de compras",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 550200,
+          "cod_padre": 550000,
+          "nivel": 2
+        },
+        {
+          "code": "DEV.GCO",
+          "name": "Gastos compartidos",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 550300,
+          "cod_padre": 550000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 550000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "RGH",
+      "name": "Familia, regalos y herencias",
+      "sort_order": 7,
+      "children": [
+        {
+          "code": "RGH.REG",
+          "name": "Regalos",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 560100,
+          "cod_padre": 560000,
+          "nivel": 2
+        },
+        {
+          "code": "RGH.HER",
+          "name": "Herencias",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 560200,
+          "cod_padre": 560000,
+          "nivel": 2
+        },
+        {
+          "code": "RGH.AYF",
+          "name": "Ayuda familiar",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 560300,
+          "cod_padre": 560000,
+          "nivel": 2
+        },
+        {
+          "code": "RGH.PEN",
+          "name": "Pensión alimenticia recibida",
+          "sort_order": 4,
+          "children": [],
+          "cod_categoria": 560400,
+          "cod_padre": 560000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 560000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "VEN",
+      "name": "Ventas",
+      "sort_order": 8,
+      "children": [
+        {
+          "code": "VEN.SEG",
+          "name": "Segunda mano",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 570100,
+          "cod_padre": 570000,
+          "nivel": 2
+        },
+        {
+          "code": "VEN.VEH",
+          "name": "Vehículo",
+          "sort_order": 2,
+          "children": [],
+          "cod_categoria": 570200,
+          "cod_padre": 570000,
+          "nivel": 2
+        },
+        {
+          "code": "VEN.OBI",
+          "name": "Otros bienes",
+          "sort_order": 3,
+          "children": [],
+          "cod_categoria": 570300,
+          "cod_padre": 570000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 570000,
+      "cod_padre": null,
+      "nivel": 1
+    },
+    {
+      "code": "OTI",
+      "name": "Otros",
+      "sort_order": 9,
+      "children": [
+        {
+          "code": "OTI.PRE",
+          "name": "Premios, apuestas y loterías",
+          "sort_order": 1,
+          "children": [],
+          "cod_categoria": 580100,
+          "cod_padre": 580000,
+          "nivel": 2
+        }
+      ],
+      "cod_categoria": 580000,
+      "cod_padre": null,
+      "nivel": 1
+    }
+  ],
+  "codigo_esquema": "cod = N1*10000 + N2*100 + N3, con N1 >= 50 para ingresos (los gastos usan N1 = 1..14). El codigo implica el nivel y la madre. Los codigos se congelan desde la primera publicacion con datos reales (DP-38); el orden de presentacion lo gobierna sort_order.",
+  "nota_niveles": "El sistema no define nivel 3 en ingresos: lo crea cada persona si lo necesita (DP-05).",
+  "nota_iconos": "Solo el nivel 1 tiene icono; sus hijas lo heredan. La BBDD guarda el identificador (cod_icono, catalogo d_icono) y el SVG vive en una constante del frontend (DP-12, DP-35)."
+}
