@@ -353,6 +353,12 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
   - el botón de alta con sus dos opciones;
   - la pantalla «Mis categorías»;
   - la categoría desactivada y la opción de duplicar deshabilitada.
+  **Resuelto el 2026-10-31** en `DESIGN.md` §12, sobre maquetas. Lo más
+  relevante: el tipo se señala con una flecha y una palabra de color (verde
+  `secondary` para ingreso, terracota `primary` para gasto) y nunca con el
+  color del importe; el balance es la cifra protagonista de los indicadores;
+  una tarjeta por día; y la eliminación de una categoría con movimientos va en
+  dos diálogos para mantener la regla de dos botones.
 - **DP-32 · Iconos.** Siguen siendo SVG en línea de estilo contorno copiados a
   una constante, sin dependencia nueva (`DESIGN.md` §10). La lista cerrada que
   se ofrece en DP-12 la forman:

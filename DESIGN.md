@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 1.3.0
+version: 2.0.0
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -146,6 +146,9 @@ spacing:
 > **Este fichero es vinculante.** Los valores de aquí son los que se
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
+>
+> **Versión 2.0.0.** Añade el §12 con los cambios de la V2, pendientes de
+> implementar; mientras no se implementen, el código sigue los apartados 1 a 11.
 >
 > **Versión 1.2.0.** Corregida respecto a la exportación original de Stitch:
 > una sola paleta, escala de radios alineada con el código real, estados que
@@ -608,3 +611,194 @@ Se eligieron para no parecerse a ningún icono del sistema. Los códigos de
 - Los diseños exportados en `design/screens/` son **referencia visual**, no
   código fuente. No se copian ni se pegan: se implementan como componentes
   Angular siguiendo `CONVENTIONS.md`.
+
+---
+
+## 12. Cambios de la V2 · pendientes de implementar
+
+> Decididos el 2026-10-31 con la responsable del proyecto, sobre maquetas
+> (DP-31 de `specs/002-gastos-V2/decisiones-previas.md`). **Prevalecen sobre
+> los apartados 1 a 10 cuando se implemente la V2**; hasta entonces, el código
+> sigue lo anterior. Los requisitos citados son los de `specs/002-gastos-V2/spec.md`.
+
+### 12.1 · Qué cambia en «Qué NO es este producto»
+
+**Los ingresos pasan a existir.** Sale de la lista del §1 la línea de ingresos.
+Todo lo demás sigue fuera: presupuestos, metas de ahorro, selectores de periodo,
+recurrentes, gráficas, conexión con bancos, notificaciones, barra de pestañas y
+modo oscuro.
+
+### 12.2 · Color del tipo de movimiento
+
+| Papel | Token | Valor | Contraste |
+|---|---|---|---|
+| Señal de **ingreso** | `secondary` | `#29695c` | 6,4:1 AA |
+| Señal de **gasto** | `primary` | `#a83221` | 6,7:1 AA |
+
+**Reglas:**
+
+- **El color marca el tipo, nunca el importe.** Solo lo llevan las flechas y
+  los textos de tipo: la señal de la lista, los chips del filtro, las píldoras
+  del botón de alta y las etiquetas de los indicadores. Todos los importes van
+  en `on-surface`, también los de los indicadores.
+- **El balance no lleva color** (RF-039): `on-surface`, con signo `+` o `−`
+  (U+2212), y sin signo si es cero. Un balance negativo no es un error.
+- **`error` sigue siendo exclusivamente destructivo.** No se usa para gastos.
+- **El color nunca va solo.** Siempre lo acompañan la flecha (↙ hacia dentro
+  para ingreso, ↗ hacia fuera para gasto) y, donde hay sitio, la palabra.
+- Sustituye a la regla del §3 «No existe color de éxito para importes»: sigue
+  sin existir para los importes, pero sí para el tipo.
+
+### 12.3 · Elemento de lista de movimiento
+
+Igual que el elemento de lista del §8, con un cambio en la columna derecha:
+
+- **Importe** en `numeric-md` y `on-surface`, sin signo, igual para gastos e
+  ingresos.
+- **Debajo del importe**, alineada a la derecha, la señal de tipo: flecha de
+  13px y palabra en `caption` (11px, peso 500), las dos del color del tipo:
+  **↗ Gasto** en `primary` y **↙ Ingreso** en `secondary` (RF-051).
+- Las flechas son SVG del mismo estilo que el resto de iconos (§10).
+
+### 12.4 · Lista agrupada por día
+
+- **Una tarjeta por día** (RF-068). La cabecera va **fuera** de la tarjeta,
+  encima: fecha completa en `label-md`, `tertiary`, con el formato
+  `24 oct 2026`, a 4px del margen de la tarjeta.
+- **Separación:** 8px entre la cabecera y su tarjeta, y 20px entre una tarjeta
+  y la cabecera del día siguiente.
+- La cabecera es un encabezado real (`<h3>`) (RF-069). Sin totales por día.
+- Dentro de cada tarjeta, los movimientos se separan con divisores de 1px en
+  `surface-container`, como en el §8.
+- Al cargar el bloque siguiente, si su primer día coincide con el último ya
+  pintado, sus movimientos se añaden a esa misma tarjeta.
+
+### 12.5 · Tarjeta de indicadores
+
+Sustituye a la «Tarjeta de indicador» del §8. Fondo, radio, relleno y sombra no
+cambian.
+
+- **Etiqueta del periodo** arriba, en `body-sm` y `tertiary`: «Octubre».
+- **Dos columnas:**
+  - **Izquierda**, separada de la derecha por un divisor vertical de 1px en
+    `surface-container`: **Ingresos** arriba y **Gastos** debajo. Cada uno con
+    su etiqueta en `label-sm` y `tertiary`, precedida de la flecha de su color,
+    y la cifra en `numeric-lg` y `on-surface`.
+  - **Derecha**, alineada a la derecha: **Balance**, con su etiqueta en
+    `label-sm` y la cifra en `display-lg` y `on-surface`. Es la cifra
+    protagonista (RF-030, RF-039).
+- **Fila del año**, separada por un divisor horizontal de 1px, con la misma
+  estructura en pequeño. A la izquierda, «2026» y los ingresos y gastos del año
+  en `body-sm` y `tertiary`; a la derecha, el balance del año en `numeric-md` y
+  `on-surface` (RF-036).
+- Las cifras de ingresos y gastos no llevan signo; solo el balance.
+
+### 12.6 · Filtro de tipo
+
+Tres chips con el estilo del §8, **encima de la lista y fuera de la hoja de
+filtros**, porque es el filtro más usado: «Todos», «↙ Ingresos» y «↗ Gastos»
+(RF-055). La flecha va en el color del tipo; el chip seleccionado mantiene el
+tratamiento del §8. En el estado vacío se muestran deshabilitados, como el resto
+de filtros (RF-041).
+
+### 12.7 · Botón de alta con dos opciones
+
+El botón de acción flotante del §8 cambia de función: abre un menú en lugar de
+ir directamente al alta (RF-037).
+
+- Al pulsarlo, aparecen **encima de él**, alineadas a la derecha y separadas
+  10px, dos píldoras: **↙ Ingreso** arriba y **↗ Gasto** abajo, la más cercana
+  al pulgar.
+- Cada píldora es un `<button>` real de al menos 44px de alto, con fondo
+  `surface-container-lowest`, sombra de flotante, texto `label-md` en
+  `on-surface` y flecha del color del tipo.
+- Mientras el menú está abierto, el icono del botón pasa de `+` a `×`, y
+  pulsarlo lo cierra. También se cierra al tocar fuera o con Escape.
+- Sigue existiendo solo en el panel principal.
+
+### 12.8 · Formulario de movimiento
+
+- **El título dice el tipo:** «Nuevo gasto» o «Nuevo ingreso», precedido de su
+  flecha de color. En el alta el tipo no se puede cambiar (RF-081).
+- **En edición** (RF-098), encima de la descripción aparecen dos chips, «↗
+  Gasto» y «↙ Ingreso», para cambiar el tipo. Al cambiarlo, los selectores de
+  categoría se vacían y muestran el árbol del otro tipo.
+- **Categoría desactivada** (RF-099): en consulta y en edición, mientras no se
+  cambie, se muestra con la etiqueta «Desactivada» (§12.10).
+- La entrada de importe no cambia: `numeric-hero`, sin signo.
+
+### 12.9 · Menú de acciones del movimiento
+
+Añade **Duplicar** antes de **Eliminar** (RF-060). Si la categoría está
+desactivada, «Duplicar» aparece deshabilitado según el §8 y debajo, en
+`body-sm` y `tertiary`, el motivo: «Su categoría está desactivada» (RF-143).
+
+### 12.10 · Categoría desactivada
+
+En el detalle, en los filtros y en «Mis categorías»: el nombre en `tertiary` y,
+junto a él, una píldora **«Desactivada»** en `caption`, con fondo
+`surface-container` y texto `on-tertiary-fixed-variant` (`#4f4441`). Se entiende
+sin depender del color.
+
+### 12.11 · Mis categorías
+
+**Pantalla** (RF-150, RF-151), accesible desde el menú de perfil:
+
+- Dos secciones, **↗ Gastos** y **↙ Ingresos**, cada una con su cabecera en
+  `label-md`, `tertiary` y la flecha de su color, y una tarjeta con sus
+  categorías propias. Una sección sin categorías no se muestra.
+- **Cada fila:** el icono que le corresponde (el suyo si es de nivel 1; si no,
+  el de su nivel 1), el nombre en `body-md` y el menú de acciones ⋮ de
+  44×44px: Renombrar, Mover, Eliminar y, si está desactivada, Reactivar.
+- **Una categoría que cuelga de otra del sistema** lleva su ruta encima, en
+  `body-sm` y `tertiary`: «Hogar › Vivienda».
+- **Las hijas de una categoría propia** van debajo de su madre, sangradas 46px
+  y sin icono.
+- Al final, el botón primario **«Crear categoría personalizada»**.
+
+**Estado vacío** (RF-152): bloque de bienvenida como el del §8, con un mensaje
+que explica para qué sirven las categorías propias y el botón «Crear categoría
+personalizada». Sin listas vacías.
+
+**Formulario de alta** (RF-155 a RF-158):
+
+1. **Tipo:** dos chips, «↗ Gasto» y «↙ Ingreso».
+2. **Nombre:** campo de texto del §8.
+3. **Categoría madre**, con la etiqueta `opcional`. Si no se elige, la
+   categoría queda en nivel 1.
+4. **Icono**, solo si queda en nivel 1: **rejilla completa** de los 34 iconos,
+   en dos grupos con su cabecera, «Del sistema» y «Genéricos». Seis columnas en
+   móvil; cada celda es un `<button>` de 44px, radio 12px, fondo
+   `surface-container-lowest` e icono en `tertiary`. La seleccionada lleva fondo
+   `primary-fixed`, borde de 1,5px en `primary` e icono en
+   `on-primary-fixed-variant`. Cada celda tiene `aria-label` con el nombre del
+   icono.
+5. **Subcategorías:** cada una es un campo con un botón de quitar, sangrado con
+   una línea vertical de 2px en `surface-container`. Debajo va el botón de texto
+   «+ Añadir subcategoría», y bajo cada subcategoría, si cabe un nivel más,
+   «+ Añadir subcategoría a «…»». Solo se ofrecen los niveles que caben
+   (RF-157).
+6. Botón primario **«Crear»**. Si un nombre falla, el error aparece bajo ese
+   campo (RF-158).
+
+**Eliminar una categoría con movimientos, en dos pasos** (RF-165 a RF-169). Se
+mantiene la regla del §8 de dos botones por diálogo; el cierre con × de la
+cabecera hace de cancelar.
+
+1. **Primer diálogo**, «Eliminar «Tiendas»»: explica cuántos movimientos tiene
+   la rama y las dos salidas. Botones: **«Desactivar y conservar»**
+   (secundario, primero) y **«Pasar a otra categoría»** (primario, después).
+2. **Segundo diálogo**, si elige pasar: el selector «Pasar los movimientos a»,
+   que solo ofrece categorías válidas, y los botones **«Cancelar»**
+   (secundario) y **«Pasar y eliminar»** (destructivo, `error`), que no se
+   activa hasta elegir destino.
+
+Una categoría sin movimientos en su rama se elimina con el diálogo de
+confirmación normal del §8.
+
+### 12.12 · Estado vacío del panel
+
+El estado «Sin gastos» del §8 pasa a ser **«Sin movimientos»** (RF-040): solo
+aparece si no hay ni gastos ni ingresos, y su única acción es el botón de alta
+con sus dos opciones. «Sin coincidencias» no cambia y sirve también para el
+filtro de tipo (RF-045).
