@@ -965,8 +965,14 @@ que unirlas en cada nivel.
   y un disparador lo garantiza en el motor, como ya se hace con la auditoría.
 - **Nombres de hermanas (RN-016).** El índice único de la V1 (`COALESCE(cod_padre,
   0), lower(dsc_categoria)`) pasa a ser dos índices parciales:
-  - categorías del sistema: por madre y nombre normalizado;
-  - categorías propias activas: por dueña, madre y nombre normalizado.
+  - categorías del sistema: por madre, tipo y nombre normalizado;
+  - categorías propias activas: por dueña, madre, tipo y nombre normalizado.
+
+  El tipo entra en los dos porque cada tipo tiene su propio árbol (RN-004): dos
+  categorías de distinto tipo nunca son hermanas. Sin el tipo, el índice
+  prohibiría nombres que RN-016 permite. Los «Otros» de nivel 1 de cada árbol se
+  renombraron a «Otros gastos» y «Otros ingresos» (DP-50), pero por legibilidad,
+  no por el índice.
 
   El nombre normalizado usa `f_unaccent(lower(…))`, porque RN-016 no distingue
   acentos. El choque entre una propia y una del sistema lo comprueba el servicio:

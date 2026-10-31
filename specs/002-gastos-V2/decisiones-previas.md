@@ -337,6 +337,9 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
   mínimo:
   - el indicador de gasto o ingreso en la lista;
   - la cabecera de día de la lista agrupada (DP-47);
+  - con el filtro de tipo en «Todos», cómo se distinguen dos categorías de nivel
+    1 con el mismo nombre en árboles distintos, por ejemplo mostrando su tipo
+    (DP-50);
   - la presentación del balance con signo (DP-41), y la regla de §3 que hoy
     niega que existan ingresos;
   - los indicadores del mes y del año;
@@ -392,6 +395,14 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
   sistema. Así el movimiento tiene una sola clave foránea hacia la categoría, la
   vista plana sigue siendo una y una categoría propia puede colgar de una del
   sistema. Descartada una tabla separada. Decidido el 2026-10-31.
+- **DP-50 · «Otros gastos» y «Otros ingresos».** Las categorías de nivel 1
+  «Otros» de cada catálogo se renombran a «Otros gastos» (`140000`) y «Otros
+  ingresos» (`580000`). Con el filtro de tipo en «Todos» los dos árboles se ven
+  a la vez (RF-055, RF-063) y dos «Otros» serían indistinguibles. Es la única
+  coincidencia de nivel 1 entre los dos catálogos. El índice de nombres sigue
+  incluyendo el tipo (D-22): dos categorías de distinto tipo no son hermanas.
+  Una categoría propia podría repetir nombre de nivel 1 en los dos árboles; eso
+  se resuelve en `DESIGN.md` (DP-31). Decidido el 2026-10-31.
 - **DP-34 · Zona horaria.** «Hoy» es el día local del navegador de quien usa la
   aplicación. Se decidió al resolver EM-033 y aplica también a los indicadores
   de DP-29.
@@ -439,7 +450,7 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
   | `550000` | Devoluciones y reembolsos | Flecha de retorno |
   | `560000` | Regalos y herencias | Regalo |
   | `570000` | Ventas | Etiqueta |
-  | `580000` | Otros | Círculo discontinuo (el mismo que en gastos) |
+  | `580000` | Otros ingresos | Círculo discontinuo (el mismo que en gastos) |
 
 - **CA-V2-02 · Iconos genéricos para las propias (DP-32).** Falta decidir
   cuántos y cuáles.
