@@ -373,6 +373,25 @@ V1, y no forman parte de la V2. La V2 parte de la base ya corregida.
   revisarlo «antes de abrir la V2»: se mantiene como decisión consciente y se
   registra en el `research.md` de la V2. Soporte de seguridad hasta junio de
   2027.
+- **DP-48 · Migraciones incrementales y un reset puntual.** Las migraciones de
+  la V1 se conservan y la V2 añade las suyas, escritas para aplicarse sobre una
+  base sin movimientos. Ninguna migración borra datos.
+  - La limpieza de DP-38 se hace con un único `prisma migrate reset` en el
+    entorno local, con confirmación expresa en el momento de ejecutarlo
+    (`AGENTS.md`). Borra también los usuarios de prueba, que hay que volver a
+    crear.
+  - La rama de desarrollo de Neon necesitará el mismo reset. Se hará en la V3
+    (anotado en `specs/003-gastos-V3/pendientes-futuras-versiones.md`); hasta
+    entonces esa rama sigue con el esquema de la V1.
+  - Descartados: limpiar los datos con un `DELETE` dentro de una migración
+    (quedaría para siempre en el historial) y sustituir las migraciones de la V1
+    por una nueva línea base (se pierde el historial del esquema). Decidido el
+    2026-10-31.
+- **DP-49 · Las categorías propias viven en `d_categoria`.** Misma tabla que las
+  del sistema, con una columna que identifica a su dueña, vacía en las del
+  sistema. Así el movimiento tiene una sola clave foránea hacia la categoría, la
+  vista plana sigue siendo una y una categoría propia puede colgar de una del
+  sistema. Descartada una tabla separada. Decidido el 2026-10-31.
 - **DP-34 · Zona horaria.** «Hoy» es el día local del navegador de quien usa la
   aplicación. Se decidió al resolver EM-033 y aplica también a los indicadores
   de DP-29.
