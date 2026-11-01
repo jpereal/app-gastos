@@ -380,15 +380,29 @@ export interface GrupoMovimientosDia {
           }
         </div>
 
-        <!-- Centinela para carga continua con IntersectionObserver (T149, RF-053) -->
+        <!-- Centinela para carga continua con IntersectionObserver (T149, RF-053, H-03) -->
         @if (tieneMas()) {
           <div
             #centinela
             data-testid="centinela-carga-continua"
-            class="h-10 flex items-center justify-center my-space-sm"
+            class="min-h-[44px] flex items-center justify-center my-space-sm"
           >
             @if (cargando()) {
               <span class="font-body-sm text-body-sm text-tertiary">Cargando...</span>
+            } @else if (errorSiguienteBloque()) {
+              <div class="flex items-center gap-2" data-testid="error-siguiente-bloque">
+                <span class="font-body-sm text-body-sm text-error">
+                  {{ errorSiguienteBloque() }}
+                </span>
+                <button
+                  type="button"
+                  (click)="reintentarSiguienteBloque()"
+                  class="min-h-[44px] min-w-[44px] px-2 font-label-md text-label-md text-primary underline focus:outline-none"
+                  data-testid="btn-reintentar-siguiente-bloque"
+                >
+                  Reintentar
+                </button>
+              </div>
             }
           </div>
         }
@@ -419,7 +433,12 @@ export class ListaComponent {
       this.observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting && this.tieneMas() && !this.cargando()) {
+            if (
+              entry.isIntersecting &&
+              this.tieneMas() &&
+              !this.cargando() &&
+              !this.errorSiguienteBloque()
+            ) {
               void this.movimientosStore.cargarSiguienteBloque();
             }
           }
@@ -510,9 +529,14 @@ export class ListaComponent {
   readonly estaVacio = this.movimientosStore.estaVacio;
   readonly tieneFiltrosActivos = this.movimientosStore.tieneFiltrosActivos;
   readonly error = this.movimientosStore.error;
+  readonly errorSiguienteBloque = this.movimientosStore.errorSiguienteBloque;
 
   reintentar(): void {
     void this.movimientosStore.reintentarPrimerBloque();
+  }
+
+  reintentarSiguienteBloque(): void {
+    void this.movimientosStore.reintentarSiguienteBloque();
   }
 
   limpiarFiltros(): void {

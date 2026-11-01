@@ -99,8 +99,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   const mockEstaVacio = signal<boolean>(false);
   const mockTieneFiltrosActivos = signal<boolean>(false);
   const mockError = signal<string | null>(null);
+  const mockErrorSiguienteBloque = signal<string | null>(null);
   const mockTipo = signal<TipoMovimiento | null>(null);
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
+  const mockReintentarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockEliminarMovimiento = vi.fn().mockResolvedValue(undefined);
@@ -119,6 +121,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(false);
     mockError.set(null);
+    mockErrorSiguienteBloque.set(null);
     mockTipo.set(null);
     vi.clearAllMocks();
 
@@ -135,6 +138,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
             error: mockError,
+            errorSiguienteBloque: mockErrorSiguienteBloque,
             tipo: mockTipo,
             busqueda: signal(''),
             total: signal(2),
@@ -145,6 +149,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
             categoriaN3: signal(null),
             establecerFiltros: mockEstablecerFiltros,
             cargarSiguienteBloque: mockCargarSiguienteBloque,
+            reintentarSiguienteBloque: mockReintentarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
             eliminarMovimiento: mockEliminarMovimiento,
@@ -310,6 +315,31 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       MockIntersectionObserver.instance?.trigger(false);
 
       expect(mockCargarSiguienteBloque).not.toHaveBeenCalled();
+    });
+
+    it('si falla la carga del siguiente bloque, la lista permanece visible y se muestra error con reintento en el centinela (H-03, RF-053)', () => {
+      mockTieneMas.set(true);
+      mockErrorSiguienteBloque.set('No se ha podido cargar el siguiente bloque.');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      // La lista de movimientos sigue visible
+      const items = el.querySelectorAll('[data-testid^="movimiento-item-"]');
+      expect(items.length).toBe(2);
+      expect(el.querySelector('[data-testid="estado-error-lista"]')).toBeNull();
+
+      // En el centinela se muestra el aviso y el botón de reintentar
+      const centinelaError = el.querySelector('[data-testid="error-siguiente-bloque"]');
+      expect(centinelaError).toBeDefined();
+      expect(centinelaError?.textContent).toContain('No se ha podido cargar el siguiente bloque.');
+
+      const btnReintentarSiguiente = el.querySelector(
+        '[data-testid="btn-reintentar-siguiente-bloque"]',
+      ) as HTMLButtonElement;
+      expect(btnReintentarSiguiente).toBeDefined();
+      btnReintentarSiguiente.click();
+
+      expect(mockReintentarSiguienteBloque).toHaveBeenCalled();
     });
   });
 

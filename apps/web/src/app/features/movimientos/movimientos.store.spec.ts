@@ -181,6 +181,48 @@ describe('MovimientosStore (T069, T129)', () => {
       httpMock.expectNone((r) => r.url === 'http://localhost:3000/api/movimientos');
     });
 
+    it('cargarSiguienteBloque() ante fallo HTTP expone errorSiguienteBloque sin alterar error principal ni descartar movimientos previos (H-03, RF-053)', async () => {
+      // 1. Cargar primer bloque
+      const p1 = store.cargarPrimerBloque();
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      r1.flush({
+        siguienteCursor: 'cursor-bloque-1',
+        datos: [MOVIMIENTO_PRUEBA_1],
+      });
+      await p1;
+
+      expect(store.movimientos()).toEqual([MOVIMIENTO_PRUEBA_1]);
+      expect(store.error()).toBeNull();
+      expect(store.errorSiguienteBloque()).toBeNull();
+
+      // 2. Cargar siguiente bloque con fallo
+      const p2 = store.cargarSiguienteBloque();
+      const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      r2.flush({}, { status: 500, statusText: 'Internal Server Error' });
+      await p2;
+
+      // Los movimientos previos siguen íntegros
+      expect(store.movimientos()).toEqual([MOVIMIENTO_PRUEBA_1]);
+      // El error principal sigue null (la lista no se oculta)
+      expect(store.error()).toBeNull();
+      // El error específico del bloque siguiente está presente
+      expect(store.errorSiguienteBloque()).toBe('No se ha podido cargar el siguiente bloque.');
+      expect(store.cargando()).toBe(false);
+
+      // 3. reintentarSiguienteBloque reintenta con el mismo cursor y limpia el error
+      const p3 = store.reintentarSiguienteBloque();
+      const r3 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      expect(r3.request.params.get('cursor')).toBe('cursor-bloque-1');
+      r3.flush({
+        siguienteCursor: null,
+        datos: [MOVIMIENTO_PRUEBA_2],
+      });
+      await p3;
+
+      expect(store.movimientos()).toEqual([MOVIMIENTO_PRUEBA_1, MOVIMIENTO_PRUEBA_2]);
+      expect(store.errorSiguienteBloque()).toBeNull();
+    });
+
     it('cargarPrimerBloque() expone error observable ante fallo HTTP sin romper la aplicación (C1)', async () => {
       const promesa = store.cargarPrimerBloque();
       const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');

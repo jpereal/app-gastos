@@ -108,6 +108,7 @@ export class MovimientosStore {
   private readonly limiteInterno = signal<number>(20);
   private readonly cargandoInterno = signal<boolean>(false);
   private readonly errorInterno = signal<string | null>(null);
+  private readonly errorSiguienteBloqueInterno = signal<string | null>(null);
 
   // Indicadores del panel (RF-030, RF-036, D-24)
   private readonly resumenMesInterno = signal<ResumenTotales>(RESUMEN_TOTALES_VACIO);
@@ -136,6 +137,7 @@ export class MovimientosStore {
   readonly limite = this.limiteInterno.asReadonly();
   readonly cargando = this.cargandoInterno.asReadonly();
   readonly error = this.errorInterno.asReadonly();
+  readonly errorSiguienteBloque = this.errorSiguienteBloqueInterno.asReadonly();
 
   readonly resumenMes = this.resumenMesInterno.asReadonly();
   readonly resumenAnio = this.resumenAnioInterno.asReadonly();
@@ -266,6 +268,7 @@ export class MovimientosStore {
     const generacion = ++this.generacionLista;
     this.cargandoInterno.set(true);
     this.errorInterno.set(null);
+    this.errorSiguienteBloqueInterno.set(null);
 
     try {
       const params = this.construirParamsConsulta(null);
@@ -306,6 +309,7 @@ export class MovimientosStore {
 
     const generacion = this.generacionLista;
     this.cargandoInterno.set(true);
+    this.errorSiguienteBloqueInterno.set(null);
 
     try {
       const params = this.construirParamsConsulta(cursor);
@@ -319,12 +323,19 @@ export class MovimientosStore {
       this.siguienteCursorInterno.set(respuesta.siguienteCursor);
     } catch {
       if (generacion !== this.generacionLista) return;
-      this.errorInterno.set('No se ha podido cargar el siguiente bloque.');
+      this.errorSiguienteBloqueInterno.set('No se ha podido cargar el siguiente bloque.');
     } finally {
       if (generacion === this.generacionLista) {
         this.cargandoInterno.set(false);
       }
     }
+  }
+
+  /**
+   * Permite reintentar la carga del siguiente bloque conservando los movimientos ya cargados (H-03, RF-053).
+   */
+  reintentarSiguienteBloque(): Promise<void> {
+    return this.cargarSiguienteBloque();
   }
 
   /**
@@ -426,6 +437,7 @@ export class MovimientosStore {
     this.siguienteCursorInterno.set(null);
     this.cargandoInterno.set(false);
     this.errorInterno.set(null);
+    this.errorSiguienteBloqueInterno.set(null);
 
     this.resumenMesInterno.set(RESUMEN_TOTALES_VACIO);
     this.resumenAnioInterno.set(RESUMEN_TOTALES_VACIO);
