@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
+import type { Movimiento, ListaMovimientos, Resumen, TipoMovimiento } from '@gastos/shared';
 
 import { MovimientosRepository, type DatosActualizarMovimiento } from './movimientos.repository';
 import { ResumenRepository } from './resumen.repository';
@@ -141,15 +141,8 @@ export class MovimientosService {
       );
     }
 
-    // Validar existencia de categoría activa
-    const categoria = await this.catalogosRepository.buscarCategoria(dto.codCategoria);
-    if (!categoria) {
-      throw new ErrorAplicacionException(
-        'VALIDACION',
-        'La categoría seleccionada no existe o no está activa',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    // Validar categoría según el orden de plan.md §4.3 (RF-071, RN-014)
+    await this.validarCategoria(idUser, dto.codCategoria, dto.tipoMovimiento);
 
     // RF-078: Heredar la moneda del usuario
     const usuario = await this.authRepository.buscarPorId(idUser);
@@ -162,7 +155,7 @@ export class MovimientosService {
     }
 
     return this.movimientosRepository.crear(idUser, {
-      tipoMovimiento: dto.tipoMovimiento ?? 'gasto',
+      tipoMovimiento: dto.tipoMovimiento,
       dscMovimiento: dto.dscMovimiento.trim(),
       valueMovimiento: importeRedondeado,
       codMoneda: usuario.codMoneda,
@@ -320,14 +313,23 @@ export class MovimientosService {
       }
     }
 
-    if (dto.codCategoria !== undefined) {
-      const categoria = await this.catalogosRepository.buscarCategoria(dto.codCategoria);
-      if (!categoria) {
+    const tipoEfectivo = dto.tipoMovimiento ?? movimientoActual.tipoMovimiento;
+
+    if (dto.tipoMovimiento !== undefined && dto.tipoMovimiento !== movimientoActual.tipoMovimiento) {
+      // RF-098: Al cambiar el tipo, codCategoria es obligatorio y tiene que ser del nuevo tipo
+      if (dto.codCategoria === undefined) {
         throw new ErrorAplicacionException(
           'VALIDACION',
-          'La categoría seleccionada no existe o no está activa',
+          'Al cambiar el tipo de movimiento debe indicar una categoría del nuevo tipo',
           HttpStatus.BAD_REQUEST,
         );
+      }
+    }
+
+    if (dto.codCategoria !== undefined) {
+      // RF-099: Si la categoría cambia o el tipo cambia, se valida según plan.md §4.3
+      if (dto.codCategoria !== movimientoActual.codCategoria || dto.tipoMovimiento !== undefined) {
+        await this.validarCategoria(idUser, dto.codCategoria, tipoEfectivo);
       }
     }
 
@@ -391,6 +393,36 @@ export class MovimientosService {
         'NO_ENCONTRADO',
         MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
+      );
+    }
+  }
+
+  /**
+   * Valida la categoría para un movimiento según el orden de plan.md §4.3:
+   * 1. Se busca entre las del sistema y las propias de la persona. Si no está, o es de otro tipo:
+   *    400 CATEGORIA_NO_VALIDA (RF-071, RN-014, RF-176).
+   * 2. Si está desactivada: 409 CATEGORIA_DESACTIVADA (RF-071, RF-143).
+   */
+  private async validarCategoria(
+    idUser: string,
+    codCategoria: number,
+    tipoMovimiento: TipoMovimiento,
+  ): Promise<void> {
+    const categoria = await this.catalogosRepository.buscarCategoria(codCategoria, idUser);
+
+    if (!categoria || categoria.tipoMovimiento !== tipoMovimiento) {
+      throw new ErrorAplicacionException(
+        'CATEGORIA_NO_VALIDA',
+        'La categoría elegida no es válida',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!categoria.activo) {
+      throw new ErrorAplicacionException(
+        'CATEGORIA_DESACTIVADA',
+        'La categoría está desactivada. Elige otra o reactívala en «Mis categorías»',
+        HttpStatus.CONFLICT,
       );
     }
   }

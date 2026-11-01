@@ -24,7 +24,7 @@ describe('MovimientosService', () => {
     listar: ReturnType<typeof vi.fn>;
   };
   let authRepoMock: {
-    buscarPorCodPublico: ReturnType<typeof vi.fn>;
+    buscarPorId: ReturnType<typeof vi.fn>;
   };
   let catalogosRepoMock: {
     buscarCategoria: ReturnType<typeof vi.fn>;
@@ -54,10 +54,13 @@ describe('MovimientosService', () => {
     catalogosRepoMock = {
       buscarCategoria: vi.fn().mockResolvedValue({
         codCategoria: 10,
+        tipoMovimiento: 'gasto',
         dscCategoria: 'Supermercado',
         nivel: 2,
         codPadre: 1,
         orden: 1,
+        activo: true,
+        idUser: null,
       }),
     };
 
@@ -105,6 +108,7 @@ describe('MovimientosService', () => {
       });
 
       const resultado = await service.crear(idUsuario, {
+        tipoMovimiento: 'gasto',
         dscMovimiento: 'Compra semanal',
         valueMovimiento: '25.00',
         fechaMovimiento: '2026-10-15',
@@ -116,6 +120,7 @@ describe('MovimientosService', () => {
         idUsuario,
         expect.objectContaining({
           codMoneda: 'EUR',
+          tipoMovimiento: 'gasto',
         }),
       );
       expect(resultado.codMoneda).toBe('EUR');
@@ -124,6 +129,7 @@ describe('MovimientosService', () => {
     it('rechaza una fecha futura con error de validación (RF-077)', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Movimiento del futuro',
           valueMovimiento: '15.00',
           fechaMovimiento: '2099-01-01',
@@ -139,17 +145,83 @@ describe('MovimientosService', () => {
       expect(obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA, mediodiaUtc)).toBe('2026-10-28');
     });
 
-    it('rechaza una categoría inexistente o inactiva (RF-071)', async () => {
+    it('rechaza una categoría inexistente o ajena con 400 CATEGORIA_NO_VALIDA (RF-071, RF-176, plan.md §4.3)', async () => {
       catalogosRepoMock.buscarCategoria.mockResolvedValue(null);
 
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Gasto',
           valueMovimiento: '10.00',
           fechaMovimiento: '2026-10-15',
           codCategoria: 9999,
         }),
-      ).rejects.toThrow(ErrorAplicacionException);
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La categoría elegida no es válida',
+        },
+      });
+
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('rechaza una categoría del otro tipo de movimiento con 400 CATEGORIA_NO_VALIDA (RN-014, plan.md §4.3)', async () => {
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        tipoMovimiento: 'ingreso',
+        dscCategoria: 'Nómina',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+
+      await expect(
+        service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La categoría elegida no es válida',
+        },
+      });
+
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('rechaza una categoría desactivada con 409 CATEGORIA_DESACTIVADA (RF-071, plan.md §4.3)', async () => {
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Supermercado',
+        nivel: 2,
+        codPadre: 1,
+        orden: 1,
+        activo: false,
+        idUser: null,
+      });
+
+      await expect(
+        service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-15',
+          codCategoria: 10,
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+          mensaje: 'La categoría está desactivada. Elige otra o reactívala en «Mis categorías»',
+        },
+      });
 
       expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
@@ -157,6 +229,7 @@ describe('MovimientosService', () => {
     it('rechaza descripción vacía o de solo espacios (RF-070)', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: '   ',
           valueMovimiento: '10.00',
           fechaMovimiento: '2026-10-15',
@@ -170,6 +243,7 @@ describe('MovimientosService', () => {
     it('rechaza importe cero o negativo con 400 VALIDACION (RF-074, RN-009, H-02, H-05)', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Cero',
           valueMovimiento: '0.00',
           fechaMovimiento: '2026-10-15',
@@ -179,6 +253,7 @@ describe('MovimientosService', () => {
 
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Negativo',
           valueMovimiento: '-5.00',
           fechaMovimiento: '2026-10-15',
@@ -192,6 +267,7 @@ describe('MovimientosService', () => {
     it('rechaza un importe entre 0.001 y 0.004 que redondea a cero con 400 VALIDACION (H-02)', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Fracción insignificante',
           valueMovimiento: '0.001',
           fechaMovimiento: '2026-10-15',
@@ -205,6 +281,7 @@ describe('MovimientosService', () => {
     it('rechaza con 400 VALIDACION un importe que supera el maximo tras redondear (9999999999.995 -> 10000000000.00) sin llamar al repositorio (EM-034)', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Movimiento desorbitado',
           valueMovimiento: '9999999999.995',
           fechaMovimiento: '2026-10-15',
@@ -246,6 +323,7 @@ describe('MovimientosService', () => {
       });
 
       const res = await service.crear(idUsuario, {
+        tipoMovimiento: 'gasto',
         dscMovimiento: 'Movimiento en el límite',
         valueMovimiento: '9999999999.994',
         fechaMovimiento: '2026-10-15',
@@ -264,10 +342,13 @@ describe('MovimientosService', () => {
     it('redondea importe con más de dos decimales usando ROUND_HALF_UP (2.345 -> 2.35) antes de insertar (RN-012)', async () => {
       catalogosRepoMock.buscarCategoria.mockResolvedValue({
         codCategoria: 10,
-        nombre: 'Supermercado',
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Supermercado',
         codPadre: 1,
         nivel: 2,
         activo: true,
+        orden: 1,
+        idUser: null,
       });
 
       authRepoMock.buscarPorId.mockResolvedValue({
@@ -284,6 +365,7 @@ describe('MovimientosService', () => {
       });
 
       await service.crear(idUsuario, {
+        tipoMovimiento: 'gasto',
         dscMovimiento: 'Gasolina',
         valueMovimiento: '2.345',
         fechaMovimiento: '2026-10-15',
@@ -536,14 +618,77 @@ describe('MovimientosService', () => {
       expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
-    it('rechaza categoría inexistente con 400 (RF-092)', async () => {
+    it('al cambiar de tipo exige codCategoria del nuevo tipo con 400 VALIDACION si no se envía (RF-098)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 'uuid-10', { tipoMovimiento: 'ingreso' }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'Al cambiar el tipo de movimiento debe indicar una categoría del nuevo tipo',
+        },
+      });
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza categoría inexistente o de otro tipo con 400 CATEGORIA_NO_VALIDA al actualizar (RF-092, plan.md §4.3)', async () => {
       movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
       catalogosRepoMock.buscarCategoria.mockResolvedValue(null);
 
       await expect(
         service.actualizar(idUsuario, 'uuid-10', { codCategoria: 9999 }),
-      ).rejects.toThrow(ErrorAplicacionException);
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La categoría elegida no es válida',
+        },
+      });
       expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza cambiar a una categoría desactivada con 409 CATEGORIA_DESACTIVADA (RF-099, plan.md §4.3)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 999,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Antigua',
+        nivel: 2,
+        codPadre: 1,
+        orden: 1,
+        activo: false,
+        idUser: null,
+      });
+
+      await expect(
+        service.actualizar(idUsuario, 'uuid-10', { codCategoria: 999 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+          mensaje: 'La categoría está desactivada. Elige otra o reactívala en «Mis categorías»',
+        },
+      });
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('conserva una categoría desactivada sin error si solo se modifican otros campos (RF-099)', async () => {
+      const movimientoConCategoriaDesactivada = {
+        ...movimientoBase,
+        codCategoria: 888,
+      };
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoConCategoriaDesactivada);
+      movimientosRepoMock.actualizar.mockResolvedValue({
+        ...movimientoConCategoriaDesactivada,
+        dscMovimiento: 'Cena actualizada',
+      });
+
+      const res = await service.actualizar(idUsuario, 'uuid-10', {
+        dscMovimiento: 'Cena actualizada',
+      });
+
+      expect(res.dscMovimiento).toBe('Cena actualizada');
+      expect(catalogosRepoMock.buscarCategoria).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).toHaveBeenCalled();
     });
 
     it('un movimiento inexistente o ajeno lanza NO_ENCONTRADO 404 (RF-097)', async () => {
@@ -644,6 +789,7 @@ describe('MovimientosService', () => {
 
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Movimiento',
           valueMovimiento: '10.00',
           fechaMovimiento: '2026-10-28',
@@ -655,6 +801,7 @@ describe('MovimientosService', () => {
     it('crear() rechaza una fecha posterior al día actual en Kiritimati (2026-10-29) con 400', async () => {
       await expect(
         service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
           dscMovimiento: 'Movimiento',
           valueMovimiento: '10.00',
           fechaMovimiento: '2026-10-29',

@@ -1,15 +1,16 @@
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsString, Length, Matches } from 'class-validator';
 import type { MovimientoEntrada, TipoMovimiento } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
  * DTO para la petición de alta de movimiento (openapi.yaml, CONVENTIONS.md §6).
  * Valida los tipos y restricciones de entrada sin aceptar campos no permitidos (forbidNonWhitelisted).
+ * El tipo de movimiento es obligatorio (RF-070, RN-014, T127).
  */
-export class CrearMovimientoDto implements Partial<MovimientoEntrada> {
-  @IsOptional()
+export class CrearMovimientoDto implements MovimientoEntrada {
+  @IsNotEmpty({ message: 'El tipo de movimiento es obligatorio' })
   @IsIn(['gasto', 'ingreso'], { message: "El tipo de movimiento debe ser 'gasto' o 'ingreso'" })
-  tipoMovimiento?: TipoMovimiento;
+  tipoMovimiento!: TipoMovimiento;
 
   @IsString({ message: 'La descripción debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La descripción no puede estar vacía' })

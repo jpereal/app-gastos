@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { type FilaMovimientoDb, mapearFilaAMovimiento } from './movimiento-db.mapeador';
 
 export interface DatosCrearMovimiento {
-  tipoMovimiento?: TipoMovimiento;
+  tipoMovimiento: TipoMovimiento;
   dscMovimiento: string;
   valueMovimiento: string;
   codMoneda: string;
@@ -36,7 +36,7 @@ export class MovimientosRepository {
     const movimientoCreado = await this.prisma.movimiento.create({
       data: {
         idUser,
-        tipoMovimiento: datos.tipoMovimiento ?? 'gasto',
+        tipoMovimiento: datos.tipoMovimiento,
         dscMovimiento: datos.dscMovimiento,
         valueMovimiento: new Prisma.Decimal(datos.valueMovimiento),
         codMoneda: datos.codMoneda,
@@ -101,9 +101,7 @@ export class MovimientosRepository {
     codPublico: string,
     cambios: DatosActualizarMovimiento,
   ): Promise<Movimiento | null> {
-    const data: Prisma.MovimientoUncheckedUpdateInput = {
-      updatedAt: new Date(),
-    };
+    const data: Prisma.MovimientoUncheckedUpdateInput = {};
 
     if (cambios.dscMovimiento !== undefined) {
       data.dscMovimiento = cambios.dscMovimiento;

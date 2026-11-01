@@ -1,8 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Pais, Moneda, Categoria } from '@gastos/shared';
+import type { Pais, Moneda, Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
+
+export interface CategoriaDetalle {
+  codCategoria: number;
+  tipoMovimiento: TipoMovimiento;
+  codPadre: number | null;
+  nivel: number;
+  dscCategoria: string;
+  orden: number;
+  activo: boolean;
+  idUser: string | null;
+}
 
 /**
  * Repositorio de catálogos estáticos (CONVENTIONS.md §3).
@@ -52,9 +63,23 @@ export class CatalogosRepository {
     }));
   }
 
-  async buscarCategoria(codCategoria: number): Promise<Categoria | null> {
+  /**
+   * Busca una categoría por código, permitiendo las del sistema (idUser IS NULL)
+   * y opcionalmente las propias del usuario indicado (plan.md §4.3).
+   * Si la categoría pertenece a otro usuario o no existe, devuelve null.
+   */
+  async buscarCategoria(
+    codCategoria: number,
+    idUser?: string,
+  ): Promise<CategoriaDetalle | null> {
     const registro = await this.prisma.categoria.findFirst({
-      where: { codCategoria, activo: true },
+      where: {
+        codCategoria,
+        OR: [
+          { idUser: null },
+          ...(idUser ? [{ idUser }] : []),
+        ],
+      },
     });
 
     if (!registro) {
@@ -63,10 +88,13 @@ export class CatalogosRepository {
 
     return {
       codCategoria: registro.codCategoria,
+      tipoMovimiento: registro.tipoMovimiento as TipoMovimiento,
       codPadre: registro.codPadre,
       nivel: registro.nivel,
       dscCategoria: registro.dscCategoria,
       orden: registro.orden,
+      activo: registro.activo,
+      idUser: registro.idUser,
     };
   }
 }

@@ -38,6 +38,7 @@ describe('MovimientosController', () => {
 
   it('crear delega al servicio pasando el idUser del decorador y el DTO', async () => {
     const dto: CrearMovimientoDto = {
+      tipoMovimiento: 'gasto',
       dscMovimiento: 'Cena con amigos',
       valueMovimiento: '35.00',
       fechaMovimiento: '2026-10-15',

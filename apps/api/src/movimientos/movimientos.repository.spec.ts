@@ -71,6 +71,7 @@ describe('MovimientosRepository', () => {
     prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
 
     const resultado = await repository.crear(idUsuarioValido, {
+      tipoMovimiento: 'gasto',
       dscMovimiento: 'Compra semanal',
       valueMovimiento: '45.50',
       codMoneda: 'EUR',
@@ -225,7 +226,6 @@ describe('MovimientosRepository', () => {
       data: {
         dscMovimiento: 'Menú del día actualizado',
         valueMovimiento: new Prisma.Decimal('14.50'),
-        updatedAt: expect.any(Date),
       },
     });
 
@@ -273,7 +273,6 @@ describe('MovimientosRepository', () => {
       data: {
         codCategoria: 20101,
         fechaMovimiento: new Date('2026-10-15T00:00:00.000Z'),
-        updatedAt: expect.any(Date),
       },
     });
 

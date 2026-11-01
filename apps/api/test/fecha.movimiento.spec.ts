@@ -7,6 +7,7 @@ import { ActualizarMovimientoDto } from '../src/movimientos/dto/actualizar-movim
 
 describe('Validación de fechaMovimiento en DTOs de movimientos (EM-010)', () => {
   const baseAlta = {
+    tipoMovimiento: 'gasto' as const,
     dscMovimiento: 'Movimiento de prueba',
     valueMovimiento: '25.50',
     codCategoria: 1,
