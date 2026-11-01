@@ -50,16 +50,21 @@ export class CatalogosRepository {
 
   async listarCategorias(): Promise<Categoria[]> {
     const registros = await this.prisma.categoria.findMany({
-      where: { activo: true },
+      where: {
+        idUser: null,
+        activo: true,
+      },
       orderBy: [{ nivel: 'asc' }, { orden: 'asc' }, { codCategoria: 'asc' }],
     });
 
     return registros.map((r) => ({
       codCategoria: r.codCategoria,
       codPadre: r.codPadre,
+      tipoMovimiento: r.tipoMovimiento as TipoMovimiento,
       nivel: r.nivel,
       dscCategoria: r.dscCategoria,
       orden: r.orden,
+      codIcono: r.codIcono,
     }));
   }
 

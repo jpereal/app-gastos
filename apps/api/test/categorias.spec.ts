@@ -9,32 +9,35 @@ import { CatalogosService } from '../src/catalogos/catalogos.service';
 import { CatalogosRepository } from '../src/catalogos/catalogos.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
 
-describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
+describe('T128 · Catálogo de categorías con tipo e icono (RF-071, RF-072, RN-005, RN-018)', () => {
   let catalogosServiceMock: {
     listarCategorias: ReturnType<typeof vi.fn>;
   };
   let categoriasController: CategoriasController;
 
-  // Generamos un lote simulado de 147 nodos con jerarquía
+  // Generamos un lote simulado de 147 nodos con jerarquía y tipos (gasto e ingreso)
   const categoriasMock: Categoria[] = Array.from({ length: 147 }, (_, i) => {
     const id = i + 1;
     let nivel = 1;
     let codPadre: number | null = null;
+    const tipoMovimiento = id <= 120 ? 'gasto' : 'ingreso';
 
     if (id > 15 && id <= 50) {
       nivel = 2;
-      codPadre = ((id % 15) + 1);
+      codPadre = (id % 15) + 1;
     } else if (id > 50) {
       nivel = 3;
-      codPadre = ((id % 35) + 16);
+      codPadre = (id % 35) + 16;
     }
 
     return {
       codCategoria: id,
       codPadre,
+      tipoMovimiento,
       nivel,
       dscCategoria: `Categoría ${id}`,
       orden: i,
+      codIcono: nivel === 1 ? (id % 30) + 1 : null,
     };
   });
 
@@ -48,7 +51,7 @@ describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
     );
   });
 
-  it('devuelve los 147 nodos activos en una sola llamada con codPadre y nivel', async () => {
+  it('devuelve los 147 nodos activos de ambos tipos en una sola llamada con codPadre, nivel, tipo y codIcono', async () => {
     catalogosServiceMock.listarCategorias.mockResolvedValue(categoriasMock);
 
     const headersSet: Record<string, string> = {};
@@ -67,13 +70,21 @@ describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
     expect(resultado).toHaveLength(147);
 
     // Verificamos que todos los nodos cuentan con las propiedades exigidas
-    for (const nodo of (resultado as Categoria[])) {
+    for (const nodo of resultado as Categoria[]) {
       expect(nodo).toHaveProperty('codCategoria');
       expect(nodo).toHaveProperty('codPadre');
+      expect(nodo).toHaveProperty('tipoMovimiento');
+      expect(['gasto', 'ingreso']).toContain(nodo.tipoMovimiento);
       expect(nodo).toHaveProperty('nivel');
       expect(nodo).toHaveProperty('dscCategoria');
       expect(nodo).toHaveProperty('orden');
+      expect(nodo).toHaveProperty('codIcono');
       expect([1, 2, 3]).toContain(nodo.nivel);
+      if (nodo.nivel === 1) {
+        expect(nodo.codIcono).not.toBeNull();
+      } else {
+        expect(nodo.codIcono).toBeNull();
+      }
     }
 
     // Cabeceras de caché presentes
@@ -113,17 +124,42 @@ describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
     expect(resultado).toBeUndefined();
   });
 
-  it('CatalogosRepository consulta solo las categorías activas ordenadas por nivel y orden', async () => {
+  it('CatalogosRepository consulta solo las categorías del sistema (idUser IS NULL) y activas, con tipo e icono', async () => {
     const prismaMock = {
       categoria: {
         findMany: vi.fn().mockResolvedValue([
           {
             codCategoria: 1,
             codPadre: null,
+            tipoMovimiento: 'gasto',
+            idUser: null,
             nivel: 1,
             dscCategoria: 'Alimentación',
             orden: 1,
             activo: true,
+            codIcono: 1,
+          },
+          {
+            codCategoria: 201,
+            codPadre: null,
+            tipoMovimiento: 'ingreso',
+            idUser: null,
+            nivel: 1,
+            dscCategoria: 'Nómina',
+            orden: 1,
+            activo: true,
+            codIcono: 21,
+          },
+          {
+            codCategoria: 2,
+            codPadre: 1,
+            tipoMovimiento: 'gasto',
+            idUser: null,
+            nivel: 2,
+            dscCategoria: 'Supermercado',
+            orden: 1,
+            activo: true,
+            codIcono: null,
           },
         ]),
       },
@@ -133,16 +169,39 @@ describe('T050 · Ruta del árbol de categorías (RF-071, RF-072)', () => {
     const resultado = await repository.listarCategorias();
 
     expect(prismaMock.categoria.findMany).toHaveBeenCalledWith({
-      where: { activo: true },
+      where: {
+        idUser: null,
+        activo: true,
+      },
       orderBy: [{ nivel: 'asc' }, { orden: 'asc' }, { codCategoria: 'asc' }],
     });
     expect(resultado).toEqual([
       {
         codCategoria: 1,
         codPadre: null,
+        tipoMovimiento: 'gasto',
         nivel: 1,
         dscCategoria: 'Alimentación',
         orden: 1,
+        codIcono: 1,
+      },
+      {
+        codCategoria: 201,
+        codPadre: null,
+        tipoMovimiento: 'ingreso',
+        nivel: 1,
+        dscCategoria: 'Nómina',
+        orden: 1,
+        codIcono: 21,
+      },
+      {
+        codCategoria: 2,
+        codPadre: 1,
+        tipoMovimiento: 'gasto',
+        nivel: 2,
+        dscCategoria: 'Supermercado',
+        orden: 1,
+        codIcono: null,
       },
     ]);
   });

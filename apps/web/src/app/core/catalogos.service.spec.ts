@@ -21,8 +21,8 @@ const MONEDAS_PRUEBA: Moneda[] = [
 ];
 
 const CATEGORIAS_PRUEBA: Categoria[] = [
-  { codCategoria: 1, codPadre: null, nivel: 1, dscCategoria: 'Alimentación', orden: 1 },
-  { codCategoria: 101, codPadre: 1, nivel: 2, dscCategoria: 'Supermercado', orden: 1 },
+  { codCategoria: 1, codPadre: null, tipoMovimiento: 'gasto', nivel: 1, dscCategoria: 'Alimentación', orden: 1, codIcono: 1 },
+  { codCategoria: 101, codPadre: 1, tipoMovimiento: 'gasto', nivel: 2, dscCategoria: 'Supermercado', orden: 1, codIcono: null },
 ];
 
 describe('CatalogosService (T058)', () => {
