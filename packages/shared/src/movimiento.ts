@@ -74,6 +74,9 @@ export interface DuplicadoEntrada {
 export interface ListaMovimientos {
   datos: Movimiento[];
   siguienteCursor: string | null;
+  total?: number;
+  limite?: number;
+  desplazamiento?: number;
 }
 
 /**
@@ -90,6 +93,7 @@ export interface PeriodoResumen {
   ingresos: Total;
   gastos: Total;
   balance: Balance;
+  total?: Total;
 }
 
 /**

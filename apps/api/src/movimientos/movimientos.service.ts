@@ -1,19 +1,19 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
+import type { Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 
-import { GastosRepository, type DatosActualizarGasto } from './gastos.repository';
+import { MovimientosRepository, type DatosActualizarMovimiento } from './movimientos.repository';
 import { ResumenRepository } from './resumen.repository';
 import { ListaRepository } from './lista.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
-import type { CrearGastoDto } from './dto/crear-gasto.dto';
-import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
+import type { CrearMovimientoDto } from './dto/crear-movimiento.dto';
+import type { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
-import type { ListaGastosConsultaDto } from './dto/lista-gastos-consulta.dto';
+import type { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
 
 /**
- * Servicio de lógica de negocio del dominio de gastos (RF-070 a RF-080).
+ * Servicio de lógica de negocio del dominio de movimientos (RF-070 a RF-080).
  * Libre de dependencias HTTP y sin acceso directo a Prisma (CONVENTIONS.md §3).
  */
 /**
@@ -88,9 +88,9 @@ export function superaImporteMaximo(importeRedondeado: string): boolean {
 }
 
 @Injectable()
-export class GastosService {
+export class MovimientosService {
   constructor(
-    private readonly gastosRepository: GastosRepository,
+    private readonly movimientosRepository: MovimientosRepository,
     private readonly resumenRepository: ResumenRepository,
     private readonly listaRepository: ListaRepository,
     private readonly authRepository: AuthRepository,
@@ -98,24 +98,24 @@ export class GastosService {
   ) {}
 
   /**
-   * Registra un nuevo gasto aplicando las reglas de negocio de alta:
+   * Registra un nuevo movimiento aplicando las reglas de negocio de alta:
    * - RF-070: Solicita descripción, importe, fecha y categoría.
    * - RF-074, RN-009: Importe estrictamente mayor que cero.
    * - RF-077: La fecha no puede ser posterior al día actual.
    * - RF-078: La moneda se hereda del perfil del usuario sin pedirla en el formulario.
    * - RN-012: Redondeo a dos decimales al alza en caso intermedio.
    */
-  async crear(idUser: string, dto: CrearGastoDto): Promise<Gasto> {
-    if (!dto.dscGasto || dto.dscGasto.trim().length === 0) {
+  async crear(idUser: string, dto: CrearMovimientoDto): Promise<Movimiento> {
+    if (!dto.dscMovimiento || dto.dscMovimiento.trim().length === 0) {
       throw new ErrorAplicacionException(
         'VALIDACION',
-        'La descripción del gasto no puede estar vacía',
+        'La descripción del movimiento no puede estar vacía',
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    // RF-074 y RN-012: Redondeo a dos decimales y comprobación de importe positivo tras el redondeo (H-02, H-05)
-    const importeRedondeado = redondearImporte(dto.valueGasto);
+    // RF-074 y RN-012: Redondeo a dos decimales y comprobación de importe positivo tras el redondeo
+    const importeRedondeado = redondearImporte(dto.valueMovimiento);
     if (!esImporteEstrictamentePositivo(importeRedondeado)) {
       throw new ErrorAplicacionException(
         'VALIDACION',
@@ -133,10 +133,10 @@ export class GastosService {
 
     // RF-077: La fecha no puede ser posterior al día actual (calculado en zona UTC+14 Pacific/Kiritimati, EM-033)
     const hoy = obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA);
-    if (dto.fechaGasto > hoy) {
+    if (dto.fechaMovimiento > hoy) {
       throw new ErrorAplicacionException(
         'VALIDACION',
-        'La fecha del gasto no puede ser posterior al día actual',
+        'La fecha del movimiento no puede ser posterior al día actual',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -161,17 +161,18 @@ export class GastosService {
       );
     }
 
-    return this.gastosRepository.crear(idUser, {
-      dscGasto: dto.dscGasto.trim(),
-      valueGasto: importeRedondeado,
+    return this.movimientosRepository.crear(idUser, {
+      tipoMovimiento: dto.tipoMovimiento ?? 'gasto',
+      dscMovimiento: dto.dscMovimiento.trim(),
+      valueMovimiento: importeRedondeado,
       codMoneda: usuario.codMoneda,
-      fechaGasto: dto.fechaGasto,
+      fechaMovimiento: dto.fechaMovimiento,
       codCategoria: dto.codCategoria,
     });
   }
 
   /**
-   * Consulta los acumulados de gastos agrupados por periodo en un rango de fechas (RF-030 a RF-033).
+   * Consulta los acumulados de movimientos agrupados por periodo en un rango de fechas (RF-030 a RF-033).
    * Asigna la moneda del perfil del usuario (RF-031).
    */
   async obtenerResumen(
@@ -209,12 +210,12 @@ export class GastosService {
   }
 
   /**
-   * Consulta el listado paginado de gastos con filtros y búsqueda (RF-050, RF-052, RF-053).
+   * Consulta el listado paginado de movimientos con filtros y búsqueda (RF-050, RF-052, RF-053).
    */
   async listar(
     idUser: string,
-    consulta: ListaGastosConsultaDto,
-  ): Promise<ListaGastos> {
+    consulta: ListaMovimientosConsultaDto,
+  ): Promise<ListaMovimientos> {
     if (consulta.desde && consulta.hasta && consulta.desde > consulta.hasta) {
       throw new ErrorAplicacionException(
         'VALIDACION',
@@ -236,30 +237,31 @@ export class GastosService {
   }
 
   /**
-   * Obtiene el detalle de un gasto perteneciente al usuario (RF-090, RF-097).
-   * Si el gasto no existe o pertenece a otro usuario, devuelve 404 NO_ENCONTRADO (Principio I).
+   * Obtiene el detalle de un movimiento perteneciente al usuario (RF-090, RF-097).
+   * Si el movimiento no existe o pertenece a otro usuario, devuelve 404 NO_ENCONTRADO (Principio I).
    */
-  async obtenerPorId(idUser: string, idGasto: number): Promise<Gasto> {
-    const gasto = await this.gastosRepository.buscarPorId(idUser, idGasto);
-    if (!gasto) {
+  async obtenerPorId(idUser: string, idMovimiento: number): Promise<Movimiento> {
+    const movimiento = await this.movimientosRepository.buscarPorId(idUser, idMovimiento);
+    if (!movimiento) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
         MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
       );
     }
-    return gasto;
+
+    return movimiento;
   }
 
   /**
-   * Modifica un gasto aplicando las mismas validaciones que el alta (RF-091, RF-092, RF-093).
+   * Modifica un movimiento aplicando las mismas validaciones que el alta (RF-091, RF-092, RF-093).
    * Si no hay cambios reales, NO escribe en base de datos y updated_at no varía (RF-093).
    */
   async actualizar(
     idUser: string,
-    idGasto: number,
-    dto: ActualizarGastoDto,
-  ): Promise<Gasto> {
+    idMovimiento: number,
+    dto: ActualizarMovimientoDto,
+  ): Promise<Movimiento> {
     if (!dto || Object.keys(dto).length === 0) {
       throw new ErrorAplicacionException(
         'VALIDACION',
@@ -268,8 +270,8 @@ export class GastosService {
       );
     }
 
-    const gastoActual = await this.gastosRepository.buscarPorId(idUser, idGasto);
-    if (!gastoActual) {
+    const movimientoActual = await this.movimientosRepository.buscarPorId(idUser, idMovimiento);
+    if (!movimientoActual) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
         MENSAJE_RECURSO_INEXISTENTE,
@@ -277,19 +279,19 @@ export class GastosService {
       );
     }
 
-    if (dto.dscGasto !== undefined) {
-      const dscTrim = dto.dscGasto.trim();
+    if (dto.dscMovimiento !== undefined) {
+      const dscTrim = dto.dscMovimiento.trim();
       if (dscTrim.length === 0) {
         throw new ErrorAplicacionException(
           'VALIDACION',
-          'La descripción del gasto no puede estar vacía',
+          'La descripción del movimiento no puede estar vacía',
           HttpStatus.BAD_REQUEST,
         );
       }
     }
 
-    if (dto.valueGasto !== undefined) {
-      const importeRedondeado = redondearImporte(dto.valueGasto);
+    if (dto.valueMovimiento !== undefined) {
+      const importeRedondeado = redondearImporte(dto.valueMovimiento);
       if (!esImporteEstrictamentePositivo(importeRedondeado)) {
         throw new ErrorAplicacionException(
           'VALIDACION',
@@ -306,13 +308,13 @@ export class GastosService {
       }
     }
 
-    if (dto.fechaGasto !== undefined) {
+    if (dto.fechaMovimiento !== undefined) {
       // RF-077: La fecha no puede ser posterior al día actual (calculado en zona UTC+14 Pacific/Kiritimati, EM-033)
       const hoy = obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA);
-      if (dto.fechaGasto > hoy) {
+      if (dto.fechaMovimiento > hoy) {
         throw new ErrorAplicacionException(
           'VALIDACION',
-          'La fecha del gasto no puede ser posterior al día actual',
+          'La fecha del movimiento no puede ser posterior al día actual',
           HttpStatus.BAD_REQUEST,
         );
       }
@@ -329,43 +331,48 @@ export class GastosService {
       }
     }
 
+    const tipoCambia =
+      dto.tipoMovimiento !== undefined && dto.tipoMovimiento !== movimientoActual.tipoMovimiento;
     const dscCambia =
-      dto.dscGasto !== undefined && dto.dscGasto.trim() !== gastoActual.dscGasto;
+      dto.dscMovimiento !== undefined && dto.dscMovimiento.trim() !== movimientoActual.dscMovimiento;
     const importeCambia =
-      dto.valueGasto !== undefined && redondearImporte(dto.valueGasto) !== gastoActual.valueGasto;
+      dto.valueMovimiento !== undefined && redondearImporte(dto.valueMovimiento) !== movimientoActual.valueMovimiento;
     const fechaCambia =
-      dto.fechaGasto !== undefined && dto.fechaGasto !== gastoActual.fechaGasto;
+      dto.fechaMovimiento !== undefined && dto.fechaMovimiento !== movimientoActual.fechaMovimiento;
     const categoriaCambia =
-      dto.codCategoria !== undefined && dto.codCategoria !== gastoActual.codCategoria;
+      dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria;
 
     // RF-093: Sin cambios reales, no se escribe y se devuelve el recurso existente
-    if (!dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
-      return gastoActual;
+    if (!tipoCambia && !dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
+      return movimientoActual;
     }
 
-    const cambios: DatosActualizarGasto = {};
+    const cambios: DatosActualizarMovimiento = {};
+    if (tipoCambia) {
+      cambios.tipoMovimiento = dto.tipoMovimiento!;
+    }
     if (dscCambia) {
-      cambios.dscGasto = dto.dscGasto!.trim();
+      cambios.dscMovimiento = dto.dscMovimiento!.trim();
     }
     if (importeCambia) {
-      cambios.valueGasto = redondearImporte(dto.valueGasto!);
+      cambios.valueMovimiento = redondearImporte(dto.valueMovimiento!);
     }
     if (fechaCambia) {
-      cambios.fechaGasto = dto.fechaGasto!;
+      cambios.fechaMovimiento = dto.fechaMovimiento!;
     }
     if (categoriaCambia) {
       cambios.codCategoria = dto.codCategoria!;
     }
 
-    const actualizado = await this.gastosRepository.actualizar(
+    const actualizado = await this.movimientosRepository.actualizar(
       idUser,
-      idGasto,
+      idMovimiento,
       cambios,
     );
     if (!actualizado) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
-        'Gasto no encontrado',
+        'Movimiento no encontrado',
         HttpStatus.NOT_FOUND,
       );
     }
@@ -374,11 +381,11 @@ export class GastosService {
   }
 
   /**
-   * Elimina un gasto del usuario autenticado (RF-094, RF-096).
-   * Si el gasto no existe o pertenece a otro usuario, responde 404 NO_ENCONTRADO (Principio I, RF-097).
+   * Elimina un movimiento del usuario autenticado (RF-094, RF-096).
+   * Si el movimiento no existe o pertenece a otro usuario, responde 404 NO_ENCONTRADO (Principio I, RF-097).
    */
-  async eliminar(idUser: string, idGasto: number): Promise<void> {
-    const eliminado = await this.gastosRepository.eliminar(idUser, idGasto);
+  async eliminar(idUser: string, idMovimiento: number): Promise<void> {
+    const eliminado = await this.movimientosRepository.eliminar(idUser, idMovimiento);
     if (!eliminado) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import type { ListaGastos } from '@gastos/shared';
+import type { ListaMovimientos } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
-import { type FilaGastoDb, mapearFilaAGasto } from './gasto-db.mapeador';
+import { type FilaMovimientoDb, mapearFilaAMovimiento } from './movimiento-db.mapeador';
 
-export interface ParametrosListaGastos {
+export interface ParametrosListaMovimientos {
   limite?: number;
   desplazamiento?: number;
   busqueda?: string | null;
@@ -17,7 +17,7 @@ export interface ParametrosListaGastos {
 }
 
 /**
- * Repositorio de consulta paginada de lista de gastos (RF-050 a RF-053, plan.md §7.2, §7.3).
+ * Repositorio de consulta paginada de lista de movimientos (RF-050 a RF-053).
  * Une contra v_categoria_plana, aplica ordenación determinista por tres criterios
  * y devuelve el total acumulado además del bloque paginado.
  */
@@ -31,8 +31,8 @@ export class ListaRepository {
    */
   async listar(
     idUser: string,
-    params: ParametrosListaGastos = {},
-  ): Promise<ListaGastos> {
+    params: ParametrosListaMovimientos = {},
+  ): Promise<ListaMovimientos> {
     const limite = params.limite ?? 20;
     const desplazamiento = params.desplazamiento ?? 0;
     const busqueda =
@@ -45,53 +45,57 @@ export class ListaRepository {
     const desde = params.desde ?? null;
     const hasta = params.hasta ?? null;
 
-    const filas = await this.prisma.$queryRaw<FilaGastoDb[]>`
+    const filas = await this.prisma.$queryRaw<FilaMovimientoDb[]>`
       SELECT
-        g.id_gasto,
-        g.id_user,
-        g.dsc_gasto,
-        g.value_gasto,
-        g.cod_moneda,
-        to_char(g.fecha_gasto, 'YYYY-MM-DD') AS fecha_gasto,
-        g.cod_categoria,
-        g.created_at,
-        g.updated_at,
+        m.id_movimiento,
+        m.cod_publico,
+        m.id_user,
+        m.tipo_movimiento,
+        m.dsc_movimiento,
+        m.value_movimiento,
+        m.cod_moneda,
+        to_char(m.fecha_movimiento, 'YYYY-MM-DD') AS fecha_movimiento,
+        m.cod_categoria,
+        m.created_at,
+        m.updated_at,
         v.cod_categoria_n1,
         v.dsc_categoria_n1,
         v.cod_categoria_n2,
         v.dsc_categoria_n2,
         v.cod_categoria_n3,
-        v.dsc_categoria_n3
-      FROM f_gasto g
-      JOIN v_categoria_plana v ON v.cod_categoria = g.cod_categoria
-      WHERE g.id_user = ${idUser}::uuid
+        v.dsc_categoria_n3,
+        v.cod_icono_n1,
+        v.activo
+      FROM f_movimiento m
+      JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+      WHERE m.id_user = ${idUser}::uuid
         AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
         AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
         AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})
-        AND (${desde}::date IS NULL OR g.fecha_gasto >= ${desde}::date)
-        AND (${hasta}::date IS NULL OR g.fecha_gasto <= ${hasta}::date)
+        AND (${desde}::date IS NULL OR m.fecha_movimiento >= ${desde}::date)
+        AND (${hasta}::date IS NULL OR m.fecha_movimiento <= ${hasta}::date)
         AND (${busqueda}::text IS NULL OR (
-          f_unaccent(lower(g.dsc_gasto)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
+          f_unaccent(lower(m.dsc_movimiento)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR (v.dsc_categoria_n2 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n2)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
           OR (v.dsc_categoria_n3 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n3)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
         ))
-      ORDER BY g.fecha_gasto DESC, g.created_at DESC, g.id_gasto DESC
+      ORDER BY m.fecha_movimiento DESC, m.created_at DESC, m.id_movimiento DESC
       LIMIT ${limite} OFFSET ${desplazamiento}
     `;
 
     const totalFilas = await this.prisma.$queryRaw<Array<{ total: bigint }>>`
       SELECT COUNT(*)::bigint AS total
-      FROM f_gasto g
-      JOIN v_categoria_plana v ON v.cod_categoria = g.cod_categoria
-      WHERE g.id_user = ${idUser}::uuid
+      FROM f_movimiento m
+      JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+      WHERE m.id_user = ${idUser}::uuid
         AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
         AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
         AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})
-        AND (${desde}::date IS NULL OR g.fecha_gasto >= ${desde}::date)
-        AND (${hasta}::date IS NULL OR g.fecha_gasto <= ${hasta}::date)
+        AND (${desde}::date IS NULL OR m.fecha_movimiento >= ${desde}::date)
+        AND (${hasta}::date IS NULL OR m.fecha_movimiento <= ${hasta}::date)
         AND (${busqueda}::text IS NULL OR (
-          f_unaccent(lower(g.dsc_gasto)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
+          f_unaccent(lower(m.dsc_movimiento)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR (v.dsc_categoria_n2 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n2)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
           OR (v.dsc_categoria_n3 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n3)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
@@ -99,10 +103,11 @@ export class ListaRepository {
     `;
 
     const total = Number(totalFilas[0]?.total ?? 0);
-    const datos = filas.map((f) => mapearFilaAGasto(f));
+    const datos = filas.map((f) => mapearFilaAMovimiento(f));
 
     return {
       datos,
+      siguienteCursor: null,
       total,
       limite,
       desplazamiento,

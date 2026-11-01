@@ -1,17 +1,17 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
-import { GastosService, obtenerFechaActual, superaImporteMaximo, ZONA_HORARIA_MAS_ADELANTADA } from './gastos.service';
-import type { GastosRepository } from './gastos.repository';
+import { MovimientosService, obtenerFechaActual, superaImporteMaximo, ZONA_HORARIA_MAS_ADELANTADA } from './movimientos.service';
+import type { MovimientosRepository } from './movimientos.repository';
 import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
 import type { AuthRepository } from '../auth/auth.repository';
 import type { CatalogosRepository } from '../catalogos/catalogos.repository';
-import type { ActualizarGastoDto } from './dto/actualizar-gasto.dto';
+import type { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
 import { ErrorAplicacionException } from '../common/error.filter';
 
-describe('GastosService', () => {
-  let service: GastosService;
-  let gastosRepoMock: {
+describe('MovimientosService', () => {
+  let service: MovimientosService;
+  let movimientosRepoMock: {
     crear: ReturnType<typeof vi.fn>;
     buscarPorId: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
@@ -33,7 +33,7 @@ describe('GastosService', () => {
   const idUsuario = 'user-123-uuid';
 
   beforeEach(() => {
-    gastosRepoMock = {
+    movimientosRepoMock = {
       crear: vi.fn(),
       buscarPorId: vi.fn(),
       actualizar: vi.fn(),
@@ -61,8 +61,8 @@ describe('GastosService', () => {
       }),
     };
 
-    service = new GastosService(
-      gastosRepoMock as unknown as GastosRepository,
+    service = new MovimientosService(
+      movimientosRepoMock as unknown as MovimientosRepository,
       resumenRepoMock as unknown as ResumenRepository,
       listaRepoMock as unknown as ListaRepository,
       authRepoMock as unknown as AuthRepository,
@@ -82,12 +82,13 @@ describe('GastosService', () => {
 
   describe('crear', () => {
     it('asigna la moneda del perfil del usuario sin solicitarla en el formulario (RF-078)', async () => {
-      gastosRepoMock.crear.mockResolvedValue({
-        idGasto: 1,
-        dscGasto: 'Compra semanal',
-        valueGasto: '25.00',
+      movimientosRepoMock.crear.mockResolvedValue({
+        codPublico: 'uuid-1',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Compra semanal',
+        valueMovimiento: '25.00',
         codMoneda: 'EUR',
-        fechaGasto: '2026-10-15',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
         categoria: {
           codN1: 1,
@@ -96,20 +97,22 @@ describe('GastosService', () => {
           dscN2: 'Supermercado',
           codN3: null,
           dscN3: null,
+          codIcono: 1,
+          activa: true,
         },
         createdAt: '2026-10-15T10:00:00.000Z',
         updatedAt: '2026-10-15T10:00:00.000Z',
       });
 
       const resultado = await service.crear(idUsuario, {
-        dscGasto: 'Compra semanal',
-        valueGasto: '25.00',
-        fechaGasto: '2026-10-15',
+        dscMovimiento: 'Compra semanal',
+        valueMovimiento: '25.00',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
       });
 
       expect(authRepoMock.buscarPorId).toHaveBeenCalledWith(idUsuario);
-      expect(gastosRepoMock.crear).toHaveBeenCalledWith(
+      expect(movimientosRepoMock.crear).toHaveBeenCalledWith(
         idUsuario,
         expect.objectContaining({
           codMoneda: 'EUR',
@@ -121,18 +124,17 @@ describe('GastosService', () => {
     it('rechaza una fecha futura con error de validación (RF-077)', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Gasto del futuro',
-          valueGasto: '15.00',
-          fechaGasto: '2099-01-01',
+          dscMovimiento: 'Movimiento del futuro',
+          valueMovimiento: '15.00',
+          fechaMovimiento: '2099-01-01',
           codCategoria: 10,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('calcula la fecha actual en la zona horaria indicada evitando el desfase respecto a UTC (H-03, D-06, EM-033)', () => {
-      // A las 12:00 UTC del 27 de octubre, en Pacific/Kiritimati (UTC+14) ya son las 02:00 del 28 de octubre
       const mediodiaUtc = new Date('2026-10-27T12:00:00.000Z');
       expect(obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA, mediodiaUtc)).toBe('2026-10-28');
     });
@@ -142,70 +144,70 @@ describe('GastosService', () => {
 
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Gasto',
-          valueGasto: '10.00',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: 'Gasto',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 9999,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('rechaza descripción vacía o de solo espacios (RF-070)', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: '   ',
-          valueGasto: '10.00',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: '   ',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('rechaza importe cero o negativo con 400 VALIDACION (RF-074, RN-009, H-02, H-05)', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Cero',
-          valueGasto: '0.00',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: 'Cero',
+          valueMovimiento: '0.00',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Negativo',
-          valueGasto: '-5.00',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: 'Negativo',
+          valueMovimiento: '-5.00',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('rechaza un importe entre 0.001 y 0.004 que redondea a cero con 400 VALIDACION (H-02)', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Fracción insignificante',
-          valueGasto: '0.001',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: 'Fracción insignificante',
+          valueMovimiento: '0.001',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10,
         }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('rechaza con 400 VALIDACION un importe que supera el maximo tras redondear (9999999999.995 -> 10000000000.00) sin llamar al repositorio (EM-034)', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Gasto desorbitado',
-          valueGasto: '9999999999.995',
-          fechaGasto: '2026-10-15',
+          dscMovimiento: 'Movimiento desorbitado',
+          valueMovimiento: '9999999999.995',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10,
         }),
       ).rejects.toThrow(
@@ -217,16 +219,17 @@ describe('GastosService', () => {
         }),
       );
 
-      expect(gastosRepoMock.crear).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
     it('acepta y guarda 9999999999.99 cuando el importe 9999999999.994 redondea hacia abajo al maximo (EM-034)', async () => {
-      gastosRepoMock.crear.mockResolvedValue({
-        idGasto: 1,
-        dscGasto: 'Gasto en el límite',
-        valueGasto: '9999999999.99',
+      movimientosRepoMock.crear.mockResolvedValue({
+        codPublico: 'uuid-1',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Movimiento en el límite',
+        valueMovimiento: '9999999999.99',
         codMoneda: 'EUR',
-        fechaGasto: '2026-10-15',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
         categoria: {
           codN1: 1,
@@ -235,25 +238,27 @@ describe('GastosService', () => {
           dscN2: 'Supermercado',
           codN3: null,
           dscN3: null,
+          codIcono: 1,
+          activa: true,
         },
         createdAt: '2026-10-15T10:00:00.000Z',
         updatedAt: '2026-10-15T10:00:00.000Z',
       });
 
       const res = await service.crear(idUsuario, {
-        dscGasto: 'Gasto en el límite',
-        valueGasto: '9999999999.994',
-        fechaGasto: '2026-10-15',
+        dscMovimiento: 'Movimiento en el límite',
+        valueMovimiento: '9999999999.994',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
       });
 
-      expect(gastosRepoMock.crear).toHaveBeenCalledWith(
+      expect(movimientosRepoMock.crear).toHaveBeenCalledWith(
         idUsuario,
         expect.objectContaining({
-          valueGasto: '9999999999.99',
+          valueMovimiento: '9999999999.99',
         }),
       );
-      expect(res.valueGasto).toBe('9999999999.99');
+      expect(res.valueMovimiento).toBe('9999999999.99');
     });
 
     it('redondea importe con más de dos decimales usando ROUND_HALF_UP (2.345 -> 2.35) antes de insertar (RN-012)', async () => {
@@ -279,16 +284,16 @@ describe('GastosService', () => {
       });
 
       await service.crear(idUsuario, {
-        dscGasto: 'Gasolina',
-        valueGasto: '2.345',
-        fechaGasto: '2026-10-15',
+        dscMovimiento: 'Gasolina',
+        valueMovimiento: '2.345',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
       });
 
-      expect(gastosRepoMock.crear).toHaveBeenCalledWith(
+      expect(movimientosRepoMock.crear).toHaveBeenCalledWith(
         idUsuario,
         expect.objectContaining({
-          valueGasto: '2.35',
+          valueMovimiento: '2.35',
         }),
       );
     });
@@ -337,6 +342,7 @@ describe('GastosService', () => {
     it('delega en listaRepository.listar con los parámetros normalizados (RF-050 a RF-053)', async () => {
       const listaEsperada = {
         datos: [],
+        siguienteCursor: null,
         total: 0,
         limite: 20,
         desplazamiento: 0,
@@ -375,13 +381,14 @@ describe('GastosService', () => {
   });
 
   describe('obtenerPorId', () => {
-    it('devuelve el detalle del gasto si existe y pertenece al usuario (RF-090)', async () => {
-      const gastoEsperado = {
-        idGasto: 10,
-        dscGasto: 'Cena',
-        valueGasto: '30.00',
+    it('devuelve el detalle del movimiento si existe y pertenece al usuario (RF-090)', async () => {
+      const movimientoEsperado = {
+        codPublico: 'uuid-10',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Cena',
+        valueMovimiento: '30.00',
         codMoneda: 'EUR',
-        fechaGasto: '2026-10-15',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 5,
         categoria: {
           codN1: 5,
@@ -390,21 +397,23 @@ describe('GastosService', () => {
           dscN2: null,
           codN3: null,
           dscN3: null,
+          codIcono: 5,
+          activa: true,
         },
         createdAt: '2026-10-15T12:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       };
 
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoEsperado);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoEsperado);
 
       const resultado = await service.obtenerPorId(idUsuario, 10);
 
-      expect(gastosRepoMock.buscarPorId).toHaveBeenCalledWith(idUsuario, 10);
-      expect(resultado).toEqual(gastoEsperado);
+      expect(movimientosRepoMock.buscarPorId).toHaveBeenCalledWith(idUsuario, 10);
+      expect(resultado).toEqual(movimientoEsperado);
     });
 
-    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(null);
+    it('un movimiento inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
+      movimientosRepoMock.buscarPorId.mockResolvedValue(null);
 
       await expect(service.obtenerPorId(idUsuario, 999)).rejects.toThrow(ErrorAplicacionException);
 
@@ -420,12 +429,13 @@ describe('GastosService', () => {
   });
 
   describe('actualizar', () => {
-    const gastoBase = {
-      idGasto: 10,
-      dscGasto: 'Cena habitual',
-      valueGasto: '25.00',
+    const movimientoBase = {
+      codPublico: 'uuid-10',
+      tipoMovimiento: 'gasto' as const,
+      dscMovimiento: 'Cena habitual',
+      valueMovimiento: '25.00',
       codMoneda: 'EUR',
-      fechaGasto: '2026-10-15',
+      fechaMovimiento: '2026-10-15',
       codCategoria: 10,
       categoria: {
         codN1: 1,
@@ -434,135 +444,138 @@ describe('GastosService', () => {
         dscN2: 'Supermercado',
         codN3: null,
         dscN3: null,
+        codIcono: 1,
+        activa: true,
       },
       createdAt: '2026-10-15T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
     };
 
     it('sin cambios reales NO escribe y updated_at no varía (RF-093)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
 
       const resultado = await service.actualizar(idUsuario, 10, {
-        dscGasto: 'Cena habitual',
-        valueGasto: '25.000', // Mismo importe tras redondeo
-        fechaGasto: '2026-10-15',
+        dscMovimiento: 'Cena habitual',
+        valueMovimiento: '25.000', // Mismo importe tras redondeo
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10,
       });
 
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
-      expect(resultado).toEqual(gastoBase);
-      expect(resultado.updatedAt).toBe(gastoBase.updatedAt);
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(resultado).toEqual(movimientoBase);
+      expect(resultado.updatedAt).toBe(movimientoBase.updatedAt);
     });
 
-    it('con cambios reales llama a actualizar en repositorio y devuelve gasto modificado', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
-      const gastoModificado = {
-        ...gastoBase,
-        dscGasto: 'Cena especial',
-        valueGasto: '35.50',
+    it('con cambios reales llama a actualizar en repositorio y devuelve movimiento modificado', async () => {
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
+      const movimientoModificado = {
+        ...movimientoBase,
+        dscMovimiento: 'Cena especial',
+        valueMovimiento: '35.50',
         updatedAt: '2026-10-15T13:00:00.000Z',
       };
-      gastosRepoMock.actualizar.mockResolvedValue(gastoModificado);
+      movimientosRepoMock.actualizar.mockResolvedValue(movimientoModificado);
 
       const resultado = await service.actualizar(idUsuario, 10, {
-        dscGasto: 'Cena especial',
-        valueGasto: '35.50',
+        dscMovimiento: 'Cena especial',
+        valueMovimiento: '35.50',
       });
 
-      expect(gastosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
-        dscGasto: 'Cena especial',
-        valueGasto: '35.50',
+      expect(movimientosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
+        dscMovimiento: 'Cena especial',
+        valueMovimiento: '35.50',
       });
-      expect(resultado).toEqual(gastoModificado);
+      expect(resultado).toEqual(movimientoModificado);
     });
 
     it('redondea a dos decimales al alza en caso intermedio al editar (RN-012, RF-092)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
-      gastosRepoMock.actualizar.mockResolvedValue({
-        ...gastoBase,
-        valueGasto: '12.35',
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
+      movimientosRepoMock.actualizar.mockResolvedValue({
+        ...movimientoBase,
+        valueMovimiento: '12.35',
       });
 
       await service.actualizar(idUsuario, 10, {
-        valueGasto: '12.345',
+        valueMovimiento: '12.345',
       });
 
-      expect(gastosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
-        valueGasto: '12.35',
+      expect(movimientosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 10, {
+        valueMovimiento: '12.35',
       });
     });
 
     it('rechaza descripción vacía con 400 (RF-092)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
 
       await expect(
-        service.actualizar(idUsuario, 10, { dscGasto: '   ' }),
+        service.actualizar(idUsuario, 10, { dscMovimiento: '   ' }),
       ).rejects.toThrow(ErrorAplicacionException);
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
     it('rechaza importe menor o igual que cero con 400 (RF-074, RF-092)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
 
       await expect(
-        service.actualizar(idUsuario, 10, { valueGasto: '0.00' }),
+        service.actualizar(idUsuario, 10, { valueMovimiento: '0.00' }),
       ).rejects.toThrow(ErrorAplicacionException);
 
       await expect(
-        service.actualizar(idUsuario, 10, { valueGasto: '-5.00' }),
+        service.actualizar(idUsuario, 10, { valueMovimiento: '-5.00' }),
       ).rejects.toThrow(ErrorAplicacionException);
 
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
     it('rechaza fecha futura con 400 (RF-077, RF-092)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
 
       await expect(
-        service.actualizar(idUsuario, 10, { fechaGasto: '2099-01-01' }),
+        service.actualizar(idUsuario, 10, { fechaMovimiento: '2099-01-01' }),
       ).rejects.toThrow(ErrorAplicacionException);
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
     it('rechaza categoría inexistente con 400 (RF-092)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
       catalogosRepoMock.buscarCategoria.mockResolvedValue(null);
 
       await expect(
         service.actualizar(idUsuario, 10, { codCategoria: 9999 }),
       ).rejects.toThrow(ErrorAplicacionException);
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
-    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO 404 (RF-097)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(null);
+    it('un movimiento inexistente o ajeno lanza NO_ENCONTRADO 404 (RF-097)', async () => {
+      movimientosRepoMock.buscarPorId.mockResolvedValue(null);
 
       await expect(
-        service.actualizar(idUsuario, 999, { dscGasto: 'Nuevo' }),
+        service.actualizar(idUsuario, 999, { dscMovimiento: 'Nuevo' }),
       ).rejects.toThrow(ErrorAplicacionException);
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
-    it('lanza NO_ENCONTRADO si el gasto no existe o es ajeno al actualizar en BD', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue({
-        idGasto: 10,
-        dscGasto: 'Viejo',
-        valueGasto: '10.00',
-        fechaGasto: '2026-10-10',
+    it('lanza NO_ENCONTRADO si el movimiento no existe o es ajeno al actualizar en BD', async () => {
+      movimientosRepoMock.buscarPorId.mockResolvedValue({
+        codPublico: 'uuid-10',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Viejo',
+        valueMovimiento: '10.00',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 1,
       });
-      gastosRepoMock.actualizar.mockResolvedValue(null);
+      movimientosRepoMock.actualizar.mockResolvedValue(null);
 
       await expect(
-        service.actualizar(idUsuario, 10, { dscGasto: 'Nuevo' }),
+        service.actualizar(idUsuario, 10, { dscMovimiento: 'Nuevo' }),
       ).rejects.toThrow(ErrorAplicacionException);
     });
 
     it('rechaza con 400 VALIDACION un importe que supera el maximo tras redondear al actualizar (EM-034)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue(gastoBase);
+      movimientosRepoMock.buscarPorId.mockResolvedValue(movimientoBase);
 
       await expect(
-        service.actualizar(idUsuario, 10, { valueGasto: '9999999999.995' }),
+        service.actualizar(idUsuario, 10, { valueMovimiento: '9999999999.995' }),
       ).rejects.toThrow(
         expect.objectContaining({
           response: {
@@ -571,27 +584,27 @@ describe('GastosService', () => {
           },
         }),
       );
-      expect(gastosRepoMock.actualizar).not.toHaveBeenCalled();
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
     it('un objeto vacío sin campos produce VALIDACION 400', async () => {
       await expect(
-        service.actualizar(idUsuario, 10, {} as unknown as ActualizarGastoDto),
+        service.actualizar(idUsuario, 10, {} as unknown as ActualizarMovimientoDto),
       ).rejects.toThrow(ErrorAplicacionException);
     });
   });
 
   describe('eliminar', () => {
-    it('elimina un gasto existente perteneciente al usuario (RF-094, RF-096)', async () => {
-      gastosRepoMock.eliminar.mockResolvedValue(true);
+    it('elimina un movimiento existente perteneciente al usuario (RF-094, RF-096)', async () => {
+      movimientosRepoMock.eliminar.mockResolvedValue(true);
 
       await expect(service.eliminar(idUsuario, 10)).resolves.toBeUndefined();
 
-      expect(gastosRepoMock.eliminar).toHaveBeenCalledWith(idUsuario, 10);
+      expect(movimientosRepoMock.eliminar).toHaveBeenCalledWith(idUsuario, 10);
     });
 
-    it('un gasto inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
-      gastosRepoMock.eliminar.mockResolvedValue(false);
+    it('un movimiento inexistente o ajeno lanza NO_ENCONTRADO con 404 (RF-097, Principio I)', async () => {
+      movimientosRepoMock.eliminar.mockResolvedValue(false);
 
       await expect(service.eliminar(idUsuario, 999)).rejects.toThrow(ErrorAplicacionException);
 
@@ -605,6 +618,7 @@ describe('GastosService', () => {
       }
     });
   });
+
   describe('Validación de fecha máxima respecto a UTC+14 Pacific/Kiritimati (RF-077, EM-033)', () => {
     beforeEach(() => {
       vi.useFakeTimers();
@@ -616,12 +630,13 @@ describe('GastosService', () => {
     });
 
     it('crear() acepta la fecha del día actual en Kiritimati (2026-10-28)', async () => {
-      gastosRepoMock.crear.mockResolvedValue({
-        idGasto: 1,
-        dscGasto: 'Gasto',
-        valueGasto: '10.00',
+      movimientosRepoMock.crear.mockResolvedValue({
+        codPublico: 'uuid-1',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Movimiento',
+        valueMovimiento: '10.00',
         codMoneda: 'EUR',
-        fechaGasto: '2026-10-28',
+        fechaMovimiento: '2026-10-28',
         codCategoria: 10,
         createdAt: '2026-10-27T12:00:00Z',
         updatedAt: '2026-10-27T12:00:00Z',
@@ -629,9 +644,9 @@ describe('GastosService', () => {
 
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Gasto',
-          valueGasto: '10.00',
-          fechaGasto: '2026-10-28',
+          dscMovimiento: 'Movimiento',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-28',
           codCategoria: 10,
         }),
       ).resolves.toBeDefined();
@@ -640,63 +655,62 @@ describe('GastosService', () => {
     it('crear() rechaza una fecha posterior al día actual en Kiritimati (2026-10-29) con 400', async () => {
       await expect(
         service.crear(idUsuario, {
-          dscGasto: 'Gasto',
-          valueGasto: '10.00',
-          fechaGasto: '2026-10-29',
+          dscMovimiento: 'Movimiento',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-29',
           codCategoria: 10,
         }),
       ).rejects.toMatchObject({
         response: {
           codigo: 'VALIDACION',
-          mensaje: 'La fecha del gasto no puede ser posterior al día actual',
+          mensaje: 'La fecha del movimiento no puede ser posterior al día actual',
         },
       });
     });
 
     it('actualizar() acepta la fecha del día actual en Kiritimati (2026-10-28)', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue({
-        idGasto: 1,
+      movimientosRepoMock.buscarPorId.mockResolvedValue({
+        codPublico: 'uuid-1',
+        tipoMovimiento: 'gasto',
         idUser: idUsuario,
-        valueGasto: '10.00',
-        fechaGasto: '2026-10-20',
+        valueMovimiento: '10.00',
+        fechaMovimiento: '2026-10-20',
         codCategoria: 10,
-        dscGasto: 'Gasto original',
+        dscMovimiento: 'Movimiento original',
       });
-      gastosRepoMock.actualizar.mockResolvedValue({
-        idGasto: 1,
-        fechaGasto: '2026-10-28',
+      movimientosRepoMock.actualizar.mockResolvedValue({
+        codPublico: 'uuid-1',
+        fechaMovimiento: '2026-10-28',
       });
 
       await expect(
         service.actualizar(idUsuario, 1, {
-          fechaGasto: '2026-10-28',
+          fechaMovimiento: '2026-10-28',
         }),
       ).resolves.toBeDefined();
     });
 
     it('actualizar() rechaza una fecha posterior al día actual en Kiritimati (2026-10-29) con 400', async () => {
-      gastosRepoMock.buscarPorId.mockResolvedValue({
-        idGasto: 1,
+      movimientosRepoMock.buscarPorId.mockResolvedValue({
+        codPublico: 'uuid-1',
+        tipoMovimiento: 'gasto',
         idUser: idUsuario,
-        valueGasto: '10.00',
-        fechaGasto: '2026-10-20',
+        valueMovimiento: '10.00',
+        fechaMovimiento: '2026-10-20',
         codCategoria: 10,
-        dscGasto: 'Gasto original',
+        dscMovimiento: 'Movimiento original',
       });
 
       await expect(
         service.actualizar(idUsuario, 1, {
-          fechaGasto: '2026-10-29',
+          fechaMovimiento: '2026-10-29',
         }),
       ).rejects.toMatchObject({
         response: {
           codigo: 'VALIDACION',
-          mensaje: 'La fecha del gasto no puede ser posterior al día actual',
+          mensaje: 'La fecha del movimiento no puede ser posterior al día actual',
         },
       });
     });
   });
-
 });
-
-

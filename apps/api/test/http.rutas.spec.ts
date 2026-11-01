@@ -64,8 +64,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     { codCategoria: 1, codPadre: null, nivel: 1, dscCategoria: 'Vivienda', orden: 1 },
   ];
 
-  @Controller('gastos')
-  class TestGastosController {
+  @Controller('movimientos')
+  class TestMovimientosController {
     @Get(':id')
     obtener() {
       return {};
@@ -73,7 +73,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
   }
 
   @Module({
-    controllers: [AuthController, PaisesController, MonedasController, CategoriasController, TestGastosController],
+    controllers: [AuthController, PaisesController, MonedasController, CategoriasController, TestMovimientosController],
     providers: [
       { provide: AuthService, useValue: authServiceMock },
       { provide: CatalogosService, useValue: catalogosServiceMock },

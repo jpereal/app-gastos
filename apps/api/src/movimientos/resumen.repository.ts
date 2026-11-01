@@ -11,7 +11,7 @@ interface FilaResumenDb {
 }
 
 /**
- * Repositorio de consultas analíticas y acumulados de gastos (RF-030, RN-003, CONVENTIONS.md §3).
+ * Repositorio de consultas analíticas y acumulados de movimientos (RF-030, RN-003, CONVENTIONS.md §3).
  * Todas las consultas son estrictamente parametrizadas y filtran por el sujeto de sesión (idUser).
  */
 @Injectable()
@@ -19,8 +19,8 @@ export class ResumenRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Obtiene la suma de gastos por periodo (mes, año o total) en un rango de fechas (RF-030, RN-003).
-   * Devuelve una lista vacía si no existen gastos en el periodo, nunca un error ni valores nulos.
+   * Obtiene la suma de movimientos por periodo (mes, año o total) en un rango de fechas (RF-030, RN-003).
+   * Devuelve una lista vacía si no existen movimientos en el periodo, nunca un error ni valores nulos.
    */
   async obtenerAcumulados(
     idUser: string,
@@ -34,13 +34,13 @@ export class ResumenRepository {
       case 'anio':
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
-            to_char(g.fecha_gasto, 'YYYY') AS periodo,
-            SUM(g.value_gasto) AS total
-          FROM f_gasto g
-          WHERE g.id_user = ${idUser}::uuid
-            AND g.fecha_gasto >= ${desde}::date
-            AND g.fecha_gasto <= ${hasta}::date
-          GROUP BY to_char(g.fecha_gasto, 'YYYY')
+            to_char(m.fecha_movimiento, 'YYYY') AS periodo,
+            SUM(m.value_movimiento) AS total
+          FROM f_movimiento m
+          WHERE m.id_user = ${idUser}::uuid
+            AND m.fecha_movimiento >= ${desde}::date
+            AND m.fecha_movimiento <= ${hasta}::date
+          GROUP BY to_char(m.fecha_movimiento, 'YYYY')
           ORDER BY periodo ASC
         `;
         break;
@@ -49,12 +49,12 @@ export class ResumenRepository {
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
             'total' AS periodo,
-            SUM(g.value_gasto) AS total
-          FROM f_gasto g
-          WHERE g.id_user = ${idUser}::uuid
-            AND g.fecha_gasto >= ${desde}::date
-            AND g.fecha_gasto <= ${hasta}::date
-          HAVING COUNT(g.id_gasto) > 0
+            SUM(m.value_movimiento) AS total
+          FROM f_movimiento m
+          WHERE m.id_user = ${idUser}::uuid
+            AND m.fecha_movimiento >= ${desde}::date
+            AND m.fecha_movimiento <= ${hasta}::date
+          HAVING COUNT(m.id_movimiento) > 0
         `;
         break;
 
@@ -62,13 +62,13 @@ export class ResumenRepository {
       default:
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
-            to_char(g.fecha_gasto, 'YYYY-MM') AS periodo,
-            SUM(g.value_gasto) AS total
-          FROM f_gasto g
-          WHERE g.id_user = ${idUser}::uuid
-            AND g.fecha_gasto >= ${desde}::date
-            AND g.fecha_gasto <= ${hasta}::date
-          GROUP BY to_char(g.fecha_gasto, 'YYYY-MM')
+            to_char(m.fecha_movimiento, 'YYYY-MM') AS periodo,
+            SUM(m.value_movimiento) AS total
+          FROM f_movimiento m
+          WHERE m.id_user = ${idUser}::uuid
+            AND m.fecha_movimiento >= ${desde}::date
+            AND m.fecha_movimiento <= ${hasta}::date
+          GROUP BY to_char(m.fecha_movimiento, 'YYYY-MM')
           ORDER BY periodo ASC
         `;
         break;
@@ -86,6 +86,9 @@ export class ResumenRepository {
 
       return {
         periodo: f.periodo,
+        ingresos: '0.00',
+        gastos: total,
+        balance: `-${total}`,
         total,
       };
     });

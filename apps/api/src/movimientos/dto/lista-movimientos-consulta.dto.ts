@@ -8,13 +8,13 @@ import {
   Min,
 } from 'class-validator';
 
-import type { GastosConsulta } from '@gastos/shared';
+import type { MovimientosConsulta } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
- * Parámetros de consulta para el listado paginado GET /gastos (openapi.yaml).
+ * Parámetros de consulta para el listado paginado GET /movimientos (openapi.yaml).
  */
-export class ListaGastosConsultaDto implements GastosConsulta {
+export class ListaMovimientosConsultaDto implements MovimientosConsulta {
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'El límite debe ser un número entero' })

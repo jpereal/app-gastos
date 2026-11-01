@@ -3,7 +3,7 @@ import type { ModoAgrupacion } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
- * Parámetros de consulta para GET /gastos/resumen (openapi.yaml).
+ * Parámetros de consulta para GET /movimientos/resumen (openapi.yaml).
  */
 export class ResumenConsultaDto {
   @IsString({ message: 'La fecha inicial debe ser una cadena de texto' })
