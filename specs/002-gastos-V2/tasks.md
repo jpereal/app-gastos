@@ -95,7 +95,8 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 - [ ] **T116** · Migración 18: vista plana
   `apps/api/prisma/migrations/*_v2_vista_categorias/` · Req: RN-013 · Dep: T115
-  ✓ `v_categoria_plana` recreada con tipo, dueña, `cod_icono` de nivel 1 y `activo` de cada nivel, según `data-model.md`
+  *(Nota de revisión F8, M-04: el criterio decía «`activo` de cada nivel», que no aparece en `data-model.md` §6 ni en el contrato. Se corrige: basta el `activo` de la propia categoría, porque una activa nunca cuelga de una desactivada; ver `data-model.md` §6)*
+  ✓ `v_categoria_plana` recreada con tipo, dueña, `cod_icono` de nivel 1 y el `activo` de la propia categoría, según `data-model.md` §6
 
 - [ ] **T117** · Migración 19: catálogo de la V2
   `apps/api/prisma/migrations/*_v2_catalogo/` · Req: RN-005, RN-018, RN-021, RN-022 · Dep: T116

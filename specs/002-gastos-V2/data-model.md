@@ -1,12 +1,15 @@
 # Modelo de datos — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.1
+**Versión:** 2.0.2
 **Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
 `decisiones-previas.md` y `data-model.md` v1.4.0 de la V1
 
+> **Cambios en 2.0.2** — §6: por qué la vista lleva un solo `activo`, el de la
+> propia categoría (M-04). Sin cambios de esquema.
+>
 > **Cambios en 2.0.1** — §10: el valor por defecto de `cod_categoria` se declara
 > en `schema.prisma` con `autoincrement()` y no con `dbgenerated`, que hacía a
 > Prisma proponer el borrado de `seq_categoria_propia` (punto de control de
@@ -566,6 +569,18 @@ LEFT JOIN d_categoria p2 ON p2.cod_categoria = p1.cod_padre;   -- abuela
 - `tipo_movimiento` e `id_user`, para filtrar por tipo y por dueña.
 - `cod_icono_n1`: el icono que muestra cualquier categoría, el de su nivel 1
   (RN-018, RF-051).
+
+**Un solo `activo`, el de la propia categoría.** No hace falta el de cada nivel:
+una categoría activa nunca cuelga de una desactivada. Lo garantizan cuatro
+reglas:
+
+- desactivar desactiva la rama entera (RF-168);
+- no se puede reactivar una categoría con la madre desactivada (RF-173);
+- una desactivada no se ofrece como madre (RF-170);
+- no se puede mover a una madre desactivada (RN-019).
+
+Por tanto, el `activo` de la categoría asignada a un movimiento ya refleja el de
+sus ascendientes, y es el que sirve `CategoriaResuelta.activa`.
 
 **Toda consulta sobre la vista filtra por dueña:**
 `id_user IS NULL OR id_user = :sub`. La vista no lo hace sola porque no conoce
