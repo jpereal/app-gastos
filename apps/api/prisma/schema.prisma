@@ -80,6 +80,7 @@ model Usuario {
 
 model Movimiento {
   idMovimiento    BigInt   @id @default(autoincrement()) @map("id_movimiento")
+  codPublico      String   @unique(map: "uq_movimiento_publico") @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("cod_publico")
   idUser          String   @db.Uuid @map("id_user")
   tipoMovimiento  String   @map("tipo_movimiento")
   dscMovimiento   String   @map("dsc_movimiento")
@@ -94,7 +95,7 @@ model Movimiento {
   moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
   categoria Categoria @relation(fields: [codCategoria], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([idUser, fechaMovimiento(sort: Desc), createdAt(sort: Desc), idMovimiento(sort: Desc)], map: "idx_movimiento_usuario_orden")
+  @@index([idUser, fechaMovimiento(sort: Desc), createdAt(sort: Desc), codPublico(sort: Desc)], map: "idx_movimiento_usuario_orden")
   @@map("f_movimiento")
 }
 
