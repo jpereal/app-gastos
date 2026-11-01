@@ -30,15 +30,6 @@ model Moneda {
   @@map("d_moneda")
 }
 
-model Sexo {
-  codSexo Int    @id @db.SmallInt @map("cod_sexo")
-  dscSexo String @map("dsc_sexo")
-
-  usuarios Usuario[]
-
-  @@map("d_sexo")
-}
-
 model Icono {
   codIcono Int    @id @db.SmallInt @map("cod_icono")
   dscIcono String @map("dsc_icono")
@@ -77,14 +68,12 @@ model Usuario {
   passHash      String    @map("pass_hash")
   nombre        String    @map("nombre")
   apellidos     String?   @map("apellidos")
-  codSexo       Int?      @db.SmallInt @map("cod_sexo")
   codPais       String    @db.Char(2) @map("cod_pais")
   codMoneda     String    @db.Char(3) @map("cod_moneda")
   fechaRegistro DateTime  @default(now()) @db.Timestamptz(6) @map("fecha_registro")
   fechaBaja     DateTime? @db.Timestamptz(6) @map("fecha_baja")
   updatedAt     DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo], onDelete: NoAction, onUpdate: NoAction)
   pais          Pais           @relation(fields: [codPais], references: [codPais], onDelete: NoAction, onUpdate: NoAction)
   moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
   categorias    Categoria[]
