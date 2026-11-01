@@ -1494,4 +1494,113 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(movDb!.codCategoria).toBe(raiz.codCategoria);
     });
   });
+
+  describe('T162 · Prueba de serialización de categorías (RN-016, RN-017)', () => {
+    beforeEach(async () => {
+      await prisma.movimiento.deleteMany({ where: { idUser: idUserA } });
+      await prisma.categoria.deleteMany({ where: { idUser: idUserA } });
+    });
+
+    it('dos altas simultáneas con el mismo nombre en el mismo lugar dejan una sola creada y la otra rechazada con NOMBRE_REPETIDO (RN-016)', async () => {
+      const payload = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Mascotas Concurrente',
+        codIcono: 1,
+      };
+
+      const [res1, res2] = await Promise.all([
+        fetch(`${baseUrl}/categorias/propias`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+          body: JSON.stringify(payload),
+        }),
+        fetch(`${baseUrl}/categorias/propias`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+          body: JSON.stringify(payload),
+        }),
+      ]);
+
+      const statuses = [res1.status, res2.status].sort();
+      expect(statuses).toEqual([201, 409]);
+
+      const exitosa = res1.status === 201 ? res1 : res2;
+      const fallida = res1.status === 409 ? res1 : res2;
+
+      const jsonExito = await exitosa.json();
+      expect(jsonExito[0].dscCategoria).toBe('Mascotas Concurrente');
+
+      const jsonFallo = await fallida.json();
+      expect(jsonFallo.codigo).toBe('NOMBRE_REPETIDO');
+
+      // En la base de datos solo existe una categoría con ese nombre
+      const enDb = await prisma.categoria.findMany({
+        where: {
+          idUser: idUserA,
+          dscCategoria: 'Mascotas Concurrente',
+        },
+      });
+      expect(enDb).toHaveLength(1);
+    });
+
+    it('dos altas simultáneas que superarían juntas el límite dejan una sola creada y la otra rechazada con LIMITE_CATEGORIAS (RN-017)', async () => {
+      // Preparamos 99 categorías de gasto para el usuario (alcanzando 99/100)
+      const categoriasBase = Array.from({ length: 99 }, (_, i) => ({
+        idUser: idUserA,
+        tipoMovimiento: 'gasto' as const,
+        dscCategoria: `Cat Base ${i + 1}`,
+        codPadre: null,
+        nivel: 1,
+        orden: i + 1,
+        codIcono: 1,
+        activo: true,
+      }));
+      await prisma.categoria.createMany({ data: categoriasBase });
+
+      const payload1 = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Gasto Concurrente A',
+        codIcono: 1,
+      };
+      const payload2 = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Gasto Concurrente B',
+        codIcono: 1,
+      };
+
+      const [res1, res2] = await Promise.all([
+        fetch(`${baseUrl}/categorias/propias`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+          body: JSON.stringify(payload1),
+        }),
+        fetch(`${baseUrl}/categorias/propias`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+          body: JSON.stringify(payload2),
+        }),
+      ]);
+
+      const statuses = [res1.status, res2.status].sort();
+      expect(statuses).toEqual([201, 409]);
+
+      const exitosa = res1.status === 201 ? res1 : res2;
+      const fallida = res1.status === 409 ? res1 : res2;
+
+      const jsonExito = await exitosa.json();
+      expect(['Gasto Concurrente A', 'Gasto Concurrente B']).toContain(jsonExito[0].dscCategoria);
+
+      const jsonFallo = await fallida.json();
+      expect(jsonFallo.codigo).toBe('LIMITE_CATEGORIAS');
+
+      // El total en base de datos es exactamente 100
+      const total = await prisma.categoria.count({
+        where: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+        },
+      });
+      expect(total).toBe(100);
+    });
+  });
 });
