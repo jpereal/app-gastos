@@ -8,6 +8,7 @@ import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
+import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { MovimientosStore } from '../movimientos.store';
 import { DashboardComponent } from './dashboard.component';
 
@@ -20,7 +21,7 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   fechaRegistro: '2026-10-01T10:00:00.000Z',
 };
 
-describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
+describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let component: DashboardComponent;
   let router: Router;
@@ -28,8 +29,13 @@ describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
   const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
   const mockCerrarSesion = vi.fn().mockReturnValue(of(undefined));
 
-  const mockAcumuladoMes = signal<string>('412.80');
-  const mockAcumuladoAnio = signal<string>('5231.45');
+  const mockIngresosMes = signal<string>('1200.00');
+  const mockGastosMes = signal<string>('412.80');
+  const mockBalanceMes = signal<string>('787.20');
+  const mockIngresosAnio = signal<string>('15000.00');
+  const mockGastosAnio = signal<string>('5231.45');
+  const mockBalanceAnio = signal<string>('9768.55');
+
   const mockCodMoneda = signal<string>('EUR');
   const mockCargandoResumen = signal<boolean>(false);
   const mockErrorResumen = signal<string | null>(null);
@@ -54,8 +60,12 @@ describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
 
   beforeEach(async () => {
     mockUsuarioActual.set(PERFIL_PRUEBA);
-    mockAcumuladoMes.set('412.80');
-    mockAcumuladoAnio.set('5231.45');
+    mockIngresosMes.set('1200.00');
+    mockGastosMes.set('412.80');
+    mockBalanceMes.set('787.20');
+    mockIngresosAnio.set('15000.00');
+    mockGastosAnio.set('5231.45');
+    mockBalanceAnio.set('9768.55');
     mockCodMoneda.set('EUR');
     mockCargandoResumen.set(false);
     mockErrorResumen.set(null);
@@ -87,8 +97,14 @@ describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
         {
           provide: MovimientosStore,
           useValue: {
-            acumuladoMes: mockAcumuladoMes,
-            acumuladoAnio: mockAcumuladoAnio,
+            ingresosMes: mockIngresosMes,
+            gastosMes: mockGastosMes,
+            balanceMes: mockBalanceMes,
+            ingresosAnio: mockIngresosAnio,
+            gastosAnio: mockGastosAnio,
+            balanceAnio: mockBalanceAnio,
+            acumuladoMes: mockGastosMes,
+            acumuladoAnio: mockGastosAnio,
             codMoneda: mockCodMoneda,
             cargandoResumen: mockCargandoResumen,
             errorResumen: mockErrorResumen,
@@ -137,28 +153,75 @@ describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
   });
 
-  it('muestra acumulado de mes y de año en la moneda de la persona usuaria (RF-030, RF-031)', () => {
+  it('muestra etiqueta de periodo del mes y año actual (DESIGN.md §12.5)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const mesEl = el.querySelector('[data-testid="indicador-mes"]');
-    const anioEl = el.querySelector('[data-testid="indicador-anio"]');
-
-    expect(mesEl?.textContent?.trim()).toContain('412,80');
-    expect(mesEl?.textContent?.trim()).toContain('€');
-    expect(anioEl?.textContent?.trim()).toContain('5.231,45');
-    expect(anioEl?.textContent?.trim()).toContain('€');
+    expect(el.textContent).toContain(obtenerNombreMes());
+    expect(el.textContent).toContain(obtenerAnio());
   });
 
-  it('muestra cero y no un hueco cuando el usuario no tiene movimientos acumulados (RF-032)', () => {
-    mockAcumuladoMes.set('0.00');
-    mockAcumuladoAnio.set('0.00');
+  it('muestra ingresos y gastos del mes sin signo y balance con signo en la moneda de la persona (RF-030, RF-031, RF-039, DESIGN.md §12.5)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const ingresosMesEl = el.querySelector('[data-testid="indicador-ingresos-mes"]');
+    const gastosMesEl = el.querySelector('[data-testid="indicador-gastos-mes"]');
+    const balanceMesEl = el.querySelector('[data-testid="indicador-balance-mes"]');
+
+    expect(ingresosMesEl?.textContent?.trim()).toContain('1.200,00');
+    expect(ingresosMesEl?.textContent?.trim()).toContain('€');
+    expect(ingresosMesEl?.textContent?.trim()).not.toContain('+');
+
+    expect(gastosMesEl?.textContent?.trim()).toContain('412,80');
+    expect(gastosMesEl?.textContent?.trim()).toContain('€');
+    expect(gastosMesEl?.textContent?.trim()).not.toContain('-');
+
+    // Balance protagonista con signo +
+    expect(balanceMesEl?.textContent?.trim()).toContain('+787,20');
+    expect(balanceMesEl?.textContent?.trim()).toContain('€');
+  });
+
+  it('muestra la fila del año con ingresos, gastos y balance con signo (RF-036, RF-039, DESIGN.md §12.5)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const ingresosAnioEl = el.querySelector('[data-testid="indicador-ingresos-anio"]');
+    const gastosAnioEl = el.querySelector('[data-testid="indicador-gastos-anio"]');
+    const balanceAnioEl = el.querySelector('[data-testid="indicador-balance-anio"]');
+
+    expect(ingresosAnioEl?.textContent?.trim()).toContain('15.000,00');
+    expect(gastosAnioEl?.textContent?.trim()).toContain('5.231,45');
+    expect(balanceAnioEl?.textContent?.trim()).toContain('+9.768,55');
+  });
+
+  it('muestra balance negativo con signo U+2212 en mes y año (RF-038, RF-039)', () => {
+    mockBalanceMes.set('-150.50');
+    mockBalanceAnio.set('-320.00');
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const mesEl = el.querySelector('[data-testid="indicador-mes"]');
-    const anioEl = el.querySelector('[data-testid="indicador-anio"]');
+    const balanceMesEl = el.querySelector('[data-testid="indicador-balance-mes"]');
+    const balanceAnioEl = el.querySelector('[data-testid="indicador-balance-anio"]');
 
-    expect(mesEl?.textContent?.trim()).toBe('0,00\u00A0€');
-    expect(anioEl?.textContent?.trim()).toBe('0,00\u00A0€');
+    expect(balanceMesEl?.textContent?.trim()).toBe('\u2212150,50\u00A0€');
+    expect(balanceAnioEl?.textContent?.trim()).toBe('\u2212320,00\u00A0€');
+  });
+
+  it('muestra cero y no un hueco cuando el usuario no tiene movimientos acumulados (RF-032, RF-039)', () => {
+    mockIngresosMes.set('0.00');
+    mockGastosMes.set('0.00');
+    mockBalanceMes.set('0.00');
+    mockIngresosAnio.set('0.00');
+    mockGastosAnio.set('0.00');
+    mockBalanceAnio.set('0.00');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const ingresosMesEl = el.querySelector('[data-testid="indicador-ingresos-mes"]');
+    const gastosMesEl = el.querySelector('[data-testid="indicador-gastos-mes"]');
+    const balanceMesEl = el.querySelector('[data-testid="indicador-balance-mes"]');
+    const balanceAnioEl = el.querySelector('[data-testid="indicador-balance-anio"]');
+
+    expect(ingresosMesEl?.textContent?.trim()).toBe('0,00\u00A0€');
+    expect(gastosMesEl?.textContent?.trim()).toBe('0,00\u00A0€');
+    // Balance cero va sin signo (RF-039)
+    expect(balanceMesEl?.textContent?.trim()).toBe('0,00\u00A0€');
+    expect(balanceAnioEl?.textContent?.trim()).toBe('0,00\u00A0€');
   });
 
   it('muestra el saludo personalizado con la inicial en el avatar de perfil', () => {
