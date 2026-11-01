@@ -44,13 +44,13 @@ export class CategoriasService {
 
       const creadas: CategoriaPropia[] = [];
 
-      // 2. Insertar nodo raíz
+      // 2. Insertar nodo raíz (orden = 1000 según data-model.md §4.3)
       const raizCreada = await txRepo.crearCategoria({
         tipoMovimiento: entrada.tipoMovimiento,
         dscCategoria: entrada.dscCategoria.trim(),
         codPadre,
         nivel: nivelRaiz,
-        orden: 0,
+        orden: 1000,
         codIcono: nivelRaiz === 1 ? (entrada.codIcono ?? null) : null,
       });
 
@@ -73,14 +73,13 @@ export class CategoriasService {
         subs?: SubcategoriaEntrada[],
       ) => {
         if (!subs || subs.length === 0) return;
-        let orden = 1;
         for (const sub of subs) {
           const subCreada = await txRepo.crearCategoria({
             tipoMovimiento: entrada.tipoMovimiento,
             dscCategoria: sub.dscCategoria.trim(),
             codPadre: padreId,
             nivel: nivelPadre + 1,
-            orden: orden++,
+            orden: 1000,
             codIcono: null,
           });
 

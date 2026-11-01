@@ -303,6 +303,11 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       const creadas: CategoriaPropia[] = await res.json();
       expect(creadas).toHaveLength(4);
 
+      // Todas las propias se crean con orden = 1000 según data-model.md §4.3
+      for (const c of creadas) {
+        expect(c.orden).toBe(1000);
+      }
+
       // 1. Raíz
       const raiz = creadas[0];
       expect(raiz.dscCategoria).toBe('Jardinería');
