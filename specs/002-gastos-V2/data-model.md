@@ -1,12 +1,17 @@
 # Modelo de datos — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.0
-**Fecha:** 2026-10-31
+**Versión:** 2.0.1
+**Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
 `decisiones-previas.md` y `data-model.md` v1.4.0 de la V1
 
+> **Cambios en 2.0.1** — §10: el valor por defecto de `cod_categoria` se declara
+> en `schema.prisma` con `autoincrement()` y no con `dbgenerated`, que hacía a
+> Prisma proponer el borrado de `seq_categoria_propia` (punto de control de
+> T115, hallazgo M-02 del registro de menores).
+>
 > **Cambios en 2.0.0** — Documento completo y autónomo para la V2. Sustituye al
 > `data-model.md` de la V1, que queda como histórico. `f_gasto` pasa a
 > `f_movimiento`, con tipo e identificador público; `d_categoria` admite
@@ -716,7 +721,7 @@ cargan en todos los entornos.
 |---|---|
 | Tablas, columnas, tipos, claves y relaciones, incluidas las compuestas | `schema.prisma` |
 | Índices simples y únicos sin condición | `schema.prisma`, con `@@index` y `@@unique` |
-| Valor por defecto de `cod_categoria` desde la secuencia | `schema.prisma` con `dbgenerated`, y la secuencia en migración a mano |
+| Valor por defecto de `cod_categoria` desde la secuencia | `schema.prisma` con `@default(autoincrement())`, y la secuencia y el `DEFAULT nextval(...)` en migración a mano (ver nota) |
 | Extensiones | Migración a mano |
 | Restricciones `CHECK` | Migración a mano |
 | Índices únicos parciales y funcionales (`uq_categoria_hermanas_*`, `uq_usuario_email`) | Migración a mano |
@@ -724,6 +729,14 @@ cargan en todos los entornos.
 | Vista `v_categoria_plana` | Migración a mano |
 | Disparadores de auditoría y de jerarquía | Migración a mano |
 | Siembra de `d_icono` y `d_categoria` | Migración a mano |
+
+**Nota sobre la secuencia de categorías propias.** Prisma interpreta cualquier
+`DEFAULT nextval(...)` de la base como `autoincrement()`. Si `schema.prisma` lo
+declara con `@default(dbgenerated("nextval('seq_categoria_propia')"))`, Prisma
+ve una diferencia y propone una migración que borra la secuencia. Por eso se
+declara como `autoincrement()`, aunque la secuencia no sea propia de la columna:
+es `seq_categoria_propia`, empieza en 10 000 000 y la crea a mano la migración
+17. Detectado en el punto de control de T115 (corregido en `270723d`).
 
 El bloque `datasource` no cambia: `url` para la aplicación y `directUrl` para
 las migraciones.
@@ -753,7 +766,7 @@ model Movimiento {
 }
 
 model Categoria {
-  codCategoria   Int     @id @default(dbgenerated("nextval('seq_categoria_propia')")) @map("cod_categoria")
+  codCategoria   Int     @id @default(autoincrement()) @map("cod_categoria") // DEFAULT nextval('seq_categoria_propia'), en la migración 17
   codPadre       Int?                                    @map("cod_padre")
   tipoMovimiento String                                  @map("tipo_movimiento")
   idUser         String? @db.Uuid                        @map("id_user")
