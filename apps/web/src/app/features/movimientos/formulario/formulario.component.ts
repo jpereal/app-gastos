@@ -11,7 +11,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { Movimiento, MovimientoActualizacion, MovimientoEntrada } from '@gastos/shared';
+import type { Movimiento, MovimientoActualizacion, MovimientoEntrada, TipoMovimiento } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -135,8 +135,8 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Formulario de movimiento con tres modos de operación (alta, consulta y edición) (T129, RF-070 a RF-080, RF-090 a RF-093, RF-136).
- * - En modo alta: campos vacíos, fecha hoy, validaciones de alta y botón "Guardar gasto".
+ * Formulario de movimiento con tres modos de operación (alta, consulta y edición) (T129, T143, RF-070 a RF-082, RF-090 a RF-093, RF-136).
+ * - En modo alta: campos vacíos, fecha hoy, validaciones de alta, tipo fijado con flecha y botón "Guardar gasto" o "Guardar ingreso".
  * - En modo consulta: campos cargados por identificador público (codPublico UUID), bloqueados y botón "Editar" (RF-090, RF-136).
  * - En modo edición: campos desbloqueados, validaciones de alta y botón "Guardar cambios" (RF-091, RF-092).
  */
@@ -148,7 +148,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     <div
       class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative"
     >
-      <!-- Cabecera con título adaptable y botones de navegación (DESIGN.md §8, §9) -->
+      <!-- Cabecera con título adaptable y botones de navegación (DESIGN.md §8, §9, §12.8) -->
       <header class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
         <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
           <div class="flex items-center gap-space-sm">
@@ -170,10 +170,33 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               </svg>
             </button>
             <h1
-              class="font-headline-sm text-headline-sm text-on-surface font-semibold"
+              class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-2"
               data-testid="titulo-formulario"
             >
-              {{ tituloVista() }}
+              @if (tipoMovimiento() === 'ingreso') {
+                <svg
+                  class="w-5 h-5 stroke-current fill-none stroke-[2] text-secondary shrink-0"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="17" y1="7" x2="7" y2="17" />
+                  <polyline points="17 17 7 17 7 7" />
+                </svg>
+              } @else {
+                <svg
+                  class="w-5 h-5 stroke-current fill-none stroke-[2] text-primary shrink-0"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="7 7 17 7 17 17" />
+                </svg>
+              }
+              <span>{{ tituloVista() }}</span>
             </h1>
           </div>
 
@@ -204,7 +227,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
               <path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
             </svg>
-            <p class="font-body-md text-body-md mt-3">Cargando gasto...</p>
+            <p class="font-body-md text-body-md mt-3">Cargando...</p>
           </div>
         } @else {
           <form
@@ -220,7 +243,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               [class.border-error]="importeTocadoYConError() || !!avisoImporte()"
             >
               <span class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium">
-                Importe del gasto
+                {{ tipoMovimiento() === 'ingreso' ? 'Importe del ingreso' : 'Importe del gasto' }}
               </span>
               <div class="flex items-baseline justify-center gap-1.5 w-full">
                 <input
@@ -290,7 +313,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   type="text"
                   maxlength="120"
                   formControlName="dscMovimiento"
-                  placeholder="¿En qué has gastado?"
+                  [placeholder]="tipoMovimiento() === 'ingreso' ? '¿De qué es este ingreso?' : '¿En qué has gastado?'"
                   [readOnly]="modo() === 'consulta'"
                   class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none disabled:cursor-default"
                   data-testid="input-descripcion"
@@ -347,9 +370,10 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </div>
 
-            <!-- Selectores de categoría en cascada (T073, RF-071 a RF-073, RF-090) -->
+            <!-- Selectores de categoría en cascada (T073, T143, RF-071 a RF-073, RF-081, RF-090) -->
             <app-categoria-selector
               formControlName="codCategoria"
+              [tipo]="tipoMovimiento()"
               [deshabilitado]="modo() === 'consulta'"
               [soloConsulta]="modo() === 'consulta'"
               data-testid="selector-categoria"
@@ -380,7 +404,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   class="w-full h-11 rounded-xl text-error hover:bg-error-container/20 font-label-md text-label-md flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-error"
                   data-testid="btn-eliminar-gasto"
                 >
-                  Eliminar gasto
+                  {{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}
                 </button>
               </div>
             } @else if (modo() === 'edicion') {
@@ -419,7 +443,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-gasto"
                 >
-                  {{ guardando() ? 'Guardando...' : 'Guardar gasto' }}
+                  {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
                 </button>
               </div>
             }
@@ -447,6 +471,7 @@ export class FormularioComponent implements OnInit {
   readonly modo = signal<ModoFormulario>('alta');
   readonly codPublico = signal<string | null>(null);
   readonly movimientoActual = signal<Movimiento | null>(null);
+  readonly tipoMovimiento = signal<TipoMovimiento>('gasto');
   /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
   readonly intentoEnvio = signal(false);
   /** Aviso inmediato cuando se descarta lo que se intenta escribir en el importe (BU-006). */
@@ -457,11 +482,11 @@ export class FormularioComponent implements OnInit {
   readonly tituloVista = computed<string>(() => {
     switch (this.modo()) {
       case 'alta':
-        return 'Nuevo gasto';
+        return this.tipoMovimiento() === 'ingreso' ? 'Nuevo ingreso' : 'Nuevo gasto';
       case 'consulta':
-        return 'Detalle de gasto';
+        return this.tipoMovimiento() === 'ingreso' ? 'Detalle de ingreso' : 'Detalle de gasto';
       case 'edicion':
-        return 'Editar gasto';
+        return this.tipoMovimiento() === 'ingreso' ? 'Editar ingreso' : 'Editar gasto';
     }
   });
 
@@ -500,6 +525,11 @@ export class FormularioComponent implements OnInit {
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
 
+    const tipoParam = this.route.snapshot.queryParamMap?.get('tipo');
+    if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
+      this.tipoMovimiento.set(tipoParam);
+    }
+
     const param = this.route.snapshot.paramMap.get('codPublico') ?? this.route.snapshot.paramMap.get('id');
     if (param !== null) {
       if (!UUID_REGEX.test(param)) {
@@ -520,6 +550,9 @@ export class FormularioComponent implements OnInit {
     try {
       const movimiento = await this.movimientosStore.obtenerMovimientoPorCodPublico(codPublico);
       this.movimientoActual.set(movimiento);
+      if (movimiento.tipoMovimiento) {
+        this.tipoMovimiento.set(movimiento.tipoMovimiento);
+      }
       this.form.patchValue({
         importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
         dscMovimiento: movimiento.dscMovimiento,
@@ -580,9 +613,10 @@ export class FormularioComponent implements OnInit {
     if (!movimiento || !codPublico) return;
 
     const importeFormateado = this.importePipe.transform(movimiento.valueMovimiento, movimiento.codMoneda);
+    const esIngreso = this.tipoMovimiento() === 'ingreso';
 
     const confirmado = await this.confirmService.confirmar({
-      titulo: '¿Eliminar este gasto?',
+      titulo: esIngreso ? '¿Eliminar este ingreso?' : '¿Eliminar este gasto?',
       mensaje: `Se borrará «${movimiento.dscMovimiento}» de ${importeFormateado}. No podrás recuperarlo.`,
       textoConfirmar: 'Eliminar',
       textoCancelar: 'Cancelar',
@@ -593,11 +627,18 @@ export class FormularioComponent implements OnInit {
 
     try {
       await this.movimientosStore.eliminarMovimiento(codPublico);
-      this.notificacionService.mostrarExito('Gasto eliminado correctamente');
+      this.notificacionService.mostrarExito(
+        esIngreso ? 'Ingreso eliminado correctamente' : 'Gasto eliminado correctamente',
+      );
       void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
-        mensajeDeError(error, 'No se ha podido eliminar el gasto. Inténtalo de nuevo.'),
+        mensajeDeError(
+          error,
+          esIngreso
+            ? 'No se ha podido eliminar el ingreso. Inténtalo de nuevo.'
+            : 'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+        ),
       );
     }
   }
@@ -707,7 +748,7 @@ export class FormularioComponent implements OnInit {
   }
 
   /**
-   * El gasto se puede guardar: todos los campos necesarios son válidos y no se está guardando (BU-009).
+   * El movimiento se puede guardar: todos los campos necesarios son válidos y no se está guardando (BU-009).
    * El importe se evalúa ya limpiado (12, → 12), como hace guardar(); si no, el botón se apagaría
    * mientras se escribe y haría falta un segundo clic. El botón inactivo sigue pudiéndose pulsar:
    * no guarda, pero marca los errores para que se vea qué falta.
@@ -756,11 +797,20 @@ export class FormularioComponent implements OnInit {
 
       try {
         await this.movimientosStore.actualizarMovimiento(codPublico, cambios);
-        this.notificacionService.mostrarExito('Gasto modificado correctamente');
+        this.notificacionService.mostrarExito(
+          this.tipoMovimiento() === 'ingreso'
+            ? 'Ingreso modificado correctamente'
+            : 'Gasto modificado correctamente',
+        );
         void this.router.navigate(['/movimientos']);
       } catch (error) {
         this.notificacionService.mostrarError(
-          mensajeDeError(error, 'No se ha podido modificar el gasto. Inténtalo de nuevo.'),
+          mensajeDeError(
+            error,
+            this.tipoMovimiento() === 'ingreso'
+              ? 'No se ha podido modificar el ingreso. Inténtalo de nuevo.'
+              : 'No se ha podido modificar el gasto. Inténtalo de nuevo.',
+          ),
         );
       } finally {
         this.guardando.set(false);
@@ -769,7 +819,7 @@ export class FormularioComponent implements OnInit {
     }
 
     const entrada: MovimientoEntrada = {
-      tipoMovimiento: 'gasto',
+      tipoMovimiento: this.tipoMovimiento(),
       dscMovimiento: dscMovimiento.trim(),
       valueMovimiento,
       fechaMovimiento,
@@ -778,11 +828,20 @@ export class FormularioComponent implements OnInit {
 
     try {
       await this.movimientosStore.crearMovimiento(entrada);
-      this.notificacionService.mostrarExito('Gasto guardado correctamente');
+      this.notificacionService.mostrarExito(
+        this.tipoMovimiento() === 'ingreso'
+          ? 'Ingreso guardado correctamente'
+          : 'Gasto guardado correctamente',
+      );
       void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
-        mensajeDeError(error, 'No se ha podido guardar el gasto. Inténtalo de nuevo.'),
+        mensajeDeError(
+          error,
+          this.tipoMovimiento() === 'ingreso'
+            ? 'No se ha podido guardar el ingreso. Inténtalo de nuevo.'
+            : 'No se ha podido guardar el gasto. Inténtalo de nuevo.',
+        ),
       );
     } finally {
       this.guardando.set(false);

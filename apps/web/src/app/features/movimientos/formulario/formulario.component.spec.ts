@@ -213,6 +213,53 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       fixture.detectChanges();
       expect(component.simboloMoneda()).toBe('GBP');
     });
+
+    it('muestra «Nuevo gasto» con flecha ↗ en primary y el tipo fijado (T143, RF-070, RF-081, RF-082)', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
+      expect(titulo?.textContent).toContain('Nuevo gasto');
+      const flecha = titulo?.querySelector('svg');
+      expect(flecha?.classList.contains('text-primary')).toBe(true);
+
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
+      expect(btnGuardar?.textContent).toContain('Guardar gasto');
+
+      // No hay opción de crear categorías (RF-082)
+      expect(el.textContent).not.toContain('Crear categoría');
+    });
+
+    it('con queryParam tipo=ingreso muestra «Nuevo ingreso» con flecha ↙ en secondary y guarda con tipo ingreso (T143, RF-070, RF-080, RF-081)', async () => {
+      component.tipoMovimiento.set('ingreso');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
+      expect(titulo?.textContent).toContain('Nuevo ingreso');
+      const flecha = titulo?.querySelector('svg');
+      expect(flecha?.classList.contains('text-secondary')).toBe(true);
+
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
+      expect(btnGuardar?.textContent).toContain('Guardar ingreso');
+
+      component.form.setValue({
+        importe: '1200,00',
+        dscMovimiento: 'Nómina mensual',
+        fechaMovimiento: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+
+      await component.guardar();
+
+      expect(mockCrearMovimiento).toHaveBeenCalledWith({
+        tipoMovimiento: 'ingreso',
+        dscMovimiento: 'Nómina mensual',
+        valueMovimiento: '1200.00',
+        fechaMovimiento: obtenerFechaHoy(),
+        codCategoria: 20000,
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Ingreso guardado correctamente');
+    });
   });
 
   describe('BU-006 · Entrada del campo de importe', () => {

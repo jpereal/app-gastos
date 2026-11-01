@@ -10,7 +10,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
-import type { Categoria } from '@gastos/shared';
+import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import {
@@ -19,10 +19,11 @@ import {
 } from '../../../shared/iconos';
 
 /**
- * Componente de selectores de categoría en cascada (T073, RF-071, RF-072, RF-073).
+ * Componente de selectores de categoría en cascada (T073, T143, RF-071, RF-072, RF-073, RF-081).
  * Resuelve la jerarquía de tres niveles enteramente en memoria sobre el catálogo precargado (RF-072).
  * Nivel 1 es obligatorio, niveles 2 y 3 son opcionales (RF-071).
  * Modificar un nivel descarta inmediatamente las selecciones de los niveles inferiores (RF-073).
+ * Filtra las categorías por el tipo del movimiento fijado (RF-071, RF-081).
  * Implementa ControlValueAccessor para integración directa con formularios reactivos clásicos.
  */
 @Component({
@@ -50,9 +51,10 @@ import {
           [class.opacity-45]="estaDeshabilitado()"
           [class.pointer-events-none]="estaDeshabilitado()"
         >
-          <!-- Icono representativo de la categoría seleccionada (DESIGN.md §8, §10) -->
+          <!-- Icono representativo de la categoría seleccionada (DESIGN.md §8, §10, §12.3) -->
           <div
-            class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center mr-3 shrink-0 text-primary"
+            class="w-7 h-7 rounded-full flex items-center justify-center mr-3 shrink-0"
+            [class]="tipo() === 'ingreso' ? 'bg-secondary-fixed text-secondary' : 'bg-primary-fixed text-primary'"
             aria-hidden="true"
           >
             <svg
@@ -208,6 +210,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   /** Vista de detalle (BU-003): sin etiquetas «opcional» y solo los niveles con dato guardado. */
   readonly soloConsulta = input<boolean>(false);
   readonly alSeleccionar = output<number | null>();
+  readonly tipo = input<TipoMovimiento>('gasto');
 
   readonly codN1 = signal<number | null>(null);
   readonly codN2 = signal<number | null>(null);
@@ -218,9 +221,9 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     () => this.estaDeshabilitadoPorEntrada() || this.estaDeshabilitadoPorForm(),
   );
 
-  // Categorías de primer nivel (nivel === 1, codPadre === null) ordenadas por orden
+  // Categorías de primer nivel (nivel === 1, codPadre === null) filtradas por tipo y ordenadas
   readonly categoriasN1 = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, this.tipo());
   });
 
   readonly codIconoN1 = computed<number | null>(() => {
@@ -230,18 +233,18 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     return cat?.codIcono ?? null;
   });
 
-  // Categorías de segundo nivel (nivel === 2, codPadre === codN1)
+  // Categorías de segundo nivel (nivel === 2, codPadre === codN1) filtradas por tipo
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre, this.tipo());
   });
 
-  // Categorías de tercer nivel (nivel === 3, codPadre === codN2)
+  // Categorías de tercer nivel (nivel === 3, codPadre === codN2) filtradas por tipo
   readonly categoriasN3 = computed<readonly Categoria[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre);
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre, this.tipo());
   });
 
   private onChange: (valor: number | null) => void = () => {};
