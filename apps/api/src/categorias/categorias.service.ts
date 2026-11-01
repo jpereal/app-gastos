@@ -138,9 +138,14 @@ export class CategoriasService {
         );
       }
 
-      // T158: Renombrar (RF-160, RN-016)
+      const ramaActual = await txRepo.obtenerRama(codCategoria);
+      const maxNivelEnRama = Math.max(...ramaActual.map((n) => n.nivel));
+      const altura = maxNivelEnRama - propia.nivel;
+
+      // 1. Determinar nuevo nombre si se proporciona (RF-160, RN-016)
+      let nuevoNombre = propia.dscCategoria;
       if (entrada.dscCategoria !== undefined) {
-        const nuevoNombre = entrada.dscCategoria.trim();
+        nuevoNombre = entrada.dscCategoria.trim();
         if (nuevoNombre.length === 0) {
           throw new ErrorAplicacionException(
             'VALIDACION',
@@ -148,18 +153,138 @@ export class CategoriasService {
             HttpStatus.BAD_REQUEST,
           );
         }
+      }
 
+      // 2. Determinar madre, nivel e icono (Mover: RF-161, RN-018, RN-019)
+      const esMover = entrada.codPadre !== undefined;
+      const nuevoCodPadre = esMover ? entrada.codPadre : propia.codPadre;
+      let nuevoNivelRaiz = propia.nivel;
+      let nuevoCodIcono = propia.codIcono;
+
+      if (esMover) {
+        if (nuevoCodPadre === null) {
+          nuevoNivelRaiz = 1;
+          if (propia.nivel !== 1) {
+            if (entrada.codIcono === undefined || entrada.codIcono === null) {
+              throw new ErrorAplicacionException(
+                'CATEGORIA_NO_VALIDA',
+                'El icono es obligatorio para categorías de nivel 1',
+                HttpStatus.BAD_REQUEST,
+              );
+            }
+            nuevoCodIcono = entrada.codIcono;
+          } else {
+            if (entrada.codIcono !== undefined) {
+              if (entrada.codIcono === null) {
+                throw new ErrorAplicacionException(
+                  'CATEGORIA_NO_VALIDA',
+                  'El icono es obligatorio para categorías de nivel 1',
+                  HttpStatus.BAD_REQUEST,
+                );
+              }
+              nuevoCodIcono = entrada.codIcono;
+            }
+          }
+        } else {
+          // Nueva madre indicada: no puede ser de la propia rama (RF-161)
+          if (ramaActual.some((n) => n.codCategoria === nuevoCodPadre)) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_NO_VALIDA',
+              'La nueva madre no puede pertenecer a la propia rama',
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+
+          const madre = await txRepo.buscarMadre(
+            nuevoCodPadre,
+            propia.tipoMovimiento as TipoMovimiento,
+          );
+          if (!madre) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_NO_VALIDA',
+              'La categoría elegida no es válida',
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+
+          if (!madre.activo) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_DESACTIVADA',
+              'La categoría madre está desactivada',
+              HttpStatus.CONFLICT,
+            );
+          }
+
+          nuevoNivelRaiz = madre.nivel + 1;
+          if (nuevoNivelRaiz + altura > 3) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_NO_VALIDA',
+              'La rama no puede superar el nivel 3',
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+
+          // Al dejar el nivel 1 no se admite icono y se descarta (RN-018, RF-161)
+          if (entrada.codIcono !== undefined && entrada.codIcono !== null) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_NO_VALIDA',
+              'Solo las categorías de nivel 1 pueden tener icono',
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+          nuevoCodIcono = null;
+        }
+      } else {
+        // No es mover: validar icono si se especificó directamente
+        if (entrada.codIcono !== undefined) {
+          if (propia.nivel === 1) {
+            if (entrada.codIcono === null) {
+              throw new ErrorAplicacionException(
+                'CATEGORIA_NO_VALIDA',
+                'El icono es obligatorio para categorías de nivel 1',
+                HttpStatus.BAD_REQUEST,
+              );
+            }
+            nuevoCodIcono = entrada.codIcono;
+          } else {
+            if (entrada.codIcono !== null) {
+              throw new ErrorAplicacionException(
+                'CATEGORIA_NO_VALIDA',
+                'Solo las categorías de nivel 1 pueden tener icono',
+                HttpStatus.BAD_REQUEST,
+              );
+            }
+          }
+        }
+      }
+
+      // 3. Validar regla de hermanas si cambia el nombre o la madre
+      if (entrada.dscCategoria !== undefined || esMover) {
         await CategoriasReglas.validarNombreHermana(
           txRepo,
-          propia.codPadre,
+          nuevoCodPadre,
           propia.tipoMovimiento as TipoMovimiento,
           nuevoNombre,
           propia.codCategoria,
         );
+      }
 
-        await txRepo.actualizarCategoria(codCategoria, {
-          dscCategoria: nuevoNombre,
-        });
+      // 4. Actualizar en base de datos de arriba a abajo
+      const deltaNivel = nuevoNivelRaiz - propia.nivel;
+
+      await txRepo.actualizarCategoria(propia.codCategoria, {
+        dscCategoria: nuevoNombre,
+        codPadre: nuevoCodPadre,
+        nivel: nuevoNivelRaiz,
+        codIcono: nuevoCodIcono,
+      });
+
+      if (deltaNivel !== 0) {
+        for (const descendiente of ramaActual.slice(1)) {
+          await txRepo.actualizarCategoria(descendiente.codCategoria, {
+            nivel: descendiente.nivel + deltaNivel,
+          });
+        }
       }
 
       return txRepo.obtenerRama(codCategoria);

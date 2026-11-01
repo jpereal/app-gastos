@@ -468,11 +468,11 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
     });
 
     it('un codCategoria del sistema o ajeno responde 404 NO_ENCONTRADO (RF-162, RF-176, Principio I)', async () => {
-      // 1. Categoría del sistema (ej. Vivienda = 1)
-      const resSistema = await fetch(`${baseUrl}/categorias/propias/1`, {
+      // 1. Categoría del sistema (ej. Hogar = 10000)
+      const resSistema = await fetch(`${baseUrl}/categorias/propias/10000`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
-        body: JSON.stringify({ dscCategoria: 'Vivienda Modificada' }),
+        body: JSON.stringify({ dscCategoria: 'Hogar Modificado' }),
       });
       expect(resSistema.status).toBe(404);
       const jsonSistema = await resSistema.json();
@@ -612,6 +612,302 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
         where: { codCategoria: cat.codCategoria },
       });
       expect(enDb!.dscCategoria).toBe('Natación');
+    });
+  });
+
+  describe('T159 · PATCH /categorias/propias/:codCategoria (mover una categoría propia)', () => {
+    it('rechaza superar el nivel 3, cambiar de tipo, madre desactivada y madre de la propia rama (RF-161, RN-019)', async () => {
+      // 1. Madre de la propia rama (intento de ciclo)
+      const raizA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raíz Ciclo',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const hijaA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Ciclo',
+          codPadre: raizA.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      const resCiclo = await fetch(`${baseUrl}/categorias/propias/${raizA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: hijaA.codCategoria }),
+      });
+      expect(resCiclo.status).toBe(400);
+      const jsonCiclo = await resCiclo.json();
+      expect(jsonCiclo.codigo).toBe('CATEGORIA_NO_VALIDA');
+      expect(jsonCiclo.mensaje).toContain('propia rama');
+
+      // 2. Madre desactivada
+      const madreDesact = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Madre Inactiva Mover',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: false,
+        },
+      });
+
+      const resDesact = await fetch(`${baseUrl}/categorias/propias/${hijaA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: madreDesact.codCategoria }),
+      });
+      expect(resDesact.status).toBe(409);
+      const jsonDesact = await resDesact.json();
+      expect(jsonDesact.codigo).toBe('CATEGORIA_DESACTIVADA');
+
+      // 3. Cambiar de tipo (madre de 'ingreso' para categoría de 'gasto')
+      const madreIngreso = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'ingreso',
+          dscCategoria: 'Nóminas y rentas',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 21,
+          activo: true,
+        },
+      });
+
+      const resTipo = await fetch(`${baseUrl}/categorias/propias/${hijaA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: madreIngreso.codCategoria }),
+      });
+      expect(resTipo.status).toBe(400);
+      const jsonTipo = await resTipo.json();
+      expect(jsonTipo.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 4. Superar nivel 3 (rama de 2 niveles colgada bajo madre de nivel 2 => nivel 4)
+      await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Nieta Mover',
+          codPadre: hijaA.codCategoria,
+          nivel: 3,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // Creamos otra madre de nivel 2 (hija de Hogar codCategoria 10000 del sistema)
+      const madreNivel2 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Madre Nivel 2 Test',
+          codPadre: 10000,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // Mover hijaA (que tiene a nietaA como descendiente) bajo madreNivel2: hijaA pasaría a nivel 3 y nietaA a nivel 4!
+      const resNivel = await fetch(`${baseUrl}/categorias/propias/${hijaA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: madreNivel2.codCategoria }),
+      });
+      expect(resNivel.status).toBe(400);
+      const jsonNivel = await resNivel.json();
+      expect(jsonNivel.codigo).toBe('CATEGORIA_NO_VALIDA');
+      expect(jsonNivel.mensaje).toContain('nivel 3');
+    });
+
+    it('al pasar a nivel 1 exige codIcono y al dejarlo lo descarta y no lo admite (RN-018, RF-161)', async () => {
+      // Creamos categoría en nivel 2 colgada de Hogar (10000)
+      const catNivel2 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcat Icono Test',
+          codPadre: 10000,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // 1. Mover a nivel 1 sin codIcono -> Rechazado 400
+      const resSinIcono = await fetch(`${baseUrl}/categorias/propias/${catNivel2.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: null }),
+      });
+      expect(resSinIcono.status).toBe(400);
+      const jsonSin = await resSinIcono.json();
+      expect(jsonSin.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 2. Mover a nivel 1 con codIcono -> Exitoso
+      const resConIcono = await fetch(`${baseUrl}/categorias/propias/${catNivel2.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: null, codIcono: 41 }),
+      });
+      expect(resConIcono.status).toBe(200);
+
+      const enDbN1 = await prisma.categoria.findUnique({
+        where: { codCategoria: catNivel2.codCategoria },
+      });
+      expect(enDbN1!.nivel).toBe(1);
+      expect(enDbN1!.codIcono).toBe(41);
+      expect(enDbN1!.codPadre).toBeNull();
+
+      // 3. Mover de nuevo a nivel 2 intentando enviar codIcono -> Rechazado 400
+      const resIlegalIcono = await fetch(`${baseUrl}/categorias/propias/${catNivel2.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: 10000, codIcono: 41 }),
+      });
+      expect(resIlegalIcono.status).toBe(400);
+      const jsonIlegal = await resIlegalIcono.json();
+      expect(jsonIlegal.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 4. Mover a nivel 2 sin codIcono -> Exitoso y su codIcono previo queda descartado (null)
+      const resBajar = await fetch(`${baseUrl}/categorias/propias/${catNivel2.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: 10000 }),
+      });
+      expect(resBajar.status).toBe(200);
+
+      const enDbBajar = await prisma.categoria.findUnique({
+        where: { codCategoria: catNivel2.codCategoria },
+      });
+      expect(enDbBajar!.nivel).toBe(2);
+      expect(enDbBajar!.codIcono).toBeNull();
+      expect(enDbBajar!.codPadre).toBe(10000);
+    });
+
+    it('mueve una rama de tres niveles hacia arriba y hacia abajo y comprueba el nivel de cada descendiente en la base (criterio T159, H-M01)', async () => {
+      // Creamos una estructura inicial de 3 niveles:
+      // R: nivel 1
+      // D: nivel 2 (hija de R)
+      // G: nivel 3 (hija de D)
+      const R = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Rama Raiz R',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 10,
+          activo: true,
+        },
+      });
+
+      const D = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Rama Hija D',
+          codPadre: R.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      const G = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Rama Nieta G',
+          codPadre: D.codCategoria,
+          nivel: 3,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // Movimiento asignado a la categoría G
+      const movG = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto en nieta G',
+          valueMovimiento: '99.50',
+          codMoneda: 'EUR',
+          codCategoria: G.codCategoria,
+          fechaMovimiento: new Date('2026-10-20T00:00:00.000Z'),
+        },
+      });
+
+      // PASO 1: Mover hacia ARRIBA: D (y su descendiente G) sube a nivel 1
+      const resSubir = await fetch(`${baseUrl}/categorias/propias/${D.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: null, codIcono: 25 }),
+      });
+      expect(resSubir.status).toBe(200);
+
+      // Comprobación directa en base de datos
+      const dDbSubida = await prisma.categoria.findUnique({ where: { codCategoria: D.codCategoria } });
+      const gDbSubida = await prisma.categoria.findUnique({ where: { codCategoria: G.codCategoria } });
+      expect(dDbSubida!.nivel).toBe(1);
+      expect(dDbSubida!.codPadre).toBeNull();
+      expect(dDbSubida!.codIcono).toBe(25);
+
+      expect(gDbSubida!.nivel).toBe(2);
+      expect(gDbSubida!.codPadre).toBe(D.codCategoria);
+      expect(gDbSubida!.codIcono).toBeNull();
+
+      // Los movimientos no se tocan (RF-161)
+      const movDespuesSubir = await prisma.movimiento.findUnique({ where: { codPublico: movG.codPublico } });
+      expect(movDespuesSubir!.codCategoria).toBe(G.codCategoria);
+
+      // PASO 2: Mover hacia ABAJO: D (y su descendiente G) vuelve bajo R (nivel 1)
+      const resBajar = await fetch(`${baseUrl}/categorias/propias/${D.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: R.codCategoria }),
+      });
+      expect(resBajar.status).toBe(200);
+
+      // Comprobación directa en base de datos
+      const dDbBajada = await prisma.categoria.findUnique({ where: { codCategoria: D.codCategoria } });
+      const gDbBajada = await prisma.categoria.findUnique({ where: { codCategoria: G.codCategoria } });
+      expect(dDbBajada!.nivel).toBe(2);
+      expect(dDbBajada!.codPadre).toBe(R.codCategoria);
+      expect(dDbBajada!.codIcono).toBeNull();
+
+      expect(gDbBajada!.nivel).toBe(3);
+      expect(gDbBajada!.codPadre).toBe(D.codCategoria);
+      expect(gDbBajada!.codIcono).toBeNull();
+
+      // Los movimientos siguen sin tocarse
+      const movDespuesBajar = await prisma.movimiento.findUnique({ where: { codPublico: movG.codPublico } });
+      expect(movDespuesBajar!.codCategoria).toBe(G.codCategoria);
     });
   });
 });

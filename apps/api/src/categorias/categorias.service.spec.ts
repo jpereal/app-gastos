@@ -171,6 +171,9 @@ describe('T155 y T157 · CategoriasService', () => {
 
       expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codCategoria, {
         dscCategoria: 'Nombre nuevo',
+        codPadre: null,
+        nivel: 1,
+        codIcono: 1,
       });
       expect(resultado).toEqual(ramaMock);
     });
@@ -193,6 +196,218 @@ describe('T155 y T157 · CategoriasService', () => {
       ).rejects.toMatchObject({
         response: {
           codigo: 'VALIDACION',
+        },
+      });
+    });
+  });
+
+  describe('T159 · actualizar (mover)', () => {
+    it('mueve una categoría a nivel 1 exigiendo codIcono y ajustando el nivel de descendientes', async () => {
+      const codPadreOriginal = 10000001;
+      const codCategoria = 10000002;
+      const codHija = 10000003;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Mover A Nivel 1',
+        codPadre: codPadreOriginal,
+        nivel: 2,
+        orden: 1,
+        codIcono: null,
+        activo: true,
+      });
+
+      const ramaMock: CategoriaPropia[] = [
+        {
+          codCategoria,
+          codPadre: codPadreOriginal,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Mover A Nivel 1',
+          orden: 1,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+        {
+          codCategoria: codHija,
+          codPadre: codCategoria,
+          tipoMovimiento: 'gasto',
+          nivel: 3,
+          dscCategoria: 'Hija Nivel 3',
+          orden: 1,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ];
+      txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
+
+      await service.actualizar(idUser, codCategoria, {
+        codPadre: null,
+        codIcono: 10,
+      });
+
+      // Raíz pasa a nivel 1 con su icono
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codCategoria, {
+        dscCategoria: 'Mover A Nivel 1',
+        codPadre: null,
+        nivel: 1,
+        codIcono: 10,
+      });
+
+      // Hija pasa de nivel 3 a nivel 2 (delta = -1)
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codHija, {
+        nivel: 2,
+      });
+    });
+
+    it('rechaza mover a nivel 1 sin codIcono', async () => {
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria: 10000002,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Subcat',
+        codPadre: 10000001,
+        nivel: 2,
+        orden: 1,
+        codIcono: null,
+        activo: true,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria: 10000002,
+          codPadre: 10000001,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Subcat',
+          orden: 1,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+
+      await expect(
+        service.actualizar(idUser, 10000002, { codPadre: null }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'El icono es obligatorio para categorías de nivel 1',
+        },
+      });
+    });
+
+    it('rechaza nueva madre que pertenezca a la propia rama', async () => {
+      const codCategoria = 10000001;
+      const codHija = 10000002;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raiz',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Raiz',
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+        {
+          codCategoria: codHija,
+          codPadre: codCategoria,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Hija',
+          orden: 1,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+
+      await expect(
+        service.actualizar(idUser, codCategoria, { codPadre: codHija }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La nueva madre no puede pertenecer a la propia rama',
+        },
+      });
+    });
+
+    it('rechaza superar el nivel 3 al mover una rama con descendientes', async () => {
+      const codCategoria = 10000001;
+      const codHija = 10000002;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raiz',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+      });
+
+      // Rama de 2 niveles (raíz nivel 1 + hija nivel 2 => altura = 1)
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Raiz',
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+        {
+          codCategoria: codHija,
+          codPadre: codCategoria,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Hija',
+          orden: 1,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+
+      // Madre destino en nivel 2: nuevoNivelRaiz = 3 -> 3 + 1 = 4 > 3 -> Rechazado
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: 200,
+        nivel: 2,
+        tipoMovimiento: 'gasto',
+        activo: true,
+      });
+
+      await expect(
+        service.actualizar(idUser, codCategoria, { codPadre: 200 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La rama no puede superar el nivel 3',
         },
       });
     });
