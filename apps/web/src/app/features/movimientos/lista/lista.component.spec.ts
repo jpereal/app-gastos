@@ -313,6 +313,59 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     });
   });
 
+  describe('Agrupación por día en la lista (T151, RF-068, RF-069, DESIGN.md §12.4)', () => {
+    it('agrupa los movimientos por día en una tarjeta por día con cabecera h3 encima sin totales', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const cabeceras = el.querySelectorAll('h3');
+      expect(cabeceras.length).toBe(2);
+
+      expect(cabeceras[0].textContent?.trim()).toBe('15 oct 2026');
+      expect(cabeceras[1].textContent?.trim()).toBe('14 oct 2026');
+
+      // Las cabeceras no contienen ningún total del día (RF-068)
+      expect(cabeceras[0].textContent).not.toContain('€');
+      expect(cabeceras[1].textContent).not.toContain('€');
+
+      // Cada día tiene su grupo/tarjeta
+      const grupo1 = el.querySelector('[data-testid="grupo-dia-2026-10-15"]');
+      const grupo2 = el.querySelector('[data-testid="grupo-dia-2026-10-14"]');
+      expect(grupo1).toBeDefined();
+      expect(grupo2).toBeDefined();
+    });
+
+    it('un día partido entre dos bloques se pinta en un solo grupo bajo la misma cabecera (RF-069, criterio T151)', () => {
+      // Supongamos que llega un tercer movimiento con fecha 2026-10-14 (mismo día que el segundo)
+      const tercerMovimiento: Movimiento = {
+        ...MOVIMIENTOS_PRUEBA[1],
+        codPublico: '33333333-3333-4333-8333-333333333333',
+        dscMovimiento: 'Segundo movimiento del mismo día',
+        fechaMovimiento: '2026-10-14',
+      };
+
+      mockMovimientos.set([...MOVIMIENTOS_PRUEBA, tercerMovimiento]);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const cabeceras = el.querySelectorAll('h3');
+      // Siguen siendo solo 2 cabeceras (15 oct 2026 y 14 oct 2026), no se repite
+      expect(cabeceras.length).toBe(2);
+      expect(cabeceras[0].textContent?.trim()).toBe('15 oct 2026');
+      expect(cabeceras[1].textContent?.trim()).toBe('14 oct 2026');
+
+      // El grupo del día 14 contiene ambos movimientos en la misma tarjeta
+      const grupoDia14 = el.querySelector('[data-testid="grupo-dia-2026-10-14"]');
+      const itemsDia14 = grupoDia14?.querySelectorAll('[data-testid^="movimiento-item-"]');
+      expect(itemsDia14?.length).toBe(2);
+    });
+
+    it('la cabecera de la sección es h2 para mantener jerarquía correcta con los h3 de día (RF-069)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const h2 = el.querySelector('h2');
+      expect(h2).toBeDefined();
+      expect(h2?.textContent?.trim()).toBe('Últimos movimientos');
+    });
+  });
+
   it('muestra estado vacío con bienvenida «Sin movimientos», deshabilitando búsqueda y filtros (T144, RF-040, RF-041, RF-042)', () => {
     mockMovimientos.set([]);
     mockEstaVacio.set(true);
