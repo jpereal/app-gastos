@@ -222,34 +222,96 @@ describe('MovimientosStore (T069, T129)', () => {
     });
   });
 
-  describe('Carga de indicadores (RF-030 a RF-033)', () => {
-    it('cargarResumen() suma exactamente los periodos y selecciona el mes en curso', async () => {
-      const hoy = new Date();
-      const anio = hoy.getFullYear();
-      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-      const mesActualKey = `${anio}-${mes}`;
-
-      const mockResumen: Resumen = {
-        codMoneda: 'EUR',
+  function responderResumen(
+    mes: { ingresos?: string; gastos?: string; balance?: string } = {},
+    anio: { ingresos?: string; gastos?: string; balance?: string } = {},
+    codMoneda: string = 'EUR',
+  ): void {
+    const reqs = httpMock.match((r) =>
+      r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
+    );
+    let respondidoMes = false;
+    for (const req of reqs) {
+      const desde = req.request.params.get('desde') ?? '';
+      const hasta = req.request.params.get('hasta') ?? '';
+      const esMes =
+        !respondidoMes &&
+        desde.length === 10 &&
+        desde.slice(5, 7) === hasta.slice(5, 7) &&
+        desde.endsWith('-01');
+      if (esMes) {
+        respondidoMes = true;
+      }
+      const datos = esMes ? mes : anio;
+      req.flush({
+        codMoneda,
         periodos: [
-          { periodo: `${hoy.getFullYear()}-01`, total: '150.25' },
-          { periodo: mesActualKey, total: '85.50' },
+          {
+            periodo: 'total',
+            ingresos: datos.ingresos ?? '0.00',
+            gastos: datos.gastos ?? '0.00',
+            balance: datos.balance ?? '0.00',
+          },
         ],
-      };
+      });
+    }
+  }
 
-      const promesa = store.cargarResumen();
-      const req = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
-      expect(req.request.params.get('agrupar')).toBe('mes');
-      req.flush(mockResumen);
+  describe('Carga de indicadores (T138, RF-030 a RF-033, RF-036, RN-003, D-24)', () => {
+    it('cargarResumen() pide mes y año con agrupar=total y almacena ingresos, gastos y balance (RF-030, RF-036, D-24)', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date(2026, 9, 15, 12, 0)); // 15 de octubre de 2026
 
-      await promesa;
+        const promesa = store.cargarResumen();
+        const reqMes = httpMock.expectOne((r) =>
+          r.url.startsWith('http://localhost:3000/api/movimientos/resumen') &&
+          r.params.get('desde') === '2026-10-01' &&
+          r.params.get('hasta') === '2026-10-15' &&
+          r.params.get('agrupar') === 'total',
+        );
+        const reqAnio = httpMock.expectOne((r) =>
+          r.url.startsWith('http://localhost:3000/api/movimientos/resumen') &&
+          r.params.get('desde') === '2026-01-01' &&
+          r.params.get('hasta') === '2026-10-15' &&
+          r.params.get('agrupar') === 'total',
+        );
 
-      // 150.25 + 85.50 = 235.75
-      expect(store.acumuladoAnio()).toBe('235.75');
-      expect(store.acumuladoMes()).toBe('85.50');
-      expect(store.codMoneda()).toBe('EUR');
+        reqMes.flush({
+          codMoneda: 'EUR',
+          periodos: [
+            { periodo: 'total', ingresos: '1200.00', gastos: '450.00', balance: '750.00' },
+          ],
+        });
+        reqAnio.flush({
+          codMoneda: 'EUR',
+          periodos: [
+            { periodo: 'total', ingresos: '15000.00', gastos: '9000.00', balance: '6000.00' },
+          ],
+        });
+
+        await promesa;
+
+        expect(store.resumenMes()).toEqual({
+          ingresos: '1200.00',
+          gastos: '450.00',
+          balance: '750.00',
+        });
+        expect(store.resumenAnio()).toEqual({
+          ingresos: '15000.00',
+          gastos: '9000.00',
+          balance: '6000.00',
+        });
+        expect(store.ingresosMes()).toBe('1200.00');
+        expect(store.gastosMes()).toBe('450.00');
+        expect(store.balanceMes()).toBe('750.00');
+        expect(store.ingresosAnio()).toBe('15000.00');
+        expect(store.gastosAnio()).toBe('9000.00');
+        expect(store.balanceAnio()).toBe('6000.00');
+        expect(store.codMoneda()).toBe('EUR');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('cargarResumen() fija acumulados en 0.00 si la respuesta viene sin periodos (RF-032)', async () => {
@@ -259,43 +321,65 @@ describe('MovimientosStore (T069, T129)', () => {
       };
 
       const promesa = store.cargarResumen();
-      const req = httpMock.expectOne((r) =>
+      const reqs = httpMock.match((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
       );
-      req.flush(mockResumen);
+      expect(reqs).toHaveLength(2);
+      reqs[0].flush(mockResumen);
+      reqs[1].flush(mockResumen);
 
       await promesa;
 
-      expect(store.acumuladoAnio()).toBe('0.00');
-      expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.resumenMes()).toEqual({
+        ingresos: '0.00',
+        gastos: '0.00',
+        balance: '0.00',
+      });
+      expect(store.resumenAnio()).toEqual({
+        ingresos: '0.00',
+        gastos: '0.00',
+        balance: '0.00',
+      });
       expect(store.errorResumen()).toBeNull();
     });
 
-    it('cargarResumen() calcula el rango anual y mensual con el reloj local del dispositivo (EM-033)', async () => {
+    it('cargarResumen() calcula el rango anual y mensual con el reloj local del dispositivo (RN-003, EM-033)', async () => {
       vi.useFakeTimers();
       try {
-        vi.setSystemTime(new Date(2026, 2, 31, 23, 30));
+        vi.setSystemTime(new Date(2026, 2, 31, 23, 30)); // 31 de marzo de 2026
 
         const promesa = store.cargarResumen();
-        const req = httpMock.expectOne((r) =>
-          r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
+        const reqMes = httpMock.expectOne((r) =>
+          r.url.startsWith('http://localhost:3000/api/movimientos/resumen') &&
+          r.params.get('desde') === '2026-03-01' &&
+          r.params.get('hasta') === '2026-03-31' &&
+          r.params.get('agrupar') === 'total',
         );
-        expect(req.request.params.get('desde')).toBe('2026-01-01');
-        expect(req.request.params.get('hasta')).toBe('2026-03-31');
-        expect(req.request.params.get('agrupar')).toBe('mes');
+        const reqAnio = httpMock.expectOne((r) =>
+          r.url.startsWith('http://localhost:3000/api/movimientos/resumen') &&
+          r.params.get('desde') === '2026-01-01' &&
+          r.params.get('hasta') === '2026-03-31' &&
+          r.params.get('agrupar') === 'total',
+        );
 
-        req.flush({
+        reqMes.flush({
           codMoneda: 'EUR',
           periodos: [
-            { periodo: '2026-01', total: '10.00' },
-            { periodo: '2026-02', total: '20.00' },
-            { periodo: '2026-03', total: '30.00' },
+            { periodo: 'total', ingresos: '100.00', gastos: '30.00', balance: '70.00' },
+          ],
+        });
+        reqAnio.flush({
+          codMoneda: 'EUR',
+          periodos: [
+            { periodo: 'total', ingresos: '500.00', gastos: '60.00', balance: '440.00' },
           ],
         });
         await promesa;
 
-        expect(store.acumuladoMes()).toBe('30.00');
-        expect(store.acumuladoAnio()).toBe('60.00');
+        expect(store.gastosMes()).toBe('30.00');
+        expect(store.gastosAnio()).toBe('60.00');
+        expect(store.balanceMes()).toBe('70.00');
+        expect(store.balanceAnio()).toBe('440.00');
       } finally {
         vi.useRealTimers();
       }
@@ -303,10 +387,15 @@ describe('MovimientosStore (T069, T129)', () => {
 
     it('cargarResumen() expone errorResumen ante un fallo HTTP sin falsear con 0.00 (H-01)', async () => {
       const promesa = store.cargarResumen();
-      const req = httpMock.expectOne((r) =>
+      const reqs = httpMock.match((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
       );
-      req.flush(
+      expect(reqs).toHaveLength(2);
+      reqs[0].flush(
+        { codigo: 'ERROR_INTERNO', mensaje: 'Fallo' },
+        { status: 500, statusText: 'Internal Server Error' },
+      );
+      reqs[1].flush(
         { codigo: 'ERROR_INTERNO', mensaje: 'Fallo' },
         { status: 500, statusText: 'Internal Server Error' },
       );
@@ -319,27 +408,32 @@ describe('MovimientosStore (T069, T129)', () => {
 
     it('reintentarResumen() permite reintentar la carga y limpia el error previo (H-01)', async () => {
       const p1 = store.cargarResumen();
-      const r1 = httpMock.expectOne((r) =>
+      const reqs1 = httpMock.match((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
       );
-      r1.flush({}, { status: 500, statusText: 'Error' });
+      expect(reqs1).toHaveLength(2);
+      reqs1[0].flush({}, { status: 500, statusText: 'Error' });
+      reqs1[1].flush({}, { status: 500, statusText: 'Error' });
       await p1;
       expect(store.errorResumen()).toBe('No se han podido cargar los indicadores.');
 
       const p2 = store.reintentarResumen();
-      const r2 = httpMock.expectOne((r) =>
+      const reqs2 = httpMock.match((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
       );
-      const hoy2 = new Date();
-      const mesKey = `${hoy2.getFullYear()}-${String(hoy2.getMonth() + 1).padStart(2, '0')}`;
-      r2.flush({
+      expect(reqs2).toHaveLength(2);
+      reqs2[0].flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: mesKey, total: '50.00' }],
+        periodos: [{ periodo: 'total', ingresos: '100.00', gastos: '50.00', balance: '50.00' }],
+      });
+      reqs2[1].flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: 'total', ingresos: '300.00', gastos: '150.00', balance: '150.00' }],
       });
       await p2;
 
       expect(store.errorResumen()).toBeNull();
-      expect(store.acumuladoMes()).toBe('50.00');
+      expect(store.balanceMes()).toBe('50.00');
     });
   });
 
@@ -361,18 +455,11 @@ describe('MovimientosStore (T069, T129)', () => {
       postReq.flush(MOVIMIENTO_PRUEBA_1);
       await Promise.resolve();
 
-      const resumenReq = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
+      responderResumen({ gastos: '12.50' }, { gastos: '12.50' });
       const listaReq = httpMock.expectOne((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos') &&
         r.params.get('desplazamiento') === '0',
       );
-
-      resumenReq.flush({
-        codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', total: '12.50' }],
-      });
       listaReq.flush({
         total: 1,
         desplazamiento: 0,
@@ -405,20 +492,13 @@ describe('MovimientosStore (T069, T129)', () => {
       postReq.flush({ ...MOVIMIENTO_PRUEBA_1, valueMovimiento: '20.00' });
       await Promise.resolve();
 
-      const resumenReq = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
+      responderResumen({ gastos: '20.00' }, { gastos: '20.00' });
       const listaReq = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
           r.params.get('desplazamiento') === '0',
       );
-
-      resumenReq.flush({
-        codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', total: '20.00' }],
-      });
       listaReq.flush({
         total: 1,
         desplazamiento: 0,
@@ -450,22 +530,13 @@ describe('MovimientosStore (T069, T129)', () => {
       patchReq.flush({ ...MOVIMIENTO_PRUEBA_1, valueMovimiento: '50.00', dscMovimiento: 'Modificado' });
       await Promise.resolve();
 
-      const resumenReq = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
+      responderResumen({ gastos: '50.00' }, { gastos: '50.00' });
       const listaReq = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
           r.params.get('desplazamiento') === '0',
       );
-
-      const hoy3 = new Date();
-      const mesKey3 = `${hoy3.getFullYear()}-${String(hoy3.getMonth() + 1).padStart(2, '0')}`;
-      resumenReq.flush({
-        codMoneda: 'EUR',
-        periodos: [{ periodo: mesKey3, total: '50.00' }],
-      });
       listaReq.flush({
         total: 1,
         desplazamiento: 0,
@@ -477,7 +548,7 @@ describe('MovimientosStore (T069, T129)', () => {
       expect(res.valueMovimiento).toBe('50.00');
       expect(store.busqueda()).toBe('');
       expect(store.tieneFiltrosActivos()).toBe(false);
-      expect(store.acumuladoMes()).toBe('50.00');
+      expect(store.gastosMes()).toBe('50.00');
     });
 
     it('eliminarMovimiento() elimina el movimiento, limpia filtros y recarga indicadores y lista (RF-066, RF-094 a RF-096, RF-136)', async () => {
@@ -493,20 +564,13 @@ describe('MovimientosStore (T069, T129)', () => {
       deleteReq.flush(null);
       await Promise.resolve();
 
-      const resumenReq = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
+      responderResumen();
       const listaReq = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
           r.params.get('desplazamiento') === '0',
       );
-
-      resumenReq.flush({
-        codMoneda: 'EUR',
-        periodos: [],
-      });
       listaReq.flush({
         total: 0,
         desplazamiento: 0,
@@ -517,7 +581,7 @@ describe('MovimientosStore (T069, T129)', () => {
       await p2;
       expect(store.busqueda()).toBe('');
       expect(store.tieneFiltrosActivos()).toBe(false);
-      expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.gastosMes()).toBe('0.00');
     });
   });
 
@@ -545,23 +609,69 @@ describe('MovimientosStore (T069, T129)', () => {
     });
 
     it('limpiarFiltros() restablece todos los filtros a sus valores vacíos', async () => {
-      const p1 = store.establecerFiltros({ busqueda: 'super' });
-      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      const p1 = store.establecerFiltros({ busqueda: 'super', tipo: 'gasto' });
+      const r1 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/movimientos' &&
+          r.params.get('tipo') === 'gasto',
+      );
       r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
       await p1;
       expect(store.tieneFiltrosActivos()).toBe(true);
+      expect(store.tipo()).toBe('gasto');
 
       const p2 = store.limpiarFiltros();
       const r2 = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
+          !r.params.has('tipo') &&
           r.params.get('desplazamiento') === '0',
       );
       r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
       await p2;
 
       expect(store.busqueda()).toBe('');
+      expect(store.tipo()).toBeNull();
+      expect(store.tieneFiltrosActivos()).toBe(false);
+    });
+
+    it('establecerTipo() fija el filtro de tipo y reinicia la lista (T138, RF-045, RF-055)', async () => {
+      const p1 = store.establecerTipo('gasto');
+      const r1 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/movimientos' &&
+          r.params.get('tipo') === 'gasto' &&
+          r.params.get('desplazamiento') === '0',
+      );
+      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p1;
+
+      expect(store.tipo()).toBe('gasto');
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      const p2 = store.establecerTipo('ingreso');
+      const r2 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/movimientos' &&
+          r.params.get('tipo') === 'ingreso',
+      );
+      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p2;
+
+      expect(store.tipo()).toBe('ingreso');
+      expect(store.tieneFiltrosActivos()).toBe(true);
+
+      const p3 = store.establecerTipo(null);
+      const r3 = httpMock.expectOne(
+        (r) =>
+          r.url === 'http://localhost:3000/api/movimientos' &&
+          !r.params.has('tipo'),
+      );
+      r3.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      await p3;
+
+      expect(store.tipo()).toBeNull();
       expect(store.tieneFiltrosActivos()).toBe(false);
     });
   });
@@ -790,27 +900,36 @@ describe('MovimientosStore (T069, T129)', () => {
       const pResumen1 = store.cargarResumen();
       const pResumen2 = store.cargarResumen();
 
-      const peticiones = httpMock.match((r) => r.url === 'http://localhost:3000/api/movimientos/resumen');
-      expect(peticiones).toHaveLength(2);
+      const peticiones = httpMock.match((r) =>
+        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
+      );
+      expect(peticiones).toHaveLength(4);
 
-      const hoy = new Date();
-      const mesActualKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
-
-      peticiones[1].flush({
+      // Respondemos primero a la segunda llamada (generación 2)
+      peticiones[2].flush({
         codMoneda: 'USD',
-        periodos: [{ periodo: mesActualKey, total: '50.00' }],
+        periodos: [{ periodo: 'total', ingresos: '100.00', gastos: '50.00', balance: '50.00' }],
+      });
+      peticiones[3].flush({
+        codMoneda: 'USD',
+        periodos: [{ periodo: 'total', ingresos: '100.00', gastos: '50.00', balance: '50.00' }],
       });
       await pResumen2;
 
+      // Respondemos después a la primera llamada (generación 1, obsoleta)
       peticiones[0].flush({
         codMoneda: 'GBP',
-        periodos: [{ periodo: mesActualKey, total: '100.00' }],
+        periodos: [{ periodo: 'total', ingresos: '200.00', gastos: '100.00', balance: '100.00' }],
+      });
+      peticiones[1].flush({
+        codMoneda: 'GBP',
+        periodos: [{ periodo: 'total', ingresos: '200.00', gastos: '100.00', balance: '100.00' }],
       });
       await pResumen1;
 
       expect(store.codMoneda()).toBe('USD');
-      expect(store.acumuladoMes()).toBe('50.00');
-      expect(store.acumuladoAnio()).toBe('50.00');
+      expect(store.balanceMes()).toBe('50.00');
+      expect(store.gastosMes()).toBe('50.00');
       expect(store.cargandoResumen()).toBe(false);
     });
   });
@@ -840,13 +959,7 @@ describe('MovimientosStore (T069, T129)', () => {
       await pLista;
 
       const pResumen = store.cargarResumen();
-      const reqResumen = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos/resumen');
-      const hoy = new Date();
-      const mesKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
-      reqResumen.flush({
-        codMoneda: 'USD',
-        periodos: [{ periodo: mesKey, total: '75.00' }],
-      });
+      responderResumen({ gastos: '75.00', balance: '75.00' }, { gastos: '75.00' }, 'USD');
       await pResumen;
 
       const pFiltros = store.establecerFiltros({
@@ -1016,13 +1129,12 @@ describe('MovimientosStore (T069, T129)', () => {
       await Promise.resolve();
 
       const reqRecargaLista = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      const reqRecargaResumen = httpMock.expectOne((r) => r.url.startsWith('http://localhost:3000/api/movimientos/resumen'));
+      responderResumen();
 
       const pFiltros = store.establecerFiltros({ busqueda: 'taxi' });
       const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos' && r.params.get('busqueda') === 'taxi');
 
       reqRecargaLista.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
-      reqRecargaResumen.flush({ codMoneda: 'EUR', periodos: [] });
       await pEliminar;
 
       expect(store.cargando()).toBe(true);
@@ -1050,9 +1162,7 @@ describe('MovimientosStore (T069, T129)', () => {
       reqDelete.flush(null, { status: 204, statusText: 'No Content' });
       await Promise.resolve();
 
-      const reqRecargaResumen = httpMock.expectOne((r) =>
-        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
-      );
+      responderResumen();
       const reqRecargaLista = httpMock.expectOne(
         (r) => r.url === 'http://localhost:3000/api/movimientos' && !r.params.has('busqueda'),
       );
@@ -1060,10 +1170,6 @@ describe('MovimientosStore (T069, T129)', () => {
       reqFiltro.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
       await pFiltros;
 
-      reqRecargaResumen.flush({
-        codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', total: '0.00' }],
-      });
       reqRecargaLista.flush({
         total: 0,
         desplazamiento: 0,

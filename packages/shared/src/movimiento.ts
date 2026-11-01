@@ -91,9 +91,9 @@ export type Balance = string;
  */
 export interface PeriodoResumen {
   periodo: string;
-  ingresos?: Total;
-  gastos?: Total;
-  balance?: Balance;
+  ingresos: Total;
+  gastos: Total;
+  balance: Balance;
   total?: Total;
 }
 

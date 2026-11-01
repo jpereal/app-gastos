@@ -4,7 +4,6 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   ListaMovimientos,
-  ModoAgrupacion,
   Movimiento,
   MovimientoActualizacion,
   MovimientoEntrada,
@@ -17,13 +16,28 @@ import { obtenerFechaHoy } from '../../shared/fechas';
 
 export interface MovimientosFiltrosEntrada {
   busqueda?: string;
-  tipo?: TipoMovimiento;
+  tipo?: TipoMovimiento | null;
   categoria_n1?: number | null;
   categoria_n2?: number | null;
   categoria_n3?: number | null;
   desde?: string | null;
   hasta?: string | null;
 }
+
+/**
+ * Totales acumulados de ingresos, gastos y balance devueltos por la base de datos (RF-030, RF-036, D-24).
+ */
+export interface ResumenTotales {
+  readonly ingresos: string;
+  readonly gastos: string;
+  readonly balance: string;
+}
+
+export const RESUMEN_TOTALES_VACIO: ResumenTotales = {
+  ingresos: '0.00',
+  gastos: '0.00',
+  balance: '0.00',
+};
 
 /**
  * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
@@ -91,14 +105,15 @@ export class MovimientosStore {
   private readonly cargandoInterno = signal<boolean>(false);
   private readonly errorInterno = signal<string | null>(null);
 
-  // Indicadores del panel
-  private readonly acumuladoAnioInterno = signal<string>('0.00');
-  private readonly acumuladoMesInterno = signal<string>('0.00');
+  // Indicadores del panel (RF-030, RF-036, D-24)
+  private readonly resumenMesInterno = signal<ResumenTotales>(RESUMEN_TOTALES_VACIO);
+  private readonly resumenAnioInterno = signal<ResumenTotales>(RESUMEN_TOTALES_VACIO);
   private readonly codMonedaInterno = signal<string>('EUR');
   private readonly cargandoResumenInterno = signal<boolean>(false);
   private readonly errorResumenInterno = signal<string | null>(null);
 
   // Filtros aplicados
+  private readonly tipoInterno = signal<TipoMovimiento | null>(null);
   private readonly busquedaInterno = signal<string>('');
   private readonly categoriaN1Interno = signal<number | null>(null);
   private readonly categoriaN2Interno = signal<number | null>(null);
@@ -119,12 +134,23 @@ export class MovimientosStore {
   readonly cargando = this.cargandoInterno.asReadonly();
   readonly error = this.errorInterno.asReadonly();
 
-  readonly acumuladoAnio = this.acumuladoAnioInterno.asReadonly();
-  readonly acumuladoMes = this.acumuladoMesInterno.asReadonly();
+  readonly resumenMes = this.resumenMesInterno.asReadonly();
+  readonly resumenAnio = this.resumenAnioInterno.asReadonly();
   readonly codMoneda = this.codMonedaInterno.asReadonly();
   readonly cargandoResumen = this.cargandoResumenInterno.asReadonly();
   readonly errorResumen = this.errorResumenInterno.asReadonly();
 
+  // Selectores individuales de importes (RF-030, RF-036)
+  readonly ingresosMes = computed(() => this.resumenMesInterno().ingresos);
+  readonly gastosMes = computed(() => this.resumenMesInterno().gastos);
+  readonly balanceMes = computed(() => this.resumenMesInterno().balance);
+  readonly ingresosAnio = computed(() => this.resumenAnioInterno().ingresos);
+  readonly gastosAnio = computed(() => this.resumenAnioInterno().gastos);
+  readonly balanceAnio = computed(() => this.resumenAnioInterno().balance);
+  readonly acumuladoMes = computed(() => this.resumenMesInterno().gastos);
+  readonly acumuladoAnio = computed(() => this.resumenAnioInterno().gastos);
+
+  readonly tipo = this.tipoInterno.asReadonly();
   readonly busqueda = this.busquedaInterno.asReadonly();
   readonly categoriaN1 = this.categoriaN1Interno.asReadonly();
   readonly categoriaN2 = this.categoriaN2Interno.asReadonly();
@@ -139,6 +165,7 @@ export class MovimientosStore {
 
   readonly tieneFiltrosActivos = computed(() => {
     return (
+      this.tipoInterno() !== null ||
       this.busquedaInterno().trim().length > 0 ||
       this.categoriaN1Interno() !== null ||
       this.categoriaN2Interno() !== null ||
@@ -158,7 +185,9 @@ export class MovimientosStore {
   });
 
   /**
-   * Carga el resumen de acumulados anual y mensual para el año en curso (RF-030 a RF-033).
+   * Carga el resumen de ingresos, gastos y balance para el mes y el año en curso (RF-030, RF-033, RF-036, RN-003, D-24).
+   * Realiza dos peticiones independientes con agrupar=total usando las fechas locales del dispositivo.
+   * La base de datos calcula los totales y el balance en SQL (Principio III, D-24).
    * Si la llamada falla, expone el error en errorResumen sin falsear los indicadores con 0.00 (H-01).
    */
   async cargarResumen(): Promise<void> {
@@ -169,41 +198,52 @@ export class MovimientosStore {
     const hoyLocal = obtenerFechaHoy();
     const anio = hoyLocal.slice(0, 4);
     const primerDiaAnio = `${anio}-01-01`;
-    const mesActualKey = hoyLocal.slice(0, 7);
+    const mes = hoyLocal.slice(0, 7);
+    const primerDiaMes = `${mes}-01`;
 
     try {
-      const modo: ModoAgrupacion = 'mes';
-      const params = new HttpParams()
+      const paramsMes = new HttpParams()
+        .set('desde', primerDiaMes)
+        .set('hasta', hoyLocal)
+        .set('agrupar', 'total');
+
+      const paramsAnio = new HttpParams()
         .set('desde', primerDiaAnio)
         .set('hasta', hoyLocal)
-        .set('agrupar', modo);
+        .set('agrupar', 'total');
 
-      const resumen = await firstValueFrom(
-        this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, { params }),
-      );
+      const [resumenMes, resumenAnio] = await Promise.all([
+        firstValueFrom(
+          this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
+            params: paramsMes,
+          }),
+        ),
+        firstValueFrom(
+          this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
+            params: paramsAnio,
+          }),
+        ),
+      ]);
 
       if (generacion !== this.generacionResumen) return;
 
-      this.codMonedaInterno.set(resumen.codMoneda);
-
-      if (!resumen.periodos || resumen.periodos.length === 0) {
-        this.acumuladoAnioInterno.set('0.00');
-        this.acumuladoMesInterno.set('0.00');
-        return;
-      }
-
-      // Suma exacta sin coma flotante de todos los periodos del año (Principio III)
-      const totalAnio = resumen.periodos.reduce(
-        (acumulado, p) => sumarCadenasImporte(acumulado, p.total ?? '0.00'),
-        '0.00',
+      this.codMonedaInterno.set(
+        resumenMes.codMoneda || resumenAnio.codMoneda || 'EUR',
       );
-      this.acumuladoAnioInterno.set(totalAnio);
 
-      // Periodo correspondiente al mes actual (si no hay movimientos en este mes, 0.00 por RF-032)
-      const periodoMes = resumen.periodos.find(
-        (p) => p.periodo === mesActualKey,
-      );
-      this.acumuladoMesInterno.set(periodoMes ? (periodoMes.total ?? '0.00') : '0.00');
+      const periodoMes = resumenMes.periodos?.[0];
+      this.resumenMesInterno.set({
+        ingresos: periodoMes?.ingresos ?? '0.00',
+        gastos: periodoMes?.gastos ?? '0.00',
+        balance: periodoMes?.balance ?? '0.00',
+      });
+
+      const periodoAnio = resumenAnio.periodos?.[0];
+      this.resumenAnioInterno.set({
+        ingresos: periodoAnio?.ingresos ?? '0.00',
+        gastos: periodoAnio?.gastos ?? '0.00',
+        balance: periodoAnio?.balance ?? '0.00',
+      });
     } catch {
       if (generacion !== this.generacionResumen) return;
       this.errorResumenInterno.set('No se han podido cargar los indicadores.');
@@ -395,12 +435,13 @@ export class MovimientosStore {
     this.cargandoInterno.set(false);
     this.errorInterno.set(null);
 
-    this.acumuladoAnioInterno.set('0.00');
-    this.acumuladoMesInterno.set('0.00');
+    this.resumenMesInterno.set(RESUMEN_TOTALES_VACIO);
+    this.resumenAnioInterno.set(RESUMEN_TOTALES_VACIO);
     this.codMonedaInterno.set('EUR');
     this.cargandoResumenInterno.set(false);
     this.errorResumenInterno.set(null);
 
+    this.tipoInterno.set(null);
     this.busquedaInterno.set('');
     this.categoriaN1Interno.set(null);
     this.categoriaN2Interno.set(null);
@@ -410,6 +451,7 @@ export class MovimientosStore {
   }
 
   private async reiniciarListaEIndicadores(): Promise<void> {
+    this.tipoInterno.set(null);
     this.busquedaInterno.set('');
     this.categoriaN1Interno.set(null);
     this.categoriaN2Interno.set(null);
@@ -421,9 +463,20 @@ export class MovimientosStore {
   }
 
   /**
+   * Actualiza el filtro de tipo y recarga el primer bloque (RF-045, RF-055).
+   */
+  establecerTipo(tipo: TipoMovimiento | null): Promise<void> {
+    this.tipoInterno.set(tipo);
+    return this.cargarPrimerBloque();
+  }
+
+  /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
   establecerFiltros(filtros: MovimientosFiltrosEntrada): Promise<void> {
+    if (filtros.tipo !== undefined) {
+      this.tipoInterno.set(filtros.tipo ?? null);
+    }
     if (filtros.busqueda !== undefined) {
       this.busquedaInterno.set(filtros.busqueda ?? '');
     }
@@ -450,6 +503,7 @@ export class MovimientosStore {
    * Limpia los filtros activos y recarga el primer bloque (RF-059).
    */
   limpiarFiltros(): Promise<void> {
+    this.tipoInterno.set(null);
     this.busquedaInterno.set('');
     this.categoriaN1Interno.set(null);
     this.categoriaN2Interno.set(null);
@@ -468,6 +522,9 @@ export class MovimientosStore {
       .set('desplazamiento', desplazamiento.toString())
       .set('limite', limite.toString());
 
+    if (this.tipoInterno() !== null) {
+      params = params.set('tipo', this.tipoInterno()!);
+    }
     if (this.busquedaInterno().trim().length > 0) {
       params = params.set('busqueda', this.busquedaInterno().trim());
     }
