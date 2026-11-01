@@ -75,18 +75,30 @@ describe('MovimientosController', () => {
     expect(resultado).toEqual(movimientoEsperado);
   });
 
-  it('resumen delega al servicio pasando idUser y parametros de consulta (RF-030)', async () => {
+  it('resumen delega al servicio pasando idUser y parametros de consulta (RF-030, T134)', async () => {
     const consulta = {
       desde: '2026-01-01',
       hasta: '2026-10-15',
       agrupar: 'mes' as const,
     };
 
-    const resumenEsperado = {
+    const resumenEsperado: Resumen = {
       codMoneda: 'EUR',
       periodos: [
-        { periodo: '2026-08', total: '150.00' },
-        { periodo: '2026-09', total: '200.00' },
+        {
+          periodo: '2026-08',
+          ingresos: '1000.00',
+          gastos: '150.00',
+          balance: '850.00',
+          total: '150.00',
+        },
+        {
+          periodo: '2026-09',
+          ingresos: '0.00',
+          gastos: '200.00',
+          balance: '-200.00',
+          total: '200.00',
+        },
       ],
     };
 

@@ -201,6 +201,20 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     expect(resumenAnio.periodos[0].total).toBe(totalEsperado);
   });
 
+  it('T134: GET /movimientos/resumen devuelve 400 VALIDACION ante un rango de fechas invertido (desde > hasta)', async () => {
+    const res = await fetch(
+      `${baseUrl}/movimientos/resumen?desde=2026-12-31&hasta=2026-01-01`,
+      {
+        headers: { Cookie: cookiesAuth },
+      },
+    );
+
+    expect(res.status).toBe(400);
+    const error = (await res.json()) as { codigo: string; mensaje: string };
+    expect(error.codigo).toBe('VALIDACION');
+    expect(error.mensaje).toBe('La fecha inicial no puede ser posterior a la fecha final');
+  });
+
   it('Principio III: cada gasto individual en el listado se serializa como cadena exacta con dos decimales', async () => {
     const res = await fetch(`${baseUrl}/movimientos?limite=100`, {
       headers: { Cookie: cookiesAuth },
