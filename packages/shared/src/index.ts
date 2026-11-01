@@ -17,3 +17,4 @@ export * from './api';
 export * from './catalogo';
 export * from './movimiento';
 export * from './icono';
+export * from './categoria';
