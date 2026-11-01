@@ -32,3 +32,8 @@ Thumbs.db
 comandos_docker.md
 .claude/
 
+# Flujo de agentes: skills del constructor, script del revisor e informes
+.agents/
+flujo-desarrollo/
+specs/002-gastos-V2/revisiones-v2/
+
