@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { ErrorAplicacionException } from '../common/error.filter';
+import { esFechaCalendarioValida } from '../common/fecha-validator';
 
 /**
  * Datos de entrada para codificar un cursor de paginación (D-20).
@@ -30,8 +31,7 @@ export interface CursorMovimiento {
   cod_publico: string;
 }
 
-const FECHA_REGEX = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
-const INSTANTE_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/;
+const INSTANTE_REGEX = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
 
@@ -68,7 +68,7 @@ export function codificarCursor(datos: DatosCursor): string {
 
 /**
  * Decodifica y valida un cursor en base64url (RF-053, RF-067, D-20).
- * Comprueba formato de fecha (YYYY-MM-DD), instante ISO y UUID v4.
+ * Comprueba formato de fecha real de calendario (YYYY-MM-DD), instante ISO válido y UUID v4.
  * Responde 400 VALIDACION ante cualquier cursor mal formado o manipulado, nunca 500.
  */
 export function decodificarCursor(cursor: string): CursorMovimiento {
@@ -113,7 +113,7 @@ export function decodificarCursor(cursor: string): CursorMovimiento {
   const createdAt = (obj['c'] ?? obj['created_at'] ?? obj['createdAt']) as unknown;
   const codPublico = (obj['p'] ?? obj['cod_publico'] ?? obj['codPublico']) as unknown;
 
-  if (typeof fecha !== 'string' || !FECHA_REGEX.test(fecha) || isNaN(Date.parse(fecha))) {
+  if (typeof fecha !== 'string' || !esFechaCalendarioValida(fecha)) {
     throw new ErrorAplicacionException(
       'VALIDACION',
       'La fecha del cursor de paginación no es válida',
@@ -121,7 +121,12 @@ export function decodificarCursor(cursor: string): CursorMovimiento {
     );
   }
 
-  if (typeof createdAt !== 'string' || !INSTANTE_REGEX.test(createdAt) || isNaN(Date.parse(createdAt))) {
+  if (
+    typeof createdAt !== 'string' ||
+    !INSTANTE_REGEX.test(createdAt) ||
+    !esFechaCalendarioValida(createdAt.slice(0, 10)) ||
+    isNaN(Date.parse(createdAt))
+  ) {
     throw new ErrorAplicacionException(
       'VALIDACION',
       'El instante de creación del cursor de paginación no es válido',

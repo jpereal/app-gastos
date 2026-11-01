@@ -117,6 +117,38 @@ describe('cursor de lista (D-20, RF-053, RF-067)', () => {
     expect(() => decodificarCursor(fechaInvalida)).toThrow(ErrorAplicacionException);
   });
 
+  it('rechaza cursor con fecha imposible en calendario (p. ej. 2026-02-31 o 2026-04-31) con 400 VALIDACION (H-01)', () => {
+    const fechaFebrero = Buffer.from(
+      JSON.stringify({
+        f: '2026-02-31',
+        c: '2026-02-28T10:15:30Z',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(fechaFebrero)).toThrow(ErrorAplicacionException);
+
+    const fechaAbril = Buffer.from(
+      JSON.stringify({
+        f: '2026-04-31',
+        c: '2026-04-30T10:15:30Z',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(fechaAbril)).toThrow(ErrorAplicacionException);
+
+    const instanteFebrero = Buffer.from(
+      JSON.stringify({
+        f: '2026-02-28',
+        c: '2026-02-31T10:15:30Z',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(instanteFebrero)).toThrow(ErrorAplicacionException);
+  });
+
   it('rechaza cursor con createdAt ausente o no ISO', () => {
     const sinInstante = Buffer.from(
       JSON.stringify({
