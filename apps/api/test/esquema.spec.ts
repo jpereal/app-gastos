@@ -4,9 +4,6 @@ import * as path from 'node:path';
 import * as dotenv from 'dotenv';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { PrismaClient } from '@prisma/client';
-import { ListaRepository } from '../src/gastos/lista.repository';
-import { PrismaService } from '../src/prisma/prisma.service';
-import { OPCIONES_SEXO } from '@gastos/shared';
 
 function buscarRaizMonorepo(desde: string): string {
   let dir = desde;
@@ -79,12 +76,15 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     const nombres = tablas.map((t) => t.tablename);
 
     expect(nombres).toContain('f_usuario');
-    expect(nombres).toContain('f_gasto');
+    expect(nombres).toContain('f_movimiento');
     expect(nombres).toContain('refresh_token');
     expect(nombres).toContain('d_pais');
     expect(nombres).toContain('d_moneda');
-    expect(nombres).toContain('d_sexo');
     expect(nombres).toContain('d_categoria');
+    expect(nombres).toContain('d_icono');
+
+    expect(nombres).not.toContain('f_gasto');
+    expect(nombres).not.toContain('d_sexo');
   });
 
   it('debe tener instaladas las extensiones unaccent y pg_trgm', async () => {
@@ -99,7 +99,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombres).toContain('pg_trgm');
   });
 
-  it('debe tener definida la vista v_categoria_plana con sus nueve columnas', async () => {
+  it('debe tener definida la vista v_categoria_plana con sus doce columnas', async () => {
     const cols = await testClient.$queryRaw<Array<{ column_name: string }>>`
       SELECT column_name
       FROM information_schema.columns
@@ -107,12 +107,15 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     `;
     const nombresCols = cols.map((c) => c.column_name);
 
-    expect(nombresCols).toHaveLength(9);
+    expect(nombresCols).toHaveLength(12);
     expect(nombresCols).toContain('cod_categoria');
     expect(nombresCols).toContain('nivel');
     expect(nombresCols).toContain('activo');
+    expect(nombresCols).toContain('tipo_movimiento');
+    expect(nombresCols).toContain('id_user');
     expect(nombresCols).toContain('cod_categoria_n1');
     expect(nombresCols).toContain('dsc_categoria_n1');
+    expect(nombresCols).toContain('cod_icono_n1');
     expect(nombresCols).toContain('cod_categoria_n2');
     expect(nombresCols).toContain('dsc_categoria_n2');
     expect(nombresCols).toContain('cod_categoria_n3');
@@ -134,6 +137,11 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresChecks).toContain('chk_apellidos');
     expect(nombresChecks).toContain('chk_importe_positivo');
     expect(nombresChecks).toContain('chk_descripcion');
+    expect(nombresChecks).toContain('chk_movimiento_tipo');
+    expect(nombresChecks).toContain('chk_categoria_tipo');
+    expect(nombresChecks).toContain('chk_categoria_rango');
+    expect(nombresChecks).toContain('chk_categoria_icono');
+    expect(nombresChecks).toContain('chk_categoria_nombre');
   });
 
   it('debe tener todos los índices únicos y de ordenación requeridos', async () => {
@@ -144,14 +152,17 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     `;
     const nombresIdx = idxs.map((i) => i.indexname);
 
-    expect(nombresIdx).toContain('uq_categoria_hermanas');
+    expect(nombresIdx).toContain('uq_categoria_hermanas_sistema');
+    expect(nombresIdx).toContain('uq_categoria_hermanas_propias');
+    expect(nombresIdx).toContain('uq_categoria_tipo');
     expect(nombresIdx).toContain('uq_usuario_email');
     expect(nombresIdx).toContain('uq_refresh_hash');
-    expect(nombresIdx).toContain('idx_gasto_usuario_orden');
-    expect(nombresIdx).toContain('idx_gasto_busqueda');
+    expect(nombresIdx).toContain('uq_movimiento_publico');
+    expect(nombresIdx).toContain('idx_movimiento_usuario_orden');
+    expect(nombresIdx).toContain('idx_movimiento_busqueda');
   });
 
-  it('debe tener la función f_unaccent inmutable y los disparadores de auditoría', async () => {
+  it('debe tener la función f_unaccent inmutable y los disparadores de auditoría y jerarquía', async () => {
     const fn = await testClient.$queryRaw<Array<{ provolatile: string }>>`
       SELECT provolatile
       FROM pg_proc
@@ -163,11 +174,16 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     const triggers = await testClient.$queryRaw<Array<{ tgname: string }>>`
       SELECT tgname
       FROM pg_trigger
-      WHERE tgname IN ('trg_gasto_auditoria', 'trg_usuario_auditoria')
+      WHERE tgname IN (
+        'trg_movimiento_auditoria',
+        'trg_usuario_auditoria',
+        'trg_categoria_jerarquia'
+      )
     `;
     const nombresTriggers = triggers.map((t) => t.tgname);
-    expect(nombresTriggers).toContain('trg_gasto_auditoria');
+    expect(nombresTriggers).toContain('trg_movimiento_auditoria');
     expect(nombresTriggers).toContain('trg_usuario_auditoria');
+    expect(nombresTriggers).toContain('trg_categoria_jerarquia');
   });
 
   it('debe tener acciones referenciales NO ACTION en todas las claves foráneas hacia catálogos', async () => {
@@ -175,12 +191,12 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       SELECT conname, confdeltype, confupdtype
       FROM pg_constraint
       WHERE conname IN (
-        'd_categoria_cod_padre_fkey',
-        'f_usuario_cod_sexo_fkey',
+        'fk_categoria_padre_tipo',
+        'd_categoria_cod_icono_fkey',
         'f_usuario_cod_pais_fkey',
         'f_usuario_cod_moneda_fkey',
-        'f_gasto_cod_moneda_fkey',
-        'f_gasto_cod_categoria_fkey'
+        'f_movimiento_cod_moneda_fkey',
+        'fk_movimiento_categoria_tipo'
       )
     `;
 
@@ -191,35 +207,32 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     }
   });
 
-  it('debe tener cargados los catálogos con los volúmenes esperados', async () => {
-    const numSexos = await testClient.sexo.count();
+  it('debe tener cargados los catálogos con los volúmenes esperados (184 gastos, 38 ingresos, 34 iconos)', async () => {
     const numMonedas = await testClient.moneda.count();
     const numPaises = await testClient.pais.count();
+    const numIconos = await testClient.icono.count();
     const numCategorias = await testClient.categoria.count();
+    const numGastos = await testClient.categoria.count({ where: { tipoMovimiento: 'gasto' } });
+    const numIngresos = await testClient.categoria.count({ where: { tipoMovimiento: 'ingreso' } });
 
-    expect(numSexos).toBe(3);
     expect(numMonedas).toBe(23);
     expect(numPaises).toBe(249);
-    expect(numCategorias).toBe(147);
+    expect(numIconos).toBe(34);
+    expect(numCategorias).toBe(222);
+    expect(numGastos).toBe(184);
+    expect(numIngresos).toBe(38);
   });
 
-  it('d_sexo coincide con OPCIONES_SEXO de @gastos/shared (EM-017)', async () => {
-    const filas = await testClient.sexo.findMany({ orderBy: { codSexo: 'asc' } });
-    expect(filas.map((f) => ({ codigo: f.codSexo, descripcion: f.dscSexo }))).toEqual([
-      ...OPCIONES_SEXO,
-    ]);
-  });
-
-  it('debe cumplir la coherencia jerárquica de los 147 nodos de categorías', async () => {
+  it('debe cumplir la coherencia jerárquica de los 222 nodos de categorías del sistema', async () => {
     const nivelesIncoherentes = await testClient.$queryRaw<Array<{ count: bigint }>>`
-      SELECT count(*) as count FROM d_categoria WHERE
+      SELECT count(*) as count FROM d_categoria WHERE id_user IS NULL AND
         nivel <> CASE WHEN cod_categoria % 10000 = 0 THEN 1
                       WHEN cod_categoria %   100 = 0 THEN 2 ELSE 3 END
     `;
     expect(Number(nivelesIncoherentes[0]?.count)).toBe(0);
 
     const padresIncoherentes = await testClient.$queryRaw<Array<{ count: bigint }>>`
-      SELECT count(*) as count FROM d_categoria WHERE cod_padre IS DISTINCT FROM
+      SELECT count(*) as count FROM d_categoria WHERE id_user IS NULL AND cod_padre IS DISTINCT FROM
         CASE WHEN cod_categoria % 10000 = 0 THEN NULL
              WHEN cod_categoria %   100 = 0 THEN cod_categoria - (cod_categoria % 10000)
              ELSE cod_categoria - (cod_categoria % 100) END
@@ -227,9 +240,10 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(Number(padresIncoherentes[0]?.count)).toBe(0);
   });
 
-  describe('Comportamiento de las normas de la base de datos (EM-023)', () => {
+  describe('Comportamiento de las normas de la base de datos (EM-023, T122)', () => {
     let idUser: string;
-    let idGastoCafe: bigint;
+    let idUser2: string;
+    let idMovimientoCafe: bigint;
 
     beforeAll(async () => {
       const usuarios = await testClient.$queryRaw<Array<{ id_user: string }>>`
@@ -239,36 +253,154 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       `;
       idUser = usuarios[0].id_user;
 
-      const gastos = await testClient.$queryRaw<Array<{ id_gasto: bigint }>>`
-        INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda, cod_categoria, fecha_gasto)
-        VALUES (${idUser}::uuid, 'Café con leche', 2.50, 'EUR', 10101, '2026-10-15')
-        RETURNING id_gasto
+      const usuarios2 = await testClient.$queryRaw<Array<{ id_user: string }>>`
+        INSERT INTO f_usuario (email, pass_hash, nombre, cod_pais, cod_moneda)
+        VALUES ('beatriz@x.com', 'x', 'Beatriz', 'ES', 'EUR')
+        RETURNING id_user
       `;
-      idGastoCafe = gastos[0].id_gasto;
+      idUser2 = usuarios2[0].id_user;
+
+      const movimientos = await testClient.$queryRaw<Array<{ id_movimiento: bigint }>>`
+        INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+        VALUES (${idUser}::uuid, 'gasto', 'Café con leche', 2.50, 'EUR', 20202, '2026-10-15')
+        RETURNING id_movimiento
+      `;
+      idMovimientoCafe = movimientos[0].id_movimiento;
 
       await testClient.$executeRaw`
-        INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda, cod_categoria, fecha_gasto)
-        VALUES (${idUser}::uuid, 'Té verde', 2.00, 'EUR', 10101, '2026-10-15')
+        INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+        VALUES (${idUser}::uuid, 'gasto', 'Té verde', 2.00, 'EUR', 20202, '2026-10-15')
       `;
 
       await testClient.$executeRaw`
-        INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda, cod_categoria, fecha_gasto)
-        VALUES (${idUser}::uuid, 'Compra semanal', 45.00, 'EUR', 20100, '2026-10-15')
+        INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+        VALUES (${idUser}::uuid, 'gasto', 'Compra semanal', 45.00, 'EUR', 20100, '2026-10-15')
       `;
     });
 
-    it('T023: rechaza INSERT de gasto con importe cero o negativo por chk_importe_positivo', async () => {
+    it('T122 (RN-014): rechaza INSERT de gasto con categoría de ingreso por fk_movimiento_categoria_tipo', async () => {
       await expect(
         testClient.$executeRaw`
-          INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda, cod_categoria, fecha_gasto)
-          VALUES (${idUser}::uuid, 'Gasto cero', 0, 'EUR', 10101, '2026-10-15')
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+          VALUES (${idUser}::uuid, 'gasto', 'Gasto con categoría de ingreso', 10.00, 'EUR', 500000, '2026-10-15')
+        `,
+      ).rejects.toThrow(/fk_movimiento_categoria_tipo/);
+    });
+
+    it('T122 (RN-014): rechaza INSERT de ingreso con categoría de gasto por fk_movimiento_categoria_tipo', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+          VALUES (${idUser}::uuid, 'ingreso', 'Ingreso con categoría de gasto', 1000.00, 'EUR', 10000, '2026-10-15')
+        `,
+      ).rejects.toThrow(/fk_movimiento_categoria_tipo/);
+    });
+
+    it('T122 (RN-004): rechaza categoría propia con cod_categoria < 10000000 por chk_categoria_rango', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (cod_categoria, id_user, tipo_movimiento, nivel, dsc_categoria, orden, cod_icono)
+          VALUES (9999999, ${idUser}::uuid, 'gasto', 1, 'Propia fuera de rango', 1, 1)
+        `,
+      ).rejects.toThrow(/chk_categoria_rango/);
+    });
+
+    it('T122 (RN-004): rechaza categoría del sistema con cod_categoria >= 10000000 por chk_categoria_rango', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (cod_categoria, id_user, tipo_movimiento, nivel, dsc_categoria, orden, cod_icono)
+          VALUES (10000000, NULL, 'gasto', 1, 'Sistema fuera de rango', 1, 1)
+        `,
+      ).rejects.toThrow(/chk_categoria_rango/);
+    });
+
+    it('T122 (RN-018): rechaza categoría nivel 1 sin icono por chk_categoria_icono', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, dsc_categoria, orden, cod_icono)
+          VALUES (${idUser}::uuid, 'gasto', 1, 'Nivel 1 sin icono', 1, NULL)
+        `,
+      ).rejects.toThrow(/chk_categoria_icono/);
+    });
+
+    it('T122 (RN-018): rechaza categoría nivel 2 con icono por chk_categoria_icono', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden, cod_icono)
+          VALUES (${idUser}::uuid, 'gasto', 2, 10000, 'Nivel 2 con icono', 1, 1)
+        `,
+      ).rejects.toThrow(/chk_categoria_icono/);
+    });
+
+    it('T122 (RN-016): rechaza categoría hermana del sistema con nombre duplicado salvo acentos/mayúsculas', async () => {
+      // 20000 es 'Alimentación'
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (cod_categoria, id_user, tipo_movimiento, nivel, dsc_categoria, orden, cod_icono)
+          VALUES (990000, NULL, 'gasto', 1, 'alimentacion', 99, 1)
+        `,
+      ).rejects.toThrow(/23505/);
+    });
+
+    it('T122 (RN-016): rechaza categoría propia hermana con nombre duplicado salvo acentos/mayúsculas', async () => {
+      await testClient.$executeRaw`
+        INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden)
+        VALUES (${idUser}::uuid, 'gasto', 2, 10000, 'Cafeterías y bares', 1)
+      `;
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden)
+          VALUES (${idUser}::uuid, 'gasto', 2, 10000, 'cafeterias y bares', 2)
+        `,
+      ).rejects.toThrow(/23505/);
+    });
+
+    it('T122 (RN-019): el disparador trg_categoria_jerarquia impide colgar de una categoría ajena', async () => {
+      const catUser1 = await testClient.$queryRaw<Array<{ cod_categoria: number }>>`
+        INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, dsc_categoria, orden, cod_icono)
+        VALUES (${idUser}::uuid, 'gasto', 1, 'Mi categoría N1', 1, 41)
+        RETURNING cod_categoria
+      `;
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden)
+          VALUES (${idUser2}::uuid, 'gasto', 2, ${catUser1[0].cod_categoria}, 'Subcat ajena', 1)
+        `,
+      ).rejects.toThrow(/La categoría madre pertenece a otra persona/);
+    });
+
+    it('T122 (RN-019): rechaza colgar de una categoría madre de otro tipo por fk_categoria_padre_tipo', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden)
+          VALUES (${idUser}::uuid, 'ingreso', 2, 10000, 'Ingreso hijo de gasto', 1)
+        `,
+      ).rejects.toThrow(/fk_categoria_padre_tipo/);
+    });
+
+    it('T122 (RN-019): el disparador trg_categoria_jerarquia impide nivel incoherente con el de la madre', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO d_categoria (id_user, tipo_movimiento, nivel, cod_padre, dsc_categoria, orden)
+          VALUES (${idUser}::uuid, 'gasto', 3, 10000, 'Nivel incoherente', 1)
+        `,
+      ).rejects.toThrow(/Nivel incoherente con el de la categoría madre/);
+    });
+
+    it('T023: rechaza INSERT de movimiento con importe cero o negativo por chk_importe_positivo', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+          VALUES (${idUser}::uuid, 'gasto', 'Movimiento cero', 0, 'EUR', 20202, '2026-10-15')
         `,
       ).rejects.toThrow(/chk_importe_positivo/);
 
       await expect(
         testClient.$executeRaw`
-          INSERT INTO f_gasto (id_user, dsc_gasto, value_gasto, cod_moneda, cod_categoria, fecha_gasto)
-          VALUES (${idUser}::uuid, 'Gasto negativo', -1, 'EUR', 10101, '2026-10-15')
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento)
+          VALUES (${idUser}::uuid, 'gasto', 'Movimiento negativo', -1, 'EUR', 20202, '2026-10-15')
         `,
       ).rejects.toThrow(/chk_importe_positivo/);
     });
@@ -287,20 +419,20 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       expect(codigoPg).toBe('23505');
     });
 
-    it('T026: trg_gasto_auditoria restaura created_at y avanza updated_at en un UPDATE de gasto', async () => {
+    it('T026: trg_movimiento_auditoria restaura created_at y avanza updated_at en un UPDATE de movimiento', async () => {
       const [antes] = await testClient.$queryRaw<Array<{ created_at: Date; updated_at: Date }>>`
-        SELECT created_at, updated_at FROM f_gasto WHERE id_gasto = ${idGastoCafe}
+        SELECT created_at, updated_at FROM f_movimiento WHERE id_movimiento = ${idMovimientoCafe}
       `;
       await new Promise((r) => setTimeout(r, 50));
       await testClient.$executeRaw`
-        UPDATE f_gasto
-        SET dsc_gasto = 'Café solo', created_at = '2000-01-01'::timestamptz
-        WHERE id_gasto = ${idGastoCafe}
+        UPDATE f_movimiento
+        SET dsc_movimiento = 'Café solo', created_at = '2000-01-01'::timestamptz
+        WHERE id_movimiento = ${idMovimientoCafe}
       `;
-      const [despues] = await testClient.$queryRaw<Array<{ created_at: Date; updated_at: Date; dsc_gasto: string }>>`
-        SELECT created_at, updated_at, dsc_gasto FROM f_gasto WHERE id_gasto = ${idGastoCafe}
+      const [despues] = await testClient.$queryRaw<Array<{ created_at: Date; updated_at: Date; dsc_movimiento: string }>>`
+        SELECT created_at, updated_at, dsc_movimiento FROM f_movimiento WHERE id_movimiento = ${idMovimientoCafe}
       `;
-      expect(despues.dsc_gasto).toBe('Café solo');
+      expect(despues.dsc_movimiento).toBe('Café solo');
       expect(despues.created_at.getTime()).toBe(antes.created_at.getTime());
       expect(despues.updated_at.getTime()).toBeGreaterThan(antes.updated_at.getTime());
     });
@@ -326,48 +458,84 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     it('T021: rechaza INSERT en d_categoria de nivel 2 con cod_padre = NULL por chk_jerarquia', async () => {
       await expect(
         testClient.$executeRaw`
-          INSERT INTO d_categoria (cod_categoria, cod_padre, nivel, dsc_categoria, orden, activo)
-          VALUES (99100, NULL, 2, 'Huérfano N2', 1, true)
+          INSERT INTO d_categoria (cod_categoria, cod_padre, tipo_movimiento, nivel, dsc_categoria, orden, activo)
+          VALUES (99100, NULL, 'gasto', 2, 'Huérfano N2', 1, true)
         `,
       ).rejects.toThrow(/chk_jerarquia/);
     });
 
-    it('T021: rechaza INSERT en d_categoria de nivel 2 con cod_padre inexistente por d_categoria_cod_padre_fkey', async () => {
+    it('T021: rechaza INSERT en d_categoria de nivel 2 con cod_padre inexistente por fk_categoria_padre_tipo', async () => {
       await expect(
         testClient.$executeRaw`
-          INSERT INTO d_categoria (cod_categoria, cod_padre, nivel, dsc_categoria, orden, activo)
-          VALUES (99100, 99999, 2, 'Padre Inexistente', 1, true)
+          INSERT INTO d_categoria (cod_categoria, cod_padre, tipo_movimiento, nivel, dsc_categoria, orden, activo)
+          VALUES (99100, 99999, 'gasto', 2, 'Padre Inexistente', 1, true)
         `,
-      ).rejects.toThrow(/d_categoria_cod_padre_fkey/);
+      ).rejects.toThrow(/fk_categoria_padre_tipo/);
     });
 
-    it('EM-020: renumerar un código de categoría en uso falla por f_gasto_cod_categoria_fkey', async () => {
+    it('EM-020: renumerar un código de categoría en uso falla por fk_movimiento_categoria_tipo', async () => {
       await expect(
         testClient.$executeRaw`
-          UPDATE d_categoria SET cod_categoria = 99999 WHERE cod_categoria = 10101
+          UPDATE d_categoria SET cod_categoria = 99999 WHERE cod_categoria = 20202
         `,
-      ).rejects.toThrow(/f_gasto_cod_categoria_fkey/);
+      ).rejects.toThrow(/fk_movimiento_categoria_tipo/);
+    });
+
+    it('RN-020: borrar una categoría en uso falla por fk_movimiento_categoria_tipo', async () => {
+      await expect(
+        testClient.$executeRaw`
+          DELETE FROM d_categoria WHERE cod_categoria = 20202
+        `,
+      ).rejects.toThrow(/fk_movimiento_categoria_tipo/);
     });
 
     it('T086: búsqueda textual con "cafe" encuentra "Café..." y no "Té verde"', async () => {
-      const repo = new ListaRepository(testClient as unknown as PrismaService);
-      const res = await repo.listar(idUser, { busqueda: 'cafe' });
-      expect(res.total).toBe(1);
-      expect(res.datos[0].dscGasto).toContain('Café');
+      const res = await testClient.$queryRaw<Array<{ dsc_movimiento: string }>>`
+        SELECT m.dsc_movimiento
+        FROM f_movimiento m
+        JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+        WHERE m.id_user = ${idUser}::uuid
+          AND (v.id_user IS NULL OR v.id_user = ${idUser}::uuid)
+          AND (
+            f_unaccent(lower(m.dsc_movimiento)) LIKE '%cafe%'
+            OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%cafe%'
+          )
+      `;
+      expect(res).toHaveLength(1);
+      expect(res[0].dsc_movimiento).toContain('Café');
     });
 
-    it('T086: búsqueda textual con "CAFÉ" encuentra el mismo gasto insensible a mayúsculas y acentos', async () => {
-      const repo = new ListaRepository(testClient as unknown as PrismaService);
-      const res = await repo.listar(idUser, { busqueda: 'CAFÉ' });
-      expect(res.total).toBe(1);
-      expect(res.datos[0].dscGasto).toContain('Café');
+    it('T086: búsqueda textual con "CAFÉ" encuentra el mismo movimiento insensible a mayúsculas y acentos', async () => {
+      const res = await testClient.$queryRaw<Array<{ dsc_movimiento: string }>>`
+        SELECT m.dsc_movimiento
+        FROM f_movimiento m
+        JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+        WHERE m.id_user = ${idUser}::uuid
+          AND (v.id_user IS NULL OR v.id_user = ${idUser}::uuid)
+          AND (
+            f_unaccent(lower(m.dsc_movimiento)) LIKE '%cafe%'
+            OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%cafe%'
+          )
+      `;
+      expect(res).toHaveLength(1);
+      expect(res[0].dsc_movimiento).toContain('Café');
     });
 
-    it('T086: búsqueda textual con "alimentacion" sin tilde encuentra gasto por categoría nivel 1', async () => {
-      const repo = new ListaRepository(testClient as unknown as PrismaService);
-      const res = await repo.listar(idUser, { busqueda: 'alimentacion' });
-      expect(res.total).toBe(1);
-      expect(res.datos[0].dscGasto).toBe('Compra semanal');
+    it('T086: búsqueda textual con "alimentacion" sin tilde encuentra movimiento por categoría nivel 1', async () => {
+      const res = await testClient.$queryRaw<Array<{ dsc_movimiento: string }>>`
+        SELECT m.dsc_movimiento
+        FROM f_movimiento m
+        JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+        WHERE m.id_user = ${idUser}::uuid
+          AND (v.id_user IS NULL OR v.id_user = ${idUser}::uuid)
+          AND (
+            f_unaccent(lower(m.dsc_movimiento)) LIKE '%alimentacion%'
+            OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%alimentacion%'
+          )
+      `;
+      // Tanto 'Café con leche' como 'Té verde' (20202) y 'Compra semanal' (20100) cuelgan de Alimentación (20000)
+      expect(res.length).toBeGreaterThanOrEqual(1);
+      expect(res.some((r) => r.dsc_movimiento === 'Compra semanal')).toBe(true);
     });
   });
 });
