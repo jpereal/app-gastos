@@ -24,8 +24,8 @@ model Moneda {
   simbolo   String  @map("simbolo")
   activo    Boolean @default(true) @map("activo")
 
-  usuarios Usuario[]
-  gastos   Gasto[]
+  usuarios    Usuario[]
+  movimientos Movimiento[]
 
   @@map("d_moneda")
 }
@@ -50,7 +50,7 @@ model Categoria {
   padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
   hijos Categoria[] @relation("JerarquiaCategoria")
 
-  gastos Gasto[]
+  movimientos Movimiento[]
 
   @@index([codPadre], map: "idx_categoria_padre")
   @@map("d_categoria")
@@ -72,29 +72,30 @@ model Usuario {
   sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo], onDelete: NoAction, onUpdate: NoAction)
   pais          Pais           @relation(fields: [codPais], references: [codPais], onDelete: NoAction, onUpdate: NoAction)
   moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
-  gastos        Gasto[]
+  movimientos   Movimiento[]
   refreshTokens RefreshToken[]
 
   @@map("f_usuario")
 }
 
-model Gasto {
-  idGasto      BigInt   @id @default(autoincrement()) @map("id_gasto")
-  idUser       String   @db.Uuid @map("id_user")
-  dscGasto     String   @map("dsc_gasto")
-  valueGasto   Decimal  @db.Decimal(12, 2) @map("value_gasto")
-  codMoneda    String   @db.Char(3) @map("cod_moneda")
-  codCategoria Int      @map("cod_categoria")
-  fechaGasto   DateTime @db.Date @map("fecha_gasto")
-  createdAt    DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
-  updatedAt    DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
+model Movimiento {
+  idMovimiento    BigInt   @id @default(autoincrement()) @map("id_movimiento")
+  idUser          String   @db.Uuid @map("id_user")
+  tipoMovimiento  String   @map("tipo_movimiento")
+  dscMovimiento   String   @map("dsc_movimiento")
+  valueMovimiento Decimal  @db.Decimal(12, 2) @map("value_movimiento")
+  codMoneda       String   @db.Char(3) @map("cod_moneda")
+  codCategoria    Int      @map("cod_categoria")
+  fechaMovimiento DateTime @db.Date @map("fecha_movimiento")
+  createdAt       DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
 
   usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
   moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
   categoria Categoria @relation(fields: [codCategoria], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([idUser, fechaGasto(sort: Desc), createdAt(sort: Desc), idGasto(sort: Desc)], map: "idx_gasto_usuario_orden")
-  @@map("f_gasto")
+  @@index([idUser, fechaMovimiento(sort: Desc), createdAt(sort: Desc), idMovimiento(sort: Desc)], map: "idx_movimiento_usuario_orden")
+  @@map("f_movimiento")
 }
 
 model RefreshToken {
