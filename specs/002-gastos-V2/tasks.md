@@ -288,7 +288,8 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 - [ ] **T159** · Mover una categoría propia
   `apps/api/src/categorias/` · Req: RF-161, RN-018, RN-019 · Dep: T158
-  ✓ Rechaza superar el nivel 3, cambiar de tipo, una madre desactivada y una madre de la propia rama; al pasar a nivel 1 exige `codIcono` y al dejarlo lo descarta y no lo admite; actualiza `cod_padre`, `nivel` y `cod_icono` de la raíz y el `nivel` de la rama; los movimientos no se tocan
+  *(Nota de revisión de T115, M-01: el disparador de jerarquía no vuelve a comprobar las hijas, así que la coherencia de la rama al mover depende de esta tarea; ver `data-model.md` §7.2. Se añade al criterio la prueba que lo comprueba)*
+  ✓ Rechaza superar el nivel 3, cambiar de tipo, una madre desactivada y una madre de la propia rama; al pasar a nivel 1 exige `codIcono` y al dejarlo lo descarta y no lo admite; actualiza `cod_padre`, `nivel` y `cod_icono` de la raíz y el `nivel` de la rama; los movimientos no se tocan. **Una prueba mueve una rama de tres niveles hacia arriba y hacia abajo y comprueba el `nivel` de cada descendiente en la base**
 
 - [ ] **T160** · Reactivar una categoría propia
   `apps/api/src/categorias/` · Req: RF-173 · Dep: T158

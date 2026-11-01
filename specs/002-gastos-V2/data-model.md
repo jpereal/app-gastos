@@ -8,7 +8,9 @@
 `decisiones-previas.md` y `data-model.md` v1.4.0 de la V1
 
 > **Cambios en 2.0.2** — §6: por qué la vista lleva un solo `activo`, el de la
-> propia categoría (M-04). Sin cambios de esquema.
+> propia categoría (M-04). §7.2: la coherencia de las hijas al mover la
+> garantiza el servicio y no el disparador, decidido tras la revisión de T115
+> (M-01). Sin cambios de esquema.
 >
 > **Cambios en 2.0.1** — §10: el valor por defecto de `cod_categoria` se declara
 > en `schema.prisma` con `autoincrement()` y no con `dbgenerated`, que hacía a
@@ -672,6 +674,15 @@ que el servicio dejó pasar algo que debía rechazar.
 rama en la misma transacción. Cada fila se valida al actualizarse, así que el
 servicio actualiza de arriba abajo: primero la raíz, después sus hijas y por
 último las nietas.
+
+**La coherencia de las hijas al mover la garantiza el servicio, no el
+disparador.** El disparador solo comprueba la fila que se inserta o actualiza:
+si el servicio cambiara el `nivel` de la raíz y no el de sus descendientes, la
+base no lo rechazaría. Se acepta así, decidido el 2026-11-01 (revisión de T115,
+M-01): T159 obliga a actualizar el `nivel` de toda la rama y su prueba lo
+comprueba. Reforzar el disparador para que valide también las hijas al final de
+la transacción exigiría un disparador de restricción diferido, más complejo,
+para un error que la propia tarea ya obliga a evitar.
 
 **Lo que el disparador no comprueba:** que la madre esté activa (RN-019). Esa
 regla solo aplica al crear y al mover, no a toda actualización, y la aplica el
