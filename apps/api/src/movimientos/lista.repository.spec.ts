@@ -190,4 +190,59 @@ describe('ListaRepository (T146, RF-050 a RF-053, RF-067, D-20)', () => {
     expect(valores).toContain('2026-10-31');
     expect(valores).toContain('alquiler');
   });
+
+  describe('T163 · Búsqueda y filtros con categorías propias (RF-054, RF-062, RF-065, RF-176, RN-013)', () => {
+    it('la consulta SQL une contra v_categoria_plana y filtra por la dueña (Principio I, RF-176)', async () => {
+      prismaMock.$queryRaw.mockResolvedValueOnce([]);
+
+      await repository.listar(idUsuario, { limite: 20 });
+
+      const llamada = prismaMock.$queryRaw.mock.calls[0];
+      const primerArg = llamada[0];
+      const sqlTexto = Array.isArray(primerArg)
+        ? primerArg.join(' ')
+        : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+      expect(sqlTexto).toContain('JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria');
+      expect(sqlTexto).toContain('(v.id_user IS NULL OR v.id_user =');
+      expect(sqlTexto).toContain('m.id_user =');
+    });
+
+    it('la condición de búsqueda SQL cubre descripción y niveles 1, 2 y 3 con f_unaccent y lower (RF-054, RF-065)', async () => {
+      prismaMock.$queryRaw.mockResolvedValueOnce([]);
+
+      await repository.listar(idUsuario, { busqueda: 'jardineria' });
+
+      const llamada = prismaMock.$queryRaw.mock.calls[0];
+      const primerArg = llamada[0];
+      const sqlTexto = Array.isArray(primerArg)
+        ? primerArg.join(' ')
+        : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+      expect(sqlTexto).toContain('f_unaccent(lower(m.dsc_movimiento)) LIKE');
+      expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n1)) LIKE');
+      expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n2)) LIKE');
+      expect(sqlTexto).toContain('f_unaccent(lower(v.dsc_categoria_n3)) LIKE');
+    });
+
+    it('los filtros por nivel usan v.cod_categoria_n1, n2 y n3 para incluir descendientes (RF-062, RN-013)', async () => {
+      prismaMock.$queryRaw.mockResolvedValueOnce([]);
+
+      await repository.listar(idUsuario, {
+        categoriaN1: 10000001,
+        categoriaN2: 10000002,
+        categoriaN3: 10000003,
+      });
+
+      const llamada = prismaMock.$queryRaw.mock.calls[0];
+      const primerArg = llamada[0];
+      const sqlTexto = Array.isArray(primerArg)
+        ? primerArg.join(' ')
+        : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+      expect(sqlTexto).toContain('v.cod_categoria_n1 =');
+      expect(sqlTexto).toContain('v.cod_categoria_n2 =');
+      expect(sqlTexto).toContain('v.cod_categoria_n3 =');
+    });
+  });
 });

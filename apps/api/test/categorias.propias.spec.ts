@@ -24,7 +24,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { CategoriaPropia } from '@gastos/shared';
+import type { CategoriaPropia, ListaMovimientos } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -1601,6 +1601,273 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
         },
       });
       expect(total).toBe(100);
+    });
+  });
+
+  describe('T163 · Búsqueda y filtros con categorías propias (RF-054, RF-062, RF-063, RF-065, RF-172, RF-175, RF-176, RN-013)', () => {
+    let catPropiaN1: { codCategoria: number };
+    let catPropiaN2: { codCategoria: number };
+    let catPropiaN3: { codCategoria: number };
+    let catPropiaDesactivada: { codCategoria: number };
+    let movN1: { codPublico: string };
+    let movN2: { codPublico: string };
+    let movN3: { codPublico: string };
+    let movDesactivada: { codPublico: string };
+
+    let catPropiaB: { codCategoria: number };
+
+    beforeAll(async () => {
+      await prisma.movimiento.deleteMany({ where: { idUser: { in: [idUserA, idUserB] } } });
+      await prisma.categoria.deleteMany({ where: { idUser: { in: [idUserA, idUserB] } } });
+
+      // 1. Árbol de 3 niveles para Usuario A:
+      catPropiaN1 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Jardinería y Huerto',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 43,
+          activo: true,
+        },
+      });
+
+      catPropiaN2 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Herramientas de Jardín',
+          codPadre: catPropiaN1.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      catPropiaN3 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Podadora Eléctrica',
+          codPadre: catPropiaN2.codCategoria,
+          nivel: 3,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // Categoría propia desactivada para Usuario A
+      catPropiaDesactivada = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Mascotas Antiguas',
+          codPadre: null,
+          nivel: 1,
+          orden: 2,
+          codIcono: 1,
+          activo: false,
+        },
+      });
+
+      // 2. Movimientos para Usuario A:
+      movN1 = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Abono orgánico café',
+          valueMovimiento: '15.50',
+          codMoneda: 'EUR',
+          codCategoria: catPropiaN1.codCategoria,
+          fechaMovimiento: new Date('2026-10-10T00:00:00.000Z'),
+        },
+      });
+
+      movN2 = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Rastrillo metálico',
+          valueMovimiento: '22.00',
+          codMoneda: 'EUR',
+          codCategoria: catPropiaN2.codCategoria,
+          fechaMovimiento: new Date('2026-10-11T00:00:00.000Z'),
+        },
+      });
+
+      movN3 = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Cuchilla repuesto para podar',
+          valueMovimiento: '35.00',
+          codMoneda: 'EUR',
+          codCategoria: catPropiaN3.codCategoria,
+          fechaMovimiento: new Date('2026-10-12T00:00:00.000Z'),
+        },
+      });
+
+      movDesactivada = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Pienso especial gato',
+          valueMovimiento: '18.00',
+          codMoneda: 'EUR',
+          codCategoria: catPropiaDesactivada.codCategoria,
+          fechaMovimiento: new Date('2026-10-13T00:00:00.000Z'),
+        },
+      });
+
+      // 3. Categoría propia y movimiento para Usuario B:
+      catPropiaB = await prisma.categoria.create({
+        data: {
+          idUser: idUserB,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Categoría Secreta B',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserB,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Confidencial B',
+          valueMovimiento: '99.00',
+          codMoneda: 'EUR',
+          codCategoria: catPropiaB.codCategoria,
+          fechaMovimiento: new Date('2026-10-14T00:00:00.000Z'),
+        },
+      });
+    });
+
+    afterAll(async () => {
+      await prisma.movimiento.deleteMany({ where: { idUser: { in: [idUserA, idUserB] } } });
+      await prisma.categoria.deleteMany({ where: { idUser: { in: [idUserA, idUserB] } } });
+    });
+
+    it('la búsqueda cubre la descripción y nombres de la categoría y todas sus ascendientes sin mayúsculas ni acentos (RF-054, RF-065)', async () => {
+      // 1. Búsqueda por nombre de ascendiente nivel 1 sin acento ("jardineria")
+      const resN1 = await fetch(`${baseUrl}/movimientos?busqueda=jardineria`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resN1.status).toBe(200);
+      const listaN1: ListaMovimientos = await resN1.json();
+      const codigosN1 = listaN1.datos.map((m) => m.codPublico);
+      expect(codigosN1).toContain(movN1.codPublico);
+      expect(codigosN1).toContain(movN2.codPublico);
+      expect(codigosN1).toContain(movN3.codPublico);
+      expect(codigosN1).not.toContain(movDesactivada.codPublico);
+
+      // 2. Búsqueda por nombre de ascendiente nivel 2 en mayúsculas ("HERRAMIENTAS")
+      const resN2 = await fetch(`${baseUrl}/movimientos?busqueda=HERRAMIENTAS`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resN2.status).toBe(200);
+      const listaN2: ListaMovimientos = await resN2.json();
+      const codigosN2 = listaN2.datos.map((m) => m.codPublico);
+      expect(codigosN2).not.toContain(movN1.codPublico);
+      expect(codigosN2).toContain(movN2.codPublico);
+      expect(codigosN2).toContain(movN3.codPublico);
+
+      // 3. Búsqueda por nombre de categoría hoja nivel 3 ("podadora")
+      const resN3 = await fetch(`${baseUrl}/movimientos?busqueda=podadora`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resN3.status).toBe(200);
+      const listaN3: ListaMovimientos = await resN3.json();
+      const codigosN3 = listaN3.datos.map((m) => m.codPublico);
+      expect(codigosN3).toEqual([movN3.codPublico]);
+
+      // 4. Búsqueda por descripción sin acento y en mayúsculas ("CAFE" para "Abono orgánico café")
+      const resDesc = await fetch(`${baseUrl}/movimientos?busqueda=CAFE`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resDesc.status).toBe(200);
+      const listaDesc: ListaMovimientos = await resDesc.json();
+      const codigosDesc = listaDesc.datos.map((m) => m.codPublico);
+      expect(codigosDesc).toEqual([movN1.codPublico]);
+    });
+
+    it('la búsqueda encuentra movimientos en categorías propias desactivadas (RF-054, RF-171)', async () => {
+      const res = await fetch(`${baseUrl}/movimientos?busqueda=mascotas`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(res.status).toBe(200);
+      const lista: ListaMovimientos = await res.json();
+      const codigos = lista.datos.map((m) => m.codPublico);
+      expect(codigos).toContain(movDesactivada.codPublico);
+    });
+
+    it('los filtros van contra las columnas de nivel de la vista e incluyen descendientes (RF-062, RN-013)', async () => {
+      // 1. Filtro nivel 1 incluye movimientos en nivel 1, 2 y 3
+      const resFiltroN1 = await fetch(`${baseUrl}/movimientos?categoria_n1=${catPropiaN1.codCategoria}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resFiltroN1.status).toBe(200);
+      const listaFiltroN1: ListaMovimientos = await resFiltroN1.json();
+      const codigosFiltroN1 = listaFiltroN1.datos.map((m) => m.codPublico);
+      expect(codigosFiltroN1).toHaveLength(3);
+      expect(codigosFiltroN1).toContain(movN1.codPublico);
+      expect(codigosFiltroN1).toContain(movN2.codPublico);
+      expect(codigosFiltroN1).toContain(movN3.codPublico);
+
+      // 2. Filtro nivel 2 incluye movimientos en nivel 2 y 3
+      const resFiltroN2 = await fetch(`${baseUrl}/movimientos?categoria_n2=${catPropiaN2.codCategoria}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resFiltroN2.status).toBe(200);
+      const listaFiltroN2: ListaMovimientos = await resFiltroN2.json();
+      const codigosFiltroN2 = listaFiltroN2.datos.map((m) => m.codPublico);
+      expect(codigosFiltroN2).toHaveLength(2);
+      expect(codigosFiltroN2).toContain(movN2.codPublico);
+      expect(codigosFiltroN2).toContain(movN3.codPublico);
+
+      // 3. Filtro nivel 3 incluye solo nivel 3
+      const resFiltroN3 = await fetch(`${baseUrl}/movimientos?categoria_n3=${catPropiaN3.codCategoria}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resFiltroN3.status).toBe(200);
+      const listaFiltroN3: ListaMovimientos = await resFiltroN3.json();
+      const codigosFiltroN3 = listaFiltroN3.datos.map((m) => m.codPublico);
+      expect(codigosFiltroN3).toEqual([movN3.codPublico]);
+    });
+
+    it('una categoría propia desactivada con movimientos se puede filtrar y devuelve sus movimientos (RF-172)', async () => {
+      const res = await fetch(`${baseUrl}/movimientos?categoria_n1=${catPropiaDesactivada.codCategoria}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(res.status).toBe(200);
+      const lista: ListaMovimientos = await res.json();
+      const codigos = lista.datos.map((m) => m.codPublico);
+      expect(codigos).toEqual([movDesactivada.codPublico]);
+    });
+
+    it('una categoría ajena en un filtro no devuelve nada (RF-176, Principio I)', async () => {
+      // Usuario A filtra por la categoría propia de Usuario B
+      const resAjenaA = await fetch(`${baseUrl}/movimientos?categoria_n1=${catPropiaB.codCategoria}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resAjenaA.status).toBe(200);
+      const listaAjenaA: ListaMovimientos = await resAjenaA.json();
+      expect(listaAjenaA.datos).toEqual([]);
+
+      // Usuario B filtra por la categoría propia de Usuario A
+      const resAjenaB = await fetch(`${baseUrl}/movimientos?categoria_n1=${catPropiaN1.codCategoria}`, {
+        headers: { Cookie: cookiesB },
+      });
+      expect(resAjenaB.status).toBe(200);
+      const listaAjenaB: ListaMovimientos = await resAjenaB.json();
+      expect(listaAjenaB.datos).toEqual([]);
     });
   });
 });

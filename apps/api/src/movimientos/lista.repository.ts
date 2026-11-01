@@ -19,9 +19,12 @@ export interface ParametrosListaMovimientos {
 }
 
 /**
- * Repositorio de consulta paginada de lista de movimientos por cursor (RF-050 a RF-053, RF-067, D-20).
- * Une contra v_categoria_plana, aplica ordenación determinista por los tres criterios
- * (fecha_movimiento DESC, created_at DESC, cod_publico DESC) y paginación por comparación de tupla.
+ * Repositorio de consulta paginada de lista de movimientos por cursor (RF-050 a RF-054, RF-062 a RF-065, RF-067, RF-172, RF-175, RF-176, RN-013, D-20, T146, T163).
+ * Une contra v_categoria_plana filtrando por la persona autenticada (Principio I, RF-176),
+ * permite búsqueda insensible a mayúsculas y acentos sobre la descripción y sobre los nombres
+ * de la categoría y todas sus ascendientes (activas o desactivadas, RF-054, RF-065),
+ * aplica filtros por niveles de la vista incluyendo descendientes (RF-062, RN-013),
+ * y ordena de forma determinista por los tres criterios con paginación por cursor.
  */
 @Injectable()
 export class ListaRepository {
