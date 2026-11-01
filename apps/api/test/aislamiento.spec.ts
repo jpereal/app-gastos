@@ -693,7 +693,6 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
         dscMovimiento: 'Gasto adulterado por usuario A',
           valueMovimiento: '0.01',
         }),

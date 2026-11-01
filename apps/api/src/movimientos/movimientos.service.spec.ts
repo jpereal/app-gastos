@@ -618,18 +618,26 @@ describe('MovimientosService', () => {
       expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
     });
 
-    it('al cambiar de tipo exige codCategoria del nuevo tipo con 400 VALIDACION si no se envía (RF-098)', async () => {
+    it('valida la categoría nueva contra el tipo actual del movimiento al actualizar (RF-092, plan.md §4.3)', async () => {
       movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
-
-      await expect(
-        service.actualizar(idUsuario, 'uuid-10', { tipoMovimiento: 'ingreso' }),
-      ).rejects.toMatchObject({
-        response: {
-          codigo: 'VALIDACION',
-          mensaje: 'Al cambiar el tipo de movimiento debe indicar una categoría del nuevo tipo',
-        },
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 20,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Restaurantes',
+        nivel: 2,
+        codPadre: 1,
+        orden: 2,
+        activo: true,
+        idUser: null,
       });
-      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+      movimientosRepoMock.actualizar.mockResolvedValue({
+        ...movimientoBase,
+        codCategoria: 20,
+      });
+
+      const res = await service.actualizar(idUsuario, 'uuid-10', { codCategoria: 20 });
+      expect(catalogosRepoMock.buscarCategoria).toHaveBeenCalledWith(20, idUsuario);
+      expect(res.codCategoria).toBe(20);
     });
 
     it('rechaza categoría inexistente o de otro tipo con 400 CATEGORIA_NO_VALIDA al actualizar (RF-092, plan.md §4.3)', async () => {

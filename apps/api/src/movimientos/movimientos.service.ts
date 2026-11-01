@@ -313,28 +313,12 @@ export class MovimientosService {
       }
     }
 
-    const tipoEfectivo = dto.tipoMovimiento ?? movimientoActual.tipoMovimiento;
-
-    if (dto.tipoMovimiento !== undefined && dto.tipoMovimiento !== movimientoActual.tipoMovimiento) {
-      // RF-098: Al cambiar el tipo, codCategoria es obligatorio y tiene que ser del nuevo tipo
-      if (dto.codCategoria === undefined) {
-        throw new ErrorAplicacionException(
-          'VALIDACION',
-          'Al cambiar el tipo de movimiento debe indicar una categoría del nuevo tipo',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
+    if (dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria) {
+      // RF-099: Si la categoría cambia, se valida según plan.md §4.3 contra el tipo actual del movimiento.
+      // El cambio de tipo de movimiento en edición se implementa en T175 (fase 13).
+      await this.validarCategoria(idUser, dto.codCategoria, movimientoActual.tipoMovimiento);
     }
 
-    if (dto.codCategoria !== undefined) {
-      // RF-099: Si la categoría cambia o el tipo cambia, se valida según plan.md §4.3
-      if (dto.codCategoria !== movimientoActual.codCategoria || dto.tipoMovimiento !== undefined) {
-        await this.validarCategoria(idUser, dto.codCategoria, tipoEfectivo);
-      }
-    }
-
-    const tipoCambia =
-      dto.tipoMovimiento !== undefined && dto.tipoMovimiento !== movimientoActual.tipoMovimiento;
     const dscCambia =
       dto.dscMovimiento !== undefined && dto.dscMovimiento.trim() !== movimientoActual.dscMovimiento;
     const importeCambia =
@@ -345,14 +329,11 @@ export class MovimientosService {
       dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria;
 
     // RF-093: Sin cambios reales, no se escribe y se devuelve el recurso existente
-    if (!tipoCambia && !dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
+    if (!dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
       return movimientoActual;
     }
 
     const cambios: DatosActualizarMovimiento = {};
-    if (tipoCambia) {
-      cambios.tipoMovimiento = dto.tipoMovimiento!;
-    }
     if (dscCambia) {
       cambios.dscMovimiento = dto.dscMovimiento!.trim();
     }
