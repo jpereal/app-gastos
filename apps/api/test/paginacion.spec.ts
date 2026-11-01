@@ -157,17 +157,19 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
     }
   });
 
-  it('altas, duplicados y bajas entre la carga de un bloque y el siguiente no repiten ni omiten movimientos preexistentes (RF-067, CE-010)', async () => {
+  it('con movimientos empatados en fecha y created_at, altas, duplicados y bajas entre bloques no repiten ni omiten movimientos preexistentes (RF-067, CE-010, H-01)', async () => {
     // Limpiamos los movimientos anteriores para este escenario
     await prisma.$executeRaw`DELETE FROM f_movimiento WHERE id_user = ${idUser}::uuid`;
 
-    const fechaBase = '2026-10-20';
-    const totalInicial = 40;
-    const movimientosIniciales: string[] = [];
+    const fechaGrupo = '2026-10-20';
+    const createdAtFijo = new Date('2026-10-20T12:00:00.000000Z');
+    const totalInicial = 50;
+    const movimientosIniciales = new Set<string>();
 
+    // 50 movimientos con la misma fecha y el mismo created_at exacto (desempate por cod_publico)
     for (let i = 1; i <= totalInicial; i++) {
       const codPublico = crypto.randomUUID();
-      movimientosIniciales.push(codPublico);
+      movimientosIniciales.add(codPublico);
 
       await prisma.$executeRaw`
         INSERT INTO f_movimiento (
@@ -178,12 +180,12 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
           ${idUser}::uuid,
           'gasto',
           ${`Movimiento base ${i}`},
-          5.00,
+          10.00,
           'EUR',
-          ${fechaBase}::date,
+          ${fechaGrupo}::date,
           10000,
-          NOW() - (${i} || ' minutes')::interval,
-          NOW() - (${i} || ' minutes')::interval
+          ${createdAtFijo}::timestamptz,
+          ${createdAtFijo}::timestamptz
         )
       `;
     }
@@ -198,77 +200,99 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
     expect(bloque1.siguienteCursor).not.toBeNull();
 
     const cursorBloque1 = bloque1.siguienteCursor!;
-    const idsBloque1 = new Set(bloque1.datos.map((m) => m.codPublico));
+    // El cursor del bloque 1 corresponde al 20º elemento (dentro del grupo empatado)
+    const filaCursor = bloque1.datos[19].codPublico;
+    const filaOtraMostrada = bloque1.datos[0].codPublico;
 
-    // 2. Intercalar mutaciones entre la carga del bloque 1 y del bloque 2:
-    // a) Alta de un nuevo movimiento más reciente (arriba del cursor)
-    const nuevoGastoArriba = crypto.randomUUID();
+    // 2. Intercalar mutaciones entre la carga del bloque 1 y los siguientes (D-25, H-01):
+    // a) Alta de un nuevo movimiento con forma real (fecha de hoy, created_at = NOW())
+    const nuevoGasto = crypto.randomUUID();
     await prisma.$executeRaw`
       INSERT INTO f_movimiento (
         cod_publico, id_user, tipo_movimiento, dsc_movimiento, value_movimiento,
         cod_moneda, fecha_movimiento, cod_categoria, created_at, updated_at
       ) VALUES (
-        ${nuevoGastoArriba}::uuid,
+        ${nuevoGasto}::uuid,
         ${idUser}::uuid,
         'gasto',
-        'Gasto intercalado nuevo arriba',
+        'Alta intercalada de hoy',
         25.00,
         'EUR',
-        '2026-10-25'::date,
+        '2026-10-28'::date,
         10000,
         NOW(),
         NOW()
       )
     `;
 
-    // b) Baja de un movimiento del primer bloque (que ya fue mostrado)
-    const movABorrar = bloque1.datos[0].codPublico;
-    await prisma.$executeRaw`
-      DELETE FROM f_movimiento WHERE cod_publico = ${movABorrar}::uuid AND id_user = ${idUser}::uuid
-    `;
-
-    // c) Duplicado / alta de otro movimiento con fecha anterior a los que quedan por mostrar
-    const duplicadoPosterior = crypto.randomUUID();
+    // b) Duplicado de un movimiento con forma real (D-25: fecha del grupo/dispositivo, created_at = NOW())
+    const duplicadoGasto = crypto.randomUUID();
     await prisma.$executeRaw`
       INSERT INTO f_movimiento (
         cod_publico, id_user, tipo_movimiento, dsc_movimiento, value_movimiento,
         cod_moneda, fecha_movimiento, cod_categoria, created_at, updated_at
       ) VALUES (
-        ${duplicadoPosterior}::uuid,
+        ${duplicadoGasto}::uuid,
         ${idUser}::uuid,
         'gasto',
-        'Gasto duplicado posterior',
-        5.00,
+        'Movimiento base 1 duplicado',
+        10.00,
         'EUR',
-        '2026-10-01'::date,
+        ${fechaGrupo}::date,
         10000,
-        NOW() - INTERVAL '30 days',
-        NOW() - INTERVAL '30 days'
+        NOW(),
+        NOW()
       )
     `;
 
-    // 3. Cargar el segundo bloque usando el cursor del primero
-    const resBloque2 = await fetch(
-      `${baseUrl}/movimientos?limite=20&cursor=${encodeURIComponent(cursorBloque1)}`,
-      { headers: { Cookie: cookiesAuth } },
+    // c) Baja de la fila que hace de cursor (el 20º elemento del bloque 1)
+    await prisma.$executeRaw`
+      DELETE FROM f_movimiento WHERE cod_publico = ${filaCursor}::uuid AND id_user = ${idUser}::uuid
+    `;
+
+    // d) Baja de otra fila del grupo ya mostrada en el bloque 1
+    await prisma.$executeRaw`
+      DELETE FROM f_movimiento WHERE cod_publico = ${filaOtraMostrada}::uuid AND id_user = ${idUser}::uuid
+    `;
+
+    // 3. Recorrer todos los bloques restantes usando el cursor hasta siguienteCursor = null
+    const todosRecopilados: Movimiento[] = [...bloque1.datos];
+    let cursorActual: string | null = cursorBloque1;
+
+    while (cursorActual !== null) {
+      const res = await fetch(
+        `${baseUrl}/movimientos?limite=20&cursor=${encodeURIComponent(cursorActual)}`,
+        { headers: { Cookie: cookiesAuth } },
+      );
+      expect(res.status).toBe(200);
+      const pagina = (await res.json()) as ListaMovimientos;
+      todosRecopilados.push(...pagina.datos);
+      cursorActual = pagina.siguienteCursor;
+    }
+
+    // 4. Comprobaciones de consistencia (RF-067, CE-010):
+    // Ningún movimiento se repite a lo largo de toda la paginación
+    const codigosVistos = new Set<string>();
+    for (const mov of todosRecopilados) {
+      expect(codigosVistos.has(mov.codPublico)).toBe(false);
+      codigosVistos.add(mov.codPublico);
+    }
+
+    // Todos los preexistentes que no se borraron aparecen exactamente una vez
+    const esperadosNoBorrados = [...movimientosIniciales].filter(
+      (id) => id !== filaCursor && id !== filaOtraMostrada,
     );
-    expect(resBloque2.status).toBe(200);
-    const bloque2 = (await resBloque2.json()) as ListaMovimientos;
+    expect(esperadosNoBorrados).toHaveLength(48); // 50 iniciales - 2 borrados
 
-    // Ningún movimiento del bloque 1 debe repetirse en el bloque 2 (RF-067)
-    for (const m of bloque2.datos) {
-      expect(idsBloque1.has(m.codPublico)).toBe(false);
+    for (const esperado of esperadosNoBorrados) {
+      expect(codigosVistos.has(esperado)).toBe(true);
     }
 
-    // Los 20 movimientos restantes del lote inicial que estaban después del cursor
-    // deben haber llegado íntegros sin omisiones (RF-067)
-    const idsBloque2 = new Set(bloque2.datos.map((m) => m.codPublico));
-    const restantesEsperados = movimientosIniciales.filter((id) => !idsBloque1.has(id));
-    expect(restantesEsperados).toHaveLength(20);
-
-    for (const esperado of restantesEsperados) {
-      expect(idsBloque2.has(esperado)).toBe(true);
-    }
+    // Las filas borradas del bloque 1 no vuelven a aparecer en los bloques siguientes
+    const bloquesSiguientes = todosRecopilados.slice(20);
+    const idsBloquesSiguientes = new Set(bloquesSiguientes.map((m) => m.codPublico));
+    expect(idsBloquesSiguientes.has(filaCursor)).toBe(false);
+    expect(idsBloquesSiguientes.has(filaOtraMostrada)).toBe(false);
   });
 
   it('un cursor manipulado o mal formado responde 400 VALIDACION, nunca 500 (D-20)', async () => {
