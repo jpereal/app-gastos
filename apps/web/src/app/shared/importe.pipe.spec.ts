@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CatalogosService } from '../core/catalogos.service';
 import { ImportePipe } from './importe.pipe';
 
-describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () => {
+describe('ImportePipe (T137, RF-039, Principio III, DESIGN.md §4, H-10, H-13)', () => {
   let pipe: ImportePipe;
 
   beforeEach(() => {
@@ -49,7 +49,7 @@ describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () =>
     expect(pipe.transform('999999999.99', 'EUR')).toBe('999.999.999,99\u00A0€');
   });
 
-  it('formatea cero correctamente', () => {
+  it('formatea cero correctamente sin signo cuando no se solicita', () => {
     expect(pipe.transform('0.00', 'EUR')).toBe('0,00\u00A0€');
     expect(pipe.transform('0', 'EUR')).toBe('0,00\u00A0€');
   });
@@ -75,9 +75,9 @@ describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () =>
     const numberSpy = vi.spyOn(globalThis, 'Number');
     const parseFloatSpy = vi.spyOn(globalThis, 'parseFloat');
 
-    const resultado = pipe.transform('1234567890123456.78', 'EUR');
+    const resultado = pipe.transform('1234567890123456.78', 'EUR', true);
 
-    expect(resultado).toBe('1.234.567.890.123.456,78\u00A0€');
+    expect(resultado).toBe('+1.234.567.890.123.456,78\u00A0€');
     expect(numberSpy).not.toHaveBeenCalled();
     expect(parseFloatSpy).not.toHaveBeenCalled();
 
@@ -90,5 +90,41 @@ describe('ImportePipe (RF-031, Principio III, DESIGN.md §4, H-10, H-13)', () =>
     expect(ImportePipe.formatearCifra('1234.50')).toBe('1.234,50');
     expect(ImportePipe.formatearCifra('0.00')).toBe('0,00');
     expect(ImportePipe.formatearCifra(null)).toBe('');
+  });
+
+  describe('Opción de signo (T137, RF-039)', () => {
+    it('muestra + si es positivo', () => {
+      expect(pipe.transform('1250.00', 'EUR', true)).toBe('+1.250,00\u00A0€');
+      expect(pipe.transform('0.01', 'EUR', true)).toBe('+0,01\u00A0€');
+      expect(ImportePipe.formatearCifra('1250.00', true)).toBe('+1.250,00');
+    });
+
+    it('muestra − (U+2212) si es negativo', () => {
+      expect(pipe.transform('-312.40', 'EUR', true)).toBe('−312,40\u00A0€');
+      expect(pipe.transform('-0.05', 'EUR', true)).toBe('−0,05\u00A0€');
+      expect(ImportePipe.formatearCifra('-312.40', true)).toBe('−312,40');
+      // Verifica que el carácter es estrictamente U+2212 (menos tipográfico)
+      expect(pipe.transform('-312.40', 'EUR', true).charCodeAt(0)).toBe(0x2212);
+    });
+
+    it('muestra sin signo si es cero (RF-039)', () => {
+      expect(pipe.transform('0.00', 'EUR', true)).toBe('0,00\u00A0€');
+      expect(pipe.transform('0', 'EUR', true)).toBe('0,00\u00A0€');
+      expect(pipe.transform('-0.00', 'EUR', true)).toBe('0,00\u00A0€');
+      expect(ImportePipe.formatearCifra('0.00', true)).toBe('0,00');
+      expect(ImportePipe.formatearCifra('-0.00', true)).toBe('0,00');
+    });
+
+    it('sin la opción de signo se comporta exactamente como en la V1', () => {
+      expect(pipe.transform('1250.00', 'EUR')).toBe('1.250,00\u00A0€');
+      expect(pipe.transform('1250.00', 'EUR', false)).toBe('1.250,00\u00A0€');
+      expect(ImportePipe.formatearCifra('1250.00')).toBe('1.250,00');
+      expect(ImportePipe.formatearCifra('1250.00', false)).toBe('1.250,00');
+    });
+
+    it('acepta la opción de signo mediante objeto de configuración o como segundo argumento boolean', () => {
+      expect(pipe.transform('50.00', { conSigno: true, moneda: 'USD' })).toBe('+50,00\u00A0$');
+      expect(pipe.transform('-50.00', true)).toBe('−50,00\u00A0€');
+    });
   });
 });

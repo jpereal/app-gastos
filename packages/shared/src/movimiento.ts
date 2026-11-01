@@ -87,13 +87,13 @@ export type Balance = string;
 
 /**
  * Acumulado de un periodo concreto dentro del resumen (openapi.yaml, RN-015, D-24).
- * En la fase 9 (T133) ingresos, gastos y balance pasan a ser obligatorios; total se mantiene opcional por retrocompatibilidad.
+ * En la fase 9 ingresos, gastos y balance se calculan en SQL (T133); total se mantiene opcional durante la transición.
  */
 export interface PeriodoResumen {
   periodo: string;
-  ingresos: Total;
-  gastos: Total;
-  balance: Balance;
+  ingresos?: Total;
+  gastos?: Total;
+  balance?: Balance;
   total?: Total;
 }
 

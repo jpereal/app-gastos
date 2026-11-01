@@ -3,8 +3,17 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 import { CatalogosService } from '../core/catalogos.service';
 
 /**
- * Pipe de formateo monetario español según DESIGN.md §4 y Principio III.
+ * Opciones avanzadas de formateo para ImportePipe (RF-039, Principio III).
+ */
+export interface OpcionesImporte {
+  conSigno?: boolean;
+  moneda?: string;
+}
+
+/**
+ * Pipe de formateo monetario español según DESIGN.md §4, RF-039 y Principio III.
  * Formato: 1.234,56 € (punto para miles, coma para decimales, espacio irrompible antes del símbolo).
+ * Con opción de signo (RF-039): + si es positivo, − (U+2212) si es negativo, sin signo si es cero.
  * Opera EXCLUSIVAMENTE sobre cadenas de texto, sin convertir jamás a number ni coma flotante.
  */
 @Pipe({
@@ -15,17 +24,24 @@ export class ImportePipe implements PipeTransform {
   private readonly catalogosService = inject(CatalogosService, { optional: true });
 
   /**
-   * Formatea exclusivamente la cifra monetaria en formato español (1.234,56)
+   * Formatea exclusivamente la cifra monetaria en formato español (1.234,56 o con signo: +1.234,56 / −312,40)
    * sin añadir el símbolo monetario. Opera como cadena sin conversiones a coma flotante (Principio III).
    */
-  static formatearCifra(valor: string | null | undefined): string {
+  static formatearCifra(
+    valor: string | null | undefined,
+    conSigno: boolean = false,
+  ): string {
     if (valor === null || valor === undefined || valor.trim() === '') {
       return '';
     }
 
     const valorLimpio = valor.trim();
-    const partes = valorLimpio.split(/[.,]/);
-    const parteEntera = partes[0] || '0';
+    const esNegativo =
+      valorLimpio.startsWith('-') || valorLimpio.startsWith('\u2212');
+    const valorSinSigno = valorLimpio.replace(/^[-+\u2212]/, '').trim();
+
+    const partes = valorSinSigno.split(/[.,]/);
+    const parteEnteraRaw = partes[0] || '0';
     let parteDecimal = partes[1] || '00';
 
     if (parteDecimal.length === 0) {
@@ -36,25 +52,51 @@ export class ImportePipe implements PipeTransform {
       parteDecimal = parteDecimal.slice(0, 2);
     }
 
+    // Comprobar si el valor es cero estrictamente sobre las cadenas (sin number ni parseFloat)
+    const esCero =
+      /^0*$/.test(parteEnteraRaw) && /^0*$/.test(parteDecimal);
+
     // Separación de millares con puntos en la parte entera (sin operar con números)
-    const parteEnteraFormateada = parteEntera.replace(
+    const parteEnteraFormateada = (parteEnteraRaw || '0').replace(
       /\B(?=(\d{3})+(?!\d))/g,
       '.',
     );
 
-    return `${parteEnteraFormateada},${parteDecimal}`;
+    let prefijo = '';
+    if (conSigno) {
+      if (!esCero) {
+        prefijo = esNegativo ? '\u2212' : '+';
+      }
+    } else if (esNegativo && !esCero) {
+      prefijo = '-';
+    }
+
+    return `${prefijo}${parteEnteraFormateada},${parteDecimal}`;
   }
 
   transform(
     valor: string | null | undefined,
-    monedaOSimbolo: string = 'EUR',
+    monedaOSimbolo: string | boolean | OpcionesImporte = 'EUR',
+    conSigno: boolean = false,
   ): string {
-    const cifra = ImportePipe.formatearCifra(valor);
+    let moneda = 'EUR';
+    let mostrarSigno = conSigno;
+
+    if (typeof monedaOSimbolo === 'boolean') {
+      mostrarSigno = monedaOSimbolo;
+    } else if (typeof monedaOSimbolo === 'object' && monedaOSimbolo !== null) {
+      moneda = monedaOSimbolo.moneda ?? 'EUR';
+      mostrarSigno = monedaOSimbolo.conSigno ?? false;
+    } else if (typeof monedaOSimbolo === 'string') {
+      moneda = monedaOSimbolo;
+    }
+
+    const cifra = ImportePipe.formatearCifra(valor, mostrarSigno);
     if (!cifra) {
       return '';
     }
 
-    const simbolo = this.resolverSimbolo(monedaOSimbolo);
+    const simbolo = this.resolverSimbolo(moneda);
 
     // Formato español: 1.234,56 € con espacio irrompible (\u00A0)
     return `${cifra}\u00A0${simbolo}`;
