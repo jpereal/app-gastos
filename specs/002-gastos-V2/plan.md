@@ -1,13 +1,16 @@
 # Plan técnico — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.0
-**Fecha:** 2026-10-31
+**Versión:** 2.0.1
+**Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
 `data-model.md` v2.0.0, `contracts/openapi.yaml` v2.0.0 y `plan.md` v1.11.0 de
 la V1
 
+> **Cambios en 2.0.1** — §4.4: el bloqueo por persona es `FOR NO KEY UPDATE`, no
+> `FOR UPDATE` (`research.md` D-26, punto de control de T154).
+>
 > **Cambios en 2.0.0** — Documento completo y autónomo para la V2. Sustituye al
 > `plan.md` de la V1, que queda como histórico. Integra en el cuerpo los cambios
 > del Anexo A de la V1, que ya no existe como anexo, y añade lo que trae la V2:
@@ -240,7 +243,7 @@ recibida. La fecha se valida con la misma regla que el alta (apartado 7.4).
 
 1. Abre una transacción.
 2. Bloquea la fila de la persona: `SELECT 1 FROM f_usuario WHERE id_user = $1
-   FOR UPDATE`. Las operaciones de categorías de una misma persona quedan en
+   FOR NO KEY UPDATE`. Las operaciones de categorías de una misma persona quedan en
    fila; las de personas distintas no se estorban.
 3. Comprueba las reglas leyendo con la transacción ya bloqueada: límite de 100
    por tipo (RN-017), nombres frente a las hermanas del sistema (RN-016),

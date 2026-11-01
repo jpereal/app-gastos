@@ -138,7 +138,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Editar una migración ya aplicada | Una migración nueva |
 | Renumerar códigos de categoría | Son permanentes. La V2 los renumeró **una vez**, en la migración 19, sobre una base sin movimientos. El orden lo da la columna `orden` |
 | Actualizar `created_at` en una edición | Es inmutable. Para eso está `updated_at` |
-| Escribir en categorías propias sin bloquear a la persona | Transacción con `SELECT … FOR UPDATE` sobre su fila de `f_usuario` (D-26) |
+| Escribir en categorías propias sin bloquear a la persona | Transacción con `SELECT … FOR NO KEY UPDATE` sobre su fila de `f_usuario` (D-26) |
 
 ### Herramientas
 

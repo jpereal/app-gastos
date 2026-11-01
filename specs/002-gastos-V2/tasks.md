@@ -268,7 +268,8 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 - [ ] **T154** · Módulo de categorías y bloqueo por persona
   `apps/api/src/categorias/categorias.module.ts`, `categorias.repository.ts` · Req: RN-017 · Dep: T120, T152
-  ✓ Toda escritura corre en una transacción que empieza con `SELECT 1 FROM f_usuario WHERE id_user = $1 FOR UPDATE` (D-26); toda consulta filtra por el sujeto del token; ninguna ruta acepta identificador de usuario
+  *(Nota de revisión de T154, H-03: el bloqueo pasa de `FOR UPDATE` a `FOR NO KEY UPDATE`, que no choca con las claves foráneas hacia `f_usuario`; ver `research.md` D-26. Se añade al criterio la prueba que lo comprueba)*
+  ✓ Toda escritura corre en una transacción que empieza con `SELECT 1 FROM f_usuario WHERE id_user = $1 FOR NO KEY UPDATE` (D-26); **una prueba comprueba que, con esa transacción abierta, un alta de movimiento de la misma persona no espera a que termine**; toda consulta filtra por el sujeto del token; ninguna ruta acepta identificador de usuario
 
 - [ ] **T155** · Lista de categorías propias
   `apps/api/src/categorias/categorias.controller.ts`, `categorias.service.ts` · Req: RF-150, RF-151, RF-172, RF-175, RF-176 · Dep: T154

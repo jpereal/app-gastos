@@ -339,7 +339,7 @@ que no se negocian.
 
 ### Fase 11 · Categorías propias, backend (T152–T163)
 
-- Toda escritura empieza con el `SELECT … FOR UPDATE` sobre la fila de
+- Toda escritura empieza con el `SELECT … FOR NO KEY UPDATE` sobre la fila de
   `f_usuario`, **dentro** de la transacción, y comprueba las reglas después del
   bloqueo, no antes
 - Un `codCategoria` del sistema o ajeno responde `404`; las del sistema no se

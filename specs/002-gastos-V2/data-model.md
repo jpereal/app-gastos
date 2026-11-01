@@ -1,12 +1,15 @@
 # Modelo de datos — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.2
+**Versión:** 2.0.3
 **Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
 `decisiones-previas.md` y `data-model.md` v1.4.0 de la V1
 
+> **Cambios en 2.0.3** — §5.1: el bloqueo de la fila de la persona es
+> `FOR NO KEY UPDATE` (`research.md` D-26, punto de control de T154).
+>
 > **Cambios en 2.0.2** — §6: por qué la vista lleva un solo `activo`, el de la
 > propia categoría (M-04). §7.2: la coherencia de las hijas al mover la
 > garantiza el servicio y no el disparador, decidido tras la revisión de T115
@@ -388,7 +391,7 @@ CREATE UNIQUE INDEX uq_usuario_email ON f_usuario (lower(email));
 - `pass_hash` guarda un hash argon2id, no un cifrado (D-09).
 - `fecha_baja` sigue inactiva: la baja lógica está fuera de alcance (RN-011).
 - **Nuevo uso en la V2:** las operaciones sobre categorías propias bloquean la
-  fila de la persona con `SELECT … FOR UPDATE` para serializarse (D-26). No
+  fila de la persona con `SELECT … FOR NO KEY UPDATE` para serializarse (D-26). No
   cambia el esquema.
 
 ### 5.2 · `f_movimiento` — antes `f_gasto`

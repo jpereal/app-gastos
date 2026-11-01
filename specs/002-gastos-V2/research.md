@@ -1,12 +1,16 @@
 # Investigación y decisiones técnicas — App de Control de Gastos, V2
 
 **Feature:** `002-gastos-v2`
-**Versión:** 2.0.0
-**Fecha:** 2026-10-31
+**Versión:** 2.0.1
+**Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
 **Documentos de referencia:** `spec.md` v2.0.0, `decisiones-previas.md` (DP-01 a
 DP-49) y `research.md` v1.3.0 de la V1
 
+> **Cambios en 2.0.1** — D-26: el bloqueo por persona pasa de `FOR UPDATE` a
+> `FOR NO KEY UPDATE`, para no bloquear las altas de movimientos ni los
+> refrescos de sesión de la misma persona (punto de control de T154).
+>
 > **Cambios en 2.0.0** — Documento completo y autónomo para la V2. Sustituye al
 > `research.md` de la V1, que queda como histórico. Las decisiones D-01 a D-17
 > conservan su identificador: las vigentes se copian, las revisadas llevan un
@@ -1103,10 +1107,22 @@ cliente nunca encadena varias peticiones para completar una.
 **Concurrencia.** El límite de 100 categorías por tipo (RN-017) y la regla de
 nombres frente a las del sistema se comprueban leyendo antes de escribir. Dos
 peticiones simultáneas de la misma persona podrían pasar las dos la comprobación.
-Se evita bloqueando la fila de la persona (`SELECT … FOR UPDATE` sobre
+Se evita bloqueando la fila de la persona (`SELECT … FOR NO KEY UPDATE` sobre
 `f_usuario`) al empezar cada operación de categorías: las operaciones de una
 misma persona se ejecutan de una en una y las de personas distintas no se
 estorban.
+
+**Por qué `FOR NO KEY UPDATE` y no `FOR UPDATE`** (revisión del 2026-11-01, punto
+de control de T154). La primera versión de esta decisión decía `FOR UPDATE`. En
+PostgreSQL, ese bloqueo choca con el `FOR KEY SHARE` que toma toda clave foránea
+hacia `f_usuario` al insertar: un alta de movimiento o un refresco de sesión de
+la misma persona tendrían que esperar a que terminara la operación de
+categorías. En la recategorización (RF-169) podría además producirse un
+interbloqueo con un alta de movimiento sobre la misma categoría, que PostgreSQL
+resolvería abortando una de las dos con un error. `FOR NO KEY UPDATE` choca
+consigo mismo, así que sigue poniendo en fila las operaciones de categorías,
+pero no choca con `FOR KEY SHARE`. Se puede usar porque la operación no cambia
+la clave de `f_usuario`.
 
 **La garantía de que no se borra una categoría con movimientos (RN-020)** la da
 la clave foránea del movimiento hacia la categoría, que desde la V1 es `NO
