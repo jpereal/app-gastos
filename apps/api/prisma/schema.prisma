@@ -44,22 +44,29 @@ model Icono {
   dscIcono String @map("dsc_icono")
   orden    Int    @default(0) @db.SmallInt @map("orden")
 
+  categorias Categoria[]
+
   @@map("d_icono")
 }
 
 model Categoria {
-  codCategoria Int     @id @map("cod_categoria")
-  codPadre     Int?    @map("cod_padre")
-  nivel        Int     @db.SmallInt @map("nivel")
-  dscCategoria String  @map("dsc_categoria")
-  orden        Int     @default(0) @db.SmallInt @map("orden")
-  activo       Boolean @default(true) @map("activo")
+  codCategoria   Int     @id @default(dbgenerated("nextval('seq_categoria_propia')")) @map("cod_categoria")
+  codPadre       Int?                                                         @map("cod_padre")
+  tipoMovimiento String                                                       @map("tipo_movimiento")
+  idUser         String? @db.Uuid                                             @map("id_user")
+  nivel          Int     @db.SmallInt                                         @map("nivel")
+  dscCategoria   String                                                       @map("dsc_categoria")
+  orden          Int     @default(0) @db.SmallInt                             @map("orden")
+  activo         Boolean @default(true)                                       @map("activo")
+  codIcono       Int?    @db.SmallInt                                         @map("cod_icono")
 
-  padre Categoria?  @relation("JerarquiaCategoria", fields: [codPadre], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
-  hijos Categoria[] @relation("JerarquiaCategoria")
-
+  madre       Categoria?   @relation("Jerarquia", fields: [codPadre, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_categoria_padre_tipo")
+  hijas       Categoria[]  @relation("Jerarquia")
+  usuario     Usuario?     @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  icono       Icono?       @relation(fields: [codIcono], references: [codIcono], onDelete: NoAction, onUpdate: NoAction)
   movimientos Movimiento[]
 
+  @@unique([codCategoria, tipoMovimiento], map: "uq_categoria_tipo")
   @@index([codPadre], map: "idx_categoria_padre")
   @@map("d_categoria")
 }
@@ -80,6 +87,7 @@ model Usuario {
   sexo          Sexo?          @relation(fields: [codSexo], references: [codSexo], onDelete: NoAction, onUpdate: NoAction)
   pais          Pais           @relation(fields: [codPais], references: [codPais], onDelete: NoAction, onUpdate: NoAction)
   moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
+  categorias    Categoria[]
   movimientos   Movimiento[]
   refreshTokens RefreshToken[]
 
@@ -101,7 +109,7 @@ model Movimiento {
 
   usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
   moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
-  categoria Categoria @relation(fields: [codCategoria], references: [codCategoria], onDelete: NoAction, onUpdate: NoAction)
+  categoria Categoria @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_movimiento_categoria_tipo")
 
   @@index([idUser, fechaMovimiento(sort: Desc), createdAt(sort: Desc), codPublico(sort: Desc)], map: "idx_movimiento_usuario_orden")
   @@map("f_movimiento")
