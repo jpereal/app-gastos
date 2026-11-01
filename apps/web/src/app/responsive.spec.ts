@@ -372,14 +372,10 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
     });
 
-    it('RF-134, RF-135: botón de añadir primer gasto tiene padding y altura táctil >= 44px garantizada en ambos ejes', () => {
+    it('RF-040, RF-042: estado vacío muestra mensaje sin acciones paralelas (el alta se realiza mediante el FAB)', () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      const btnPrimerGasto = compiled.querySelector('a[data-testid="btn-anadir-primer-gasto"]');
-      expect(btnPrimerGasto).not.toBeNull();
-      expect(btnPrimerGasto?.classList.contains('px-space-lg')).toBe(true);
-      expect(btnPrimerGasto?.classList.contains('rounded-xl')).toBe(true);
-      expect(btnPrimerGasto?.classList.contains('min-h-[44px]')).toBe(true);
-      expect(btnPrimerGasto?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(compiled.querySelector('[data-testid="estado-vacio-bienvenida"]')).not.toBeNull();
+      expect(compiled.querySelector('a')).toBeNull();
     });
   });
 

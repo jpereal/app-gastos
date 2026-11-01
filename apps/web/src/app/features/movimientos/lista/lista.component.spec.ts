@@ -256,13 +256,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     expect(chipIngresos.disabled).toBe(true);
     expect(chipGastos.disabled).toBe(true);
 
-    // Botones de alta con dos opciones activos (RF-037, RF-042)
-    const btnIngreso = el.querySelector('[data-testid="btn-anadir-primer-ingreso"]') as HTMLAnchorElement;
-    const btnGasto = el.querySelector('[data-testid="btn-anadir-primer-gasto"]') as HTMLAnchorElement;
-    expect(btnIngreso).toBeDefined();
-    expect(btnGasto).toBeDefined();
-    expect(btnIngreso.getAttribute('href') || btnIngreso.getAttribute('ng-reflect-router-link')).toBeTruthy();
-    expect(btnGasto.getAttribute('href') || btnGasto.getAttribute('ng-reflect-router-link')).toBeTruthy();
+    // En estado vacío la única vía al alta es el botón flotante de alta con sus dos opciones (RF-037, RF-042, DESIGN.md §12.12),
+    // sin enlaces paralelos dentro de la tarjeta
+    expect(el.querySelector('[data-testid="btn-anadir-primer-gasto"]')).toBeNull();
+    expect(el.querySelector('[data-testid="btn-anadir-primer-ingreso"]')).toBeNull();
   });
 
   it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059)', () => {
