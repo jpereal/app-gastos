@@ -24,7 +24,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { UsuarioPerfil, Gasto, ListaGastos, Resumen } from '@gastos/shared';
+import type { UsuarioPerfil, Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -62,8 +62,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
   let idUserA = '';
   let idUserB = '';
 
-  let idGastoA: number;
-  let idGastoB: number;
+  let codPublicoA: string;
+  let codPublicoB: string;
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
@@ -113,40 +113,42 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     idUserB = registroDbB.idUser;
 
     // 3. Crear gasto para Usuario A
-    const resGastoA = await fetch(`${baseUrl}/gastos`, {
+    const resGastoA = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Cookie: cookiesA,
       },
       body: JSON.stringify({
-        dscGasto: 'Gasto exclusivo de A',
-        valueGasto: '45.50',
-        fechaGasto: '2026-10-15',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto exclusivo de A',
+        valueMovimiento: '45.50',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10000,
       }),
     });
     expect(resGastoA.status).toBe(201);
-    const jsonGastoA = (await resGastoA.json()) as Gasto;
-    idGastoA = jsonGastoA.idGasto;
+    const jsonGastoA = (await resGastoA.json()) as Movimiento;
+    codPublicoA = jsonGastoA.codPublico;
 
     // 4. Crear gasto para Usuario B
-    const resGastoB = await fetch(`${baseUrl}/gastos`, {
+    const resGastoB = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Cookie: cookiesB,
       },
       body: JSON.stringify({
-        dscGasto: 'Gasto confidencial de B',
-        valueGasto: '99.90',
-        fechaGasto: '2026-10-16',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto confidencial de B',
+        valueMovimiento: '99.90',
+        fechaMovimiento: '2026-10-16',
         codCategoria: 10000,
       }),
     });
     expect(resGastoB.status).toBe(201);
-    const jsonGastoB = (await resGastoB.json()) as Gasto;
-    idGastoB = jsonGastoB.idGasto;
+    const jsonGastoB = (await resGastoB.json()) as Movimiento;
+    codPublicoB = jsonGastoB.codPublico;
   }, 60000);
 
   afterAll(async () => {
@@ -435,21 +437,22 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       const cookiesConservar = extraerCookies(resRegConservar);
 
       // Crear un gasto para userConservar
-      const resGastoConservar = await fetch(`${baseUrl}/gastos`, {
+      const resGastoConservar = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesConservar,
         },
         body: JSON.stringify({
-          dscGasto: 'Gasto usuario conservado',
-          valueGasto: '75.00',
-          fechaGasto: '2026-10-18',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto usuario conservado',
+          valueMovimiento: '75.00',
+          fechaMovimiento: '2026-10-18',
           codCategoria: 10000,
         }),
       });
       expect(resGastoConservar.status).toBe(201);
-      const gastoConservado = (await resGastoConservar.json()) as Gasto;
+      const gastoConservado = (await resGastoConservar.json()) as Movimiento;
 
       // userEliminar elimina su cuenta
       const resDelete = await fetch(`${baseUrl}/usuarios/me`, {
@@ -476,44 +479,44 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       });
       expect(resCheckConservar.status).toBe(200);
 
-      const resCheckGastoConservar = await fetch(`${baseUrl}/gastos/${gastoConservado.idGasto}`, {
+      const resCheckGastoConservar = await fetch(`${baseUrl}/movimientos/${gastoConservado.codPublico}`, {
         headers: { Cookie: cookiesConservar },
       });
       expect(resCheckGastoConservar.status).toBe(200);
-      const jsonConservado = (await resCheckGastoConservar.json()) as Gasto;
-      expect(jsonConservado.dscGasto).toBe('Gasto usuario conservado');
+      const jsonConservado = (await resCheckGastoConservar.json()) as Movimiento;
+      expect(jsonConservado.dscMovimiento).toBe('Gasto usuario conservado');
     });
   });
 
   describe('7. GET /api/gastos (Lista de gastos y filtros)', () => {
     it('el usuario A ve solo sus propios gastos y ninguno de los gastos del usuario B', async () => {
-      const resA = await fetch(`${baseUrl}/gastos`, {
+      const resA = await fetch(`${baseUrl}/movimientos`, {
         headers: { Cookie: cookiesA },
       });
       expect(resA.status).toBe(200);
-      const listaA = (await resA.json()) as ListaGastos;
+      const listaA = (await resA.json()) as ListaMovimientos;
 
-      expect(listaA.datos.some((g) => g.idGasto === idGastoA)).toBe(true);
-      expect(listaA.datos.some((g) => g.idGasto === idGastoB)).toBe(false);
-      expect(listaA.datos.some((g) => g.dscGasto.includes('confidencial de B'))).toBe(false);
+      expect(listaA.datos.some((g) => g.codPublico === codPublicoA)).toBe(true);
+      expect(listaA.datos.some((g) => g.codPublico === codPublicoB)).toBe(false);
+      expect(listaA.datos.some((g) => g.dscMovimiento.includes('confidencial de B'))).toBe(false);
 
-      const resB = await fetch(`${baseUrl}/gastos`, {
+      const resB = await fetch(`${baseUrl}/movimientos`, {
         headers: { Cookie: cookiesB },
       });
       expect(resB.status).toBe(200);
-      const listaB = (await resB.json()) as ListaGastos;
+      const listaB = (await resB.json()) as ListaMovimientos;
 
-      expect(listaB.datos.some((g) => g.idGasto === idGastoB)).toBe(true);
-      expect(listaB.datos.some((g) => g.idGasto === idGastoA)).toBe(false);
-      expect(listaB.datos.some((g) => g.dscGasto.includes('exclusivo de A'))).toBe(false);
+      expect(listaB.datos.some((g) => g.codPublico === codPublicoB)).toBe(true);
+      expect(listaB.datos.some((g) => g.codPublico === codPublicoA)).toBe(false);
+      expect(listaB.datos.some((g) => g.dscMovimiento.includes('exclusivo de A'))).toBe(false);
     });
 
     it('buscar texto del gasto de B desde la sesión de A no produce coincidencias', async () => {
-      const res = await fetch(`${baseUrl}/gastos?busqueda=confidencial`, {
+      const res = await fetch(`${baseUrl}/movimientos?busqueda=confidencial`, {
         headers: { Cookie: cookiesA },
       });
       expect(res.status).toBe(200);
-      const lista = (await res.json()) as ListaGastos;
+      const lista = (await res.json()) as ListaMovimientos;
       expect(lista.total).toBe(0);
       expect(lista.datos.length).toBe(0);
     });
@@ -521,40 +524,42 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
   describe('8. POST /api/gastos (Creación de gasto)', () => {
     it('crear un gasto desde la sesión de A lo asocia a A y no afecta a B', async () => {
-      const res = await fetch(`${baseUrl}/gastos`, {
+      const res = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-          dscGasto: 'Segundo gasto de A',
-          valueGasto: '12.00',
-          fechaGasto: '2026-10-17',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Segundo gasto de A',
+          valueMovimiento: '12.00',
+          fechaMovimiento: '2026-10-17',
           codCategoria: 10000,
         }),
       });
       expect(res.status).toBe(201);
-      const gastoNuevoA = (await res.json()) as Gasto;
+      const gastoNuevoA = (await res.json()) as Movimiento;
 
       // No aparece en B
-      const resB = await fetch(`${baseUrl}/gastos/${gastoNuevoA.idGasto}`, {
+      const resB = await fetch(`${baseUrl}/movimientos/${gastoNuevoA.codPublico}`, {
         headers: { Cookie: cookiesB },
       });
       expect(resB.status).toBe(404);
     });
 
     it('intentar enviar idUser o campos no permitidos en el alta produce HTTP 400', async () => {
-      const res = await fetch(`${baseUrl}/gastos`, {
+      const res = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-          dscGasto: 'Intento inyección',
-          valueGasto: '10.00',
-          fechaGasto: '2026-10-17',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Intento inyección',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-17',
           codCategoria: 10000,
           idUser: idUserB,
         }),
@@ -595,34 +600,37 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       });
       cookiesResumenB = extraerCookies(resRegB);
 
-      await fetch(`${baseUrl}/gastos`, {
+      await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
         body: JSON.stringify({
-          dscGasto: 'Gasto 1 de A para resumen',
-          valueGasto: '35.50',
-          fechaGasto: '2026-10-15',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto 1 de A para resumen',
+          valueMovimiento: '35.50',
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10000,
         }),
       });
-      await fetch(`${baseUrl}/gastos`, {
+      await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
         body: JSON.stringify({
-          dscGasto: 'Gasto 2 de A para resumen',
-          valueGasto: '22.00',
-          fechaGasto: '2026-10-16',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto 2 de A para resumen',
+          valueMovimiento: '22.00',
+          fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
         }),
       });
 
-      await fetch(`${baseUrl}/gastos`, {
+      await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenB },
         body: JSON.stringify({
-          dscGasto: 'Gasto 1 de B para resumen',
-          valueGasto: '99.90',
-          fechaGasto: '2026-10-16',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto 1 de B para resumen',
+          valueMovimiento: '99.90',
+          fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
         }),
       });
@@ -630,7 +638,7 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
     it('el resumen de A suma únicamente los gastos de A sin incluir importes de B', async () => {
       const resA = await fetch(
-        `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+        `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
         { headers: { Cookie: cookiesResumenA } },
       );
       expect(resA.status).toBe(200);
@@ -641,7 +649,7 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       expect(resumenA.periodos[0].total).toBe('57.50');
 
       const resB = await fetch(
-        `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+        `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
         { headers: { Cookie: cookiesResumenB } },
       );
       expect(resB.status).toBe(200);
@@ -655,7 +663,7 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
   describe('10. GET /api/gastos/:id (Detalle de gasto)', () => {
     it('el usuario A recibe HTTP 404 al consultar un gasto del usuario B (indistinguible de inexistente)', async () => {
-      const res = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesA },
       });
 
@@ -666,46 +674,47 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     });
 
     it('el usuario B sí puede acceder al detalle de su propio gasto', async () => {
-      const res = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
       expect(res.status).toBe(200);
-      const gasto = (await res.json()) as Gasto;
-      expect(gasto.idGasto).toBe(idGastoB);
-      expect(gasto.dscGasto).toBe('Gasto confidencial de B');
+      const gasto = (await res.json()) as Movimiento;
+      expect(gasto.codPublico).toBe(codPublicoB);
+      expect(gasto.dscMovimiento).toBe('Gasto confidencial de B');
     });
   });
 
   describe('11. PATCH /api/gastos/:id (Modificación de gasto)', () => {
     it('el usuario A recibe HTTP 404 al intentar modificar un gasto de B y el gasto de B no cambia', async () => {
-      const res = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-          dscGasto: 'Gasto adulterado por usuario A',
-          valueGasto: '0.01',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto adulterado por usuario A',
+          valueMovimiento: '0.01',
         }),
       });
 
       expect(res.status).toBe(404);
 
       // Comprobar con la sesión de B que el gasto permanece intacto
-      const resGastoB = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const resGastoB = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
       expect(resGastoB.status).toBe(200);
-      const gastoB = (await resGastoB.json()) as Gasto;
-      expect(gastoB.dscGasto).toBe('Gasto confidencial de B');
-      expect(gastoB.valueGasto).toBe('99.90');
+      const gastoB = (await resGastoB.json()) as Movimiento;
+      expect(gastoB.dscMovimiento).toBe('Gasto confidencial de B');
+      expect(gastoB.valueMovimiento).toBe('99.90');
     });
   });
 
   describe('12. DELETE /api/gastos/:id (Eliminación de gasto)', () => {
     it('el usuario A recibe HTTP 404 al intentar eliminar un gasto de B y el gasto de B no se borra', async () => {
-      const res = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         method: 'DELETE',
         headers: { Cookie: cookiesA },
       });
@@ -713,12 +722,12 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       expect(res.status).toBe(404);
 
       // Comprobar con la sesión de B que el gasto sigue existiendo
-      const resGastoB = await fetch(`${baseUrl}/gastos/${idGastoB}`, {
+      const resGastoB = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
       expect(resGastoB.status).toBe(200);
-      const gastoB = (await resGastoB.json()) as Gasto;
-      expect(gastoB.idGasto).toBe(idGastoB);
+      const gastoB = (await resGastoB.json()) as Movimiento;
+      expect(gastoB.codPublico).toBe(codPublicoB);
     });
   });
 });

@@ -31,6 +31,14 @@ export class CatalogosService {
   readonly paises = this.paisesInterno.asReadonly();
   readonly monedas = this.monedasInterno.asReadonly();
   readonly categorias = this.categoriasInterno.asReadonly();
+
+  readonly categoriasGastos = computed<readonly Categoria[]>(() => {
+    return this.categoriasInterno().filter((c) => !c.tipoMovimiento || c.tipoMovimiento === 'gasto');
+  });
+
+  readonly categoriasIngresos = computed<readonly Categoria[]>(() => {
+    return this.categoriasInterno().filter((c) => c.tipoMovimiento === 'ingreso');
+  });
   readonly cargados = this.cargadosInterno.asReadonly();
   readonly errorCarga = this.errorCargaInterno.asReadonly();
 
@@ -94,9 +102,18 @@ export class CatalogosService {
   /**
    * Obtiene las categorías de un nivel específico ordenadas según orden (RF-063, RF-072).
    */
-  filtrarCategoriasPorPadre(nivel: number, codPadre: number | null): readonly Categoria[] {
+  filtrarCategoriasPorPadre(
+    nivel: number,
+    codPadre: number | null,
+    tipoMovimiento: 'gasto' | 'ingreso' = 'gasto',
+  ): readonly Categoria[] {
     return this.categorias()
-      .filter((c) => c.nivel === nivel && c.codPadre === codPadre)
+      .filter(
+        (c) =>
+          c.nivel === nivel &&
+          c.codPadre === codPadre &&
+          (!c.tipoMovimiento || c.tipoMovimiento === tipoMovimiento),
+      )
       .sort((a, b) => a.orden - b.orden);
   }
 }

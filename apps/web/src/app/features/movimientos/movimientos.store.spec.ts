@@ -330,9 +330,11 @@ describe('MovimientosStore (T069, T129)', () => {
       const r2 = httpMock.expectOne((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
       );
+      const hoy2 = new Date();
+      const mesKey = `${hoy2.getFullYear()}-${String(hoy2.getMonth() + 1).padStart(2, '0')}`;
       r2.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
+        periodos: [{ periodo: mesKey, ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
       });
       await p2;
 
@@ -458,9 +460,11 @@ describe('MovimientosStore (T069, T129)', () => {
           r.params.get('desplazamiento') === '0',
       );
 
+      const hoy3 = new Date();
+      const mesKey3 = `${hoy3.getFullYear()}-${String(hoy3.getMonth() + 1).padStart(2, '0')}`;
       resumenReq.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
+        periodos: [{ periodo: mesKey3, ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
       });
       listaReq.flush({
         total: 1,

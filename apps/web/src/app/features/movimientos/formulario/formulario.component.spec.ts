@@ -365,6 +365,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await component.guardar();
 
       expect(mockCrearMovimiento).toHaveBeenCalledWith({
+        tipoMovimiento: 'gasto',
         dscMovimiento: 'Cena',
         valueMovimiento: '12',
         fechaMovimiento: obtenerFechaHoy(),
@@ -664,6 +665,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
             useValue: {
               codMoneda: mockCodMonedaStore,
               crearMovimiento: mockCrearMovimiento,
+              obtenerMovimientoPorCodPublico: mockObtenerMovimiento,
               obtenerMovimiento: mockObtenerMovimiento,
               actualizarMovimiento: mockActualizarMovimiento,
               eliminarMovimiento: mockEliminarMovimiento,
@@ -766,7 +768,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fixtureDetalle.whenStable();
 
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El movimiento solicitado no existe o no tienes acceso a él.',
+        'El gasto solicitado no existe o no tienes acceso a él.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
@@ -814,7 +816,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fix.whenStable();
 
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El movimiento solicitado no existe o no tienes acceso a él.',
+        'El gasto solicitado no existe o no tienes acceso a él.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
@@ -902,7 +904,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
-      expect(mockMostrarExito).toHaveBeenCalledWith('Movimiento modificado correctamente');
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
@@ -970,13 +972,13 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       expect(mockConfirmar).toHaveBeenCalledWith(
         expect.objectContaining({
-          titulo: '¿Eliminar este movimiento?',
+          titulo: '¿Eliminar este gasto?',
           textoConfirmar: 'Eliminar',
           tipo: 'destructivo',
         }),
       );
       expect(mockEliminarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
-      expect(mockMostrarExito).toHaveBeenCalledWith('Movimiento eliminado correctamente');
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
@@ -1000,7 +1002,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El movimiento solicitado no existe o no tienes acceso a él.',
+        'El gasto solicitado no existe o no tienes acceso a él.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
 
@@ -1009,7 +1011,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'No se ha podido cargar el movimiento. Inténtalo de nuevo.',
+        'No se ha podido cargar el gasto. Inténtalo de nuevo.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });

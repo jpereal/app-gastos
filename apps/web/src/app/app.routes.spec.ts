@@ -15,7 +15,7 @@ describe('Rutas de acceso (T051)', () => {
   });
 
   it('declara rutas perezosas con loadComponent para landing, login y registro', () => {
-    const rutasPrincipales = routes.filter((r) => r.path !== '**');
+    const rutasPrincipales = routes.filter((r) => r.path !== '**' && !r.redirectTo);
     expect(rutasPrincipales.length).toBeGreaterThanOrEqual(3);
     for (const ruta of rutasPrincipales) {
       expect(typeof ruta.loadComponent).toBe('function');

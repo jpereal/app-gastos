@@ -123,9 +123,15 @@ export function filtrarCategoriasPorPadre(
   categorias: readonly Categoria[],
   nivel: number,
   codPadre: number | null,
+  tipoMovimiento: 'gasto' | 'ingreso' = 'gasto',
 ): readonly Categoria[] {
   return categorias
-    .filter((c) => c.nivel === nivel && c.codPadre === codPadre)
+    .filter(
+      (c) =>
+        c.nivel === nivel &&
+        c.codPadre === codPadre &&
+        (!c.tipoMovimiento || c.tipoMovimiento === tipoMovimiento),
+    )
     .slice()
     .sort((a, b) => a.orden - b.orden);
 }

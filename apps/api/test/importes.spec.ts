@@ -116,16 +116,17 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     // 2. Registro de cada gasto conflictivo
     for (let i = 0; i < importesConflictivos.length; i++) {
       const item = importesConflictivos[i];
-      const resGasto = await fetch(`${baseUrl}/gastos`, {
+      const resGasto = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesAuth,
         },
         body: JSON.stringify({
-          dscGasto: `Gasto conflictivo ${i + 1}`,
-          valueGasto: item.valorEntrada,
-          fechaGasto: '2026-10-15',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: `Gasto conflictivo ${i + 1}`,
+          valueMovimiento: item.valorEntrada,
+          fechaMovimiento: '2026-10-15',
           codCategoria: 10000,
         }),
       });
@@ -153,7 +154,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
 
   it('CE-003: la suma acumulada de los indicadores coincide exactamente al céntimo con el total esperado', async () => {
     const res = await fetch(
-      `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+      `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
       {
         headers: { Cookie: cookiesAuth },
       },
@@ -175,7 +176,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
   it('los acumulados por mes y por año también coinciden exactamente al céntimo', async () => {
     // Acumulado agrupado por mes
     const resMes = await fetch(
-      `${baseUrl}/gastos/resumen?desde=2026-10-01&hasta=2026-10-31&agrupar=mes`,
+      `${baseUrl}/movimientos/resumen?desde=2026-10-01&hasta=2026-10-31&agrupar=mes`,
       {
         headers: { Cookie: cookiesAuth },
       },
@@ -188,7 +189,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
 
     // Acumulado agrupado por año
     const resAnio = await fetch(
-      `${baseUrl}/gastos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=anio`,
+      `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=anio`,
       {
         headers: { Cookie: cookiesAuth },
       },
@@ -201,7 +202,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
   });
 
   it('Principio III: cada gasto individual en el listado se serializa como cadena exacta con dos decimales', async () => {
-    const res = await fetch(`${baseUrl}/gastos?limite=100`, {
+    const res = await fetch(`${baseUrl}/movimientos?limite=100`, {
       headers: { Cookie: cookiesAuth },
     });
     expect(res.status).toBe(200);
@@ -211,33 +212,33 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     expect(lista.datos.length).toBe(importesConflictivos.length);
 
     for (const gasto of lista.datos) {
-      expect(typeof gasto.valueGasto).toBe('string');
-      expect(gasto.valueGasto).toMatch(/^\d+\.\d{2}$/);
+      expect(typeof gasto.valueMovimiento).toBe('string');
+      expect(gasto.valueMovimiento).toMatch(/^\d+\.\d{2}$/);
     }
 
     // Verificar que los importes redondeados de 3 decimales son exactamente 2.35 y 1.12
     const gastoRedondeado1 = lista.datos.find(
-      (g: Gasto) => g.dscGasto.includes('2.345') || g.valueGasto === '2.35',
+      (g: Gasto) => g.dscMovimiento.includes('2.345') || g.valueMovimiento === '2.35',
     );
     expect(gastoRedondeado1).toBeDefined();
-    expect(gastoRedondeado1?.valueGasto).toBe('2.35');
+    expect(gastoRedondeado1?.valueMovimiento).toBe('2.35');
 
     const gastoRedondeado2 = lista.datos.find(
-      (g: Gasto) => g.dscGasto.includes('1.115') || g.valueGasto === '1.12',
+      (g: Gasto) => g.dscMovimiento.includes('1.115') || g.valueMovimiento === '1.12',
     );
     expect(gastoRedondeado2).toBeDefined();
-    expect(gastoRedondeado2?.valueGasto).toBe('1.12');
+    expect(gastoRedondeado2?.valueMovimiento).toBe('1.12');
   });
 
-  it('la suma directa en base de datos mediante SUM(value_gasto) arroja el mismo valor exacto', async () => {
+  it('la suma directa en base de datos mediante SUM(value_movimiento) arroja el mismo valor exacto', async () => {
     const usuarioDb = await prisma.usuario.findFirst({
       where: { email: emailTest.toLowerCase() },
     });
     expect(usuarioDb).toBeDefined();
 
     const resultadoRaw = await prisma.$queryRaw<Array<{ total: unknown }>>`
-      SELECT SUM(value_gasto) as total
-      FROM f_gasto
+      SELECT SUM(value_movimiento) as total
+      FROM f_movimiento
       WHERE id_user = ${usuarioDb?.idUser}::uuid
     `;
 

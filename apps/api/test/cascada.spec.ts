@@ -104,16 +104,17 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     idUser = usuarioDb!.idUser;
 
     // 2. Crear un gasto
-    const resGasto = await fetch(`${baseUrl}/gastos`, {
+    const resGasto = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Cookie: cookiesAuth,
       },
       body: JSON.stringify({
-        dscGasto: 'Gasto protegido contra fallo en baja',
-        valueGasto: '30.00',
-        fechaGasto: '2026-10-15',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto protegido contra fallo en baja',
+        valueMovimiento: '30.00',
+        fechaMovimiento: '2026-10-15',
         codCategoria: 10000,
       }),
     });
@@ -136,23 +137,24 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     const userSigue = await prisma.usuario.findFirst({ where: { idUser } });
     expect(userSigue).toBeDefined();
 
-    const gastosSiguen = await prisma.gasto.count({ where: { idUser } });
+    const gastosSiguen = await prisma.movimiento.count({ where: { idUser } });
     expect(gastosSiguen).toBe(1);
   });
 
   it('baja definitiva de la cuenta elimina en cascada usuario, gastos y tokens (RF-122, RF-123)', async () => {
     // Añadimos 2 gastos más para tener múltiples registros asociados
     for (let i = 2; i <= 3; i++) {
-      const resGasto = await fetch(`${baseUrl}/gastos`, {
+      const resGasto = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Cookie: cookiesAuth,
         },
         body: JSON.stringify({
-          dscGasto: `Gasto adicional ${i}`,
-          valueGasto: '15.50',
-          fechaGasto: '2026-10-16',
+        tipoMovimiento: 'gasto',
+        dscMovimiento: `Gasto adicional ${i}`,
+          valueMovimiento: '15.50',
+          fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
         }),
       });
@@ -166,7 +168,7 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     });
 
     // Comprobamos estado previo en BD
-    const gastosAntes = await prisma.gasto.count({ where: { idUser } });
+    const gastosAntes = await prisma.movimiento.count({ where: { idUser } });
     expect(gastosAntes).toBe(3);
 
     const tokensAntes = await prisma.refreshToken.count({ where: { idUser } });
@@ -198,7 +200,7 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     const usuarioDespues = await prisma.usuario.findFirst({ where: { idUser } });
     expect(usuarioDespues).toBeNull();
 
-    const gastosDespues = await prisma.gasto.count({ where: { idUser } });
+    const gastosDespues = await prisma.movimiento.count({ where: { idUser } });
     expect(gastosDespues).toBe(0);
 
     const tokensDespues = await prisma.refreshToken.count({ where: { idUser } });
@@ -227,7 +229,7 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     const nuevasCookies = extraerCookies(resNuevoRegistro);
 
     // La nueva cuenta arranca completamente limpia (0 gastos)
-    const resGastos = await fetch(`${baseUrl}/gastos`, {
+    const resGastos = await fetch(`${baseUrl}/movimientos`, {
       headers: { Cookie: nuevasCookies },
     });
     expect(resGastos.status).toBe(200);

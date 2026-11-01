@@ -51,7 +51,7 @@ describe('sesionGuard (T057)', () => {
     await promesaInicio;
 
     const fixture = TestBed.createComponent(App);
-    await router.navigateByUrl('/gastos');
+    await router.navigateByUrl('/movimientos');
     await fixture.whenStable();
 
     expect(router.url).toBe('/login');
@@ -77,14 +77,14 @@ describe('sesionGuard (T057)', () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
     const fixture = TestBed.createComponent(App);
 
-    await router.navigateByUrl('/gastos');
+    await router.navigateByUrl('/movimientos');
     await fixture.whenStable();
 
-    expect(router.url).toBe('/gastos');
+    expect(router.url).toBe('/movimientos');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cuentas claras');
 
     // Drenar peticiones de inicialización de GastosStore lanzadas al montar DashboardComponent
-    const peticionesGastos = httpMock.match((req) => req.url.includes('/gastos'));
+    const peticionesGastos = httpMock.match((req) => req.url.includes('/movimientos'));
     peticionesGastos.forEach((req) => {
       if (req.request.url.includes('/resumen')) {
         req.flush({ codMoneda: 'EUR', periodos: [] });
