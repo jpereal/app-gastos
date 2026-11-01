@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { ListaMovimientos } from '@gastos/shared';
+import type { ListaMovimientos, TipoMovimiento } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { type FilaMovimientoDb, mapearFilaAMovimiento } from './movimiento-db.mapeador';
@@ -8,6 +8,7 @@ import { type FilaMovimientoDb, mapearFilaAMovimiento } from './movimiento-db.ma
 export interface ParametrosListaMovimientos {
   limite?: number;
   desplazamiento?: number;
+  tipo?: TipoMovimiento | null;
   busqueda?: string | null;
   categoriaN1?: number | null;
   categoriaN2?: number | null;
@@ -35,6 +36,7 @@ export class ListaRepository {
   ): Promise<ListaMovimientos> {
     const limite = params.limite ?? 20;
     const desplazamiento = params.desplazamiento ?? 0;
+    const tipo = params.tipo ?? null;
     const busqueda =
       params.busqueda && params.busqueda.trim().length > 0
         ? params.busqueda.trim().replace(/[%_\\]/g, '\\$&')
@@ -69,6 +71,7 @@ export class ListaRepository {
       FROM f_movimiento m
       JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
       WHERE m.id_user = ${idUser}::uuid
+        AND (${tipo}::text IS NULL OR m.tipo_movimiento = ${tipo})
         AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
         AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
         AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})
@@ -89,6 +92,7 @@ export class ListaRepository {
       FROM f_movimiento m
       JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
       WHERE m.id_user = ${idUser}::uuid
+        AND (${tipo}::text IS NULL OR m.tipo_movimiento = ${tipo})
         AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
         AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
         AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})

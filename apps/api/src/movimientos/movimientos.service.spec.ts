@@ -441,6 +441,7 @@ describe('MovimientosService', () => {
       expect(listaRepoMock.listar).toHaveBeenCalledWith(idUsuario, {
         limite: 20,
         desplazamiento: 0,
+        tipo: undefined,
         busqueda: undefined,
         categoriaN1: 1,
         categoriaN2: undefined,

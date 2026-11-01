@@ -306,4 +306,51 @@ describe('ListaRepository', () => {
     expect(sqlTotal).toContain('COUNT(*)::bigint AS total');
     expect(sqlTotal).toContain('f_unaccent(lower(m.dsc_movimiento)) LIKE');
   });
+
+  describe('Filtro por tipo de movimiento (T135, RF-050, RF-055, RF-064)', () => {
+    it('tipo omitido devuelve los dos tipos pasando null al parámetro SQL', async () => {
+      prismaMock.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ total: 0n }]);
+
+      await repository.listar(idUsuario, {});
+
+      const llamadaDatos = prismaMock.$queryRaw.mock.calls[0];
+      const primerArg = llamadaDatos[0];
+      const sqlTexto = Array.isArray(primerArg)
+        ? primerArg.join(' ')
+        : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+      expect(sqlTexto).toContain('m.tipo_movimiento =');
+      const valores = Array.isArray(primerArg) ? llamadaDatos.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamadaDatos.slice(1));
+      expect(valores).toContain(null);
+    });
+
+    it('tipo con valor filtra exclusivamente ese tipo y se combina con otros filtros (RF-064)', async () => {
+      prismaMock.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ total: 0n }]);
+
+      await repository.listar(idUsuario, {
+        tipo: 'ingreso',
+        categoriaN1: 500000,
+        desde: '2026-01-01',
+      });
+
+      const llamadaDatos = prismaMock.$queryRaw.mock.calls[0];
+      const primerArg = llamadaDatos[0];
+      const sqlTexto = Array.isArray(primerArg)
+        ? primerArg.join(' ')
+        : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
+
+      expect(sqlTexto).toContain('m.tipo_movimiento =');
+      expect(sqlTexto).toContain('v.cod_categoria_n1 =');
+      expect(sqlTexto).toContain('m.fecha_movimiento >=');
+
+      const valores = Array.isArray(primerArg) ? llamadaDatos.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamadaDatos.slice(1));
+      expect(valores).toContain('ingreso');
+      expect(valores).toContain(500000);
+      expect(valores).toContain('2026-01-01');
+    });
+  });
 });

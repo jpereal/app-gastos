@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -8,7 +9,7 @@ import {
   Min,
 } from 'class-validator';
 
-import type { MovimientosConsulta } from '@gastos/shared';
+import type { MovimientosConsulta, TipoMovimiento } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
@@ -27,6 +28,12 @@ export class ListaMovimientosConsultaDto implements MovimientosConsulta {
   @IsInt({ message: 'El desplazamiento debe ser un número entero' })
   @Min(0, { message: 'El desplazamiento mínimo es 0' })
   desplazamiento?: number = 0;
+
+  @IsOptional()
+  @IsIn(['gasto', 'ingreso'], {
+    message: 'El tipo debe ser gasto o ingreso',
+  })
+  tipo?: TipoMovimiento;
 
   @IsOptional()
   @IsString({ message: 'La búsqueda debe ser una cadena de texto' })

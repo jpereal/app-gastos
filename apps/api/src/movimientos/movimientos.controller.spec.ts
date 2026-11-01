@@ -304,6 +304,19 @@ describe('MovimientosController', () => {
       await expect(pipe.transform({ desde: '2025-02-29' }, metadata)).rejects.toThrow(BadRequestException);
     });
 
+    it('ListaMovimientosConsultaDto acepta tipo gasto, ingreso o ausente (T135)', async () => {
+      const resGasto = await pipe.transform({ tipo: 'gasto' }, metadata);
+      expect(resGasto.tipo).toBe('gasto');
+      const resIngreso = await pipe.transform({ tipo: 'ingreso' }, metadata);
+      expect(resIngreso.tipo).toBe('ingreso');
+      const resVacio = await pipe.transform({}, metadata);
+      expect(resVacio.tipo).toBeUndefined();
+    });
+
+    it('ListaMovimientosConsultaDto rechaza tipo desconocido con 400 (T135)', async () => {
+      await expect(pipe.transform({ tipo: 'invalido' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
     it('ResumenConsultaDto rechaza fechas de calendario inexistentes (H-04)', async () => {
       const resumenMetadata: ArgumentMetadata = {
         type: 'query',
