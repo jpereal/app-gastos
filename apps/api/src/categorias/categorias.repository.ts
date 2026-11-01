@@ -56,15 +56,18 @@ export class CategoriasTransaccional {
   /**
    * Obtiene las hermanas (del sistema o propias activas de la persona) bajo la misma madre.
    * Sirve para comprobar la regla de nombres de hermanas (RN-016).
+   * Permite excluir una categoría concreta al renombrar o reactivar.
    */
   async listarNombresHermanas(
     codPadre: number | null,
     tipoMovimiento: TipoMovimiento,
+    codCategoriaExcluir?: number,
   ): Promise<string[]> {
     const filas = await this.tx.categoria.findMany({
       where: {
         codPadre,
         tipoMovimiento,
+        ...(codCategoriaExcluir !== undefined ? { codCategoria: { not: codCategoriaExcluir } } : {}),
         OR: [
           { idUser: null, activo: true },
           { idUser: this.idUser, activo: true },
@@ -139,6 +142,61 @@ export class CategoriasTransaccional {
         idUser: this.idUser,
       },
     });
+  }
+
+  /**
+   * Obtiene la rama de una categoría propia (raíz, hijas y nietas), calculando
+   * tieneMovimientosEnRama con EXISTS contra f_movimiento y v_categoria_plana (plan.md §4.4).
+   * Filtra estrictamente por la persona bloqueada (Principio I).
+   */
+  async obtenerRama(codCategoria: number): Promise<CategoriaPropia[]> {
+    const filas = await this.tx.$queryRaw<FilaCategoriaPropiaDb[]>`
+      SELECT
+        c.cod_categoria,
+        c.cod_padre,
+        c.tipo_movimiento,
+        c.nivel,
+        c.dsc_categoria,
+        c.orden,
+        c.cod_icono,
+        c.activo,
+        EXISTS (
+          SELECT 1
+          FROM f_movimiento m
+          JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+          WHERE m.id_user = ${this.idUser}::uuid
+            AND (
+              (c.nivel = 1 AND v.cod_categoria_n1 = c.cod_categoria)
+              OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
+              OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
+            )
+        ) AS tiene_movimientos_en_rama
+      FROM d_categoria c
+      WHERE c.id_user = ${this.idUser}::uuid
+        AND (
+          c.cod_categoria = ${codCategoria}
+          OR c.cod_padre = ${codCategoria}
+          OR c.cod_padre IN (
+            SELECT h.cod_categoria
+            FROM d_categoria h
+            WHERE h.cod_padre = ${codCategoria}
+              AND h.id_user = ${this.idUser}::uuid
+          )
+        )
+      ORDER BY c.nivel ASC, c.orden ASC, c.cod_categoria ASC
+    `;
+
+    return filas.map((f) => ({
+      codCategoria: f.cod_categoria,
+      codPadre: f.cod_padre,
+      tipoMovimiento: f.tipo_movimiento as TipoMovimiento,
+      nivel: f.nivel,
+      dscCategoria: f.dsc_categoria,
+      orden: f.orden,
+      codIcono: f.cod_icono,
+      activo: Boolean(f.activo),
+      tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
+    }));
   }
 }
 

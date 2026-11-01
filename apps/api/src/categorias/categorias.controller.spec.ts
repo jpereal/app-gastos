@@ -4,11 +4,12 @@ import type { CategoriaPropia, CategoriaPropiaEntrada } from '@gastos/shared';
 import { CategoriasController } from './categorias.controller';
 import type { CategoriasService } from './categorias.service';
 
-describe('T155 y T157 · CategoriasController', () => {
+describe('T155, T157 y T158 · CategoriasController', () => {
   let controller: CategoriasController;
   let serviceMock: {
     listarPropias: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
+    actualizar: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
@@ -17,6 +18,7 @@ describe('T155 y T157 · CategoriasController', () => {
     serviceMock = {
       listarPropias: vi.fn(),
       crear: vi.fn(),
+      actualizar: vi.fn(),
     };
 
     controller = new CategoriasController(serviceMock as unknown as CategoriasService);
@@ -72,5 +74,30 @@ describe('T155 y T157 · CategoriasController', () => {
 
     expect(resultado).toEqual(creadasMock);
     expect(serviceMock.crear).toHaveBeenCalledWith(idUser, entrada);
+  });
+
+  it('PATCH /categorias/propias/:codCategoria llama a actualizar con idUser, codCategoria y DTO', async () => {
+    const codCategoria = 10000001;
+    const dto = { dscCategoria: 'Nuevo nombre' };
+    const ramaMock: CategoriaPropia[] = [
+      {
+        codCategoria,
+        codPadre: null,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        dscCategoria: 'Nuevo nombre',
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+        tieneMovimientosEnRama: false,
+      },
+    ];
+
+    serviceMock.actualizar.mockResolvedValue(ramaMock);
+
+    const resultado = await controller.actualizar(idUser, codCategoria, dto);
+
+    expect(resultado).toEqual(ramaMock);
+    expect(serviceMock.actualizar).toHaveBeenCalledWith(idUser, codCategoria, dto);
   });
 });

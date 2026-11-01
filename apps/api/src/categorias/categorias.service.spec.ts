@@ -15,6 +15,9 @@ describe('T155 y T157 · CategoriasService', () => {
     listarNombresHermanas: ReturnType<typeof vi.fn>;
     contarPorTipo: ReturnType<typeof vi.fn>;
     crearCategoria: ReturnType<typeof vi.fn>;
+    buscarPropia: ReturnType<typeof vi.fn>;
+    actualizarCategoria: ReturnType<typeof vi.fn>;
+    obtenerRama: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
@@ -25,6 +28,9 @@ describe('T155 y T157 · CategoriasService', () => {
       listarNombresHermanas: vi.fn().mockResolvedValue([]),
       contarPorTipo: vi.fn().mockResolvedValue(0),
       crearCategoria: vi.fn(),
+      buscarPropia: vi.fn(),
+      actualizarCategoria: vi.fn(),
+      obtenerRama: vi.fn(),
     };
 
     repositoryMock = {
@@ -126,6 +132,69 @@ describe('T155 y T157 · CategoriasService', () => {
       });
 
       expect(txRepoMock.crearCategoria).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('T158 · actualizar (renombrar)', () => {
+    it('renombra una categoría propia validando la regla de hermanas y devolviendo la rama', async () => {
+      const codCategoria = 10000001;
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Nombre viejo',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+      });
+
+      const ramaMock: CategoriaPropia[] = [
+        {
+          codCategoria,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Nombre nuevo',
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ];
+      txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
+
+      const resultado = await service.actualizar(idUser, codCategoria, {
+        dscCategoria: 'Nombre nuevo',
+      });
+
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codCategoria, {
+        dscCategoria: 'Nombre nuevo',
+      });
+      expect(resultado).toEqual(ramaMock);
+    });
+
+    it('falla con 404 si la categoría no existe o es ajena/del sistema', async () => {
+      txRepoMock.buscarPropia.mockResolvedValue(null);
+
+      await expect(
+        service.actualizar(idUser, 101, { dscCategoria: 'Hack' }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'NO_ENCONTRADO',
+        },
+      });
+    });
+
+    it('falla con 400 si se envía un cuerpo sin ningún campo a modificar', async () => {
+      await expect(
+        service.actualizar(idUser, 10000001, {}),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+        },
+      });
     });
   });
 });

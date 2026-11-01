@@ -161,14 +161,16 @@ export class CategoriasReglas {
    * Valida la unicidad de nombres entre hermanas (RN-016, RF-158).
    * Compara sin distinguir mayúsculas ni acentos.
    * Rechaza colisiones frente a hermanas del sistema y propias activas.
+   * Permite excluir una categoría (útil al renombrar).
    */
   static async validarNombreHermana(
     txRepo: CategoriasTransaccional,
     codPadre: number | null,
     tipoMovimiento: TipoMovimiento,
     dscCategoria: string,
+    codCategoriaExcluir?: number,
   ): Promise<void> {
-    const hermanasDb = await txRepo.listarNombresHermanas(codPadre, tipoMovimiento);
+    const hermanasDb = await txRepo.listarNombresHermanas(codPadre, tipoMovimiento, codCategoriaExcluir);
     const nombreNorm = normalizarNombre(dscCategoria);
 
     const choca = hermanasDb.some((h) => normalizarNombre(h) === nombreNorm);

@@ -1,6 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import type { CategoriaPropia, CategoriaPropiaEntrada, SubcategoriaEntrada, TipoMovimiento } from '@gastos/shared';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type {
+  CategoriaPropia,
+  CategoriaPropiaActualizacion,
+  CategoriaPropiaEntrada,
+  SubcategoriaEntrada,
+  TipoMovimiento,
+} from '@gastos/shared';
 
+import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 import { CategoriasRepository } from './categorias.repository';
 import { CategoriasReglas } from './categorias.reglas';
 
@@ -94,6 +101,68 @@ export class CategoriasService {
       await insertarHijas(raizCreada.codCategoria, raizCreada.nivel, entrada.subcategorias);
 
       return creadas;
+    });
+  }
+
+  /**
+   * Modifica parcialmente una categoría propia (renombrar, mover o reactivar) (RF-160, RF-161, RF-173, D-26).
+   * Corre en una transacción con bloqueo interactivo por persona.
+   * Si la categoría no existe o es del sistema / ajena, responde 404 NO_ENCONTRADO.
+   * Devuelve la categoría modificada con su rama (CategoriaPropia[]).
+   */
+  async actualizar(
+    idUser: string,
+    codCategoria: number,
+    entrada: CategoriaPropiaActualizacion,
+  ): Promise<CategoriaPropia[]> {
+    if (
+      entrada.dscCategoria === undefined &&
+      entrada.codPadre === undefined &&
+      entrada.codIcono === undefined &&
+      entrada.activo === undefined
+    ) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'Debe proporcionarse al menos un campo a modificar',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    return this.categoriasRepository.ejecutarConBloqueo(idUser, async (txRepo) => {
+      const propia = await txRepo.buscarPropia(codCategoria);
+      if (!propia) {
+        throw new ErrorAplicacionException(
+          'NO_ENCONTRADO',
+          MENSAJE_RECURSO_INEXISTENTE,
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      // T158: Renombrar (RF-160, RN-016)
+      if (entrada.dscCategoria !== undefined) {
+        const nuevoNombre = entrada.dscCategoria.trim();
+        if (nuevoNombre.length === 0) {
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            'El nombre de la categoría no puede estar vacío',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        await CategoriasReglas.validarNombreHermana(
+          txRepo,
+          propia.codPadre,
+          propia.tipoMovimiento as TipoMovimiento,
+          nuevoNombre,
+          propia.codCategoria,
+        );
+
+        await txRepo.actualizarCategoria(codCategoria, {
+          dscCategoria: nuevoNombre,
+        });
+      }
+
+      return txRepo.obtenerRama(codCategoria);
     });
   }
 }

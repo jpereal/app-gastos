@@ -1,13 +1,25 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import type { CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from './categorias.service';
 import { CrearCategoriaPropiaDto } from './dto/crear-categoria-propia.dto';
+import { ActualizarCategoriaPropiaDto } from './dto/actualizar-categoria-propia.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 
 /**
- * Controlador HTTP para categorías propias de la persona (RF-150, RF-151, RF-155, RF-157, RF-158, openapi.yaml).
+ * Controlador HTTP para categorías propias de la persona (RF-150, RF-151, RF-155, RF-157, RF-158, RF-160, openapi.yaml).
  * Todas las rutas requieren sesión autenticada y extraen el idUser mediante @Sujeto() (Principio I).
  */
 @Controller('categorias/propias')
@@ -29,5 +41,14 @@ export class CategoriasController {
     @Body() dto: CrearCategoriaPropiaDto,
   ): Promise<CategoriaPropia[]> {
     return this.categoriasService.crear(idUser, dto);
+  }
+
+  @Patch(':codCategoria')
+  async actualizar(
+    @Sujeto() idUser: string,
+    @Param('codCategoria', ParseIntPipe) codCategoria: number,
+    @Body() dto: ActualizarCategoriaPropiaDto,
+  ): Promise<CategoriaPropia[]> {
+    return this.categoriasService.actualizar(idUser, codCategoria, dto);
   }
 }

@@ -454,4 +454,164 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(json.codigo).toBe('CATEGORIA_DESACTIVADA');
     });
   });
+
+  describe('T158 · PATCH /categorias/propias/:codCategoria (renombrar una categoría propia)', () => {
+    it('sin sesión responde 401 NO_AUTENTICADO', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias/10000001`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dscCategoria: 'Prueba' }),
+      });
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('NO_AUTENTICADO');
+    });
+
+    it('un codCategoria del sistema o ajeno responde 404 NO_ENCONTRADO (RF-162, RF-176, Principio I)', async () => {
+      // 1. Categoría del sistema (ej. Vivienda = 1)
+      const resSistema = await fetch(`${baseUrl}/categorias/propias/1`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ dscCategoria: 'Vivienda Modificada' }),
+      });
+      expect(resSistema.status).toBe(404);
+      const jsonSistema = await resSistema.json();
+      expect(jsonSistema.codigo).toBe('NO_ENCONTRADO');
+
+      // 2. Categoría ajena (pertenece a usuario A, intentada modificar por usuario B)
+      const catPropiaA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Privada de A',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const resAjena = await fetch(`${baseUrl}/categorias/propias/${catPropiaA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+        body: JSON.stringify({ dscCategoria: 'Hackeada por B' }),
+      });
+      expect(resAjena.status).toBe(404);
+      const jsonAjena = await resAjena.json();
+      expect(jsonAjena.codigo).toBe('NO_ENCONTRADO');
+
+      // 3. Inexistente
+      const resInexistente = await fetch(`${baseUrl}/categorias/propias/99999999`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ dscCategoria: 'Inexistente' }),
+      });
+      expect(resInexistente.status).toBe(404);
+    });
+
+    it('renombra exitosamente respetando la regla de hermanas y devuelve la rama modificada', async () => {
+      // Creamos una categoría para usuario A
+      const catA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Nombre Original',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 5,
+          activo: true,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${catA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ dscCategoria: 'Nombre Renombrado' }),
+      });
+
+      expect(res.status).toBe(200);
+      const rama: CategoriaPropia[] = await res.json();
+      expect(rama).toBeInstanceOf(Array);
+      expect(rama.length).toBeGreaterThanOrEqual(1);
+      const nodo = rama.find((c) => c.codCategoria === catA.codCategoria);
+      expect(nodo).toBeDefined();
+      expect(nodo!.dscCategoria).toBe('Nombre Renombrado');
+
+      // Verificamos persistencia en DB
+      const enDb = await prisma.categoria.findUnique({
+        where: { codCategoria: catA.codCategoria },
+      });
+      expect(enDb!.dscCategoria).toBe('Nombre Renombrado');
+    });
+
+    it('rechaza renombrar si el nuevo nombre choca con una hermana activa (409 NOMBRE_REPETIDO)', async () => {
+      // Creamos dos hermanas en nivel 1 para usuario A
+      await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Gimnasio',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const hermana2 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Crossfit',
+          codPadre: null,
+          nivel: 1,
+          orden: 2,
+          codIcono: 2,
+          activo: true,
+        },
+      });
+
+      // Intentamos renombrar hermana2 a "gímnásió" (mismo nombre cambiando mayúsculas y acentos)
+      const res = await fetch(`${baseUrl}/categorias/propias/${hermana2.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ dscCategoria: 'gímnásió' }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('NOMBRE_REPETIDO');
+      expect(json.mensaje).toContain('gímnásió');
+    });
+
+    it('permite mantener el mismo nombre o cambiar sólo mayúsculas sobre sí misma', async () => {
+      const cat = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'natacion',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 3,
+          activo: true,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${cat.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ dscCategoria: 'Natación' }),
+      });
+
+      expect(res.status).toBe(200);
+      const enDb = await prisma.categoria.findUnique({
+        where: { codCategoria: cat.codCategoria },
+      });
+      expect(enDb!.dscCategoria).toBe('Natación');
+    });
+  });
 });
