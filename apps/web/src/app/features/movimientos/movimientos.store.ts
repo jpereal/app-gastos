@@ -278,7 +278,7 @@ export class MovimientosStore {
       if (generacion !== this.generacionLista) return;
 
       this.movimientosInterno.set(respuesta.datos);
-      this.totalInterno.set(respuesta.total ?? respuesta.datos.length);
+      this.totalInterno.set((respuesta as { total?: number }).total ?? respuesta.datos.length);
       this.desplazamientoInterno.set(0);
     } catch {
       if (generacion !== this.generacionLista) return;
@@ -322,7 +322,7 @@ export class MovimientosStore {
       if (generacion !== this.generacionLista) return;
 
       this.movimientosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
-      this.totalInterno.set(respuesta.total ?? (this.movimientosInterno().length));
+      this.totalInterno.set((respuesta as { total?: number }).total ?? (this.movimientosInterno().length));
       this.desplazamientoInterno.set(siguienteDesplazamiento);
     } catch {
       if (generacion !== this.generacionLista) return;

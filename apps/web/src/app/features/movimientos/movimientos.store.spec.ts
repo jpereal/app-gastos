@@ -115,9 +115,6 @@ describe('MovimientosStore (T069, T129)', () => {
   describe('Carga inicial y paginación de lista (RF-050 a RF-053)', () => {
     it('cargarPrimerBloque() realiza una petición GET a /movimientos con límite 20 y desplazamiento 0', async () => {
       const respuestaMock: ListaMovimientos = {
-        total: 2,
-        desplazamiento: 0,
-        limite: 20,
         datos: [MOVIMIENTO_PRUEBA_1, MOVIMIENTO_PRUEBA_2],
         siguienteCursor: null,
       };

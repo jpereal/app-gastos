@@ -74,9 +74,6 @@ export interface DuplicadoEntrada {
 export interface ListaMovimientos {
   datos: Movimiento[];
   siguienteCursor: string | null;
-  total?: number;
-  limite?: number;
-  desplazamiento?: number;
 }
 
 /**
