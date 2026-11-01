@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Pais, Moneda, Categoria } from '@gastos/shared';
+import type { Pais, Moneda, Categoria, Icono } from '@gastos/shared';
 
 import { CatalogosRepository } from './catalogos.repository';
 
 /**
- * Servicio de catálogos estáticos (RF-017, RF-071, RF-072).
+ * Servicio de catálogos estáticos (RF-017, RF-071, RF-072, RF-155, RF-161, RN-018).
  * Libre de dependencias HTTP (CONVENTIONS.md §3).
  */
 @Injectable()
@@ -22,5 +22,9 @@ export class CatalogosService {
 
   async listarCategorias(): Promise<Categoria[]> {
     return this.catalogosRepository.listarCategorias();
+  }
+
+  async listarIconos(): Promise<Icono[]> {
+    return this.catalogosRepository.listarIconos();
   }
 }

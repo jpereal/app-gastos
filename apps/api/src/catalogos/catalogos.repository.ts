@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Pais, Moneda, Categoria, TipoMovimiento } from '@gastos/shared';
+import type { Pais, Moneda, Categoria, TipoMovimiento, Icono } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -45,6 +45,18 @@ export class CatalogosRepository {
       codMoneda: r.codMoneda,
       dscMoneda: r.dscMoneda,
       simbolo: r.simbolo,
+    }));
+  }
+
+  async listarIconos(): Promise<Icono[]> {
+    const registros = await this.prisma.icono.findMany({
+      orderBy: { orden: 'asc' },
+    });
+
+    return registros.map((r) => ({
+      codIcono: r.codIcono,
+      dscIcono: r.dscIcono,
+      orden: r.orden,
     }));
   }
 

@@ -9,6 +9,7 @@ import { AuthService } from '../src/auth/auth.service';
 import { PaisesController } from '../src/catalogos/paises.controller';
 import { MonedasController } from '../src/catalogos/monedas.controller';
 import { CategoriasController } from '../src/catalogos/categorias.controller';
+import { IconosController } from '../src/catalogos/iconos.controller';
 import { CatalogosService } from '../src/catalogos/catalogos.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
@@ -18,7 +19,7 @@ import { TokenService } from '../src/auth/token.service';
 import { SesionGuard } from '../src/auth/sesion.guard';
 import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from '../src/auth/throttle';
 import { ErrorAplicacionException } from '../src/common/error.filter';
-import type { UsuarioPerfil, Pais, Moneda, Categoria } from '@gastos/shared';
+import type { UsuarioPerfil, Pais, Moneda, Categoria, Icono } from '@gastos/shared';
 
 describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
   let app: INestApplication;
@@ -36,6 +37,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     listarPaises: vi.fn(),
     listarMonedas: vi.fn(),
     listarCategorias: vi.fn(),
+    listarIconos: vi.fn(),
   };
 
   const tokenServiceMock = {
@@ -61,7 +63,11 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
   ];
 
   const categoriasMock: Categoria[] = [
-    { codCategoria: 1, codPadre: null, nivel: 1, dscCategoria: 'Vivienda', orden: 1 },
+    { codCategoria: 1, codPadre: null, tipoMovimiento: 'gasto', nivel: 1, dscCategoria: 'Vivienda', orden: 1, codIcono: 1 },
+  ];
+
+  const iconosMock: Icono[] = [
+    { codIcono: 1, dscIcono: 'Vivienda', orden: 1 },
   ];
 
   @Controller('movimientos')
@@ -73,7 +79,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
   }
 
   @Module({
-    controllers: [AuthController, PaisesController, MonedasController, CategoriasController, TestMovimientosController],
+    controllers: [AuthController, PaisesController, MonedasController, CategoriasController, IconosController, TestMovimientosController],
     providers: [
       { provide: AuthService, useValue: authServiceMock },
       { provide: CatalogosService, useValue: catalogosServiceMock },
@@ -421,6 +427,18 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(res.headers.get('etag')).toBeDefined();
       const json = await res.json();
       expect(json).toEqual(categoriasMock);
+    });
+  });
+
+  describe('T153 · GET /iconos', () => {
+    it('devuelve HTTP 200 con la lista de iconos y ETag', async () => {
+      catalogosServiceMock.listarIconos.mockResolvedValue(iconosMock);
+
+      const res = await fetch(`${baseUrl}/iconos`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('etag')).toBeDefined();
+      const json = await res.json();
+      expect(json).toEqual(iconosMock);
     });
   });
   describe('Errores de parser JSON y ruta mal formada (EM-014)', () => {
