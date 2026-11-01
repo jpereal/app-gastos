@@ -138,15 +138,21 @@ describe('T154 · Bloqueo de concurrencia por persona en categorías (D-26, RN-0
       });
     });
 
-    const catA = await repository.buscarPropiaPorCodigo(idUserA, creada.codCategoria);
+    const catA = await repository.ejecutarConBloqueo(idUserA, async (txRepo) => {
+      return txRepo.buscarPropia(creada.codCategoria);
+    });
     expect(catA).toBeDefined();
     expect(catA?.codCategoria).toBe(creada.codCategoria);
 
     // Para user B, buscar esa categoría debe devolver null (Principio I)
-    const catB = await repository.buscarPropiaPorCodigo(idUserB, creada.codCategoria);
+    const catB = await repository.ejecutarConBloqueo(idUserB, async (txRepo) => {
+      return txRepo.buscarPropia(creada.codCategoria);
+    });
     expect(catB).toBeNull();
 
-    const conteoB = await repository.contarPorTipo(idUserB, 'gasto');
+    const conteoB = await repository.ejecutarConBloqueo(idUserB, async (txRepo) => {
+      return txRepo.contarPorTipo('gasto');
+    });
     expect(conteoB).toBe(0);
   });
 });

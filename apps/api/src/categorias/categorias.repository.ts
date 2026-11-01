@@ -163,33 +163,4 @@ export class CategoriasRepository {
       return operacion(txRepo);
     });
   }
-
-  /**
-   * Cuenta las categorías propias de una persona para un tipo (RN-017).
-   * Filtra estrictamente por idUser (Principio I).
-   */
-  async contarPorTipo(idUser: string, tipoMovimiento: TipoMovimiento): Promise<number> {
-    return this.prisma.categoria.count({
-      where: {
-        idUser,
-        tipoMovimiento,
-      },
-    });
-  }
-
-  /**
-   * Busca una categoría propia por código para el usuario autenticado.
-   * Si no existe o pertenece a otro usuario, devuelve null (Principio I).
-   */
-  async buscarPropiaPorCodigo(
-    idUser: string,
-    codCategoria: number,
-  ) {
-    return this.prisma.categoria.findFirst({
-      where: {
-        codCategoria,
-        idUser,
-      },
-    });
-  }
 }

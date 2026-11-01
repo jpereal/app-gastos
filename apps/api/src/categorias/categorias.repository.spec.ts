@@ -192,37 +192,4 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       });
     });
   });
-
-  describe('Consultas en CategoriasRepository', () => {
-    it('contarPorTipo filtra estrictamente por idUser', async () => {
-      prismaMock.categoria.count.mockResolvedValue(12);
-
-      const total = await repository.contarPorTipo(idUser, 'ingreso');
-
-      expect(total).toBe(12);
-      expect(prismaMock.categoria.count).toHaveBeenCalledWith({
-        where: {
-          idUser,
-          tipoMovimiento: 'ingreso',
-        },
-      });
-    });
-
-    it('buscarPropiaPorCodigo filtra estrictamente por codCategoria e idUser', async () => {
-      prismaMock.categoria.findFirst.mockResolvedValue({
-        codCategoria: 10000001,
-        idUser,
-      });
-
-      const res = await repository.buscarPropiaPorCodigo(idUser, 10000001);
-
-      expect(res).toBeDefined();
-      expect(prismaMock.categoria.findFirst).toHaveBeenCalledWith({
-        where: {
-          codCategoria: 10000001,
-          idUser,
-        },
-      });
-    });
-  });
 });
