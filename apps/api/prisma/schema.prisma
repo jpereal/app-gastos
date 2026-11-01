@@ -39,6 +39,14 @@ model Sexo {
   @@map("d_sexo")
 }
 
+model Icono {
+  codIcono Int    @id @db.SmallInt @map("cod_icono")
+  dscIcono String @map("dsc_icono")
+  orden    Int    @default(0) @db.SmallInt @map("orden")
+
+  @@map("d_icono")
+}
+
 model Categoria {
   codCategoria Int     @id @map("cod_categoria")
   codPadre     Int?    @map("cod_padre")
