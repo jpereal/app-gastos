@@ -1,7 +1,11 @@
 import {
   Component,
+  DestroyRef,
+  ElementRef,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -356,17 +360,16 @@ import { VacioComponent } from './vacio.component';
           }
         </div>
 
-        <!-- Acción de carga del siguiente bloque (RF-053, C6) -->
+        <!-- Centinela para carga continua con IntersectionObserver (T149, RF-053) -->
         @if (tieneMas()) {
-          <div class="mt-space-md flex justify-center">
-            <button
-              type="button"
-              (click)="cargarSiguienteBloque()"
-              [disabled]="cargando()"
-              class="min-h-[44px] px-6 py-2 inline-flex items-center justify-center font-label-md text-label-md text-primary bg-surface-container-lowest hover:bg-surface-container rounded-xl shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45"
-            >
-              {{ cargando() ? 'Cargando...' : 'Cargar más' }}
-            </button>
+          <div
+            #centinela
+            data-testid="centinela-carga-continua"
+            class="h-10 flex items-center justify-center my-space-sm"
+          >
+            @if (cargando()) {
+              <span class="font-body-sm text-body-sm text-tertiary">Cargando...</span>
+            }
           </div>
         }
       }
@@ -385,7 +388,41 @@ export class ListaComponent {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly confirmService = inject(ConfirmService);
   private readonly notificacionService = inject(NotificacionService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly importePipe = new ImportePipe();
+
+  readonly centinelaRef = viewChild<ElementRef<HTMLElement>>('centinela');
+  private observer: IntersectionObserver | null = null;
+
+  constructor() {
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && this.tieneMas() && !this.cargando()) {
+              void this.movimientosStore.cargarSiguienteBloque();
+            }
+          }
+        },
+        { rootMargin: '100px', threshold: 0 },
+      );
+
+      effect((onCleanup) => {
+        const elemento = this.centinelaRef()?.nativeElement;
+        if (elemento && this.observer) {
+          this.observer.observe(elemento);
+          onCleanup(() => {
+            this.observer?.unobserve(elemento);
+          });
+        }
+      });
+
+      this.destroyRef.onDestroy(() => {
+        this.observer?.disconnect();
+        this.observer = null;
+      });
+    }
+  }
 
   readonly menuAbiertoCodPublico = signal<string | null>(null);
   readonly mostrarFiltros = signal<boolean>(false);

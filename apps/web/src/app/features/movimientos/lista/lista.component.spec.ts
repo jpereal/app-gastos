@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Movimiento, TipoMovimiento } from '@gastos/shared';
 
@@ -11,6 +11,37 @@ import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { MovimientosStore } from '../movimientos.store';
 import { ListaComponent } from './lista.component';
+
+class MockIntersectionObserver {
+  readonly callback: IntersectionObserverCallback;
+  readonly elements = new Set<Element>();
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback;
+    MockIntersectionObserver.instance = this;
+  }
+
+  observe(el: Element): void {
+    this.elements.add(el);
+  }
+
+  unobserve(el: Element): void {
+    this.elements.delete(el);
+  }
+
+  disconnect(): void {
+    this.elements.clear();
+  }
+
+  trigger(isIntersecting: boolean): void {
+    this.callback(
+      [{ isIntersecting } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+
+  static instance: MockIntersectionObserver | null = null;
+}
 
 const MOVIMIENTOS_PRUEBA: Movimiento[] = [
   {
@@ -79,6 +110,9 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   const mockMostrarError = vi.fn();
 
   beforeEach(async () => {
+    MockIntersectionObserver.instance = null;
+    (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = MockIntersectionObserver;
+
     mockMovimientos.set(MOVIMIENTOS_PRUEBA);
     mockCargando.set(false);
     mockTieneMas.set(false);
@@ -145,6 +179,11 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     fixture = TestBed.createComponent(ListaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    MockIntersectionObserver.instance = null;
+    delete (globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver;
   });
 
   it('muestra cada elemento con icono, descripción, categoría, importe sin signo y señal de tipo (RF-050, RF-051, DESIGN.md §12.3)', () => {
@@ -217,19 +256,61 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     expect(mockReintentarPrimerBloque).toHaveBeenCalled();
   });
 
-  it('muestra el botón "Cargar más" y llama a cargarSiguienteBloque si tieneMas es verdadero (RF-053)', () => {
-    mockTieneMas.set(true);
-    fixture.detectChanges();
+  describe('Carga continua con IntersectionObserver (T149, RF-053)', () => {
+    it('no muestra botón "Cargar más" sino un centinela cuando tieneMas es verdadero (RF-053, T149)', () => {
+      mockTieneMas.set(true);
+      fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const btnCargar = Array.from(
-      el.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((b) => b.textContent?.includes('Cargar más'));
+      const el = fixture.nativeElement as HTMLElement;
+      const btnCargar = Array.from(
+        el.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+      ).find((b) => b.textContent?.includes('Cargar más'));
+      expect(btnCargar).toBeUndefined();
 
-    expect(btnCargar).toBeDefined();
-    btnCargar?.click();
+      const centinela = el.querySelector('[data-testid="centinela-carga-continua"]');
+      expect(centinela).toBeDefined();
+      expect(MockIntersectionObserver.instance?.elements.has(centinela!)).toBe(true);
+    });
 
-    expect(mockCargarSiguienteBloque).toHaveBeenCalled();
+    it('pide el siguiente bloque cuando el centinela entra en pantalla y no hay carga en vuelo (RF-053, T149)', () => {
+      mockTieneMas.set(true);
+      mockCargando.set(false);
+      fixture.detectChanges();
+
+      MockIntersectionObserver.instance?.trigger(true);
+
+      expect(mockCargarSiguienteBloque).toHaveBeenCalledTimes(1);
+    });
+
+    it('NO pide el siguiente bloque si ya hay una carga en curso (cargando=true) (T149)', () => {
+      mockTieneMas.set(true);
+      mockCargando.set(true);
+      fixture.detectChanges();
+
+      MockIntersectionObserver.instance?.trigger(true);
+
+      expect(mockCargarSiguienteBloque).not.toHaveBeenCalled();
+    });
+
+    it('NO pide el siguiente bloque si tieneMas es falso (sin más cursor) (T149)', () => {
+      mockTieneMas.set(false);
+      mockCargando.set(false);
+      fixture.detectChanges();
+
+      MockIntersectionObserver.instance?.trigger(true);
+
+      expect(mockCargarSiguienteBloque).not.toHaveBeenCalled();
+    });
+
+    it('NO pide el siguiente bloque si el centinela sale de pantalla (isIntersecting=false) (T149)', () => {
+      mockTieneMas.set(true);
+      mockCargando.set(false);
+      fixture.detectChanges();
+
+      MockIntersectionObserver.instance?.trigger(false);
+
+      expect(mockCargarSiguienteBloque).not.toHaveBeenCalled();
+    });
   });
 
   it('muestra estado vacío con bienvenida «Sin movimientos», deshabilitando búsqueda y filtros (T144, RF-040, RF-041, RF-042)', () => {
