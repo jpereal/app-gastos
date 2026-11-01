@@ -50,7 +50,7 @@ model Icono {
 }
 
 model Categoria {
-  codCategoria   Int     @id @default(dbgenerated("nextval('seq_categoria_propia')")) @map("cod_categoria")
+  codCategoria   Int     @id @default(autoincrement()) @map("cod_categoria")
   codPadre       Int?                                                         @map("cod_padre")
   tipoMovimiento String                                                       @map("tipo_movimiento")
   idUser         String? @db.Uuid                                             @map("id_user")
