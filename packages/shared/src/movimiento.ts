@@ -87,14 +87,14 @@ export type Balance = string;
 
 /**
  * Acumulado de un periodo concreto dentro del resumen (openapi.yaml, RN-015, D-24).
- * `total` es provisional durante la fase 8 (V1) y se retira en T133 (fase 9), donde ingresos, gastos y balance pasan a ser obligatorios.
+ * En la fase 9 (T133) ingresos, gastos y balance pasan a ser obligatorios; total se mantiene opcional por retrocompatibilidad.
  */
 export interface PeriodoResumen {
   periodo: string;
+  ingresos: Total;
+  gastos: Total;
+  balance: Balance;
   total?: Total;
-  ingresos?: Total;
-  gastos?: Total;
-  balance?: Balance;
 }
 
 /**

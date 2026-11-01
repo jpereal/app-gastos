@@ -7,20 +7,24 @@ import { PrismaService } from '../prisma/prisma.service';
 
 interface FilaResumenDb {
   periodo: string;
-  total: Prisma.Decimal | string;
+  ingresos: Prisma.Decimal | string | number | null;
+  gastos: Prisma.Decimal | string | number | null;
+  balance: Prisma.Decimal | string | number | null;
 }
 
 /**
- * Repositorio de consultas analíticas y acumulados de movimientos (RF-030, RN-003, CONVENTIONS.md §3).
+ * Repositorio de consultas analíticas y acumulados de movimientos (RF-030, RF-036, RF-038, RN-003, RN-015, D-24).
  * Todas las consultas son estrictamente parametrizadas y filtran por el sujeto de sesión (idUser).
+ * Los totales y el balance se calculan en SQL con aritmética decimal exacta (Principio III, D-24).
  */
 @Injectable()
 export class ResumenRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Obtiene la suma de movimientos por periodo (mes, año o total) en un rango de fechas (RF-030, RN-003).
-   * Devuelve una lista vacía si no existen movimientos en el periodo, nunca un error ni valores nulos.
+   * Obtiene la suma de ingresos, gastos y balance por periodo (mes, año o total) en un rango de fechas (RF-030, RF-036, RF-038, RN-003, RN-015).
+   * Con agrupar=total devuelve siempre un periodo, con '0.00' si no hay datos (RF-032).
+   * Con mes o anio devuelve los periodos con movimientos en el rango; si no hay, devuelve lista vacía [].
    */
   async obtenerAcumulados(
     idUser: string,
@@ -35,10 +39,12 @@ export class ResumenRepository {
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
             to_char(m.fecha_movimiento, 'YYYY') AS periodo,
-            SUM(m.value_movimiento) AS total
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) AS ingresos,
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0) AS gastos,
+            (COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) -
+             COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0)) AS balance
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
-            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
           GROUP BY to_char(m.fecha_movimiento, 'YYYY')
@@ -50,13 +56,14 @@ export class ResumenRepository {
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
             'total' AS periodo,
-            SUM(m.value_movimiento) AS total
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) AS ingresos,
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0) AS gastos,
+            (COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) -
+             COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0)) AS balance
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
-            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
-          HAVING COUNT(m.id_movimiento) > 0
         `;
         break;
 
@@ -65,10 +72,12 @@ export class ResumenRepository {
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
             to_char(m.fecha_movimiento, 'YYYY-MM') AS periodo,
-            SUM(m.value_movimiento) AS total
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) AS ingresos,
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0) AS gastos,
+            (COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) -
+             COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0)) AS balance
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
-            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
           GROUP BY to_char(m.fecha_movimiento, 'YYYY-MM')
@@ -77,20 +86,60 @@ export class ResumenRepository {
         break;
     }
 
-    if (!filas || filas.length === 0) {
+    if (agrupar === 'total') {
+      if (!filas || filas.length === 0) {
+        return [
+          {
+            periodo: 'total',
+            ingresos: '0.00',
+            gastos: '0.00',
+            balance: '0.00',
+            total: '0.00',
+          },
+        ];
+      }
+    } else if (!filas || filas.length === 0) {
       return [];
     }
 
     return filas.map((f) => {
-      const total =
-        typeof f.total === 'object' && f.total !== null && 'toFixed' in f.total
-          ? (f.total as Prisma.Decimal).toFixed(2)
-          : String(f.total);
+      const ingresos = this.formatearImporte(f.ingresos);
+      const gastos = this.formatearImporte(f.gastos);
+      const balance = this.formatearImporte(f.balance);
 
       return {
         periodo: f.periodo,
-        total,
+        ingresos,
+        gastos,
+        balance,
+        total: gastos,
       };
     });
+  }
+
+  private formatearImporte(
+    valor: Prisma.Decimal | string | number | null | undefined,
+  ): string {
+    if (valor === null || valor === undefined) {
+      return '0.00';
+    }
+    let res: string;
+    if (typeof valor === 'object' && 'toFixed' in valor) {
+      res = (valor as Prisma.Decimal).toFixed(2);
+    } else if (typeof valor === 'number') {
+      res = valor.toFixed(2);
+    } else {
+      const s = String(valor).trim();
+      if (s.includes('.')) {
+        const [entera, decimal] = s.split('.');
+        res = `${entera}.${decimal.padEnd(2, '0').slice(0, 2)}`;
+      } else {
+        res = `${s}.00`;
+      }
+    }
+    if (res === '-0.00' || res === '-0') {
+      return '0.00';
+    }
+    return res;
   }
 }
