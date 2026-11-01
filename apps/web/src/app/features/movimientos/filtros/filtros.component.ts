@@ -9,16 +9,18 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
-import type { Categoria } from '@gastos/shared';
+import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { filtrarCategoriasPorPadre } from '../../../shared/iconos';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
- * Panel de filtros en hoja inferior (bottom sheet) (T088, RF-055, RF-063).
+ * Panel de filtros en hoja inferior (bottom sheet) (T088, T141, RF-055, RF-063).
  * Ofrece rango de fechas y tres selectores de categoría dependientes en cascada,
- * resueltos íntegramente en memoria sobre el catálogo precargado (RF-063, design/screens/08-1-filtros.html).
+ * resueltos íntegramente en memoria sobre el catálogo precargado.
+ * Si el filtro de tipo está activo en el store, muestra el árbol de ese tipo;
+ * con «Todos», muestra ambos árboles distinguibles (RF-063, T141).
  */
 @Component({
   selector: 'app-filtros',
@@ -41,23 +43,46 @@ export class FiltrosComponent implements OnInit {
     hasta: new FormControl<string>(''),
   });
 
-  // Categorías N1 en memoria ordenadas por orden (reutilizando función compartida, H-06)
+  readonly tipo = computed<TipoMovimiento | null>(() => this.movimientosStore.tipo());
+
+  // Categorías N1 en memoria de gastos (tipoMovimiento = 'gasto')
+  readonly categoriasN1Gastos = computed<readonly Categoria[]>(() => {
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, 'gasto');
+  });
+
+  // Categorías N1 en memoria de ingresos (tipoMovimiento = 'ingreso')
+  readonly categoriasN1Ingresos = computed<readonly Categoria[]>(() => {
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, 'ingreso');
+  });
+
+  // Categorías N1 según el tipo activo en el store (RF-063, T141)
   readonly categoriasN1 = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null);
+    const t = this.tipo();
+    if (t === 'ingreso') {
+      return this.categoriasN1Ingresos();
+    }
+    if (t === 'gasto') {
+      return this.categoriasN1Gastos();
+    }
+    return [...this.categoriasN1Gastos(), ...this.categoriasN1Ingresos()];
   });
 
   // Categorías N2 en memoria dependientes de N1 (RF-063)
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre);
+    const catPadre = this.catalogosService.categorias().find((c) => c.codCategoria === padre);
+    const tipoCat = (catPadre?.tipoMovimiento ?? 'gasto') as 'gasto' | 'ingreso';
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre, tipoCat);
   });
 
   // Categorías N3 en memoria dependientes de N2 (RF-063)
   readonly categoriasN3 = computed<readonly Categoria[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre);
+    const catPadre = this.catalogosService.categorias().find((c) => c.codCategoria === padre);
+    const tipoCat = (catPadre?.tipoMovimiento ?? 'gasto') as 'gasto' | 'ingreso';
+    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre, tipoCat);
   });
 
   // Validación de rango de fechas
@@ -73,9 +98,16 @@ export class FiltrosComponent implements OnInit {
       desde: this.movimientosStore.desde() ?? '',
       hasta: this.movimientosStore.hasta() ?? '',
     });
-    this.codN1.set(this.movimientosStore.categoriaN1());
-    this.codN2.set(this.movimientosStore.categoriaN2());
-    this.codN3.set(this.movimientosStore.categoriaN3());
+    const n1 = this.movimientosStore.categoriaN1();
+    if (n1 && this.categoriasN1().some((c) => c.codCategoria === n1)) {
+      this.codN1.set(n1);
+      this.codN2.set(this.movimientosStore.categoriaN2());
+      this.codN3.set(this.movimientosStore.categoriaN3());
+    } else {
+      this.codN1.set(null);
+      this.codN2.set(null);
+      this.codN3.set(null);
+    }
   }
 
   @HostListener('document:keydown.escape')

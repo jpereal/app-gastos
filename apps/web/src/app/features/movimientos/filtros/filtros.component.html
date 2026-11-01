@@ -40,7 +40,7 @@
         </svg>
       </button>
       <h2 id="sheet-title" class="font-headline-md text-headline-md text-on-surface font-semibold">
-        Filtrar gastos
+        Filtrar movimientos
       </h2>
     </div>
     <button
@@ -111,7 +111,7 @@
       }
     </section>
 
-    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063) -->
+    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, T141) -->
     <section class="flex flex-col gap-4">
       <!-- Selector Nivel 1: Categoría principal -->
       <div class="flex flex-col gap-1.5">
@@ -139,10 +139,27 @@
             data-testid="select-filtro-n1"
           >
             <option value="" [selected]="codN1() === null">Todas las categorías</option>
-            @for (cat of categoriasN1(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                {{ cat.dscCategoria }}
-              </option>
+            @if (tipo() === null) {
+              <optgroup label="Gastos" data-testid="optgroup-gastos">
+                @for (cat of categoriasN1Gastos(); track cat.codCategoria) {
+                  <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+                    {{ cat.dscCategoria }}
+                  </option>
+                }
+              </optgroup>
+              <optgroup label="Ingresos" data-testid="optgroup-ingresos">
+                @for (cat of categoriasN1Ingresos(); track cat.codCategoria) {
+                  <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+                    {{ cat.dscCategoria }}
+                  </option>
+                }
+              </optgroup>
+            } @else {
+              @for (cat of categoriasN1(); track cat.codCategoria) {
+                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+                  {{ cat.dscCategoria }}
+                </option>
+              }
             }
           </select>
           <svg

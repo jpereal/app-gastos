@@ -2,29 +2,35 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Categoria } from '@gastos/shared';
+import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { MovimientosStore } from '../movimientos.store';
 import { FiltrosComponent } from './filtros.component';
 
 const CATEGORIAS_PRUEBA: Categoria[] = [
-  // Nivel 1
+  // Gastos Nivel 1
   { codCategoria: 20000, dscCategoria: 'Alimentación', tipoMovimiento: 'gasto', nivel: 1, codPadre: null, orden: 1, codIcono: 1 },
   { codCategoria: 30000, dscCategoria: 'Transporte', tipoMovimiento: 'gasto', nivel: 1, codPadre: null, orden: 2, codIcono: 2 },
-  // Nivel 2
+  // Gastos Nivel 2
   { codCategoria: 20100, dscCategoria: 'Supermercado', tipoMovimiento: 'gasto', nivel: 2, codPadre: 20000, orden: 1, codIcono: null },
   { codCategoria: 20200, dscCategoria: 'Restauración', tipoMovimiento: 'gasto', nivel: 2, codPadre: 20000, orden: 2, codIcono: null },
-  // Nivel 3
+  // Gastos Nivel 3
   { codCategoria: 20101, dscCategoria: 'Fruta y verdura', tipoMovimiento: 'gasto', nivel: 3, codPadre: 20100, orden: 1, codIcono: null },
   { codCategoria: 20102, dscCategoria: 'Panadería', tipoMovimiento: 'gasto', nivel: 3, codPadre: 20100, orden: 2, codIcono: null },
+  // Ingresos Nivel 1
+  { codCategoria: 500000, dscCategoria: 'Trabajo', tipoMovimiento: 'ingreso', nivel: 1, codPadre: null, orden: 1, codIcono: 21 },
+  { codCategoria: 510000, dscCategoria: 'Actividad profesional', tipoMovimiento: 'ingreso', nivel: 1, codPadre: null, orden: 2, codIcono: 22 },
+  // Ingresos Nivel 2
+  { codCategoria: 501000, dscCategoria: 'Nómina fija', tipoMovimiento: 'ingreso', nivel: 2, codPadre: 500000, orden: 1, codIcono: null },
 ];
 
-describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
+describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
   let fixture: ComponentFixture<FiltrosComponent>;
   let component: FiltrosComponent;
 
   const mockCategorias = signal<readonly Categoria[]>(CATEGORIAS_PRUEBA);
+  const mockTipo = signal<TipoMovimiento | null>(null);
   const mockDesde = signal<string | null>(null);
   const mockHasta = signal<string | null>(null);
   const mockCatN1 = signal<number | null>(null);
@@ -34,6 +40,7 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
 
   beforeEach(async () => {
     mockCategorias.set(CATEGORIAS_PRUEBA);
+    mockTipo.set(null);
     mockDesde.set(null);
     mockHasta.set(null);
     mockCatN1.set(null);
@@ -53,6 +60,7 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
         {
           provide: MovimientosStore,
           useValue: {
+            tipo: mockTipo,
             desde: mockDesde,
             hasta: mockHasta,
             categoriaN1: mockCatN1,
@@ -69,7 +77,59 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
     fixture.detectChanges();
   });
 
+  it('con tipo Todos (null), muestra ambos árboles distinguibles en optgroups (RF-063, T141)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const optgroupGastos = el.querySelector('[data-testid="optgroup-gastos"]') as HTMLOptGroupElement;
+    const optgroupIngresos = el.querySelector('[data-testid="optgroup-ingresos"]') as HTMLOptGroupElement;
+
+    expect(optgroupGastos).toBeTruthy();
+    expect(optgroupGastos.label).toBe('Gastos');
+    expect(optgroupGastos.querySelectorAll('option')).toHaveLength(2); // Alimentación, Transporte
+
+    expect(optgroupIngresos).toBeTruthy();
+    expect(optgroupIngresos.label).toBe('Ingresos');
+    expect(optgroupIngresos.querySelectorAll('option')).toHaveLength(2); // Trabajo, Actividad profesional
+  });
+
+  it('con tipo gasto, el selector N1 ofrece solo categorías de gasto (RF-063, T141)', () => {
+    mockTipo.set('gasto');
+    fixture = TestBed.createComponent(FiltrosComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="optgroup-gastos"]')).toBeNull();
+    expect(el.querySelector('[data-testid="optgroup-ingresos"]')).toBeNull();
+
+    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+    const options = Array.from(selectN1.options).map((o) => o.text);
+    expect(options).toContain('Alimentación');
+    expect(options).toContain('Transporte');
+    expect(options).not.toContain('Trabajo');
+    expect(options).not.toContain('Actividad profesional');
+  });
+
+  it('con tipo ingreso, el selector N1 ofrece solo categorías de ingreso (RF-063, T141)', () => {
+    mockTipo.set('ingreso');
+    fixture = TestBed.createComponent(FiltrosComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+    const options = Array.from(selectN1.options).map((o) => o.text);
+    expect(options).toContain('Trabajo');
+    expect(options).toContain('Actividad profesional');
+    expect(options).not.toContain('Alimentación');
+    expect(options).not.toContain('Transporte');
+  });
+
   it('resuelve los tres niveles de categoría en cascada enteramente en memoria (T088 criterio ✓, RF-055, RF-063)', () => {
+    mockTipo.set('gasto');
+    fixture = TestBed.createComponent(FiltrosComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
     const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
@@ -83,7 +143,7 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
     expect(selectN2.disabled).toBe(true);
     expect(selectN3.disabled).toBe(true);
 
-    // Opciones en N1 corresponden a las categorías nivel 1 en memoria
+    // Opciones en N1 corresponden a las categorías nivel 1 de gastos
     expect(component.categoriasN1()).toHaveLength(2);
     expect(component.categoriasN1()[0].dscCategoria).toBe('Alimentación');
     expect(component.categoriasN1()[1].dscCategoria).toBe('Transporte');
@@ -126,6 +186,11 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
   });
 
   it('cambiar un nivel descarta inmediatamente las selecciones inferiores (RF-063)', () => {
+    mockTipo.set('gasto');
+    fixture = TestBed.createComponent(FiltrosComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
     const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
@@ -254,6 +319,7 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
   });
 
   it('muestra en los selectores las categorías guardadas en los filtros vigentes (BU-002)', () => {
+    mockTipo.set('gasto');
     mockCatN1.set(20000);
     mockCatN2.set(20100);
     mockCatN3.set(20101);

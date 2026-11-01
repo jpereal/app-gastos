@@ -6,8 +6,9 @@ import {
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
-import type { Movimiento } from '@gastos/shared';
+import type { Movimiento, TipoMovimiento } from '@gastos/shared';
 
+import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
@@ -29,11 +30,11 @@ import { VacioComponent } from './vacio.component';
   standalone: true,
   imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent],
   template: `
-    <section aria-label="Últimos gastos" class="flex flex-col w-full">
+    <section aria-label="Últimos movimientos" class="flex flex-col w-full">
       <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
-      <div class="flex items-center justify-between mb-space-md">
+      <div class="flex items-center justify-between mb-space-sm">
         <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
-          Últimos gastos
+          Últimos movimientos
         </h3>
         <div class="flex items-center gap-space-xs">
           <!-- Búsqueda textual (T089, RF-054) -->
@@ -82,6 +83,75 @@ import { VacioComponent } from './vacio.component';
             </svg>
           </button>
         </div>
+      </div>
+
+      <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §12.6, RF-055) -->
+      <div class="flex items-center gap-2 mb-space-md" role="group" aria-label="Filtro de tipo de movimiento">
+        <button
+          type="button"
+          [disabled]="estaVacio()"
+          (click)="cambiarTipo(null)"
+          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          [class.bg-primary-fixed]="tipo() === null"
+          [class.text-on-primary-fixed-variant]="tipo() === null"
+          [class.font-semibold]="tipo() === null"
+          [class.bg-surface-container-lowest]="tipo() !== null"
+          [class.text-tertiary]="tipo() !== null"
+          [class.font-medium]="tipo() !== null"
+          data-testid="chip-tipo-todos"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          [disabled]="estaVacio()"
+          (click)="cambiarTipo('ingreso')"
+          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          [class.bg-primary-fixed]="tipo() === 'ingreso'"
+          [class.text-on-primary-fixed-variant]="tipo() === 'ingreso'"
+          [class.font-semibold]="tipo() === 'ingreso'"
+          [class.bg-surface-container-lowest]="tipo() !== 'ingreso'"
+          [class.text-tertiary]="tipo() !== 'ingreso'"
+          [class.font-medium]="tipo() !== 'ingreso'"
+          data-testid="chip-tipo-ingresos"
+        >
+          <svg
+            class="w-3.5 h-3.5 text-secondary stroke-current fill-none stroke-[1.75]"
+            viewBox="0 0 24 24"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="17" y1="7" x2="7" y2="17" />
+            <polyline points="17 17 7 17 7 7" />
+          </svg>
+          Ingresos
+        </button>
+        <button
+          type="button"
+          [disabled]="estaVacio()"
+          (click)="cambiarTipo('gasto')"
+          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          [class.bg-primary-fixed]="tipo() === 'gasto'"
+          [class.text-on-primary-fixed-variant]="tipo() === 'gasto'"
+          [class.font-semibold]="tipo() === 'gasto'"
+          [class.bg-surface-container-lowest]="tipo() !== 'gasto'"
+          [class.text-tertiary]="tipo() !== 'gasto'"
+          [class.font-medium]="tipo() !== 'gasto'"
+          data-testid="chip-tipo-gastos"
+        >
+          <svg
+            class="w-3.5 h-3.5 text-primary stroke-current fill-none stroke-[1.75]"
+            viewBox="0 0 24 24"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="7" y1="17" x2="17" y2="7" />
+            <polyline points="7 7 17 7 17 17" />
+          </svg>
+          Gastos
+        </button>
       </div>
 
       <!-- Campo de búsqueda textual (T089, RF-054) -->
@@ -311,6 +381,7 @@ import { VacioComponent } from './vacio.component';
 export class ListaComponent {
   private readonly router = inject(Router);
   private readonly movimientosStore = inject(MovimientosStore);
+  private readonly catalogosService = inject(CatalogosService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly confirmService = inject(ConfirmService);
   private readonly notificacionService = inject(NotificacionService);
@@ -320,7 +391,23 @@ export class ListaComponent {
   readonly mostrarFiltros = signal<boolean>(false);
   readonly buscadorVisible = signal<boolean>(false);
 
+  readonly tipo = this.movimientosStore.tipo;
   readonly busqueda = this.movimientosStore.busqueda;
+
+  async cambiarTipo(nuevoTipo: TipoMovimiento | null): Promise<void> {
+    const catActual = this.movimientosStore.categoriaN1();
+    let limpiarCat = false;
+    if (nuevoTipo !== null && catActual !== null) {
+      const cat = this.catalogosService.categorias().find((c) => c.codCategoria === catActual);
+      if (cat && cat.tipoMovimiento && cat.tipoMovimiento !== nuevoTipo) {
+        limpiarCat = true;
+      }
+    }
+    await this.movimientosStore.establecerFiltros({
+      tipo: nuevoTipo,
+      ...(limpiarCat ? { categoria_n1: null, categoria_n2: null, categoria_n3: null } : {}),
+    });
+  }
 
   busquedaActiva(): boolean {
     return this.busqueda().trim().length > 0;

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Movimiento } from '@gastos/shared';
+import type { Movimiento, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
@@ -68,10 +68,12 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   const mockEstaVacio = signal<boolean>(false);
   const mockTieneFiltrosActivos = signal<boolean>(false);
   const mockError = signal<string | null>(null);
+  const mockTipo = signal<TipoMovimiento | null>(null);
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockEliminarMovimiento = vi.fn().mockResolvedValue(undefined);
+  const mockEstablecerFiltros = vi.fn().mockResolvedValue(undefined);
   const mockConfirmar = vi.fn().mockResolvedValue(true);
   const mockMostrarExito = vi.fn();
   const mockMostrarError = vi.fn();
@@ -83,6 +85,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(false);
     mockError.set(null);
+    mockTipo.set(null);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -98,6 +101,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,
             error: mockError,
+            tipo: mockTipo,
             busqueda: signal(''),
             total: signal(2),
             desde: signal(null),
@@ -105,7 +109,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
             categoriaN1: signal(null),
             categoriaN2: signal(null),
             categoriaN3: signal(null),
-            establecerFiltros: vi.fn().mockResolvedValue(undefined),
+            establecerFiltros: mockEstablecerFiltros,
             cargarSiguienteBloque: mockCargarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
@@ -282,6 +286,63 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
     expect(mockLimpiarFiltros).toHaveBeenCalled();
     expect(component.buscadorVisible()).toBe(false);
+  });
+
+  describe('T141 · Filtro de tipo con chips sobre la lista (DESIGN.md §12.6, RF-041, RF-045, RF-055, RF-057)', () => {
+    it('renderiza los tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §12.6, RF-055)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
+      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
+      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+
+      expect(chipTodos).toBeTruthy();
+      expect(chipIngresos).toBeTruthy();
+      expect(chipGastos).toBeTruthy();
+
+      // Por defecto 'Todos' está seleccionado
+      expect(chipTodos.classList.contains('bg-primary-fixed')).toBe(true);
+      expect(chipTodos.classList.contains('text-on-primary-fixed-variant')).toBe(true);
+      expect(chipIngresos.classList.contains('bg-surface-container-lowest')).toBe(true);
+      expect(chipGastos.classList.contains('bg-surface-container-lowest')).toBe(true);
+
+      // Flechas con colores respectivos
+      expect(chipIngresos.querySelector('svg')?.classList.contains('text-secondary')).toBe(true);
+      expect(chipGastos.querySelector('svg')?.classList.contains('text-primary')).toBe(true);
+    });
+
+    it('pulsar chip Ingresos llama a establecerFiltros con tipo ingreso (RF-055, RF-057)', async () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
+
+      chipIngresos.click();
+      fixture.detectChanges();
+
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({ tipo: 'ingreso' });
+    });
+
+    it('pulsar chip Gastos llama a establecerFiltros con tipo gasto (RF-055, RF-057)', async () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+
+      chipGastos.click();
+      fixture.detectChanges();
+
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({ tipo: 'gasto' });
+    });
+
+    it('en estado vacío, los tres chips se presentan deshabilitados (RF-041)', () => {
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
+      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
+      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+
+      expect(chipTodos.disabled).toBe(true);
+      expect(chipIngresos.disabled).toBe(true);
+      expect(chipGastos.disabled).toBe(true);
+    });
   });
 
   describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135, RF-136)', () => {

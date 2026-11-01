@@ -120,6 +120,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             categoriaN1: mockCategoriaN1,
             categoriaN2: mockCategoriaN2,
             categoriaN3: mockCategoriaN3,
+            tipo: signal(null),
             error: signal<string | null>(null),
             cargarResumen: mockCargarResumen,
             cargarPrimerBloque: mockCargarPrimerBloque,
