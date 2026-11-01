@@ -22,7 +22,6 @@ export class UsuariosRepository {
     datos: {
       nombre?: string;
       apellidos?: string | null;
-      codSexo?: number | null;
       codPais?: string;
     },
   ): Promise<Usuario> {
@@ -33,7 +32,6 @@ export class UsuariosRepository {
         ...(datos.apellidos !== undefined && {
           apellidos: datos.apellidos?.trim() || null,
         }),
-        ...(datos.codSexo !== undefined && { codSexo: datos.codSexo }),
         ...(datos.codPais !== undefined && {
           codPais: datos.codPais.toUpperCase(),
         }),
@@ -64,5 +62,3 @@ export class UsuariosRepository {
     });
   }
 }
-
-

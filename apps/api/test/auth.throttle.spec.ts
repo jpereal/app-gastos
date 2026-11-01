@@ -231,7 +231,6 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
           email: 'usuario@ejemplo.com',
           nombre: 'Usuario',
           apellidos: 'Prueba',
-          codSexo: 1,
           codPais: 'ES',
           codMoneda: 'EUR',
           fechaRegistro: new Date().toISOString(),

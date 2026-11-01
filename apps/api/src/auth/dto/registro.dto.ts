@@ -1,7 +1,5 @@
 import {
   IsEmail,
-  IsIn,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -11,7 +9,7 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
-import { CODIGOS_SEXO, type RegistroPeticion } from '@gastos/shared';
+import type { RegistroPeticion } from '@gastos/shared';
 
 import {
   TieneLetra,
@@ -21,6 +19,7 @@ import {
 
 /**
  * DTO para el alta de cuenta (RF-010 a RF-015, RN-001).
+ * En la V2 no existe el campo sexo (DP-51, RF-011 retirado).
  */
 export class RegistroDto implements RegistroPeticion {
   @Transform(({ value }: { value: unknown }) =>
@@ -56,11 +55,6 @@ export class RegistroDto implements RegistroPeticion {
   @IsString({ message: 'Los apellidos deben ser una cadena de texto' })
   @MaxLength(120, { message: 'Los apellidos no pueden superar los 120 caracteres' })
   apellidos?: string | null;
-
-  @IsOptional()
-  @IsInt({ message: 'El código de sexo debe ser un número entero' })
-  @IsIn(CODIGOS_SEXO, { message: 'El código de sexo debe ser 1 (Mujer), 2 (Hombre) o 3 (Otro)' })
-  codSexo?: number | null;
 
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,

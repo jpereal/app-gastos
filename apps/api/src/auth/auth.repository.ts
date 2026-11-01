@@ -8,7 +8,6 @@ export interface CrearUsuarioDatos {
   passHash: string;
   nombre: string;
   apellidos?: string | null;
-  codSexo?: number | null;
   codPais: string;
   codMoneda: string;
 }
@@ -45,7 +44,6 @@ export class AuthRepository {
         passHash: datos.passHash,
         nombre: datos.nombre.trim(),
         apellidos: datos.apellidos?.trim() || null,
-        codSexo: datos.codSexo ?? null,
         codPais: datos.codPais.toUpperCase(),
         codMoneda: datos.codMoneda.toUpperCase(),
       },

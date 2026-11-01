@@ -39,7 +39,6 @@ describe('UsuariosController (T092)', () => {
       email: 'marta@correo.com',
       nombre: 'Marta',
       apellidos: 'García López',
-      codSexo: 1,
       codPais: 'ES',
       codMoneda: 'EUR',
       fechaRegistro: '2026-09-28T10:00:00.000Z',
@@ -54,7 +53,6 @@ describe('UsuariosController (T092)', () => {
     expect(resultado.email).toBe('marta@correo.com');
     expect(resultado.nombre).toBe('Marta');
     expect(resultado.apellidos).toBe('García López');
-    expect(resultado.codSexo).toBe(1);
     expect(resultado.codPais).toBe('ES');
     expect(resultado.codMoneda).toBe('EUR');
     expect(resultado.fechaRegistro).toBe('2026-09-28T10:00:00.000Z');
@@ -88,11 +86,10 @@ describe('UsuariosController (T092)', () => {
   });
 
   describe('PATCH /usuarios/me (T093)', () => {
-    it('admite modificación de nombre, apellidos, sexo y país', async () => {
+    it('admite modificación de nombre, apellidos y país', async () => {
       const dto = {
         nombre: 'Marta Modificada',
         apellidos: 'García Pérez',
-        codSexo: 2,
         codPais: 'FR',
       };
 
@@ -100,7 +97,6 @@ describe('UsuariosController (T092)', () => {
         email: 'marta@correo.com',
         nombre: 'Marta Modificada',
         apellidos: 'García Pérez',
-        codSexo: 2,
         codPais: 'FR',
         codMoneda: 'EUR',
         fechaRegistro: '2026-09-28T10:00:00.000Z',
@@ -114,7 +110,7 @@ describe('UsuariosController (T092)', () => {
       expect(resultado).toEqual(perfilActualizado);
     });
 
-    it('el pipe de validación rechaza email y codMoneda con 400', async () => {
+    it('el pipe de validación rechaza email, codMoneda y codSexo con 400', async () => {
       const pipe = crearValidationPipe();
       const metadata = { type: 'body' as const, metatype: ActualizarPerfilDto };
 
@@ -124,6 +120,10 @@ describe('UsuariosController (T092)', () => {
 
       await expect(
         pipe.transform({ codMoneda: 'USD' }, metadata),
+      ).rejects.toThrow();
+
+      await expect(
+        pipe.transform({ codSexo: 1 }, metadata),
       ).rejects.toThrow();
     });
 
@@ -135,7 +135,6 @@ describe('UsuariosController (T092)', () => {
         {
           nombre: '  Marta  ',
           apellidos: '  García  ',
-          codSexo: 1,
           codPais: 'es',
         },
         metadata,
@@ -143,7 +142,6 @@ describe('UsuariosController (T092)', () => {
 
       expect(transformado.nombre).toBe('Marta');
       expect(transformado.apellidos).toBe('García');
-      expect(transformado.codSexo).toBe(1);
       expect(transformado.codPais).toBe('ES');
     });
   });
@@ -249,7 +247,3 @@ describe('UsuariosController (T092)', () => {
     });
   });
 });
-
-
-
-

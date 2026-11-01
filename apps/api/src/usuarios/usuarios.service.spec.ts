@@ -60,7 +60,6 @@ describe('UsuariosService', () => {
       passHash: 'hash-secreto',
       nombre: 'Marta',
       apellidos: 'García López',
-      codSexo: 1,
       codPais: 'ES',
       codMoneda: 'EUR',
       fechaRegistro: fecha,
@@ -73,7 +72,6 @@ describe('UsuariosService', () => {
       email: 'marta@correo.com',
       nombre: 'Marta',
       apellidos: 'García López',
-      codSexo: 1,
       codPais: 'ES',
       codMoneda: 'EUR',
       fechaRegistro: '2026-09-28T10:00:00.000Z',
@@ -100,7 +98,7 @@ describe('UsuariosService', () => {
   });
 
   describe('actualizarPerfil (T093)', () => {
-    it('actualiza nombre, apellidos, codSexo y codPais correctamente', async () => {
+    it('actualiza nombre, apellidos y codPais correctamente', async () => {
       const fecha = new Date('2026-09-28T10:00:00.000Z');
       (repositoryMock as Record<string, unknown>).actualizar = vi
         .fn()
@@ -110,7 +108,6 @@ describe('UsuariosService', () => {
           passHash: 'hash-secreto',
           nombre: 'Marta Modificada',
           apellidos: 'García Pérez',
-          codSexo: 2,
           codPais: 'FR',
           codMoneda: 'EUR',
           fechaRegistro: fecha,
@@ -120,7 +117,6 @@ describe('UsuariosService', () => {
       const perfil = await service.actualizarPerfil('u1', {
         nombre: 'Marta Modificada',
         apellidos: 'García Pérez',
-        codSexo: 2,
         codPais: 'FR',
       });
 
@@ -128,7 +124,6 @@ describe('UsuariosService', () => {
         email: 'marta@correo.com',
         nombre: 'Marta Modificada',
         apellidos: 'García Pérez',
-        codSexo: 2,
         codPais: 'FR',
         codMoneda: 'EUR',
         fechaRegistro: '2026-09-28T10:00:00.000Z',
@@ -311,6 +306,3 @@ describe('UsuariosService', () => {
     });
   });
 });
-
-
-

@@ -270,7 +270,6 @@ describe('GastosService', () => {
         email: 'ana@ejemplo.com',
         nombre: 'Ana',
         apellidos: 'García',
-        codSexo: 1,
         codPais: 'ES',
         codMoneda: 'EUR',
         fechaRegistro: new Date(),

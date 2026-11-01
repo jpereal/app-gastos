@@ -38,7 +38,6 @@ export class UsuariosService {
       email: usuario.email,
       nombre: usuario.nombre,
       apellidos: usuario.apellidos,
-      codSexo: usuario.codSexo,
       codPais: usuario.codPais,
       codMoneda: usuario.codMoneda,
       fechaRegistro: usuario.fechaRegistro.toISOString(),
@@ -70,7 +69,6 @@ export class UsuariosService {
         email: usuarioActualizado.email,
         nombre: usuarioActualizado.nombre,
         apellidos: usuarioActualizado.apellidos,
-        codSexo: usuarioActualizado.codSexo,
         codPais: usuarioActualizado.codPais,
         codMoneda: usuarioActualizado.codMoneda,
         fechaRegistro: usuarioActualizado.fechaRegistro.toISOString(),
@@ -85,24 +83,9 @@ export class UsuariosService {
           );
         }
         if (error.code === 'P2003') {
-          const nombreCampo = String(
-            (error.meta as Record<string, unknown> | undefined)?.[
-              'field_name'
-            ] ??
-              error.message ??
-              '',
-          ).toLowerCase();
-
-          let mensaje = 'El país o el sexo indicados no son válidos';
-          if (nombreCampo.includes('sexo')) {
-            mensaje = 'El sexo indicado no es válido';
-          } else if (nombreCampo.includes('pais')) {
-            mensaje = 'El país indicado no es válido';
-          }
-
           throw new ErrorAplicacionException(
             'VALIDACION',
-            mensaje,
+            'El país indicado no es válido',
             HttpStatus.BAD_REQUEST,
           );
         }
@@ -194,6 +177,3 @@ export class UsuariosService {
     await this.usuariosRepository.eliminarCuenta(idUser);
   }
 }
-
-
-

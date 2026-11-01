@@ -1,21 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BadRequestException, HttpStatus } from '@nestjs/common';
+import { HttpStatus, BadRequestException } from '@nestjs/common';
 import type { Response } from 'express';
-
-import type { Usuario } from '@prisma/client';
-import { Prisma } from '@prisma/client';
+import { Prisma, type Usuario } from '@prisma/client';
 
 import { AuthService } from '../src/auth/auth.service';
-import { AuthController } from '../src/auth/auth.controller';
 import { AuthRepository } from '../src/auth/auth.repository';
 import { HashService } from '../src/auth/hash.service';
 import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
-import type { RefreshRepository } from '../src/auth/refresh.repository';
-import type { PrismaService } from '../src/prisma/prisma.service';
+import { AuthController } from '../src/auth/auth.controller';
+import { RegistroDto } from '../src/auth/dto/registro.dto';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import { RegistroDto } from '../src/auth/dto/registro.dto';
+import type { PrismaService } from '../src/prisma/prisma.service';
+import type { RefreshRepository } from '../src/auth/refresh.repository';
 
 describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   let authRepository: AuthRepository;
@@ -31,7 +29,6 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     passHash: '$argon2id$v=19$m=65536,t=3,p=4$fakehash',
     nombre: 'Ana',
     apellidos: 'García',
-    codSexo: 2,
     codPais: 'ES',
     codMoneda: 'EUR',
     fechaRegistro: new Date('2026-10-10T12:00:00Z'),
@@ -74,7 +71,6 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       password: 'Password123!',
       nombre: 'Ana',
       apellidos: 'García',
-      codSexo: 2,
       codPais: 'ES',
       codMoneda: 'EUR',
     };
@@ -90,7 +86,6 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       email: 'test@ejemplo.com',
       nombre: 'Ana',
       apellidos: 'García',
-      codSexo: 2,
       codPais: 'ES',
       codMoneda: 'EUR',
       fechaRegistro: '2026-10-10T12:00:00.000Z',
@@ -146,31 +141,6 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       codMoneda: 'EUR',
     };
 
-    it('P2003 en cod_sexo reporta que el sexo no es válido', async () => {
-      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
-      const errorP2003 = new Prisma.PrismaClientKnownRequestError(
-        'Foreign key constraint failed on the field: f_usuario_cod_sexo_fkey',
-        {
-          code: 'P2003',
-          clientVersion: '6.19.3',
-          meta: { field_name: 'f_usuario_cod_sexo_fkey' },
-        },
-      );
-      vi.spyOn(authRepository, 'crear').mockRejectedValue(errorP2003);
-
-      try {
-        await authService.registrar({ ...dtoBase, codSexo: 9 });
-        expect.unreachable('Debería haber fallado');
-      } catch (err: unknown) {
-        expect(err).toBeInstanceOf(ErrorAplicacionException);
-        const ex = err as ErrorAplicacionException;
-        expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
-        expect(ex.codigo).toBe('VALIDACION');
-        const res = ex.getResponse() as { mensaje: string };
-        expect(res.mensaje).toBe('El sexo indicado no es válido');
-      }
-    });
-
     it('P2003 en cod_pais reporta que el país no es válido', async () => {
       vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
       const errorP2003 = new Prisma.PrismaClientKnownRequestError(
@@ -190,6 +160,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
         expect(err).toBeInstanceOf(ErrorAplicacionException);
         const ex = err as ErrorAplicacionException;
         expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        expect(ex.codigo).toBe('VALIDACION');
         const res = ex.getResponse() as { mensaje: string };
         expect(res.mensaje).toBe('El país indicado no es válido');
       }
@@ -214,6 +185,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
         expect(err).toBeInstanceOf(ErrorAplicacionException);
         const ex = err as ErrorAplicacionException;
         expect(ex.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+        expect(ex.codigo).toBe('VALIDACION');
         const res = ex.getResponse() as { mensaje: string };
         expect(res.mensaje).toBe('La moneda indicada no es válida');
       }
@@ -297,26 +269,26 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       }
     });
 
-    it('código de sexo fuera del catálogo (1, 2, 3) falla con 400', async () => {
+    it('campo codSexo enviado se rechaza como campo desconocido con 400', async () => {
       const cuerpoSexoInvalido = {
         email: 'nuevo@ejemplo.com',
         password: 'Password123!',
         nombre: 'Carlos',
-        codSexo: 99,
+        codSexo: 1,
         codPais: 'ES',
         codMoneda: 'EUR',
       };
 
       try {
         await pipe.transform(cuerpoSexoInvalido, metadata);
-        expect.unreachable('Debería haber fallado por código de sexo inválido');
+        expect.unreachable('Debería haber fallado por campo desconocido codSexo');
       } catch (err: unknown) {
         expect(err).toBeInstanceOf(BadRequestException);
         const badReq = err as BadRequestException;
         expect(badReq.getStatus()).toBe(HttpStatus.BAD_REQUEST);
         const res = badReq.getResponse() as { message: string[] };
         expect(res.message).toEqual(
-          expect.arrayContaining([expect.stringContaining('código de sexo')]),
+          expect.arrayContaining([expect.stringContaining("El campo 'codSexo' no está permitido")]),
         );
       }
     });

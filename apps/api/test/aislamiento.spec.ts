@@ -44,7 +44,6 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     password: passwordComun,
     nombre: 'Usuario A',
     apellidos: 'Aislamiento',
-    codSexo: 1,
     codPais: 'ES',
     codMoneda: 'EUR',
   };
@@ -54,7 +53,6 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     password: passwordComun,
     nombre: 'Usuario B',
     apellidos: 'Aislamiento',
-    codSexo: 2,
     codPais: 'ES',
     codMoneda: 'EUR',
   };

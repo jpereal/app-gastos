@@ -47,7 +47,6 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     email: 'ana@ejemplo.com',
     nombre: 'Ana',
     apellidos: 'García',
-    codSexo: 2,
     codPais: 'ES',
     codMoneda: 'EUR',
     fechaRegistro: '2026-10-10T12:00:00.000Z',

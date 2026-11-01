@@ -68,7 +68,6 @@ export class AuthService {
         passHash,
         nombre: dto.nombre,
         apellidos: dto.apellidos,
-        codSexo: dto.codSexo,
         codPais: dto.codPais,
         codMoneda: dto.codMoneda,
       });
@@ -81,7 +80,6 @@ export class AuthService {
         email: usuario.email,
         nombre: usuario.nombre,
         apellidos: usuario.apellidos,
-        codSexo: usuario.codSexo,
         codPais: usuario.codPais,
         codMoneda: usuario.codMoneda,
         fechaRegistro: usuario.fechaRegistro.toISOString(),
@@ -106,10 +104,8 @@ export class AuthService {
             (error.meta as Record<string, unknown> | undefined)?.['field_name'] ?? error.message ?? '',
           ).toLowerCase();
 
-          let mensaje = 'El país, la moneda o el sexo indicados no son válidos';
-          if (fieldName.includes('sexo')) {
-            mensaje = 'El sexo indicado no es válido';
-          } else if (fieldName.includes('pais')) {
+          let mensaje = 'El país o la moneda indicados no son válidos';
+          if (fieldName.includes('pais')) {
             mensaje = 'El país indicado no es válido';
           } else if (fieldName.includes('moneda')) {
             mensaje = 'La moneda indicada no es válida';
@@ -151,7 +147,6 @@ export class AuthService {
       email: usuario.email,
       nombre: usuario.nombre,
       apellidos: usuario.apellidos,
-      codSexo: usuario.codSexo,
       codPais: usuario.codPais,
       codMoneda: usuario.codMoneda,
       fechaRegistro: usuario.fechaRegistro.toISOString(),
@@ -193,13 +188,9 @@ export class AuthService {
       email: usuario.email,
       nombre: usuario.nombre,
       apellidos: usuario.apellidos,
-      codSexo: usuario.codSexo,
       codPais: usuario.codPais,
       codMoneda: usuario.codMoneda,
       fechaRegistro: usuario.fechaRegistro.toISOString(),
     };
   }
 }
-
-
-
