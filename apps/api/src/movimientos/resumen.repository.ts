@@ -38,6 +38,7 @@ export class ResumenRepository {
             SUM(m.value_movimiento) AS total
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
+            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
           GROUP BY to_char(m.fecha_movimiento, 'YYYY')
@@ -52,6 +53,7 @@ export class ResumenRepository {
             SUM(m.value_movimiento) AS total
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
+            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
           HAVING COUNT(m.id_movimiento) > 0
@@ -66,6 +68,7 @@ export class ResumenRepository {
             SUM(m.value_movimiento) AS total
           FROM f_movimiento m
           WHERE m.id_user = ${idUser}::uuid
+            AND m.tipo_movimiento = 'gasto'
             AND m.fecha_movimiento >= ${desde}::date
             AND m.fecha_movimiento <= ${hasta}::date
           GROUP BY to_char(m.fecha_movimiento, 'YYYY-MM')
@@ -86,9 +89,6 @@ export class ResumenRepository {
 
       return {
         periodo: f.periodo,
-        ingresos: '0.00',
-        gastos: total,
-        balance: `-${total}`,
         total,
       };
     });

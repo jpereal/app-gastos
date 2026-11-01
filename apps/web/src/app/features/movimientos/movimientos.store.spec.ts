@@ -232,8 +232,8 @@ describe('MovimientosStore (T069, T129)', () => {
       const mockResumen: Resumen = {
         codMoneda: 'EUR',
         periodos: [
-          { periodo: `${hoy.getFullYear()}-01`, ingresos: '0.00', gastos: '150.25', balance: '-150.25', total: '150.25' },
-          { periodo: mesActualKey, ingresos: '0.00', gastos: '85.50', balance: '-85.50', total: '85.50' },
+          { periodo: `${hoy.getFullYear()}-01`, total: '150.25' },
+          { periodo: mesActualKey, total: '85.50' },
         ],
       };
 
@@ -287,9 +287,9 @@ describe('MovimientosStore (T069, T129)', () => {
         req.flush({
           codMoneda: 'EUR',
           periodos: [
-            { periodo: '2026-01', ingresos: '0.00', gastos: '10.00', balance: '-10.00', total: '10.00' },
-            { periodo: '2026-02', ingresos: '0.00', gastos: '20.00', balance: '-20.00', total: '20.00' },
-            { periodo: '2026-03', ingresos: '0.00', gastos: '30.00', balance: '-30.00', total: '30.00' },
+            { periodo: '2026-01', total: '10.00' },
+            { periodo: '2026-02', total: '20.00' },
+            { periodo: '2026-03', total: '30.00' },
           ],
         });
         await promesa;
@@ -334,7 +334,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const mesKey = `${hoy2.getFullYear()}-${String(hoy2.getMonth() + 1).padStart(2, '0')}`;
       r2.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: mesKey, ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
+        periodos: [{ periodo: mesKey, total: '50.00' }],
       });
       await p2;
 
@@ -371,7 +371,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       resumenReq.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', ingresos: '0.00', gastos: '12.50', balance: '-12.50', total: '12.50' }],
+        periodos: [{ periodo: '2026-10', total: '12.50' }],
       });
       listaReq.flush({
         total: 1,
@@ -417,7 +417,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       resumenReq.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: '2026-10', ingresos: '0.00', gastos: '20.00', balance: '-20.00', total: '20.00' }],
+        periodos: [{ periodo: '2026-10', total: '20.00' }],
       });
       listaReq.flush({
         total: 1,
@@ -464,7 +464,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const mesKey3 = `${hoy3.getFullYear()}-${String(hoy3.getMonth() + 1).padStart(2, '0')}`;
       resumenReq.flush({
         codMoneda: 'EUR',
-        periodos: [{ periodo: mesKey3, ingresos: '0.00', gastos: '50.00', balance: '-50.00', total: '50.00' }],
+        periodos: [{ periodo: mesKey3, total: '50.00' }],
       });
       listaReq.flush({
         total: 1,

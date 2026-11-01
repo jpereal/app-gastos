@@ -47,8 +47,8 @@ describe('ResumenRepository', () => {
     );
 
     expect(resultado).toEqual([
-      { periodo: '2026-08', ingresos: '0.00', gastos: '150.25', balance: '-150.25', total: '150.25' },
-      { periodo: '2026-09', ingresos: '0.00', gastos: '230.00', balance: '-230.00', total: '230.00' },
+      { periodo: '2026-08', total: '150.25' },
+      { periodo: '2026-09', total: '230.00' },
     ]);
   });
 
@@ -66,8 +66,8 @@ describe('ResumenRepository', () => {
     );
 
     expect(resultado).toEqual([
-      { periodo: '2025', ingresos: '0.00', gastos: '1200.50', balance: '-1200.50', total: '1200.50' },
-      { periodo: '2026', ingresos: '0.00', gastos: '850.75', balance: '-850.75', total: '850.75' },
+      { periodo: '2025', total: '1200.50' },
+      { periodo: '2026', total: '850.75' },
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('ResumenRepository', () => {
     );
 
     expect(resultado).toEqual([
-      { periodo: 'total', ingresos: '0.00', gastos: '2051.25', balance: '-2051.25', total: '2051.25' },
+      { periodo: 'total', total: '2051.25' },
     ]);
   });
 });

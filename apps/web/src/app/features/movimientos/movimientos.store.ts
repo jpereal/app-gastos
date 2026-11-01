@@ -194,7 +194,7 @@ export class MovimientosStore {
 
       // Suma exacta sin coma flotante de todos los periodos del año (Principio III)
       const totalAnio = resumen.periodos.reduce(
-        (acumulado, p) => sumarCadenasImporte(acumulado, p.gastos ?? p.total ?? '0.00'),
+        (acumulado, p) => sumarCadenasImporte(acumulado, p.total ?? '0.00'),
         '0.00',
       );
       this.acumuladoAnioInterno.set(totalAnio);
@@ -203,7 +203,7 @@ export class MovimientosStore {
       const periodoMes = resumen.periodos.find(
         (p) => p.periodo === mesActualKey,
       );
-      this.acumuladoMesInterno.set(periodoMes ? (periodoMes.gastos ?? periodoMes.total ?? '0.00') : '0.00');
+      this.acumuladoMesInterno.set(periodoMes ? (periodoMes.total ?? '0.00') : '0.00');
     } catch {
       if (generacion !== this.generacionResumen) return;
       this.errorResumenInterno.set('No se han podido cargar los indicadores.');
