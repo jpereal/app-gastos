@@ -222,7 +222,7 @@ import { ListaComponent } from '../lista/lista.component';
         </section>
 
         <!-- Contenedor para lista de movimientos y estados (RF-034, desarrollado en T071 y T072) -->
-        <section aria-label="Lista de gastos" class="mt-space-xl flex-1 flex flex-col pb-28">
+        <section aria-label="Lista de movimientos" class="mt-space-xl flex-1 flex flex-col pb-28">
           <app-lista-movimientos />
         </section>
       </main>

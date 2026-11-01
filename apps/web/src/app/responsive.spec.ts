@@ -326,7 +326,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(btnFiltrar?.classList.contains('w-11')).toBe(true);
       expect(btnFiltrar?.classList.contains('h-11')).toBe(true);
 
-      const btnMenu = compiled.querySelector('button[aria-label="Acciones de gasto"]');
+      const btnMenu = compiled.querySelector('button[aria-label="Acciones de movimiento"]');
       expect(btnMenu?.classList.contains('w-11')).toBe(true);
       expect(btnMenu?.classList.contains('h-11')).toBe(true);
     });

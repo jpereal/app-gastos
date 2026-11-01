@@ -40,10 +40,10 @@ import { VacioComponent } from './vacio.component';
           <!-- Búsqueda textual (T089, RF-054) -->
           <button
             type="button"
-            aria-label="Buscar gastos"
+            aria-label="Buscar movimientos"
             [disabled]="estaVacio()"
             (click)="alternarBuscador()"
-            [title]="estaVacio() ? 'Búsqueda no disponible en estado vacío' : 'Buscar gastos'"
+            [title]="estaVacio() ? 'Búsqueda no disponible en estado vacío' : 'Buscar movimientos'"
             class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
             [class.text-primary]="buscadorVisible() || busquedaActiva()"
             [class.text-tertiary]="!buscadorVisible() && !busquedaActiva()"
@@ -207,7 +207,7 @@ import { VacioComponent } from './vacio.component';
             Sin coincidencias
           </h4>
           <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-6">
-            No se han encontrado gastos con los filtros o la búsqueda aplicados.
+            No se han encontrado movimientos con los filtros o la búsqueda aplicados.
           </p>
           <button
             type="button"
@@ -309,7 +309,7 @@ import { VacioComponent } from './vacio.component';
                 <button
                   type="button"
                   (click)="alternarMenuAcciones(movimiento.codPublico, $event)"
-                  aria-label="Acciones de gasto"
+                  aria-label="Acciones de movimiento"
                   [attr.aria-expanded]="menuAbiertoCodPublico() === movimiento.codPublico"
                   class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary hover:text-on-surface hover:bg-surface-container rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
                   [attr.data-testid]="'btn-acciones-' + movimiento.codPublico"
@@ -488,13 +488,16 @@ export class ListaComponent {
     event.stopPropagation();
     this.menuAbiertoCodPublico.set(null);
 
+    const esIngreso = movimiento.tipoMovimiento === 'ingreso';
+    const entidad = esIngreso ? 'ingreso' : 'gasto';
+
     const importeFormateado = this.importePipe.transform(
       movimiento.valueMovimiento,
       movimiento.codMoneda,
     );
 
     const confirmado = await this.confirmService.confirmar({
-      titulo: '¿Eliminar este gasto?',
+      titulo: `¿Eliminar este ${entidad}?`,
       mensaje: `Se borrará «${movimiento.dscMovimiento}» de ${importeFormateado}. No podrás recuperarlo.`,
       textoConfirmar: 'Eliminar',
       textoCancelar: 'Cancelar',
@@ -505,12 +508,14 @@ export class ListaComponent {
 
     try {
       await this.movimientosStore.eliminarMovimiento(movimiento.codPublico);
-      this.notificacionService.mostrarExito('Gasto eliminado correctamente');
+      this.notificacionService.mostrarExito(
+        esIngreso ? 'Ingreso eliminado correctamente' : 'Gasto eliminado correctamente',
+      );
     } catch (error) {
       this.notificacionService.mostrarError(
         mensajeDeError(
           error,
-          'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
+          `No se ha podido eliminar el ${entidad}. Inténtalo de nuevo.`,
         ),
       );
     }

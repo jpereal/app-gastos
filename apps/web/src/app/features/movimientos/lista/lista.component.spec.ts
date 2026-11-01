@@ -274,7 +274,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const sinCoincidenciasEl = el.querySelector('[data-testid="estado-sin-coincidencias"]');
     expect(sinCoincidenciasEl).toBeDefined();
     expect(sinCoincidenciasEl?.textContent).toContain('Sin coincidencias');
-    expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado gastos');
+    expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado movimientos');
 
     // Botones de búsqueda y filtros permanecen habilitados en este estado (a diferencia del estado vacío por RF-041)
     const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
@@ -401,6 +401,21 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       );
       expect(mockEliminarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
+    });
+
+    it('elimina un ingreso solicitando confirmación con texto adaptado al tipo (T140, RF-060, RF-095)', async () => {
+      mockConfirmar.mockResolvedValue(true);
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[1], new MouseEvent('click'));
+
+      expect(mockConfirmar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          titulo: '¿Eliminar este ingreso?',
+          textoConfirmar: 'Eliminar',
+          tipo: 'destructivo',
+        }),
+      );
+      expect(mockEliminarMovimiento).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222222');
+      expect(mockMostrarExito).toHaveBeenCalledWith('Ingreso eliminado correctamente');
     });
 
     it('no elimina el movimiento si el usuario cancela la confirmación (RF-095)', async () => {
