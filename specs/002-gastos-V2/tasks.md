@@ -125,6 +125,7 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 - [ ] **T123** [P] · Tipos compartidos de movimiento e icono
   `packages/shared/src/movimiento.ts` (antes `gasto.ts`, con `git mv`), `icono.ts`, `index.ts` · Req: RN-014, RF-136, Principio V · Dep: —
+  *(Nota de revisión F8, H-01: excepción aceptada. El `git mv` y la reescritura de `movimiento.ts` van en el mismo commit, `d9fb3d3`, y la similitud queda por debajo del 50 %, así que Git no lo detecta como renombrado con `git log --follow`. El historial de `gasto.ts` se recupera con `git log --follow -M20% -- packages/shared/src/movimiento.ts`. No se reescribe la historia)*
   ✓ `TipoMovimiento`, `Movimiento`, `CategoriaResuelta` (con `codIcono` y `activa`), `MovimientoEntrada`, `MovimientoActualizacion`, `DuplicadoEntrada`, `ListaMovimientos` (con `siguienteCursor`) y `Resumen` (con `balance`), con importes como cadena y nombres del contrato; `icono.ts` con los 34 códigos de `d_icono`
 
 - [ ] **T124** [P] · Retirada del sexo en la API
@@ -135,6 +136,7 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 - [ ] **T125** · Renombrado del módulo de gastos a movimientos
   `apps/api/src/movimientos/` (antes `gastos/`, con `git mv`) · Req: — (DP-02, D-18) · Dep: T120, T123
+  *(Nota de revisión F8, H-01: excepción aceptada. En `f962562`, `movimientos.controller.ts`, `movimientos.module.ts`, `movimientos.repository.ts` y `movimiento-db.mapeador.ts` se renombran y reescriben en el mismo commit, con una similitud del 26 al 45 %, y `git log --follow` no muestra su historial de la V1. Se recupera entero con `git log --follow -M20% -- <fichero>` o con `git log` sobre la ruta antigua de `apps/api/src/gastos/`. Para estos cuatro ficheros, el criterio de historial se da por cumplido de esa forma. No se reescribe la historia)*
   ✓ `git log --follow` conserva el historial de cada fichero; rutas bajo `/movimientos`; ningún nombre de dominio en inglés ni restos de «gasto» salvo el valor de tipo; las pruebas existentes pasan con los nombres nuevos
 
 - [ ] **T126** · Identificación por código público

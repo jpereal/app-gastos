@@ -150,6 +150,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Redeclarar en el frontend un tipo que ya existe en el backend | Impórtalo de `packages/shared` |
 | Actualizar Angular a la versión 22 | Se usa la 21 deliberadamente. Está en `research.md` D-11 |
 | Mover o renombrar ficheros copiándolos | `git mv`, para conservar el historial (`gastos/` pasa a `movimientos/`) |
+| Renombrar y reescribir un fichero en el mismo commit | El `git mv` va en un commit propio, sin tocar el contenido; la adaptación, en el siguiente commit de la misma tarea. Si no, Git no lo reconoce como renombrado y `git log --follow` pierde el historial |
 
 ---
 
@@ -312,6 +313,15 @@ mantén la coherencia. No escribas `createMovement` junto a `dsc_movimiento`.
 **Dejar restos de «gasto» al renombrar.** En la V2 la entidad es el movimiento, y
 «gasto» solo es uno de sus dos tipos. Un `GastosStore` o un `dsc_gasto` que
 sobrevive al renombrado es un error.
+
+**Renombrar y reescribir a la vez.** Git no guarda los renombrados: los deduce
+comparando contenidos, y si el fichero nuevo se parece menos de un 50 % al
+antiguo, lo trata como un borrado y un alta. Pasó en T123 y T125 (revisión F8,
+H-01). Por eso el renombrado va en un commit sin cambios de contenido y la
+adaptación en el siguiente. Es la única excepción a «un commit por tarea», y
+los dos commits llevan el identificador de la misma tarea:
+`T125: renombrado de gastos/ a movimientos/` y
+`T125: adaptación del módulo de movimientos`.
 
 **Convertir importes a número.** Prisma devuelve `Decimal`. Un `Number(valor)` en
 cualquier punto rompe el Principio III y nadie lo detecta hasta que un total no
