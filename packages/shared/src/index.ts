@@ -15,4 +15,5 @@ export type Importe = string;
 export * from './usuario';
 export * from './api';
 export * from './catalogo';
-export * from './gasto';
+export * from './movimiento';
+export * from './icono';
