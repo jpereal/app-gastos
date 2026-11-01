@@ -13,6 +13,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { CategoriasService } from '../../../core/categorias.service';
 import {
   filtrarCategoriasPorPadre,
   obtenerIcono,
@@ -203,7 +204,8 @@ import {
   `,
 })
 export class CategoriaSelectorComponent implements ControlValueAccessor {
-  private readonly catalogosService = inject(CatalogosService);
+  private readonly categoriasService = inject(CategoriasService, { optional: true });
+  private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer);
 
   readonly estaDeshabilitadoPorEntrada = input<boolean>(false, { alias: 'deshabilitado' });
@@ -221,15 +223,33 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     () => this.estaDeshabilitadoPorEntrada() || this.estaDeshabilitadoPorForm(),
   );
 
+  /** Categorías activas disponibles para alta/edición (sistema + propias activas, RF-071, RF-170, RF-175). */
+  private readonly categoriasDisponibles = computed<readonly Categoria[]>(() => {
+    if (this.categoriasService) {
+      return this.tipo() === 'ingreso'
+        ? this.categoriasService.categoriasAltaEdicionIngresos()
+        : this.categoriasService.categoriasAltaEdicionGastos();
+    }
+    return this.catalogosService?.categorias() ?? [];
+  });
+
+  /** Todas las categorías (para resolución de jerarquía en writeValue). */
+  private readonly todasLasCategorias = computed<readonly Categoria[]>(() => {
+    if (this.categoriasService) {
+      return this.categoriasService.todas();
+    }
+    return this.catalogosService?.categorias() ?? [];
+  });
+
   // Categorías de primer nivel (nivel === 1, codPadre === null) filtradas por tipo y ordenadas
   readonly categoriasN1 = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, this.tipo());
+    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 1, null, this.tipo());
   });
 
   readonly codIconoN1 = computed<number | null>(() => {
     const cod = this.codN1();
     if (!cod) return null;
-    const cat = this.categoriasN1().find((c) => c.codCategoria === cod);
+    const cat = this.todasLasCategorias().find((c) => c.codCategoria === cod);
     return cat?.codIcono ?? null;
   });
 
@@ -237,14 +257,14 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre, this.tipo());
+    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 2, padre, this.tipo());
   });
 
   // Categorías de tercer nivel (nivel === 3, codPadre === codN2) filtradas por tipo
   readonly categoriasN3 = computed<readonly Categoria[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre, this.tipo());
+    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 3, padre, this.tipo());
   });
 
   private onChange: (valor: number | null) => void = () => {};
@@ -304,7 +324,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
       return;
     }
 
-    const todas = this.catalogosService.categorias();
+    const todas = this.todasLasCategorias();
     const categoria = todas.find((c) => c.codCategoria === valor);
     if (!categoria) {
       this.codN1.set(null);

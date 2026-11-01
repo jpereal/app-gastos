@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Categoria } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { CategoriasService } from '../../../core/categorias.service';
 import { CategoriaSelectorComponent } from './categoria-selector.component';
 
 const CATEGORIAS_PRUEBA: Categoria[] = [
@@ -363,6 +364,77 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(selector(2)).toBeTruthy();
       expect(selector(3)).toBeTruthy();
       expect(etiquetasOpcional()).toHaveLength(2);
+    });
+  });
+
+  describe('Categorías propias y activas (T165, RF-071, RF-170, RF-175)', () => {
+    it('muestra categorías propias activas en su jerarquía y descarta las desactivadas', async () => {
+      const propiasConActivasYDesactivadas = [
+        ...CATEGORIAS_PRUEBA,
+        // Propia activa N2 bajo Alimentación (20000)
+        {
+          codCategoria: 10000001,
+          codPadre: 20000,
+          nivel: 2,
+          dscCategoria: 'Comida ecológica propia',
+          orden: 1000,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: true,
+          esPropia: true,
+          tieneMovimientosEnRama: false,
+        },
+        // Propia desactivada N2 bajo Alimentación (20000)
+        {
+          codCategoria: 10000002,
+          codPadre: 20000,
+          nivel: 2,
+          dscCategoria: 'Tienda barrio desactivada',
+          orden: 1000,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+      ];
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [CategoriaSelectorComponent],
+        providers: [
+          {
+            provide: CategoriasService,
+            useValue: {
+              categoriasAltaEdicionGastos: signal(
+                propiasConActivasYDesactivadas.filter(
+                  (c) => (!('activo' in c) || c.activo !== false) && c.tipoMovimiento === 'gasto',
+                ),
+              ),
+              categoriasAltaEdicionIngresos: signal([]),
+              todas: signal(propiasConActivasYDesactivadas),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(CategoriaSelectorComponent);
+      f.detectChanges();
+
+      // Seleccionar Alimentación (20000)
+      const el = f.nativeElement as HTMLElement;
+      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+      selectN1.value = '20000';
+      selectN1.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+      const textosN2 = Array.from(selectN2.options).map((o) => o.text);
+
+      // Supermercado, Restauración y la propia activa "Comida ecológica propia"
+      expect(textosN2).toContain('Comida ecológica propia');
+      // La desactivada NO debe aparecer en alta/edición (RF-170, T165)
+      expect(textosN2).not.toContain('Tienda barrio desactivada');
     });
   });
 });

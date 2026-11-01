@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { CategoriasService } from '../../../core/categorias.service';
 import { MovimientosStore } from '../movimientos.store';
 import { FiltrosComponent } from './filtros.component';
 
@@ -336,5 +337,90 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     expect(textoElegido(1)).toBe('Alimentación');
     expect(textoElegido(2)).toBe('Supermercado');
     expect(textoElegido(3)).toBe('Fruta y verdura');
+  });
+
+  describe('Categorías propias y desactivadas en filtros (T165, RF-172, RF-175, DESIGN.md §12.10)', () => {
+    it('ofrece categorías desactivadas con movimientos marcadas como (Desactivada) y muestra la píldora al seleccionarlas', async () => {
+      const categoriasFiltrosMock = [
+        ...CATEGORIAS_PRUEBA.map((c) => ({
+          ...c,
+          activo: true,
+          esPropia: false,
+          tieneMovimientosEnRama: true,
+        })),
+        // Propia activa N1
+        {
+          codCategoria: 10000001,
+          dscCategoria: 'Gimnasio propio',
+          tipoMovimiento: 'gasto' as const,
+          nivel: 1,
+          codPadre: null,
+          orden: 1000,
+          codIcono: 41,
+          activo: true,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+        // Propia desactivada con movimientos N1
+        {
+          codCategoria: 10000002,
+          dscCategoria: 'Hobbies desactivada',
+          tipoMovimiento: 'gasto' as const,
+          nivel: 1,
+          codPadre: null,
+          orden: 1000,
+          codIcono: 42,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+      ];
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FiltrosComponent],
+        providers: [
+          {
+            provide: CategoriasService,
+            useValue: {
+              categoriasFiltros: signal(categoriasFiltrosMock),
+            },
+          },
+          {
+            provide: MovimientosStore,
+            useValue: {
+              tipo: signal('gasto'),
+              desde: signal(null),
+              hasta: signal(null),
+              categoriaN1: signal(null),
+              categoriaN2: signal(null),
+              categoriaN3: signal(null),
+              establecerFiltros: vi.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(FiltrosComponent);
+      f.detectChanges();
+
+      const el = f.nativeElement as HTMLElement;
+      const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+      const textos = Array.from(selectN1.options).map((o) => o.text.trim());
+
+      // Debe contener la activa
+      expect(textos).toContain('Gimnasio propio');
+      // Debe contener la desactivada con su marca textual
+      expect(textos).toContain('Hobbies desactivada (Desactivada)');
+
+      // Al seleccionarla, debe mostrarse la píldora «Desactivada» (DESIGN.md §12.10)
+      selectN1.value = '10000002';
+      selectN1.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      const pildora = el.querySelector('[data-testid="pildora-desactivada-n1"]');
+      expect(pildora).toBeTruthy();
+      expect(pildora?.textContent?.trim()).toBe('Desactivada');
+    });
   });
 });

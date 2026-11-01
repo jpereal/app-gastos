@@ -111,7 +111,7 @@
       }
     </section>
 
-    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, T141) -->
+    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, RF-172, T141, T165) -->
     <section class="flex flex-col gap-4">
       <!-- Selector Nivel 1: Categoría principal -->
       <div class="flex flex-col gap-1.5">
@@ -127,6 +127,14 @@
           >
             opcional
           </span>
+          @if (esDesactivada(catSeleccionadaN1())) {
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              data-testid="pildora-desactivada-n1"
+            >
+              Desactivada
+            </span>
+          }
         </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
@@ -143,21 +151,21 @@
               <optgroup label="Gastos" data-testid="optgroup-gastos">
                 @for (cat of categoriasN1Gastos(); track cat.codCategoria) {
                   <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                    {{ cat.dscCategoria }}
+                    {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                   </option>
                 }
               </optgroup>
               <optgroup label="Ingresos" data-testid="optgroup-ingresos">
                 @for (cat of categoriasN1Ingresos(); track cat.codCategoria) {
                   <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                    {{ cat.dscCategoria }}
+                    {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                   </option>
                 }
               </optgroup>
             } @else {
               @for (cat of categoriasN1(); track cat.codCategoria) {
                 <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                  {{ cat.dscCategoria }}
+                  {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                 </option>
               }
             }
@@ -173,7 +181,7 @@
         </div>
       </div>
 
-      <!-- Selector Nivel 2: Subcategoría (RF-063) -->
+      <!-- Selector Nivel 2: Subcategoría (RF-063, RF-172, T165) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
@@ -187,6 +195,14 @@
           >
             opcional
           </span>
+          @if (esDesactivada(catSeleccionadaN2())) {
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              data-testid="pildora-desactivada-n2"
+            >
+              Desactivada
+            </span>
+          }
         </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
@@ -212,7 +228,7 @@
             </option>
             @for (cat of categoriasN2(); track cat.codCategoria) {
               <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
-                {{ cat.dscCategoria }}
+                {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
               </option>
             }
           </select>
@@ -227,7 +243,7 @@
         </div>
       </div>
 
-      <!-- Selector Nivel 3: Detalle (RF-063) -->
+      <!-- Selector Nivel 3: Detalle (RF-063, RF-172, T165) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
@@ -241,6 +257,14 @@
           >
             opcional
           </span>
+          @if (esDesactivada(catSeleccionadaN3())) {
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              data-testid="pildora-desactivada-n3"
+            >
+              Desactivada
+            </span>
+          }
         </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
@@ -266,7 +290,7 @@
             </option>
             @for (cat of categoriasN3(); track cat.codCategoria) {
               <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
-                {{ cat.dscCategoria }}
+                {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
               </option>
             }
           </select>

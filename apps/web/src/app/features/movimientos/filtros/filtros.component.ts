@@ -12,13 +12,15 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { CategoriasService, type CategoriaElemento } from '../../../core/categorias.service';
 import { filtrarCategoriasPorPadre } from '../../../shared/iconos';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
- * Panel de filtros en hoja inferior (bottom sheet) (T088, T141, RF-055, RF-063).
+ * Panel de filtros en hoja inferior (bottom sheet) (T088, T141, T165, RF-055, RF-063, RF-172).
  * Ofrece rango de fechas y tres selectores de categoría dependientes en cascada,
- * resueltos íntegramente en memoria sobre el catálogo precargado.
+ * resueltos íntegramente en memoria sobre el catálogo unificado (sistema y propias activas
+ * más desactivadas con movimientos).
  * Si el filtro de tipo está activo en el store, muestra el árbol de ese tipo;
  * con «Todos», muestra ambos árboles distinguibles (RF-063, T141).
  */
@@ -29,7 +31,8 @@ import { MovimientosStore } from '../movimientos.store';
   templateUrl: './filtros.component.html',
 })
 export class FiltrosComponent implements OnInit {
-  private readonly catalogosService = inject(CatalogosService);
+  private readonly categoriasService = inject(CategoriasService, { optional: true });
+  private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly movimientosStore = inject(MovimientosStore);
 
   readonly alCerrar = output<void>();
@@ -45,18 +48,26 @@ export class FiltrosComponent implements OnInit {
 
   readonly tipo = computed<TipoMovimiento | null>(() => this.movimientosStore.tipo());
 
+  /** Categorías para filtros: activas + desactivadas con movimientos en rama (RF-172, RF-175). */
+  private readonly categoriasFiltrosDisponibles = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
+    if (this.categoriasService) {
+      return this.categoriasService.categoriasFiltros();
+    }
+    return this.catalogosService?.categorias() ?? [];
+  });
+
   // Categorías N1 en memoria de gastos (tipoMovimiento = 'gasto')
-  readonly categoriasN1Gastos = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, 'gasto');
+  readonly categoriasN1Gastos = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
+    return filtrarCategoriasPorPadre(this.categoriasFiltrosDisponibles(), 1, null, 'gasto');
   });
 
   // Categorías N1 en memoria de ingresos (tipoMovimiento = 'ingreso')
-  readonly categoriasN1Ingresos = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null, 'ingreso');
+  readonly categoriasN1Ingresos = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
+    return filtrarCategoriasPorPadre(this.categoriasFiltrosDisponibles(), 1, null, 'ingreso');
   });
 
   // Categorías N1 según el tipo activo en el store (RF-063, T141)
-  readonly categoriasN1 = computed<readonly Categoria[]>(() => {
+  readonly categoriasN1 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
     const t = this.tipo();
     if (t === 'ingreso') {
       return this.categoriasN1Ingresos();
@@ -68,22 +79,45 @@ export class FiltrosComponent implements OnInit {
   });
 
   // Categorías N2 en memoria dependientes de N1 (RF-063)
-  readonly categoriasN2 = computed<readonly Categoria[]>(() => {
+  readonly categoriasN2 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    const catPadre = this.catalogosService.categorias().find((c) => c.codCategoria === padre);
+    const catPadre = this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === padre);
     const tipoCat = (catPadre?.tipoMovimiento ?? 'gasto') as 'gasto' | 'ingreso';
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 2, padre, tipoCat);
+    return filtrarCategoriasPorPadre(this.categoriasFiltrosDisponibles(), 2, padre, tipoCat);
   });
 
   // Categorías N3 en memoria dependientes de N2 (RF-063)
-  readonly categoriasN3 = computed<readonly Categoria[]>(() => {
+  readonly categoriasN3 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    const catPadre = this.catalogosService.categorias().find((c) => c.codCategoria === padre);
+    const catPadre = this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === padre);
     const tipoCat = (catPadre?.tipoMovimiento ?? 'gasto') as 'gasto' | 'ingreso';
-    return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 3, padre, tipoCat);
+    return filtrarCategoriasPorPadre(this.categoriasFiltrosDisponibles(), 3, padre, tipoCat);
   });
+
+  readonly catSeleccionadaN1 = computed(() => {
+    const cod = this.codN1();
+    if (!cod) return null;
+    return this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === cod) as CategoriaElemento | undefined;
+  });
+
+  readonly catSeleccionadaN2 = computed(() => {
+    const cod = this.codN2();
+    if (!cod) return null;
+    return this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === cod) as CategoriaElemento | undefined;
+  });
+
+  readonly catSeleccionadaN3 = computed(() => {
+    const cod = this.codN3();
+    if (!cod) return null;
+    return this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === cod) as CategoriaElemento | undefined;
+  });
+
+  esDesactivada(cat: Categoria | CategoriaElemento | undefined | null): boolean {
+    if (!cat) return false;
+    return 'activo' in cat && cat.activo === false;
+  }
 
   // Validación de rango de fechas
   errorRangoFechas(): boolean {
