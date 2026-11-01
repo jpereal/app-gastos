@@ -87,14 +87,13 @@ export type Balance = string;
 
 /**
  * Acumulado de un periodo concreto dentro del resumen (openapi.yaml, RN-015, D-24).
- * En la fase 9 ingresos, gastos y balance se calculan en SQL (T133); total se mantiene opcional durante la transición.
+ * Calculado en la base de datos con aritmética decimal exacta (D-24).
  */
 export interface PeriodoResumen {
   periodo: string;
   ingresos: Total;
   gastos: Total;
   balance: Balance;
-  total?: Total;
 }
 
 /**

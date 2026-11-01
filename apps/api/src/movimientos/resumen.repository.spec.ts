@@ -49,7 +49,6 @@ describe('ResumenRepository (T133, D-24)', () => {
         ingresos: '0.00',
         gastos: '0.00',
         balance: '0.00',
-        total: '0.00',
       },
     ]);
   });
@@ -83,14 +82,12 @@ describe('ResumenRepository (T133, D-24)', () => {
         ingresos: '1000.00',
         gastos: '150.25',
         balance: '849.75',
-        total: '150.25',
       },
       {
         periodo: '2026-09',
         ingresos: '0.00',
         gastos: '230.00',
         balance: '-230.00',
-        total: '230.00',
       },
     ]);
   });
@@ -124,14 +121,12 @@ describe('ResumenRepository (T133, D-24)', () => {
         ingresos: '20000.00',
         gastos: '12000.50',
         balance: '7999.50',
-        total: '12000.50',
       },
       {
         periodo: '2026',
         ingresos: '15000.00',
         gastos: '15850.75',
         balance: '-850.75',
-        total: '15850.75',
       },
     ]);
   });
@@ -159,7 +154,6 @@ describe('ResumenRepository (T133, D-24)', () => {
         ingresos: '500.00',
         gastos: '2051.25',
         balance: '-1551.25',
-        total: '2051.25',
       },
     ]);
   });

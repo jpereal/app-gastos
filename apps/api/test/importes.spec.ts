@@ -164,7 +164,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumen = (await res.json()) as Resumen;
 
     expect(resumen.periodos.length).toBe(1);
-    const totalApi = resumen.periodos[0].total;
+    const totalApi = resumen.periodos[0].gastos;
 
     // Comprobar coincidencia exacta al céntimo
     expect(totalApi).toBe(totalEsperado);
@@ -185,7 +185,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumenMes = (await resMes.json()) as Resumen;
     expect(resumenMes.periodos.length).toBe(1);
     expect(resumenMes.periodos[0].periodo).toBe('2026-10');
-    expect(resumenMes.periodos[0].total).toBe(totalEsperado);
+    expect(resumenMes.periodos[0].gastos).toBe(totalEsperado);
 
     // Acumulado agrupado por año
     const resAnio = await fetch(
@@ -198,7 +198,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumenAnio = (await resAnio.json()) as Resumen;
     expect(resumenAnio.periodos.length).toBe(1);
     expect(resumenAnio.periodos[0].periodo).toBe('2026');
-    expect(resumenAnio.periodos[0].total).toBe(totalEsperado);
+    expect(resumenAnio.periodos[0].gastos).toBe(totalEsperado);
   });
 
   it('T134: GET /movimientos/resumen devuelve 400 VALIDACION ante un rango de fechas invertido (desde > hasta)', async () => {

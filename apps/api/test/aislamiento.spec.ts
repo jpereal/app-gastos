@@ -646,7 +646,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
       // Gasto 1 (35.50) + Gasto 2 (22.00) = 57.50
       expect(resumenA.periodos.length).toBe(1);
-      expect(resumenA.periodos[0].total).toBe('57.50');
+      expect(resumenA.periodos[0].gastos).toBe('57.50');
+      expect(resumenA.periodos[0].balance).toBe('-57.50');
 
       const resB = await fetch(
         `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
@@ -657,7 +658,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
       // Gasto 1 de B: 99.90 -> Total = 99.90
       expect(resumenB.periodos.length).toBe(1);
-      expect(resumenB.periodos[0].total).toBe('99.90');
+      expect(resumenB.periodos[0].gastos).toBe('99.90');
+      expect(resumenB.periodos[0].balance).toBe('-99.90');
     });
   });
 

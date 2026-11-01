@@ -30,11 +30,28 @@ export class ResumenRepository {
     idUser: string,
     desde: string,
     hasta: string,
-    agrupar: ModoAgrupacion = 'mes',
+    agrupar: ModoAgrupacion = 'total',
   ): Promise<PeriodoResumen[]> {
     let filas: FilaResumenDb[] = [];
 
     switch (agrupar) {
+      case 'mes':
+        filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
+          SELECT
+            to_char(m.fecha_movimiento, 'YYYY-MM') AS periodo,
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) AS ingresos,
+            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0) AS gastos,
+            (COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) -
+             COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0)) AS balance
+          FROM f_movimiento m
+          WHERE m.id_user = ${idUser}::uuid
+            AND m.fecha_movimiento >= ${desde}::date
+            AND m.fecha_movimiento <= ${hasta}::date
+          GROUP BY to_char(m.fecha_movimiento, 'YYYY-MM')
+          ORDER BY periodo ASC
+        `;
+        break;
+
       case 'anio':
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
@@ -53,6 +70,7 @@ export class ResumenRepository {
         break;
 
       case 'total':
+      default:
         filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
           SELECT
             'total' AS periodo,
@@ -66,24 +84,6 @@ export class ResumenRepository {
             AND m.fecha_movimiento <= ${hasta}::date
         `;
         break;
-
-      case 'mes':
-      default:
-        filas = await this.prisma.$queryRaw<FilaResumenDb[]>`
-          SELECT
-            to_char(m.fecha_movimiento, 'YYYY-MM') AS periodo,
-            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) AS ingresos,
-            COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0) AS gastos,
-            (COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'ingreso'), 0) -
-             COALESCE(SUM(m.value_movimiento) FILTER (WHERE m.tipo_movimiento = 'gasto'), 0)) AS balance
-          FROM f_movimiento m
-          WHERE m.id_user = ${idUser}::uuid
-            AND m.fecha_movimiento >= ${desde}::date
-            AND m.fecha_movimiento <= ${hasta}::date
-          GROUP BY to_char(m.fecha_movimiento, 'YYYY-MM')
-          ORDER BY periodo ASC
-        `;
-        break;
     }
 
     if (agrupar === 'total') {
@@ -94,7 +94,6 @@ export class ResumenRepository {
             ingresos: '0.00',
             gastos: '0.00',
             balance: '0.00',
-            total: '0.00',
           },
         ];
       }
@@ -112,7 +111,6 @@ export class ResumenRepository {
         ingresos,
         gastos,
         balance,
-        total: gastos,
       };
     });
   }

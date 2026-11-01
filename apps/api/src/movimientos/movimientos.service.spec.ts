@@ -382,11 +382,33 @@ describe('MovimientosService', () => {
   });
 
   describe('obtenerResumen', () => {
-    it('obtiene acumulados en la moneda del usuario con agrupar=mes (RF-030, RF-031)', async () => {
+    it('obtiene acumulados en la moneda del usuario con agrupar=total por omisión (openapi.yaml, RF-030)', async () => {
       const periodosSimulados = [
-        { periodo: '2026-08', total: '100.00' },
-        { periodo: '2026-09', total: '150.00' },
-        { periodo: '2026-10', total: '80.00' },
+        { periodo: 'total', ingresos: '100.00', gastos: '50.00', balance: '50.00' },
+      ];
+      resumenRepoMock.obtenerAcumulados.mockResolvedValue(periodosSimulados);
+
+      const resultado = await service.obtenerResumen(idUsuario, {
+        desde: '2026-01-01',
+        hasta: '2026-10-15',
+      });
+
+      expect(resultado).toEqual({
+        codMoneda: 'EUR',
+        periodos: periodosSimulados,
+      });
+      expect(resumenRepoMock.obtenerAcumulados).toHaveBeenCalledWith(
+        idUsuario,
+        '2026-01-01',
+        '2026-10-15',
+        'total',
+      );
+    });
+
+    it('obtiene acumulados en la moneda del usuario con agrupar=mes si se solicita (RF-030, RF-031)', async () => {
+      const periodosSimulados = [
+        { periodo: '2026-08', ingresos: '100.00', gastos: '50.00', balance: '50.00' },
+        { periodo: '2026-09', ingresos: '150.00', gastos: '75.00', balance: '75.00' },
       ];
       resumenRepoMock.obtenerAcumulados.mockResolvedValue(periodosSimulados);
 

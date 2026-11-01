@@ -193,7 +193,7 @@ export class MovimientosService {
       idUser,
       consulta.desde,
       consulta.hasta,
-      consulta.agrupar ?? 'mes',
+      consulta.agrupar ?? 'total',
     );
 
     return {
