@@ -159,7 +159,7 @@ export class CategoriasService {
 
       // 2. Determinar madre, nivel e icono (Mover: RF-161, RN-018, RN-019)
       const esMover = entrada.codPadre !== undefined;
-      const nuevoCodPadre = esMover ? entrada.codPadre : propia.codPadre;
+      const nuevoCodPadre: number | null = esMover ? (entrada.codPadre ?? null) : propia.codPadre;
       let nuevoNivelRaiz = propia.nivel;
       let nuevoCodIcono = propia.codIcono;
 
@@ -280,7 +280,7 @@ export class CategoriasService {
         // Comprobar que ningún nodo de la rama choque con una hermana activa
         for (const nodo of ramaActual) {
           const nombreNodo = nodo.codCategoria === propia.codCategoria ? nuevoNombre : nodo.dscCategoria;
-          const codPadreNodo = nodo.codCategoria === propia.codCategoria ? nuevoCodPadre : nodo.codPadre;
+          const codPadreNodo: number | null = nodo.codCategoria === propia.codCategoria ? nuevoCodPadre : (nodo.codPadre ?? null);
           await CategoriasReglas.validarNombreHermana(
             txRepo,
             codPadreNodo,
