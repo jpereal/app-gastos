@@ -12,7 +12,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { Categoria } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
-import { filtrarCategoriasPorPadre } from '../categoria-iconos';
+import { filtrarCategoriasPorPadre } from '../../../shared/iconos';
 import { MovimientosStore } from '../movimientos.store';
 
 /**

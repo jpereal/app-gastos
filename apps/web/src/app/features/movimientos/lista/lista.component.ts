@@ -11,7 +11,7 @@ import type { Movimiento } from '@gastos/shared';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
-import { obtenerIconoCategoria } from '../categoria-iconos';
+import { obtenerIcono } from '../../../shared/iconos';
 import { FiltrosComponent } from '../filtros/filtros.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { MovimientosStore } from '../movimientos.store';
@@ -175,7 +175,7 @@ import { VacioComponent } from './vacio.component';
                     viewBox="0 0 24 24"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    [innerHTML]="sanitizarSvg(movimiento.categoria.codN1)"
+                    [innerHTML]="sanitizarSvg(movimiento.categoria.codIcono)"
                   ></svg>
                 </div>
 
@@ -342,8 +342,8 @@ export class ListaComponent {
     );
   }
 
-  sanitizarSvg(codCategoriaN1?: number | null): SafeHtml {
-    const icono = obtenerIconoCategoria(codCategoriaN1);
+  sanitizarSvg(codIcono?: number | null): SafeHtml {
+    const icono = obtenerIcono(codIcono);
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 

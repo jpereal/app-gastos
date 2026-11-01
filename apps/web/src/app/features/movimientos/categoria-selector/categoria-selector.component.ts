@@ -15,8 +15,8 @@ import type { Categoria } from '@gastos/shared';
 import { CatalogosService } from '../../../core/catalogos.service';
 import {
   filtrarCategoriasPorPadre,
-  obtenerIconoCategoria,
-} from '../categoria-iconos';
+  obtenerIcono,
+} from '../../../shared/iconos';
 
 /**
  * Componente de selectores de categoría en cascada (T073, RF-071, RF-072, RF-073).
@@ -60,7 +60,7 @@ import {
               viewBox="0 0 24 24"
               stroke-linecap="round"
               stroke-linejoin="round"
-              [innerHTML]="sanitizarSvg(codN1())"
+              [innerHTML]="sanitizarSvg(codIconoN1())"
             ></svg>
           </div>
 
@@ -223,6 +223,13 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     return filtrarCategoriasPorPadre(this.catalogosService.categorias(), 1, null);
   });
 
+  readonly codIconoN1 = computed<number | null>(() => {
+    const cod = this.codN1();
+    if (!cod) return null;
+    const cat = this.categoriasN1().find((c) => c.codCategoria === cod);
+    return cat?.codIcono ?? null;
+  });
+
   // Categorías de segundo nivel (nivel === 2, codPadre === codN1)
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
@@ -280,8 +287,8 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     this.alSeleccionar.emit(valor);
   }
 
-  sanitizarSvg(codCategoriaN1?: number | null): SafeHtml {
-    const icono = obtenerIconoCategoria(codCategoriaN1);
+  sanitizarSvg(codIcono?: number | null): SafeHtml {
+    const icono = obtenerIcono(codIcono);
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 
