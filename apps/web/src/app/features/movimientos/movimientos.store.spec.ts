@@ -113,7 +113,7 @@ describe('MovimientosStore (T069, T129)', () => {
   });
 
   describe('Carga inicial y paginación de lista (RF-050 a RF-053)', () => {
-    it('cargarPrimerBloque() realiza una petición GET a /movimientos con límite 20 y desplazamiento 0', async () => {
+    it('cargarPrimerBloque() realiza una petición GET a /movimientos con límite 20 sin cursor', async () => {
       const respuestaMock: ListaMovimientos = {
         datos: [MOVIMIENTO_PRUEBA_1, MOVIMIENTO_PRUEBA_2],
         siguienteCursor: null,
@@ -124,7 +124,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       expect(req.request.method).toBe('GET');
-      expect(req.request.params.get('desplazamiento')).toBe('0');
+      expect(req.request.params.has('cursor')).toBe(false);
       expect(req.request.params.get('limite')).toBe('20');
       req.flush(respuestaMock);
 
@@ -132,51 +132,45 @@ describe('MovimientosStore (T069, T129)', () => {
 
       expect(store.cargando()).toBe(false);
       expect(store.movimientos()).toEqual(respuestaMock.datos);
-      expect(store.total()).toBe(2);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.tieneMas()).toBe(false);
       expect(store.estaVacio()).toBe(false);
     });
 
-    it('cargarSiguienteBloque() concatena los nuevos movimientos y avanza el desplazamiento', async () => {
+    it('cargarSiguienteBloque() concatena los nuevos movimientos y avanza con el cursor (RF-053, D-20)', async () => {
       // 1. Cargar primer bloque
       const p1 = store.cargarPrimerBloque();
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       r1.flush({
-        total: 40,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: 'cursor-bloque-1',
         datos: [MOVIMIENTO_PRUEBA_1],
       });
       await p1;
 
       expect(store.tieneMas()).toBe(true);
+      expect(store.siguienteCursor()).toBe('cursor-bloque-1');
 
       // 2. Cargar siguiente bloque
       const p2 = store.cargarSiguienteBloque();
       const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      expect(r2.request.params.get('desplazamiento')).toBe('20');
+      expect(r2.request.params.get('cursor')).toBe('cursor-bloque-1');
       expect(r2.request.params.get('limite')).toBe('20');
       r2.flush({
-        total: 40,
-        desplazamiento: 20,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_2],
       });
       await p2;
 
       expect(store.movimientos()).toEqual([MOVIMIENTO_PRUEBA_1, MOVIMIENTO_PRUEBA_2]);
-      expect(store.desplazamiento()).toBe(20);
-      expect(store.total()).toBe(40);
+      expect(store.siguienteCursor()).toBeNull();
+      expect(store.tieneMas()).toBe(false);
     });
 
     it('cargarSiguienteBloque() no ejecuta ninguna petición si no hay más elementos (tieneMas es false)', async () => {
       const p1 = store.cargarPrimerBloque();
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       r1.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
       await p1;
@@ -211,7 +205,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       const p2 = store.reintentarPrimerBloque();
       const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r2.flush({ siguienteCursor: null, datos: [] });
       await p2;
 
       expect(store.error()).toBeNull();
@@ -222,9 +216,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const p1 = store.cargarPrimerBloque();
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       r1.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [
           {
             codPublico: '11111111-1111-4111-8111-111111111111',
@@ -496,12 +488,10 @@ describe('MovimientosStore (T069, T129)', () => {
       responderResumen({ gastos: '12.50' }, { gastos: '12.50' });
       const listaReq = httpMock.expectOne((r) =>
         r.url.startsWith('http://localhost:3000/api/movimientos') &&
-        r.params.get('desplazamiento') === '0',
+        !r.params.has('cursor'),
       );
       listaReq.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
 
@@ -513,7 +503,7 @@ describe('MovimientosStore (T069, T129)', () => {
     it('crearMovimiento() descarta filtros y búsqueda activos al recargar la lista (RF-066, H-07)', async () => {
       const p1 = store.establecerFiltros({ busqueda: 'antiguo' });
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r1.flush({ siguienteCursor: null, datos: [] });
       await p1;
       expect(store.tieneFiltrosActivos()).toBe(true);
 
@@ -535,12 +525,10 @@ describe('MovimientosStore (T069, T129)', () => {
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
       listaReq.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
 
@@ -553,7 +541,7 @@ describe('MovimientosStore (T069, T129)', () => {
     it('actualizarMovimiento() actualiza el movimiento, limpia filtros y recarga indicadores y lista (RF-033, RF-066, RF-091, RF-136)', async () => {
       const p1 = store.establecerFiltros({ busqueda: 'mercado' });
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r1.flush({ siguienteCursor: null, datos: [] });
       await p1;
       expect(store.tieneFiltrosActivos()).toBe(true);
 
@@ -573,12 +561,10 @@ describe('MovimientosStore (T069, T129)', () => {
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
       listaReq.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_1, valueMovimiento: '50.00' }],
       });
 
@@ -592,7 +578,7 @@ describe('MovimientosStore (T069, T129)', () => {
     it('eliminarMovimiento() elimina el movimiento, limpia filtros y recarga indicadores y lista (RF-066, RF-094 a RF-096, RF-136)', async () => {
       const p1 = store.establecerFiltros({ busqueda: 'mercado' });
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r1.flush({ siguienteCursor: null, datos: [] });
       await p1;
       expect(store.tieneFiltrosActivos()).toBe(true);
 
@@ -607,12 +593,10 @@ describe('MovimientosStore (T069, T129)', () => {
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
       listaReq.flush({
-        total: 0,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [],
       });
 
@@ -635,9 +619,9 @@ describe('MovimientosStore (T069, T129)', () => {
           r.url === 'http://localhost:3000/api/movimientos' &&
           r.params.get('busqueda') === 'café' &&
           r.params.get('categoria_n1') === '1' &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
-      req.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      req.flush({ siguienteCursor: null, datos: [] });
 
       await promesa;
 
@@ -653,7 +637,7 @@ describe('MovimientosStore (T069, T129)', () => {
           r.url === 'http://localhost:3000/api/movimientos' &&
           r.params.get('tipo') === 'gasto',
       );
-      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r1.flush({ siguienteCursor: null, datos: [] });
       await p1;
       expect(store.tieneFiltrosActivos()).toBe(true);
       expect(store.tipo()).toBe('gasto');
@@ -664,9 +648,9 @@ describe('MovimientosStore (T069, T129)', () => {
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('busqueda') &&
           !r.params.has('tipo') &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
-      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r2.flush({ siguienteCursor: null, datos: [] });
       await p2;
 
       expect(store.busqueda()).toBe('');
@@ -680,9 +664,9 @@ describe('MovimientosStore (T069, T129)', () => {
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
           r.params.get('tipo') === 'gasto' &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
-      r1.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r1.flush({ siguienteCursor: null, datos: [] });
       await p1;
 
       expect(store.tipo()).toBe('gasto');
@@ -694,7 +678,7 @@ describe('MovimientosStore (T069, T129)', () => {
           r.url === 'http://localhost:3000/api/movimientos' &&
           r.params.get('tipo') === 'ingreso',
       );
-      r2.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r2.flush({ siguienteCursor: null, datos: [] });
       await p2;
 
       expect(store.tipo()).toBe('ingreso');
@@ -706,7 +690,7 @@ describe('MovimientosStore (T069, T129)', () => {
           r.url === 'http://localhost:3000/api/movimientos' &&
           !r.params.has('tipo'),
       );
-      r3.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      r3.flush({ siguienteCursor: null, datos: [] });
       await p3;
 
       expect(store.tipo()).toBeNull();
@@ -726,7 +710,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const r1 = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '0' &&
+          !r.params.has('cursor') &&
           r.params.get('limite') === '20' &&
           r.params.get('busqueda') === 'restaurante' &&
           r.params.get('categoria_n1') === '1' &&
@@ -738,11 +722,11 @@ describe('MovimientosStore (T069, T129)', () => {
         ...MOVIMIENTO_PRUEBA_1,
         codPublico: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
       }));
-      r1.flush({ total: 45, desplazamiento: 0, limite: 20, datos: bloque1 });
+      r1.flush({ siguienteCursor: 'cursor-bloque-2', datos: bloque1 });
       await p1;
 
       expect(store.movimientos()).toHaveLength(20);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBe('cursor-bloque-2');
       expect(store.tieneMas()).toBe(true);
 
       const p2 = store.cargarSiguienteBloque();
@@ -750,7 +734,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const r2 = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '20' &&
+          r.params.get('cursor') === 'cursor-bloque-2' &&
           r.params.get('limite') === '20' &&
           r.params.get('busqueda') === 'restaurante' &&
           r.params.get('categoria_n1') === '1' &&
@@ -762,21 +746,19 @@ describe('MovimientosStore (T069, T129)', () => {
         ...MOVIMIENTO_PRUEBA_2,
         codPublico: `00000000-0000-4000-8000-${String(i + 21).padStart(12, '0')}`,
       }));
-      r2.flush({ total: 45, desplazamiento: 20, limite: 20, datos: bloque2 });
+      r2.flush({ siguienteCursor: null, datos: bloque2 });
       await p2;
 
       expect(store.movimientos()).toHaveLength(40);
-      expect(store.desplazamiento()).toBe(20);
-      expect(store.tieneMas()).toBe(true);
+      expect(store.siguienteCursor()).toBeNull();
+      expect(store.tieneMas()).toBe(false);
     });
 
-    it('cambiar un filtro o la búsqueda reinicia al primer bloque con desplazamiento 0 (RF-057)', async () => {
+    it('cambiar un filtro o la búsqueda reinicia al primer bloque y descarta cursor previo (RF-057)', async () => {
       const p1 = store.cargarPrimerBloque();
       const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       r1.flush({
-        total: 45,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: 'cursor-bloque-2',
         datos: Array.from({ length: 20 }, (_, i) => ({
           ...MOVIMIENTO_PRUEBA_1,
           codPublico: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
@@ -787,9 +769,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const p2 = store.cargarSiguienteBloque();
       const r2 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       r2.flush({
-        total: 45,
-        desplazamiento: 20,
-        limite: 20,
+        siguienteCursor: 'cursor-bloque-3',
         datos: Array.from({ length: 20 }, (_, i) => ({
           ...MOVIMIENTO_PRUEBA_2,
           codPublico: `00000000-0000-4000-8000-${String(i + 21).padStart(12, '0')}`,
@@ -797,44 +777,40 @@ describe('MovimientosStore (T069, T129)', () => {
       });
       await p2;
       expect(store.movimientos()).toHaveLength(40);
-      expect(store.desplazamiento()).toBe(20);
+      expect(store.siguienteCursor()).toBe('cursor-bloque-3');
 
       const p3 = store.establecerFiltros({ busqueda: 'gasolina' });
       const r3 = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '0' &&
+          !r.params.has('cursor') &&
           r.params.get('busqueda') === 'gasolina',
       );
       r3.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_1, codPublico: '00000000-0000-4000-8000-000000000099', dscMovimiento: 'Gasolina' }],
       });
       await p3;
 
       expect(store.movimientos()).toHaveLength(1);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.tieneMas()).toBe(false);
 
       const p4 = store.establecerFiltros({ categoria_n1: 3 });
       const r4 = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '0' &&
+          !r.params.has('cursor') &&
           r.params.get('categoria_n1') === '3',
       );
       r4.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_2, codPublico: '00000000-0000-4000-8000-000000000100' }],
       });
       await p4;
 
       expect(store.movimientos()).toHaveLength(1);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
     });
   });
 
@@ -855,17 +831,13 @@ describe('MovimientosStore (T069, T129)', () => {
       );
 
       reqB.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_2, codPublico: '00000000-0000-4000-8000-000000000200', dscMovimiento: 'b' }],
       });
       await p2;
 
       reqA.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_1, codPublico: '00000000-0000-4000-8000-000000000100', dscMovimiento: 'a' }],
       });
       await p1;
@@ -880,12 +852,10 @@ describe('MovimientosStore (T069, T129)', () => {
       const reqInicial = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '0',
+          !r.params.has('cursor'),
       );
       reqInicial.flush({
-        total: 40,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: 'cursor-2',
         datos: Array.from({ length: 20 }, (_, i) => ({
           ...MOVIMIENTO_PRUEBA_1,
           codPublico: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
@@ -897,7 +867,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const reqSiguiente = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/movimientos' &&
-          r.params.get('desplazamiento') === '20',
+          r.params.get('cursor') === 'cursor-2',
       );
 
       const pFiltros = store.establecerFiltros({ busqueda: 'nuevo' });
@@ -907,20 +877,16 @@ describe('MovimientosStore (T069, T129)', () => {
           r.params.get('busqueda') === 'nuevo',
       );
       reqFiltros.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [{ ...MOVIMIENTO_PRUEBA_2, codPublico: '00000000-0000-4000-8000-000000000999', dscMovimiento: 'nuevo' }],
       });
       await pFiltros;
 
       expect(store.movimientos()).toHaveLength(1);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
 
       reqSiguiente.flush({
-        total: 40,
-        desplazamiento: 20,
-        limite: 20,
+        siguienteCursor: 'cursor-3',
         datos: Array.from({ length: 20 }, (_, i) => ({
           ...MOVIMIENTO_PRUEBA_1,
           codPublico: `00000000-0000-4000-8000-${String(i + 21).padStart(12, '0')}`,
@@ -930,7 +896,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       expect(store.movimientos()).toHaveLength(1);
       expect(store.movimientos()[0].codPublico).toBe('00000000-0000-4000-8000-000000000999');
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.cargando()).toBe(false);
     });
 
@@ -989,9 +955,7 @@ describe('MovimientosStore (T069, T129)', () => {
       const pLista = store.cargarPrimerBloque();
       const reqLista = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       reqLista.flush({
-        total: 10,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
       await pLista;
@@ -1009,15 +973,12 @@ describe('MovimientosStore (T069, T129)', () => {
       });
       const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       reqFiltros.flush({
-        total: 1,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
       await pFiltros;
 
       expect(store.movimientos()).toHaveLength(1);
-      expect(store.total()).toBe(1);
       expect(store.codMoneda()).toBe('USD');
       expect(store.acumuladoMes()).toBe('75.00');
       expect(store.busqueda()).toBe('restaurante');
@@ -1028,8 +989,7 @@ describe('MovimientosStore (T069, T129)', () => {
       TestBed.tick();
 
       expect(store.movimientos()).toEqual([]);
-      expect(store.total()).toBe(0);
-      expect(store.desplazamiento()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.cargando()).toBe(false);
       expect(store.error()).toBeNull();
 
@@ -1058,15 +1018,13 @@ describe('MovimientosStore (T069, T129)', () => {
       TestBed.tick();
 
       reqLista.flush({
-        total: 10,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [MOVIMIENTO_PRUEBA_1],
       });
       await pLista;
 
       expect(store.movimientos()).toEqual([]);
-      expect(store.total()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.cargando()).toBe(false);
     });
 
@@ -1076,7 +1034,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       const pFiltros = store.establecerFiltros({ busqueda: 'viaje', categoria_n1: 2 });
       const reqA = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
-      reqA.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      reqA.flush({ siguienteCursor: null, datos: [] });
       await pFiltros;
 
       authService.limpiarSesion();
@@ -1094,10 +1052,10 @@ describe('MovimientosStore (T069, T129)', () => {
       expect(reqB.request.params.has('categoria_n3')).toBe(false);
       expect(reqB.request.params.has('desde')).toBe(false);
       expect(reqB.request.params.has('hasta')).toBe(false);
-      expect(reqB.request.params.get('desplazamiento')).toBe('0');
+      expect(reqB.request.params.has('cursor')).toBe(false);
       expect(reqB.request.params.get('limite')).toBe('20');
 
-      reqB.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      reqB.flush({ siguienteCursor: null, datos: [] });
       await pNuevo;
     });
 
@@ -1119,7 +1077,7 @@ describe('MovimientosStore (T069, T129)', () => {
       httpMock.expectNone((r) => r.url.startsWith('http://localhost:3000/api/movimientos/resumen'));
 
       expect(store.movimientos()).toEqual([]);
-      expect(store.total()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.error()).toBeNull();
       expect(store.errorResumen()).toBeNull();
       expect(store.cargando()).toBe(false);
@@ -1151,7 +1109,7 @@ describe('MovimientosStore (T069, T129)', () => {
       httpMock.expectNone((r) => r.url.startsWith('http://localhost:3000/api/movimientos/resumen'));
 
       expect(store.movimientos()).toEqual([]);
-      expect(store.total()).toBe(0);
+      expect(store.siguienteCursor()).toBeNull();
       expect(store.error()).toBeNull();
       expect(store.errorResumen()).toBeNull();
       expect(store.cargando()).toBe(false);
@@ -1172,12 +1130,12 @@ describe('MovimientosStore (T069, T129)', () => {
       const pFiltros = store.establecerFiltros({ busqueda: 'taxi' });
       const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos' && r.params.get('busqueda') === 'taxi');
 
-      reqRecargaLista.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      reqRecargaLista.flush({ siguienteCursor: null, datos: [] });
       await pEliminar;
 
       expect(store.cargando()).toBe(true);
 
-      reqFiltros.flush({ total: 1, desplazamiento: 0, limite: 20, datos: [MOVIMIENTO_PRUEBA_1] });
+      reqFiltros.flush({ siguienteCursor: null, datos: [MOVIMIENTO_PRUEBA_1] });
       await pFiltros;
 
       expect(store.cargando()).toBe(false);
@@ -1205,13 +1163,11 @@ describe('MovimientosStore (T069, T129)', () => {
         (r) => r.url === 'http://localhost:3000/api/movimientos' && !r.params.has('busqueda'),
       );
 
-      reqFiltro.flush({ total: 0, desplazamiento: 0, limite: 20, datos: [] });
+      reqFiltro.flush({ siguienteCursor: null, datos: [] });
       await pFiltros;
 
       reqRecargaLista.flush({
-        total: 0,
-        desplazamiento: 0,
-        limite: 20,
+        siguienteCursor: null,
         datos: [],
       });
 

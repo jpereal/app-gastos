@@ -1,5 +1,12 @@
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+} from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
@@ -12,11 +19,10 @@ import type {
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
-import { obtenerFechaHoy } from '../../shared/fechas';
 
 export interface MovimientosFiltrosEntrada {
-  busqueda?: string;
   tipo?: TipoMovimiento | null;
+  busqueda?: string | null;
   categoria_n1?: number | null;
   categoria_n2?: number | null;
   categoria_n3?: number | null;
@@ -80,9 +86,8 @@ export function sumarCadenasImporte(a: string, b: string): string {
 }
 
 /**
- * Almacén de estado para movimientos e indicadores del panel (T069, T129, RF-030 a RF-035, RF-050 a RF-053).
- * Implementado con Signals y servicios sin librerías externas de estado (CONVENTIONS.md §7).
- * Los indicadores se recalculan obligatoriamente tras cada escritura (RF-033).
+ * Almacén de estado para movimientos e indicadores del panel (T148, RF-030 a RF-035, RF-050 a RF-058, RF-066, D-20).
+ * Paginación por cursor con acumulación de bloques y control de generaciones (EM-031, EM-032).
  */
 @Injectable({ providedIn: 'root' })
 export class MovimientosStore {
@@ -97,10 +102,9 @@ export class MovimientosStore {
     }
   });
 
-  // Estado de lista y paginación
+  // Estado de lista y paginación por cursor (D-20, T148)
   private readonly movimientosInterno = signal<readonly Movimiento[]>([]);
-  private readonly totalInterno = signal<number>(0);
-  private readonly desplazamientoInterno = signal<number>(0);
+  private readonly siguienteCursorInterno = signal<string | null>(null);
   private readonly limiteInterno = signal<number>(20);
   private readonly cargandoInterno = signal<boolean>(false);
   private readonly errorInterno = signal<string | null>(null);
@@ -128,8 +132,7 @@ export class MovimientosStore {
 
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
   readonly movimientos = this.movimientosInterno.asReadonly();
-  readonly total = this.totalInterno.asReadonly();
-  readonly desplazamiento = this.desplazamientoInterno.asReadonly();
+  readonly siguienteCursor = this.siguienteCursorInterno.asReadonly();
   readonly limite = this.limiteInterno.asReadonly();
   readonly cargando = this.cargandoInterno.asReadonly();
   readonly error = this.errorInterno.asReadonly();
@@ -159,9 +162,7 @@ export class MovimientosStore {
   readonly hasta = this.hastaInterno.asReadonly();
 
   // Estados derivados
-  readonly tieneMas = computed(
-    () => this.movimientosInterno().length < this.totalInterno(),
-  );
+  readonly tieneMas = computed(() => this.siguienteCursorInterno() !== null);
 
   readonly tieneFiltrosActivos = computed(() => {
     return (
@@ -178,7 +179,7 @@ export class MovimientosStore {
   readonly estaVacio = computed(() => {
     return (
       !this.cargandoInterno() &&
-      this.totalInterno() === 0 &&
+      this.movimientosInterno().length === 0 &&
       !this.tieneFiltrosActivos() &&
       !this.errorInterno()
     );
@@ -202,48 +203,47 @@ export class MovimientosStore {
     const primerDiaMes = `${mes}-01`;
 
     try {
-      const paramsMes = new HttpParams()
-        .set('desde', primerDiaMes)
-        .set('hasta', hoyLocal)
-        .set('agrupar', 'total');
+      const peticionMes = firstValueFrom(
+        this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
+          params: new HttpParams()
+            .set('desde', primerDiaMes)
+            .set('hasta', hoyLocal)
+            .set('agrupar', 'total'),
+        }),
+      );
 
-      const paramsAnio = new HttpParams()
-        .set('desde', primerDiaAnio)
-        .set('hasta', hoyLocal)
-        .set('agrupar', 'total');
+      const peticionAnio = firstValueFrom(
+        this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
+          params: new HttpParams()
+            .set('desde', primerDiaAnio)
+            .set('hasta', hoyLocal)
+            .set('agrupar', 'total'),
+        }),
+      );
 
-      const [resumenMes, resumenAnio] = await Promise.all([
-        firstValueFrom(
-          this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
-            params: paramsMes,
-          }),
-        ),
-        firstValueFrom(
-          this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, {
-            params: paramsAnio,
-          }),
-        ),
-      ]);
+      const [resMes, resAnio] = await Promise.all([peticionMes, peticionAnio]);
 
       if (generacion !== this.generacionResumen) return;
 
-      this.codMonedaInterno.set(
-        resumenMes.codMoneda || resumenAnio.codMoneda || 'EUR',
-      );
+      const periodoMes = resMes.periodos[0];
+      if (periodoMes) {
+        this.resumenMesInterno.set({
+          ingresos: periodoMes.ingresos,
+          gastos: periodoMes.gastos,
+          balance: periodoMes.balance,
+        });
+      }
 
-      const periodoMes = resumenMes.periodos?.[0];
-      this.resumenMesInterno.set({
-        ingresos: periodoMes?.ingresos ?? '0.00',
-        gastos: periodoMes?.gastos ?? '0.00',
-        balance: periodoMes?.balance ?? '0.00',
-      });
+      const periodoAnio = resAnio.periodos[0];
+      if (periodoAnio) {
+        this.resumenAnioInterno.set({
+          ingresos: periodoAnio.ingresos,
+          gastos: periodoAnio.gastos,
+          balance: periodoAnio.balance,
+        });
+      }
 
-      const periodoAnio = resumenAnio.periodos?.[0];
-      this.resumenAnioInterno.set({
-        ingresos: periodoAnio?.ingresos ?? '0.00',
-        gastos: periodoAnio?.gastos ?? '0.00',
-        balance: periodoAnio?.balance ?? '0.00',
-      });
+      this.codMonedaInterno.set(resMes.codMoneda || 'EUR');
     } catch {
       if (generacion !== this.generacionResumen) return;
       this.errorResumenInterno.set('No se han podido cargar los indicadores.');
@@ -254,15 +254,13 @@ export class MovimientosStore {
     }
   }
 
-  /**
-   * Permite reintentar la carga del resumen tras un fallo de conexión o del servidor (H-01).
-   */
   reintentarResumen(): Promise<void> {
     return this.cargarResumen();
   }
 
   /**
    * Carga el primer bloque de 20 movimientos aplicando los filtros activos (RF-050, RF-052).
+   * Abre una nueva generación: descarta cualquier respuesta previa en vuelo (EM-031).
    */
   async cargarPrimerBloque(): Promise<void> {
     const generacion = ++this.generacionLista;
@@ -270,7 +268,7 @@ export class MovimientosStore {
     this.errorInterno.set(null);
 
     try {
-      const params = this.construirParamsConsulta(0, this.limiteInterno());
+      const params = this.construirParamsConsulta(null);
       const respuesta = await firstValueFrom(
         this.http.get<ListaMovimientos>(`${this.apiBaseUrl}/movimientos`, { params }),
       );
@@ -278,8 +276,7 @@ export class MovimientosStore {
       if (generacion !== this.generacionLista) return;
 
       this.movimientosInterno.set(respuesta.datos);
-      this.totalInterno.set((respuesta as { total?: number }).total ?? respuesta.datos.length);
-      this.desplazamientoInterno.set(0);
+      this.siguienteCursorInterno.set(respuesta.siguienteCursor);
     } catch {
       if (generacion !== this.generacionLista) return;
       this.errorInterno.set('No se han podido cargar los movimientos.');
@@ -299,22 +296,19 @@ export class MovimientosStore {
 
   /**
    * Carga el siguiente bloque de 20 movimientos anexándolo a la lista actual (RF-053).
+   * NO abre generación nueva (EM-031), pero descarta la respuesta si la generación cambió mientras estaba en vuelo.
    */
   async cargarSiguienteBloque(): Promise<void> {
-    if (this.cargandoInterno() || !this.tieneMas()) {
+    const cursor = this.siguienteCursorInterno();
+    if (this.cargandoInterno() || !this.tieneMas() || !cursor) {
       return;
     }
 
     const generacion = this.generacionLista;
-    const siguienteDesplazamiento =
-      this.desplazamientoInterno() + this.limiteInterno();
     this.cargandoInterno.set(true);
 
     try {
-      const params = this.construirParamsConsulta(
-        siguienteDesplazamiento,
-        this.limiteInterno(),
-      );
+      const params = this.construirParamsConsulta(cursor);
       const respuesta = await firstValueFrom(
         this.http.get<ListaMovimientos>(`${this.apiBaseUrl}/movimientos`, { params }),
       );
@@ -322,8 +316,7 @@ export class MovimientosStore {
       if (generacion !== this.generacionLista) return;
 
       this.movimientosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
-      this.totalInterno.set((respuesta as { total?: number }).total ?? (this.movimientosInterno().length));
-      this.desplazamientoInterno.set(siguienteDesplazamiento);
+      this.siguienteCursorInterno.set(respuesta.siguienteCursor);
     } catch {
       if (generacion !== this.generacionLista) return;
       this.errorInterno.set('No se ha podido cargar el siguiente bloque.');
@@ -430,8 +423,7 @@ export class MovimientosStore {
     ++this.generacionResumen;
 
     this.movimientosInterno.set([]);
-    this.totalInterno.set(0);
-    this.desplazamientoInterno.set(0);
+    this.siguienteCursorInterno.set(null);
     this.cargandoInterno.set(false);
     this.errorInterno.set(null);
 
@@ -514,14 +506,12 @@ export class MovimientosStore {
     return this.cargarPrimerBloque();
   }
 
-  private construirParamsConsulta(
-    desplazamiento: number,
-    limite: number,
-  ): HttpParams {
-    let params = new HttpParams()
-      .set('desplazamiento', desplazamiento.toString())
-      .set('limite', limite.toString());
+  private construirParamsConsulta(cursor?: string | null): HttpParams {
+    let params = new HttpParams().set('limite', this.limiteInterno().toString());
 
+    if (cursor) {
+      params = params.set('cursor', cursor);
+    }
     if (this.tipoInterno() !== null) {
       params = params.set('tipo', this.tipoInterno()!);
     }
@@ -546,4 +536,15 @@ export class MovimientosStore {
 
     return params;
   }
+}
+
+/**
+ * Devuelve la fecha actual en formato local YYYY-MM-DD del dispositivo (RN-003, RF-076).
+ */
+function obtenerFechaHoy(): string {
+  const d = new Date();
+  const anio = d.getFullYear();
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  const dia = String(d.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
 }
