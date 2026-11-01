@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -10,11 +11,12 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import type { CategoriaPropia } from '@gastos/shared';
+import type { CategoriaPropia, ResultadoEliminacionCategoria } from '@gastos/shared';
 
 import { CategoriasService } from './categorias.service';
 import { CrearCategoriaPropiaDto } from './dto/crear-categoria-propia.dto';
 import { ActualizarCategoriaPropiaDto } from './dto/actualizar-categoria-propia.dto';
+import { EliminarCategoriaPropiaDto } from './dto/eliminar-categoria-propia.dto';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 
@@ -50,5 +52,14 @@ export class CategoriasController {
     @Body() dto: ActualizarCategoriaPropiaDto,
   ): Promise<CategoriaPropia[]> {
     return this.categoriasService.actualizar(idUser, codCategoria, dto);
+  }
+
+  @Delete(':codCategoria')
+  async eliminar(
+    @Sujeto() idUser: string,
+    @Param('codCategoria', ParseIntPipe) codCategoria: number,
+    @Body() dto?: EliminarCategoriaPropiaDto,
+  ): Promise<ResultadoEliminacionCategoria> {
+    return this.categoriasService.eliminar(idUser, codCategoria, dto);
   }
 }

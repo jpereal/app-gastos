@@ -198,6 +198,69 @@ export class CategoriasTransaccional {
       tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
     }));
   }
+
+  /**
+   * Cuenta los movimientos asociados a cualquiera de las categorías de la rama para el usuario bloqueado.
+   */
+  async contarMovimientosEnRama(codigos: number[]): Promise<number> {
+    if (codigos.length === 0) return 0;
+    return this.tx.movimiento.count({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigos },
+      },
+    });
+  }
+
+  /**
+   * Recategoriza todos los movimientos de las categorías de origen hacia una nueva categoría destino (RF-167, RF-168).
+   */
+  async recategorizarMovimientos(
+    codigosOrigen: number[],
+    codDestino: number,
+  ): Promise<number> {
+    if (codigosOrigen.length === 0) return 0;
+    const res = await this.tx.movimiento.updateMany({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigosOrigen },
+      },
+      data: {
+        codCategoria: codDestino,
+      },
+    });
+    return res.count;
+  }
+
+  /**
+   * Desactiva todas las categorías de una rama (RF-168).
+   */
+  async desactivarRama(codigos: number[]): Promise<void> {
+    if (codigos.length === 0) return;
+    await this.tx.categoria.updateMany({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigos },
+      },
+      data: {
+        activo: false,
+      },
+    });
+  }
+
+  /**
+   * Elimina las categorías de una rama, en el orden especificado (de nietas a raíz) (RF-166, RF-168).
+   */
+  async eliminarRama(codigosOrdenados: number[]): Promise<void> {
+    for (const cod of codigosOrdenados) {
+      await this.tx.categoria.deleteMany({
+        where: {
+          idUser: this.idUser,
+          codCategoria: cod,
+        },
+      });
+    }
+  }
 }
 
 /**
@@ -270,5 +333,68 @@ export class CategoriasRepository {
       activo: Boolean(f.activo),
       tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
     }));
+  }
+
+  /**
+   * Cuenta los movimientos asociados a cualquiera de las categorías de la rama para el usuario bloqueado.
+   */
+  async contarMovimientosEnRama(codigos: number[]): Promise<number> {
+    if (codigos.length === 0) return 0;
+    return this.tx.movimiento.count({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigos },
+      },
+    });
+  }
+
+  /**
+   * Recategoriza todos los movimientos de las categorías de origen hacia una nueva categoría destino (RF-167, RF-168).
+   */
+  async recategorizarMovimientos(
+    codigosOrigen: number[],
+    codDestino: number,
+  ): Promise<number> {
+    if (codigosOrigen.length === 0) return 0;
+    const res = await this.tx.movimiento.updateMany({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigosOrigen },
+      },
+      data: {
+        codCategoria: codDestino,
+      },
+    });
+    return res.count;
+  }
+
+  /**
+   * Desactiva todas las categorías de una rama (RF-168).
+   */
+  async desactivarRama(codigos: number[]): Promise<void> {
+    if (codigos.length === 0) return;
+    await this.tx.categoria.updateMany({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigos },
+      },
+      data: {
+        activo: false,
+      },
+    });
+  }
+
+  /**
+   * Elimina las categorías de una rama, en el orden especificado (de nietas a raíz) (RF-166, RF-168).
+   */
+  async eliminarRama(codigosOrdenados: number[]): Promise<void> {
+    for (const cod of codigosOrdenados) {
+      await this.tx.categoria.deleteMany({
+        where: {
+          idUser: this.idUser,
+          codCategoria: cod,
+        },
+      });
+    }
   }
 }

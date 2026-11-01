@@ -4,12 +4,13 @@ import type { CategoriaPropia, CategoriaPropiaEntrada } from '@gastos/shared';
 import { CategoriasController } from './categorias.controller';
 import type { CategoriasService } from './categorias.service';
 
-describe('T155, T157 y T158 · CategoriasController', () => {
+describe('T155, T157, T158 y T161 · CategoriasController', () => {
   let controller: CategoriasController;
   let serviceMock: {
     listarPropias: ReturnType<typeof vi.fn>;
     crear: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
+    eliminar: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
@@ -19,6 +20,7 @@ describe('T155, T157 y T158 · CategoriasController', () => {
       listarPropias: vi.fn(),
       crear: vi.fn(),
       actualizar: vi.fn(),
+      eliminar: vi.fn(),
     };
 
     controller = new CategoriasController(serviceMock as unknown as CategoriasService);
@@ -99,5 +101,18 @@ describe('T155, T157 y T158 · CategoriasController', () => {
 
     expect(resultado).toEqual(ramaMock);
     expect(serviceMock.actualizar).toHaveBeenCalledWith(idUser, codCategoria, dto);
+  });
+
+  it('DELETE /categorias/propias/:codCategoria llama a eliminar con idUser, codCategoria y DTO', async () => {
+    const codCategoria = 10000001;
+    const dto = { recategorizarEn: 10000 };
+    const resultadoMock = { resultado: 'borrada' as const, movimientosRecategorizados: 5 };
+
+    serviceMock.eliminar.mockResolvedValue(resultadoMock);
+
+    const resultado = await controller.eliminar(idUser, codCategoria, dto);
+
+    expect(resultado).toEqual(resultadoMock);
+    expect(serviceMock.eliminar).toHaveBeenCalledWith(idUser, codCategoria, dto);
   });
 });

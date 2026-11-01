@@ -1073,4 +1073,425 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(enDb!.dscCategoria).toBe('Nombre Sin Conflicto');
     });
   });
+
+  describe('T161 · DELETE /categorias/propias/:codCategoria (eliminar o desactivar una rama)', () => {
+    it('sin sesión responde 401 NO_AUTENTICADO', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias/10000001`, {
+        method: 'DELETE',
+      });
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('NO_AUTENTICADO');
+    });
+
+    it('categoría del sistema o ajena responde 404 NO_ENCONTRADO (RF-162, RF-176, Principio I)', async () => {
+      // 1. Sistema (Hogar = 10000)
+      const resSistema = await fetch(`${baseUrl}/categorias/propias/10000`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesA },
+      });
+      expect(resSistema.status).toBe(404);
+
+      // 2. Ajena (pertenece a A, intentada borrar por B)
+      const catA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Cat Para Borrar A',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const resAjena = await fetch(`${baseUrl}/categorias/propias/${catA.codCategoria}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesB },
+      });
+      expect(resAjena.status).toBe(404);
+    });
+
+    it('sin movimientos borra la rama definitivamente de nietas a raíz e ignora destino (RF-166)', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Sin Movs',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const hija = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Sin Movs',
+          codPadre: raiz.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      const nieta = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Nieta Sin Movs',
+          codPadre: hija.codCategoria,
+          nivel: 3,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: 10000 }),
+      });
+
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 0,
+      });
+
+      // Verificamos que no existe ninguna en DB
+      const rDb = await prisma.categoria.findUnique({ where: { codCategoria: raiz.codCategoria } });
+      const hDb = await prisma.categoria.findUnique({ where: { codCategoria: hija.codCategoria } });
+      const nDb = await prisma.categoria.findUnique({ where: { codCategoria: nieta.codCategoria } });
+      expect(rDb).toBeNull();
+      expect(hDb).toBeNull();
+      expect(nDb).toBeNull();
+    });
+
+    it('con movimientos y destino válido recategoriza todos los movimientos y borra la rama (RF-167, RF-168, RF-169)', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Con Movs',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 2,
+          activo: true,
+        },
+      });
+
+      const hija = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Con Movs',
+          codPadre: raiz.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      // Crear 2 movimientos en la rama
+      const mov1 = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Mov 1 en Raiz',
+          valueMovimiento: '10.00',
+          codMoneda: 'EUR',
+          codCategoria: raiz.codCategoria,
+          fechaMovimiento: new Date('2026-10-10T00:00:00.000Z'),
+        },
+      });
+
+      const mov2 = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Mov 2 en Hija',
+          valueMovimiento: '20.00',
+          codMoneda: 'EUR',
+          codCategoria: hija.codCategoria,
+          fechaMovimiento: new Date('2026-10-11T00:00:00.000Z'),
+        },
+      });
+
+      // Borrar pasando movimientos a Hogar (10000)
+      const res = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: 10000 }),
+      });
+
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 2,
+      });
+
+      // La rama ya no existe en la base
+      const rDb = await prisma.categoria.findUnique({ where: { codCategoria: raiz.codCategoria } });
+      const hDb = await prisma.categoria.findUnique({ where: { codCategoria: hija.codCategoria } });
+      expect(rDb).toBeNull();
+      expect(hDb).toBeNull();
+
+      // Los movimientos ahora apuntan a la categoría 10000
+      const m1Db = await prisma.movimiento.findUnique({ where: { codPublico: mov1.codPublico } });
+      const m2Db = await prisma.movimiento.findUnique({ where: { codPublico: mov2.codPublico } });
+      expect(m1Db!.codCategoria).toBe(10000);
+      expect(m2Db!.codCategoria).toBe(10000);
+    });
+
+    it('con movimientos y sin destino desactiva la rama y conserva los movimientos (RF-168, RF-171)', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Para Desactivar',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 3,
+          activo: true,
+        },
+      });
+
+      const hija = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Para Desactivar',
+          codPadre: raiz.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      const mov = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto que conserva categoria',
+          valueMovimiento: '30.00',
+          codMoneda: 'EUR',
+          codCategoria: hija.codCategoria,
+          fechaMovimiento: new Date('2026-10-12T00:00:00.000Z'),
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesA },
+      });
+
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json).toEqual({
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+      });
+
+      // La rama sigue existiendo pero inactiva
+      const rDb = await prisma.categoria.findUnique({ where: { codCategoria: raiz.codCategoria } });
+      const hDb = await prisma.categoria.findUnique({ where: { codCategoria: hija.codCategoria } });
+      expect(rDb!.activo).toBe(false);
+      expect(hDb!.activo).toBe(false);
+
+      // El movimiento conserva la categoría
+      const mDb = await prisma.movimiento.findUnique({ where: { codPublico: mov.codPublico } });
+      expect(mDb!.codCategoria).toBe(hija.codCategoria);
+    });
+
+    it('rechaza destino perteneciente a la propia rama, de otro tipo o ajeno con 400 CATEGORIA_NO_VALIDA', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Validar Destino',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 4,
+          activo: true,
+        },
+      });
+
+      const hija = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Validar Destino',
+          codPadre: raiz.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: true,
+        },
+      });
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Test Validacion',
+          valueMovimiento: '15.00',
+          codMoneda: 'EUR',
+          codCategoria: hija.codCategoria,
+          fechaMovimiento: new Date('2026-10-13T00:00:00.000Z'),
+        },
+      });
+
+      // 1. Destino de la propia rama
+      const resPropia = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: hija.codCategoria }),
+      });
+      expect(resPropia.status).toBe(400);
+      const jsonPropia = await resPropia.json();
+      expect(jsonPropia.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 2. Destino de otro tipo (ingreso: Trabajo = 500000)
+      const resOtroTipo = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: 500000 }),
+      });
+      expect(resOtroTipo.status).toBe(400);
+      const jsonOtroTipo = await resOtroTipo.json();
+      expect(jsonOtroTipo.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 3. Destino ajeno (pertenece a usuario B)
+      const catB = await prisma.categoria.create({
+        data: {
+          idUser: idUserB,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Exclusiva B Test',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const resAjeno = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: catB.codCategoria }),
+      });
+      expect(resAjeno.status).toBe(400);
+      const jsonAjeno = await resAjeno.json();
+      expect(jsonAjeno.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('rechaza destino desactivado con 409 CATEGORIA_DESACTIVADA', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Destino Inactivo',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 5,
+          activo: true,
+        },
+      });
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Test Inactivo',
+          valueMovimiento: '18.00',
+          codMoneda: 'EUR',
+          codCategoria: raiz.codCategoria,
+          fechaMovimiento: new Date('2026-10-14T00:00:00.000Z'),
+        },
+      });
+
+      const destinoDesact = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Destino Apagado',
+          codPadre: null,
+          nivel: 1,
+          orden: 2,
+          codIcono: 6,
+          activo: false,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: destinoDesact.codCategoria }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('CATEGORIA_DESACTIVADA');
+    });
+
+    it('si la recategorización falla, la transacción revierte y no cambia nada (atomicidad, RF-169)', async () => {
+      const raiz = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz Atomicidad',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 7,
+          activo: true,
+        },
+      });
+
+      const mov = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Atomicidad',
+          valueMovimiento: '25.00',
+          codMoneda: 'EUR',
+          codCategoria: raiz.codCategoria,
+          fechaMovimiento: new Date('2026-10-14T00:00:00.000Z'),
+        },
+      });
+
+      // Intento con destino inexistente
+      const res = await fetch(`${baseUrl}/categorias/propias/${raiz.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: 99999999 }),
+      });
+
+      expect(res.status).toBe(400);
+
+      // Verificamos que la categoría sigue existiendo y activa
+      const catDb = await prisma.categoria.findUnique({ where: { codCategoria: raiz.codCategoria } });
+      expect(catDb).not.toBeNull();
+      expect(catDb!.activo).toBe(true);
+
+      // El movimiento sigue apuntando a la categoría original
+      const movDb = await prisma.movimiento.findUnique({ where: { codPublico: mov.codPublico } });
+      expect(movDb!.codCategoria).toBe(raiz.codCategoria);
+    });
+  });
 });

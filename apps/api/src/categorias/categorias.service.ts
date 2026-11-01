@@ -2,7 +2,9 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
   CategoriaPropia,
   CategoriaPropiaActualizacion,
+  CategoriaPropiaEliminacion,
   CategoriaPropiaEntrada,
+  ResultadoEliminacionCategoria,
   SubcategoriaEntrada,
   TipoMovimiento,
 } from '@gastos/shared';
@@ -319,6 +321,106 @@ export class CategoriasService {
       }
 
       return txRepo.obtenerRama(codCategoria);
+    });
+  }
+
+  /**
+   * Elimina una categoría propia y su rama, o la desactiva si tiene movimientos (RF-162, RF-165 a RF-170, RN-020).
+   * Corre en una transacción interactiva con bloqueo por persona (D-26).
+   */
+  async eliminar(
+    idUser: string,
+    codCategoria: number,
+    entrada?: CategoriaPropiaEliminacion,
+  ): Promise<ResultadoEliminacionCategoria> {
+    return this.categoriasRepository.ejecutarConBloqueo(idUser, async (txRepo) => {
+      const propia = await txRepo.buscarPropia(codCategoria);
+      if (!propia) {
+        throw new ErrorAplicacionException(
+          'NO_ENCONTRADO',
+          MENSAJE_RECURSO_INEXISTENTE,
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      // Obtener la rama completa (raíz, hijas y nietas)
+      const rama = await txRepo.obtenerRama(codCategoria);
+      const codigosRama = rama.map((c) => c.codCategoria);
+
+      // Contar movimientos de la rama dentro de la transacción
+      const totalMovimientos = await txRepo.contarMovimientosEnRama(codigosRama);
+
+      // Si no tiene movimientos: se ignora recategorizarEn y se borra de nietas a raíz (RF-166)
+      if (totalMovimientos === 0) {
+        // Ordenar de nietas a raíz (nivel DESC)
+        const codigosBorrado = [...rama]
+          .sort((a, b) => b.nivel - a.nivel)
+          .map((c) => c.codCategoria);
+
+        await txRepo.eliminarRama(codigosBorrado);
+
+        return {
+          resultado: 'borrada',
+          movimientosRecategorizados: 0,
+        };
+      }
+
+      // Con movimientos:
+      const destinoId = entrada?.recategorizarEn;
+
+      if (destinoId !== undefined && destinoId !== null) {
+        // Validar destino: no puede ser de la propia rama
+        if (codigosRama.includes(destinoId)) {
+          throw new ErrorAplicacionException(
+            'CATEGORIA_NO_VALIDA',
+            'La categoría destino no puede pertenecer a la propia rama',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        const destino = await txRepo.buscarMadre(
+          destinoId,
+          propia.tipoMovimiento as TipoMovimiento,
+        );
+        if (!destino) {
+          throw new ErrorAplicacionException(
+            'CATEGORIA_NO_VALIDA',
+            'La categoría destino no es válida',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        if (!destino.activo) {
+          throw new ErrorAplicacionException(
+            'CATEGORIA_DESACTIVADA',
+            'La categoría destino está desactivada',
+            HttpStatus.CONFLICT,
+          );
+        }
+
+        // Recategorizar todos los movimientos
+        const recategorizados = await txRepo.recategorizarMovimientos(codigosRama, destino.codCategoria);
+
+        // Borrar la rama de nietas a raíz
+        const codigosBorrado = [...rama]
+          .sort((a, b) => b.nivel - a.nivel)
+          .map((c) => c.codCategoria);
+
+        await txRepo.eliminarRama(codigosBorrado);
+
+        return {
+          resultado: 'borrada',
+          movimientosRecategorizados: recategorizados,
+        };
+      }
+
+      // Con movimientos y sin destino: desactivar la rama entera (RF-168)
+      await txRepo.desactivarRama(codigosRama);
+
+      return {
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+      };
     });
   }
 }

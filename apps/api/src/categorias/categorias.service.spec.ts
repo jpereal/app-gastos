@@ -18,6 +18,10 @@ describe('T155 y T157 · CategoriasService', () => {
     buscarPropia: ReturnType<typeof vi.fn>;
     actualizarCategoria: ReturnType<typeof vi.fn>;
     obtenerRama: ReturnType<typeof vi.fn>;
+    contarMovimientosEnRama: ReturnType<typeof vi.fn>;
+    recategorizarMovimientos: ReturnType<typeof vi.fn>;
+    desactivarRama: ReturnType<typeof vi.fn>;
+    eliminarRama: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
@@ -31,6 +35,10 @@ describe('T155 y T157 · CategoriasService', () => {
       buscarPropia: vi.fn(),
       actualizarCategoria: vi.fn(),
       obtenerRama: vi.fn(),
+      contarMovimientosEnRama: vi.fn().mockResolvedValue(0),
+      recategorizarMovimientos: vi.fn().mockResolvedValue(0),
+      desactivarRama: vi.fn(),
+      eliminarRama: vi.fn(),
     };
 
     repositoryMock = {
@@ -621,6 +629,145 @@ describe('T155 y T157 · CategoriasService', () => {
         activo: true,
         dscCategoria: 'Nombre Resuelto',
       }));
+    });
+  });
+
+  describe('T161 · eliminar rama', () => {
+    const codCategoria = 10000001;
+    const codHija = 10000002;
+
+    const ramaMock: CategoriaPropia[] = [
+      {
+        codCategoria,
+        codPadre: null,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        dscCategoria: 'Raiz Borrar',
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+        tieneMovimientosEnRama: false,
+      },
+      {
+        codCategoria: codHija,
+        codPadre: codCategoria,
+        tipoMovimiento: 'gasto',
+        nivel: 2,
+        dscCategoria: 'Hija Borrar',
+        orden: 1,
+        codIcono: null,
+        activo: true,
+        tieneMovimientosEnRama: false,
+      },
+    ];
+
+    beforeEach(() => {
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raiz Borrar',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
+    });
+
+    it('sin movimientos borra la rama de nietas a raíz e ignora destino', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(0);
+
+      const resultado = await service.eliminar(idUser, codCategoria, { recategorizarEn: 10000 });
+
+      expect(resultado).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 0,
+      });
+      // Comprobar orden de borrado: hija (nivel 2) antes que raíz (nivel 1)
+      expect(txRepoMock.eliminarRama).toHaveBeenCalledWith([codHija, codCategoria]);
+      expect(txRepoMock.recategorizarMovimientos).not.toHaveBeenCalled();
+    });
+
+    it('con movimientos y destino válido recategoriza y borra la rama', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(7);
+      txRepoMock.recategorizarMovimientos.mockResolvedValue(7);
+
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: 10000,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        activo: true,
+      });
+
+      const resultado = await service.eliminar(idUser, codCategoria, { recategorizarEn: 10000 });
+
+      expect(resultado).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 7,
+      });
+      expect(txRepoMock.recategorizarMovimientos).toHaveBeenCalledWith([codCategoria, codHija], 10000);
+      expect(txRepoMock.eliminarRama).toHaveBeenCalledWith([codHija, codCategoria]);
+    });
+
+    it('con movimientos y sin destino desactiva la rama', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(4);
+
+      const resultado = await service.eliminar(idUser, codCategoria, {});
+
+      expect(resultado).toEqual({
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+      });
+      expect(txRepoMock.desactivarRama).toHaveBeenCalledWith([codCategoria, codHija]);
+      expect(txRepoMock.eliminarRama).not.toHaveBeenCalled();
+    });
+
+    it('rechaza destino perteneciente a la propia rama', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(2);
+
+      await expect(
+        service.eliminar(idUser, codCategoria, { recategorizarEn: codHija }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: expect.stringContaining('propia rama'),
+        },
+      });
+    });
+
+    it('rechaza destino desactivado con 409 CATEGORIA_DESACTIVADA', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(2);
+
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: 20000,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        activo: false,
+      });
+
+      await expect(
+        service.eliminar(idUser, codCategoria, { recategorizarEn: 20000 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+        },
+      });
+    });
+
+    it('rechaza destino ajeno o de otro tipo con 400 CATEGORIA_NO_VALIDA', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(2);
+      txRepoMock.buscarMadre.mockResolvedValue(null);
+
+      await expect(
+        service.eliminar(idUser, codCategoria, { recategorizarEn: 99999 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+        },
+      });
     });
   });
 });
