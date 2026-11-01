@@ -57,7 +57,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
   });
 
   describe('ejecutarConBloqueo', () => {
-    it('abre una transacción y ejecuta SELECT 1 FROM f_usuario WHERE id_user = $1 FOR UPDATE antes de las operaciones', async () => {
+    it('abre una transacción y ejecuta SELECT 1 FROM f_usuario WHERE id_user = $1 FOR NO KEY UPDATE antes de las operaciones', async () => {
       let callbackEjecutado = false;
       let executeRawLlamadoAntes = false;
 
@@ -77,7 +77,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       const llamadaRaw = txMock.$executeRaw.mock.calls[0];
       const sqlTexto = llamadaRaw[0].join ? llamadaRaw[0].join('') : String(llamadaRaw[0]);
       expect(sqlTexto).toContain('SELECT 1 FROM f_usuario');
-      expect(sqlTexto).toContain('FOR UPDATE');
+      expect(sqlTexto).toContain('FOR NO KEY UPDATE');
     });
 
     it('propaga errores y no captura excepciones dentro de la transacción', async () => {

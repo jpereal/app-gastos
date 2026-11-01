@@ -153,7 +153,7 @@ export class CategoriasRepository {
   /**
    * Toda escritura sobre categorías propias corre en una transacción interactiva
    * que empieza bloqueando la fila de la persona:
-   *   SELECT 1 FROM f_usuario WHERE id_user = $1 FOR UPDATE (D-26).
+   *   SELECT 1 FROM f_usuario WHERE id_user = $1 FOR NO KEY UPDATE (D-26).
    *
    * Las reglas de negocio (límite de 100, unicidad de nombres, niveles, madre activa)
    * se comprueban DESPUÉS del bloqueo dentro de la transacción.
@@ -163,7 +163,7 @@ export class CategoriasRepository {
     operacion: (txRepo: CategoriasTransaccional) => Promise<T>,
   ): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM f_usuario WHERE id_user = ${idUser}::uuid FOR UPDATE`;
+      await tx.$executeRaw`SELECT 1 FROM f_usuario WHERE id_user = ${idUser}::uuid FOR NO KEY UPDATE`;
       const txRepo = new CategoriasTransaccional(tx, idUser);
       return operacion(txRepo);
     });

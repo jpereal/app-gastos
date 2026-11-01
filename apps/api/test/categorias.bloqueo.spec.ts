@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 
 import { CategoriasRepository } from '../src/categorias/categorias.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
@@ -58,17 +58,19 @@ describe('T154 · Bloqueo de concurrencia por persona en categorías (D-26, RN-0
 
   afterAll(async () => {
     if (idUserA) {
+      await prisma.movimiento.deleteMany({ where: { idUser: idUserA } });
       await prisma.categoria.deleteMany({ where: { idUser: idUserA } });
       await prisma.usuario.deleteMany({ where: { idUser: idUserA } });
     }
     if (idUserB) {
+      await prisma.movimiento.deleteMany({ where: { idUser: idUserB } });
       await prisma.categoria.deleteMany({ where: { idUser: idUserB } });
       await prisma.usuario.deleteMany({ where: { idUser: idUserB } });
     }
     await prisma.$disconnect();
   });
 
-  it('dos operaciones de escritura de la misma persona se serializan por SELECT ... FOR UPDATE (D-26)', async () => {
+  it('dos operaciones de escritura de la misma persona se serializan por SELECT ... FOR NO KEY UPDATE (D-26)', async () => {
     const ordenEjecucion: string[] = [];
 
     // Tarea 1: adquiere bloqueo y duerme 200ms
@@ -123,6 +125,59 @@ describe('T154 · Bloqueo de concurrencia por persona en categorías (D-26, RN-0
     expect(ordenEjecucion[1]).toBe('inicio_B');
     expect(ordenEjecucion[2]).toBe('fin_B');
     expect(ordenEjecucion[3]).toBe('fin_A');
+  });
+
+  it('con la transacción de categorías abierta, un alta de movimiento de la misma persona no espera (D-26, H-03)', async () => {
+    const ordenEjecucion: string[] = [];
+
+    // Tarea 1: Transacción de categorías sobre idUserA con bloqueo FOR NO KEY UPDATE que duerme 250ms
+    const promesaCategoria = repository.ejecutarConBloqueo(idUserA, async () => {
+      ordenEjecucion.push('inicio_categoria');
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      ordenEjecucion.push('fin_categoria');
+      return 'categoria_ok';
+    });
+
+    // Pequeño retardo para asegurar que la transacción de categorías ya ha adquirido el bloqueo
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    const catSistema = await prisma.categoria.findFirst({
+      where: { idUser: null, tipoMovimiento: 'gasto' },
+    });
+    if (!catSistema) throw new Error('No se encontró ninguna categoría de sistema para gasto');
+
+    // Tarea 2: Alta de movimiento de la misma persona (idUserA).
+    // Con FOR NO KEY UPDATE sobre f_usuario, la clave foránea f_movimiento -> f_usuario adquiere KEY SHARE,
+    // que es compatible con NO KEY UPDATE, por lo que el alta de movimiento no espera a fin_categoria.
+    const promesaMovimiento = (async () => {
+      ordenEjecucion.push('inicio_movimiento');
+      const mov = await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto concurrente sin espera',
+          valueMovimiento: new Prisma.Decimal('15.50'),
+          codMoneda: 'EUR',
+          codCategoria: catSistema.codCategoria,
+          fechaMovimiento: new Date('2026-11-01'),
+        },
+      });
+      ordenEjecucion.push('fin_movimiento');
+      return mov;
+    })();
+
+    const [, movCreado] = await Promise.all([promesaCategoria, promesaMovimiento]);
+
+    // Limpieza puntual del movimiento creado
+    if (movCreado?.idMovimiento) {
+      await prisma.movimiento.deleteMany({ where: { idMovimiento: movCreado.idMovimiento } });
+    }
+
+    // El alta de movimiento debe iniciar y terminar mientras la transacción de categorías sigue abierta
+    expect(ordenEjecucion[0]).toBe('inicio_categoria');
+    expect(ordenEjecucion[1]).toBe('inicio_movimiento');
+    expect(ordenEjecucion[2]).toBe('fin_movimiento');
+    expect(ordenEjecucion[3]).toBe('fin_categoria');
   });
 
   it('toda consulta filtra por el usuario y no devuelve datos de otra persona', async () => {
