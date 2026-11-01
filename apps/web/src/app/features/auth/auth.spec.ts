@@ -29,7 +29,6 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   apellidos: 'García',
   codPais: 'ES',
   codMoneda: 'EUR',
-  codSexo: 1,
   fechaRegistro: '2026-03-01T10:00:00.000Z',
 };
 
@@ -129,7 +128,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       await fixture.whenStable();
 
       expect(authService.usuarioActual()).toEqual(PERFIL_PRUEBA);
-      expect(router.url).toBe('/gastos');
+      expect(router.url).toBe('/movimientos');
     });
 
     it('muestra error genérico visible ante credenciales inválidas (RF-021)', async () => {
@@ -281,7 +280,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       );
     });
 
-    it('completa el alta enviando null cuando no se indica sexo y navega directamente a /gastos (RF-011, RF-016)', async () => {
+    it('completa el alta y navega directamente a /movimientos (RF-010, RF-016)', async () => {
       const fixture = TestBed.createComponent(RegistroComponent);
       fixture.detectChanges();
 
@@ -293,7 +292,6 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         apellidos: '',
         codPais: 'ES',
         codMoneda: 'EUR',
-        codSexo: '',
       });
 
       const promesaEnvio = comp.enviar();
@@ -306,7 +304,6 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         apellidos: null,
         codPais: 'ES',
         codMoneda: 'EUR',
-        codSexo: null,
       });
 
       req.flush(PERFIL_PRUEBA, { status: 201, statusText: 'Created' });
@@ -314,7 +311,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       await fixture.whenStable();
 
       expect(authService.usuarioActual()).toEqual(PERFIL_PRUEBA);
-      expect(router.url).toBe('/gastos');
+      expect(router.url).toBe('/movimientos');
     });
 
     it('muestra error visible cuando el correo ya está registrado (409, RF-012)', async () => {
@@ -329,7 +326,6 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         apellidos: 'García',
         codPais: 'ES',
         codMoneda: 'EUR',
-        codSexo: '1',
       });
 
       const promesaEnvio = comp.enviar();
@@ -350,15 +346,14 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       expect(alerta?.textContent).toContain('Ya existe una cuenta con ese correo electrónico');
     });
 
-    it('pinta las opciones de sexo desde el catálogo compartido OPCIONES_SEXO (Hallazgo 9)', () => {
+    it('no ofrece campo de sexo en el formulario de alta (RF-011 retirado)', () => {
       const fixture = TestBed.createComponent(RegistroComponent);
       fixture.detectChanges();
 
       const selectSexo = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
         '#reg-sexo',
       );
-      const opciones = Array.from(selectSexo?.options ?? []).map((o) => o.text);
-      expect(opciones).toEqual(['Prefiero no indicarlo', 'Mujer', 'Hombre', 'Otro']);
+      expect(selectSexo).toBeNull();
     });
 
     it('acepta una contraseña con letra Unicode como ñ sin incumplimiento de letra (EM-036)', () => {

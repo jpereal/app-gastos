@@ -27,7 +27,6 @@ const PERFIL_ACTIVO: UsuarioPerfil = {
   email: 'ana@ejemplo.com',
   nombre: 'Ana',
   apellidos: 'García',
-  codSexo: 1,
   codPais: 'ES',
   codMoneda: 'EUR',
   fechaRegistro: '2026-10-01T10:00:00.000Z',

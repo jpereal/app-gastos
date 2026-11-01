@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { OPCIONES_SEXO, type PerfilActualizacion, type UsuarioPerfil } from '@gastos/shared';
+import { type PerfilActualizacion, type UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
@@ -62,8 +62,6 @@ export class PerfilComponent implements OnInit {
   readonly errorEdicion = signal<string | null>(null);
   readonly mostrarModalPassword = signal<boolean>(false);
   readonly mostrarModalBaja = signal<boolean>(false);
-
-  readonly opcionesSexo = OPCIONES_SEXO;
   readonly paisesDisponibles = this.catalogosService.paises;
   readonly obtenerClasesControl = obtenerClasesControlFormulario;
   readonly mostrarError = (control: AbstractControl): boolean =>
@@ -77,7 +75,6 @@ export class PerfilComponent implements OnInit {
     apellidos: new FormControl<string | null>('', {
       validators: [Validators.maxLength(120)],
     }),
-    codSexo: new FormControl<number | null>(null),
     codPais: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
@@ -89,15 +86,6 @@ export class PerfilComponent implements OnInit {
   readonly inicial = computed(() => {
     const nombre = this.perfil()?.nombre?.trim();
     return nombre && nombre.length > 0 ? nombre[0].toUpperCase() : 'U';
-  });
-
-  readonly sexoDescripcion = computed(() => {
-    const codigoSexo = this.perfil()?.codSexo;
-    if (codigoSexo === null || codigoSexo === undefined) {
-      return 'Sin indicar';
-    }
-    const opcion = OPCIONES_SEXO.find((s) => s.codigo === codigoSexo);
-    return opcion?.descripcion ?? 'Sin indicar';
   });
 
   readonly paisNombre = computed(() => {
@@ -147,16 +135,10 @@ export class PerfilComponent implements OnInit {
     const apellidosActual = (actual.apellidos ?? '').trim();
     const apellidosNuevo = (valores.apellidos ?? '').trim();
     const apellidosCambio = apellidosActual !== apellidosNuevo;
-    const sexoActual = actual.codSexo ?? null;
-    const sexoNuevo =
-      valores.codSexo === null || valores.codSexo === undefined || String(valores.codSexo) === ''
-        ? null
-        : Number(valores.codSexo);
-    const sexoCambio = sexoActual !== sexoNuevo;
     const paisCambio =
       (valores.codPais ?? '').trim().toUpperCase() !== actual.codPais.trim().toUpperCase();
 
-    return nombreCambio || apellidosCambio || sexoCambio || paisCambio;
+    return nombreCambio || apellidosCambio || paisCambio;
   });
 
   ngOnInit(): void {
@@ -187,7 +169,6 @@ export class PerfilComponent implements OnInit {
       this.form.setValue({
         nombre: perfilActual.nombre,
         apellidos: perfilActual.apellidos ?? '',
-        codSexo: perfilActual.codSexo ?? null,
         codPais: perfilActual.codPais,
       });
       this.valoresFormulario.set(this.form.getRawValue());
@@ -203,7 +184,6 @@ export class PerfilComponent implements OnInit {
       this.form.setValue({
         nombre: perfilActual.nombre,
         apellidos: perfilActual.apellidos ?? '',
-        codSexo: perfilActual.codSexo ?? null,
         codPais: perfilActual.codPais,
       });
       this.valoresFormulario.set(this.form.getRawValue());
@@ -225,12 +205,6 @@ export class PerfilComponent implements OnInit {
     const peticion: PerfilActualizacion = {
       nombre: valoresFormulario.nombre.trim(),
       apellidos: valoresFormulario.apellidos?.trim() || null,
-      codSexo:
-        valoresFormulario.codSexo === null ||
-        valoresFormulario.codSexo === undefined ||
-        String(valoresFormulario.codSexo) === ''
-          ? null
-          : Number(valoresFormulario.codSexo),
       codPais: valoresFormulario.codPais.trim().toUpperCase(),
     };
 

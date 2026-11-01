@@ -10,7 +10,6 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   email: 'ana@ejemplo.com',
   nombre: 'Ana',
   apellidos: 'García',
-  codSexo: 1,
   codPais: 'ES',
   codMoneda: 'EUR',
   fechaRegistro: '2026-10-01T10:00:00.000Z',
@@ -84,7 +83,6 @@ describe('AuthService (T054)', () => {
         password: 'Password1!',
         nombre: 'Ana',
         apellidos: 'García',
-        codSexo: 1,
         codPais: 'ES',
         codMoneda: 'EUR',
       })

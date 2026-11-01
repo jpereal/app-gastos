@@ -16,7 +16,6 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   apellidos: 'García',
   codPais: 'ESP',
   codMoneda: 'EUR',
-  codSexo: 1,
   fechaRegistro: '2026-03-01',
 };
 

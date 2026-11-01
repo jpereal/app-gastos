@@ -10,7 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { OPCIONES_SEXO, type ErrorRespuesta, type RegistroPeticion } from '@gastos/shared';
+import { type ErrorRespuesta, type RegistroPeticion } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
@@ -306,39 +306,6 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               </div>
             </app-form-field>
 
-            <app-form-field etiqueta="Sexo" idCampo="reg-sexo" [esOpcional]="true">
-              <div class="relative flex items-center">
-                <select
-                  id="reg-sexo"
-                  formControlName="codSexo"
-                  [class]="clasesControl(false) + ' appearance-none pr-11 cursor-pointer'"
-                >
-                  <option value="">Prefiero no indicarlo</option>
-                  @for (opcion of opcionesSexo; track opcion.codigo) {
-                    <option [value]="opcion.codigo">{{ opcion.descripcion }}</option>
-                  }
-                </select>
-                <span
-                  class="absolute right-3.5 flex items-center pointer-events-none text-tertiary"
-                  aria-hidden="true"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </div>
-            </app-form-field>
-
             <app-mensaje tipo="error" [texto]="errorServidor()" />
 
             <div class="pt-space-sm">
@@ -373,8 +340,6 @@ export class RegistroComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly catalogosService = inject(CatalogosService);
-
-  readonly opcionesSexo = OPCIONES_SEXO;
   readonly mostrarPassword = signal(false);
   readonly enviando = signal(false);
   readonly errorServidor = signal<string | null>(null);
@@ -405,7 +370,6 @@ export class RegistroComponent {
     apellidos: ['', [Validators.maxLength(120)]],
     codPais: ['ES', [Validators.required]],
     codMoneda: ['EUR', [Validators.required]],
-    codSexo: [''],
   });
 
   clasesControl(tieneError: boolean): string {
@@ -502,11 +466,7 @@ export class RegistroComponent {
     }
 
     const apellidosLimpios = valores.apellidos.trim();
-    const codSexoNumero =
-      valores.codSexo === '1' || valores.codSexo === '2' || valores.codSexo === '3'
-        ? Number(valores.codSexo)
-        : null;
-
+    
     const datos: RegistroPeticion = {
       email: valores.email.trim().toLowerCase(),
       password: valores.password.trim(),
@@ -514,7 +474,6 @@ export class RegistroComponent {
       apellidos: apellidosLimpios.length > 0 ? apellidosLimpios : null,
       codPais: valores.codPais,
       codMoneda: valores.codMoneda,
-      codSexo: codSexoNumero,
     };
 
     this.enviando.set(true);

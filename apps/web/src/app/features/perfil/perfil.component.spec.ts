@@ -37,7 +37,6 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     email: 'marta@correo.com',
     nombre: 'Marta',
     apellidos: 'García López',
-    codSexo: 1,
     codPais: 'ES',
     codMoneda: 'EUR',
     fechaRegistro: '2026-09-28T10:00:00.000Z',
@@ -92,7 +91,6 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     const emailEl = compiled.querySelector('[data-testid="perfil-email"]');
     const nombreEl = compiled.querySelector('[data-testid="perfil-nombre"]');
     const apellidosEl = compiled.querySelector('[data-testid="perfil-apellidos"]');
-    const sexoEl = compiled.querySelector('[data-testid="perfil-sexo"]');
     const paisEl = compiled.querySelector('[data-testid="perfil-pais"]');
     const monedaEl = compiled.querySelector('[data-testid="perfil-moneda"]');
     const fechaEl = compiled.querySelector('[data-testid="perfil-fecha-alta"]');
@@ -100,7 +98,6 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     expect(emailEl?.textContent?.trim()).toBe('marta@correo.com');
     expect(nombreEl?.textContent?.trim()).toBe('Marta');
     expect(apellidosEl?.textContent?.trim()).toBe('García López');
-    expect(sexoEl?.textContent?.trim()).toBe('Mujer');
     expect(paisEl?.textContent?.trim()).toBe('España');
     expect(monedaEl?.textContent?.trim()).toBe('Euro (€)');
     // Formato de fecha completo en castellano (H-12)
@@ -210,12 +207,10 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const inputNombre = compiled.querySelector('[data-testid="input-nombre"]') as HTMLInputElement;
     const inputApellidos = compiled.querySelector('[data-testid="input-apellidos"]') as HTMLInputElement;
-    const selectSexo = compiled.querySelector('[data-testid="select-sexo"]') as HTMLSelectElement;
     const selectPais = compiled.querySelector('[data-testid="select-pais"]') as HTMLSelectElement;
 
     expect(inputNombre).not.toBeNull();
     expect(inputApellidos).not.toBeNull();
-    expect(selectSexo).not.toBeNull();
     expect(selectPais).not.toBeNull();
     expect(inputNombre.value).toBe('Marta');
 
@@ -244,7 +239,6 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     expect(perfilServiceMock.actualizarPerfil).toHaveBeenCalledWith({
       nombre: 'Marta Elena',
       apellidos: 'García López',
-      codSexo: 1,
       codPais: 'ES',
     });
     expect(component.modoEdicion()).toBe(false);

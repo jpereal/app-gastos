@@ -92,16 +92,6 @@
 
           <div class="h-px bg-surface-variant w-full my-1"></div>
 
-          <!-- Fila 4: Sexo (RF-100) -->
-          <div class="py-3 flex flex-col justify-center">
-            <span class="font-label-sm text-label-sm text-tertiary">Sexo</span>
-            <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-sexo">
-              {{ sexoDescripcion() }}
-            </span>
-          </div>
-
-          <div class="h-px bg-surface-variant w-full my-1"></div>
-
           <!-- Fila 5: País (RF-100) -->
           <div class="py-3 flex flex-col justify-center">
             <span class="font-label-sm text-label-sm text-tertiary">País</span>
@@ -269,25 +259,6 @@
                 data-testid="input-apellidos"
                 [class]="obtenerClasesControl(mostrarError(form.controls.apellidos))"
               />
-            </app-form-field>
-
-            <!-- Campo Sexo (RF-104, RF-106, DESIGN.md §8) -->
-            <app-form-field
-              etiqueta="Sexo"
-              idCampo="perfil-select-sexo"
-              [esOpcional]="true"
-            >
-              <select
-                id="perfil-select-sexo"
-                formControlName="codSexo"
-                data-testid="select-sexo"
-                [class]="obtenerClasesControl(false)"
-              >
-                <option [ngValue]="null">Sin indicar</option>
-                @for (op of opcionesSexo; track op.codigo) {
-                  <option [ngValue]="op.codigo">{{ op.descripcion }}</option>
-                }
-              </select>
             </app-form-field>
 
             <!-- Campo País (RF-104, RF-106, DESIGN.md §8) -->
