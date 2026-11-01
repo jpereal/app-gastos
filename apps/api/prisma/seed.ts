@@ -18,12 +18,6 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
 const prisma = new PrismaClient();
 
-const SEXOS = [
-  { codSexo: 1, dscSexo: 'Mujer' },
-  { codSexo: 2, dscSexo: 'Hombre' },
-  { codSexo: 3, dscSexo: 'Otro' },
-];
-
 const MONEDAS = [
   { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€', activo: true },
   { codMoneda: 'USD', dscMoneda: 'Dólar estadounidense', simbolo: '$', activo: true },
@@ -303,15 +297,6 @@ const PAISES = [
 ];
 
 export async function main(): Promise<void> {
-  console.log('Sembrando sexos...');
-  for (const item of SEXOS) {
-    await prisma.sexo.upsert({
-      where: { codSexo: item.codSexo },
-      create: item,
-      update: { dscSexo: item.dscSexo },
-    });
-  }
-
   console.log('Sembrando monedas...');
   for (const item of MONEDAS) {
     await prisma.moneda.upsert({
@@ -337,7 +322,7 @@ export async function main(): Promise<void> {
     });
   }
 
-  console.log(`Siembra completada: ${SEXOS.length} sexos, ${MONEDAS.length} monedas, ${PAISES.length} países.`);
+  console.log(`Siembra completada: ${MONEDAS.length} monedas, ${PAISES.length} países.`);
 }
 
 if (require.main === module) {
