@@ -232,7 +232,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     expect(mockCargarSiguienteBloque).toHaveBeenCalled();
   });
 
-  it('muestra estado vacío con bienvenida, deshabilitando búsqueda y filtros (RF-040, RF-041, RF-042)', () => {
+  it('muestra estado vacío con bienvenida «Sin movimientos», deshabilitando búsqueda y filtros (T144, RF-040, RF-041, RF-042)', () => {
     mockMovimientos.set([]);
     mockEstaVacio.set(true);
     fixture.detectChanges();
@@ -240,17 +240,29 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const el = fixture.nativeElement as HTMLElement;
     const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
     expect(vacioEl).toBeDefined();
+    expect(vacioEl?.textContent).toContain('Sin movimientos');
     expect(vacioEl?.textContent).toContain('Aún no has apuntado nada');
 
-    // Botones de búsqueda y filtro deshabilitados (RF-041)
+    // Botones de búsqueda, filtro y chips de tipo deshabilitados (RF-041)
     const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
     const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
+    const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
+    const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
+    const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+
     expect(btnBuscar.disabled).toBe(true);
     expect(btnFiltrar.disabled).toBe(true);
+    expect(chipTodos.disabled).toBe(true);
+    expect(chipIngresos.disabled).toBe(true);
+    expect(chipGastos.disabled).toBe(true);
 
-    // Botón de añadir primer gasto activo (RF-042)
-    const btnAlta = el.querySelector('[data-testid="btn-anadir-primer-gasto"]');
-    expect(btnAlta).toBeDefined();
+    // Botones de alta con dos opciones activos (RF-037, RF-042)
+    const btnIngreso = el.querySelector('[data-testid="btn-anadir-primer-ingreso"]') as HTMLAnchorElement;
+    const btnGasto = el.querySelector('[data-testid="btn-anadir-primer-gasto"]') as HTMLAnchorElement;
+    expect(btnIngreso).toBeDefined();
+    expect(btnGasto).toBeDefined();
+    expect(btnIngreso.getAttribute('href') || btnIngreso.getAttribute('ng-reflect-router-link')).toBeTruthy();
+    expect(btnGasto.getAttribute('href') || btnGasto.getAttribute('ng-reflect-router-link')).toBeTruthy();
   });
 
   it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059)', () => {

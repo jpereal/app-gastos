@@ -220,6 +220,47 @@ describe('MovimientosStore (T069, T129)', () => {
       expect(store.error()).toBeNull();
       expect(store.estaVacio()).toBe(true);
     });
+
+    it('sin movimientos en el mes no se considera estado vacío si existen movimientos anteriores (T144, RF-044)', async () => {
+      const p1 = store.cargarPrimerBloque();
+      const r1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      r1.flush({
+        total: 1,
+        desplazamiento: 0,
+        limite: 20,
+        datos: [
+          {
+            codPublico: '11111111-1111-4111-8111-111111111111',
+            tipoMovimiento: 'gasto',
+            dscMovimiento: 'Gasto de mes anterior',
+            valueMovimiento: '50.00',
+            codMoneda: 'EUR',
+            fechaMovimiento: '2025-01-01',
+            codCategoria: 10000,
+            categoria: {
+              codCategoria: 10000,
+              dscCategoria: 'Hogar',
+              codIcono: 1,
+              tipoMovimiento: 'gasto',
+              activa: true,
+            },
+            createdAt: '2025-01-01T10:00:00Z',
+            updatedAt: '2025-01-01T10:00:00Z',
+          },
+        ],
+      });
+      await p1;
+
+      const pResumen = store.cargarResumen();
+      responderResumen({ ingresos: '0.00', gastos: '0.00', balance: '0.00' });
+      await pResumen;
+
+      expect(store.estaVacio()).toBe(false);
+      expect(store.ingresosMes()).toBe('0.00');
+      expect(store.gastosMes()).toBe('0.00');
+      expect(store.balanceMes()).toBe('0.00');
+      expect(store.movimientos().length).toBe(1);
+    });
   });
 
   function responderResumen(

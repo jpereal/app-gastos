@@ -24,7 +24,7 @@ import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
-import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
+import type { Movimiento, TipoMovimiento, UsuarioPerfil } from '@gastos/shared';
 
 describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135, CE-005, Principio VI)', () => {
   const usuarioMock: UsuarioPerfil = {
@@ -83,6 +83,13 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     desde: signal<string | null>(null),
     hasta: signal<string | null>(null),
     codMoneda: signal<string>('EUR'),
+    tipo: signal<TipoMovimiento | null>(null),
+    ingresosMes: signal<string>('0.00'),
+    gastosMes: signal<string>('142.80'),
+    balanceMes: signal<string>('-142.80'),
+    ingresosAnio: signal<string>('0.00'),
+    gastosAnio: signal<string>('142.80'),
+    balanceAnio: signal<string>('-142.80'),
     acumuladoMes: signal<string>('142.80'),
     acumuladoAnio: signal<string>('142.80'),
     cargandoResumen: signal<boolean>(false),
@@ -274,7 +281,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(avatar?.classList.contains('w-11')).toBe(true);
       expect(avatar?.classList.contains('h-11')).toBe(true);
 
-      const fab = compiled.querySelector('a[aria-label="Añadir gasto"]');
+      const fab = compiled.querySelector('[data-testid="fab-alta"]') ?? compiled.querySelector('button[aria-label="Añadir movimiento"]');
       expect(fab).not.toBeNull();
       expect(fab?.classList.contains('w-14')).toBe(true);
       expect(fab?.classList.contains('h-14')).toBe(true);
