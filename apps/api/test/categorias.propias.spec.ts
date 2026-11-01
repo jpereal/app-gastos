@@ -257,4 +257,201 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
     const categoriasB = await resB.json();
     expect(categoriasB).toEqual([]);
   });
+
+  describe('T157 · POST /categorias/propias (alta de una rama)', () => {
+    it('sin sesión responde 401 NO_AUTENTICADO', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Sin sesión',
+          codIcono: 1,
+        }),
+      });
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.codigo).toBe('NO_AUTENTICADO');
+    });
+
+    it('crea una rama completa (raíz nivel 1 + subcategorías) de la raíz a las hojas (RF-155, RF-157, RF-158)', async () => {
+      const payload = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Jardinería',
+        codIcono: 43,
+        subcategorias: [
+          {
+            dscCategoria: 'Herramientas jardín',
+            subcategorias: [{ dscCategoria: 'Podadora' }],
+          },
+          {
+            dscCategoria: 'Plantas y semillas',
+          },
+        ],
+      };
+
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      expect(res.status).toBe(201);
+      const creadas: CategoriaPropia[] = await res.json();
+      expect(creadas).toHaveLength(4);
+
+      // 1. Raíz
+      const raiz = creadas[0];
+      expect(raiz.dscCategoria).toBe('Jardinería');
+      expect(raiz.nivel).toBe(1);
+      expect(raiz.codPadre).toBeNull();
+      expect(raiz.codIcono).toBe(43);
+      expect(raiz.activo).toBe(true);
+      expect(raiz.tieneMovimientosEnRama).toBe(false);
+
+      // 2. Hija 1
+      const hija1 = creadas.find((c) => c.dscCategoria === 'Herramientas jardín')!;
+      expect(hija1).toBeDefined();
+      expect(hija1.nivel).toBe(2);
+      expect(hija1.codPadre).toBe(raiz.codCategoria);
+      expect(hija1.codIcono).toBeNull();
+
+      // 3. Nieta
+      const nieta = creadas.find((c) => c.dscCategoria === 'Podadora')!;
+      expect(nieta).toBeDefined();
+      expect(nieta.nivel).toBe(3);
+      expect(nieta.codPadre).toBe(hija1.codCategoria);
+      expect(nieta.codIcono).toBeNull();
+
+      // 4. Hija 2
+      const hija2 = creadas.find((c) => c.dscCategoria === 'Plantas y semillas')!;
+      expect(hija2).toBeDefined();
+      expect(hija2.nivel).toBe(2);
+      expect(hija2.codPadre).toBe(raiz.codCategoria);
+      expect(hija2.codIcono).toBeNull();
+    });
+
+    it('exige icono si la raíz queda en nivel 1 y lo rechaza si queda en nivel > 1', async () => {
+      // Nivel 1 sin icono
+      const resSinIcono = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Sin Icono Raíz',
+        }),
+      });
+      expect(resSinIcono.status).toBe(400);
+      const jsonSinIcono = await resSinIcono.json();
+      expect(jsonSinIcono.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // Nivel 2 (cuelga de Vivienda codCategoria = 1 del sistema) con icono
+      const resConIconoEnNivel2 = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcat con icono ilegal',
+          codPadre: 1,
+          codIcono: 10,
+        }),
+      });
+      expect(resConIconoEnNivel2.status).toBe(400);
+      const jsonConIcono = await resConIconoEnNivel2.json();
+      expect(jsonConIcono.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('si un nodo falla no se crea ninguno (atomicidad) y el mensaje lo nombra (RF-158)', async () => {
+      const conteoAntes = await prisma.categoria.count({ where: { idUser: idUserA } });
+
+      const payloadConError = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Música y audio',
+        codIcono: 44,
+        subcategorias: [
+          { dscCategoria: 'Guitarras' },
+          { dscCategoria: 'guitarras' }, // Duplicada entre hermanas
+        ],
+      };
+
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify(payloadConError),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('NOMBRE_REPETIDO');
+      expect(json.mensaje).toContain('guitarras');
+
+      // Atomicidad comprobada en base de datos: ningún nodo creado
+      const conteoDespues = await prisma.categoria.count({ where: { idUser: idUserA } });
+      expect(conteoDespues).toBe(conteoAntes);
+    });
+
+    it('trata una madre ajena como inexistente respondiendo 400 CATEGORIA_NO_VALIDA (RF-176, Principio I)', async () => {
+      // Creamos una categoría para usuario A
+      const catA = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Exclusiva A',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      // Usuario B intenta colgar una categoría de la categoría de usuario A
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Intento B colgar de A',
+          codPadre: catA.codCategoria,
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('rechaza colgar de una madre desactivada con 409 CATEGORIA_DESACTIVADA', async () => {
+      // Creamos una categoría desactivada para usuario A
+      const catDesact = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Madre Desactivada Test',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: false,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija de desactivada',
+          codPadre: catDesact.codCategoria,
+        }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('CATEGORIA_DESACTIVADA');
+    });
+  });
 });

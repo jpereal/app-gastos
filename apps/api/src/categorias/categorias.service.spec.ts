@@ -1,20 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { CategoriaPropia } from '@gastos/shared';
+import type { CategoriaPropia, CategoriaPropiaEntrada } from '@gastos/shared';
 
 import { CategoriasService } from './categorias.service';
 import type { CategoriasRepository } from './categorias.repository';
 
-describe('T155 · CategoriasService', () => {
+describe('T155 y T157 · CategoriasService', () => {
   let service: CategoriasService;
   let repositoryMock: {
     listarPropias: ReturnType<typeof vi.fn>;
+    ejecutarConBloqueo: ReturnType<typeof vi.fn>;
+  };
+  let txRepoMock: {
+    buscarMadre: ReturnType<typeof vi.fn>;
+    listarNombresHermanas: ReturnType<typeof vi.fn>;
+    contarPorTipo: ReturnType<typeof vi.fn>;
+    crearCategoria: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
 
   beforeEach(() => {
+    txRepoMock = {
+      buscarMadre: vi.fn(),
+      listarNombresHermanas: vi.fn().mockResolvedValue([]),
+      contarPorTipo: vi.fn().mockResolvedValue(0),
+      crearCategoria: vi.fn(),
+    };
+
     repositoryMock = {
       listarPropias: vi.fn(),
+      ejecutarConBloqueo: vi.fn().mockImplementation(async (_idUser, cb) => cb(txRepoMock)),
     };
 
     service = new CategoriasService(repositoryMock as unknown as CategoriasRepository);
@@ -41,5 +56,76 @@ describe('T155 · CategoriasService', () => {
 
     expect(resultado).toEqual(listaMock);
     expect(repositoryMock.listarPropias).toHaveBeenCalledWith(idUser);
+  });
+
+  describe('T157 · crear rama', () => {
+    it('crea una rama insertando de la raíz a las hojas dentro de una transacción con bloqueo', async () => {
+      let nextCod = 10000001;
+      txRepoMock.crearCategoria.mockImplementation(async (datos) => ({
+        codCategoria: nextCod++,
+        codPadre: datos.codPadre,
+        tipoMovimiento: datos.tipoMovimiento,
+        nivel: datos.nivel,
+        dscCategoria: datos.dscCategoria,
+        orden: datos.orden,
+        codIcono: datos.codIcono,
+        activo: true,
+      }));
+
+      const entrada: CategoriaPropiaEntrada = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Vehículos',
+        codIcono: 42,
+        subcategorias: [
+          {
+            dscCategoria: 'Moto',
+            subcategorias: [{ dscCategoria: 'Casco' }],
+          },
+        ],
+      };
+
+      const resultado = await service.crear(idUser, entrada);
+
+      expect(repositoryMock.ejecutarConBloqueo).toHaveBeenCalledWith(idUser, expect.any(Function));
+      expect(txRepoMock.crearCategoria).toHaveBeenCalledTimes(3);
+
+      expect(resultado).toHaveLength(3);
+      // Raíz
+      expect(resultado[0].dscCategoria).toBe('Vehículos');
+      expect(resultado[0].nivel).toBe(1);
+      expect(resultado[0].codIcono).toBe(42);
+      expect(resultado[0].codPadre).toBeNull();
+
+      // Hija nivel 2
+      expect(resultado[1].dscCategoria).toBe('Moto');
+      expect(resultado[1].nivel).toBe(2);
+      expect(resultado[1].codIcono).toBeNull();
+      expect(resultado[1].codPadre).toBe(resultado[0].codCategoria);
+
+      // Nieta nivel 3
+      expect(resultado[2].dscCategoria).toBe('Casco');
+      expect(resultado[2].nivel).toBe(3);
+      expect(resultado[2].codIcono).toBeNull();
+      expect(resultado[2].codPadre).toBe(resultado[1].codCategoria);
+    });
+
+    it('si la validación de un nodo falla no se inserta ningún nodo', async () => {
+      txRepoMock.listarNombresHermanas.mockResolvedValue(['Vehículos']);
+
+      const entrada: CategoriaPropiaEntrada = {
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Vehículos',
+        codIcono: 42,
+      };
+
+      await expect(service.crear(idUser, entrada)).rejects.toMatchObject({
+        response: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: 'Ya existe una categoría «Vehículos» en ese mismo lugar',
+        },
+      });
+
+      expect(txRepoMock.crearCategoria).not.toHaveBeenCalled();
+    });
   });
 });
