@@ -22,6 +22,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
   };
   let prismaMock: {
     $transaction: ReturnType<typeof vi.fn>;
+    $queryRaw: ReturnType<typeof vi.fn>;
     categoria: {
       count: ReturnType<typeof vi.fn>;
       findFirst: ReturnType<typeof vi.fn>;
@@ -45,6 +46,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
 
     prismaMock = {
       $transaction: vi.fn().mockImplementation(async (cb) => cb(txMock)),
+      $queryRaw: vi.fn(),
       categoria: {
         count: vi.fn(),
         findFirst: vi.fn(),
@@ -190,6 +192,63 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       expect(txMock.categoria.deleteMany).toHaveBeenCalledWith({
         where: { codCategoria: 10000001, idUser },
       });
+    });
+  });
+
+  describe('T155 · listarPropias', () => {
+    it('ejecuta consulta SQL con EXISTS y filtra por idUser mapeando a CategoriaPropia', async () => {
+      prismaMock.$queryRaw.mockResolvedValue([
+        {
+          cod_categoria: 10000001,
+          cod_padre: null,
+          tipo_movimiento: 'gasto',
+          nivel: 1,
+          dsc_categoria: 'Mascotas',
+          orden: 1,
+          cod_icono: 1,
+          activo: true,
+          tiene_movimientos_en_rama: true,
+        },
+        {
+          cod_categoria: 10000002,
+          cod_padre: 10000001,
+          tipo_movimiento: 'gasto',
+          nivel: 2,
+          dsc_categoria: 'Veterinario',
+          orden: 1,
+          cod_icono: null,
+          activo: false,
+          tiene_movimientos_en_rama: false,
+        },
+      ]);
+
+      const res = await repository.listarPropias(idUser);
+
+      expect(prismaMock.$queryRaw).toHaveBeenCalledTimes(1);
+      expect(res).toEqual([
+        {
+          codCategoria: 10000001,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Mascotas',
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+          tieneMovimientosEnRama: true,
+        },
+        {
+          codCategoria: 10000002,
+          codPadre: 10000001,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Veterinario',
+          orden: 1,
+          codIcono: null,
+          activo: false,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
     });
   });
 });

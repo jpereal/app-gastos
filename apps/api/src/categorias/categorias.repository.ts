@@ -1,8 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { TipoMovimiento } from '@gastos/shared';
+import type { TipoMovimiento, CategoriaPropia } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
+
+interface FilaCategoriaPropiaDb {
+  cod_categoria: number;
+  cod_padre: number | null;
+  tipo_movimiento: string;
+  nivel: number;
+  dsc_categoria: string;
+  orden: number;
+  cod_icono: number | null;
+  activo: boolean;
+  tiene_movimientos_en_rama: boolean;
+}
 
 /**
  * Operaciones transaccionales sobre categorías propias vinculadas a un usuario y bloqueadas por persona (D-26).
@@ -155,5 +167,50 @@ export class CategoriasRepository {
       const txRepo = new CategoriasTransaccional(tx, idUser);
       return operacion(txRepo);
     });
+  }
+
+  /**
+   * Lista las categorías propias de la persona (activas y desactivadas), calculando
+   * tieneMovimientosEnRama con un EXISTS contra f_movimiento unido a v_categoria_plana (RF-150, RF-151, RF-172, D-26).
+   * Filtra estrictamente por idUser (Principio I).
+   */
+  async listarPropias(idUser: string): Promise<CategoriaPropia[]> {
+    const filas = await this.prisma.$queryRaw<FilaCategoriaPropiaDb[]>`
+      SELECT
+        c.cod_categoria,
+        c.cod_padre,
+        c.tipo_movimiento,
+        c.nivel,
+        c.dsc_categoria,
+        c.orden,
+        c.cod_icono,
+        c.activo,
+        EXISTS (
+          SELECT 1
+          FROM f_movimiento m
+          JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
+          WHERE m.id_user = ${idUser}::uuid
+            AND (
+              (c.nivel = 1 AND v.cod_categoria_n1 = c.cod_categoria)
+              OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
+              OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
+            )
+        ) AS tiene_movimientos_en_rama
+      FROM d_categoria c
+      WHERE c.id_user = ${idUser}::uuid
+      ORDER BY c.tipo_movimiento ASC, c.nivel ASC, c.orden ASC, c.cod_categoria ASC
+    `;
+
+    return filas.map((f) => ({
+      codCategoria: f.cod_categoria,
+      codPadre: f.cod_padre,
+      tipoMovimiento: f.tipo_movimiento as TipoMovimiento,
+      nivel: f.nivel,
+      dscCategoria: f.dsc_categoria,
+      orden: f.orden,
+      codIcono: f.cod_icono,
+      activo: Boolean(f.activo),
+      tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
+    }));
   }
 }
