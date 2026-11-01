@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
 import type { ArgumentMetadata } from '@nestjs/common';
 
-import { MovimientosController, pipeIdMovimiento } from './movimientos.controller';
+import { MovimientosController, pipeCodPublico } from './movimientos.controller';
 import type { MovimientosService } from './movimientos.service';
 import type { CrearMovimientoDto } from './dto/crear-movimiento.dto';
 import { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
@@ -16,19 +16,20 @@ describe('MovimientosController', () => {
     crear: ReturnType<typeof vi.fn>;
     obtenerResumen: ReturnType<typeof vi.fn>;
     listar: ReturnType<typeof vi.fn>;
-    obtenerPorId: ReturnType<typeof vi.fn>;
+    obtenerPorCodPublico: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
     eliminar: ReturnType<typeof vi.fn>;
   };
 
   const idUsuario = 'user-uuid-123';
+  const codPublicoValido = '123e4567-e89b-12d3-a456-426614174000';
 
   beforeEach(() => {
     serviceMock = {
       crear: vi.fn(),
       obtenerResumen: vi.fn(),
       listar: vi.fn(),
-      obtenerPorId: vi.fn(),
+      obtenerPorCodPublico: vi.fn(),
       actualizar: vi.fn(),
       eliminar: vi.fn(),
     };
@@ -44,7 +45,7 @@ describe('MovimientosController', () => {
     };
 
     const movimientoEsperado = {
-      codPublico: 'uuid-1',
+      codPublico: codPublicoValido,
       tipoMovimiento: 'gasto' as const,
       dscMovimiento: 'Cena con amigos',
       valueMovimiento: '35.00',
@@ -118,9 +119,9 @@ describe('MovimientosController', () => {
     expect(resultado).toEqual(listaEsperada);
   });
 
-  it('obtenerPorId delega al servicio pasando idUser e id (RF-090, RF-097)', async () => {
+  it('obtenerPorCodPublico delega al servicio pasando idUser y codPublico (RF-090, RF-097, RF-136)', async () => {
     const movimientoEsperado = {
-      codPublico: 'uuid-42',
+      codPublico: codPublicoValido,
       tipoMovimiento: 'gasto' as const,
       dscMovimiento: 'Menú del día',
       valueMovimiento: '12.00',
@@ -141,21 +142,21 @@ describe('MovimientosController', () => {
       updatedAt: '2026-10-15T12:00:00.000Z',
     };
 
-    serviceMock.obtenerPorId.mockResolvedValue(movimientoEsperado);
+    serviceMock.obtenerPorCodPublico.mockResolvedValue(movimientoEsperado);
 
-    const resultado = await controller.obtenerPorId(idUsuario, 42);
+    const resultado = await controller.obtenerPorCodPublico(idUsuario, codPublicoValido);
 
-    expect(serviceMock.obtenerPorId).toHaveBeenCalledWith(idUsuario, 42);
+    expect(serviceMock.obtenerPorCodPublico).toHaveBeenCalledWith(idUsuario, codPublicoValido);
     expect(resultado).toEqual(movimientoEsperado);
   });
 
-  it('actualizar delega al servicio pasando idUser, id y DTO (RF-091 a RF-093)', async () => {
+  it('actualizar delega al servicio pasando idUser, codPublico y DTO (RF-091 a RF-093, RF-136)', async () => {
     const dto = {
       dscMovimiento: 'Cena de empresa',
     };
 
     const movimientoActualizado = {
-      codPublico: 'uuid-42',
+      codPublico: codPublicoValido,
       tipoMovimiento: 'gasto' as const,
       dscMovimiento: 'Cena de empresa',
       valueMovimiento: '50.00',
@@ -178,21 +179,21 @@ describe('MovimientosController', () => {
 
     serviceMock.actualizar.mockResolvedValue(movimientoActualizado);
 
-    const resultado = await controller.actualizar(idUsuario, 42, dto);
+    const resultado = await controller.actualizar(idUsuario, codPublicoValido, dto);
 
-    expect(serviceMock.actualizar).toHaveBeenCalledWith(idUsuario, 42, dto);
+    expect(serviceMock.actualizar).toHaveBeenCalledWith(idUsuario, codPublicoValido, dto);
     expect(resultado).toEqual(movimientoActualizado);
   });
 
-  it('eliminar delega al servicio pasando idUser e id (RF-094, RF-096)', async () => {
+  it('eliminar delega al servicio pasando idUser y codPublico (RF-094, RF-096, RF-136)', async () => {
     serviceMock.eliminar.mockResolvedValue(undefined);
 
-    await controller.eliminar(idUsuario, 42);
+    await controller.eliminar(idUsuario, codPublicoValido);
 
-    expect(serviceMock.eliminar).toHaveBeenCalledWith(idUsuario, 42);
+    expect(serviceMock.eliminar).toHaveBeenCalledWith(idUsuario, codPublicoValido);
   });
 
-  it('listar delega al servicio pasando idUser y los ocho parámetros del contrato (T087 criterio ✓, RF-055 a RF-058)', async () => {
+  it('listar delega al servicio pasando idUser y los ocho parámetros del contrato (RF-055 a RF-058)', async () => {
     const consultaCompleta = {
       limite: 10,
       desplazamiento: 5,
@@ -305,26 +306,17 @@ describe('MovimientosController', () => {
     });
   });
 
-  describe('pipeIdMovimiento (RF-131, DESIGN.md §4, EM-034)', () => {
-    it('convierte un parámetro numérico válido (42)', () => {
-      const resultado = pipeIdMovimiento.transform('42', { type: 'param', data: 'id' });
-      expect(resultado).toBe(42);
+  describe('pipeCodPublico (RF-097, RF-136, D-21)', () => {
+    it('acepta un UUID válido en minúsculas o mayúsculas y lo normaliza a minúsculas', () => {
+      const resultado = pipeCodPublico.transform('123E4567-E89B-12D3-A456-426614174000', { type: 'param', data: 'codPublico' });
+      expect(resultado).toBe('123e4567-e89b-12d3-a456-426614174000');
     });
 
-    it('lanza BadRequestException con mensaje en castellano ante parámetro no entero (abc, 1.5)', () => {
-      expect(() => pipeIdMovimiento.transform('abc', { type: 'param', data: 'id' })).toThrow(
-        new BadRequestException('El identificador del movimiento debe ser un número entero'),
-      );
-      expect(() => pipeIdMovimiento.transform('1.5', { type: 'param', data: 'id' })).toThrow(
-        new BadRequestException('El identificador del movimiento debe ser un número entero'),
-      );
-    });
-
-    it('lanza 404 NO_ENCONTRADO con MENSAJE_RECURSO_INEXISTENTE para identificador fuera de rango o <= 0 (EM-034)', () => {
-      const casos = ['99999999999999999999', '9223372036854775808', '0', '-5'];
-      for (const valor of casos) {
+    it('lanza 404 NO_ENCONTRADO con MENSAJE_RECURSO_INEXISTENTE para codPublico mal formado (no UUID) (RF-097, RF-136)', () => {
+      const casosMalFormados = ['42', 'abc', '123e4567', 'not-a-uuid', '99999999999999999999', '123e4567-e89b-12d3-a456-42661417400Z'];
+      for (const valor of casosMalFormados) {
         try {
-          pipeIdMovimiento.transform(valor, { type: 'param', data: 'id' });
+          pipeCodPublico.transform(valor, { type: 'param', data: 'codPublico' });
           expect.unreachable(`Debería haber fallado para ${valor}`);
         } catch (error) {
           expect(error).toBeInstanceOf(ErrorAplicacionException);

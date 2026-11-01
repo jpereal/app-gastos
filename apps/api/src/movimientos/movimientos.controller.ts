@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -26,20 +25,22 @@ import { Sujeto } from '../auth/sujeto.decorator';
 import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 
 /**
- * Pipe de transformación y validación del parámetro de ruta id del movimiento (RF-131, DESIGN.md §4, EM-034).
- * Emite un mensaje de dominio claro en castellano si el parámetro no es numérico,
- * y 404 NO_ENCONTRADO si está fuera del rango seguro o es menor que 1.
+ * Expresión regular para validar el formato de identificador público de movimiento (UUID RFC 4122 / 9562).
+ * Detalle, edición y baja usan codPublico (RF-097, RF-136, D-21).
  */
-export const pipeIdMovimiento: PipeTransform<string, number> = {
-  transform(valor: string): number {
-    if (!/^-?\d+$/.test(valor)) {
-      throw new BadRequestException('El identificador del movimiento debe ser un número entero');
-    }
-    const id = Number(valor);
-    if (!Number.isSafeInteger(id) || id < 1) {
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Pipe de validación del parámetro de ruta codPublico del movimiento (RF-097, RF-136, plan.md §4.3).
+ * Si no es un UUID válido, emite 404 NO_ENCONTRADO con el mismo mensaje que recurso inexistente
+ * para no dar pistas al cliente.
+ */
+export const pipeCodPublico: PipeTransform<string, string> = {
+  transform(valor: string): string {
+    if (typeof valor !== 'string' || !UUID_REGEX.test(valor)) {
       throw new ErrorAplicacionException('NO_ENCONTRADO', MENSAJE_RECURSO_INEXISTENTE, HttpStatus.NOT_FOUND);
     }
-    return id;
+    return valor.toLowerCase();
   },
 };
 
@@ -47,6 +48,7 @@ export const pipeIdMovimiento: PipeTransform<string, number> = {
  * Controlador HTTP para operaciones de movimientos (openapi.yaml, CONVENTIONS.md §3).
  * Todas las rutas están protegidas por SesionGuard y extraen el idUser mediante @Sujeto().
  * El identificador de usuario nunca se acepta desde el cliente (Principio I).
+ * Los movimientos individuales se identifican externamente por su codPublico UUID (RF-136, D-21).
  */
 @Controller('movimientos')
 @UseGuards(SesionGuard)
@@ -91,42 +93,42 @@ export class MovimientosController {
   }
 
   /**
-   * GET /movimientos/:id
-   * Detalle de un movimiento (RF-090, RF-097).
-   * Un movimiento ajeno o inexistente devuelve 404 (Principio I, RF-097).
+   * GET /movimientos/:codPublico
+   * Detalle de un movimiento (RF-090, RF-097, RF-136).
+   * Un movimiento ajeno, inexistente o con codPublico mal formado devuelve 404 (Principio I, RF-097, RF-136).
    */
-  @Get(':id')
-  async obtenerPorId(
+  @Get(':codPublico')
+  async obtenerPorCodPublico(
     @Sujeto() idUser: string,
-    @Param('id', pipeIdMovimiento) id: number,
+    @Param('codPublico', pipeCodPublico) codPublico: string,
   ): Promise<Movimiento> {
-    return this.movimientosService.obtenerPorId(idUser, id);
+    return this.movimientosService.obtenerPorCodPublico(idUser, codPublico);
   }
 
   /**
-   * PATCH /movimientos/:id
+   * PATCH /movimientos/:codPublico
    * Modifica un movimiento aplicando las mismas validaciones que el alta (RF-091, RF-092, RF-093).
    */
-  @Patch(':id')
+  @Patch(':codPublico')
   async actualizar(
     @Sujeto() idUser: string,
-    @Param('id', pipeIdMovimiento) id: number,
+    @Param('codPublico', pipeCodPublico) codPublico: string,
     @Body() dto: ActualizarMovimientoDto,
   ): Promise<Movimiento> {
-    return this.movimientosService.actualizar(idUser, id, dto);
+    return this.movimientosService.actualizar(idUser, codPublico, dto);
   }
 
   /**
-   * DELETE /movimientos/:id
-   * Elimina un movimiento del usuario autenticado (RF-094, RF-096).
-   * Un movimiento ajeno o inexistente devuelve 404 (Principio I, RF-097).
+   * DELETE /movimientos/:codPublico
+   * Elimina un movimiento del usuario autenticado (RF-094, RF-096, RF-136).
+   * Un movimiento ajeno, inexistente o con codPublico mal formado devuelve 404 (Principio I, RF-097).
    */
-  @Delete(':id')
+  @Delete(':codPublico')
   @HttpCode(HttpStatus.NO_CONTENT)
   async eliminar(
     @Sujeto() idUser: string,
-    @Param('id', pipeIdMovimiento) id: number,
+    @Param('codPublico', pipeCodPublico) codPublico: string,
   ): Promise<void> {
-    await this.movimientosService.eliminar(idUser, id);
+    await this.movimientosService.eliminar(idUser, codPublico);
   }
 }

@@ -237,11 +237,11 @@ export class MovimientosService {
   }
 
   /**
-   * Obtiene el detalle de un movimiento perteneciente al usuario (RF-090, RF-097).
+   * Obtiene el detalle de un movimiento perteneciente al usuario (RF-090, RF-097, RF-136).
    * Si el movimiento no existe o pertenece a otro usuario, devuelve 404 NO_ENCONTRADO (Principio I).
    */
-  async obtenerPorId(idUser: string, idMovimiento: number): Promise<Movimiento> {
-    const movimiento = await this.movimientosRepository.buscarPorId(idUser, idMovimiento);
+  async obtenerPorCodPublico(idUser: string, codPublico: string): Promise<Movimiento> {
+    const movimiento = await this.movimientosRepository.buscarPorCodPublico(idUser, codPublico);
     if (!movimiento) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
@@ -259,7 +259,7 @@ export class MovimientosService {
    */
   async actualizar(
     idUser: string,
-    idMovimiento: number,
+    codPublico: string,
     dto: ActualizarMovimientoDto,
   ): Promise<Movimiento> {
     if (!dto || Object.keys(dto).length === 0) {
@@ -270,7 +270,7 @@ export class MovimientosService {
       );
     }
 
-    const movimientoActual = await this.movimientosRepository.buscarPorId(idUser, idMovimiento);
+    const movimientoActual = await this.movimientosRepository.buscarPorCodPublico(idUser, codPublico);
     if (!movimientoActual) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
@@ -366,13 +366,13 @@ export class MovimientosService {
 
     const actualizado = await this.movimientosRepository.actualizar(
       idUser,
-      idMovimiento,
+      codPublico,
       cambios,
     );
     if (!actualizado) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',
-        'Movimiento no encontrado',
+        MENSAJE_RECURSO_INEXISTENTE,
         HttpStatus.NOT_FOUND,
       );
     }
@@ -381,11 +381,11 @@ export class MovimientosService {
   }
 
   /**
-   * Elimina un movimiento del usuario autenticado (RF-094, RF-096).
+   * Elimina un movimiento del usuario autenticado (RF-094, RF-096, RF-136).
    * Si el movimiento no existe o pertenece a otro usuario, responde 404 NO_ENCONTRADO (Principio I, RF-097).
    */
-  async eliminar(idUser: string, idMovimiento: number): Promise<void> {
-    const eliminado = await this.movimientosRepository.eliminar(idUser, idMovimiento);
+  async eliminar(idUser: string, codPublico: string): Promise<void> {
+    const eliminado = await this.movimientosRepository.eliminar(idUser, codPublico);
     if (!eliminado) {
       throw new ErrorAplicacionException(
         'NO_ENCONTRADO',

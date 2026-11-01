@@ -17,6 +17,7 @@ describe('MovimientosRepository', () => {
   };
 
   const idUsuarioValido = '11111111-1111-1111-1111-111111111111';
+  const codPublicoValido = '123e4567-e89b-12d3-a456-426614174000';
 
   beforeEach(() => {
     prismaMock = {
@@ -30,10 +31,10 @@ describe('MovimientosRepository', () => {
     repository = new MovimientosRepository(prismaMock as unknown as PrismaService);
   });
 
-  it('crear inserta el movimiento con idUser y recupera la entidad completa con categoria', async () => {
+  it('crear inserta el movimiento con idUser y recupera la entidad completa con categoria por codPublico', async () => {
     prismaMock.movimiento.create.mockResolvedValue({
       idMovimiento: 10n,
-      codPublico: 'uuid-10',
+      codPublico: codPublicoValido,
       idUser: idUsuarioValido,
       tipoMovimiento: 'gasto',
       dscMovimiento: 'Compra semanal',
@@ -47,7 +48,7 @@ describe('MovimientosRepository', () => {
 
     const filaRaw: FilaMovimientoDb = {
       id_movimiento: 10n,
-      cod_publico: 'uuid-10',
+      cod_publico: codPublicoValido,
       id_user: idUsuarioValido,
       tipo_movimiento: 'gasto',
       dsc_movimiento: 'Compra semanal',
@@ -90,7 +91,7 @@ describe('MovimientosRepository', () => {
     });
 
     expect(resultado).toEqual({
-      codPublico: 'uuid-10',
+      codPublico: codPublicoValido,
       tipoMovimiento: 'gasto',
       dscMovimiento: 'Compra semanal',
       valueMovimiento: '45.50',
@@ -112,10 +113,10 @@ describe('MovimientosRepository', () => {
     });
   });
 
-  it('buscarPorId filtra obligatoriamente por idUser e idMovimiento (Principio I, H-08)', async () => {
+  it('buscarPorCodPublico filtra obligatoriamente por cod_publico e id_user en la misma consulta (Principio I, RF-097, RF-136)', async () => {
     prismaMock.$queryRaw.mockResolvedValue([]);
 
-    const resultado = await repository.buscarPorId(idUsuarioValido, 999);
+    const resultado = await repository.buscarPorCodPublico(idUsuarioValido, codPublicoValido);
 
     expect(resultado).toBeNull();
     expect(prismaMock.$queryRaw).toHaveBeenCalled();
@@ -126,18 +127,18 @@ describe('MovimientosRepository', () => {
       ? primerArg.join(' ')
       : ((primerArg as { strings?: string[]; text?: string })?.strings?.join(' ') ?? (primerArg as { text?: string })?.text ?? '');
 
+    expect(sqlTexto).toContain('m.cod_publico =');
     expect(sqlTexto).toContain('m.id_user =');
-    expect(sqlTexto).toContain('m.id_movimiento =');
 
     const valores = Array.isArray(primerArg) ? llamada.slice(1) : ((primerArg as { values?: unknown[] })?.values ?? llamada.slice(1));
     expect(valores).toContain(idUsuarioValido);
-    expect(valores).toContain(999n);
+    expect(valores).toContain(codPublicoValido);
   });
 
-  it('buscarPorId mapea correctamente nombres snake_case a camelCase y formatea importes sin float', async () => {
+  it('buscarPorCodPublico mapea correctamente nombres snake_case a camelCase y formatea importes sin float', async () => {
     const filaRaw: FilaMovimientoDb = {
       id_movimiento: 42n,
-      cod_publico: 'uuid-42',
+      cod_publico: codPublicoValido,
       id_user: idUsuarioValido,
       tipo_movimiento: 'gasto',
       dsc_movimiento: 'Menú del día',
@@ -159,10 +160,10 @@ describe('MovimientosRepository', () => {
 
     prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
 
-    const resultado = await repository.buscarPorId(idUsuarioValido, 42);
+    const resultado = await repository.buscarPorCodPublico(idUsuarioValido, codPublicoValido);
 
     expect(resultado).toEqual({
-      codPublico: 'uuid-42',
+      codPublico: codPublicoValido,
       tipoMovimiento: 'gasto',
       dscMovimiento: 'Menú del día',
       valueMovimiento: '12.00',
@@ -184,12 +185,12 @@ describe('MovimientosRepository', () => {
     });
   });
 
-  it('actualizar actualiza con updateMany filtrando por idMovimiento e idUser (Principio I)', async () => {
+  it('actualizar actualiza con updateMany filtrando por codPublico e idUser en la misma consulta (Principio I, RF-136)', async () => {
     prismaMock.movimiento.updateMany.mockResolvedValue({ count: 1 });
 
     const filaRaw: FilaMovimientoDb = {
       id_movimiento: 42n,
-      cod_publico: 'uuid-42',
+      cod_publico: codPublicoValido,
       id_user: idUsuarioValido,
       tipo_movimiento: 'gasto',
       dsc_movimiento: 'Menú del día actualizado',
@@ -211,19 +212,20 @@ describe('MovimientosRepository', () => {
 
     prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
 
-    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+    const resultado = await repository.actualizar(idUsuarioValido, codPublicoValido, {
       dscMovimiento: 'Menú del día actualizado',
       valueMovimiento: '14.50',
     });
 
     expect(prismaMock.movimiento.updateMany).toHaveBeenCalledWith({
       where: {
-        idMovimiento: 42n,
+        codPublico: codPublicoValido,
         idUser: idUsuarioValido,
       },
       data: {
         dscMovimiento: 'Menú del día actualizado',
         valueMovimiento: new Prisma.Decimal('14.50'),
+        updatedAt: expect.any(Date),
       },
     });
 
@@ -236,7 +238,7 @@ describe('MovimientosRepository', () => {
 
     const filaRaw: FilaMovimientoDb = {
       id_movimiento: 42n,
-      cod_publico: 'uuid-42',
+      cod_publico: codPublicoValido,
       id_user: idUsuarioValido,
       tipo_movimiento: 'gasto',
       dsc_movimiento: 'Menú del día',
@@ -258,19 +260,20 @@ describe('MovimientosRepository', () => {
 
     prismaMock.$queryRaw.mockResolvedValue([filaRaw]);
 
-    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+    const resultado = await repository.actualizar(idUsuarioValido, codPublicoValido, {
       codCategoria: 20101,
       fechaMovimiento: '2026-10-15',
     });
 
     expect(prismaMock.movimiento.updateMany).toHaveBeenCalledWith({
       where: {
-        idMovimiento: 42n,
+        codPublico: codPublicoValido,
         idUser: idUsuarioValido,
       },
       data: {
         codCategoria: 20101,
         fechaMovimiento: new Date('2026-10-15T00:00:00.000Z'),
+        updatedAt: expect.any(Date),
       },
     });
 
@@ -280,21 +283,21 @@ describe('MovimientosRepository', () => {
   it('actualizar devuelve null si el movimiento no existe o es ajeno al usuario', async () => {
     prismaMock.movimiento.updateMany.mockResolvedValue({ count: 0 });
 
-    const resultado = await repository.actualizar(idUsuarioValido, 42, {
+    const resultado = await repository.actualizar(idUsuarioValido, codPublicoValido, {
       dscMovimiento: 'Nuevo',
     });
 
     expect(resultado).toBeNull();
   });
 
-  it('eliminar elimina con deleteMany filtrando por idMovimiento e idUser (Principio I)', async () => {
+  it('eliminar elimina con deleteMany filtrando por codPublico e idUser en la misma consulta (Principio I, RF-136)', async () => {
     prismaMock.movimiento.deleteMany.mockResolvedValue({ count: 1 });
 
-    const resultado = await repository.eliminar(idUsuarioValido, 42);
+    const resultado = await repository.eliminar(idUsuarioValido, codPublicoValido);
 
     expect(prismaMock.movimiento.deleteMany).toHaveBeenCalledWith({
       where: {
-        idMovimiento: 42n,
+        codPublico: codPublicoValido,
         idUser: idUsuarioValido,
       },
     });
@@ -304,7 +307,7 @@ describe('MovimientosRepository', () => {
   it('eliminar devuelve false si el movimiento no existe o es ajeno al usuario', async () => {
     prismaMock.movimiento.deleteMany.mockResolvedValue({ count: 0 });
 
-    const resultado = await repository.eliminar(idUsuarioValido, 999);
+    const resultado = await repository.eliminar(idUsuarioValido, codPublicoValido);
 
     expect(resultado).toBe(false);
   });

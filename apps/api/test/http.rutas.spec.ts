@@ -66,7 +66,7 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
 
   @Controller('movimientos')
   class TestMovimientosController {
-    @Get(':id')
+    @Get(':codPublico')
     obtener() {
       return {};
     }

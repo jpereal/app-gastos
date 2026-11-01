@@ -21,6 +21,7 @@ export type DatosActualizarMovimiento = MovimientoActualizacion;
  * Repositorio del dominio de movimientos (CONVENTIONS.md §3, Principio I).
  * Única capa con acceso a la tabla f_movimiento y vista v_categoria_plana.
  * Toda consulta filtra obligatoriamente por el sujeto del token (idUser).
+ * La identificación pública se realiza exclusivamente por cod_publico UUID (RF-097, RF-136, D-21).
  */
 @Injectable()
 export class MovimientosRepository {
@@ -44,7 +45,7 @@ export class MovimientosRepository {
       },
     });
 
-    const movimientoCompleto = await this.buscarPorId(idUser, Number(movimientoCreado.idMovimiento));
+    const movimientoCompleto = await this.buscarPorCodPublico(idUser, movimientoCreado.codPublico);
     if (!movimientoCompleto) {
       throw new Error('No se pudo recuperar el movimiento recién creado');
     }
@@ -53,10 +54,11 @@ export class MovimientosRepository {
   }
 
   /**
-   * Recupera un movimiento por identificador asegurando que pertenezca al usuario (Principio I, RF-097).
+   * Recupera un movimiento por su código público asegurando que pertenezca al usuario (Principio I, RF-097, RF-136).
    * Si el movimiento no existe o pertenece a otro usuario, devuelve null.
+   * Filtra por cod_publico e id_user en la misma consulta SQL.
    */
-  async buscarPorId(idUser: string, idMovimiento: number): Promise<Movimiento | null> {
+  async buscarPorCodPublico(idUser: string, codPublico: string): Promise<Movimiento | null> {
     const filas = await this.prisma.$queryRaw<FilaMovimientoDb[]>`
       SELECT
         m.id_movimiento,
@@ -80,7 +82,7 @@ export class MovimientosRepository {
         v.activo
       FROM f_movimiento m
       JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
-      WHERE m.id_movimiento = ${BigInt(idMovimiento)} AND m.id_user = ${idUser}::uuid
+      WHERE m.cod_publico = ${codPublico}::uuid AND m.id_user = ${idUser}::uuid
     `;
 
     if (!filas || filas.length === 0) {
@@ -92,32 +94,36 @@ export class MovimientosRepository {
 
   /**
    * Modifica los campos proporcionados de un movimiento perteneciente al usuario (RF-091, RF-092, Principio I).
+   * Busca y actualiza filtrando por cod_publico e id_user en la misma consulta.
    */
   async actualizar(
     idUser: string,
-    idMovimiento: number,
+    codPublico: string,
     cambios: DatosActualizarMovimiento,
   ): Promise<Movimiento | null> {
-    const data: Prisma.MovimientoUncheckedUpdateManyInput = {};
-    if (cambios.tipoMovimiento !== undefined) {
-      data.tipoMovimiento = cambios.tipoMovimiento;
-    }
+    const data: Prisma.MovimientoUncheckedUpdateInput = {
+      updatedAt: new Date(),
+    };
+
     if (cambios.dscMovimiento !== undefined) {
       data.dscMovimiento = cambios.dscMovimiento;
     }
     if (cambios.valueMovimiento !== undefined) {
       data.valueMovimiento = new Prisma.Decimal(cambios.valueMovimiento);
     }
+    if (cambios.codCategoria !== undefined) {
+      data.codCategoria = cambios.codCategoria;
+    }
     if (cambios.fechaMovimiento !== undefined) {
       data.fechaMovimiento = new Date(`${cambios.fechaMovimiento}T00:00:00.000Z`);
     }
-    if (cambios.codCategoria !== undefined) {
-      data.codCategoria = cambios.codCategoria;
+    if (cambios.tipoMovimiento !== undefined) {
+      data.tipoMovimiento = cambios.tipoMovimiento;
     }
 
     const resultado = await this.prisma.movimiento.updateMany({
       where: {
-        idMovimiento: BigInt(idMovimiento),
+        codPublico,
         idUser,
       },
       data,
@@ -127,20 +133,21 @@ export class MovimientosRepository {
       return null;
     }
 
-    return this.buscarPorId(idUser, idMovimiento);
+    return this.buscarPorCodPublico(idUser, codPublico);
   }
 
   /**
-   * Elimina un movimiento asegurando que pertenezca al usuario (Principio I, RF-094).
-   * Devuelve true si se eliminó, o false si no existía o pertenecía a otro usuario.
+   * Elimina un movimiento verificando la pertenencia al usuario en la misma consulta (RF-094, RF-096, Principio I).
+   * Devuelve true si el registro existía y se eliminó; false si no existía o era ajeno.
    */
-  async eliminar(idUser: string, idMovimiento: number): Promise<boolean> {
+  async eliminar(idUser: string, codPublico: string): Promise<boolean> {
     const resultado = await this.prisma.movimiento.deleteMany({
       where: {
-        idMovimiento: BigInt(idMovimiento),
+        codPublico,
         idUser,
       },
     });
+
     return resultado.count > 0;
   }
 }
