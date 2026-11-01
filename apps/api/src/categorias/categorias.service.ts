@@ -175,15 +175,13 @@ export class CategoriasService {
             }
             nuevoCodIcono = entrada.codIcono;
           } else {
+            // Ya era nivel 1: no se permite cambiar el icono sin mover (H-02)
             if (entrada.codIcono !== undefined) {
-              if (entrada.codIcono === null) {
-                throw new ErrorAplicacionException(
-                  'CATEGORIA_NO_VALIDA',
-                  'El icono es obligatorio para categorías de nivel 1',
-                  HttpStatus.BAD_REQUEST,
-                );
-              }
-              nuevoCodIcono = entrada.codIcono;
+              throw new ErrorAplicacionException(
+                'CATEGORIA_NO_VALIDA',
+                'El icono solo puede especificarse al mover una categoría a nivel 1',
+                HttpStatus.BAD_REQUEST,
+              );
             }
           }
         } else {
@@ -236,26 +234,13 @@ export class CategoriasService {
           nuevoCodIcono = null;
         }
       } else {
-        // No es mover: validar icono si se especificó directamente
+        // No es mover: no se admite codIcono directamente (H-02)
         if (entrada.codIcono !== undefined) {
-          if (propia.nivel === 1) {
-            if (entrada.codIcono === null) {
-              throw new ErrorAplicacionException(
-                'CATEGORIA_NO_VALIDA',
-                'El icono es obligatorio para categorías de nivel 1',
-                HttpStatus.BAD_REQUEST,
-              );
-            }
-            nuevoCodIcono = entrada.codIcono;
-          } else {
-            if (entrada.codIcono !== null) {
-              throw new ErrorAplicacionException(
-                'CATEGORIA_NO_VALIDA',
-                'Solo las categorías de nivel 1 pueden tener icono',
-                HttpStatus.BAD_REQUEST,
-              );
-            }
-          }
+          throw new ErrorAplicacionException(
+            'CATEGORIA_NO_VALIDA',
+            'El icono solo puede especificarse al mover una categoría a nivel 1',
+            HttpStatus.BAD_REQUEST,
+          );
         }
       }
 

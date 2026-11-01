@@ -207,6 +207,37 @@ describe('T155 y T157 · CategoriasService', () => {
         },
       });
     });
+
+    it('rechaza cambiar el icono sin mover la categoría a nivel 1 (H-02)', async () => {
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria: 10000001,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Nivel 1 Existente',
+        codPadre: null,
+        nivel: 1,
+        orden: 1000,
+        codIcono: 1,
+        activo: true,
+      });
+      txRepoMock.obtenerRama.mockResolvedValue([]);
+
+      await expect(
+        service.actualizar(idUser, 10000001, { codIcono: 5 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+        },
+      });
+
+      await expect(
+        service.actualizar(idUser, 10000001, { codPadre: null, codIcono: 5 }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+        },
+      });
+    });
   });
 
   describe('T159 · actualizar (mover)', () => {

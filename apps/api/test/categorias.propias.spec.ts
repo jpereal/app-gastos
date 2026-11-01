@@ -618,6 +618,47 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       });
       expect(enDb!.dscCategoria).toBe('Natación');
     });
+
+    it('rechaza cambiar el icono sin mover la categoría a nivel 1 (H-02)', async () => {
+      const catN1 = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Deporte N1 Icono',
+          codPadre: null,
+          nivel: 1,
+          orden: 1000,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      // 1. PATCH solo con codIcono sobre una categoría que ya es de nivel 1 -> 400
+      const resSoloIcono = await fetch(`${baseUrl}/categorias/propias/${catN1.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codIcono: 2 }),
+      });
+      expect(resSoloIcono.status).toBe(400);
+      const json1 = await resSoloIcono.json();
+      expect(json1.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // 2. PATCH con codPadre: null y codIcono sobre una que ya es de nivel 1 -> 400
+      const resNullIcono = await fetch(`${baseUrl}/categorias/propias/${catN1.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: null, codIcono: 2 }),
+      });
+      expect(resNullIcono.status).toBe(400);
+      const json2 = await resNullIcono.json();
+      expect(json2.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // El icono original no ha variado
+      const enDb = await prisma.categoria.findUnique({
+        where: { codCategoria: catN1.codCategoria },
+      });
+      expect(enDb!.codIcono).toBe(1);
+    });
   });
 
   describe('T159 · PATCH /categorias/propias/:codCategoria (mover una categoría propia)', () => {
