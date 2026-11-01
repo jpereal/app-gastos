@@ -85,13 +85,13 @@ import { VacioComponent } from './vacio.component';
         </div>
       </div>
 
-      <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §12.6, RF-055) -->
+      <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §6, §12.6, RF-055, Principio VI: >= 44x44px) -->
       <div class="flex items-center gap-2 mb-space-md" role="group" aria-label="Filtro de tipo de movimiento">
         <button
           type="button"
           [disabled]="estaVacio()"
           (click)="cambiarTipo(null)"
-          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          class="min-h-[44px] min-w-[44px] px-4 rounded-full font-label-sm text-label-sm flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
           [class.bg-primary-fixed]="tipo() === null"
           [class.text-on-primary-fixed-variant]="tipo() === null"
           [class.font-semibold]="tipo() === null"
@@ -106,7 +106,7 @@ import { VacioComponent } from './vacio.component';
           type="button"
           [disabled]="estaVacio()"
           (click)="cambiarTipo('ingreso')"
-          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          class="min-h-[44px] min-w-[44px] px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
           [class.bg-primary-fixed]="tipo() === 'ingreso'"
           [class.text-on-primary-fixed-variant]="tipo() === 'ingreso'"
           [class.font-semibold]="tipo() === 'ingreso'"
@@ -131,7 +131,7 @@ import { VacioComponent } from './vacio.component';
           type="button"
           [disabled]="estaVacio()"
           (click)="cambiarTipo('gasto')"
-          class="h-9 px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          class="min-h-[44px] min-w-[44px] px-4 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
           [class.bg-primary-fixed]="tipo() === 'gasto'"
           [class.text-on-primary-fixed-variant]="tipo() === 'gasto'"
           [class.font-semibold]="tipo() === 'gasto'"

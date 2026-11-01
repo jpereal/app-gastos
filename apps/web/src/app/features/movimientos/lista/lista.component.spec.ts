@@ -314,6 +314,11 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(chipIngresos.classList.contains('bg-surface-container-lowest')).toBe(true);
       expect(chipGastos.classList.contains('bg-surface-container-lowest')).toBe(true);
 
+      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §6)
+      expect(chipTodos.classList.contains('min-h-[44px]')).toBe(true);
+      expect(chipIngresos.classList.contains('min-h-[44px]')).toBe(true);
+      expect(chipGastos.classList.contains('min-h-[44px]')).toBe(true);
+
       // Flechas con colores respectivos
       expect(chipIngresos.querySelector('svg')?.classList.contains('text-secondary')).toBe(true);
       expect(chipGastos.querySelector('svg')?.classList.contains('text-primary')).toBe(true);
