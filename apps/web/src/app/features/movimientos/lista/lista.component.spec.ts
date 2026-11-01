@@ -36,20 +36,20 @@ const MOVIMIENTOS_PRUEBA: Movimiento[] = [
   },
   {
     codPublico: '22222222-2222-4222-8222-222222222222',
-    tipoMovimiento: 'gasto',
-    dscMovimiento: 'Billete autobús',
-    valueMovimiento: '2.50',
+    tipoMovimiento: 'ingreso',
+    dscMovimiento: 'Nómina mensual',
+    valueMovimiento: '2150.00',
     codMoneda: 'EUR',
     fechaMovimiento: '2026-10-14',
-    codCategoria: 30000,
+    codCategoria: 500000,
     categoria: {
-      codN1: 30000,
-      dscN1: 'Transporte',
+      codN1: 500000,
+      dscN1: 'Trabajo',
       codN2: null,
       dscN2: null,
       codN3: null,
       dscN3: null,
-      codIcono: 2,
+      codIcono: 21,
       activa: true,
     },
     createdAt: '2026-10-14T09:00:00.000Z',
@@ -57,7 +57,7 @@ const MOVIMIENTOS_PRUEBA: Movimiento[] = [
   },
 ];
 
-describe('ListaComponent (T071, T072, T129, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
+describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
   let fixture: ComponentFixture<ListaComponent>;
   let component: ListaComponent;
   let router: Router;
@@ -143,7 +143,7 @@ describe('ListaComponent (T071, T072, T129, RF-040 a RF-043, RF-050, RF-051, RF-
     fixture.detectChanges();
   });
 
-  it('muestra cada elemento con icono, descripción, categoría e importe (RF-051)', () => {
+  it('muestra cada elemento con icono, descripción, categoría, importe sin signo y señal de tipo (RF-050, RF-051, DESIGN.md §12.3)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const items = el.querySelectorAll('[data-testid^="movimiento-item-"]');
     expect(items.length).toBe(2);
@@ -153,12 +153,24 @@ describe('ListaComponent (T071, T072, T129, RF-040 a RF-043, RF-050, RF-051, RF-
     expect(primerItem.textContent).toContain('Fruta y verdura');
     expect(primerItem.textContent).toContain('68,40');
     expect(primerItem.textContent).toContain('€');
+    expect(primerItem.textContent).not.toContain('+');
+    expect(primerItem.textContent).not.toContain('-');
+    const senalGasto = primerItem.querySelector('[data-testid="senal-tipo-gasto"]');
+    expect(senalGasto).toBeDefined();
+    expect(senalGasto?.textContent?.trim()).toContain('Gasto');
+    expect(senalGasto?.classList.contains('text-primary')).toBe(true);
 
     const segundoItem = items[1];
-    expect(segundoItem.textContent).toContain('Billete autobús');
-    expect(segundoItem.textContent).toContain('Transporte');
-    expect(segundoItem.textContent).toContain('2,50');
+    expect(segundoItem.textContent).toContain('Nómina mensual');
+    expect(segundoItem.textContent).toContain('Trabajo');
+    expect(segundoItem.textContent).toContain('2.150,00');
     expect(segundoItem.textContent).toContain('€');
+    expect(segundoItem.textContent).not.toContain('+');
+    expect(segundoItem.textContent).not.toContain('-');
+    const senalIngreso = segundoItem.querySelector('[data-testid="senal-tipo-ingreso"]');
+    expect(senalIngreso).toBeDefined();
+    expect(senalIngreso?.textContent?.trim()).toContain('Ingreso');
+    expect(senalIngreso?.classList.contains('text-secondary')).toBe(true);
   });
 
   it('navega al detalle del movimiento por codPublico al seleccionar un elemento (RF-061, RF-136)', () => {

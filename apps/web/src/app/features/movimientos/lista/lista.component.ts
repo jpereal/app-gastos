@@ -189,12 +189,49 @@ import { VacioComponent } from './vacio.component';
                   </p>
                 </div>
 
-                <!-- Importe formateado con exactitud decimal (Principio III, RF-051) -->
-                <span
-                  class="font-numeric-md text-numeric-md font-semibold text-on-surface shrink-0 tabular-nums ml-2"
-                >
-                  {{ movimiento.valueMovimiento | importe: movimiento.codMoneda }}
-                </span>
+                <!-- Columna derecha: importe sin signo y, debajo, señal de tipo (DESIGN.md §12.3, RF-051) -->
+                <div class="flex flex-col items-end shrink-0 ml-2">
+                  <span
+                    class="font-numeric-md text-numeric-md font-medium text-on-surface tabular-nums"
+                  >
+                    {{ movimiento.valueMovimiento | importe: movimiento.codMoneda }}
+                  </span>
+                  @if (movimiento.tipoMovimiento === 'ingreso') {
+                    <span
+                      class="flex items-center gap-0.5 font-caption text-caption text-secondary font-medium"
+                      data-testid="senal-tipo-ingreso"
+                    >
+                      <svg
+                        class="w-[13px] h-[13px] stroke-current fill-none stroke-[1.75]"
+                        viewBox="0 0 24 24"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <line x1="17" y1="7" x2="7" y2="17" />
+                        <polyline points="17 17 7 17 7 7" />
+                      </svg>
+                      Ingreso
+                    </span>
+                  } @else {
+                    <span
+                      class="flex items-center gap-0.5 font-caption text-caption text-primary font-medium"
+                      data-testid="senal-tipo-gasto"
+                    >
+                      <svg
+                        class="w-[13px] h-[13px] stroke-current fill-none stroke-[1.75]"
+                        viewBox="0 0 24 24"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                      Gasto
+                    </span>
+                  }
+                </div>
               </button>
 
               <!-- Menú de acciones ⋮ de 44x44px (RF-060, T082, C5, C6) -->
