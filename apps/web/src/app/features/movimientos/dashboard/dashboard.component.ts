@@ -1,11 +1,14 @@
 import {
   Component,
   computed,
+  HostListener,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+
+import type { TipoMovimiento } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
@@ -24,7 +27,7 @@ import { ListaComponent } from '../lista/lista.component';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, ImportePipe, ListaComponent],
+  imports: [ImportePipe, ListaComponent],
   template: `
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
       <!-- Cabecera fija minimalista sin segundo avatar redundante (DESIGN.md §8) -->
@@ -224,23 +227,95 @@ import { ListaComponent } from '../lista/lista.component';
         </section>
       </main>
 
-      <!-- Botón de acción flotante (FAB) para alta de movimiento a 20px del borde con safe-area (DESIGN.md §5, §8) -->
-      <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40">
-        <a
-          routerLink="/movimientos/nuevo"
-          aria-label="Añadir gasto"
-          class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+      <!-- Capa de fondo invisible para cerrar menú de alta al tocar fuera (DESIGN.md §12.7) -->
+      @if (menuAltaAbierto()) {
+        <div
+          class="fixed inset-0 z-40 bg-transparent"
+          (click)="cerrarMenuAlta()"
+          data-testid="backdrop-menu-alta"
+        ></div>
+      }
+
+      <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, RF-037) -->
+      <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
+        @if (menuAltaAbierto()) {
+          <div
+            class="flex flex-col items-end gap-[10px] mb-[10px] z-50"
+            role="menu"
+            aria-label="Opciones de alta"
+            data-testid="menu-opciones-alta"
+          >
+            <!-- Píldora 1: Ingreso arriba (DESIGN.md §12.7) -->
+            <button
+              type="button"
+              (click)="irAAlta('ingreso')"
+              role="menuitem"
+              class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
+              data-testid="btn-alta-ingreso"
+            >
+              <svg
+                class="w-4 h-4 text-secondary stroke-current fill-none stroke-[1.75]"
+                viewBox="0 0 24 24"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="17" y1="7" x2="7" y2="17" />
+                <polyline points="17 17 7 17 7 7" />
+              </svg>
+              Ingreso
+            </button>
+
+            <!-- Píldora 2: Gasto abajo, más cercana al pulgar (DESIGN.md §12.7) -->
+            <button
+              type="button"
+              (click)="irAAlta('gasto')"
+              role="menuitem"
+              class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
+              data-testid="btn-alta-gasto"
+            >
+              <svg
+                class="w-4 h-4 text-primary stroke-current fill-none stroke-[1.75]"
+                viewBox="0 0 24 24"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
+              Gasto
+            </button>
+          </div>
+        }
+
+        <!-- Botón de acción flotante (FAB) (DESIGN.md §5, §12.7, RF-037) -->
+        <button
+          type="button"
+          (click)="alternarMenuAlta()"
+          [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
+          [attr.aria-expanded]="menuAltaAbierto()"
+          aria-haspopup="menu"
+          class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 z-50"
+          data-testid="btn-fab-alta"
         >
           <svg
-            class="w-7 h-7 stroke-current fill-none stroke-[1.75]"
+            class="w-7 h-7 stroke-current fill-none stroke-[1.75] transition-transform duration-200"
             viewBox="0 0 24 24"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
+            @if (menuAltaAbierto()) {
+              <!-- Icono × al abrir (DESIGN.md §12.7) -->
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            } @else {
+              <!-- Icono + al estar cerrado (DESIGN.md §12.7) -->
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            }
           </svg>
-        </a>
+        </button>
       </aside>
     </div>
   `,
@@ -251,6 +326,7 @@ export class DashboardComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly menuPerfilAbierto = signal<boolean>(false);
+  readonly menuAltaAbierto = signal<boolean>(false);
 
   readonly usuario = this.authService.usuarioActual;
   readonly nombre = computed(() => this.usuario()?.nombre ?? 'Usuario');
@@ -273,17 +349,40 @@ export class DashboardComponent implements OnInit {
   readonly nombreMes = signal(obtenerNombreMes());
   readonly anioActual = signal(obtenerAnio());
 
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.cerrarMenuAlta();
+    this.cerrarMenuPerfil();
+  }
+
   ngOnInit(): void {
     void this.movimientosStore.cargarResumen();
     void this.movimientosStore.cargarPrimerBloque();
   }
 
   alternarMenuPerfil(): void {
+    this.cerrarMenuAlta();
     this.menuPerfilAbierto.update((abierto) => !abierto);
   }
 
   cerrarMenuPerfil(): void {
     this.menuPerfilAbierto.set(false);
+  }
+
+  alternarMenuAlta(): void {
+    this.cerrarMenuPerfil();
+    this.menuAltaAbierto.update((abierto) => !abierto);
+  }
+
+  cerrarMenuAlta(): void {
+    this.menuAltaAbierto.set(false);
+  }
+
+  irAAlta(tipo: TipoMovimiento): void {
+    this.cerrarMenuAlta();
+    void this.router.navigate(['/movimientos/nuevo'], {
+      queryParams: { tipo },
+    });
   }
 
   irAPerfil(): void {

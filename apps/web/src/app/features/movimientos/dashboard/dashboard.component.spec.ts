@@ -300,13 +300,130 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(mockReintentarResumen).toHaveBeenCalled();
   });
 
-  it('incluye el botón flotante de alta de movimiento apuntando a /movimientos/nuevo (RF-034, DESIGN.md §8)', () => {
-    const fabLink = fixture.nativeElement.querySelector(
-      'a[aria-label="Añadir gasto"]',
-    ) as HTMLAnchorElement;
-    expect(fabLink).toBeDefined();
-    expect(fabLink.getAttribute('href') ?? fabLink.getAttribute('routerLink')).toBe(
-      '/movimientos/nuevo',
-    );
+  describe('T142 · Botón de alta con dos opciones (DESIGN.md §12.7, RF-034, RF-037, CE-002)', () => {
+    it('el FAB inicialmente cerrado muestra icono + y no muestra el menú desplegado', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      expect(fabBtn).toBeTruthy();
+      expect(fabBtn.getAttribute('aria-expanded')).toBe('false');
+      expect(fabBtn.getAttribute('aria-label')).toBe('Añadir movimiento');
+      expect(el.querySelector('[data-testid="menu-opciones-alta"]')).toBeNull();
+    });
+
+    it('pulsar el FAB abre el menú con dos <button> reales de al menos 44px e icono × (RF-037, DESIGN.md §12.7)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+
+      expect(component.menuAltaAbierto()).toBe(true);
+      expect(fabBtn.getAttribute('aria-expanded')).toBe('true');
+      expect(fabBtn.getAttribute('aria-label')).toBe('Cerrar opciones de alta');
+
+      const menu = el.querySelector('[data-testid="menu-opciones-alta"]');
+      expect(menu).toBeTruthy();
+
+      const btnIngreso = el.querySelector('[data-testid="btn-alta-ingreso"]') as HTMLButtonElement;
+      const btnGasto = el.querySelector('[data-testid="btn-alta-gasto"]') as HTMLButtonElement;
+
+      expect(btnIngreso).toBeTruthy();
+      expect(btnIngreso.tagName).toBe('BUTTON');
+      expect(btnIngreso.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnIngreso.textContent?.trim()).toContain('Ingreso');
+      expect(btnIngreso.querySelector('svg')?.classList.contains('text-secondary')).toBe(true);
+
+      expect(btnGasto).toBeTruthy();
+      expect(btnGasto.tagName).toBe('BUTTON');
+      expect(btnGasto.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnGasto.textContent?.trim()).toContain('Gasto');
+      expect(btnGasto.querySelector('svg')?.classList.contains('text-primary')).toBe(true);
+
+      // Ingreso va arriba y Gasto abajo
+      const botones = Array.from(menu?.querySelectorAll('button') ?? []);
+      expect(botones[0]).toBe(btnIngreso);
+      expect(botones[1]).toBe(btnGasto);
+    });
+
+    it('pulsar nuevamente el FAB cierra el menú (DESIGN.md §12.7)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+      expect(component.menuAltaAbierto()).toBe(true);
+
+      fabBtn.click();
+      fixture.detectChanges();
+      expect(component.menuAltaAbierto()).toBe(false);
+      expect(el.querySelector('[data-testid="menu-opciones-alta"]')).toBeNull();
+    });
+
+    it('tocar fuera del menú sobre el backdrop cierra el menú (DESIGN.md §12.7)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+      expect(component.menuAltaAbierto()).toBe(true);
+
+      const backdrop = el.querySelector('[data-testid="backdrop-menu-alta"]') as HTMLElement;
+      expect(backdrop).toBeTruthy();
+      backdrop.click();
+      fixture.detectChanges();
+
+      expect(component.menuAltaAbierto()).toBe(false);
+    });
+
+    it('pulsar la tecla Escape cierra el menú de alta (DESIGN.md §12.7)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+      expect(component.menuAltaAbierto()).toBe(true);
+
+      component.onEscape();
+      fixture.detectChanges();
+
+      expect(component.menuAltaAbierto()).toBe(false);
+    });
+
+    it('pulsar Ingreso navega a /movimientos/nuevo con tipo ingreso (RF-037, DESIGN.md §12.7)', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+
+      const btnIngreso = el.querySelector('[data-testid="btn-alta-ingreso"]') as HTMLButtonElement;
+      btnIngreso.click();
+      fixture.detectChanges();
+
+      expect(component.menuAltaAbierto()).toBe(false);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos/nuevo'], {
+        queryParams: { tipo: 'ingreso' },
+      });
+    });
+
+    it('pulsar Gasto navega a /movimientos/nuevo con tipo gasto (RF-037, DESIGN.md §12.7)', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      const el = fixture.nativeElement as HTMLElement;
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+
+      fabBtn.click();
+      fixture.detectChanges();
+
+      const btnGasto = el.querySelector('[data-testid="btn-alta-gasto"]') as HTMLButtonElement;
+      btnGasto.click();
+      fixture.detectChanges();
+
+      expect(component.menuAltaAbierto()).toBe(false);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos/nuevo'], {
+        queryParams: { tipo: 'gasto' },
+      });
+    });
   });
 });
