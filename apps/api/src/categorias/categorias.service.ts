@@ -258,8 +258,37 @@ export class CategoriasService {
         }
       }
 
-      // 3. Validar regla de hermanas si cambia el nombre o la madre
-      if (entrada.dscCategoria !== undefined || esMover) {
+      // 3. Validar reactivación (RF-173): madre activa y ningún nombre de la rama repetido
+      const esReactivar = entrada.activo === true;
+      if (esReactivar) {
+        if (nuevoCodPadre !== null) {
+          const madre = await txRepo.buscarMadre(
+            nuevoCodPadre,
+            propia.tipoMovimiento as TipoMovimiento,
+          );
+          if (!madre || !madre.activo) {
+            throw new ErrorAplicacionException(
+              'CATEGORIA_DESACTIVADA',
+              'La categoría madre está desactivada',
+              HttpStatus.CONFLICT,
+            );
+          }
+        }
+
+        // Comprobar que ningún nodo de la rama choque con una hermana activa
+        for (const nodo of ramaActual) {
+          const nombreNodo = nodo.codCategoria === propia.codCategoria ? nuevoNombre : nodo.dscCategoria;
+          const codPadreNodo = nodo.codCategoria === propia.codCategoria ? nuevoCodPadre : nodo.codPadre;
+          await CategoriasReglas.validarNombreHermana(
+            txRepo,
+            codPadreNodo,
+            propia.tipoMovimiento as TipoMovimiento,
+            nombreNodo,
+            nodo.codCategoria,
+          );
+        }
+      } else if (entrada.dscCategoria !== undefined || esMover) {
+        // Regla de hermanas solo para la raíz si no es reactivación completa
         await CategoriasReglas.validarNombreHermana(
           txRepo,
           nuevoCodPadre,
@@ -277,12 +306,14 @@ export class CategoriasService {
         codPadre: nuevoCodPadre,
         nivel: nuevoNivelRaiz,
         codIcono: nuevoCodIcono,
+        ...(esReactivar ? { activo: true } : {}),
       });
 
-      if (deltaNivel !== 0) {
+      if (deltaNivel !== 0 || esReactivar) {
         for (const descendiente of ramaActual.slice(1)) {
           await txRepo.actualizarCategoria(descendiente.codCategoria, {
             nivel: descendiente.nivel + deltaNivel,
+            ...(esReactivar ? { activo: true } : {}),
           });
         }
       }

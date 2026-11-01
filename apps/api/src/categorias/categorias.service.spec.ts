@@ -412,4 +412,215 @@ describe('T155 y T157 · CategoriasService', () => {
       });
     });
   });
+
+  describe('T160 · actualizar (reactivar)', () => {
+    it('reactiva toda la rama con activo: true cuando la madre está activa', async () => {
+      const codPadre = 10000;
+      const codCategoria = 10000001;
+      const codHija = 10000002;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raiz Inactiva',
+        codPadre,
+        nivel: 2,
+        orden: 1,
+        codIcono: null,
+        activo: false,
+      });
+
+      const ramaMock: CategoriaPropia[] = [
+        {
+          codCategoria,
+          codPadre,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Raiz Inactiva',
+          orden: 1,
+          codIcono: null,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+        {
+          codCategoria: codHija,
+          codPadre: codCategoria,
+          tipoMovimiento: 'gasto',
+          nivel: 3,
+          dscCategoria: 'Hija Inactiva',
+          orden: 1,
+          codIcono: null,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+      ];
+      txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
+
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: codPadre,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        activo: true,
+      });
+
+      await service.actualizar(idUser, codCategoria, { activo: true });
+
+      // Se actualizan raíz y descendientes con activo: true
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codCategoria, expect.objectContaining({
+        activo: true,
+      }));
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codHija, expect.objectContaining({
+        activo: true,
+      }));
+    });
+
+    it('con la madre desactivada responde 409 CATEGORIA_DESACTIVADA', async () => {
+      const codPadre = 10000010;
+      const codCategoria = 10000011;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Hija Con Madre Desactivada',
+        codPadre,
+        nivel: 2,
+        orden: 1,
+        codIcono: null,
+        activo: false,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Hija Con Madre Desactivada',
+          orden: 1,
+          codIcono: null,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+      ]);
+
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: codPadre,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        activo: false, // Madre desactivada
+      });
+
+      await expect(
+        service.actualizar(idUser, codCategoria, { activo: true }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+          mensaje: 'La categoría madre está desactivada',
+        },
+      });
+    });
+
+    it('si un nombre de la rama choca con una hermana activa responde 409 NOMBRE_REPETIDO', async () => {
+      const codCategoria = 10000001;
+      const codHija = 10000002;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raiz Inactiva',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: false,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Raiz Inactiva',
+          orden: 1,
+          codIcono: 1,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+        {
+          codCategoria: codHija,
+          codPadre: codCategoria,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Hija Conflicto',
+          orden: 1,
+          codIcono: null,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+      ]);
+
+      // Hija choca con otra hermana activa
+      txRepoMock.listarNombresHermanas.mockImplementation(async (codPadre) => {
+        if (codPadre === codCategoria) {
+          return ['Hija Conflicto'];
+        }
+        return [];
+      });
+
+      await expect(
+        service.actualizar(idUser, codCategoria, { activo: true }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: expect.stringContaining('Hija Conflicto'),
+        },
+      });
+    });
+
+    it('combinada con dscCategoria reactiva y renombra en la misma petición', async () => {
+      const codCategoria = 10000001;
+
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Nombre Chocaba',
+        codPadre: null,
+        nivel: 1,
+        orden: 1,
+        codIcono: 1,
+        activo: false,
+      });
+
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Nombre Chocaba',
+          orden: 1,
+          codIcono: 1,
+          activo: false,
+          tieneMovimientosEnRama: true,
+        },
+      ]);
+
+      txRepoMock.listarNombresHermanas.mockResolvedValue([]);
+
+      await service.actualizar(idUser, codCategoria, {
+        activo: true,
+        dscCategoria: 'Nombre Resuelto',
+      });
+
+      expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codCategoria, expect.objectContaining({
+        activo: true,
+        dscCategoria: 'Nombre Resuelto',
+      }));
+    });
+  });
 });

@@ -910,4 +910,167 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(movDespuesBajar!.codCategoria).toBe(G.codCategoria);
     });
   });
+
+  describe('T160 · PATCH /categorias/propias/:codCategoria (reactivar una categoría propia)', () => {
+    it('reactiva toda la rama con activo: true cuando la madre está activa (RF-173)', async () => {
+      // Creamos rama desactivada (raíz nivel 1 + hija nivel 2)
+      const raizInactiva = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raíz Para Reactivar',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 2,
+          activo: false,
+        },
+      });
+
+      const hijaInactiva = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Para Reactivar',
+          codPadre: raizInactiva.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: false,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/categorias/propias/${raizInactiva.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ activo: true }),
+      });
+
+      expect(res.status).toBe(200);
+      const rama: CategoriaPropia[] = await res.json();
+      expect(rama).toHaveLength(2);
+      expect(rama.every((c) => c.activo === true)).toBe(true);
+
+      // Comprobar en DB
+      const rDb = await prisma.categoria.findUnique({ where: { codCategoria: raizInactiva.codCategoria } });
+      const hDb = await prisma.categoria.findUnique({ where: { codCategoria: hijaInactiva.codCategoria } });
+      expect(rDb!.activo).toBe(true);
+      expect(hDb!.activo).toBe(true);
+    });
+
+    it('con la madre desactivada responde 409 CATEGORIA_DESACTIVADA (RN-019, RF-173)', async () => {
+      // Madre desactivada
+      const madre = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Madre Bloqueante Inactiva',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 3,
+          activo: false,
+        },
+      });
+
+      // Hija desactivada
+      const hija = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija Sola Inactiva',
+          codPadre: madre.codCategoria,
+          nivel: 2,
+          orden: 1,
+          codIcono: null,
+          activo: false,
+        },
+      });
+
+      // Intentar reactivar solo la hija
+      const res = await fetch(`${baseUrl}/categorias/propias/${hija.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ activo: true }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('CATEGORIA_DESACTIVADA');
+    });
+
+    it('si un nombre de la rama choca con una hermana activa responde 409 NOMBRE_REPETIDO', async () => {
+      // Hermana activa existente
+      await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Fotografía',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 4,
+          activo: true,
+        },
+      });
+
+      // Categoría desactivada con el mismo nombre
+      const inactivaRepetida = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'fotografia',
+          codPadre: null,
+          nivel: 1,
+          orden: 2,
+          codIcono: 4,
+          activo: false,
+        },
+      });
+
+      // Intentar reactivar sin renombrar
+      const res = await fetch(`${baseUrl}/categorias/propias/${inactivaRepetida.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ activo: true }),
+      });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.codigo).toBe('NOMBRE_REPETIDO');
+      expect(json.mensaje).toContain('fotografia');
+    });
+
+    it('combinada con dscCategoria reactiva y renombra en la misma petición (RF-173)', async () => {
+      // Categoría desactivada con nombre en conflicto
+      const inactiva = await prisma.categoria.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Nombre Conflicto',
+          codPadre: null,
+          nivel: 1,
+          orden: 1,
+          codIcono: 5,
+          activo: false,
+        },
+      });
+
+      // Reactivar renombrando a un nuevo nombre libre
+      const res = await fetch(`${baseUrl}/categorias/propias/${inactiva.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ activo: true, dscCategoria: 'Nombre Sin Conflicto' }),
+      });
+
+      expect(res.status).toBe(200);
+      const rama: CategoriaPropia[] = await res.json();
+      expect(rama[0].activo).toBe(true);
+      expect(rama[0].dscCategoria).toBe('Nombre Sin Conflicto');
+
+      const enDb = await prisma.categoria.findUnique({ where: { codCategoria: inactiva.codCategoria } });
+      expect(enDb!.activo).toBe(true);
+      expect(enDb!.dscCategoria).toBe('Nombre Sin Conflicto');
+    });
+  });
 });
