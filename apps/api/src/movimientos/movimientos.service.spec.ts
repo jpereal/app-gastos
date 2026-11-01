@@ -447,22 +447,19 @@ describe('MovimientosService', () => {
       const listaEsperada = {
         datos: [],
         siguienteCursor: null,
-        total: 0,
-        limite: 20,
-        desplazamiento: 0,
       };
       listaRepoMock.listar.mockResolvedValue(listaEsperada);
 
       const resultado = await service.listar(idUsuario, {
         limite: 20,
-        desplazamiento: 0,
+        cursor: 'eyJmIjoiMjAyNi0xMC0yNCJ9',
         categoria_n1: 1,
       });
 
       expect(resultado).toEqual(listaEsperada);
       expect(listaRepoMock.listar).toHaveBeenCalledWith(idUsuario, {
         limite: 20,
-        desplazamiento: 0,
+        cursor: 'eyJmIjoiMjAyNi0xMC0yNCJ9',
         tipo: undefined,
         busqueda: undefined,
         categoriaN1: 1,

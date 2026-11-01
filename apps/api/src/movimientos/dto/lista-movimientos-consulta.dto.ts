@@ -13,7 +13,7 @@ import type { MovimientosConsulta, TipoMovimiento } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
 
 /**
- * Parámetros de consulta para el listado paginado GET /movimientos (openapi.yaml).
+ * Parámetros de consulta para el listado paginado GET /movimientos (openapi.yaml, D-20).
  */
 export class ListaMovimientosConsultaDto implements MovimientosConsulta {
   @IsOptional()
@@ -24,10 +24,9 @@ export class ListaMovimientosConsultaDto implements MovimientosConsulta {
   limite?: number = 20;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'El desplazamiento debe ser un número entero' })
-  @Min(0, { message: 'El desplazamiento mínimo es 0' })
-  desplazamiento?: number = 0;
+  @IsString({ message: 'El cursor debe ser una cadena de texto' })
+  @MaxLength(300, { message: 'El cursor no puede superar los 300 caracteres' })
+  cursor?: string;
 
   @IsOptional()
   @IsIn(['gasto', 'ingreso'], {

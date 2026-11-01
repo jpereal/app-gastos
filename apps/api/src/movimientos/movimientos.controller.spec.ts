@@ -113,15 +113,12 @@ describe('MovimientosController', () => {
   it('listar delega al servicio pasando idUser y filtros de consulta (RF-050 a RF-053)', async () => {
     const consulta = {
       limite: 20,
-      desplazamiento: 0,
+      cursor: 'eyJmIjoiMjAyNi0xMC0yNCJ9',
     };
 
     const listaEsperada = {
       datos: [],
       siguienteCursor: null,
-      total: 0,
-      limite: 20,
-      desplazamiento: 0,
     };
 
     serviceMock.listar.mockResolvedValue(listaEsperada);
@@ -209,7 +206,7 @@ describe('MovimientosController', () => {
   it('listar delega al servicio pasando idUser y los ocho parámetros del contrato (RF-055 a RF-058)', async () => {
     const consultaCompleta = {
       limite: 10,
-      desplazamiento: 5,
+      cursor: 'eyJmIjoiMjAyNi0xMC0yNCJ9',
       busqueda: 'compra',
       categoria_n1: 20000,
       categoria_n2: 20100,
@@ -221,9 +218,6 @@ describe('MovimientosController', () => {
     const listaEsperada = {
       datos: [],
       siguienteCursor: null,
-      total: 0,
-      limite: 10,
-      desplazamiento: 5,
     };
 
     serviceMock.listar.mockResolvedValue(listaEsperada);
@@ -246,7 +240,7 @@ describe('MovimientosController', () => {
       const transformado = await pipe.transform({}, metadata);
       expect(transformado).toBeInstanceOf(ListaMovimientosConsultaDto);
       expect(transformado.limite).toBe(20);
-      expect(transformado.desplazamiento).toBe(0);
+      expect(transformado.cursor).toBeUndefined();
       expect(transformado.busqueda).toBeUndefined();
       expect(transformado.categoria_n1).toBeUndefined();
       expect(transformado.categoria_n2).toBeUndefined();
@@ -258,7 +252,7 @@ describe('MovimientosController', () => {
     it('acepta y transforma los parámetros válidos según el contrato', async () => {
       const entrada = {
         limite: '15',
-        desplazamiento: '30',
+        cursor: 'eyJmIjoiMjAyNi0xMC0yNCJ9',
         busqueda: 'panadería',
         categoria_n1: '20000',
         categoria_n2: '20100',
@@ -269,7 +263,7 @@ describe('MovimientosController', () => {
 
       const transformado = await pipe.transform(entrada, metadata);
       expect(transformado.limite).toBe(15);
-      expect(transformado.desplazamiento).toBe(30);
+      expect(transformado.cursor).toBe('eyJmIjoiMjAyNi0xMC0yNCJ9');
       expect(transformado.busqueda).toBe('panadería');
       expect(transformado.categoria_n1).toBe(20000);
       expect(transformado.categoria_n2).toBe(20100);
@@ -283,8 +277,8 @@ describe('MovimientosController', () => {
       await expect(pipe.transform({ limite: '101' }, metadata)).rejects.toThrow(BadRequestException);
     });
 
-    it('rechaza desplazamiento negativo', async () => {
-      await expect(pipe.transform({ desplazamiento: '-1' }, metadata)).rejects.toThrow(BadRequestException);
+    it('rechaza cursor que supera los 300 caracteres', async () => {
+      await expect(pipe.transform({ cursor: 'a'.repeat(301) }, metadata)).rejects.toThrow(BadRequestException);
     });
 
     it('rechaza búsqueda que supera los 120 caracteres', async () => {

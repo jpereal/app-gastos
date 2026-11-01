@@ -517,7 +517,7 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       });
       expect(res.status).toBe(200);
       const lista = (await res.json()) as ListaMovimientos;
-      expect(lista.total).toBe(0);
+      // total retirado en V2
       expect(lista.datos.length).toBe(0);
     });
   });

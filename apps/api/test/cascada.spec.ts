@@ -234,7 +234,7 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     });
     expect(resGastos.status).toBe(200);
     const lista = (await resGastos.json()) as ListaGastos;
-    expect(lista.total).toBe(0);
+    // total retirado en V2
     expect(lista.datos.length).toBe(0);
   });
 });

@@ -222,7 +222,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     expect(res.status).toBe(200);
     const lista = (await res.json()) as ListaGastos;
 
-    expect(lista.total).toBe(importesConflictivos.length);
+    // total retirado en V2
     expect(lista.datos.length).toBe(importesConflictivos.length);
 
     for (const gasto of lista.datos) {

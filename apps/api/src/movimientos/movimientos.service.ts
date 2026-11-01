@@ -219,7 +219,7 @@ export class MovimientosService {
 
     return this.listaRepository.listar(idUser, {
       limite: consulta.limite ?? 20,
-      desplazamiento: consulta.desplazamiento ?? 0,
+      cursor: consulta.cursor,
       tipo: consulta.tipo,
       busqueda: consulta.busqueda,
       categoriaN1: consulta.categoria_n1,

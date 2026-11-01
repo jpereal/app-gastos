@@ -4,10 +4,11 @@ import type { ListaMovimientos, TipoMovimiento } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { type FilaMovimientoDb, mapearFilaAMovimiento } from './movimiento-db.mapeador';
+import { codificarCursor, decodificarCursor } from './cursor';
 
 export interface ParametrosListaMovimientos {
   limite?: number;
-  desplazamiento?: number;
+  cursor?: string | null;
   tipo?: TipoMovimiento | null;
   busqueda?: string | null;
   categoriaN1?: number | null;
@@ -18,9 +19,9 @@ export interface ParametrosListaMovimientos {
 }
 
 /**
- * Repositorio de consulta paginada de lista de movimientos (RF-050 a RF-053).
- * Une contra v_categoria_plana, aplica ordenación determinista por tres criterios
- * y devuelve el total acumulado además del bloque paginado.
+ * Repositorio de consulta paginada de lista de movimientos por cursor (RF-050 a RF-053, RF-067, D-20).
+ * Une contra v_categoria_plana, aplica ordenación determinista por los tres criterios
+ * (fecha_movimiento DESC, created_at DESC, cod_publico DESC) y paginación por comparación de tupla.
  */
 @Injectable()
 export class ListaRepository {
@@ -29,13 +30,14 @@ export class ListaRepository {
   /**
    * Consulta paginada con filtros y búsqueda textual insensible a mayúsculas y acentos.
    * Filtra siempre por el sujeto del token (idUser).
+   * Pide limite + 1 filas para saber si hay más datos y generar el siguienteCursor sin desplazamiento ni total.
    */
   async listar(
     idUser: string,
     params: ParametrosListaMovimientos = {},
   ): Promise<ListaMovimientos> {
     const limite = params.limite ?? 20;
-    const desplazamiento = params.desplazamiento ?? 0;
+    const limiteMasUno = limite + 1;
     const tipo = params.tipo ?? null;
     const busqueda =
       params.busqueda && params.busqueda.trim().length > 0
@@ -46,6 +48,17 @@ export class ListaRepository {
     const categoriaN3 = params.categoriaN3 ?? null;
     const desde = params.desde ?? null;
     const hasta = params.hasta ?? null;
+
+    let cursorFecha: string | null = null;
+    let cursorCreatedAt: string | null = null;
+    let cursorCodPublico: string | null = null;
+
+    if (params.cursor && params.cursor.trim().length > 0) {
+      const dec = decodificarCursor(params.cursor.trim());
+      cursorFecha = dec.fechaMovimiento;
+      cursorCreatedAt = dec.createdAt;
+      cursorCodPublico = dec.codPublico;
+    }
 
     const filas = await this.prisma.$queryRaw<FilaMovimientoDb[]>`
       SELECT
@@ -58,8 +71,8 @@ export class ListaRepository {
         m.cod_moneda,
         to_char(m.fecha_movimiento, 'YYYY-MM-DD') AS fecha_movimiento,
         m.cod_categoria,
-        m.created_at,
-        m.updated_at,
+        to_char(m.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,
+        to_char(m.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
         v.cod_categoria_n1,
         v.dsc_categoria_n1,
         v.cod_categoria_n2,
@@ -71,50 +84,47 @@ export class ListaRepository {
       FROM f_movimiento m
       JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
       WHERE m.id_user = ${idUser}::uuid
+        AND (v.id_user IS NULL OR v.id_user = ${idUser}::uuid)
         AND (${tipo}::text IS NULL OR m.tipo_movimiento = ${tipo})
         AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
         AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
         AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})
         AND (${desde}::date IS NULL OR m.fecha_movimiento >= ${desde}::date)
         AND (${hasta}::date IS NULL OR m.fecha_movimiento <= ${hasta}::date)
+        AND (${cursorFecha}::date IS NULL OR (m.fecha_movimiento, m.created_at, m.cod_publico) < (${cursorFecha}::date, ${cursorCreatedAt}::timestamptz, ${cursorCodPublico}::uuid))
         AND (${busqueda}::text IS NULL OR (
           f_unaccent(lower(m.dsc_movimiento)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
           OR (v.dsc_categoria_n2 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n2)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
           OR (v.dsc_categoria_n3 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n3)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
         ))
-      ORDER BY m.fecha_movimiento DESC, m.created_at DESC, m.id_movimiento DESC
-      LIMIT ${limite} OFFSET ${desplazamiento}
+      ORDER BY m.fecha_movimiento DESC, m.created_at DESC, m.cod_publico DESC
+      LIMIT ${limiteMasUno}
     `;
 
-    const totalFilas = await this.prisma.$queryRaw<Array<{ total: bigint }>>`
-      SELECT COUNT(*)::bigint AS total
-      FROM f_movimiento m
-      JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
-      WHERE m.id_user = ${idUser}::uuid
-        AND (${tipo}::text IS NULL OR m.tipo_movimiento = ${tipo})
-        AND (${categoriaN1}::int IS NULL OR v.cod_categoria_n1 = ${categoriaN1})
-        AND (${categoriaN2}::int IS NULL OR v.cod_categoria_n2 = ${categoriaN2})
-        AND (${categoriaN3}::int IS NULL OR v.cod_categoria_n3 = ${categoriaN3})
-        AND (${desde}::date IS NULL OR m.fecha_movimiento >= ${desde}::date)
-        AND (${hasta}::date IS NULL OR m.fecha_movimiento <= ${hasta}::date)
-        AND (${busqueda}::text IS NULL OR (
-          f_unaccent(lower(m.dsc_movimiento)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
-          OR f_unaccent(lower(v.dsc_categoria_n1)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%'
-          OR (v.dsc_categoria_n2 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n2)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
-          OR (v.dsc_categoria_n3 IS NOT NULL AND f_unaccent(lower(v.dsc_categoria_n3)) LIKE '%' || f_unaccent(lower(${busqueda})) || '%')
-        ))
-    `;
+    const haySiguiente = filas.length > limite;
+    const datosFilas = haySiguiente ? filas.slice(0, limite) : filas;
+    const datos = datosFilas.map((f) => mapearFilaAMovimiento(f));
 
-    const total = Number(totalFilas[0]?.total ?? 0);
-    const datos = filas.map((f) => mapearFilaAMovimiento(f));
+    let siguienteCursor: string | null = null;
+    if (haySiguiente && datosFilas.length > 0) {
+      const ultimo = datosFilas[datosFilas.length - 1];
+      siguienteCursor = codificarCursor({
+        fechaMovimiento:
+          typeof ultimo.fecha_movimiento === 'string'
+            ? ultimo.fecha_movimiento
+            : ultimo.fecha_movimiento.toISOString().slice(0, 10),
+        createdAt:
+          typeof ultimo.created_at === 'string'
+            ? ultimo.created_at
+            : ultimo.created_at.toISOString(),
+        codPublico: String(ultimo.cod_publico),
+      });
+    }
 
     return {
       datos,
-      siguienteCursor: null,
-      total,
-      limite,
-      desplazamiento,
+      siguienteCursor,
     };
   }
 }
