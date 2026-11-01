@@ -128,13 +128,6 @@ export class CategoriasTransaccional {
       },
     });
   }
-
-  /**
-   * Acceso al cliente transaccional si una consulta específica o función SQL lo requiere.
-   */
-  get client(): Prisma.TransactionClient {
-    return this.tx;
-  }
 }
 
 /**
