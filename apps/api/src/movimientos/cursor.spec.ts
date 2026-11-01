@@ -170,6 +170,50 @@ describe('cursor de lista (D-20, RF-053, RF-067)', () => {
     expect(() => decodificarCursor(instanteInvalido)).toThrow(ErrorAplicacionException);
   });
 
+  it('rechaza cursor con zona horaria fuera del rango de PostgreSQL (p. ej. +18:00 o -18:00) con 400 VALIDACION (H-04)', () => {
+    const zonaMas18 = Buffer.from(
+      JSON.stringify({
+        f: '2026-10-24',
+        c: '2026-10-24T10:15:30+18:00',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(zonaMas18)).toThrow(ErrorAplicacionException);
+
+    const zonaMenos18 = Buffer.from(
+      JSON.stringify({
+        f: '2026-10-24',
+        c: '2026-10-24T10:15:30-18:00',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(zonaMenos18)).toThrow(ErrorAplicacionException);
+
+    const zonaMas16 = Buffer.from(
+      JSON.stringify({
+        f: '2026-10-24',
+        c: '2026-10-24T10:15:30+16:00',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    expect(() => decodificarCursor(zonaMas16)).toThrow(ErrorAplicacionException);
+
+    // En cambio, una zona horaria válida (p. ej. +02:00) se decodifica correctamente
+    const zonaValida = Buffer.from(
+      JSON.stringify({
+        f: '2026-10-24',
+        c: '2026-10-24T10:15:30+02:00',
+        p: 'a3f2c891-1234-4567-89ab-cdef01234567',
+      }),
+      'utf8',
+    ).toString('base64url');
+    const dec = decodificarCursor(zonaValida);
+    expect(dec.createdAt).toBe('2026-10-24T10:15:30+02:00');
+  });
+
   it('rechaza cursor con UUID ausente o mal formado', () => {
     const sinUuid = Buffer.from(
       JSON.stringify({
