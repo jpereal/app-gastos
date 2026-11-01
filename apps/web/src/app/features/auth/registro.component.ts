@@ -520,7 +520,7 @@ export class RegistroComponent {
     this.enviando.set(true);
     try {
       await firstValueFrom(this.authService.registrar(datos));
-      await this.router.navigateByUrl('/gastos');
+      await this.router.navigateByUrl('/movimientos');
     } catch (error: unknown) {
       this.errorServidor.set(this.extraerMensajeError(error));
     } finally {

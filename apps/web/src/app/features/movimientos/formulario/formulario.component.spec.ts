@@ -4,13 +4,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Categoria, Gasto, Moneda, UsuarioPerfil } from '@gastos/shared';
+import type { Categoria, Movimiento, Moneda, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import {
   FormularioComponent,
@@ -23,7 +23,6 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   email: 'marta@ejemplo.com',
   nombre: 'Marta',
   apellidos: 'López',
-  codSexo: 1,
   codPais: 'ES',
   codMoneda: 'EUR',
   fechaRegistro: '2026-10-01T10:00:00.000Z',
@@ -36,6 +35,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 1,
     dscCategoria: 'Alimentación',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: 1,
   },
   {
     codCategoria: 20100,
@@ -43,6 +44,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 2,
     dscCategoria: 'Supermercado',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
   {
     codCategoria: 20101,
@@ -50,6 +53,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 3,
     dscCategoria: 'Fruta y verdura',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
 ];
 
@@ -61,13 +66,26 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
   const mockCodMonedaStore = signal<string>('EUR');
   const mockCategorias = signal<readonly Categoria[]>(CATEGORIAS_PRUEBA);
-  const mockCrearGasto = vi.fn().mockResolvedValue({
-    idGasto: 999,
-    dscGasto: 'Panadería',
-    valueGasto: '3.50',
+  const mockCrearMovimiento = vi.fn().mockResolvedValue({
+    codPublico: '11111111-1111-4111-8111-111111111111',
+    tipoMovimiento: 'gasto',
+    dscMovimiento: 'Panadería',
+    valueMovimiento: '3.50',
     codMoneda: 'EUR',
-    fechaGasto: obtenerFechaHoy(),
+    fechaMovimiento: obtenerFechaHoy(),
     codCategoria: 20000,
+    categoria: {
+      codN1: 20000,
+      dscN1: 'Alimentación',
+      codN2: null,
+      dscN2: null,
+      codN3: null,
+      dscN3: null,
+      codIcono: 1,
+      activa: true,
+    },
+    createdAt: '2026-10-01T10:00:00.000Z',
+    updatedAt: '2026-10-01T10:00:00.000Z',
   });
   const mockCargarCatalogos = vi.fn().mockResolvedValue(undefined);
   const mockMostrarExito = vi.fn();
@@ -90,10 +108,10 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
           },
         },
         {
-          provide: GastosStore,
+          provide: MovimientosStore,
           useValue: {
             codMoneda: mockCodMonedaStore,
-            crearGasto: mockCrearGasto,
+            crearMovimiento: mockCrearMovimiento,
           },
         },
         {
@@ -125,7 +143,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   describe('T074 · Formulario de gasto en modo alta', () => {
     it('propone la fecha de hoy por defecto y establece atributo max en el selector (RF-076, RF-077)', () => {
       const hoy = obtenerFechaHoy();
-      expect(component.form.get('fechaGasto')?.value).toBe(hoy);
+      expect(component.form.get('fechaMovimiento')?.value).toBe(hoy);
 
       const el = fixture.nativeElement as HTMLElement;
       const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
@@ -134,12 +152,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
     it('no permite elegir fechas futuras marcando error en el formulario (RF-077)', () => {
       const fechaFutura = '2099-12-31';
-      component.form.patchValue({ fechaGasto: fechaFutura });
-      component.form.get('fechaGasto')?.markAsTouched();
+      component.form.patchValue({ fechaMovimiento: fechaFutura });
+      component.form.get('fechaMovimiento')?.markAsTouched();
       fixture.detectChanges();
 
-      expect(component.form.get('fechaGasto')?.invalid).toBe(true);
-      expect(component.form.get('fechaGasto')?.errors?.['fechaFutura']).toBe(true);
+      expect(component.form.get('fechaMovimiento')?.invalid).toBe(true);
+      expect(component.form.get('fechaMovimiento')?.errors?.['fechaFutura']).toBe(true);
 
       const el = fixture.nativeElement as HTMLElement;
       const errorEl = el.querySelector('[data-testid="error-fecha"]');
@@ -153,8 +171,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       btnCancelar.click();
 
-      expect(mockCrearGasto).not.toHaveBeenCalled();
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(mockCrearMovimiento).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('guarda el gasto correctamente y navega al panel principal (RF-080)', async () => {
@@ -162,21 +180,22 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       component.form.setValue({
         importe: '15,80',
-        dscGasto: 'Cena con amigos',
-        fechaGasto: obtenerFechaHoy(),
+        dscMovimiento: 'Cena con amigos',
+        fechaMovimiento: obtenerFechaHoy(),
         codCategoria: 20000,
       });
 
       await component.guardar();
 
-      expect(mockCrearGasto).toHaveBeenCalledWith({
-        dscGasto: 'Cena con amigos',
-        valueGasto: '15.80',
-        fechaGasto: obtenerFechaHoy(),
+      expect(mockCrearMovimiento).toHaveBeenCalledWith({
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Cena con amigos',
+        valueMovimiento: '15.80',
+        fechaMovimiento: obtenerFechaHoy(),
         codCategoria: 20000,
       });
       expect(mockMostrarExito).toHaveBeenCalled();
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('hereda la moneda del perfil sin mostrar selector de moneda (RF-078)', () => {
@@ -338,17 +357,17 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     it('guardar limpia el importe incompleto antes de validar y envía el valor correcto', async () => {
       component.form.setValue({
         importe: '12,',
-        dscGasto: 'Cena',
-        fechaGasto: obtenerFechaHoy(),
+        dscMovimiento: 'Cena',
+        fechaMovimiento: obtenerFechaHoy(),
         codCategoria: 20000,
       });
 
       await component.guardar();
 
-      expect(mockCrearGasto).toHaveBeenCalledWith({
-        dscGasto: 'Cena',
-        valueGasto: '12',
-        fechaGasto: obtenerFechaHoy(),
+      expect(mockCrearMovimiento).toHaveBeenCalledWith({
+        dscMovimiento: 'Cena',
+        valueMovimiento: '12',
+        fechaMovimiento: obtenerFechaHoy(),
         codCategoria: 20000,
       });
     });
@@ -381,8 +400,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       boton().getAttribute('aria-disabled') === 'true' && boton().classList.contains('opacity-45');
     const valido = () => ({
       importe: '15,80',
-      dscGasto: 'Cena',
-      fechaGasto: obtenerFechaHoy(),
+      dscMovimiento: 'Cena',
+      fechaMovimiento: obtenerFechaHoy(),
       codCategoria: 20000 as number | null,
     });
     const rellenar = (cambios: Partial<ReturnType<typeof valido>> = {}) => {
@@ -403,9 +422,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const casos: [string, Partial<ReturnType<typeof valido>>][] = [
         ['importe vacío', { importe: '' }],
         ['importe cero', { importe: '0' }],
-        ['descripción vacía', { dscGasto: '' }],
+        ['descripción vacía', { dscMovimiento: '' }],
         ['sin categoría', { codCategoria: null }],
-        ['fecha futura', { fechaGasto: '2099-12-31' }],
+        ['fecha futura', { fechaMovimiento: '2099-12-31' }],
       ];
       for (const [nombre, cambios] of casos) {
         rellenar(cambios);
@@ -419,15 +438,15 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     it('pulsarlo estando inactivo no guarda pero marca los errores para enseñar qué falta', () => {
-      rellenar({ importe: '', dscGasto: '' });
+      rellenar({ importe: '', dscMovimiento: '' });
       expect(component.form.controls['importe'].touched).toBe(false);
 
       boton().click();
       fixture.detectChanges();
 
-      expect(mockCrearGasto).not.toHaveBeenCalled();
+      expect(mockCrearMovimiento).not.toHaveBeenCalled();
       expect(component.form.controls['importe'].touched).toBe(true);
-      expect(component.form.controls['dscGasto'].touched).toBe(true);
+      expect(component.form.controls['dscMovimiento'].touched).toBe(true);
       expect(el().querySelector('[data-testid="error-importe"]')).toBeTruthy();
     });
   });
@@ -546,7 +565,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     it('exige descripción no vacía y de máximo 120 caracteres', () => {
-      const controlDesc = component.form.get('dscGasto');
+      const controlDesc = component.form.get('dscMovimiento');
 
       controlDesc?.setValue('');
       expect(controlDesc?.invalid).toBe(true);
@@ -565,8 +584,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     it('marca controles como tocados y muestra mensajes de error en el DOM si se intenta guardar con formulario inválido', async () => {
       component.form.setValue({
         importe: '',
-        dscGasto: '',
-        fechaGasto: obtenerFechaHoy(),
+        dscMovimiento: '',
+        fechaMovimiento: obtenerFechaHoy(),
         codCategoria: null,
       });
 
@@ -577,24 +596,25 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(el.querySelector('[data-testid="error-importe"]')).toBeDefined();
       expect(el.querySelector('[data-testid="error-descripcion"]')).toBeDefined();
       expect(el.querySelector('[data-testid="error-categoria"]')).toBeDefined();
-      expect(mockCrearGasto).not.toHaveBeenCalled();
+      expect(mockCrearMovimiento).not.toHaveBeenCalled();
     });
   });
 
   describe('T080 · Formulario de gasto en modo detalle (RF-090, RF-097)', () => {
     let fixtureDetalle: ComponentFixture<FormularioComponent>;
     let componentDetalle: FormularioComponent;
-    const mockObtenerGastoPorId = vi.fn();
-    const mockActualizarGasto = vi.fn();
-    const mockEliminarGasto = vi.fn();
+    const mockObtenerMovimiento = vi.fn();
+    const mockActualizarMovimiento = vi.fn();
+    const mockEliminarMovimiento = vi.fn();
     const mockConfirmar = vi.fn();
 
-    const GASTO_PRUEBA: Gasto = {
-      idGasto: 101,
-      dscGasto: 'Supermercado semanal',
-      valueGasto: '45.50',
+    const MOVIMIENTO_PRUEBA: Movimiento = {
+      codPublico: '11111111-1111-4111-8111-111111111111',
+      tipoMovimiento: 'gasto',
+      dscMovimiento: 'Supermercado semanal',
+      valueMovimiento: '45.50',
       codMoneda: 'EUR',
-      fechaGasto: '2026-10-10',
+      fechaMovimiento: '2026-10-10',
       codCategoria: 20100,
       categoria: {
         codN1: 20000,
@@ -603,18 +623,20 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         dscN2: 'Supermercado',
         codN3: null,
         dscN3: null,
+        codIcono: 1,
+        activa: true,
       },
       createdAt: '2026-10-10T12:00:00.000Z',
       updatedAt: '2026-10-10T12:00:00.000Z',
     };
 
     beforeEach(async () => {
-      mockObtenerGastoPorId.mockReset();
-      mockObtenerGastoPorId.mockResolvedValue(GASTO_PRUEBA);
-      mockActualizarGasto.mockReset();
-      mockActualizarGasto.mockResolvedValue(GASTO_PRUEBA);
-      mockEliminarGasto.mockReset();
-      mockEliminarGasto.mockResolvedValue(undefined);
+      mockObtenerMovimiento.mockReset();
+      mockObtenerMovimiento.mockResolvedValue(MOVIMIENTO_PRUEBA);
+      mockActualizarMovimiento.mockReset();
+      mockActualizarMovimiento.mockResolvedValue(MOVIMIENTO_PRUEBA);
+      mockEliminarMovimiento.mockReset();
+      mockEliminarMovimiento.mockResolvedValue(undefined);
       mockConfirmar.mockReset();
       mockConfirmar.mockResolvedValue(true);
 
@@ -627,7 +649,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
             provide: ActivatedRoute,
             useValue: {
               snapshot: {
-                paramMap: convertToParamMap({ id: '101' }),
+                paramMap: convertToParamMap({ codPublico: '11111111-1111-4111-8111-111111111111' }),
               },
             },
           },
@@ -638,13 +660,13 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
             },
           },
           {
-            provide: GastosStore,
+            provide: MovimientosStore,
             useValue: {
               codMoneda: mockCodMonedaStore,
-              crearGasto: mockCrearGasto,
-              obtenerGastoPorId: mockObtenerGastoPorId,
-              actualizarGasto: mockActualizarGasto,
-              eliminarGasto: mockEliminarGasto,
+              crearMovimiento: mockCrearMovimiento,
+              obtenerMovimiento: mockObtenerMovimiento,
+              actualizarMovimiento: mockActualizarMovimiento,
+              eliminarMovimiento: mockEliminarMovimiento,
             },
           },
           {
@@ -682,13 +704,13 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
 
-      expect(mockObtenerGastoPorId).toHaveBeenCalledWith(101);
+      expect(mockObtenerMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
       expect(componentDetalle.modo()).toBe('consulta');
       expect(componentDetalle.form.disabled).toBe(true);
       expect(componentDetalle.form.getRawValue()).toEqual({
         importe: '45,50',
-        dscGasto: 'Supermercado semanal',
-        fechaGasto: '2026-10-10',
+        dscMovimiento: 'Supermercado semanal',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
 
@@ -736,7 +758,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
-      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+      mockObtenerMovimiento.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
       const routerLocal = TestBed.inject(Router);
       const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
@@ -744,9 +766,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fixtureDetalle.whenStable();
 
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
+        'El movimiento solicitado no existe o no tienes acceso a él.',
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('redirige y muestra notificación si el identificador de ruta no es un número entero válido (RF-097)', async () => {
@@ -759,12 +781,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
             provide: ActivatedRoute,
             useValue: {
               snapshot: {
-                paramMap: convertToParamMap({ id: 'abc' }),
+                paramMap: convertToParamMap({ codPublico: 'abc' }),
               },
             },
           },
           { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
-          { provide: GastosStore, useValue: { codMoneda: mockCodMonedaStore } },
+          { provide: MovimientosStore, useValue: { codMoneda: mockCodMonedaStore } },
           {
             provide: CatalogosService,
             useValue: {
@@ -792,9 +814,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fix.whenStable();
 
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
+        'El movimiento solicitado no existe o no tienes acceso a él.',
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('activarEdicion con importe de miles muestra el mismo formato que el detalle y sigue siendo válido (BU-005)', async () => {
@@ -802,7 +824,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
 
-      componentDetalle.gastoActual.set({ ...GASTO_PRUEBA, valueGasto: '1234.50' });
+      componentDetalle.movimientoActual.set({ ...MOVIMIENTO_PRUEBA, valueMovimiento: '1234.50' });
       componentDetalle.activarEdicion();
 
       const control = componentDetalle.form.controls['importe'];
@@ -847,11 +869,11 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(boton().getAttribute('aria-disabled')).toBe('true');
       expect(boton().classList.contains('opacity-45')).toBe(true);
 
-      componentDetalle.form.patchValue({ importe: '45,50', dscGasto: '' });
+      componentDetalle.form.patchValue({ importe: '45,50', dscMovimiento: '' });
       fixtureDetalle.detectChanges();
       expect(boton().getAttribute('aria-disabled')).toBe('true');
 
-      componentDetalle.form.patchValue({ dscGasto: 'Supermercado semanal' });
+      componentDetalle.form.patchValue({ dscMovimiento: 'Supermercado semanal' });
       fixtureDetalle.detectChanges();
       expect(boton().hasAttribute('aria-disabled')).toBe(false);
     });
@@ -866,7 +888,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       componentDetalle.form.patchValue({
         importe: '52,30',
-        dscGasto: 'Supermercado ampliado',
+        dscMovimiento: 'Supermercado ampliado',
       });
 
       const routerLocal = TestBed.inject(Router);
@@ -874,14 +896,14 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await componentDetalle.guardar();
 
-      expect(mockActualizarGasto).toHaveBeenCalledWith(101, {
-        dscGasto: 'Supermercado ampliado',
-        valueGasto: '52.30',
-        fechaGasto: '2026-10-10',
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
+        dscMovimiento: 'Supermercado ampliado',
+        valueMovimiento: '52.30',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
-      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(mockMostrarExito).toHaveBeenCalledWith('Movimiento modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('la edición aplica las mismas validaciones que el alta (RF-092)', async () => {
@@ -894,15 +916,15 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       componentDetalle.form.patchValue({
         importe: '0',
-        dscGasto: '',
+        dscMovimiento: '',
       });
 
       await componentDetalle.guardar();
 
-      expect(mockActualizarGasto).not.toHaveBeenCalled();
+      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
       expect(componentDetalle.form.invalid).toBe(true);
       expect(componentDetalle.form.get('importe')?.invalid).toBe(true);
-      expect(componentDetalle.form.get('dscGasto')?.invalid).toBe(true);
+      expect(componentDetalle.form.get('dscMovimiento')?.invalid).toBe(true);
     });
 
     it('cancelar en modo edición restaura los valores originales y vuelve a bloquear los campos en modo consulta', async () => {
@@ -915,7 +937,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       componentDetalle.form.patchValue({
         importe: '999,99',
-        dscGasto: 'Modificación no guardada',
+        dscMovimiento: 'Modificación no guardada',
       });
 
       componentDetalle.cancelar();
@@ -925,11 +947,11 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(componentDetalle.form.disabled).toBe(true);
       expect(componentDetalle.form.getRawValue()).toEqual({
         importe: '45,50',
-        dscGasto: 'Supermercado semanal',
-        fechaGasto: '2026-10-10',
+        dscMovimiento: 'Supermercado semanal',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
-      expect(mockActualizarGasto).not.toHaveBeenCalled();
+      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
     });
 
     it('ofrece eliminar el gasto y solicita confirmación explícita (RF-094, RF-095)', async () => {
@@ -948,14 +970,14 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       expect(mockConfirmar).toHaveBeenCalledWith(
         expect.objectContaining({
-          titulo: '¿Eliminar este gasto?',
+          titulo: '¿Eliminar este movimiento?',
           textoConfirmar: 'Eliminar',
           tipo: 'destructivo',
         }),
       );
-      expect(mockEliminarGasto).toHaveBeenCalledWith(101);
-      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(mockEliminarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
+      expect(mockMostrarExito).toHaveBeenCalledWith('Movimiento eliminado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
     it('no elimina el gasto si el usuario cancela en el diálogo de confirmación (RF-095)', async () => {
@@ -966,35 +988,35 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await componentDetalle.confirmarYEliminar();
 
       expect(mockConfirmar).toHaveBeenCalled();
-      expect(mockEliminarGasto).not.toHaveBeenCalled();
+      expect(mockEliminarMovimiento).not.toHaveBeenCalled();
     });
 
-    it('cargarGasto() distingue 404 (no existe) de otros errores como 500 (fallo de carga) (EM-035)', async () => {
+    it('cargarMovimiento() distingue 404 (no existe) de otros errores como 500 (fallo de carga) (EM-035)', async () => {
       const routerLocal = TestBed.inject(Router);
       const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
       mockMostrarError.mockClear();
-      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+      mockObtenerMovimiento.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
 
-      await componentDetalle.cargarGasto(101);
+      await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
+        'El movimiento solicitado no existe o no tienes acceso a él.',
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
 
       mockMostrarError.mockClear();
-      mockObtenerGastoPorId.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+      mockObtenerMovimiento.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
 
-      await componentDetalle.cargarGasto(101);
+      await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'No se ha podido cargar el gasto. Inténtalo de nuevo.',
+        'No se ha podido cargar el movimiento. Inténtalo de nuevo.',
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['/gastos']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
   });
   describe('Mensajes del servidor y robustez en formulario (EM-035)', () => {
     it('guardar() en alta muestra el mensaje del servidor cuando crearGasto rechaza con 400', async () => {
-      mockCrearGasto.mockRejectedValue(
+      mockCrearMovimiento.mockRejectedValue(
         new HttpErrorResponse({
           status: 400,
           error: {
@@ -1006,8 +1028,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       component.form.patchValue({
         importe: '12,50',
-        dscGasto: 'Café',
-        fechaGasto: '2026-10-10',
+        dscMovimiento: 'Café',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
 
@@ -1019,8 +1041,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     it('doble envío: dos guardar() seguidos sin esperar invocan a crearGasto una sola vez (spec.md §6)', async () => {
-      let resolverCrear!: (g: Gasto) => void;
-      mockCrearGasto.mockImplementation(
+      let resolverCrear!: (g: Movimiento) => void;
+      mockCrearMovimiento.mockImplementation(
         () =>
           new Promise((resolve) => {
             resolverCrear = resolve;
@@ -1029,22 +1051,23 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       component.form.patchValue({
         importe: '12,50',
-        dscGasto: 'Café',
-        fechaGasto: '2026-10-10',
+        dscMovimiento: 'Café',
+        fechaMovimiento: '2026-10-10',
         codCategoria: 20100,
       });
 
       const p1 = component.guardar();
       const p2 = component.guardar();
 
-      expect(mockCrearGasto).toHaveBeenCalledTimes(1);
+      expect(mockCrearMovimiento).toHaveBeenCalledTimes(1);
 
       resolverCrear({
-        idGasto: 1,
-        valueGasto: '12.50',
+        codPublico: '11111111-1111-4111-8111-111111111111',
+        tipoMovimiento: 'gasto',
+        valueMovimiento: '12.50',
         codMoneda: 'EUR',
-        fechaGasto: '2026-10-10',
-        dscGasto: 'Café',
+        fechaMovimiento: '2026-10-10',
+        dscMovimiento: 'Café',
         codCategoria: 20100,
         categoria: {
           codN1: 20000,
@@ -1053,13 +1076,15 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
           dscN2: 'Supermercado',
           codN3: null,
           dscN3: null,
+          codIcono: 1,
+          activa: true,
         },
         createdAt: '2026-10-10T10:00:00.000Z',
         updatedAt: '2026-10-10T10:00:00.000Z',
       });
 
       await Promise.all([p1, p2]);
-      expect(mockCrearGasto).toHaveBeenCalledTimes(1);
+      expect(mockCrearMovimiento).toHaveBeenCalledTimes(1);
     });
   });
 

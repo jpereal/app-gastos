@@ -15,6 +15,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 1,
     dscCategoria: 'Hogar',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: 1,
   },
   {
     codCategoria: 20000,
@@ -22,6 +24,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 1,
     dscCategoria: 'Alimentación',
     orden: 2,
+    tipoMovimiento: 'gasto',
+    codIcono: 2,
   },
   // Nivel 2 (de Alimentación)
   {
@@ -30,6 +34,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 2,
     dscCategoria: 'Supermercado',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
   {
     codCategoria: 20200,
@@ -37,6 +43,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 2,
     dscCategoria: 'Restauración',
     orden: 2,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
   // Nivel 3 (de Supermercado)
   {
@@ -45,6 +53,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 3,
     dscCategoria: 'Fruta y verdura',
     orden: 1,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
   {
     codCategoria: 20102,
@@ -52,6 +62,8 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     nivel: 3,
     dscCategoria: 'Panadería',
     orden: 2,
+    tipoMovimiento: 'gasto',
+    codIcono: null,
   },
 ];
 

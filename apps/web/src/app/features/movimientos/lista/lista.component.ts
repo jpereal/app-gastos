@@ -6,7 +6,7 @@ import {
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
-import type { Gasto } from '@gastos/shared';
+import type { Movimiento } from '@gastos/shared';
 
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
@@ -14,18 +14,18 @@ import { ImportePipe } from '../../../shared/importe.pipe';
 import { obtenerIconoCategoria } from '../categoria-iconos';
 import { FiltrosComponent } from '../filtros/filtros.component';
 import { mensajeDeError } from '../../../shared/errores';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { BuscadorComponent } from './buscador.component';
 import { VacioComponent } from './vacio.component';
 
 /**
- * Componente de lista de gastos (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061).
- * Presenta cada gasto con su icono de categoría de contorno, descripción, categoría e importe (DESIGN.md §8).
+ * Componente de lista de movimientos (T071, T072, T129, RF-040 a RF-043, RF-050, RF-051, RF-061).
+ * Presenta cada movimiento con su icono de categoría de contorno, descripción, categoría e importe (DESIGN.md §8).
  * En estado vacío muestra la bienvenida con búsqueda y filtros deshabilitados (RF-040 a RF-043).
- * Diferencia visualmente el estado sin gastos del estado de búsqueda sin coincidencias (RF-043, RF-059).
+ * Diferencia visualmente el estado sin movimientos del estado de búsqueda sin coincidencias (RF-043, RF-059).
  */
 @Component({
-  selector: 'app-lista-gastos',
+  selector: 'app-lista-movimientos',
   standalone: true,
   imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent],
   template: `
@@ -89,7 +89,7 @@ import { VacioComponent } from './vacio.component';
         <app-buscador (alCerrar)="cerrarBuscador()" />
       }
 
-      <!-- Estados de lista: error, vacía sin gastos, sin coincidencias o con elementos -->
+      <!-- Estados de lista: error, vacía sin movimientos, sin coincidencias o con elementos -->
       @if (error()) {
         <!-- Estado de error al cargar la lista con acción de reintento (C1, DESIGN.md §8) -->
         <div
@@ -109,48 +109,60 @@ import { VacioComponent } from './vacio.component';
           </button>
         </div>
       } @else if (estaVacio()) {
-        <!-- Estado vacío inicial de bienvenida (RF-040 a RF-043, DESIGN.md §8) -->
-        <app-gastos-vacio />
-      } @else if (gastos().length === 0 && tieneFiltrosActivos() && !cargando()) {
-        <!-- Estado de búsqueda o filtro sin resultados: callejón sin salida (RF-043, RF-059, DESIGN.md §8) -->
+        <!-- Estado vacío cuando no hay ningún movimiento registrado (RF-040 a RF-043) -->
+        <app-movimientos-vacio />
+      } @else if (tieneFiltrosActivos() && movimientos().length === 0) {
+        <!-- Estado sin coincidencias cuando hay filtros o búsqueda activos (RF-043, RF-059, DESIGN.md §8) -->
         <div
           class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-12 flex flex-col items-center justify-center text-center"
           data-testid="estado-sin-coincidencias"
         >
+          <div
+            class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-tertiary mb-4"
+            aria-hidden="true"
+          >
+            <svg
+              class="w-8 h-8 stroke-current fill-none stroke-[1.75]"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+              <line x1="8" y1="8" x2="14" y2="14"></line>
+              <line x1="14" y1="8" x2="8" y2="14"></line>
+            </svg>
+          </div>
           <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">
-            Ningún gasto coincide
+            Sin coincidencias
           </h4>
-          <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-4">
-            No se han encontrado gastos que coincidan con la búsqueda o los filtros aplicados.
+          <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed mb-6">
+            No se han encontrado gastos con los filtros o la búsqueda aplicados.
           </p>
           <button
             type="button"
             (click)="limpiarFiltros()"
-            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 font-label-md text-label-md text-primary hover:underline focus:outline-none"
+            class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-space-lg py-space-sm rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
             data-testid="btn-limpiar-filtros"
           >
-            Limpiar filtros
+            Restablecer filtros
           </button>
         </div>
-      } @else if (gastos().length > 0) {
-        <div
-          class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col divide-y divide-surface-container"
-          role="list"
-          data-testid="lista-gastos-contenedor"
-        >
-          @for (gasto of gastos(); track gasto.idGasto) {
+      } @else {
+        <!-- Bloque de lista con movimientos renderizados (RF-050 a RF-053) -->
+        <div class="flex flex-col gap-space-xs" role="feed" aria-busy="false">
+          @for (movimiento of movimientos(); track movimiento.codPublico) {
             <article
-              role="listitem"
-              class="flex items-center px-space-md py-[14px] hover:bg-surface-container-low transition-colors group relative"
-              [attr.data-testid]="'gasto-item-' + gasto.idGasto"
+              class="h-16 px-space-md bg-surface-container-lowest rounded-xl shadow-sm flex items-center justify-between border border-transparent hover:border-surface-container transition-all relative"
+              [attr.data-testid]="'movimiento-item-' + movimiento.codPublico"
             >
-              <!-- Botón principal de navegación al detalle del gasto (RF-061, DESIGN.md §9) -->
+              <!-- Zona pulsable para ver detalle de movimiento (RF-061, RF-136) -->
               <button
                 type="button"
-                (click)="irADetalle(gasto.idGasto)"
+                (click)="irADetalle(movimiento.codPublico)"
                 class="flex-1 min-w-0 flex items-center text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-lg -m-1 p-1"
                 [attr.aria-label]="
-                  'Ver detalle de ' + gasto.dscGasto + ', ' + (gasto.valueGasto | importe: gasto.codMoneda)
+                  'Ver detalle de ' + movimiento.dscMovimiento + ', ' + (movimiento.valueMovimiento | importe: movimiento.codMoneda)
                 "
               >
                 <!-- Círculo de 40px con icono de contorno de categoría (RF-051, DESIGN.md §8, §10) -->
@@ -163,17 +175,17 @@ import { VacioComponent } from './vacio.component';
                     viewBox="0 0 24 24"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    [innerHTML]="sanitizarSvg(gasto.categoria.codN1)"
+                    [innerHTML]="sanitizarSvg(movimiento.categoria.codN1)"
                   ></svg>
                 </div>
 
                 <!-- Descripción y categoría jerárquica -->
                 <div class="flex-1 min-w-0 mx-space-sm">
                   <p class="font-body-md text-body-md font-medium text-on-surface truncate">
-                    {{ gasto.dscGasto }}
+                    {{ movimiento.dscMovimiento }}
                   </p>
                   <p class="font-body-sm text-body-sm text-tertiary truncate">
-                    {{ descripcionCategoria(gasto) }}
+                    {{ descripcionCategoria(movimiento) }}
                   </p>
                 </div>
 
@@ -181,7 +193,7 @@ import { VacioComponent } from './vacio.component';
                 <span
                   class="font-numeric-md text-numeric-md font-semibold text-on-surface shrink-0 tabular-nums ml-2"
                 >
-                  {{ gasto.valueGasto | importe: gasto.codMoneda }}
+                  {{ movimiento.valueMovimiento | importe: movimiento.codMoneda }}
                 </span>
               </button>
 
@@ -189,11 +201,11 @@ import { VacioComponent } from './vacio.component';
               <div class="relative shrink-0">
                 <button
                   type="button"
-                  (click)="alternarMenuAcciones(gasto.idGasto, $event)"
+                  (click)="alternarMenuAcciones(movimiento.codPublico, $event)"
                   aria-label="Acciones de gasto"
-                  [attr.aria-expanded]="menuAbiertoId() === gasto.idGasto"
+                  [attr.aria-expanded]="menuAbiertoCodPublico() === movimiento.codPublico"
                   class="w-11 h-11 -mr-2 ml-1 flex items-center justify-center text-tertiary hover:text-on-surface hover:bg-surface-container rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-                  [attr.data-testid]="'btn-acciones-' + gasto.idGasto"
+                  [attr.data-testid]="'btn-acciones-' + movimiento.codPublico"
                 >
                   <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                     <circle cx="12" cy="5" r="1.5"></circle>
@@ -202,7 +214,7 @@ import { VacioComponent } from './vacio.component';
                   </svg>
                 </button>
 
-                @if (menuAbiertoId() === gasto.idGasto) {
+                @if (menuAbiertoCodPublico() === movimiento.codPublico) {
                   <!-- Capa invisible para cerrar el menú con clic fuera (accesible con dedo y ratón) -->
                   <div
                     class="fixed inset-0 z-10"
@@ -215,9 +227,9 @@ import { VacioComponent } from './vacio.component';
                   >
                     <button
                       type="button"
-                      (click)="confirmarYEliminar(gasto, $event)"
+                      (click)="confirmarYEliminar(movimiento, $event)"
                       class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-error hover:bg-error-container/20 text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-error-container/20"
-                      [attr.data-testid]="'btn-eliminar-accion-' + gasto.idGasto"
+                      [attr.data-testid]="'btn-eliminar-accion-' + movimiento.codPublico"
                     >
                       <svg
                         class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
@@ -261,17 +273,17 @@ import { VacioComponent } from './vacio.component';
 })
 export class ListaComponent {
   private readonly router = inject(Router);
-  private readonly gastosStore = inject(GastosStore);
+  private readonly movimientosStore = inject(MovimientosStore);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly confirmService = inject(ConfirmService);
   private readonly notificacionService = inject(NotificacionService);
   private readonly importePipe = new ImportePipe();
 
-  readonly menuAbiertoId = signal<number | null>(null);
+  readonly menuAbiertoCodPublico = signal<string | null>(null);
   readonly mostrarFiltros = signal<boolean>(false);
   readonly buscadorVisible = signal<boolean>(false);
 
-  readonly busqueda = this.gastosStore.busqueda;
+  readonly busqueda = this.movimientosStore.busqueda;
 
   busquedaActiva(): boolean {
     return this.busqueda().trim().length > 0;
@@ -286,22 +298,22 @@ export class ListaComponent {
     this.buscadorVisible.set(false);
   }
 
-  readonly gastos = this.gastosStore.gastos;
+  readonly movimientos = this.movimientosStore.movimientos;
 
-  readonly cargando = this.gastosStore.cargando;
-  readonly tieneMas = this.gastosStore.tieneMas;
-  readonly estaVacio = this.gastosStore.estaVacio;
-  readonly tieneFiltrosActivos = this.gastosStore.tieneFiltrosActivos;
-  readonly error = this.gastosStore.error;
+  readonly cargando = this.movimientosStore.cargando;
+  readonly tieneMas = this.movimientosStore.tieneMas;
+  readonly estaVacio = this.movimientosStore.estaVacio;
+  readonly tieneFiltrosActivos = this.movimientosStore.tieneFiltrosActivos;
+  readonly error = this.movimientosStore.error;
 
   reintentar(): void {
-    void this.gastosStore.reintentarPrimerBloque();
+    void this.movimientosStore.reintentarPrimerBloque();
   }
 
   limpiarFiltros(): void {
     this.mostrarFiltros.set(false);
     this.buscadorVisible.set(false);
-    void this.gastosStore.limpiarFiltros();
+    void this.movimientosStore.limpiarFiltros();
   }
 
   abrirFiltros(): void {
@@ -313,19 +325,19 @@ export class ListaComponent {
     this.mostrarFiltros.set(false);
   }
 
-  irADetalle(idGasto: number): void {
-    void this.router.navigate(['/gastos', idGasto]);
+  irADetalle(codPublico: string): void {
+    void this.router.navigate(['/movimientos', codPublico]);
   }
 
   cargarSiguienteBloque(): void {
-    void this.gastosStore.cargarSiguienteBloque();
+    void this.movimientosStore.cargarSiguienteBloque();
   }
 
-  descripcionCategoria(gasto: Gasto): string {
+  descripcionCategoria(movimiento: Movimiento): string {
     return (
-      gasto.categoria.dscN3 ??
-      gasto.categoria.dscN2 ??
-      gasto.categoria.dscN1 ??
+      movimiento.categoria.dscN3 ??
+      movimiento.categoria.dscN2 ??
+      movimiento.categoria.dscN1 ??
       'Sin categoría'
     );
   }
@@ -335,31 +347,31 @@ export class ListaComponent {
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 
-  alternarMenuAcciones(idGasto: number, event: MouseEvent): void {
+  alternarMenuAcciones(codPublico: string, event: MouseEvent): void {
     event.stopPropagation();
-    if (this.menuAbiertoId() === idGasto) {
-      this.menuAbiertoId.set(null);
+    if (this.menuAbiertoCodPublico() === codPublico) {
+      this.menuAbiertoCodPublico.set(null);
     } else {
-      this.menuAbiertoId.set(idGasto);
+      this.menuAbiertoCodPublico.set(codPublico);
     }
   }
 
   cerrarMenuAcciones(): void {
-    this.menuAbiertoId.set(null);
+    this.menuAbiertoCodPublico.set(null);
   }
 
-  async confirmarYEliminar(gasto: Gasto, event: MouseEvent): Promise<void> {
+  async confirmarYEliminar(movimiento: Movimiento, event: MouseEvent): Promise<void> {
     event.stopPropagation();
-    this.menuAbiertoId.set(null);
+    this.menuAbiertoCodPublico.set(null);
 
     const importeFormateado = this.importePipe.transform(
-      gasto.valueGasto,
-      gasto.codMoneda,
+      movimiento.valueMovimiento,
+      movimiento.codMoneda,
     );
 
     const confirmado = await this.confirmService.confirmar({
       titulo: '¿Eliminar este gasto?',
-      mensaje: `Se borrará «${gasto.dscGasto}» de ${importeFormateado}. No podrás recuperarlo.`,
+      mensaje: `Se borrará «${movimiento.dscMovimiento}» de ${importeFormateado}. No podrás recuperarlo.`,
       textoConfirmar: 'Eliminar',
       textoCancelar: 'Cancelar',
       tipo: 'destructivo',
@@ -368,7 +380,7 @@ export class ListaComponent {
     if (!confirmado) return;
 
     try {
-      await this.gastosStore.eliminarGasto(gasto.idGasto);
+      await this.movimientosStore.eliminarMovimiento(movimiento.codPublico);
       this.notificacionService.mostrarExito('Gasto eliminado correctamente');
     } catch (error) {
       this.notificacionService.mostrarError(

@@ -3,17 +3,27 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { firstValueFrom } from 'rxjs';
 
 import type {
-  Gasto,
-  GastoActualizacion,
-  GastoEntrada,
-  GastosFiltrosEntrada,
-  ListaGastos,
+  ListaMovimientos,
   ModoAgrupacion,
+  Movimiento,
+  MovimientoActualizacion,
+  MovimientoEntrada,
   Resumen,
+  TipoMovimiento,
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
 import { obtenerFechaHoy } from '../../shared/fechas';
+
+export interface MovimientosFiltrosEntrada {
+  busqueda?: string;
+  tipo?: TipoMovimiento;
+  categoria_n1?: number | null;
+  categoria_n2?: number | null;
+  categoria_n3?: number | null;
+  desde?: string | null;
+  hasta?: string | null;
+}
 
 /**
  * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
@@ -56,12 +66,12 @@ export function sumarCadenasImporte(a: string, b: string): string {
 }
 
 /**
- * Almacén de estado para gastos e indicadores del panel (T069, RF-030 a RF-035, RF-050 a RF-053).
+ * Almacén de estado para movimientos e indicadores del panel (T069, T129, RF-030 a RF-035, RF-050 a RF-053).
  * Implementado con Signals y servicios sin librerías externas de estado (CONVENTIONS.md §7).
  * Los indicadores se recalculan obligatoriamente tras cada escritura (RF-033).
  */
 @Injectable({ providedIn: 'root' })
-export class GastosStore {
+export class MovimientosStore {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = inject(API_BASE_URL);
   private readonly authService = inject(AuthService);
@@ -74,7 +84,7 @@ export class GastosStore {
   });
 
   // Estado de lista y paginación
-  private readonly gastosInterno = signal<readonly Gasto[]>([]);
+  private readonly movimientosInterno = signal<readonly Movimiento[]>([]);
   private readonly totalInterno = signal<number>(0);
   private readonly desplazamientoInterno = signal<number>(0);
   private readonly limiteInterno = signal<number>(20);
@@ -102,7 +112,7 @@ export class GastosStore {
   private generacionResumen = 0;
 
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
-  readonly gastos = this.gastosInterno.asReadonly();
+  readonly movimientos = this.movimientosInterno.asReadonly();
   readonly total = this.totalInterno.asReadonly();
   readonly desplazamiento = this.desplazamientoInterno.asReadonly();
   readonly limite = this.limiteInterno.asReadonly();
@@ -124,7 +134,7 @@ export class GastosStore {
 
   // Estados derivados
   readonly tieneMas = computed(
-    () => this.gastosInterno().length < this.totalInterno(),
+    () => this.movimientosInterno().length < this.totalInterno(),
   );
 
   readonly tieneFiltrosActivos = computed(() => {
@@ -149,7 +159,6 @@ export class GastosStore {
 
   /**
    * Carga el resumen de acumulados anual y mensual para el año en curso (RF-030 a RF-033).
-   * La V1 lo resuelve en una única petición con agrupar=mes.
    * Si la llamada falla, expone el error en errorResumen sin falsear los indicadores con 0.00 (H-01).
    */
   async cargarResumen(): Promise<void> {
@@ -170,7 +179,7 @@ export class GastosStore {
         .set('agrupar', modo);
 
       const resumen = await firstValueFrom(
-        this.http.get<Resumen>(`${this.apiBaseUrl}/gastos/resumen`, { params }),
+        this.http.get<Resumen>(`${this.apiBaseUrl}/movimientos/resumen`, { params }),
       );
 
       if (generacion !== this.generacionResumen) return;
@@ -185,19 +194,18 @@ export class GastosStore {
 
       // Suma exacta sin coma flotante de todos los periodos del año (Principio III)
       const totalAnio = resumen.periodos.reduce(
-        (acumulado, p) => sumarCadenasImporte(acumulado, p.total),
+        (acumulado, p) => sumarCadenasImporte(acumulado, p.gastos ?? p.total ?? '0.00'),
         '0.00',
       );
       this.acumuladoAnioInterno.set(totalAnio);
 
-      // Periodo correspondiente al mes actual (si no hay gastos en este mes, 0.00 por RF-032)
+      // Periodo correspondiente al mes actual (si no hay movimientos en este mes, 0.00 por RF-032)
       const periodoMes = resumen.periodos.find(
         (p) => p.periodo === mesActualKey,
       );
-      this.acumuladoMesInterno.set(periodoMes ? periodoMes.total : '0.00');
+      this.acumuladoMesInterno.set(periodoMes ? (periodoMes.gastos ?? periodoMes.total ?? '0.00') : '0.00');
     } catch {
       if (generacion !== this.generacionResumen) return;
-      // H-01: No falsear con 0.00; exponer error observable para permitir al usuario reintentar
       this.errorResumenInterno.set('No se han podido cargar los indicadores.');
     } finally {
       if (generacion === this.generacionResumen) {
@@ -214,7 +222,7 @@ export class GastosStore {
   }
 
   /**
-   * Carga el primer bloque de 20 gastos aplicando los filtros activos (RF-050, RF-052).
+   * Carga el primer bloque de 20 movimientos aplicando los filtros activos (RF-050, RF-052).
    */
   async cargarPrimerBloque(): Promise<void> {
     const generacion = ++this.generacionLista;
@@ -224,17 +232,17 @@ export class GastosStore {
     try {
       const params = this.construirParamsConsulta(0, this.limiteInterno());
       const respuesta = await firstValueFrom(
-        this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
+        this.http.get<ListaMovimientos>(`${this.apiBaseUrl}/movimientos`, { params }),
       );
 
       if (generacion !== this.generacionLista) return;
 
-      this.gastosInterno.set(respuesta.datos);
-      this.totalInterno.set(respuesta.total);
+      this.movimientosInterno.set(respuesta.datos);
+      this.totalInterno.set(respuesta.total ?? respuesta.datos.length);
       this.desplazamientoInterno.set(0);
     } catch {
       if (generacion !== this.generacionLista) return;
-      this.errorInterno.set('No se han podido cargar los gastos.');
+      this.errorInterno.set('No se han podido cargar los movimientos.');
     } finally {
       if (generacion === this.generacionLista) {
         this.cargandoInterno.set(false);
@@ -243,14 +251,14 @@ export class GastosStore {
   }
 
   /**
-   * Permite reintentar la carga del primer bloque de gastos tras un fallo de red o del servidor (C1).
+   * Permite reintentar la carga del primer bloque de movimientos tras un fallo de red o del servidor.
    */
   reintentarPrimerBloque(): Promise<void> {
     return this.cargarPrimerBloque();
   }
 
   /**
-   * Carga el siguiente bloque de 20 gastos anexándolo a la lista actual (RF-053).
+   * Carga el siguiente bloque de 20 movimientos anexándolo a la lista actual (RF-053).
    */
   async cargarSiguienteBloque(): Promise<void> {
     if (this.cargandoInterno() || !this.tieneMas()) {
@@ -268,13 +276,13 @@ export class GastosStore {
         this.limiteInterno(),
       );
       const respuesta = await firstValueFrom(
-        this.http.get<ListaGastos>(`${this.apiBaseUrl}/gastos`, { params }),
+        this.http.get<ListaMovimientos>(`${this.apiBaseUrl}/movimientos`, { params }),
       );
 
       if (generacion !== this.generacionLista) return;
 
-      this.gastosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
-      this.totalInterno.set(respuesta.total);
+      this.movimientosInterno.update((actuales) => [...actuales, ...respuesta.datos]);
+      this.totalInterno.set(respuesta.total ?? (this.movimientosInterno().length));
       this.desplazamientoInterno.set(siguienteDesplazamiento);
     } catch {
       if (generacion !== this.generacionLista) return;
@@ -287,19 +295,18 @@ export class GastosStore {
   }
 
   /**
-   * Registra un nuevo gasto y recalcula de inmediato los indicadores y la lista (RF-033, RF-066).
+   * Registra un nuevo movimiento y recalcula de inmediato los indicadores y la lista (RF-033, RF-066).
    */
-  async crearGasto(entrada: GastoEntrada): Promise<Gasto> {
+  async crearMovimiento(entrada: MovimientoEntrada): Promise<Movimiento> {
     const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
     try {
       const nuevo = await firstValueFrom(
-        this.http.post<Gasto>(`${this.apiBaseUrl}/gastos`, entrada),
+        this.http.post<Movimiento>(`${this.apiBaseUrl}/movimientos`, entrada),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
@@ -315,28 +322,27 @@ export class GastosStore {
   }
 
   /**
-   * Obtiene el detalle de un gasto por identificador desde la API (RF-090).
+   * Obtiene el detalle de un movimiento por su código público desde la API (RF-090, RF-136).
    */
-  async obtenerGastoPorId(id: number): Promise<Gasto> {
+  async obtenerMovimientoPorCodPublico(codPublico: string): Promise<Movimiento> {
     return firstValueFrom(
-      this.http.get<Gasto>(`${this.apiBaseUrl}/gastos/${id}`),
+      this.http.get<Movimiento>(`${this.apiBaseUrl}/movimientos/${codPublico}`),
     );
   }
 
   /**
-   * Actualiza un gasto existente y recalcula de inmediato los indicadores y la lista (RF-033, RF-066, RF-091, RF-092).
+   * Actualiza un movimiento existente y recalcula de inmediato los indicadores y la lista (RF-033, RF-066, RF-091, RF-092, RF-136).
    */
-  async actualizarGasto(id: number, cambios: GastoActualizacion): Promise<Gasto> {
+  async actualizarMovimiento(codPublico: string, cambios: MovimientoActualizacion): Promise<Movimiento> {
     const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
     try {
       const actualizado = await firstValueFrom(
-        this.http.patch<Gasto>(`${this.apiBaseUrl}/gastos/${id}`, cambios),
+        this.http.patch<Movimiento>(`${this.apiBaseUrl}/movimientos/${codPublico}`, cambios),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
@@ -352,19 +358,18 @@ export class GastosStore {
   }
 
   /**
-   * Elimina un gasto existente y recalcula de inmediato los indicadores y la lista (RF-066, RF-094 a RF-096).
+   * Elimina un movimiento existente y recalcula de inmediato los indicadores y la lista (RF-066, RF-094 a RF-096, RF-136).
    */
-  async eliminarGasto(id: number): Promise<void> {
+  async eliminarMovimiento(codPublico: string): Promise<void> {
     const generacionResumenInicial = this.generacionResumen;
     const generacionInicial = this.generacionLista;
     let generacionRecarga: number | null = null;
     this.cargandoInterno.set(true);
     try {
       await firstValueFrom(
-        this.http.delete<void>(`${this.apiBaseUrl}/gastos/${id}`),
+        this.http.delete<void>(`${this.apiBaseUrl}/movimientos/${codPublico}`),
       );
 
-      // RF-066 (H-07): Descartar los filtros y la búsqueda, y recargar indicadores y lista si la sesión sigue activa (R-7)
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
         await this.reiniciarListaEIndicadores();
@@ -384,7 +389,7 @@ export class GastosStore {
     ++this.generacionLista;
     ++this.generacionResumen;
 
-    this.gastosInterno.set([]);
+    this.movimientosInterno.set([]);
     this.totalInterno.set(0);
     this.desplazamientoInterno.set(0);
     this.cargandoInterno.set(false);
@@ -418,7 +423,7 @@ export class GastosStore {
   /**
    * Actualiza los filtros activos y reinicia la paginación al primer bloque (RF-057).
    */
-  establecerFiltros(filtros: GastosFiltrosEntrada): Promise<void> {
+  establecerFiltros(filtros: MovimientosFiltrosEntrada): Promise<void> {
     if (filtros.busqueda !== undefined) {
       this.busquedaInterno.set(filtros.busqueda ?? '');
     }

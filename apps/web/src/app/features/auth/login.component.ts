@@ -256,7 +256,7 @@ export class LoginComponent {
           password,
         }),
       );
-      await this.router.navigateByUrl('/gastos');
+      await this.router.navigateByUrl('/movimientos');
     } catch (error: unknown) {
       this.errorServidor.set(this.extraerMensajeError(error));
     } finally {

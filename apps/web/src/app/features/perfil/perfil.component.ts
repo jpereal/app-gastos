@@ -178,7 +178,7 @@ export class PerfilComponent implements OnInit {
   }
 
   volver(): void {
-    void this.router.navigate(['/gastos']);
+    void this.router.navigate(['/movimientos']);
   }
 
   iniciarEdicion(): void {

@@ -2,12 +2,12 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * Componente de estado vacío cuando el usuario no tiene ningún gasto registrado (T072, RF-040 a RF-043).
+ * Componente de estado vacío cuando el usuario no tiene ningún movimiento registrado (T072, T129, RF-040 a RF-043).
  * Muestra mensaje de bienvenida cálido e ilustración geométrica escandinava (DESIGN.md §8).
  * Visualmente diferenciado del estado 'sin coincidencias' de filtros (RF-043).
  */
 @Component({
-  selector: 'app-gastos-vacio',
+  selector: 'app-movimientos-vacio',
   standalone: true,
   imports: [RouterLink],
   template: `
@@ -67,9 +67,9 @@ import { RouterLink } from '@angular/router';
         Empieza por tu primer gasto y verás aquí el resumen detallado.
       </p>
 
-      <!-- Acción destacada de alta de gasto (RF-042) -->
+      <!-- Acción destacada de alta de movimiento (RF-042) -->
       <a
-        routerLink="/gastos/nuevo"
+        routerLink="/movimientos/nuevo"
         class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-space-lg py-space-sm rounded-xl bg-primary text-on-primary font-label-md text-label-md transition-transform active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         data-testid="btn-anadir-primer-gasto"
       >

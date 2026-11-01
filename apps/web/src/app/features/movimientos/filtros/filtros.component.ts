@@ -13,7 +13,7 @@ import type { Categoria } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { filtrarCategoriasPorPadre } from '../categoria-iconos';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 
 /**
  * Panel de filtros en hoja inferior (bottom sheet) (T088, RF-055, RF-063).
@@ -28,7 +28,7 @@ import { GastosStore } from '../gastos.store';
 })
 export class FiltrosComponent implements OnInit {
   private readonly catalogosService = inject(CatalogosService);
-  private readonly gastosStore = inject(GastosStore);
+  private readonly movimientosStore = inject(MovimientosStore);
 
   readonly alCerrar = output<void>();
 
@@ -70,12 +70,12 @@ export class FiltrosComponent implements OnInit {
   ngOnInit(): void {
     // Inicializar controles con los filtros vigentes en el store
     this.form.patchValue({
-      desde: this.gastosStore.desde() ?? '',
-      hasta: this.gastosStore.hasta() ?? '',
+      desde: this.movimientosStore.desde() ?? '',
+      hasta: this.movimientosStore.hasta() ?? '',
     });
-    this.codN1.set(this.gastosStore.categoriaN1());
-    this.codN2.set(this.gastosStore.categoriaN2());
-    this.codN3.set(this.gastosStore.categoriaN3());
+    this.codN1.set(this.movimientosStore.categoriaN1());
+    this.codN2.set(this.movimientosStore.categoriaN2());
+    this.codN3.set(this.movimientosStore.categoriaN3());
   }
 
   @HostListener('document:keydown.escape')
@@ -123,7 +123,7 @@ export class FiltrosComponent implements OnInit {
     const desde = this.form.controls.desde.value?.trim() || null;
     const hasta = this.form.controls.hasta.value?.trim() || null;
 
-    await this.gastosStore.establecerFiltros({
+    await this.movimientosStore.establecerFiltros({
       desde,
       hasta,
       categoria_n1: this.codN1(),

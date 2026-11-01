@@ -11,7 +11,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { Gasto, GastoActualizacion, GastoEntrada } from '@gastos/shared';
+import type { Movimiento, MovimientoActualizacion, MovimientoEntrada } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
@@ -23,7 +23,7 @@ import { ImportePipe } from '../../../shared/importe.pipe';
 import { debeMostrarError } from '../../../shared/validacion';
 import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 
 /**
  * Expresión regular que admite importes enteros o decimales con coma o punto, hasta 6 decimales.
@@ -132,14 +132,16 @@ export function validadorImporteMayorQueCero(control: AbstractControl): Validati
 
 export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
- * Formulario de gasto con tres modos de operación (alta, consulta y edición) (RF-070 a RF-080, RF-090 a RF-093).
+ * Formulario de movimiento con tres modos de operación (alta, consulta y edición) (T129, RF-070 a RF-080, RF-090 a RF-093, RF-136).
  * - En modo alta: campos vacíos, fecha hoy, validaciones de alta y botón "Guardar gasto".
- * - En modo consulta: campos cargados por identificador, bloqueados para evitar modificaciones accidentales y botón "Editar" (RF-090).
+ * - En modo consulta: campos cargados por identificador público (codPublico UUID), bloqueados y botón "Editar" (RF-090, RF-136).
  * - En modo edición: campos desbloqueados, validaciones de alta y botón "Guardar cambios" (RF-091, RF-092).
  */
 @Component({
-  selector: 'app-gasto-formulario',
+  selector: 'app-movimiento-formulario',
   standalone: true,
   imports: [ReactiveFormsModule, CategoriaSelectorComponent, FocoCampoDirective],
   template: `
@@ -287,7 +289,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                   id="campo-descripcion"
                   type="text"
                   maxlength="120"
-                  formControlName="dscGasto"
+                  formControlName="dscMovimiento"
                   placeholder="¿En qué has gastado?"
                   [readOnly]="modo() === 'consulta'"
                   class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none disabled:cursor-default"
@@ -329,7 +331,7 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
                   id="campo-fecha"
                   type="date"
                   [max]="fechaHoy"
-                  formControlName="fechaGasto"
+                  formControlName="fechaMovimiento"
                   [readOnly]="modo() === 'consulta'"
                   class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-none cursor-pointer disabled:cursor-default"
                   data-testid="input-fecha"
@@ -431,7 +433,7 @@ export class FormularioComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly gastosStore = inject(GastosStore);
+  private readonly movimientosStore = inject(MovimientosStore);
   private readonly authService = inject(AuthService);
   private readonly catalogosService = inject(CatalogosService);
   private readonly notificacionService = inject(NotificacionService);
@@ -443,8 +445,8 @@ export class FormularioComponent implements OnInit {
   }
 
   readonly modo = signal<ModoFormulario>('alta');
-  readonly idGasto = signal<number | null>(null);
-  readonly gastoActual = signal<Gasto | null>(null);
+  readonly codPublico = signal<string | null>(null);
+  readonly movimientoActual = signal<Movimiento | null>(null);
   /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
   readonly intentoEnvio = signal(false);
   /** Aviso inmediato cuando se descarta lo que se intenta escribir en el importe (BU-006). */
@@ -468,7 +470,7 @@ export class FormularioComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, validadorImporteMayorQueCero],
     }),
-    dscGasto: new FormControl<string>('', {
+    dscMovimiento: new FormControl<string>('', {
       nonNullable: true,
       validators: [
         Validators.required,
@@ -476,7 +478,7 @@ export class FormularioComponent implements OnInit {
         Validators.pattern(/^(?!\s*$).+/),
       ],
     }),
-    fechaGasto: new FormControl<string>(obtenerFechaHoy(), {
+    fechaMovimiento: new FormControl<string>(obtenerFechaHoy(), {
       nonNullable: true,
       validators: [Validators.required, validadorFechaNoFutura],
     }),
@@ -485,12 +487,12 @@ export class FormularioComponent implements OnInit {
     }),
   });
 
-  // Símbolo de la moneda: conserva la del gasto si existe (RN-008), o la del usuario/almacén
+  // Símbolo de la moneda: conserva la del movimiento si existe (RN-008), o la del usuario/almacén
   readonly simboloMoneda = computed<string>(() => {
     const cod =
-      this.gastoActual()?.codMoneda ??
+      this.movimientoActual()?.codMoneda ??
       this.authService.usuarioActual()?.codMoneda ??
-      this.gastosStore.codMoneda();
+      this.movimientosStore.codMoneda();
     const monedaEncontrada = this.catalogosService.monedas().find((m) => m.codMoneda === cod);
     return monedaEncontrada?.simbolo ?? cod;
   });
@@ -498,33 +500,31 @@ export class FormularioComponent implements OnInit {
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
 
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam !== null) {
-      const esEnteroValido = /^\d+$/.test(idParam) && parseInt(idParam, 10) > 0;
-      if (!esEnteroValido) {
+    const param = this.route.snapshot.paramMap.get('codPublico') ?? this.route.snapshot.paramMap.get('id');
+    if (param !== null) {
+      if (!UUID_REGEX.test(param)) {
         this.notificacionService.mostrarError(
           'El gasto solicitado no existe o no tienes acceso a él.',
         );
-        void this.router.navigate(['/gastos']);
+        void this.router.navigate(['/movimientos']);
         return;
       }
-      const id = parseInt(idParam, 10);
-      this.idGasto.set(id);
+      this.codPublico.set(param);
       this.modo.set('consulta');
-      void this.cargarGasto(id);
+      void this.cargarMovimiento(param);
     }
   }
 
-  async cargarGasto(id: number): Promise<void> {
+  async cargarMovimiento(codPublico: string): Promise<void> {
     this.cargandoDetalle.set(true);
     try {
-      const gasto = await this.gastosStore.obtenerGastoPorId(id);
-      this.gastoActual.set(gasto);
+      const movimiento = await this.movimientosStore.obtenerMovimientoPorCodPublico(codPublico);
+      this.movimientoActual.set(movimiento);
       this.form.patchValue({
-        importe: ImportePipe.formatearCifra(gasto.valueGasto),
-        dscGasto: gasto.dscGasto,
-        fechaGasto: gasto.fechaGasto,
-        codCategoria: gasto.codCategoria,
+        importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
+        dscMovimiento: movimiento.dscMovimiento,
+        fechaMovimiento: movimiento.fechaMovimiento,
+        codCategoria: movimiento.codCategoria,
       });
       this.form.disable();
     } catch (error) {
@@ -537,7 +537,7 @@ export class FormularioComponent implements OnInit {
           'No se ha podido cargar el gasto. Inténtalo de nuevo.',
         );
       }
-      void this.router.navigate(['/gastos']);
+      void this.router.navigate(['/movimientos']);
     } finally {
       this.cargandoDetalle.set(false);
     }
@@ -545,11 +545,11 @@ export class FormularioComponent implements OnInit {
 
   activarEdicion(): void {
     this.modo.set('edicion');
-    const gasto = this.gastoActual();
-    if (gasto) {
+    const movimiento = this.movimientoActual();
+    if (movimiento) {
       this.form.patchValue({
         // Mismo formato que el detalle (1.234,56): el validador admite el punto de millares (BU-005)
-        importe: ImportePipe.formatearCifra(gasto.valueGasto),
+        importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
       });
     }
     this.form.enable();
@@ -557,13 +557,13 @@ export class FormularioComponent implements OnInit {
 
   cancelar(): void {
     if (this.modo() === 'edicion') {
-      const gasto = this.gastoActual();
-      if (gasto) {
+      const movimiento = this.movimientoActual();
+      if (movimiento) {
         this.form.patchValue({
-          importe: ImportePipe.formatearCifra(gasto.valueGasto),
-          dscGasto: gasto.dscGasto,
-          fechaGasto: gasto.fechaGasto,
-          codCategoria: gasto.codCategoria,
+          importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
+          dscMovimiento: movimiento.dscMovimiento,
+          fechaMovimiento: movimiento.fechaMovimiento,
+          codCategoria: movimiento.codCategoria,
         });
         this.form.disable();
         this.intentoEnvio.set(false);
@@ -571,19 +571,19 @@ export class FormularioComponent implements OnInit {
         return;
       }
     }
-    void this.router.navigate(['/gastos']);
+    void this.router.navigate(['/movimientos']);
   }
 
   async confirmarYEliminar(): Promise<void> {
-    const gasto = this.gastoActual();
-    const id = this.idGasto();
-    if (!gasto || !id) return;
+    const movimiento = this.movimientoActual();
+    const codPublico = this.codPublico();
+    if (!movimiento || !codPublico) return;
 
-    const importeFormateado = this.importePipe.transform(gasto.valueGasto, gasto.codMoneda);
+    const importeFormateado = this.importePipe.transform(movimiento.valueMovimiento, movimiento.codMoneda);
 
     const confirmado = await this.confirmService.confirmar({
       titulo: '¿Eliminar este gasto?',
-      mensaje: `Se borrará «${gasto.dscGasto}» de ${importeFormateado}. No podrás recuperarlo.`,
+      mensaje: `Se borrará «${movimiento.dscMovimiento}» de ${importeFormateado}. No podrás recuperarlo.`,
       textoConfirmar: 'Eliminar',
       textoCancelar: 'Cancelar',
       tipo: 'destructivo',
@@ -592,9 +592,9 @@ export class FormularioComponent implements OnInit {
     if (!confirmado) return;
 
     try {
-      await this.gastosStore.eliminarGasto(id);
+      await this.movimientosStore.eliminarMovimiento(codPublico);
       this.notificacionService.mostrarExito('Gasto eliminado correctamente');
-      void this.router.navigate(['/gastos']);
+      void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
         mensajeDeError(error, 'No se ha podido eliminar el gasto. Inténtalo de nuevo.'),
@@ -692,12 +692,12 @@ export class FormularioComponent implements OnInit {
   }
 
   descripcionTocadaYConError(): boolean {
-    const c = this.form.get('dscGasto');
+    const c = this.form.get('dscMovimiento');
     return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
   fechaTocadaYConError(): boolean {
-    const c = this.form.get('fechaGasto');
+    const c = this.form.get('fechaMovimiento');
     return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
@@ -735,29 +735,29 @@ export class FormularioComponent implements OnInit {
       return;
     }
 
-    const { importe, dscGasto, fechaGasto, codCategoria } = this.form.getRawValue();
-    const valueGasto = normalizarImporteCadena(importe);
+    const { importe, dscMovimiento, fechaMovimiento, codCategoria } = this.form.getRawValue();
+    const valueMovimiento = normalizarImporteCadena(importe);
 
     this.guardando.set(true);
 
     if (this.modo() === 'edicion') {
-      const id = this.idGasto();
-      if (!id) {
+      const codPublico = this.codPublico();
+      if (!codPublico) {
         this.guardando.set(false);
         return;
       }
 
-      const cambios: GastoActualizacion = {
-        dscGasto: dscGasto.trim(),
-        valueGasto,
-        fechaGasto,
+      const cambios: MovimientoActualizacion = {
+        dscMovimiento: dscMovimiento.trim(),
+        valueMovimiento,
+        fechaMovimiento,
         codCategoria: codCategoria!,
       };
 
       try {
-        await this.gastosStore.actualizarGasto(id, cambios);
+        await this.movimientosStore.actualizarMovimiento(codPublico, cambios);
         this.notificacionService.mostrarExito('Gasto modificado correctamente');
-        void this.router.navigate(['/gastos']);
+        void this.router.navigate(['/movimientos']);
       } catch (error) {
         this.notificacionService.mostrarError(
           mensajeDeError(error, 'No se ha podido modificar el gasto. Inténtalo de nuevo.'),
@@ -768,17 +768,18 @@ export class FormularioComponent implements OnInit {
       return;
     }
 
-    const entrada: GastoEntrada = {
-      dscGasto: dscGasto.trim(),
-      valueGasto,
-      fechaGasto,
+    const entrada: MovimientoEntrada = {
+      tipoMovimiento: 'gasto',
+      dscMovimiento: dscMovimiento.trim(),
+      valueMovimiento,
+      fechaMovimiento,
       codCategoria: codCategoria!,
     };
 
     try {
-      await this.gastosStore.crearGasto(entrada);
+      await this.movimientosStore.crearMovimiento(entrada);
       this.notificacionService.mostrarExito('Gasto guardado correctamente');
-      void this.router.navigate(['/gastos']);
+      void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
         mensajeDeError(error, 'No se ha podido guardar el gasto. Inténtalo de nuevo.'),

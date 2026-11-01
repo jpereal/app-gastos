@@ -4,24 +4,23 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Gasto, UsuarioPerfil } from '@gastos/shared';
+import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { DashboardComponent } from './dashboard.component';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
   email: 'marta@ejemplo.com',
   nombre: 'Marta',
   apellidos: 'López',
-  codSexo: 1,
   codPais: 'ES',
   codMoneda: 'EUR',
   fechaRegistro: '2026-10-01T10:00:00.000Z',
 };
 
-describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
+describe('DashboardComponent (T070, T129, RF-030 a RF-035)', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let component: DashboardComponent;
   let router: Router;
@@ -34,7 +33,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
   const mockCodMoneda = signal<string>('EUR');
   const mockCargandoResumen = signal<boolean>(false);
   const mockErrorResumen = signal<string | null>(null);
-  const mockGastos = signal<readonly Gasto[]>([]);
+  const mockMovimientos = signal<readonly Movimiento[]>([]);
   const mockCargando = signal<boolean>(false);
   const mockTieneMas = signal<boolean>(false);
   const mockEstaVacio = signal<boolean>(false);
@@ -60,7 +59,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     mockCodMoneda.set('EUR');
     mockCargandoResumen.set(false);
     mockErrorResumen.set(null);
-    mockGastos.set([]);
+    mockMovimientos.set([]);
     mockCargando.set(false);
     mockTieneMas.set(false);
     mockEstaVacio.set(false);
@@ -86,14 +85,14 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
           },
         },
         {
-          provide: GastosStore,
+          provide: MovimientosStore,
           useValue: {
             acumuladoMes: mockAcumuladoMes,
             acumuladoAnio: mockAcumuladoAnio,
             codMoneda: mockCodMoneda,
             cargandoResumen: mockCargandoResumen,
             errorResumen: mockErrorResumen,
-            gastos: mockGastos,
+            movimientos: mockMovimientos,
             cargando: mockCargando,
             tieneMas: mockTieneMas,
             estaVacio: mockEstaVacio,
@@ -133,7 +132,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     fixture.detectChanges();
   });
 
-  it('inicializa llamando a cargarResumen y cargarPrimerBloque en GastosStore (RF-030)', () => {
+  it('inicializa llamando a cargarResumen y cargarPrimerBloque en MovimientosStore (RF-030)', () => {
     expect(mockCargarResumen).toHaveBeenCalled();
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
   });
@@ -149,7 +148,7 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     expect(anioEl?.textContent?.trim()).toContain('€');
   });
 
-  it('muestra cero y no un hueco cuando el usuario no tiene gastos acumulados (RF-032)', () => {
+  it('muestra cero y no un hueco cuando el usuario no tiene movimientos acumulados (RF-032)', () => {
     mockAcumuladoMes.set('0.00');
     mockAcumuladoAnio.set('0.00');
     fixture.detectChanges();
@@ -237,13 +236,13 @@ describe('DashboardComponent (T070, RF-030 a RF-035)', () => {
     expect(mockReintentarResumen).toHaveBeenCalled();
   });
 
-  it('incluye el botón flotante de alta de gasto apuntando a /gastos/nuevo (RF-034, DESIGN.md §8)', () => {
+  it('incluye el botón flotante de alta de movimiento apuntando a /movimientos/nuevo (RF-034, DESIGN.md §8)', () => {
     const fabLink = fixture.nativeElement.querySelector(
       'a[aria-label="Añadir gasto"]',
     ) as HTMLAnchorElement;
     expect(fabLink).toBeDefined();
     expect(fabLink.getAttribute('href') ?? fabLink.getAttribute('routerLink')).toBe(
-      '/gastos/nuevo',
+      '/movimientos/nuevo',
     );
   });
 });

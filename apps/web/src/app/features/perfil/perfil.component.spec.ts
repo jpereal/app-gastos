@@ -137,7 +137,7 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
 
   it('el botón volver navega a la pantalla principal /gastos', () => {
     component.volver();
-    expect(router.navigate).toHaveBeenCalledWith(['/gastos']);
+    expect(router.navigate).toHaveBeenCalledWith(['/movimientos']);
   });
 
   it('gestiona error si falla la carga del perfil (H-11, RF-130)', () => {

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { BuscadorComponent } from './buscador.component';
 
 describe('BuscadorComponent (T089, RF-054)', () => {
@@ -22,7 +22,7 @@ describe('BuscadorComponent (T089, RF-054)', () => {
       imports: [BuscadorComponent],
       providers: [
         {
-          provide: GastosStore,
+          provide: MovimientosStore,
           useValue: {
             total: mockTotal,
             busqueda: mockBusqueda,

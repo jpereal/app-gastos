@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { sesionGuard } from './core/auth/sesion.guard';
 
 /**
- * Definición de rutas de la aplicación con carga perezosa por feature (T051, T057, RF-001 a RF-004).
+ * Definición de rutas de la aplicación con carga perezosa por feature (T051, T057, T129, RF-001 a RF-004, RF-136).
  */
 export const routes: Routes = [
   {
@@ -22,26 +22,31 @@ export const routes: Routes = [
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
   },
   {
+    path: 'movimientos',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/movimientos/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+  },
+  {
+    path: 'movimientos/nuevo',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/movimientos/formulario/formulario.component').then(
+        (m) => m.FormularioComponent,
+      ),
+  },
+  {
+    path: 'movimientos/:codPublico',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/movimientos/formulario/formulario.component').then(
+        (m) => m.FormularioComponent,
+      ),
+  },
+  {
     path: 'gastos',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/gastos/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-  },
-  {
-    path: 'gastos/nuevo',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/gastos/formulario/formulario.component').then(
-        (m) => m.FormularioComponent,
-      ),
-  },
-  {
-    path: 'gastos/:id',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/gastos/formulario/formulario.component').then(
-        (m) => m.FormularioComponent,
-      ),
+    redirectTo: 'movimientos',
+    pathMatch: 'full',
   },
   {
     path: 'perfil',
@@ -54,4 +59,3 @@ export const routes: Routes = [
     redirectTo: '',
   },
 ];
-

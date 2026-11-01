@@ -5,19 +5,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Categoria } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { FiltrosComponent } from './filtros.component';
 
 const CATEGORIAS_PRUEBA: Categoria[] = [
   // Nivel 1
-  { codCategoria: 20000, dscCategoria: 'Alimentación', nivel: 1, codPadre: null, orden: 1 },
-  { codCategoria: 30000, dscCategoria: 'Transporte', nivel: 1, codPadre: null, orden: 2 },
+  { codCategoria: 20000, dscCategoria: 'Alimentación', tipoMovimiento: 'gasto', nivel: 1, codPadre: null, orden: 1, codIcono: 1 },
+  { codCategoria: 30000, dscCategoria: 'Transporte', tipoMovimiento: 'gasto', nivel: 1, codPadre: null, orden: 2, codIcono: 2 },
   // Nivel 2
-  { codCategoria: 20100, dscCategoria: 'Supermercado', nivel: 2, codPadre: 20000, orden: 1 },
-  { codCategoria: 20200, dscCategoria: 'Restauración', nivel: 2, codPadre: 20000, orden: 2 },
+  { codCategoria: 20100, dscCategoria: 'Supermercado', tipoMovimiento: 'gasto', nivel: 2, codPadre: 20000, orden: 1, codIcono: null },
+  { codCategoria: 20200, dscCategoria: 'Restauración', tipoMovimiento: 'gasto', nivel: 2, codPadre: 20000, orden: 2, codIcono: null },
   // Nivel 3
-  { codCategoria: 20101, dscCategoria: 'Fruta y verdura', nivel: 3, codPadre: 20100, orden: 1 },
-  { codCategoria: 20102, dscCategoria: 'Panadería', nivel: 3, codPadre: 20100, orden: 2 },
+  { codCategoria: 20101, dscCategoria: 'Fruta y verdura', tipoMovimiento: 'gasto', nivel: 3, codPadre: 20100, orden: 1, codIcono: null },
+  { codCategoria: 20102, dscCategoria: 'Panadería', tipoMovimiento: 'gasto', nivel: 3, codPadre: 20100, orden: 2, codIcono: null },
 ];
 
 describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
@@ -51,7 +51,7 @@ describe('FiltrosComponent (T088, RF-055, RF-063)', () => {
           },
         },
         {
-          provide: GastosStore,
+          provide: MovimientosStore,
           useValue: {
             desde: mockDesde,
             hasta: mockHasta,

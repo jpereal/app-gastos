@@ -54,8 +54,8 @@ describe('Rutas de acceso (T051)', () => {
     expect(router.url).toBe('/');
   });
 
-  it('declara la ruta gastos/:id protegida por sesionGuard (C2, T080)', () => {
-    const rutaDetalle = routes.find((r) => r.path === 'gastos/:id');
+  it('declara la ruta movimientos/:codPublico protegida por sesionGuard (C2, T080, RF-136)', () => {
+    const rutaDetalle = routes.find((r) => r.path === 'movimientos/:codPublico');
     expect(rutaDetalle).toBeDefined();
     expect(rutaDetalle?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaDetalle?.loadComponent).toBe('function');

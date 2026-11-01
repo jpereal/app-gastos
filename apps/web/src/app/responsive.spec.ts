@@ -7,43 +7,43 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LandingComponent } from './features/landing/landing.component';
 import { LoginComponent } from './features/auth/login.component';
 import { RegistroComponent } from './features/auth/registro.component';
-import { DashboardComponent } from './features/gastos/dashboard/dashboard.component';
-import { ListaComponent } from './features/gastos/lista/lista.component';
-import { VacioComponent } from './features/gastos/lista/vacio.component';
-import { BuscadorComponent } from './features/gastos/lista/buscador.component';
-import { FiltrosComponent } from './features/gastos/filtros/filtros.component';
-import { FormularioComponent } from './features/gastos/formulario/formulario.component';
+import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
+import { ListaComponent } from './features/movimientos/lista/lista.component';
+import { VacioComponent } from './features/movimientos/lista/vacio.component';
+import { BuscadorComponent } from './features/movimientos/lista/buscador.component';
+import { FiltrosComponent } from './features/movimientos/filtros/filtros.component';
+import { FormularioComponent } from './features/movimientos/formulario/formulario.component';
 import { PerfilComponent } from './features/perfil/perfil.component';
 import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.component';
 import { CambioPasswordModalComponent } from './features/perfil/password/cambio-password-modal.component';
 import { BajaCuentaModalComponent } from './features/perfil/baja/baja-cuenta-modal.component';
 
 import { API_BASE_URL, AuthService } from './core/auth/auth.service';
-import { GastosStore } from './features/gastos/gastos.store';
+import { MovimientosStore } from './features/movimientos/movimientos.store';
 import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
-import type { Gasto, UsuarioPerfil } from '@gastos/shared';
+import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135, CE-005, Principio VI)', () => {
   const usuarioMock: UsuarioPerfil = {
     email: 'responsive@ejemplo.com',
     nombre: 'Ana',
     apellidos: 'García',
-    codSexo: 2,
     codPais: 'ES',
     codMoneda: 'EUR',
     fechaRegistro: '2026-10-10T12:00:00.000Z',
   };
 
-  const gastosMock: Gasto[] = [
+  const movimientosMock: Movimiento[] = [
     {
-      idGasto: 1,
-      dscGasto: 'Supermercado semanal completo con texto muy largo para probar truncado responsive',
-      valueGasto: '142.80',
+      codPublico: '11111111-1111-4111-8111-111111111111',
+      dscMovimiento: 'Supermercado semanal completo con texto muy largo para probar truncado responsive',
+      valueMovimiento: '142.80',
       codMoneda: 'EUR',
-      fechaGasto: '2026-10-15',
+      fechaMovimiento: '2026-10-15',
+      tipoMovimiento: 'gasto',
       codCategoria: 20101,
       categoria: {
         codN1: 20000,
@@ -52,6 +52,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         dscN2: 'Supermercado',
         codN3: 20101,
         dscN3: 'Fruta y verdura',
+        codIcono: 1,
+        activa: true,
       },
       createdAt: '2026-10-15T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
@@ -65,8 +67,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     registrarse: vi.fn(),
   };
 
-  const gastosStoreMock = {
-    gastos: signal<readonly Gasto[]>(gastosMock),
+  const movimientosStoreMock = {
+    movimientos: signal<readonly Movimiento[]>(movimientosMock),
     cargando: signal<boolean>(false),
     error: signal<string | null>(null),
     total: signal<number>(1),
@@ -87,7 +89,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     errorResumen: signal<string | null>(null),
     cargarResumen: vi.fn(),
     cargarPrimerBloque: vi.fn(),
-    eliminarGasto: vi.fn(),
+    eliminarMovimiento: vi.fn(),
     limpiarFiltros: vi.fn(),
     aplicarFiltros: vi.fn(),
     buscar: vi.fn(),
@@ -130,7 +132,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         provideRouter([]),
         { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
         { provide: AuthService, useValue: authServiceMock },
-        { provide: GastosStore, useValue: gastosStoreMock },
+        { provide: MovimientosStore, useValue: movimientosStoreMock },
         { provide: CatalogosService, useValue: catalogosServiceMock },
         { provide: ConfirmService, useValue: confirmServiceMock },
         { provide: NotificacionService, useValue: notificacionServiceMock },
@@ -323,7 +325,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
 
     it('RF-135, Principio VI: la acción de eliminar es accesible con cursor y dedo sin requerir pulsación larga', async () => {
-      fixture.componentInstance.menuAbiertoId.set(1);
+      fixture.componentInstance.menuAbiertoCodPublico.set('11111111-1111-4111-8111-111111111111');
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
@@ -334,7 +336,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
 
     it('RF-041: en estado vacío, búsqueda y filtros están presentes y deshabilitados (visibles pero inactivos)', async () => {
-      gastosStoreMock.estaVacio.set(true);
+      movimientosStoreMock.estaVacio.set(true);
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
@@ -351,7 +353,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(btnFiltrar?.disabled).toBe(true);
 
       // Restaurar estado
-      gastosStoreMock.estaVacio.set(false);
+      movimientosStoreMock.estaVacio.set(false);
     });
   });
 

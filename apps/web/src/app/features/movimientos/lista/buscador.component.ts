@@ -13,10 +13,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 
 /**
- * Componente buscador de gastos con retardo (debounce) (T089, RF-054).
+ * Componente buscador de movimientos con retardo (debounce) (T089, T129, RF-054).
  * Retarda 300ms la consulta antes de enviar la petición para no saturar con una llamada por tecla.
  * Permite limpiar el texto y cerrar la búsqueda volviendo a la lista completa.
  */
@@ -27,7 +27,7 @@ import { GastosStore } from '../gastos.store';
   templateUrl: './buscador.component.html',
 })
 export class BuscadorComponent implements OnInit {
-  private readonly gastosStore = inject(GastosStore);
+  private readonly movimientosStore = inject(MovimientosStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('inputBusqueda');
@@ -39,7 +39,7 @@ export class BuscadorComponent implements OnInit {
   constructor() {
     // Sincronizar el input cuando la búsqueda se resetea externamente (H-03, RF-066)
     effect(() => {
-      const busquedaStore = this.gastosStore.busqueda();
+      const busquedaStore = this.movimientosStore.busqueda();
       if (this.controlBusqueda.value.trim() !== busquedaStore) {
         this.controlBusqueda.setValue(busquedaStore, { emitEvent: false });
         this.textoBusqueda.set(busquedaStore);
@@ -49,7 +49,7 @@ export class BuscadorComponent implements OnInit {
 
   ngOnInit(): void {
     // Sincronizar valor inicial si ya existía en el store
-    const valorInicial = this.gastosStore.busqueda();
+    const valorInicial = this.movimientosStore.busqueda();
     if (valorInicial && this.controlBusqueda.value !== valorInicial) {
       this.controlBusqueda.setValue(valorInicial, { emitEvent: false });
       this.textoBusqueda.set(valorInicial);
@@ -70,7 +70,7 @@ export class BuscadorComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((texto) => {
-        void this.gastosStore.establecerFiltros({
+        void this.movimientosStore.establecerFiltros({
           busqueda: texto.trim(),
         });
       });
@@ -79,14 +79,14 @@ export class BuscadorComponent implements OnInit {
   limpiarTexto(): void {
     this.controlBusqueda.setValue('', { emitEvent: false });
     this.textoBusqueda.set('');
-    void this.gastosStore.establecerFiltros({ busqueda: '' });
+    void this.movimientosStore.establecerFiltros({ busqueda: '' });
   }
 
   cerrar(): void {
-    if (this.textoBusqueda() || this.gastosStore.busqueda()) {
+    if (this.textoBusqueda() || this.movimientosStore.busqueda()) {
       this.controlBusqueda.setValue('', { emitEvent: false });
       this.textoBusqueda.set('');
-      void this.gastosStore.establecerFiltros({ busqueda: '' });
+      void this.movimientosStore.establecerFiltros({ busqueda: '' });
     }
     this.alCerrar.emit();
   }

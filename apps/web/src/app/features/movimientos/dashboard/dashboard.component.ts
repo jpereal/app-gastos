@@ -9,13 +9,13 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { ListaComponent } from '../lista/lista.component';
 
 /**
- * Pantalla principal y panel con indicadores de acumulado anual y mensual (T070, RF-030 a RF-035).
+ * Pantalla principal y panel con indicadores de acumulado anual y mensual (T070, T129, RF-030 a RF-035).
  * Muestra acumulados exactos formateados en la moneda del usuario (Principio III, RF-031).
- * Si no hay gastos en el periodo, muestra cero (0,00 €), nunca un hueco ni error (RF-032).
+ * Si no hay movimientos en el periodo, muestra cero (0,00 €), nunca un hueco ni error (RF-032).
  */
 @Component({
   selector: 'app-dashboard',
@@ -78,7 +78,7 @@ import { ListaComponent } from '../lista/lista.component';
           </div>
         </section>
 
-        <!-- Tarjeta de indicadores de gasto acumulado (RF-030 a RF-033, DESIGN.md §8) -->
+        <!-- Tarjeta de indicadores de acumulado (RF-030 a RF-033, DESIGN.md §8) -->
         <section
           aria-label="Indicadores de gasto"
           class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"
@@ -126,16 +126,16 @@ import { ListaComponent } from '../lista/lista.component';
           }
         </section>
 
-        <!-- Contenedor para lista de gastos y estados (RF-034, desarrollado en T071 y T072) -->
+        <!-- Contenedor para lista de movimientos y estados (RF-034, desarrollado en T071 y T072) -->
         <section aria-label="Lista de gastos" class="mt-space-xl flex-1 flex flex-col pb-28">
-          <app-lista-gastos />
+          <app-lista-movimientos />
         </section>
       </main>
 
-      <!-- Botón de acción flotante (FAB) para alta de gasto a 20px del borde con safe-area (DESIGN.md §5, §8) -->
+      <!-- Botón de acción flotante (FAB) para alta de movimiento a 20px del borde con safe-area (DESIGN.md §5, §8) -->
       <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40">
         <a
-          routerLink="/gastos/nuevo"
+          routerLink="/movimientos/nuevo"
           aria-label="Añadir gasto"
           class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
@@ -155,7 +155,7 @@ import { ListaComponent } from '../lista/lista.component';
 })
 export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
-  private readonly gastosStore = inject(GastosStore);
+  private readonly movimientosStore = inject(MovimientosStore);
   private readonly router = inject(Router);
 
   readonly menuPerfilAbierto = signal<boolean>(false);
@@ -166,17 +166,17 @@ export class DashboardComponent implements OnInit {
     (this.usuario()?.nombre?.trim().charAt(0) || 'U').toUpperCase(),
   );
   readonly moneda = computed(
-    () => this.usuario()?.codMoneda ?? this.gastosStore.codMoneda(),
+    () => this.usuario()?.codMoneda ?? this.movimientosStore.codMoneda(),
   );
 
-  readonly acumuladoMes = this.gastosStore.acumuladoMes;
-  readonly acumuladoAnio = this.gastosStore.acumuladoAnio;
-  readonly cargandoResumen = this.gastosStore.cargandoResumen;
-  readonly errorResumen = this.gastosStore.errorResumen;
+  readonly acumuladoMes = this.movimientosStore.acumuladoMes;
+  readonly acumuladoAnio = this.movimientosStore.acumuladoAnio;
+  readonly cargandoResumen = this.movimientosStore.cargandoResumen;
+  readonly errorResumen = this.movimientosStore.errorResumen;
 
   ngOnInit(): void {
-    void this.gastosStore.cargarResumen();
-    void this.gastosStore.cargarPrimerBloque();
+    void this.movimientosStore.cargarResumen();
+    void this.movimientosStore.cargarPrimerBloque();
   }
 
   alternarMenuPerfil(): void {
@@ -200,6 +200,6 @@ export class DashboardComponent implements OnInit {
   }
 
   reintentarResumen(): void {
-    void this.gastosStore.reintentarResumen();
+    void this.movimientosStore.reintentarResumen();
   }
 }

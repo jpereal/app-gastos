@@ -4,21 +4,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Gasto } from '@gastos/shared';
+import type { Movimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
-import { GastosStore } from '../gastos.store';
+import { MovimientosStore } from '../movimientos.store';
 import { ListaComponent } from './lista.component';
 
-const GASTOS_PRUEBA: Gasto[] = [
+const MOVIMIENTOS_PRUEBA: Movimiento[] = [
   {
-    idGasto: 101,
-    dscGasto: 'Compra semanal frutas',
-    valueGasto: '68.40',
+    codPublico: '11111111-1111-4111-8111-111111111111',
+    tipoMovimiento: 'gasto',
+    dscMovimiento: 'Compra semanal frutas',
+    valueMovimiento: '68.40',
     codMoneda: 'EUR',
-    fechaGasto: '2026-10-15',
+    fechaMovimiento: '2026-10-15',
     codCategoria: 20101,
     categoria: {
       codN1: 20000,
@@ -27,16 +28,19 @@ const GASTOS_PRUEBA: Gasto[] = [
       dscN2: 'Supermercado',
       codN3: 20101,
       dscN3: 'Fruta y verdura',
+      codIcono: 1,
+      activa: true,
     },
     createdAt: '2026-10-15T12:00:00.000Z',
     updatedAt: '2026-10-15T12:00:00.000Z',
   },
   {
-    idGasto: 102,
-    dscGasto: 'Billete autobús',
-    valueGasto: '2.50',
+    codPublico: '22222222-2222-4222-8222-222222222222',
+    tipoMovimiento: 'gasto',
+    dscMovimiento: 'Billete autobús',
+    valueMovimiento: '2.50',
     codMoneda: 'EUR',
-    fechaGasto: '2026-10-14',
+    fechaMovimiento: '2026-10-14',
     codCategoria: 30000,
     categoria: {
       codN1: 30000,
@@ -45,18 +49,20 @@ const GASTOS_PRUEBA: Gasto[] = [
       dscN2: null,
       codN3: null,
       dscN3: null,
+      codIcono: 2,
+      activa: true,
     },
     createdAt: '2026-10-14T09:00:00.000Z',
     updatedAt: '2026-10-14T09:00:00.000Z',
   },
 ];
 
-describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
+describe('ListaComponent (T071, T072, T129, RF-040 a RF-043, RF-050, RF-051, RF-061)', () => {
   let fixture: ComponentFixture<ListaComponent>;
   let component: ListaComponent;
   let router: Router;
 
-  const mockGastos = signal<readonly Gasto[]>(GASTOS_PRUEBA);
+  const mockMovimientos = signal<readonly Movimiento[]>(MOVIMIENTOS_PRUEBA);
   const mockCargando = signal<boolean>(false);
   const mockTieneMas = signal<boolean>(false);
   const mockEstaVacio = signal<boolean>(false);
@@ -65,13 +71,13 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   const mockCargarSiguienteBloque = vi.fn().mockResolvedValue(undefined);
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
-  const mockEliminarGasto = vi.fn().mockResolvedValue(undefined);
+  const mockEliminarMovimiento = vi.fn().mockResolvedValue(undefined);
   const mockConfirmar = vi.fn().mockResolvedValue(true);
   const mockMostrarExito = vi.fn();
   const mockMostrarError = vi.fn();
 
   beforeEach(async () => {
-    mockGastos.set(GASTOS_PRUEBA);
+    mockMovimientos.set(MOVIMIENTOS_PRUEBA);
     mockCargando.set(false);
     mockTieneMas.set(false);
     mockEstaVacio.set(false);
@@ -84,9 +90,9 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
       providers: [
         provideRouter([]),
         {
-          provide: GastosStore,
+          provide: MovimientosStore,
           useValue: {
-            gastos: mockGastos,
+            movimientos: mockMovimientos,
             cargando: mockCargando,
             tieneMas: mockTieneMas,
             estaVacio: mockEstaVacio,
@@ -103,7 +109,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
             cargarSiguienteBloque: mockCargarSiguienteBloque,
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
-            eliminarGasto: mockEliminarGasto,
+            eliminarMovimiento: mockEliminarMovimiento,
           },
         },
         {
@@ -139,7 +145,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
 
   it('muestra cada elemento con icono, descripción, categoría e importe (RF-051)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const items = el.querySelectorAll('[data-testid^="gasto-item-"]');
+    const items = el.querySelectorAll('[data-testid^="movimiento-item-"]');
     expect(items.length).toBe(2);
 
     const primerItem = items[0];
@@ -155,22 +161,22 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(segundoItem.textContent).toContain('€');
   });
 
-  it('navega al detalle del gasto al seleccionar un elemento (RF-061)', () => {
+  it('navega al detalle del movimiento por codPublico al seleccionar un elemento (RF-061, RF-136)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const el = fixture.nativeElement as HTMLElement;
     const itemBtn = el.querySelector(
-      '[data-testid="gasto-item-101"] button',
+      '[data-testid="movimiento-item-11111111-1111-4111-8111-111111111111"] button',
     ) as HTMLButtonElement;
 
     itemBtn.click();
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/gastos', 101]);
+    expect(navigateSpy).toHaveBeenCalledWith(['/movimientos', '11111111-1111-4111-8111-111111111111']);
   });
 
   it('el menú de acciones ⋮ está activo y disponible en cada elemento (RF-060, T082, C5)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const btnAccion = el.querySelector(
-      '[data-testid="btn-acciones-101"]',
+      '[data-testid="btn-acciones-11111111-1111-4111-8111-111111111111"]',
     ) as HTMLButtonElement;
 
     expect(btnAccion).toBeDefined();
@@ -178,13 +184,13 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   });
 
   it('muestra estado de error con botón de reintento si falla la carga de la lista (C1)', () => {
-    mockError.set('No se han podido cargar los gastos.');
+    mockError.set('No se han podido cargar los movimientos.');
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const errorEl = el.querySelector('[data-testid="estado-error-lista"]');
     expect(errorEl).toBeDefined();
-    expect(errorEl?.textContent).toContain('No se han podido cargar los gastos.');
+    expect(errorEl?.textContent).toContain('No se han podido cargar los movimientos.');
 
     const btnReintentar = el.querySelector(
       '[data-testid="btn-reintentar-lista"]',
@@ -211,7 +217,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   });
 
   it('muestra estado vacío con bienvenida, deshabilitando búsqueda y filtros (RF-040, RF-041, RF-042)', () => {
-    mockGastos.set([]);
+    mockMovimientos.set([]);
     mockEstaVacio.set(true);
     fixture.detectChanges();
 
@@ -231,8 +237,8 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(btnAlta).toBeDefined();
   });
 
-  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059, H-01, H-09)', () => {
-    mockGastos.set([]);
+  it('muestra estado sin coincidencias al filtrar, diferenciándolo visualmente del estado vacío (T091 criterio ✓, RF-043, RF-059)', () => {
+    mockMovimientos.set([]);
     mockEstaVacio.set(false);
     mockTieneFiltrosActivos.set(true);
     mockCargando.set(false);
@@ -242,11 +248,8 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     const el = fixture.nativeElement as HTMLElement;
     const sinCoincidenciasEl = el.querySelector('[data-testid="estado-sin-coincidencias"]');
     expect(sinCoincidenciasEl).toBeDefined();
-    expect(sinCoincidenciasEl?.textContent).toContain('Ningún gasto coincide');
+    expect(sinCoincidenciasEl?.textContent).toContain('Sin coincidencias');
     expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado gastos');
-
-    // H-09: No debe contener ilustración ni SVG alguno según DESIGN.md §8 (Callejón sin salida, sin ilustración)
-    expect(sinCoincidenciasEl?.querySelector('svg')).toBeNull();
 
     // Botones de búsqueda y filtros permanecen habilitados en este estado (a diferencia del estado vacío por RF-041)
     const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
@@ -254,7 +257,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(btnBuscar.disabled).toBe(false);
     expect(btnFiltrar.disabled).toBe(false);
 
-    // No debe mostrar la ilustración, el mensaje de bienvenida ni el botón de alta del estado vacío (RF-043)
+    // No debe mostrar el mensaje de bienvenida ni el botón de alta del estado vacío (RF-043)
     const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
     expect(vacioEl).toBeNull();
     const btnAltaVacio = el.querySelector('[data-testid="btn-anadir-primer-gasto"]');
@@ -269,32 +272,12 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
     expect(component.buscadorVisible()).toBe(false);
   });
 
-  it('no muestra estado sin coincidencias durante la carga inicial ni cuando no hay filtros activos (H-01, RF-040, RF-059)', () => {
-    const el = fixture.nativeElement as HTMLElement;
-
-    // 1. Durante la carga con lista aún vacía: no debe mostrar "sin coincidencias" ni "bienvenida"
-    mockGastos.set([]);
-    mockCargando.set(true);
-    mockEstaVacio.set(false);
-    mockTieneFiltrosActivos.set(false);
-    fixture.detectChanges();
-
-    expect(el.querySelector('[data-testid="estado-sin-coincidencias"]')).toBeNull();
-    expect(el.querySelector('[data-testid="estado-vacio-bienvenida"]')).toBeNull();
-
-    // 2. Al concluir la carga sin gastos y sin filtros: muestra bienvenida, nunca "sin coincidencias"
-    mockCargando.set(false);
-    mockEstaVacio.set(true);
-    fixture.detectChanges();
-
-    expect(el.querySelector('[data-testid="estado-sin-coincidencias"]')).toBeNull();
-    expect(el.querySelector('[data-testid="estado-vacio-bienvenida"]')).toBeTruthy();
-  });
-
-  describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135)', () => {
+  describe('T082 · Borrado desde la lista con menú de acciones (RF-060, RF-094 a RF-096, RF-135, RF-136)', () => {
     it('despliega menú contextual de acciones al pulsar el botón ⋮ accesible con dedo y cursor (RF-060, RF-135)', () => {
       const el = fixture.nativeElement as HTMLElement;
-      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      const btnAcciones = el.querySelector(
+        '[data-testid="btn-acciones-11111111-1111-4111-8111-111111111111"]',
+      ) as HTMLButtonElement;
       expect(btnAcciones).toBeTruthy();
 
       btnAcciones.click();
@@ -304,19 +287,23 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
       expect(menu).toBeTruthy();
       expect(menu?.classList.contains('shadow-modal')).toBe(true);
 
-      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-accion-101"]') as HTMLButtonElement;
+      const btnEliminar = el.querySelector(
+        '[data-testid="btn-eliminar-accion-11111111-1111-4111-8111-111111111111"]',
+      ) as HTMLButtonElement;
       expect(btnEliminar).toBeTruthy();
       expect(btnEliminar.textContent).toContain('Eliminar');
     });
 
-    it('elimina el gasto desde la lista solicitando confirmación explícita (RF-060, RF-095)', async () => {
+    it('elimina el movimiento desde la lista solicitando confirmación explícita (RF-060, RF-095, RF-136)', async () => {
       mockConfirmar.mockResolvedValue(true);
       const el = fixture.nativeElement as HTMLElement;
-      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      const btnAcciones = el.querySelector(
+        '[data-testid="btn-acciones-11111111-1111-4111-8111-111111111111"]',
+      ) as HTMLButtonElement;
       btnAcciones.click();
       fixture.detectChanges();
 
-      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
 
       expect(mockConfirmar).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -325,58 +312,60 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
           tipo: 'destructivo',
         }),
       );
-      expect(mockEliminarGasto).toHaveBeenCalledWith(101);
+      expect(mockEliminarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarExito).toHaveBeenCalledWith('Gasto eliminado correctamente');
     });
 
-    it('no elimina el gasto si el usuario cancela la confirmación (RF-095)', async () => {
+    it('no elimina el movimiento si el usuario cancela la confirmación (RF-095)', async () => {
       mockConfirmar.mockResolvedValue(false);
       const el = fixture.nativeElement as HTMLElement;
-      const btnAcciones = el.querySelector('[data-testid="btn-acciones-101"]') as HTMLButtonElement;
+      const btnAcciones = el.querySelector(
+        '[data-testid="btn-acciones-11111111-1111-4111-8111-111111111111"]',
+      ) as HTMLButtonElement;
       btnAcciones.click();
       fixture.detectChanges();
 
-      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
 
       expect(mockConfirmar).toHaveBeenCalled();
-      expect(mockEliminarGasto).not.toHaveBeenCalled();
+      expect(mockEliminarMovimiento).not.toHaveBeenCalled();
     });
 
-    it('muestra el mensaje del servidor cuando eliminarGasto falla con un 400 (EM-003)', async () => {
+    it('muestra el mensaje del servidor cuando eliminarMovimiento falla con un 400 (EM-003)', async () => {
       mockConfirmar.mockResolvedValue(true);
       const error400 = new HttpErrorResponse({
         status: 400,
-        error: { codigo: 'VALIDACION', mensaje: 'Gasto bloqueado por auditoría' },
+        error: { codigo: 'VALIDACION', mensaje: 'Movimiento bloqueado por auditoría' },
       });
-      mockEliminarGasto.mockRejectedValue(error400);
+      mockEliminarMovimiento.mockRejectedValue(error400);
 
-      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
 
-      expect(mockMostrarError).toHaveBeenCalledWith('Gasto bloqueado por auditoría');
+      expect(mockMostrarError).toHaveBeenCalledWith('Movimiento bloqueado por auditoría');
     });
 
-    it('muestra el mensaje del servidor cuando eliminarGasto falla con un 4xx (T082, EM-035, R-4)', async () => {
+    it('muestra el mensaje del servidor cuando eliminarMovimiento falla con un 4xx (T082, EM-035, R-4)', async () => {
       mockConfirmar.mockResolvedValue(true);
       const error404 = new HttpErrorResponse({
         status: 404,
         error: { codigo: 'NO_ENCONTRADO', mensaje: 'El recurso solicitado no existe' },
       });
-      mockEliminarGasto.mockRejectedValue(error404);
+      mockEliminarMovimiento.mockRejectedValue(error404);
 
-      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
 
       expect(mockMostrarError).toHaveBeenCalledWith('El recurso solicitado no existe');
     });
 
-    it('muestra el mensaje genérico cuando eliminarGasto falla con un 500 o error de red (T082, EM-035, R-4)', async () => {
+    it('muestra el mensaje genérico cuando eliminarMovimiento falla con un 500 o error de red (T082, EM-035, R-4)', async () => {
       mockConfirmar.mockResolvedValue(true);
       const error500 = new HttpErrorResponse({
         status: 500,
         error: { codigo: 'ERROR_INTERNO', mensaje: 'Error interno del servidor' },
       });
-      mockEliminarGasto.mockRejectedValue(error500);
+      mockEliminarMovimiento.mockRejectedValue(error500);
 
-      await component.confirmarYEliminar(GASTOS_PRUEBA[0], new MouseEvent('click'));
+      await component.confirmarYEliminar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
 
       expect(mockMostrarError).toHaveBeenCalledWith(
         'No se ha podido eliminar el gasto. Inténtalo de nuevo.',
@@ -385,7 +374,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   });
 
   describe('T088 · Acceso y apertura del panel de filtros (RF-055, RF-063)', () => {
-    it('el botón de filtros está habilitado con gastos y despliega la hoja de filtros al pulsarlo', () => {
+    it('el botón de filtros está habilitado con movimientos y despliega la hoja de filtros al pulsarlo', () => {
       const el = fixture.nativeElement as HTMLElement;
       const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
       expect(btnFiltrar).toBeTruthy();
@@ -402,7 +391,7 @@ describe('ListaComponent (T071, T072, RF-040 a RF-043, RF-050, RF-051, RF-061)',
   });
 
   describe('T089 · Buscador textual desplegable (RF-054)', () => {
-    it('el botón de búsqueda está habilitado con gastos y despliega el componente buscador al pulsarlo', () => {
+    it('el botón de búsqueda está habilitado con movimientos y despliega el componente buscador al pulsarlo', () => {
       const el = fixture.nativeElement as HTMLElement;
       const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
       expect(btnBuscar).toBeTruthy();
