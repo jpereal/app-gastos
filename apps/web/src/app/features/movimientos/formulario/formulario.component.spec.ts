@@ -1232,6 +1232,55 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(mockActualizarMovimiento).not.toHaveBeenCalled();
     });
 
+    it('en detalle y edición muestra la píldora «Desactivada» y conserva la categoría al guardar si no se toca (T179, RF-099, RF-171)', async () => {
+      // Mock de movimiento con categoría desactivada
+      const movimientoDesactivado: Movimiento = {
+        ...MOVIMIENTO_PRUEBA,
+        codCategoria: 20100,
+        categoria: {
+          ...MOVIMIENTO_PRUEBA.categoria,
+          activa: false,
+        },
+      };
+
+      mockObtenerMovimiento.mockResolvedValue(movimientoDesactivado);
+      await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+
+      // En modo consulta: se muestra la píldora «Desactivada» (DESIGN.md §12.8, §12.10)
+      let pildora = el.querySelector('[data-testid="pildora-desactivada"]');
+      expect(pildora).toBeTruthy();
+      expect(pildora?.textContent?.trim()).toBe('Desactivada');
+
+      // Activar edición
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      // En edición: sigue mostrándose la píldora «Desactivada»
+      pildora = el.querySelector('[data-testid="pildora-desactivada"]');
+      expect(pildora).toBeTruthy();
+
+      // Modificar solo la descripción sin tocar la categoría
+      componentDetalle.form.patchValue({
+        dscMovimiento: 'Compra en tienda antigua',
+      });
+
+      await componentDetalle.guardar();
+
+      // Se guarda conservando la categoría desactivada original (RF-099)
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith(
+        '11111111-1111-4111-8111-111111111111',
+        expect.objectContaining({
+          dscMovimiento: 'Compra en tienda antigua',
+          codCategoria: 20100,
+        }),
+      );
+    });
+
     it('ofrece eliminar el gasto y solicita confirmación explícita (RF-094, RF-095)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();

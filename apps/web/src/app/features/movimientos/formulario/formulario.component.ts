@@ -413,12 +413,13 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </div>
 
-            <!-- Selectores de categoría en cascada (T073, T143, RF-071 a RF-073, RF-081, RF-090) -->
+            <!-- Selectores de categoría en cascada (T073, T143, RF-071 a RF-073, RF-081, RF-090, RF-099) -->
             <app-categoria-selector
               formControlName="codCategoria"
               [tipo]="tipoMovimiento()"
               [deshabilitado]="modo() === 'consulta'"
               [soloConsulta]="modo() === 'consulta'"
+              [activa]="movimientoActual()?.categoria?.activa ?? null"
               data-testid="selector-categoria"
             />
             @if (categoriaTocadaYConError()) {

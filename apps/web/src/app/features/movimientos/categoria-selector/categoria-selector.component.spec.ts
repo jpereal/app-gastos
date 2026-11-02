@@ -437,6 +437,77 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(textosN2).not.toContain('Tienda barrio desactivada');
     });
 
+    it('muestra categoría desactivada con su píldora cuando está asignada al movimiento y la descarta al cambiarla (T179, RF-099, RF-171)', async () => {
+      const propiasConDesactivada = [
+        ...CATEGORIAS_PRUEBA,
+        {
+          codCategoria: 10000002,
+          codPadre: 20000,
+          nivel: 2,
+          dscCategoria: 'Tienda barrio desactivada',
+          orden: 3,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+      ];
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [CategoriaSelectorComponent],
+        providers: [
+          {
+            provide: CategoriasService,
+            useValue: {
+              categoriasAltaEdicionGastos: signal(
+                propiasConDesactivada.filter(
+                  (c) => (!('activo' in c) || c.activo !== false) && c.tipoMovimiento === 'gasto',
+                ),
+              ),
+              categoriasAltaEdicionIngresos: signal([]),
+              todas: signal(propiasConDesactivada),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(CategoriaSelectorComponent);
+      const comp = f.componentInstance;
+      f.detectChanges();
+
+      // Se asigna la categoría desactivada (como ocurre al cargar un movimiento existente)
+      comp.writeValue(10000002);
+      f.detectChanges();
+
+      const el = f.nativeElement as HTMLElement;
+      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+      expect(selectN2.value).toBe('10000002');
+
+      // Se muestra la píldora «Desactivada» (DESIGN.md §12.8, §12.10)
+      const pildora = el.querySelector('[data-testid="pildora-desactivada"]');
+      expect(pildora).toBeTruthy();
+      expect(pildora?.textContent?.trim()).toBe('Desactivada');
+
+      // En el select aparece marcada con (Desactivada)
+      const opcionSeleccionada = selectN2.options[selectN2.selectedIndex];
+      expect(opcionSeleccionada.text).toContain('(Desactivada)');
+
+      // Al cambiar a otra subcategoría activa (Supermercado: 20100)
+      selectN2.value = '20100';
+      selectN2.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      // Ya no está la píldora «Desactivada»
+      expect(el.querySelector('[data-testid="pildora-desactivada"]')).toBeNull();
+
+      // La desactivada ya NO se ofrece en las opciones (solo activas, RF-099)
+      const textosActualesN2 = Array.from(selectN2.options).map((o) => o.text);
+      expect(textosActualesN2).not.toContain('Tienda barrio desactivada (Desactivada)');
+      expect(textosActualesN2).not.toContain('Tienda barrio desactivada');
+    });
+
     it('resuelve la jerarquía reactivamente cuando las categorías se cargan tras writeValue (H-01, revisión F12)', async () => {
       const categoriasDinamicas = signal<readonly Categoria[]>([]);
 

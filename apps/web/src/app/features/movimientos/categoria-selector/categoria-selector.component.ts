@@ -43,12 +43,22 @@ import {
     <div class="flex flex-col gap-4 w-full">
       <!-- Selector Nivel 1: Categoría principal (Obligatoria, RF-071) -->
       <div class="flex flex-col gap-1.5">
-        <label
-          for="cat-nivel-1"
-          class="font-label-md text-label-md text-on-surface font-medium"
-        >
-          Categoría
-        </label>
+        <div class="flex items-center gap-2">
+          <label
+            for="cat-nivel-1"
+            class="font-label-md text-label-md text-on-surface font-medium"
+          >
+            Categoría
+          </label>
+          @if (esDesactivada(catSeleccionadaN1())) {
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium shrink-0"
+              data-testid="pildora-desactivada"
+            >
+              Desactivada
+            </span>
+          }
+        </div>
         <div
           class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
           [class.opacity-45]="estaDeshabilitado()"
@@ -74,13 +84,15 @@ import {
             [disabled]="estaDeshabilitado()"
             [value]="codN1() ?? ''"
             (change)="alCambiarNivel1($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+            [class.text-tertiary]="esDesactivada(catSeleccionadaN1())"
+            [class.text-on-surface]="!esDesactivada(catSeleccionadaN1())"
             data-testid="select-categoria-n1"
           >
             <option value="" [selected]="codN1() === null">Selecciona una categoría</option>
             @for (cat of categoriasN1(); track cat.codCategoria) {
               <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                {{ cat.dscCategoria }}
+                {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
               </option>
             }
           </select>
@@ -114,6 +126,14 @@ import {
                 opcional
               </span>
             }
+            @if (esDesactivada(catSeleccionadaN2())) {
+              <span
+                class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium shrink-0"
+                data-testid="pildora-desactivada"
+              >
+                Desactivada
+              </span>
+            }
           </div>
           <div
             class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
@@ -125,7 +145,9 @@ import {
               [disabled]="estaDeshabilitado() || !codN1() || categoriasN2().length === 0"
               [value]="codN2() ?? ''"
               (change)="alCambiarNivel2($event)"
-              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              [class.text-tertiary]="esDesactivada(catSeleccionadaN2())"
+              [class.text-on-surface]="!esDesactivada(catSeleccionadaN2())"
               data-testid="select-categoria-n2"
             >
               <option value="" [selected]="codN2() === null">
@@ -133,7 +155,7 @@ import {
               </option>
               @for (cat of categoriasN2(); track cat.codCategoria) {
                 <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
-                  {{ cat.dscCategoria }}
+                  {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                 </option>
               }
             </select>
@@ -167,6 +189,14 @@ import {
                 opcional
               </span>
             }
+            @if (esDesactivada(catSeleccionadaN3())) {
+              <span
+                class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium shrink-0"
+                data-testid="pildora-desactivada"
+              >
+                Desactivada
+              </span>
+            }
           </div>
           <div
             class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
@@ -178,7 +208,9 @@ import {
               [disabled]="estaDeshabilitado() || !codN2() || categoriasN3().length === 0"
               [value]="codN3() ?? ''"
               (change)="alCambiarNivel3($event)"
-              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
+              [class.text-tertiary]="esDesactivada(catSeleccionadaN3())"
+              [class.text-on-surface]="!esDesactivada(catSeleccionadaN3())"
               data-testid="select-categoria-n3"
             >
               <option value="" [selected]="codN3() === null">
@@ -186,7 +218,7 @@ import {
               </option>
               @for (cat of categoriasN3(); track cat.codCategoria) {
                 <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
-                  {{ cat.dscCategoria }}
+                  {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                 </option>
               }
             </select>
@@ -215,6 +247,8 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   readonly soloConsulta = input<boolean>(false);
   readonly alSeleccionar = output<number | null>();
   readonly tipo = input<TipoMovimiento>('gasto');
+  /** Indica si la categoría asignada al movimiento está activa o desactivada (RF-099). */
+  readonly activa = input<boolean | null>(null);
 
   readonly codN1 = signal<number | null>(null);
   readonly codN2 = signal<number | null>(null);
@@ -267,7 +301,16 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
 
   // Categorías de primer nivel (nivel === 1, codPadre === null) filtradas por tipo y ordenadas
   readonly categoriasN1 = computed<readonly Categoria[]>(() => {
-    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 1, null, this.tipo());
+    const activas = filtrarCategoriasPorPadre(this.categoriasDisponibles(), 1, null, this.tipo());
+    const cod = this.codN1();
+    if (!cod) return activas;
+    if (!activas.some((c) => c.codCategoria === cod)) {
+      const catDesactivada = this.todasLasCategorias().find((c) => c.codCategoria === cod);
+      if (catDesactivada && catDesactivada.nivel === 1 && catDesactivada.tipoMovimiento === this.tipo()) {
+        return [...activas, catDesactivada];
+      }
+    }
+    return activas;
   });
 
   readonly codIconoN1 = computed<number | null>(() => {
@@ -281,15 +324,59 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   readonly categoriasN2 = computed<readonly Categoria[]>(() => {
     const padre = this.codN1();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 2, padre, this.tipo());
+    const activas = filtrarCategoriasPorPadre(this.categoriasDisponibles(), 2, padre, this.tipo());
+    const cod = this.codN2();
+    if (!cod) return activas;
+    if (!activas.some((c) => c.codCategoria === cod)) {
+      const catDesactivada = this.todasLasCategorias().find((c) => c.codCategoria === cod);
+      if (catDesactivada && catDesactivada.nivel === 2 && catDesactivada.codPadre === padre) {
+        return [...activas, catDesactivada];
+      }
+    }
+    return activas;
   });
 
   // Categorías de tercer nivel (nivel === 3, codPadre === codN2) filtradas por tipo
   readonly categoriasN3 = computed<readonly Categoria[]>(() => {
     const padre = this.codN2();
     if (!padre) return [];
-    return filtrarCategoriasPorPadre(this.categoriasDisponibles(), 3, padre, this.tipo());
+    const activas = filtrarCategoriasPorPadre(this.categoriasDisponibles(), 3, padre, this.tipo());
+    const cod = this.codN3();
+    if (!cod) return activas;
+    if (!activas.some((c) => c.codCategoria === cod)) {
+      const catDesactivada = this.todasLasCategorias().find((c) => c.codCategoria === cod);
+      if (catDesactivada && catDesactivada.nivel === 3 && catDesactivada.codPadre === padre) {
+        return [...activas, catDesactivada];
+      }
+    }
+    return activas;
   });
+
+  readonly catSeleccionadaN1 = computed<Categoria | null>(() => {
+    const cod = this.codN1();
+    if (!cod) return null;
+    return this.todasLasCategorias().find((c) => c.codCategoria === cod) ?? null;
+  });
+
+  readonly catSeleccionadaN2 = computed<Categoria | null>(() => {
+    const cod = this.codN2();
+    if (!cod) return null;
+    return this.todasLasCategorias().find((c) => c.codCategoria === cod) ?? null;
+  });
+
+  readonly catSeleccionadaN3 = computed<Categoria | null>(() => {
+    const cod = this.codN3();
+    if (!cod) return null;
+    return this.todasLasCategorias().find((c) => c.codCategoria === cod) ?? null;
+  });
+
+  esDesactivada(cat: Categoria | null | undefined): boolean {
+    if (!cat) return false;
+    if ('activo' in cat && (cat as { activo?: boolean }).activo === false) return true;
+    if ('activa' in cat && (cat as { activa?: boolean }).activa === false) return true;
+    if (this.activa() === false && cat.codCategoria === this.valorControl()) return true;
+    return false;
+  }
 
   private onChange: (valor: number | null) => void = () => {};
   private onTouched: () => void = () => {};
