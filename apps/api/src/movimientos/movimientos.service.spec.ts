@@ -868,6 +868,128 @@ describe('MovimientosService', () => {
     });
   });
 
+  describe('duplicar', () => {
+    const originalGasto = {
+      codPublico: 'uuid-original-1',
+      tipoMovimiento: 'gasto' as const,
+      dscMovimiento: 'Compra mensual',
+      valueMovimiento: '85.50',
+      codMoneda: 'EUR',
+      fechaMovimiento: '2026-10-10',
+      codCategoria: 20000,
+      categoria: {
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: null,
+        dscN2: null,
+        codN3: null,
+        dscN3: null,
+        codIcono: 2,
+        activa: true,
+      },
+      createdAt: '2026-10-10T10:00:00.000Z',
+      updatedAt: '2026-10-10T10:00:00.000Z',
+    };
+
+    it('duplica con éxito copiando tipo, descripción, importe y categoría con la fecha recibida (RF-140, RF-141, D-25)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(originalGasto);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 20000,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Alimentación',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+      authRepoMock.buscarPorId.mockResolvedValue({
+        idUser: idUsuario,
+        codMoneda: 'EUR',
+      });
+      const copiaGenerada = {
+        ...originalGasto,
+        codPublico: 'uuid-copia-nueva-2',
+        fechaMovimiento: '2026-10-25',
+        createdAt: '2026-10-25T11:00:00.000Z',
+        updatedAt: '2026-10-25T11:00:00.000Z',
+      };
+      movimientosRepoMock.crear.mockResolvedValue(copiaGenerada);
+
+      const resultado = await service.duplicar(idUsuario, 'uuid-original-1', {
+        fechaMovimiento: '2026-10-25',
+      });
+
+      expect(movimientosRepoMock.buscarPorCodPublico).toHaveBeenCalledWith(idUsuario, 'uuid-original-1');
+      expect(catalogosRepoMock.buscarCategoria).toHaveBeenCalledWith(20000, idUsuario);
+      expect(movimientosRepoMock.crear).toHaveBeenCalledWith(idUsuario, {
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Compra mensual',
+        valueMovimiento: '85.50',
+        codMoneda: 'EUR',
+        fechaMovimiento: '2026-10-25',
+        codCategoria: 20000,
+      });
+      expect(resultado.codPublico).toBe('uuid-copia-nueva-2');
+      expect(resultado.codPublico).not.toBe(originalGasto.codPublico);
+    });
+
+    it('rechaza fecha futura con 400 VALIDACION (RF-077)', async () => {
+      await expect(
+        service.duplicar(idUsuario, 'uuid-original-1', {
+          fechaMovimiento: '2099-01-01',
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'La fecha del movimiento no puede ser posterior al día actual',
+        },
+      });
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('devuelve 404 NO_ENCONTRADO si el movimiento original no existe o es ajeno (RF-097, D-21)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(null);
+
+      await expect(
+        service.duplicar(idUsuario, 'uuid-inexistente', {
+          fechaMovimiento: '2026-10-20',
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'NO_ENCONTRADO',
+        },
+      });
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('devuelve 409 CATEGORIA_DESACTIVADA si la categoría del original está desactivada (RF-143)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(originalGasto);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 20000,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Alimentación antigua',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: false,
+        idUser: null,
+      });
+
+      await expect(
+        service.duplicar(idUsuario, 'uuid-original-1', {
+          fechaMovimiento: '2026-10-20',
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+          mensaje: 'La categoría está desactivada. Elige otra o reactívala en «Mis categorías»',
+        },
+      });
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+  });
+
   describe('eliminar', () => {
     it('elimina un movimiento existente perteneciente al usuario (RF-094, RF-096, RF-136)', async () => {
       movimientosRepoMock.eliminar.mockResolvedValue(true);

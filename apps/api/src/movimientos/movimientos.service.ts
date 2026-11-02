@@ -9,6 +9,7 @@ import { CatalogosRepository } from '../catalogos/catalogos.repository';
 import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 import type { CrearMovimientoDto } from './dto/crear-movimiento.dto';
 import type { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
+import type { DuplicarMovimientoDto } from './dto/duplicar-movimiento.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import type { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
 
@@ -379,6 +380,58 @@ export class MovimientosService {
     }
 
     return actualizado;
+  }
+
+  /**
+   * Duplica un movimiento copiando tipo, descripción, importe y categoría con la fecha recibida (RF-140, RF-141, D-25).
+   * La fecha se valida como en el alta (RF-077).
+   * Si la categoría del movimiento está desactivada, responde 409 CATEGORIA_DESACTIVADA (RF-143).
+   * Si el original no existe o es ajeno, responde 404 NO_ENCONTRADO (RF-097).
+   */
+  async duplicar(
+    idUser: string,
+    codPublico: string,
+    dto: DuplicarMovimientoDto,
+  ): Promise<Movimiento> {
+    // RF-077: La fecha no puede ser posterior al día actual (zona UTC+14 Pacific/Kiritimati, EM-033)
+    const hoy = obtenerFechaActual(ZONA_HORARIA_MAS_ADELANTADA);
+    if (dto.fechaMovimiento > hoy) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha del movimiento no puede ser posterior al día actual',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const original = await this.movimientosRepository.buscarPorCodPublico(idUser, codPublico);
+    if (!original) {
+      throw new ErrorAplicacionException(
+        'NO_ENCONTRADO',
+        MENSAJE_RECURSO_INEXISTENTE,
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    // RF-143: Garantía en servidor de que la categoría del movimiento está activa
+    await this.validarCategoria(idUser, original.codCategoria, original.tipoMovimiento);
+
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Usuario no autenticado o no encontrado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    return this.movimientosRepository.crear(idUser, {
+      tipoMovimiento: original.tipoMovimiento,
+      dscMovimiento: original.dscMovimiento,
+      valueMovimiento: original.valueMovimiento,
+      codMoneda: usuario.codMoneda,
+      fechaMovimiento: dto.fechaMovimiento,
+      codCategoria: original.codCategoria,
+    });
   }
 
   /**

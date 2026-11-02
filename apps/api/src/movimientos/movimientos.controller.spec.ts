@@ -31,6 +31,7 @@ describe('MovimientosController', () => {
       listar: vi.fn(),
       obtenerPorCodPublico: vi.fn(),
       actualizar: vi.fn(),
+      duplicar: vi.fn(),
       eliminar: vi.fn(),
     };
     controller = new MovimientosController(serviceMock as unknown as MovimientosService);
@@ -193,6 +194,38 @@ describe('MovimientosController', () => {
 
     expect(serviceMock.actualizar).toHaveBeenCalledWith(idUsuario, codPublicoValido, dto);
     expect(resultado).toEqual(movimientoActualizado);
+  });
+
+  it('duplicar delega al servicio pasando idUser, codPublico y dto (RF-140, RF-141, RF-143)', async () => {
+    const dto = { fechaMovimiento: '2026-10-20' };
+    const movimientoDuplicado = {
+      codPublico: '88888888-8888-4888-8888-888888888888',
+      tipoMovimiento: 'gasto' as const,
+      dscMovimiento: 'Menú del día',
+      valueMovimiento: '12.00',
+      codMoneda: 'EUR',
+      fechaMovimiento: '2026-10-20',
+      codCategoria: 5,
+      categoria: {
+        codN1: 5,
+        dscN1: 'Restauración',
+        codN2: null,
+        dscN2: null,
+        codN3: null,
+        dscN3: null,
+        codIcono: 5,
+        activa: true,
+      },
+      createdAt: '2026-10-20T12:00:00.000Z',
+      updatedAt: '2026-10-20T12:00:00.000Z',
+    };
+
+    serviceMock.duplicar.mockResolvedValue(movimientoDuplicado);
+
+    const resultado = await controller.duplicar(idUsuario, codPublicoValido, dto);
+
+    expect(serviceMock.duplicar).toHaveBeenCalledWith(idUsuario, codPublicoValido, dto);
+    expect(resultado).toEqual(movimientoDuplicado);
   });
 
   it('eliminar delega al servicio pasando idUser y codPublico (RF-094, RF-096, RF-136)', async () => {

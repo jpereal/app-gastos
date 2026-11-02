@@ -18,6 +18,7 @@ import type { Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 import { MovimientosService } from './movimientos.service';
 import { CrearMovimientoDto } from './dto/crear-movimiento.dto';
 import { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
+import { DuplicarMovimientoDto } from './dto/duplicar-movimiento.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
 import { SesionGuard } from '../auth/sesion.guard';
@@ -116,6 +117,20 @@ export class MovimientosController {
     @Body() dto: ActualizarMovimientoDto,
   ): Promise<Movimiento> {
     return this.movimientosService.actualizar(idUser, codPublico, dto);
+  }
+
+  /**
+   * POST /movimientos/:codPublico/duplicado
+   * Registra una copia del movimiento con la fecha del cliente y un nuevo codPublico (RF-140, RF-141, RF-143, D-25).
+   */
+  @Post(':codPublico/duplicado')
+  @HttpCode(HttpStatus.CREATED)
+  async duplicar(
+    @Sujeto() idUser: string,
+    @Param('codPublico', pipeCodPublico) codPublico: string,
+    @Body() dto: DuplicarMovimientoDto,
+  ): Promise<Movimiento> {
+    return this.movimientosService.duplicar(idUser, codPublico, dto);
   }
 
   /**
