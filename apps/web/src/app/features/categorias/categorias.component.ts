@@ -13,6 +13,7 @@ import type { CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
 import { obtenerIcono } from '../../shared/iconos';
+import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
 import { CategoriaRenombrarModalComponent } from './modales/categoria-renombrar-modal.component';
 
 /**
@@ -42,7 +43,7 @@ export interface CategoriaFila {
 @Component({
   selector: 'app-categorias',
   standalone: true,
-  imports: [CategoriaRenombrarModalComponent],
+  imports: [CategoriaRenombrarModalComponent, CategoriaMoverModalComponent],
   templateUrl: './categorias.component.html',
 })
 export class CategoriasComponent implements OnInit {
@@ -56,6 +57,9 @@ export class CategoriasComponent implements OnInit {
 
   /** Categoría seleccionada para renombrar (T170, RF-160) */
   readonly categoriaParaRenombrar = signal<CategoriaPropia | null>(null);
+
+  /** Categoría seleccionada para mover (T171, RF-161) */
+  readonly categoriaParaMover = signal<CategoriaPropia | null>(null);
 
   /** Cierra el menú al pulsar Escape */
   @HostListener('document:keydown.escape')
@@ -83,6 +87,15 @@ export class CategoriasComponent implements OnInit {
 
   cerrarRenombrar(): void {
     this.categoriaParaRenombrar.set(null);
+  }
+
+  abrirMover(cat: CategoriaPropia): void {
+    this.cerrarMenu();
+    this.categoriaParaMover.set(cat);
+  }
+
+  cerrarMover(): void {
+    this.categoriaParaMover.set(null);
   }
 
   alternarMenu(codCategoria: number, event: MouseEvent): void {

@@ -182,7 +182,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirMover(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                           data-testid="btn-accion-mover"
                         >
@@ -326,7 +326,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirMover(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                           data-testid="btn-accion-mover"
                         >
@@ -383,6 +383,14 @@
     <app-categoria-renombrar-modal
       [categoria]="cat"
       (cerrar)="cerrarRenombrar()"
+    />
+  }
+
+  <!-- Modal para mover categoría propia (T171, RF-161) -->
+  @if (categoriaParaMover(); as cat) {
+    <app-categoria-mover-modal
+      [categoria]="cat"
+      (cerrar)="cerrarMover()"
     />
   }
 </div>

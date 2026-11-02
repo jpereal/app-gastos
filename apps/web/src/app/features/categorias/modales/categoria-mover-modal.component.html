@@ -1,0 +1,170 @@
+<div
+  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  (click)="cancelar()"
+  aria-hidden="true"
+></div>
+
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-mover-titulo"
+>
+  <div
+    class="w-full max-w-[400px] max-h-[90vh] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all overflow-y-auto"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex flex-col gap-1 text-left">
+      <h2 id="modal-mover-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+        Mover categoría
+      </h2>
+      <p class="font-body-md text-body-md text-tertiary">
+        Elige la nueva ubicación para «{{ categoria().dscCategoria }}».
+      </p>
+    </div>
+
+    @if (errorMensaje()) {
+      <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-mover" />
+    }
+
+    <!-- Selector de categoría madre / destino (RF-161, RN-019) -->
+    <div class="flex flex-col gap-1.5 text-left">
+      <label for="select-destino-mover" class="font-label-md text-label-md font-medium text-tertiary">
+        Nueva categoría madre
+      </label>
+      <select
+        id="select-destino-mover"
+        [value]="codPadreSeleccionado() === null ? '' : codPadreSeleccionado()"
+        (change)="seleccionarMadre($any($event.target).value === '' ? null : +$any($event.target).value)"
+        class="w-full min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+        data-testid="select-destino-mover"
+      >
+        <option [value]="''">Ninguna (categoría principal - Nivel 1)</option>
+        @for (cat of destinosValidos(); track cat.codCategoria) {
+          <option [value]="cat.codCategoria">
+            {{ obtenerRuta(cat) }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Aviso si deja de ser nivel 1: su icono se descarta (RF-161, RN-018) -->
+    @if (dejaNivel1()) {
+      <div
+        class="p-3 bg-surface-container rounded-lg text-body-sm text-tertiary flex items-start gap-2.5 text-left"
+        data-testid="aviso-descarta-icono"
+      >
+        <svg class="w-5 h-5 text-tertiary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p>
+          Al dejar de ser una categoría principal, su icono se descartará y pasará a mostrar el de su nueva rama.
+        </p>
+      </div>
+    }
+
+    <!-- Si pasa a nivel 1: selector obligatorio de icono antes de guardar (RF-161, RN-018) -->
+    @if (pasaANivel1()) {
+      <section
+        aria-label="Seleccionar icono para nivel 1"
+        class="flex flex-col gap-2.5 text-left max-h-56 overflow-y-auto pr-1 border border-surface-container rounded-xl p-3"
+        data-testid="seccion-iconos-mover"
+      >
+        <span class="font-label-md text-label-md font-medium text-tertiary">
+          Elige un icono (obligatorio para nivel 1)
+        </span>
+
+        <!-- Del sistema -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
+            Del sistema
+          </span>
+          <div class="grid grid-cols-6 gap-2">
+            @for (icono of iconosDelSistema; track icono.codIcono) {
+              <button
+                type="button"
+                (click)="seleccionarIcono(icono.codIcono)"
+                [attr.aria-label]="icono.nombre"
+                [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
+                [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
+                [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
+                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container cursor-pointer"
+                [attr.data-testid]="'btn-icono-mover-' + icono.codIcono"
+              >
+                <svg
+                  class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  [innerHTML]="obtenerSvgIcono(icono.paths)"
+                ></svg>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Genéricos -->
+        <div class="flex flex-col gap-1.5 pt-2">
+          <span class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
+            Genéricos
+          </span>
+          <div class="grid grid-cols-6 gap-2">
+            @for (icono of iconosGenericos; track icono.codIcono) {
+              <button
+                type="button"
+                (click)="seleccionarIcono(icono.codIcono)"
+                [attr.aria-label]="icono.nombre"
+                [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
+                [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
+                [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
+                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container cursor-pointer"
+                [attr.data-testid]="'btn-icono-mover-' + icono.codIcono"
+              >
+                <svg
+                  class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  [innerHTML]="obtenerSvgIcono(icono.paths)"
+                ></svg>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Botones: secundario Cancelar PRIMERO, primario Mover DESPUÉS (DESIGN.md §8) -->
+    <div class="flex flex-col gap-3 pt-2">
+      <app-boton
+        variante="secundario"
+        tipo="button"
+        (pulsado)="cancelar()"
+        [estaDeshabilitado]="guardando()"
+        data-testid="btn-cancelar-mover"
+      >
+        Cancelar
+      </app-boton>
+
+      <app-boton
+        variante="primario"
+        tipo="button"
+        (pulsado)="guardar()"
+        [estaDeshabilitado]="guardando() || esMismaPosicion() || (pasaANivel1() && !codIconoSeleccionado())"
+        data-testid="btn-guardar-mover"
+      >
+        Mover
+      </app-boton>
+    </div>
+  </div>
+</div>
