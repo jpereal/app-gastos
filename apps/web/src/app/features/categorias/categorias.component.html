@@ -173,7 +173,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirRenombrar(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                           data-testid="btn-accion-renombrar"
                         >
@@ -317,7 +317,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirRenombrar(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                           data-testid="btn-accion-renombrar"
                         >
@@ -377,4 +377,12 @@
       }
     </div>
   </main>
+
+  <!-- Modal para renombrar categoría propia (T170, RF-160) -->
+  @if (categoriaParaRenombrar(); as cat) {
+    <app-categoria-renombrar-modal
+      [categoria]="cat"
+      (cerrar)="cerrarRenombrar()"
+    />
+  }
 </div>
