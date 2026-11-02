@@ -757,6 +757,48 @@ evidencias al cerrar la implementación.
 
 **Sin excepciones.**
 
+### 12.1 Correspondencia de escenarios de aceptación (CE-008, T187)
+
+Correspondencia entre los escenarios de las historias prioritarias P1 y P2 (`spec.md` §3) y las pruebas automatizadas que los cubren:
+
+| Historia | Escenario | Prueba automatizada | Estado |
+|---|---|---|---|
+| **HU-1** (P1) | 1. Registro con acceso directo | `apps/api/test/aceptacion.spec.ts` > HU-1: Escenario 1 | ✅ Pasa |
+| **HU-1** (P1) | 2. Correo ya registrado | `apps/api/test/aceptacion.spec.ts` > HU-1: Escenario 2 | ✅ Pasa |
+| **HU-1** (P1) | 3. Login credenciales correctas | `apps/api/test/aceptacion.spec.ts` > HU-1: Escenario 3 | ✅ Pasa |
+| **HU-1** (P1) | 4. Error login sin filtrar | `apps/api/test/aceptacion.spec.ts` > HU-1: Escenario 4 | ✅ Pasa |
+| **HU-1** (P1) | 5. Throttling de intentos | `apps/api/test/auth.throttle.spec.ts` | ✅ Pasa |
+| **HU-1** (P1) | 6. Cierre de sesión y revocación | `apps/api/test/aceptacion.spec.ts` > HU-1: Escenario 6 | ✅ Pasa |
+| **HU-2** (P1) | 1. Estado vacío inicial en cero | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 1; `apps/web/.../dashboard.component.spec.ts` | ✅ Pasa |
+| **HU-2** (P1) | 2. Registro de gasto | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 2 | ✅ Pasa |
+| **HU-2** (P1) | 3. Registro de ingreso y categorías | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 3 | ✅ Pasa |
+| **HU-2** (P1) | 4. Indicadores actualizados | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 4 | ✅ Pasa |
+| **HU-2** (P1) | 5. Balance negativo con signo | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 5 | ✅ Pasa |
+| **HU-2** (P1) | 6. Rechazo de importe cero/negativo | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 6 | ✅ Pasa |
+| **HU-2** (P1) | 7. Movimiento de otro año excluido | `apps/api/test/aceptacion.spec.ts` > HU-2: Escenario 7 | ✅ Pasa |
+| **HU-3** (P2) | 1. Consulta y sólo niveles asignados | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 1; `apps/web/.../formulario.component.spec.ts` | ✅ Pasa |
+| **HU-3** (P2) | 2. Edición actualiza datos e indicadores | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 2 | ✅ Pasa |
+| **HU-3** (P2) | 3. Cambio de tipo exige categoría | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 3 | ✅ Pasa |
+| **HU-3** (P2) | 4. Edición sin cambios no muta | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 4 | ✅ Pasa |
+| **HU-3** (P2) | 5. Petición de confirmación al borrar | `apps/web/.../confirm-dialog.component.spec.ts` | ✅ Pasa |
+| **HU-3** (P2) | 6. Eliminación definitiva de movimiento | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 6 | ✅ Pasa |
+| **HU-3** (P2) | 7. Dirección opaca (codPublico UUID) | `apps/api/test/aceptacion.spec.ts` > HU-3: Escenario 7 | ✅ Pasa |
+| **HU-4** (P2) | 1. Carga continua sin perder datos | `apps/api/test/aceptacion.spec.ts` > HU-4: Escenario 1; `apps/web/.../movimientos.store.spec.ts` | ✅ Pasa |
+| **HU-4** (P2) | 2. Movimientos agrupados por día | `apps/api/test/aceptacion.spec.ts` > HU-4: Escenario 1 y 2; `apps/web/.../lista.component.spec.ts` | ✅ Pasa |
+| **HU-4** (P2) | 3. Búsqueda por texto completa | `apps/api/test/aceptacion.spec.ts` > HU-4: Escenario 3 | ✅ Pasa |
+| **HU-4** (P2) | 4. Filtro de tipo de movimiento | `apps/api/test/aceptacion.spec.ts` > HU-4: Escenario 4 | ✅ Pasa |
+| **HU-4** (P2) | 5. Filtros se mantienen en bloques | `apps/web/.../movimientos.store.spec.ts` | ✅ Pasa |
+| **HU-4** (P2) | 6. Cambio de filtro reinicia bloques | `apps/web/.../movimientos.store.spec.ts` | ✅ Pasa |
+| **HU-4** (P2) | 7. Filtro sin resultados reconocible | `apps/api/test/aceptacion.spec.ts` > HU-4: Escenario 7 | ✅ Pasa |
+| **HU-6** (P2) | 1. Mis categorías vacío inicial | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 1; `apps/web/.../categorias.component.spec.ts` | ✅ Pasa |
+| **HU-6** (P2) | 2. Alta de rama en un solo paso | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 2 | ✅ Pasa |
+| **HU-6** (P2) | 3. Categoría propia en selectores/uso | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 3 | ✅ Pasa |
+| **HU-6** (P2) | 4. Rechazo por nombre duplicado | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 4 | ✅ Pasa |
+| **HU-6** (P2) | 5. Eliminar sin movimientos borra | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 5 | ✅ Pasa |
+| **HU-6** (P2) | 6. Eliminar con movimientos desactiva/recategoriza | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 6 | ✅ Pasa |
+| **HU-6** (P2) | 7. Categoría desactivada no se ofrece en alta | `apps/web/.../categoria-selector.component.spec.ts` | ✅ Pasa |
+| **HU-6** (P2) | 8. Aislamiento de categorías entre personas | `apps/api/test/aceptacion.spec.ts` > HU-6: Escenario 8; `apps/api/test/aislamiento.spec.ts` | ✅ Pasa |
+
 ---
 
 ## 13. Deuda técnica conocida
