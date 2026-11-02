@@ -1,9 +1,11 @@
 import {
   Component,
   computed,
+  effect,
   forwardRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -203,7 +205,7 @@ import {
     </div>
   `,
 })
-export class CategoriaSelectorComponent implements ControlValueAccessor {
+export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit {
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer);
@@ -218,6 +220,28 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   readonly codN2 = signal<number | null>(null);
   readonly codN3 = signal<number | null>(null);
   readonly estaDeshabilitadoPorForm = signal<boolean>(false);
+
+  /** Valor del control establecido mediante writeValue o selección manual (H-01, revisión F12). */
+  private readonly valorControl = signal<number | null>(null);
+
+  constructor() {
+    effect(() => {
+      const valor = this.valorControl();
+      const todas = this.todasLasCategorias();
+      if (!valor) {
+        this.codN1.set(null);
+        this.codN2.set(null);
+        this.codN3.set(null);
+        return;
+      }
+      this.resolverJerarquia(valor, todas);
+    });
+  }
+
+  ngOnInit(): void {
+    void this.categoriasService?.cargarPropias?.();
+    void this.categoriasService?.cargarSistema?.();
+  }
 
   readonly estaDeshabilitado = computed(
     () => this.estaDeshabilitadoPorEntrada() || this.estaDeshabilitadoPorForm(),
@@ -305,6 +329,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
   }
 
   private notificarCambio(valor: number | null): void {
+    this.valorControl.set(valor);
     this.onTouched();
     this.onChange(valor);
     this.alSeleccionar.emit(valor);
@@ -315,16 +340,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 
-  // Métodos de ControlValueAccessor
-  writeValue(valor: number | null | undefined): void {
-    if (!valor) {
-      this.codN1.set(null);
-      this.codN2.set(null);
-      this.codN3.set(null);
-      return;
-    }
-
-    const todas = this.todasLasCategorias();
+  private resolverJerarquia(valor: number, todas: readonly Categoria[]): void {
     const categoria = todas.find((c) => c.codCategoria === valor);
     if (!categoria) {
       this.codN1.set(null);
@@ -354,6 +370,20 @@ export class CategoriaSelectorComponent implements ControlValueAccessor {
       this.codN2.set(null);
       this.codN1.set(categoria.codCategoria);
     }
+  }
+
+  // Métodos de ControlValueAccessor
+  writeValue(valor: number | null | undefined): void {
+    const num = valor ?? null;
+    this.valorControl.set(num);
+    if (!num) {
+      this.codN1.set(null);
+      this.codN2.set(null);
+      this.codN3.set(null);
+      return;
+    }
+
+    this.resolverJerarquia(num, this.todasLasCategorias());
   }
 
   registerOnChange(fn: (valor: number | null) => void): void {

@@ -175,6 +175,8 @@ export class CategoriaFormularioComponent implements OnInit {
   readonly puedeAnadirNieta = computed<boolean>(() => this.nivelRaiz() === 1);
 
   ngOnInit(): void {
+    void this.categoriasService?.cargarPropias?.();
+    void this.categoriasService?.cargarSistema?.();
     // Si viene por queryParam tipo=ingreso, preseleccionar ingreso
     const paramTipo = this.route.snapshot.queryParamMap.get('tipo');
     if (paramTipo === 'ingreso' || paramTipo === 'gasto') {

@@ -52,6 +52,8 @@ export class CategoriasService {
   private readonly propiasInterno = signal<readonly CategoriaPropia[]>([]);
   private readonly cargandoPropiasInterno = signal<boolean>(false);
   private readonly errorPropiasInterno = signal<string | null>(null);
+  private cargadasPropiasInterno = false;
+  private cargaPropiasEnVuelo: Promise<readonly CategoriaPropia[]> | null = null;
 
   /**
    * Al cerrarse la sesión, no debe quedar ninguna categoría propia de la persona anterior (Principio I).
@@ -145,8 +147,10 @@ export class CategoriasService {
    * Carga las categorías del sistema si no están ya en memoria.
    */
   async cargarSistema(): Promise<void> {
-    if (this.catalogosService) {
+    if (typeof this.catalogosService?.cargarCatalogos === 'function') {
       await this.catalogosService.cargarCatalogos();
+    } else if (this.catalogosService?.categorias && this.catalogosService.categorias().length > 0) {
+      return;
     } else {
       const cats = await firstValueFrom(
         this.http.get<Categoria[]>(`${this.baseUrl}/categorias`),
@@ -156,36 +160,58 @@ export class CategoriasService {
   }
 
   /**
-   * Carga las categorías propias desde GET /categorias/propias.
+   * Carga las categorías propias desde GET /categorias/propias (H-01, revisión F12).
+   * Reutiliza la promesa en vuelo y el resultado en memoria salvo que se indique forzar = true.
    */
-  async cargarPropias(): Promise<readonly CategoriaPropia[]> {
-    if (!this.authService.estaAutenticado()) {
+  async cargarPropias(forzar = false): Promise<readonly CategoriaPropia[]> {
+    const autenticado =
+      typeof this.authService?.estaAutenticado === 'function'
+        ? this.authService.estaAutenticado()
+        : Boolean(this.authService?.usuarioActual?.());
+
+    if (!autenticado) {
       this.propiasInterno.set([]);
+      this.cargadasPropiasInterno = false;
       return [];
+    }
+
+    if (!forzar && this.cargadasPropiasInterno) {
+      return this.propiasInterno();
+    }
+
+    if (!forzar && this.cargaPropiasEnVuelo) {
+      return this.cargaPropiasEnVuelo;
     }
 
     this.cargandoPropiasInterno.set(true);
     this.errorPropiasInterno.set(null);
 
-    try {
-      const propias = await firstValueFrom(
-        this.http.get<CategoriaPropia[]>(`${this.baseUrl}/categorias/propias`),
-      );
-      this.propiasInterno.set(propias);
-      return propias;
-    } catch {
-      this.errorPropiasInterno.set('No se han podido cargar las categorías propias.');
-      return [];
-    } finally {
-      this.cargandoPropiasInterno.set(false);
-    }
+    const promesa = firstValueFrom(
+      this.http.get<CategoriaPropia[]>(`${this.baseUrl}/categorias/propias`),
+    )
+      .then((propias) => {
+        this.propiasInterno.set(propias);
+        this.cargadasPropiasInterno = true;
+        return propias as readonly CategoriaPropia[];
+      })
+      .catch(() => {
+        this.errorPropiasInterno.set('No se han podido cargar las categorías propias.');
+        return [] as readonly CategoriaPropia[];
+      })
+      .finally(() => {
+        this.cargandoPropiasInterno.set(false);
+        this.cargaPropiasEnVuelo = null;
+      });
+
+    this.cargaPropiasEnVuelo = promesa;
+    return promesa;
   }
 
   /**
-   * Recarga las categorías propias (alias de cargarPropias).
+   * Recarga las categorías propias (fuerza llamada HTTP al servidor).
    */
   async recargar(): Promise<void> {
-    await this.cargarPropias();
+    await this.cargarPropias(true);
   }
 
   /**
@@ -193,6 +219,8 @@ export class CategoriasService {
    */
   limpiar(): void {
     this.propiasInterno.set([]);
+    this.cargadasPropiasInterno = false;
+    this.cargaPropiasEnVuelo = null;
     this.errorPropiasInterno.set(null);
   }
 
@@ -251,7 +279,7 @@ export class CategoriasService {
     const res = await firstValueFrom(
       this.http.post<CategoriaPropia[]>(`${this.baseUrl}/categorias/propias`, datos),
     );
-    await this.cargarPropias();
+    await this.cargarPropias(true);
     return res;
   }
 
@@ -262,7 +290,7 @@ export class CategoriasService {
         { dscCategoria },
       ),
     );
-    await this.cargarPropias();
+    await this.cargarPropias(true);
     return res;
   }
 
@@ -281,7 +309,7 @@ export class CategoriasService {
         cuerpo,
       ),
     );
-    await this.cargarPropias();
+    await this.cargarPropias(true);
     return res;
   }
 
@@ -299,7 +327,7 @@ export class CategoriasService {
         cuerpo,
       ),
     );
-    await this.cargarPropias();
+    await this.cargarPropias(true);
     return res;
   }
 
@@ -317,7 +345,7 @@ export class CategoriasService {
         opciones,
       ),
     );
-    await this.cargarPropias();
+    await this.cargarPropias(true);
     return res;
   }
 }

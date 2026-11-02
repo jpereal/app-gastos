@@ -127,13 +127,15 @@ export class FiltrosComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    void this.categoriasService?.cargarPropias?.();
+    void this.categoriasService?.cargarSistema?.();
     // Inicializar controles con los filtros vigentes en el store
     this.form.patchValue({
       desde: this.movimientosStore.desde() ?? '',
       hasta: this.movimientosStore.hasta() ?? '',
     });
     const n1 = this.movimientosStore.categoriaN1();
-    if (n1 && this.categoriasN1().some((c) => c.codCategoria === n1)) {
+    if (n1) {
       this.codN1.set(n1);
       this.codN2.set(this.movimientosStore.categoriaN2());
       this.codN3.set(this.movimientosStore.categoriaN3());

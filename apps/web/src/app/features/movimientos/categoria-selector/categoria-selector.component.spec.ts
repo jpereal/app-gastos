@@ -436,5 +436,48 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       // La desactivada NO debe aparecer en alta/edición (RF-170, T165)
       expect(textosN2).not.toContain('Tienda barrio desactivada');
     });
+
+    it('resuelve la jerarquía reactivamente cuando las categorías se cargan tras writeValue (H-01, revisión F12)', async () => {
+      const categoriasDinamicas = signal<readonly Categoria[]>([]);
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [CategoriaSelectorComponent],
+        providers: [
+          {
+            provide: CategoriasService,
+            useValue: {
+              categoriasAltaEdicionGastos: signal(CATEGORIAS_PRUEBA),
+              categoriasAltaEdicionIngresos: signal([]),
+              todas: categoriasDinamicas,
+              cargarPropias: vi.fn(),
+              cargarSistema: vi.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(CategoriaSelectorComponent);
+      const comp = f.componentInstance;
+      f.detectChanges();
+
+      // writeValue antes de que estén cargadas las categorías
+      comp.writeValue(20101); // Fruta y verdura (N3)
+      f.detectChanges();
+
+      // Al no haber categorías en memoria aún, los niveles son null
+      expect(comp.codN1()).toBeNull();
+      expect(comp.codN2()).toBeNull();
+      expect(comp.codN3()).toBeNull();
+
+      // Llegan las categorías
+      categoriasDinamicas.set(CATEGORIAS_PRUEBA);
+      f.detectChanges();
+
+      // Se resuelve reactivamente la jerarquía
+      expect(comp.codN1()).toBe(20000);
+      expect(comp.codN2()).toBe(20100);
+      expect(comp.codN3()).toBe(20101);
+    });
   });
 });
