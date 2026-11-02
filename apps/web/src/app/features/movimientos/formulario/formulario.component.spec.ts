@@ -56,6 +56,15 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
     tipoMovimiento: 'gasto',
     codIcono: null,
   },
+  {
+    codCategoria: 500000,
+    codPadre: null,
+    nivel: 1,
+    dscCategoria: 'Nómina',
+    orden: 1,
+    tipoMovimiento: 'ingreso',
+    codIcono: 20,
+  },
 ];
 
 describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
@@ -804,6 +813,108 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       expect(selector(3)).toBeTruthy();
       expect(opcionales()).toHaveLength(2);
+    });
+
+    it('en consulta de un ingreso se ven el tipo ingreso y todos los campos no modificables (RF-090, T177)', async () => {
+      const INGRESO_PRUEBA: Movimiento = {
+        codPublico: '11111111-1111-4111-8111-111111111111',
+        tipoMovimiento: 'ingreso',
+        dscMovimiento: 'Nómina mensual',
+        valueMovimiento: '2500.00',
+        codMoneda: 'EUR',
+        fechaMovimiento: '2026-10-01',
+        codCategoria: 500000,
+        categoria: {
+          codN1: 500000,
+          dscN1: 'Nómina',
+          codN2: null,
+          dscN2: null,
+          codN3: null,
+          dscN3: null,
+          codIcono: 20,
+          activa: true,
+        },
+        createdAt: '2026-10-01T10:00:00.000Z',
+        updatedAt: '2026-10-01T10:00:00.000Z',
+      };
+      mockObtenerMovimiento.mockResolvedValue(INGRESO_PRUEBA);
+
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.modo()).toBe('consulta');
+      expect(componentDetalle.tipoMovimiento()).toBe('ingreso');
+      expect(componentDetalle.tituloVista()).toBe('Detalle de ingreso');
+      expect(componentDetalle.form.disabled).toBe(true);
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
+      expect(titulo?.textContent).toContain('Detalle de ingreso');
+
+      const flechaIngreso = titulo?.querySelector('svg.text-secondary');
+      expect(flechaIngreso).toBeTruthy();
+
+      const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
+      const inputDesc = el.querySelector('[data-testid="input-descripcion"]') as HTMLInputElement;
+      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
+      expect(inputImporte.readOnly).toBe(true);
+      expect(inputDesc.readOnly).toBe(true);
+      expect(inputFecha.readOnly).toBe(true);
+    });
+
+    it('en consulta muestra solo el nivel 1 si el movimiento solo tiene asignado nivel 1 (RF-090, T177)', async () => {
+      const MOVIMIENTO_N1: Movimiento = {
+        ...MOVIMIENTO_PRUEBA,
+        codCategoria: 20000,
+        categoria: {
+          codN1: 20000,
+          dscN1: 'Alimentación',
+          codN2: null,
+          dscN2: null,
+          codN3: null,
+          dscN3: null,
+          codIcono: 1,
+          activa: true,
+        },
+      };
+      mockObtenerMovimiento.mockResolvedValue(MOVIMIENTO_N1);
+
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="select-categoria-n1"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n2"]')).toBeNull();
+      expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeNull();
+    });
+
+    it('en consulta muestra los tres niveles si el movimiento tiene asignado nivel 3 (RF-090, T177)', async () => {
+      const MOVIMIENTO_N3: Movimiento = {
+        ...MOVIMIENTO_PRUEBA,
+        codCategoria: 20101,
+        categoria: {
+          codN1: 20000,
+          dscN1: 'Alimentación',
+          codN2: 20100,
+          dscN2: 'Supermercado',
+          codN3: 20101,
+          dscN3: 'Fruta y verdura',
+          codIcono: 1,
+          activa: true,
+        },
+      };
+      mockObtenerMovimiento.mockResolvedValue(MOVIMIENTO_N3);
+
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="select-categoria-n1"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n2"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeTruthy();
     });
 
     it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
