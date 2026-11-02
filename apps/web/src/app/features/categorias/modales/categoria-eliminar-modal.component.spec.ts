@@ -129,6 +129,19 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
       expect(eliminadoSpy).toHaveBeenCalledWith({ resultado: 'borrada', movimientosRecategorizados: 0 });
       expect(cerradoSpy).toHaveBeenCalled();
     });
+
+    it('si el servidor responde desactivada por movimientos concurrentes, muestra el aviso de desactivada (H-02, revisión F12)', async () => {
+      mockCategoriasService.eliminar.mockResolvedValueOnce({
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+      });
+
+      const btnEliminar = fixture.nativeElement.querySelector('[data-testid="btn-confirmar-eliminar-simple"] button') as HTMLButtonElement;
+      btnEliminar.click();
+      await fixture.whenStable();
+
+      expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith('Categoría desactivada.');
+    });
   });
 
   describe('2. Con movimientos en la rama (RF-167, RF-168, DESIGN.md §12.11)', () => {

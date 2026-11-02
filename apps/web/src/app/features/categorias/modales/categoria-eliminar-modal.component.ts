@@ -113,6 +113,18 @@ export class CategoriaEliminarModalComponent implements OnInit {
     this.errorMensaje.set(null);
   }
 
+  private notificarResultado(res: ResultadoEliminacionCategoria): void {
+    if (res.resultado === 'desactivada') {
+      this.notificacionService.mostrarExito('Categoría desactivada.');
+    } else {
+      this.notificacionService.mostrarExito(
+        res.movimientosRecategorizados > 0
+          ? 'Categoría eliminada y movimientos transferidos.'
+          : 'Categoría eliminada.',
+      );
+    }
+  }
+
   /**
    * Eliminación directa sin movimientos (RF-166).
    */
@@ -122,7 +134,7 @@ export class CategoriaEliminarModalComponent implements OnInit {
 
     try {
       const res = await this.categoriasService.eliminar(this.categoria().codCategoria);
-      this.notificacionService.mostrarExito('Categoría eliminada.');
+      this.notificarResultado(res);
       this.eliminado.emit(res);
       this.cerrar.emit();
     } catch (err: unknown) {
@@ -142,7 +154,7 @@ export class CategoriaEliminarModalComponent implements OnInit {
 
     try {
       const res = await this.categoriasService.eliminar(this.categoria().codCategoria);
-      this.notificacionService.mostrarExito('Categoría desactivada.');
+      this.notificarResultado(res);
       this.eliminado.emit(res);
       this.cerrar.emit();
     } catch (err: unknown) {
@@ -165,7 +177,7 @@ export class CategoriaEliminarModalComponent implements OnInit {
 
     try {
       const res = await this.categoriasService.eliminar(this.categoria().codCategoria, destino);
-      this.notificacionService.mostrarExito('Categoría eliminada y movimientos transferidos.');
+      this.notificarResultado(res);
       this.eliminado.emit(res);
       this.cerrar.emit();
     } catch (err: unknown) {
