@@ -194,18 +194,96 @@ describe('T185 · Prueba del identificador interno (RF-136, plan.md §10.6)', ()
     expect(contieneIdInterno(json)).toBe(false);
   });
 
-  it('GET /categorias/propias no expone idMovimiento ni id_movimiento', async () => {
-    await fetch(`${baseUrl}/categorias/propias`, {
+  it('GET /categorias/propias, POST, PATCH y DELETE no exponen idMovimiento ni id_movimiento', async () => {
+    const resPost = await fetch(`${baseUrl}/categorias/propias`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
       body: JSON.stringify({ tipoMovimiento: 'gasto', dscCategoria: 'Cat para identificador', codIcono: 1 }),
     });
+    expect(resPost.status).toBe(201);
+    const jsonPost = (await resPost.json()) as Array<Record<string, unknown>>;
+    expect(contieneIdInterno(jsonPost)).toBe(false);
 
-    const res = await fetch(`${baseUrl}/categorias/propias`, {
+    const codCategoria = jsonPost[0]['codCategoria'] as number;
+
+    const resList = await fetch(`${baseUrl}/categorias/propias`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(resList.status).toBe(200);
+    const jsonList = await resList.json();
+    expect(contieneIdInterno(jsonList)).toBe(false);
+
+    const resPatch = await fetch(`${baseUrl}/categorias/propias/${codCategoria}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ dscCategoria: 'Cat renombrada' }),
+    });
+    expect(resPatch.status).toBe(200);
+    const jsonPatch = await resPatch.json();
+    expect(contieneIdInterno(jsonPatch)).toBe(false);
+
+    const resDel = await fetch(`${baseUrl}/categorias/propias/${codCategoria}`, {
+      method: 'DELETE',
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(resDel.status).toBe(200);
+    const jsonDel = await resDel.json();
+    expect(contieneIdInterno(jsonDel)).toBe(false);
+  });
+
+  it('Rutas de autenticación (/auth/login, /auth/me) no exponen idMovimiento ni id_movimiento', async () => {
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailTest, password: passwordTest }),
+    });
+    expect(resLogin.status).toBe(200);
+    const jsonLogin = await resLogin.json();
+    expect(contieneIdInterno(jsonLogin)).toBe(false);
+
+    const resMe = await fetch(`${baseUrl}/auth/me`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(resMe.status).toBe(200);
+    const jsonMe = await resMe.json();
+    expect(contieneIdInterno(jsonMe)).toBe(false);
+  });
+
+  it('PATCH /usuarios/me no expone idMovimiento ni id_movimiento', async () => {
+    const res = await fetch(`${baseUrl}/usuarios/me`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ nombre: 'Nombre Actualizado' }),
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /categorias (catálogo del sistema) no expone idMovimiento ni id_movimiento', async () => {
+    const res = await fetch(`${baseUrl}/categorias`, {
       headers: { Cookie: cookiesAuth },
     });
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('Respuestas de error (404, 400) no exponen idMovimiento ni id_movimiento', async () => {
+    const res404 = await fetch(`${baseUrl}/movimientos/00000000-0000-0000-0000-000000000000`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(res404.status).toBe(404);
+    const json404 = await res404.json();
+    expect(contieneIdInterno(json404)).toBe(false);
+
+    const res400 = await fetch(`${baseUrl}/movimientos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ tipoMovimiento: 'invalido' }),
+    });
+    expect(res400.status).toBe(400);
+    const json400 = await res400.json();
+    expect(contieneIdInterno(json400)).toBe(false);
   });
 });
