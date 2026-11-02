@@ -917,7 +917,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeTruthy();
     });
 
-    it('redirige y muestra notificación si el gasto no existe o es ajeno (RF-097)', async () => {
+    it('redirige y muestra notificación si el movimiento no existe o es ajeno (RF-097)', async () => {
       mockObtenerMovimiento.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
       const routerLocal = TestBed.inject(Router);
       const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
@@ -926,55 +926,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       await fixtureDetalle.whenStable();
 
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
-      );
-      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
-    });
-
-    it('redirige y muestra notificación si el identificador de ruta no es un número entero válido (RF-097)', async () => {
-      await TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        imports: [FormularioComponent],
-        providers: [
-          provideRouter([{ path: '**', children: [] }]),
-          {
-            provide: ActivatedRoute,
-            useValue: {
-              snapshot: {
-                paramMap: convertToParamMap({ codPublico: 'abc' }),
-              },
-            },
-          },
-          { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
-          { provide: MovimientosStore, useValue: { codMoneda: mockCodMonedaStore } },
-          {
-            provide: CatalogosService,
-            useValue: {
-              categorias: mockCategorias,
-              monedas: signal([]),
-              cargarCatalogos: mockCargarCatalogos,
-            },
-          },
-          {
-            provide: NotificacionService,
-            useValue: {
-              mostrarExito: mockMostrarExito,
-              mostrarError: mockMostrarError,
-            },
-          },
-          { provide: ConfirmService, useValue: { confirmar: mockConfirmar } },
-        ],
-      }).compileComponents();
-
-      const fix = TestBed.createComponent(FormularioComponent);
-      const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
-
-      fix.detectChanges();
-      await fix.whenStable();
-
-      expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
+        'El movimiento solicitado no existe o no tienes acceso a él.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
@@ -1327,7 +1279,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'El gasto solicitado no existe o no tienes acceso a él.',
+        'El movimiento solicitado no existe o no tienes acceso a él.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
 
@@ -1336,11 +1288,66 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
       expect(mockMostrarError).toHaveBeenCalledWith(
-        'No se ha podido cargar el gasto. Inténtalo de nuevo.',
+        'No se ha podido cargar el movimiento. Inténtalo de nuevo.',
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
   });
+
+  describe('Identificador de ruta no válido (RF-097)', () => {
+    let fixInvalido: ComponentFixture<FormularioComponent>;
+
+    beforeEach(async () => {
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FormularioComponent],
+        providers: [
+          provideRouter([{ path: '**', children: [] }]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: {
+                paramMap: convertToParamMap({ codPublico: 'abc' }),
+              },
+            },
+          },
+          { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
+          { provide: MovimientosStore, useValue: { codMoneda: mockCodMonedaStore } },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal([]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: {
+              mostrarExito: mockMostrarExito,
+              mostrarError: mockMostrarError,
+            },
+          },
+          { provide: ConfirmService, useValue: { confirmar: vi.fn() } },
+        ],
+      }).compileComponents();
+      fixInvalido = TestBed.createComponent(FormularioComponent);
+    });
+
+    it('redirige y muestra notificación si el identificador de ruta no es un UUID válido (RF-097)', async () => {
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
+
+      fixInvalido.detectChanges();
+      await fixInvalido.whenStable();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El movimiento solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+  });
+
   describe('Mensajes del servidor y robustez en formulario (EM-035)', () => {
     it('guardar() en alta muestra el mensaje del servidor cuando crearGasto rechaza con 400', async () => {
       mockCrearMovimiento.mockRejectedValue(
