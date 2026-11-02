@@ -24,14 +24,14 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { ListaGastos, UsuarioPerfil } from '@gastos/shared';
+import type { ListaMovimientos, UsuarioPerfil, CategoriaPropia } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
   return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
 }
 
-describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T095)', () => {
+describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
@@ -103,7 +103,7 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
     expect(usuarioDb).toBeDefined();
     idUser = usuarioDb!.idUser;
 
-    // 2. Crear un gasto
+    // 2. Crear un movimiento y una categoría propia
     const resGasto = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
       headers: {
@@ -119,6 +119,13 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
       }),
     });
     expect(resGasto.status).toBe(201);
+
+    const resCat = await fetch(`${baseUrl}/categorias/propias`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ tipoMovimiento: 'gasto', dscCategoria: 'Cat Propia Cascada', codIcono: 1 }),
+    });
+    expect(resCat.status).toBe(201);
 
     // 3. Intento de baja con contraseña errónea
     const resDeleteFallo = await fetch(`${baseUrl}/usuarios/me`, {
@@ -139,10 +146,13 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
 
     const gastosSiguen = await prisma.movimiento.count({ where: { idUser } });
     expect(gastosSiguen).toBe(1);
+
+    const catsSiguen = await prisma.categoria.count({ where: { idUser } });
+    expect(catsSiguen).toBeGreaterThanOrEqual(1);
   });
 
-  it('baja definitiva de la cuenta elimina en cascada usuario, gastos y tokens (RF-122, RF-123)', async () => {
-    // Añadimos 2 gastos más para tener múltiples registros asociados
+  it('baja definitiva de la cuenta elimina en cascada usuario, movimientos, tokens y categorías propias (RF-122, RF-123)', async () => {
+    // Añadimos movimientos e ingresos adicionales
     for (let i = 2; i <= 3; i++) {
       const resGasto = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
@@ -151,8 +161,8 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
           Cookie: cookiesAuth,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: `Gasto adicional ${i}`,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: `Gasto adicional ${i}`,
           valueMovimiento: '15.50',
           fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
@@ -160,6 +170,24 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
       });
       expect(resGasto.status).toBe(201);
     }
+
+    // Añadir otro nivel de categorías propias (subcategoría)
+    const resCatsAntes = await fetch(`${baseUrl}/categorias/propias`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    const catsAntes = (await resCatsAntes.json()) as CategoriaPropia[];
+    const catNivel1 = catsAntes[0];
+
+    const resSubcat = await fetch(`${baseUrl}/categorias/propias`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Subcategoria Cascada',
+        codPadre: catNivel1.codCategoria,
+      }),
+    });
+    expect(resSubcat.status).toBe(201);
 
     // Refrescamos sesión para generar otro registro en refresh_token
     await fetch(`${baseUrl}/auth/refresh`, {
@@ -173,6 +201,9 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
 
     const tokensAntes = await prisma.refreshToken.count({ where: { idUser } });
     expect(tokensAntes).toBeGreaterThanOrEqual(2);
+
+    const catsAntesCount = await prisma.categoria.count({ where: { idUser } });
+    expect(catsAntesCount).toBeGreaterThanOrEqual(2);
 
     // Ejecutar baja definitiva con la contraseña correcta
     const resDelete = await fetch(`${baseUrl}/usuarios/me`, {
@@ -205,10 +236,13 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
 
     const tokensDespues = await prisma.refreshToken.count({ where: { idUser } });
     expect(tokensDespues).toBe(0);
+
+    // RF-122: categorías propias también eliminadas (d_categoria)
+    const catsDespues = await prisma.categoria.count({ where: { idUser } });
+    expect(catsDespues).toBe(0);
   });
 
   it('el correo electrónico queda libre para un nuevo alta tras la baja (RF-124)', async () => {
-    // Intentar registrarse nuevamente con el mismo correo electrónico exacto
     const resNuevoRegistro = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -228,13 +262,20 @@ describe('T104 · Prueba de borrado en cascada (RF-122, RF-123, RF-124, Dep: T09
 
     const nuevasCookies = extraerCookies(resNuevoRegistro);
 
-    // La nueva cuenta arranca completamente limpia (0 gastos)
-    const resGastos = await fetch(`${baseUrl}/movimientos`, {
+    // La nueva cuenta arranca completamente limpia (0 movimientos)
+    const resMovimientos = await fetch(`${baseUrl}/movimientos`, {
       headers: { Cookie: nuevasCookies },
     });
-    expect(resGastos.status).toBe(200);
-    const lista = (await resGastos.json()) as ListaGastos;
-    // total retirado en V2
+    expect(resMovimientos.status).toBe(200);
+    const lista = (await resMovimientos.json()) as ListaMovimientos;
     expect(lista.datos.length).toBe(0);
+
+    // La nueva cuenta tampoco tiene categorías propias
+    const resCats = await fetch(`${baseUrl}/categorias/propias`, {
+      headers: { Cookie: nuevasCookies },
+    });
+    expect(resCats.status).toBe(200);
+    const cats = (await resCats.json()) as CategoriaPropia[];
+    expect(cats.length).toBe(0);
   });
 });
