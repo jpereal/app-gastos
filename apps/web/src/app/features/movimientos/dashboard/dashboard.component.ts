@@ -71,6 +71,16 @@ import { ListaComponent } from '../lista/lista.component';
                 >
                   Mi perfil
                 </button>
+                <!-- Acceso a Mis categorías (RF-035, T166) -->
+                <button
+                  type="button"
+                  (click)="irAMisCategorias()"
+                  role="menuitem"
+                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                  data-testid="btn-mis-categorias"
+                >
+                  Mis categorías
+                </button>
                 <!-- Cerrar sesión: acción no destructiva (M2), tamaño táctil mínimo 44px (C6), navega a la landing (C4) -->
                 <button
                   type="button"
@@ -388,6 +398,11 @@ export class DashboardComponent implements OnInit {
   irAPerfil(): void {
     this.cerrarMenuPerfil();
     void this.router.navigate(['/perfil']);
+  }
+
+  irAMisCategorias(): void {
+    this.cerrarMenuPerfil();
+    void this.router.navigate(['/categorias']);
   }
 
   cerrarSesion(): void {

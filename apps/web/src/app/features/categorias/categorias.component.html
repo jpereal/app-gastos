@@ -1,0 +1,35 @@
+<div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col">
+  <!-- Cabecera fija de Mis categorías -->
+  <header
+    class="fixed top-0 inset-x-0 z-30 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"
+  >
+    <div class="h-14 px-margin flex items-center justify-between max-w-[480px] mx-auto relative">
+      <button
+        type="button"
+        aria-label="Volver"
+        (click)="volver()"
+        class="w-11 h-11 flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full cursor-pointer"
+        data-testid="btn-volver-categorias"
+      >
+        <svg class="w-6 h-6 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </button>
+
+      <div class="absolute left-1/2 -translate-x-1/2 pointer-events-none">
+        <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">
+          Mis categorías
+        </h1>
+      </div>
+
+      <div class="w-11 h-11 pointer-events-none" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
+    <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
+      <p class="font-body-md text-body-md text-on-surface">Mis categorías</p>
+    </div>
+  </main>
+</div>

@@ -60,4 +60,11 @@ describe('Rutas de acceso (T051)', () => {
     expect(rutaDetalle?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaDetalle?.loadComponent).toBe('function');
   });
+
+  it('declara la ruta categorias con carga perezosa y protegida por sesionGuard (T166, RF-035)', () => {
+    const rutaCategorias = routes.find((r) => r.path === 'categorias');
+    expect(rutaCategorias).toBeDefined();
+    expect(rutaCategorias?.canActivate?.length).toBeGreaterThan(0);
+    expect(typeof rutaCategorias?.loadComponent).toBe('function');
+  });
 });

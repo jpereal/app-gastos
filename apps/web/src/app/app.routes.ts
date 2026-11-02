@@ -55,6 +55,12 @@ export const routes: Routes = [
       import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
   },
   {
+    path: 'categorias',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/categorias/categorias.component').then((m) => m.CategoriasComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

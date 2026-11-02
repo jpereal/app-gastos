@@ -284,6 +284,33 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(navigateSpy).toHaveBeenCalledWith(['/perfil']);
   });
 
+  it('despliega el menú de perfil y navega a /categorias al pulsar Mis categorías (RF-035, T166)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const avatarBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Menú de perfil"]',
+    ) as HTMLButtonElement;
+
+    avatarBtn.click();
+    fixture.detectChanges();
+
+    expect(component.menuPerfilAbierto()).toBe(true);
+
+    const misCategoriasBtn = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'button',
+      ) as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.trim() === 'Mis categorías');
+
+    expect(misCategoriasBtn).toBeDefined();
+    expect(misCategoriasBtn?.disabled).toBe(false);
+
+    misCategoriasBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.menuPerfilAbierto()).toBe(false);
+    expect(navigateSpy).toHaveBeenCalledWith(['/categorias']);
+  });
+
   it('muestra el mensaje de error y permite reintentar si falla la carga del resumen', () => {
     mockErrorResumen.set('No se han podido cargar los indicadores.');
     fixture.detectChanges();

@@ -239,4 +239,8 @@ export class PerfilComponent implements OnInit {
   cerrarModalBaja(): void {
     this.mostrarModalBaja.set(false);
   }
+
+  irAMisCategorias(): void {
+    void this.router.navigate(['/categorias']);
+  }
 }
