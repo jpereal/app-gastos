@@ -61,6 +61,14 @@ export const routes: Routes = [
       import('./features/categorias/categorias.component').then((m) => m.CategoriasComponent),
   },
   {
+    path: 'categorias/nueva',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import(
+        './features/categorias/formulario/categoria-formulario.component'
+      ).then((m) => m.CategoriaFormularioComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

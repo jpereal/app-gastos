@@ -1,0 +1,380 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+
+import type { CategoriaPropiaEntrada } from '@gastos/shared';
+
+import {
+  CategoriaElemento,
+  CategoriasService,
+} from '../../../core/categorias.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { CategoriaFormularioComponent } from './categoria-formulario.component';
+
+describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, §12.11)', () => {
+  let fixture: ComponentFixture<CategoriaFormularioComponent>;
+  let component: CategoriaFormularioComponent;
+  let router: Router;
+
+  const mockCategoriasActivas = signal<CategoriaElemento[]>([
+    // Gastos nivel 1
+    {
+      codCategoria: 10000,
+      codPadre: null,
+      tipoMovimiento: 'gasto',
+      nivel: 1,
+      dscCategoria: 'Hogar',
+      orden: 1,
+      codIcono: 1,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
+    // Gastos nivel 2
+    {
+      codCategoria: 10100,
+      codPadre: 10000,
+      tipoMovimiento: 'gasto',
+      nivel: 2,
+      dscCategoria: 'Vivienda',
+      orden: 1,
+      codIcono: null,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
+    // Gastos nivel 3
+    {
+      codCategoria: 10101,
+      codPadre: 10100,
+      tipoMovimiento: 'gasto',
+      nivel: 3,
+      dscCategoria: 'Alquiler',
+      orden: 1,
+      codIcono: null,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
+    // Ingresos nivel 1
+    {
+      codCategoria: 500000,
+      codPadre: null,
+      tipoMovimiento: 'ingreso',
+      nivel: 1,
+      dscCategoria: 'Trabajo',
+      orden: 1,
+      codIcono: 21,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
+  ]);
+
+  const mockCategoriasService = {
+    categoriasActivas: mockCategoriasActivas.asReadonly(),
+    categoriasAltaEdicionGastos: signal(
+      mockCategoriasActivas().filter((c) => c.tipoMovimiento === 'gasto'),
+    ).asReadonly(),
+    categoriasAltaEdicionIngresos: signal(
+      mockCategoriasActivas().filter((c) => c.tipoMovimiento === 'ingreso'),
+    ).asReadonly(),
+    obtenerRutaCategoria: (cod: number | null) => {
+      if (!cod) return '';
+      const c = mockCategoriasActivas().find((x) => x.codCategoria === cod);
+      if (!c) return '';
+      if (c.codPadre) {
+        const p = mockCategoriasActivas().find((x) => x.codCategoria === c.codPadre);
+        return `${p?.dscCategoria} › ${c.dscCategoria}`;
+      }
+      return c.dscCategoria;
+    },
+    crear: vi.fn(),
+  };
+
+  const mockNotificacionService = {
+    mostrarExito: vi.fn(),
+    mostrarError: vi.fn(),
+  };
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [CategoriaFormularioComponent],
+      providers: [
+        provideRouter([]),
+        { provide: CategoriasService, useValue: mockCategoriasService },
+        { provide: NotificacionService, useValue: mockNotificacionService },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(CategoriaFormularioComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('pide tipo, nombre, madre opcional e icono por ese orden en el DOM (RF-155)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const form = el.querySelector('form');
+    expect(form).toBeTruthy();
+
+    const chipTipo = el.querySelector('[data-testid="chip-tipo-gasto"]');
+    const inputNombre = el.querySelector('[data-testid="input-nombre"]');
+    const selectMadre = el.querySelector('[data-testid="select-madre"]');
+    const seccionIconos = el.querySelector('[data-testid="seccion-iconos"]');
+
+    expect(chipTipo).toBeTruthy();
+    expect(inputNombre).toBeTruthy();
+    expect(selectMadre).toBeTruthy();
+    expect(seccionIconos).toBeTruthy();
+
+    // Comprobar orden relativo en el DOM
+    const orden = [chipTipo, inputNombre, selectMadre, seccionIconos];
+    for (let i = 0; i < orden.length - 1; i++) {
+      const posicion = orden[i]!.compareDocumentPosition(orden[i + 1]!);
+      // Node.DOCUMENT_POSITION_FOLLOWING es 4
+      expect(posicion & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  describe('Rejilla de 34 iconos (RN-018, DESIGN.md §10, §12.11)', () => {
+    it('muestra los 34 iconos en dos grupos («Del sistema» y «Genéricos») si la raíz queda en nivel 1', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const seccion = el.querySelector('[data-testid="seccion-iconos"]');
+      expect(seccion).toBeTruthy();
+
+      // Cabeceras de los dos grupos
+      const titulos = Array.from(seccion!.querySelectorAll('h2')).map((h) =>
+        h.textContent?.trim(),
+      );
+      expect(titulos).toContain('Del sistema');
+      expect(titulos).toContain('Genéricos');
+
+      // 34 botones de icono
+      const botonesIconos = seccion!.querySelectorAll('button[data-testid^="btn-icono-"]');
+      expect(botonesIconos.length).toBe(34);
+
+      // Cada botón tiene aria-label y tamaño táctil mínimo 44x44
+      botonesIconos.forEach((btn) => {
+        expect(btn.getAttribute('aria-label')).toBeTruthy();
+        expect(btn.classList.contains('min-w-[44px]')).toBe(true);
+        expect(btn.classList.contains('min-h-[44px]')).toBe(true);
+      });
+    });
+
+    it('la rejilla de iconos se oculta si la raíz queda en nivel 2 o 3 (con madre seleccionada)', () => {
+      // Seleccionar una madre de nivel 1
+      component.seleccionarMadre(10000);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(component.esNivel1()).toBe(false);
+      expect(el.querySelector('[data-testid="seccion-iconos"]')).toBeNull();
+    });
+
+    it('permite seleccionar un icono y actualiza el estado', () => {
+      component.seleccionarIcono(6); // Autobús
+      fixture.detectChanges();
+
+      expect(component.codIconoSeleccionado()).toBe(6);
+      expect(component.form.controls.codIcono.value).toBe(6);
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnAutobus = el.querySelector('[data-testid="btn-icono-6"]');
+      expect(btnAutobus?.classList.contains('border-primary')).toBe(true);
+    });
+  });
+
+  describe('Subcategorías y niveles jerárquicos (RF-156, RF-157)', () => {
+    it('raíz en nivel 1 permite añadir subcategorías y subcategorías nietas (hasta nivel 3)', () => {
+      expect(component.nivelRaiz()).toBe(1);
+      expect(component.puedeAnadirSubcategoria()).toBe(true);
+      expect(component.puedeAnadirNieta()).toBe(true);
+
+      // Añadir subcategoría (nivel 2)
+      component.anadirSubcategoria();
+      fixture.detectChanges();
+      expect(component.subcategorias.length).toBe(1);
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnAnadirNieta = el.querySelector('[data-testid="btn-anadir-nieta-0"]');
+      expect(btnAnadirNieta).toBeTruthy();
+
+      // Añadir subcategoría nieta (nivel 3)
+      component.anadirSubcategoriaNieta(0);
+      fixture.detectChanges();
+      const subsHijo = component.subcategorias.at(0).controls.subcategorias;
+      expect(subsHijo.length).toBe(1);
+
+      // La nieta (nivel 3) NO tiene botón para añadir más subcategorías
+      expect(el.querySelector('[data-testid="btn-anadir-nieta-0-0"]')).toBeNull();
+    });
+
+    it('raíz en nivel 2 permite añadir subcategorías (nivel 3) pero NO subcategorías nietas', () => {
+      // Madre nivel 1 -> raíz nivel 2
+      component.seleccionarMadre(10000);
+      fixture.detectChanges();
+
+      expect(component.nivelRaiz()).toBe(2);
+      expect(component.puedeAnadirSubcategoria()).toBe(true);
+      expect(component.puedeAnadirNieta()).toBe(false);
+
+      component.anadirSubcategoria();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="btn-anadir-nieta-0"]')).toBeNull();
+    });
+
+    it('raíz en nivel 3 (madre nivel 2) NO permite añadir ninguna subcategoría', () => {
+      // Madre nivel 2 (10100 Vivienda) -> raíz nivel 3
+      component.seleccionarMadre(10100);
+      fixture.detectChanges();
+
+      expect(component.nivelRaiz()).toBe(3);
+      expect(component.puedeAnadirSubcategoria()).toBe(false);
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="btn-anadir-subcategoria"]')).toBeNull();
+    });
+
+    it('permite quitar subcategorías directas y nietas', () => {
+      component.anadirSubcategoria();
+      component.anadirSubcategoriaNieta(0);
+      expect(component.subcategorias.length).toBe(1);
+      expect(component.subcategorias.at(0).controls.subcategorias.length).toBe(1);
+
+      // Eliminar nieta
+      component.eliminarSubcategoriaNieta(0, 0);
+      expect(component.subcategorias.at(0).controls.subcategorias.length).toBe(0);
+
+      // Eliminar subcategoría
+      component.eliminarSubcategoria(0);
+      expect(component.subcategorias.length).toBe(0);
+    });
+  });
+
+  describe('Gestión de errores del servidor sin perder lo escrito (RF-158, RF-159)', () => {
+    it('muestra NOMBRE_REPETIDO bajo el campo de nombre raíz sin perder los datos introducidos', async () => {
+      component.form.controls.dscCategoria.setValue('Restaurantes');
+      component.anadirSubcategoria();
+      component.subcategorias.at(0).controls.dscCategoria.setValue('Comida rápida');
+
+      const errorHttp = new HttpErrorResponse({
+        status: 409,
+        error: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: 'Ya existe una categoría «Restaurantes» en ese mismo lugar',
+        },
+      });
+      mockCategoriasService.crear.mockRejectedValueOnce(errorHttp);
+
+      await component.guardar();
+      fixture.detectChanges();
+
+      // Error mostrado bajo el nombre raíz
+      const el = fixture.nativeElement as HTMLElement;
+      const errorEl = el.querySelector('[data-testid="error-nombre"]');
+      expect(errorEl?.textContent).toContain('Ya existe una categoría «Restaurantes»');
+
+      // Lo escrito se conserva intacto
+      expect(component.form.controls.dscCategoria.value).toBe('Restaurantes');
+      expect(component.subcategorias.at(0).controls.dscCategoria.value).toBe('Comida rápida');
+    });
+
+    it('muestra NOMBRE_REPETIDO bajo el campo de la subcategoría específica sin perder lo escrito', async () => {
+      component.form.controls.dscCategoria.setValue('Ocio propio');
+      component.anadirSubcategoria();
+      component.subcategorias.at(0).controls.dscCategoria.setValue('Cine');
+
+      const errorHttp = new HttpErrorResponse({
+        status: 409,
+        error: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: 'Ya existe una categoría «Cine» en ese mismo lugar',
+        },
+      });
+      mockCategoriasService.crear.mockRejectedValueOnce(errorHttp);
+
+      await component.guardar();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const errorSub = el.querySelector('[data-testid="error-subcategoria-0"]');
+      expect(errorSub?.textContent).toContain('Ya existe una categoría «Cine»');
+
+      // No se borra nada del formulario
+      expect(component.form.controls.dscCategoria.value).toBe('Ocio propio');
+      expect(component.subcategorias.at(0).controls.dscCategoria.value).toBe('Cine');
+    });
+
+    it('muestra LIMITE_CATEGORIAS bajo el tipo de categoría sin perder lo escrito', async () => {
+      component.form.controls.dscCategoria.setValue('Nueva categoría');
+      component.anadirSubcategoria();
+      component.subcategorias.at(0).controls.dscCategoria.setValue('Subcategoría 1');
+
+      const errorHttp = new HttpErrorResponse({
+        status: 409,
+        error: {
+          codigo: 'LIMITE_CATEGORIAS',
+          mensaje: 'Has alcanzado el máximo de 100 categorías propias de gasto',
+        },
+      });
+      mockCategoriasService.crear.mockRejectedValueOnce(errorHttp);
+
+      await component.guardar();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const errorLimiteEl = el.querySelector('[data-testid="error-limite"]');
+      expect(errorLimiteEl?.textContent).toContain('Has alcanzado el máximo de 100 categorías');
+
+      // Lo escrito se mantiene
+      expect(component.form.controls.dscCategoria.value).toBe('Nueva categoría');
+      expect(component.subcategorias.at(0).controls.dscCategoria.value).toBe('Subcategoría 1');
+    });
+  });
+
+  describe('Envío correcto y navegación', () => {
+    it('crea la categoría con sus subcategorías, notifica éxito y navega a /categorias', async () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      mockCategoriasService.crear.mockResolvedValueOnce([]);
+
+      component.form.controls.dscCategoria.setValue('Mascotas especiales');
+      component.seleccionarIcono(12); // Huella
+      component.anadirSubcategoria();
+      component.subcategorias.at(0).controls.dscCategoria.setValue('Perros');
+
+      await component.guardar();
+
+      expect(mockCategoriasService.crear).toHaveBeenCalledWith({
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Mascotas especiales',
+        codIcono: 12,
+        subcategorias: [{ dscCategoria: 'Perros' }],
+      } satisfies CategoriaPropiaEntrada);
+
+      expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith(
+        'Categoría creada correctamente',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/categorias']);
+    });
+
+    it('cambiar el tipo de categoría resetea la categoría madre seleccionada', () => {
+      component.seleccionarMadre(10000);
+      expect(component.codPadreSeleccionado()).toBe(10000);
+
+      component.seleccionarTipo('ingreso');
+      expect(component.tipoSeleccionado()).toBe('ingreso');
+      expect(component.codPadreSeleccionado()).toBeNull();
+    });
+  });
+});

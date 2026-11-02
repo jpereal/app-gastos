@@ -5,6 +5,8 @@ import {
   ICONO_POR_DEFECTO,
   ICONOS,
   ICONOS_CATEGORIA,
+  ICONOS_DEL_SISTEMA,
+  ICONOS_GENERICOS,
   obtenerIcono,
   obtenerIconoCategoria,
 } from './iconos';
@@ -51,6 +53,18 @@ describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => 
   it('los alias de retrocompatibilidad funcionan idénticamente', () => {
     expect(ICONOS_CATEGORIA).toBe(ICONOS);
     expect(obtenerIconoCategoria).toBe(obtenerIcono);
+  });
+
+  it('ICONOS_DEL_SISTEMA contiene exactamente los 22 iconos del sistema y ICONOS_GENERICOS los 12 genéricos (DESIGN.md §10, §12.11)', () => {
+    expect(ICONOS_DEL_SISTEMA).toHaveLength(22);
+    expect(ICONOS_GENERICOS).toHaveLength(12);
+    expect(ICONOS_DEL_SISTEMA.length + ICONOS_GENERICOS.length).toBe(34);
+    // Cada elemento tiene codIcono, nombre y paths
+    for (const item of [...ICONOS_DEL_SISTEMA, ...ICONOS_GENERICOS]) {
+      expect(item.codIcono).toBeGreaterThan(0);
+      expect(item.nombre).toBeTruthy();
+      expect(item.paths).toContain('<');
+    }
   });
 
   it('no utiliza emojis como iconos', () => {

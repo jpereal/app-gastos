@@ -209,6 +209,35 @@ export const ICONOS: Readonly<Record<number, IconoCategoria>> = {
  */
 export const ICONOS_CATEGORIA = ICONOS;
 
+export interface ElementoIcono {
+  codIcono: number;
+  nombre: string;
+  paths: string;
+}
+
+/**
+ * 22 iconos de nivel 1 del sistema (14 de gastos + 8 de ingresos) según DESIGN.md §10.
+ */
+export const ICONOS_DEL_SISTEMA: readonly ElementoIcono[] = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+  21, 22, 23, 24, 25, 26, 27, 28,
+].map((cod) => ({
+  codIcono: cod,
+  nombre: ICONOS[cod].nombre,
+  paths: ICONOS[cod].paths,
+}));
+
+/**
+ * 12 iconos genéricos para categorías propias de nivel 1 según DESIGN.md §10.
+ */
+export const ICONOS_GENERICOS: readonly ElementoIcono[] = [
+  41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+].map((cod) => ({
+  codIcono: cod,
+  nombre: ICONOS[cod].nombre,
+  paths: ICONOS[cod].paths,
+}));
+
 /**
  * Obtiene el icono asignado a un código de icono (codIcono).
  * Si el código no está definido o no coincide con la constante, retorna ICONO_POR_DEFECTO (Recibo).
