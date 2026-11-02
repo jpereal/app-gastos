@@ -1,0 +1,70 @@
+<div
+  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  (click)="cancelar()"
+  aria-hidden="true"
+></div>
+
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-reactivar-titulo"
+>
+  <div
+    class="w-full max-w-[360px] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex flex-col gap-1 text-left">
+      <h2 id="modal-reactivar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+        Reactivar categoría
+      </h2>
+      <p class="font-body-md text-body-md text-tertiary">
+        Ya existe una categoría hermana activa con el nombre «{{ categoria().dscCategoria }}». Introduce un nombre diferente para poder reactivarla.
+      </p>
+    </div>
+
+    @if (errorMensaje()) {
+      <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-reactivar" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="reactivarConNuevoNombre()" class="flex flex-col gap-space-md">
+      <app-form-field
+        etiqueta="Nuevo nombre de la categoría"
+        idCampo="input-nombre-reactivar"
+        [mensajeError]="mostrarError(form.controls.dscCategoria) ? 'El nombre es obligatorio (máx. 50 caracteres)' : null"
+      >
+        <input
+          id="input-nombre-reactivar"
+          type="text"
+          formControlName="dscCategoria"
+          maxlength="50"
+          appFocoCampo
+          autocomplete="off"
+          data-testid="input-nombre-reactivar"
+          [class]="obtenerClasesControl(mostrarError(form.controls.dscCategoria))"
+        />
+      </app-form-field>
+
+      <div class="flex flex-col gap-3 pt-2">
+        <app-boton
+          variante="secundario"
+          tipo="button"
+          (pulsado)="cancelar()"
+          [estaDeshabilitado]="guardando()"
+          data-testid="btn-cancelar-reactivar"
+        >
+          Cancelar
+        </app-boton>
+
+        <app-boton
+          variante="primario"
+          tipo="submit"
+          [estaDeshabilitado]="form.invalid || guardando()"
+          data-testid="btn-confirmar-reactivar-nombre"
+        >
+          Reactivar
+        </app-boton>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -12,9 +13,12 @@ import { Router } from '@angular/router';
 import type { CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
+import { NotificacionService } from '../../core/ui/notificacion.service';
+import { mensajeDeError } from '../../shared/errores';
 import { obtenerIcono } from '../../shared/iconos';
 import { CategoriaEliminarModalComponent } from './modales/categoria-eliminar-modal.component';
 import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
+import { CategoriaReactivarModalComponent } from './modales/categoria-reactivar-modal.component';
 import { CategoriaRenombrarModalComponent } from './modales/categoria-renombrar-modal.component';
 
 /**
@@ -48,6 +52,7 @@ export interface CategoriaFila {
     CategoriaRenombrarModalComponent,
     CategoriaMoverModalComponent,
     CategoriaEliminarModalComponent,
+    CategoriaReactivarModalComponent,
   ],
   templateUrl: './categorias.component.html',
 })
@@ -55,6 +60,7 @@ export class CategoriasComponent implements OnInit {
   readonly categoriasService = inject(CategoriasService);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly notificacionService = inject(NotificacionService);
 
   /** Código de la categoría cuyo menú ⋮ está desplegado actualmente */
   readonly menuAbiertoCod = signal<number | null>(null);
@@ -68,6 +74,9 @@ export class CategoriasComponent implements OnInit {
 
   /** Categoría seleccionada para eliminar (T172, RF-165 a RF-169) */
   readonly categoriaParaEliminar = signal<CategoriaPropia | null>(null);
+
+  /** Categoría seleccionada para reactivar con nuevo nombre ante NOMBRE_REPETIDO (T173, RF-173) */
+  readonly categoriaParaReactivarConNombre = signal<CategoriaPropia | null>(null);
 
   /** Cierra el menú al pulsar Escape */
   @HostListener('document:keydown.escape')
@@ -113,6 +122,42 @@ export class CategoriasComponent implements OnInit {
 
   cerrarEliminar(): void {
     this.categoriaParaEliminar.set(null);
+  }
+
+  /**
+   * Solo se ofrece reactivar si la categoría está desactivada y su madre está activa (T173, RF-173, RN-019).
+   */
+  puedeReactivar(cat: CategoriaPropia): boolean {
+    if (cat.activo) return false;
+    if (cat.codPadre === null) return true;
+    const madre = this.categoriasService.todas().find((c) => c.codCategoria === cat.codPadre);
+    return madre ? madre.activo : false;
+  }
+
+  /**
+   * Reactiva una categoría. Si el servidor responde NOMBRE_REPETIDO (409), pide un nuevo nombre (T173, RF-173).
+   */
+  async reactivar(cat: CategoriaPropia): Promise<void> {
+    this.cerrarMenu();
+    try {
+      await this.categoriasService.reactivar(cat.codCategoria);
+      this.notificacionService.mostrarExito('Categoría reactivada.');
+    } catch (err: unknown) {
+      if (
+        (err instanceof HttpErrorResponse && err.status === 409) ||
+        (err as { error?: { codigo?: string } })?.error?.codigo === 'NOMBRE_REPETIDO'
+      ) {
+        this.categoriaParaReactivarConNombre.set(cat);
+      } else {
+        this.notificacionService.mostrarError(
+          mensajeDeError(err, 'No se ha podido reactivar la categoría.'),
+        );
+      }
+    }
+  }
+
+  cerrarReactivar(): void {
+    this.categoriaParaReactivarConNombre.set(null);
   }
 
   alternarMenu(codCategoria: number, event: MouseEvent): void {

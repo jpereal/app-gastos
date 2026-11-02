@@ -197,11 +197,11 @@
                         >
                           Eliminar
                         </button>
-                        @if (!fila.categoria.activo) {
+                        @if (puedeReactivar(fila.categoria)) {
                           <button
                             type="button"
                             role="menuitem"
-                            (click)="cerrarMenu()"
+                            (click)="reactivar(fila.categoria)"
                             class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                             data-testid="btn-accion-reactivar"
                           >
@@ -341,11 +341,11 @@
                         >
                           Eliminar
                         </button>
-                        @if (!fila.categoria.activo) {
+                        @if (puedeReactivar(fila.categoria)) {
                           <button
                             type="button"
                             role="menuitem"
-                            (click)="cerrarMenu()"
+                            (click)="reactivar(fila.categoria)"
                             class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
                             data-testid="btn-accion-reactivar"
                           >
@@ -399,6 +399,14 @@
     <app-categoria-eliminar-modal
       [categoria]="cat"
       (cerrar)="cerrarEliminar()"
+    />
+  }
+
+  <!-- Modal para reactivar categoría propia ante NOMBRE_REPETIDO (T173, RF-173) -->
+  @if (categoriaParaReactivarConNombre(); as cat) {
+    <app-categoria-reactivar-modal
+      [categoria]="cat"
+      (cerrar)="cerrarReactivar()"
     />
   }
 </div>

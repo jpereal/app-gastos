@@ -6,6 +6,7 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import type { Categoria, CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
+import { NotificacionService } from '../../core/ui/notificacion.service';
 import { CategoriasComponent } from './categorias.component';
 
 const CATEGORIAS_SISTEMA_MOCK: Categoria[] = [
@@ -120,6 +121,12 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       if (codPadre === 10000) return 'Hogar';
       return '';
     },
+    reactivar: vi.fn().mockResolvedValue([]),
+  };
+
+  const mockNotificacionService = {
+    mostrarExito: vi.fn(),
+    mostrarError: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -132,6 +139,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       providers: [
         provideRouter([]),
         { provide: CategoriasService, useValue: mockCategoriasService },
+        { provide: NotificacionService, useValue: mockNotificacionService },
       ],
     }).compileComponents();
 
@@ -275,6 +283,64 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
     expect(component.categoriaParaEliminar()).toEqual(CATEGORIAS_PROPIAS_MOCK[0]);
     expect(el.querySelector('app-categoria-eliminar-modal')).toBeTruthy();
+  });
+
+  describe('Reactivar (T173, RF-173, RN-019)', () => {
+    it('solo ofrece reactivar si la madre está activa', () => {
+      // 1. Con madre activa (Vivienda 10100 está activa): debe ofrecerse
+      expect(component.puedeReactivar(CATEGORIAS_PROPIAS_MOCK[2])).toBe(true);
+
+      // 2. Con madre desactivada: no debe ofrecerse
+      const catConMadreDesactivada: CategoriaPropia = {
+        codCategoria: 10000099,
+        codPadre: 10000003, // Su madre 10000003 está inactiva
+        tipoMovimiento: 'gasto',
+        nivel: 3,
+        dscCategoria: 'Nave',
+        orden: 1000,
+        codIcono: null,
+        activo: false,
+        tieneMovimientosEnRama: false,
+      };
+      expect(component.puedeReactivar(catConMadreDesactivada)).toBe(false);
+    });
+
+    it('reactiva directamente si no hay conflicto de nombre', async () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const filaDesact = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+      const btnMenu = filaDesact.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+      btnMenu.click();
+      fixture.detectChanges();
+
+      const btnReactivar = filaDesact.querySelector('[data-testid="btn-accion-reactivar"]') as HTMLButtonElement;
+      btnReactivar.click();
+      await fixture.whenStable();
+
+      expect(mockCategoriasService.reactivar).toHaveBeenCalledWith(10000003);
+      expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith('Categoría reactivada.');
+      expect(component.categoriaParaReactivarConNombre()).toBeNull();
+    });
+
+    it('abre el modal pidiendo un nombre nuevo si reactivar devuelve NOMBRE_REPETIDO', async () => {
+      mockCategoriasService.reactivar.mockRejectedValueOnce({
+        status: 409,
+        error: { codigo: 'NOMBRE_REPETIDO', mensaje: 'Ya existe una categoría hermana con ese nombre.' },
+      });
+
+      const el = fixture.nativeElement as HTMLElement;
+      const filaDesact = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+      const btnMenu = filaDesact.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+      btnMenu.click();
+      fixture.detectChanges();
+
+      const btnReactivar = filaDesact.querySelector('[data-testid="btn-accion-reactivar"]') as HTMLButtonElement;
+      btnReactivar.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.categoriaParaReactivarConNombre()).toEqual(CATEGORIAS_PROPIAS_MOCK[2]);
+      expect(el.querySelector('app-categoria-reactivar-modal')).toBeTruthy();
+    });
   });
 
   it('oculta una sección si no tiene categorías propias', () => {
