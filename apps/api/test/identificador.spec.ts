@@ -1,0 +1,211 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as dotenv from 'dotenv';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { ErrorFilter } from '../src/common/error.filter';
+import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { crearValidationPipe } from '../src/common/validation.pipe';
+
+function extraerCookies(res: Response): string {
+  const cabecerasSetCookie = res.headers.getSetCookie();
+  return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
+}
+
+/**
+ * Comprueba recursivamente que un objeto JSON no contiene ninguna clave
+ * cuyo nombre (en snake_case o camelCase) revele el identificador interno.
+ */
+function contieneIdInterno(valor: unknown): boolean {
+  if (valor === null || typeof valor !== 'object') return false;
+  if (Array.isArray(valor)) {
+    return valor.some((v) => contieneIdInterno(v));
+  }
+  for (const clave of Object.keys(valor as Record<string, unknown>)) {
+    if (clave === 'idMovimiento' || clave === 'id_movimiento') return true;
+    if (contieneIdInterno((valor as Record<string, unknown>)[clave])) return true;
+  }
+  return false;
+}
+
+describe('T185 · Prueba del identificador interno (RF-136, plan.md §10.6)', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let prisma: PrismaService;
+
+  const timestamp = Date.now();
+  const emailTest = `identificador_${timestamp}@ejemplo.com`;
+  const passwordTest = 'ClaveIdentif123!';
+  let cookiesAuth = '';
+  let codPublicoCreado: string;
+
+  beforeAll(async () => {
+    app = await NestFactory.create(AppModule, { logger: false });
+    app.use(cookieParser());
+    app.setGlobalPrefix('api');
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(new DecimalInterceptor());
+    app.useGlobalPipes(crearValidationPipe());
+
+    await app.listen(0);
+    const servidor = app.getHttpServer() as { address: () => { port: number } };
+    const puerto = servidor.address().port;
+    baseUrl = `http://127.0.0.1:${puerto}/api`;
+
+    prisma = app.get(PrismaService);
+
+    const resReg = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailTest,
+        password: passwordTest,
+        nombre: 'Usuario Identificador',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      }),
+    });
+    expect(resReg.status).toBe(201);
+    cookiesAuth = extraerCookies(resReg);
+
+    const resGasto = await fetch(`${baseUrl}/movimientos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto identificador',
+        valueMovimiento: '10.00',
+        fechaMovimiento: '2026-10-15',
+        codCategoria: 10000,
+      }),
+    });
+    expect(resGasto.status).toBe(201);
+    const jsonGasto = (await resGasto.json()) as Record<string, unknown>;
+    codPublicoCreado = jsonGasto['codPublico'] as string;
+  }, 60000);
+
+  afterAll(async () => {
+    try {
+      if (prisma) {
+        await prisma.usuario.deleteMany({
+          where: { email: emailTest.toLowerCase() },
+        });
+      }
+    } finally {
+      if (app) {
+        const servidor = app.getHttpServer() as { closeAllConnections?: () => void };
+        servidor?.closeAllConnections?.();
+        await app.close();
+      }
+    }
+  });
+
+  it('POST /movimientos no expone idMovimiento ni id_movimiento en la respuesta', async () => {
+    const res = await fetch(`${baseUrl}/movimientos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Gasto sin id interno',
+        valueMovimiento: '5.00',
+        fechaMovimiento: '2026-10-15',
+        codCategoria: 10000,
+      }),
+    });
+    expect(res.status).toBe(201);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /movimientos no expone idMovimiento ni id_movimiento en ningún elemento de la lista', async () => {
+    const res = await fetch(`${baseUrl}/movimientos`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /movimientos/:codPublico no expone idMovimiento ni id_movimiento en el detalle', async () => {
+    const res = await fetch(`${baseUrl}/movimientos/${codPublicoCreado}`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('PATCH /movimientos/:codPublico no expone idMovimiento ni id_movimiento en la respuesta de edición', async () => {
+    const res = await fetch(`${baseUrl}/movimientos/${codPublicoCreado}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ dscMovimiento: 'Gasto editado sin id' }),
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('POST /movimientos/:codPublico/duplicado no expone idMovimiento ni id_movimiento', async () => {
+    const res = await fetch(`${baseUrl}/movimientos/${codPublicoCreado}/duplicado`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ fechaMovimiento: '2026-10-20' }),
+    });
+    expect(res.status).toBe(201);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /movimientos/resumen no expone idMovimiento ni id_movimiento', async () => {
+    const res = await fetch(
+      `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+      { headers: { Cookie: cookiesAuth } },
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /usuarios/me no expone idMovimiento ni id_movimiento', async () => {
+    const res = await fetch(`${baseUrl}/usuarios/me`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+
+  it('GET /categorias/propias no expone idMovimiento ni id_movimiento', async () => {
+    await fetch(`${baseUrl}/categorias/propias`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesAuth },
+      body: JSON.stringify({ tipoMovimiento: 'gasto', dscCategoria: 'Cat para identificador', codIcono: 1 }),
+    });
+
+    const res = await fetch(`${baseUrl}/categorias/propias`, {
+      headers: { Cookie: cookiesAuth },
+    });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(contieneIdInterno(json)).toBe(false);
+  });
+});
