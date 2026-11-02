@@ -588,8 +588,8 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       expect(res.status).toBe(400);
     });
 
-    it('A no puede usar la categoría propia de B al crear un movimiento (CATEGORIA_NO_VALIDA)', async () => {
-      const res = await fetch(`${baseUrl}/movimientos`, {
+    it('A no puede usar la categoría propia de B al crear un movimiento (400 CATEGORIA_NO_VALIDA, indistinguible de inexistente)', async () => {
+      const resAjena = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -603,8 +603,29 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
           codCategoria: codCatPropiaB,
         }),
       });
-      // La categoría propia de B es inexistente/ajena para A → 400 o 422
-      expect([400, 422]).toContain(res.status);
+      expect(resAjena.status).toBe(400);
+      const jsonAjena = (await resAjena.json()) as { codigo: string; mensaje: string };
+      expect(jsonAjena.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // Indistinguible de un código inexistente
+      const resInexistente = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Intento con categoria inexistente',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-17',
+          codCategoria: 99999999,
+        }),
+      });
+      expect(resInexistente.status).toBe(400);
+      const jsonInexistente = (await resInexistente.json()) as { codigo: string; mensaje: string };
+      expect(jsonInexistente.codigo).toBe('CATEGORIA_NO_VALIDA');
+      expect(jsonAjena.mensaje).toBe(jsonInexistente.mensaje);
     });
   });
 
@@ -832,8 +853,8 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
   });
 
   describe('15. POST /api/categorias/propias (Alta de categoría propia)', () => {
-    it('A no puede usar la categoría propia de B como madre (codPadre)', async () => {
-      const res = await fetch(`${baseUrl}/categorias/propias`, {
+    it('A no puede usar la categoría propia de B como madre (400 CATEGORIA_NO_VALIDA, indistinguible de inexistente)', async () => {
+      const resAjena = await fetch(`${baseUrl}/categorias/propias`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -845,8 +866,27 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
           codPadre: codCatPropiaB,
         }),
       });
-      // La madre es ajena o inexistente para A → debe rechazarlo
-      expect([400, 404, 422]).toContain(res.status);
+      expect(resAjena.status).toBe(400);
+      const jsonAjena = (await resAjena.json()) as { codigo: string; mensaje: string };
+      expect(jsonAjena.codigo).toBe('CATEGORIA_NO_VALIDA');
+
+      // Indistinguible de un código de madre inexistente
+      const resInexistente = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcategoria con madre inexistente',
+          codPadre: 99999999,
+        }),
+      });
+      expect(resInexistente.status).toBe(400);
+      const jsonInexistente = (await resInexistente.json()) as { codigo: string; mensaje: string };
+      expect(jsonInexistente.codigo).toBe('CATEGORIA_NO_VALIDA');
+      expect(jsonAjena.mensaje).toBe(jsonInexistente.mensaje);
     });
   });
 
@@ -871,7 +911,7 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       expect(catBOriginal?.dscCategoria).toBe('Categoria Propia B');
     });
 
-    it('A no puede mover su categoría propia para que cuelgue de la categoría propia de B', async () => {
+    it('A no puede mover su categoría propia para que cuelgue de la categoría propia de B (400 CATEGORIA_NO_VALIDA)', async () => {
       // Crear una subcategoría de A para intentar moverla
       const resSubcat = await fetch(`${baseUrl}/categorias/propias`, {
         method: 'POST',
@@ -885,16 +925,17 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       expect(resSubcat.status).toBe(201);
       const subcatsA = (await resSubcat.json()) as CategoriaPropia[];
       const subcatA = subcatsA.find((c) => c.dscCategoria === 'Subcat temporal A');
-      if (!subcatA) return; // guard
+      expect(subcatA).toBeDefined();
 
       // Intentar moverla bajo la categoría de B
-      const resMover = await fetch(`${baseUrl}/categorias/propias/${subcatA.codCategoria}`, {
+      const resMover = await fetch(`${baseUrl}/categorias/propias/${subcatA!.codCategoria}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
         body: JSON.stringify({ codPadre: codCatPropiaB }),
       });
-      // La madre de B es ajena para A → debe rechazarlo (404 o 400/422)
-      expect([400, 404, 422]).toContain(resMover.status);
+      expect(resMover.status).toBe(400);
+      const jsonMover = (await resMover.json()) as { codigo: string };
+      expect(jsonMover.codigo).toBe('CATEGORIA_NO_VALIDA');
     });
   });
 
@@ -915,7 +956,7 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       expect(catBSigue).toBeDefined();
     });
 
-    it('A no puede usar la categoría propia de B como destino de recategorización', async () => {
+    it('A no puede usar la categoría propia de B como destino de recategorización (400 CATEGORIA_NO_VALIDA)', async () => {
       // Crear un movimiento en A con categoría propia de A para que tenga movimientos
       const resMovCatA = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
@@ -936,8 +977,9 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
         headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
         body: JSON.stringify({ recategorizarEn: codCatPropiaB }),
       });
-      // La categoría destino de B es ajena → debe rechazarlo (400 o 404)
-      expect([400, 404, 422]).toContain(resElim.status);
+      expect(resElim.status).toBe(400);
+      const jsonElim = (await resElim.json()) as { codigo: string };
+      expect(jsonElim.codigo).toBe('CATEGORIA_NO_VALIDA');
     });
   });
 
