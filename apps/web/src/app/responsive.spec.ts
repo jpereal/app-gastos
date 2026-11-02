@@ -24,7 +24,6 @@ import { API_BASE_URL, AuthService } from './core/auth/auth.service';
 import { MovimientosStore } from './features/movimientos/movimientos.store';
 import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
-import { CategoriasService } from './core/categorias.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
 import type { Movimiento, TipoMovimiento, UsuarioPerfil } from '@gastos/shared';
