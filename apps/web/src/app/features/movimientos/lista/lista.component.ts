@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -353,25 +354,36 @@ export interface GrupoMovimientosDia {
                           class="absolute right-0 top-11 z-20 min-w-[160px] bg-surface-container-lowest rounded-xl shadow-modal py-1 overflow-hidden"
                           data-testid="menu-acciones-desplegable"
                         >
-                          <!-- Opción Duplicar (RF-060, RF-140, RF-144, DESIGN.md §12.9) -->
-                          <button
-                            type="button"
-                            [disabled]="estaDuplicando(movimiento.codPublico)"
-                            (click)="duplicar(movimiento, $event)"
-                            class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-on-surface hover:bg-surface-container text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-surface-container disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                            [attr.data-testid]="'btn-duplicar-accion-' + movimiento.codPublico"
-                          >
-                            <svg
-                              class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
-                              viewBox="0 0 24 24"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
+                          <!-- Opción Duplicar (RF-060, RF-140, RF-143, DESIGN.md §12.9) -->
+                          <div class="flex flex-col">
+                            <button
+                              type="button"
+                              [disabled]="!movimiento.categoria.activa || estaDuplicando(movimiento.codPublico)"
+                              (click)="duplicar(movimiento, $event)"
+                              class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-on-surface hover:bg-surface-container text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-surface-container disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                              [attr.aria-disabled]="!movimiento.categoria.activa ? 'true' : null"
+                              [attr.data-testid]="'btn-duplicar-accion-' + movimiento.codPublico"
                             >
-                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                            <span>Duplicar</span>
-                          </button>
+                              <svg
+                                class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
+                                viewBox="0 0 24 24"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              >
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                              </svg>
+                              <span>Duplicar</span>
+                            </button>
+                            @if (!movimiento.categoria.activa) {
+                              <span
+                                class="px-4 pb-2 font-body-sm text-body-sm text-tertiary"
+                                data-testid="motivo-duplicar-deshabilitado"
+                              >
+                                Su categoría está desactivada
+                              </span>
+                            }
+                          </div>
 
                           <button
                             type="button"
@@ -633,12 +645,19 @@ export class ListaComponent {
         esIngreso ? 'Ingreso duplicado correctamente' : 'Gasto duplicado correctamente',
       );
     } catch (error) {
-      this.notificacionService.mostrarError(
-        mensajeDeError(
-          error,
-          `No se ha podido duplicar el ${esIngreso ? 'ingreso' : 'gasto'}. Inténtalo de nuevo.`,
-        ),
-      );
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.notificacionService.mostrarError(
+          'No se puede duplicar el movimiento porque su categoría está desactivada.',
+        );
+        void this.movimientosStore.cargarPrimerBloque();
+      } else {
+        this.notificacionService.mostrarError(
+          mensajeDeError(
+            error,
+            `No se ha podido duplicar el ${esIngreso ? 'ingreso' : 'gasto'}. Inténtalo de nuevo.`,
+          ),
+        );
+      }
     } finally {
       this.duplicando.update((s) => {
         const nuevo = new Set(s);

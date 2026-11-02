@@ -746,4 +746,50 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(mockDuplicarMovimiento).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('T181 · Duplicar deshabilitado con categoría desactivada (RF-143, DESIGN.md §12.9)', () => {
+    it('con categoría desactivada la opción aparece deshabilitada y muestra «Su categoría está desactivada» debajo (RF-143)', () => {
+      const movimientoConCategoriaDesactivada: Movimiento = {
+        ...MOVIMIENTOS_PRUEBA[0],
+        codPublico: '99999999-9999-4999-8999-999999999999',
+        categoria: {
+          ...MOVIMIENTOS_PRUEBA[0].categoria,
+          activa: false,
+        },
+      };
+
+      mockMovimientos.set([movimientoConCategoriaDesactivada]);
+      fixture.detectChanges();
+
+      component.alternarMenuAcciones(movimientoConCategoriaDesactivada.codPublico, new MouseEvent('click'));
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnDuplicar = el.querySelector(
+        `[data-testid="btn-duplicar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnDuplicar).toBeTruthy();
+      expect(btnDuplicar.disabled).toBe(true);
+      expect(btnDuplicar.getAttribute('aria-disabled')).toBe('true');
+
+      const motivo = el.querySelector('[data-testid="motivo-duplicar-deshabilitado"]');
+      expect(motivo).toBeTruthy();
+      expect(motivo?.textContent?.trim()).toBe('Su categoría está desactivada');
+    });
+
+    it('si el servidor responde 409 al duplicar, se muestra error y la lista se recarga (RF-143, T181)', async () => {
+      const error409 = new HttpErrorResponse({
+        status: 409,
+        error: { codigo: 'CATEGORIA_DESACTIVADA', mensaje: 'Categoría desactivada' },
+      });
+      mockDuplicarMovimiento.mockRejectedValue(error409);
+
+      await component.duplicar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'No se puede duplicar el movimiento porque su categoría está desactivada.',
+      );
+      expect(mockReintentarPrimerBloque).toHaveBeenCalled();
+    });
+  });
 });
