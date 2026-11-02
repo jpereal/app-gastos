@@ -423,6 +423,25 @@ no funcionalidades. Son obligatorias.
   `apps/web/` · Req: CE-001, CE-002, CE-006, CE-009 · Dep: T181
   ✓ Registrado con evidencias: primer movimiento en menos de 2 minutos desde la presentación; alta de gasto o ingreso en 6 interacciones como máximo; pantalla principal en menos de 2 segundos con 500 movimientos; duplicar en 2 interacciones como máximo
 
+  **Constancia de medición con navegador real (2026-11-02, revisión F14):**
+  Edge headless `156.0.4314.58` (Chromium), Windows, viewport 360×900,
+  escala 1, web de desarrollo en `http://localhost:4200`, API local en
+  `http://localhost:3000/api` y PostgreSQL 17 de `app-gastos-db`. Cuenta
+  exclusiva de medición, inicialmente sin movimientos. Automatización CDP sin
+  mocks; pulsaciones mediante eventos nativos de ratón, escritura mediante
+  `Input.insertText` y selección nativa actualizada con evento `change`.
+
+  | Criterio | Método y resultado observado | Conclusión |
+  |---|---|---|
+  | CE-001 | Cronómetro monotónico desde la presentación ya visible: Crear cuenta → correo, contraseña, nombre, país ES y moneda EUR → Crear cuenta → alta de gasto con importe `12,34`, descripción y categoría Hogar → Guardar. Registro completado a los 527 ms; primer movimiento visible en la lista a los **1.002 ms**. Sin llamadas directas a la API para ese registro ni ese primer movimiento. | Recorrido técnico inferior a 120 s. **No acredita la parte humana**: no se ha observado a una persona sin cuenta previa y sin ayuda externa; la automatización conoce los campos y no mide lectura, decisión ni tecleo humano. CE-001 no se da por plenamente comprobado. |
+  | CE-002 | Repetido desde el panel para **gasto e ingreso**: 1. abrir menú de alta; 2. elegir tipo; 3. introducir importe; 4. introducir descripción; 5. elegir categoría de nivel 1 (Hogar / Trabajo); 6. guardar. Se conserva la fecha de hoy y no se eligen niveles opcionales. Ambos aparecen en la lista tras guardar. Una introducción de campo o elección cuenta como una interacción lógica, no como cada tecla individual. | **6 interacciones** en ambos recorridos mínimos, incluida la elección del tipo. No se extrapola a recorridos con fecha distinta o subcategorías opcionales. |
+  | CE-006 | Tras los dos movimientos anteriores y un duplicado, se crean otros 497 por `POST /movimientos`. Recuento por paginación de la API y consulta SQL `count(m.id_movimiento)` agrupada por la cuenta de prueba: **500**. Cinco navegaciones completas a `/movimientos`, caché HTTP desactivada, sin limitación artificial de CPU/red. Tiempo desde `navigationStart` hasta indicadores y primer bloque de 20 filas visibles, seguido de dos `requestAnimationFrame`: **480, 391, 367, 373 y 379 ms**; balance mostrado `+13,57 €`. | Las cinco muestras son inferiores a **2.000 ms** (máximo 480 ms). Se mide la pantalla inicial, no descargar las 500 filas; entorno local de desarrollo, no rendimiento de producción ni de una red móvil. |
+  | CE-009 | Desde la lista: 1. abrir «Acciones de movimiento»; 2. pulsar «Duplicar». Sin confirmación intermedia. La lista pasa de dos a tres movimientos tras la respuesta del servidor. | **2 interacciones**. |
+
+  Criterio de terminación **parcialmente comprobado**: quedan registradas las
+  cuatro mediciones técnicas, pero falta la observación humana de CE-001.
+  No se marca la casilla ni se presenta ese extremo como validado.
+
 - [ ] **T189** · Revisión responsive
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T181
   ✓ Todas las pantallas, incluidas las nuevas, utilizables a 360 px y a 1280 px sin desbordamientos; toda acción con cursor y con dedo, con objetivos de 44 px; medición con navegador real registrada como en T105
