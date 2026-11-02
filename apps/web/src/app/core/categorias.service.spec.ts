@@ -224,31 +224,34 @@ describe('CategoriasService (T164, RF-170, RF-172, RF-175)', () => {
     const promesaRenombrar = service.renombrar(10000001, 'Nuevo nombre');
     const reqPatch1 = httpMock.expectOne('http://localhost:3000/api/categorias/propias/10000001');
     expect(reqPatch1.request.method).toBe('PATCH');
-    reqPatch1.flush({ ...CATEGORIAS_PROPIAS_MOCK[0], dscCategoria: 'Nuevo nombre' });
+    reqPatch1.flush([{ ...CATEGORIAS_PROPIAS_MOCK[0], dscCategoria: 'Nuevo nombre' }]);
     await Promise.resolve();
     const reqGet1 = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
     reqGet1.flush(CATEGORIAS_PROPIAS_MOCK);
-    await promesaRenombrar;
+    const resultadoRenombrar = await promesaRenombrar;
+    expect(Array.isArray(resultadoRenombrar)).toBe(true);
 
     // Mover
     const promesaMover = service.mover(10000001, 10000, 1);
     const reqPatch2 = httpMock.expectOne('http://localhost:3000/api/categorias/propias/10000001');
     expect(reqPatch2.request.method).toBe('PATCH');
-    reqPatch2.flush({ ...CATEGORIAS_PROPIAS_MOCK[0], codPadre: 10000 });
+    reqPatch2.flush([{ ...CATEGORIAS_PROPIAS_MOCK[0], codPadre: 10000 }]);
     await Promise.resolve();
     const reqGet2 = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
     reqGet2.flush(CATEGORIAS_PROPIAS_MOCK);
-    await promesaMover;
+    const resultadoMover = await promesaMover;
+    expect(Array.isArray(resultadoMover)).toBe(true);
 
     // Reactivar
     const promesaReactivar = service.reactivar(10000002);
     const reqPatch3 = httpMock.expectOne('http://localhost:3000/api/categorias/propias/10000002');
     expect(reqPatch3.request.method).toBe('PATCH');
-    reqPatch3.flush({ ...CATEGORIAS_PROPIAS_MOCK[1], activo: true });
+    reqPatch3.flush([{ ...CATEGORIAS_PROPIAS_MOCK[1], activo: true }]);
     await Promise.resolve();
     const reqGet3 = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
     reqGet3.flush(CATEGORIAS_PROPIAS_MOCK);
-    await promesaReactivar;
+    const resultadoReactivar = await promesaReactivar;
+    expect(Array.isArray(resultadoReactivar)).toBe(true);
 
     // Eliminar
     const promesaEliminar = service.eliminar(10000001);

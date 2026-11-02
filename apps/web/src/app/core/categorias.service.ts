@@ -255,9 +255,9 @@ export class CategoriasService {
     return res;
   }
 
-  async renombrar(codCategoria: number, dscCategoria: string): Promise<CategoriaPropia> {
+  async renombrar(codCategoria: number, dscCategoria: string): Promise<CategoriaPropia[]> {
     const res = await firstValueFrom(
-      this.http.patch<CategoriaPropia>(
+      this.http.patch<CategoriaPropia[]>(
         `${this.baseUrl}/categorias/propias/${codCategoria}`,
         { dscCategoria },
       ),
@@ -270,13 +270,13 @@ export class CategoriasService {
     codCategoria: number,
     codPadre: number | null,
     codIcono?: number | null,
-  ): Promise<CategoriaPropia> {
+  ): Promise<CategoriaPropia[]> {
     const cuerpo: CategoriaPropiaActualizacion = { codPadre };
     if (codIcono !== undefined) {
       cuerpo.codIcono = codIcono;
     }
     const res = await firstValueFrom(
-      this.http.patch<CategoriaPropia>(
+      this.http.patch<CategoriaPropia[]>(
         `${this.baseUrl}/categorias/propias/${codCategoria}`,
         cuerpo,
       ),
@@ -288,13 +288,13 @@ export class CategoriasService {
   async reactivar(
     codCategoria: number,
     dscCategoria?: string,
-  ): Promise<CategoriaPropia> {
+  ): Promise<CategoriaPropia[]> {
     const cuerpo: CategoriaPropiaActualizacion = { activo: true };
     if (dscCategoria !== undefined) {
       cuerpo.dscCategoria = dscCategoria;
     }
     const res = await firstValueFrom(
-      this.http.patch<CategoriaPropia>(
+      this.http.patch<CategoriaPropia[]>(
         `${this.baseUrl}/categorias/propias/${codCategoria}`,
         cuerpo,
       ),
