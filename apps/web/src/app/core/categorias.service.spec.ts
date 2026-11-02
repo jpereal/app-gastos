@@ -198,6 +198,26 @@ describe('CategoriasService (T164, RF-170, RF-172, RF-175)', () => {
     expect(service.todas().length).toBe(3);
   });
 
+  it('descarta respuestas de cargarPropias iniciadas antes de limpiar (M-36, T164)', async () => {
+    const promesaVieja = service.cargarPropias();
+    const reqVieja = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
+
+    service.limpiar();
+
+    reqVieja.flush(CATEGORIAS_PROPIAS_MOCK);
+    await promesaVieja;
+
+    expect(service.categoriasPropias().length).toBe(0);
+
+    const promesaNueva = service.cargarPropias();
+    const reqNueva = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
+    expect(reqNueva.request.method).toBe('GET');
+    reqNueva.flush(CATEGORIAS_PROPIAS_MOCK);
+    await promesaNueva;
+
+    expect(service.categoriasPropias().length).toBe(4);
+  });
+
   it('recarga las propias tras crear una categoría', async () => {
     const nueva = [CATEGORIAS_PROPIAS_MOCK[0]];
     const promesaCrear = service.crear({

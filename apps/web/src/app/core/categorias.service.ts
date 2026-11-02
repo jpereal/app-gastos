@@ -54,6 +54,7 @@ export class CategoriasService {
   private readonly errorPropiasInterno = signal<string | null>(null);
   private cargadasPropiasInterno = false;
   private cargaPropiasEnVuelo: Promise<readonly CategoriaPropia[]> | null = null;
+  private generacionPropias = 0;
 
   /**
    * Al cerrarse la sesión, no debe quedar ninguna categoría propia de la persona anterior (Principio I).
@@ -185,20 +186,30 @@ export class CategoriasService {
 
     this.cargandoPropiasInterno.set(true);
     this.errorPropiasInterno.set(null);
+    const generacion = this.generacionPropias;
 
     const promesa = firstValueFrom(
       this.http.get<CategoriaPropia[]>(`${this.baseUrl}/categorias/propias`),
     )
       .then((propias) => {
+        if (generacion !== this.generacionPropias) {
+          return [] as readonly CategoriaPropia[];
+        }
         this.propiasInterno.set(propias);
         this.cargadasPropiasInterno = true;
         return propias as readonly CategoriaPropia[];
       })
       .catch(() => {
+        if (generacion !== this.generacionPropias) {
+          return [] as readonly CategoriaPropia[];
+        }
         this.errorPropiasInterno.set('No se han podido cargar las categorías propias.');
         return [] as readonly CategoriaPropia[];
       })
       .finally(() => {
+        if (generacion !== this.generacionPropias) {
+          return;
+        }
         this.cargandoPropiasInterno.set(false);
         this.cargaPropiasEnVuelo = null;
       });
@@ -218,6 +229,7 @@ export class CategoriasService {
    * Vacía las categorías propias en memoria (usado al cerrar sesión).
    */
   limpiar(): void {
+    ++this.generacionPropias;
     this.propiasInterno.set([]);
     this.cargadasPropiasInterno = false;
     this.cargaPropiasEnVuelo = null;
