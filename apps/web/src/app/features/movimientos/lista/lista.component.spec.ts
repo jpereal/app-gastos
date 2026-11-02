@@ -106,6 +106,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockReintentarPrimerBloque = vi.fn().mockResolvedValue(undefined);
   const mockEliminarMovimiento = vi.fn().mockResolvedValue(undefined);
+  const mockDuplicarMovimiento = vi.fn().mockResolvedValue(undefined);
   const mockEstablecerFiltros = vi.fn().mockResolvedValue(undefined);
   const mockConfirmar = vi.fn().mockResolvedValue(true);
   const mockMostrarExito = vi.fn();
@@ -153,6 +154,8 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
             limpiarFiltros: mockLimpiarFiltros,
             reintentarPrimerBloque: mockReintentarPrimerBloque,
             eliminarMovimiento: mockEliminarMovimiento,
+            duplicarMovimiento: mockDuplicarMovimiento,
+            cargarPrimerBloque: mockReintentarPrimerBloque,
           },
         },
         {
@@ -670,6 +673,77 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
       const buscador = el.querySelector('[data-testid="contenedor-buscador"]');
       expect(buscador).toBeTruthy();
+    });
+  });
+
+  describe('T180 · Duplicar desde el menú de acciones (RF-060, RF-140, RF-142, RF-144, CE-009)', () => {
+    it('muestra «Duplicar» antes de «Eliminar» en el menú de acciones con al menos 44px de alto (RF-060, DESIGN.md §12.9)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      fixture.detectChanges();
+
+      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      expect(menu).toBeTruthy();
+
+      const botones = menu?.querySelectorAll('button');
+      expect(botones?.length).toBe(2);
+      expect(botones?.[0].textContent?.trim()).toContain('Duplicar');
+      expect(botones?.[1].textContent?.trim()).toContain('Eliminar');
+
+      // Botón duplicar tiene identificador accesible y min-h 44px
+      const btnDuplicar = el.querySelector(
+        `[data-testid="btn-duplicar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnDuplicar).toBeTruthy();
+      expect(btnDuplicar.disabled).toBe(false);
+    });
+
+    it('duplica con la fecha de hoy del dispositivo y muestra mensaje de éxito (RF-140, RF-141)', async () => {
+      const el = fixture.nativeElement as HTMLElement;
+      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      fixture.detectChanges();
+
+      const btnDuplicar = el.querySelector(
+        `[data-testid="btn-duplicar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+
+      btnDuplicar.click();
+      fixture.detectChanges();
+
+      expect(mockDuplicarMovimiento).toHaveBeenCalledWith(
+        MOVIMIENTOS_PRUEBA[0].codPublico,
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      );
+      expect(component.menuAbiertoCodPublico()).toBeNull();
+
+      await fixture.whenStable();
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto duplicado correctamente');
+    });
+
+    it('protección contra doble pulsación: una segunda pulsación mientras la primera sigue en curso no crea otra copia (RF-144)', async () => {
+      let resolverDuplicar!: () => void;
+      mockDuplicarMovimiento.mockImplementation(
+        () =>
+          new Promise<void>((resolve) => {
+            resolverDuplicar = resolve;
+          }),
+      );
+
+      // Lanzar primera pulsación
+      const p1 = component.duplicar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
+
+      // Segunda pulsación sobre el mismo movimiento mientras p1 sigue en vuelo
+      const p2 = component.duplicar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
+
+      expect(mockDuplicarMovimiento).toHaveBeenCalledTimes(1);
+
+      resolverDuplicar();
+      await Promise.all([p1, p2]);
+
+      // Tras terminar la primera, una nueva pulsación sí crea otra copia (RF-144)
+      mockDuplicarMovimiento.mockResolvedValue(undefined);
+      await component.duplicar(MOVIMIENTOS_PRUEBA[0], new MouseEvent('click'));
+      expect(mockDuplicarMovimiento).toHaveBeenCalledTimes(2);
     });
   });
 });

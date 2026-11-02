@@ -427,6 +427,38 @@ export class MovimientosStore {
   }
 
   /**
+   * Duplica un movimiento registrando una copia de inmediato con la fecha proporcionada (RF-140, RF-141).
+   * Tras duplicar, la lista vuelve al primer bloque CONSERVANDO búsqueda y filtros activos, y los indicadores se recalculan (RF-142).
+   */
+  async duplicarMovimiento(codPublico: string, fechaMovimiento: string): Promise<Movimiento> {
+    const generacionResumenInicial = this.generacionResumen;
+    const generacionInicial = this.generacionLista;
+    let generacionRecarga: number | null = null;
+    this.cargandoInterno.set(true);
+    try {
+      const duplicado = await firstValueFrom(
+        this.http.post<Movimiento>(
+          `${this.apiBaseUrl}/movimientos/${codPublico}/duplicado`,
+          { fechaMovimiento },
+        ),
+      );
+
+      if (generacionResumenInicial === this.generacionResumen) {
+        generacionRecarga = this.generacionLista + 1;
+        // Conserva los filtros y búsqueda vigentes, vuelve al primer bloque y recalcula indicadores (RF-142)
+        await Promise.all([this.cargarResumen(), this.cargarPrimerBloque()]);
+      }
+
+      return duplicado;
+    } finally {
+      const generacionVigente = generacionRecarga ?? generacionInicial;
+      if (generacionVigente === this.generacionLista) {
+        this.cargandoInterno.set(false);
+      }
+    }
+  }
+
+  /**
    * Restablece el estado completo del store al valor inicial e invalida peticiones en curso (EM-032).
    */
   reiniciar(): void {

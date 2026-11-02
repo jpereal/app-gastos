@@ -1219,5 +1219,50 @@ describe('MovimientosStore (T069, T129)', () => {
       expect(store.tieneFiltrosActivos()).toBe(false);
       expect(store.cargando()).toBe(false);
     });
+
+    it('duplicarMovimiento() registra copia inmediata, vuelve al primer bloque CONSERVANDO filtros y recalcula indicadores (T180, RF-140, RF-142)', async () => {
+      authService.establecerUsuario(USUARIO_PRUEBA);
+      TestBed.tick();
+
+      // Aplicar filtro previo
+      const pFiltros = store.establecerFiltros({ busqueda: 'café', tipo: 'gasto' });
+      const reqFiltros = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
+      reqFiltros.flush({ siguienteCursor: null, datos: [MOVIMIENTO_PRUEBA_1] });
+      await pFiltros;
+
+      expect(store.busqueda()).toBe('café');
+      expect(store.tipo()).toBe('gasto');
+
+      const copia: Movimiento = {
+        ...MOVIMIENTO_PRUEBA_1,
+        codPublico: '33333333-3333-4333-8333-333333333333',
+        fechaMovimiento: '2026-11-02',
+      };
+
+      const pDuplicar = store.duplicarMovimiento('11111111-1111-4111-8111-111111111111', '2026-11-02');
+      const reqPost = httpMock.expectOne('http://localhost:3000/api/movimientos/11111111-1111-4111-8111-111111111111/duplicado');
+      expect(reqPost.request.method).toBe('POST');
+      expect(reqPost.request.body).toEqual({ fechaMovimiento: '2026-11-02' });
+
+      reqPost.flush(copia, { status: 201, statusText: 'Created' });
+      await Promise.resolve();
+
+      // Recalcula resumen (2 peticiones) y recarga primer bloque CONSERVANDO filtros (RF-142)
+      responderResumen();
+      const reqRecarga = httpMock.expectOne((r) =>
+        r.url === 'http://localhost:3000/api/movimientos' &&
+        r.params.get('busqueda') === 'café' &&
+        r.params.get('tipo') === 'gasto'
+      );
+      reqRecarga.flush({ siguienteCursor: null, datos: [copia, MOVIMIENTO_PRUEBA_1] });
+
+      const resDuplicado = await pDuplicar;
+      expect(resDuplicado.codPublico).toBe('33333333-3333-4333-8333-333333333333');
+      expect(store.movimientos()).toEqual([copia, MOVIMIENTO_PRUEBA_1]);
+      // Los filtros se conservan íntegros (RF-142)
+      expect(store.busqueda()).toBe('café');
+      expect(store.tipo()).toBe('gasto');
+      expect(store.cargando()).toBe(false);
+    });
   });
 });
