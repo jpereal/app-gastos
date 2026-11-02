@@ -21,6 +21,14 @@ import {
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../../shared/validacion';
 
+function validarTextoNoVacio(control: AbstractControl): { required: true } | null {
+  const val = control.value;
+  if (typeof val === 'string' && val.length > 0 && val.trim().length === 0) {
+    return { required: true };
+  }
+  return null;
+}
+
 /**
  * Modal para solicitar un nuevo nombre al reactivar una categoría propia
  * cuando su nombre coincide con el de una hermana activa (T173, RF-173, RN-016).
@@ -59,7 +67,7 @@ export class CategoriaReactivarModalComponent {
   readonly form = new FormGroup({
     dscCategoria: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(50)],
+      validators: [Validators.required, Validators.maxLength(60), validarTextoNoVacio],
     }),
   });
 
@@ -82,6 +90,11 @@ export class CategoriaReactivarModalComponent {
     }
 
     const nuevoNombre = this.form.controls.dscCategoria.value.trim();
+    if (!nuevoNombre) {
+      this.form.controls.dscCategoria.setErrors({ required: true });
+      return;
+    }
+
     this.guardando.set(true);
     this.errorMensaje.set(null);
 

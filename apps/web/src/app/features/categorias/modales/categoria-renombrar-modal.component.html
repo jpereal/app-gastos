@@ -31,13 +31,13 @@
       <app-form-field
         etiqueta="Nombre de la categoría"
         idCampo="input-nombre-renombrar"
-        [mensajeError]="mostrarError(form.controls.dscCategoria) ? 'El nombre es obligatorio (máx. 50 caracteres)' : null"
+        [mensajeError]="mostrarError(form.controls.dscCategoria) ? 'El nombre es obligatorio (máx. 60 caracteres)' : null"
       >
         <input
           id="input-nombre-renombrar"
           type="text"
           formControlName="dscCategoria"
-          maxlength="50"
+          maxlength="60"
           appFocoCampo
           autocomplete="off"
           data-testid="input-nombre-renombrar"

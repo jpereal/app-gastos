@@ -89,4 +89,17 @@ describe('CategoriaReactivarModalComponent (T173, RF-173, RN-016)', () => {
     expect(reactivadoSpy).toHaveBeenCalled();
     expect(cerrarSpy).toHaveBeenCalled();
   });
+
+  it('permite nombres de hasta 60 caracteres y rechaza nombres de solo espacios (H-04, revisión F12)', () => {
+    const nombre60 = 'A'.repeat(60);
+    component.form.controls.dscCategoria.setValue(nombre60);
+    expect(component.form.controls.dscCategoria.valid).toBe(true);
+
+    component.form.controls.dscCategoria.setValue('   ');
+    expect(component.form.controls.dscCategoria.valid).toBe(false);
+
+    const nombre61 = 'A'.repeat(61);
+    component.form.controls.dscCategoria.setValue(nombre61);
+    expect(component.form.controls.dscCategoria.valid).toBe(false);
+  });
 });

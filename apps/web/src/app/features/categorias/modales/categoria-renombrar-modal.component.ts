@@ -21,6 +21,14 @@ import {
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../../shared/validacion';
 
+function validarTextoNoVacio(control: AbstractControl): { required: true } | null {
+  const val = control.value;
+  if (typeof val === 'string' && val.length > 0 && val.trim().length === 0) {
+    return { required: true };
+  }
+  return null;
+}
+
 /**
  * Modal para renombrar una categoría propia (T170, RF-160, RN-016).
  * - Muestra el nombre actual en el campo de entrada.
@@ -58,7 +66,7 @@ export class CategoriaRenombrarModalComponent implements OnInit {
   readonly form = new FormGroup({
     dscCategoria: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(50)],
+      validators: [Validators.required, Validators.maxLength(60), validarTextoNoVacio],
     }),
   });
 
@@ -85,6 +93,11 @@ export class CategoriaRenombrarModalComponent implements OnInit {
     }
 
     const nuevoNombre = this.form.controls.dscCategoria.value.trim();
+    if (!nuevoNombre) {
+      this.form.controls.dscCategoria.setErrors({ required: true });
+      return;
+    }
+
     if (nuevoNombre === this.categoria().dscCategoria) {
       this.cerrar.emit();
       return;
