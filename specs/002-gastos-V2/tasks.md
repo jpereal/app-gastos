@@ -528,6 +528,36 @@ no funcionalidades. Son obligatorias.
   `apps/api/Dockerfile`, `apps/web/Dockerfile` · Req: — (`plan.md` §11) · Dep: T181
   ✓ Las dos imágenes se construyen y la de la API responde en `/api/health` y `/api/health/ready` contra el PostgreSQL local; la V2 no se despliega (S-06)
 
+  **Constancia de construcción y sondas locales (2026-11-02):**
+  Se ejecutan desde la raíz `docker build -f apps/api/Dockerfile -t
+  app-gastos-api:v2 .` y `docker build -f apps/web/Dockerfile -t
+  app-gastos-web:v2 .`, ambos con salida 0. La web incluye los ajustes de T189.
+
+  | Imagen | Identificador y fecha UTC de construcción |
+  |---|---|
+  | `app-gastos-api:v2` | `sha256:b08a54001d7a218886becc9b98f913b56cbba0ac4668a712ca0357df31a9ee83` · `2026-11-02T10:45:22Z` |
+  | `app-gastos-web:v2` | `sha256:0b8aba918f4a0c4ab5c8f229f3af21505ae253db79ba631441862a9bf5b73cf1` · `2026-11-02T10:43:39Z` |
+
+  Se arranca la API recién construida como `app-gastos-api-f14` con `--rm`,
+  red `app-gastos_default`, publicación **solo** en `127.0.0.1:3001:3000`,
+  `NODE_ENV=production` y `PORT=3000`. Se reutiliza el único `.env` raíz sin
+  copiarlo ni registrar sus secretos. Antes se comprueba que su conexión apunta
+  a localhost; para el contenedor únicamente se sustituyen host y puerto de
+  ambas URL por `app-gastos-db:5432`. No se conecta a Neon ni se ejecutan
+  migraciones, resets o siembras durante esta comprobación.
+
+  | Petición con `curl --fail-with-body -sS -i` | Respuesta observada el `2026-11-02T10:46:07Z` |
+  |---|---|
+  | `http://127.0.0.1:3001/api/health` | **HTTP 200 OK**, `Content-Type: application/json; charset=utf-8`, `Cache-Control: private, no-store`, cuerpo `{"estado":"ok"}` |
+  | `http://127.0.0.1:3001/api/health/ready` | **HTTP 200 OK**, mismos encabezados de contenido/caché, cuerpo `{"estado":"ok","bbdd":"ok"}` |
+
+  En ejecución se comprueba la ausencia de los módulos de utillaje `prisma`,
+  `typescript` y `@prisma/engines` mediante `require.resolve`. La primera
+  ejecución de la imagen previa confirmó `uid=1000(node)`; el Dockerfile
+  reconstruido mantiene `USER node`. Tras las sondas se detiene el contenedor
+  temporal, que `--rm` elimina, sin parar la base local. Criterio de terminación
+  comprobado. **No se ha desplegado nada.**
+
 - [ ] **T191** · Verificación final contra la constitución
   `specs/002-gastos-V2/plan.md` §12, §13 · Req: Todos · Dep: T182–T190
   ✓ Los nueve principios revisados uno a uno con evidencias; deuda técnica de §13 actualizada; sin excepciones pendientes
