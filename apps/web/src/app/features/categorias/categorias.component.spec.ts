@@ -100,6 +100,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
   const mockCategoriasService = {
     categoriasPropias: mockPropias.asReadonly(),
     categoriasSistema: mockSistema.asReadonly(),
+    cargandoPropias: signal(false).asReadonly(),
     todas: signal([
       ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
         ...c,
@@ -252,5 +253,35 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     const btnCrear = el.querySelector('[data-testid="btn-crear-categoria"]') as HTMLButtonElement;
     btnCrear.click();
     expect(navigateSpy).toHaveBeenCalledWith(['/categorias/nueva']);
+  });
+
+  describe('Estado vacío (T168, RF-152, DESIGN.md §12.11)', () => {
+    it('sin categorías propias muestra solo el mensaje informativo y el botón, sin listas vacías', () => {
+      mockPropias.set([]);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const bloqueVacio = el.querySelector('[data-testid="bloque-estado-vacio"]');
+      expect(bloqueVacio).toBeTruthy();
+
+      // Mensaje informativo
+      expect(bloqueVacio?.textContent).toContain('Crea tus propias categorías');
+      expect(bloqueVacio?.textContent).toContain('Organiza tus gastos e ingresos a tu manera');
+
+      // Botón crear categoría personalizada
+      const btnCrearVacio = el.querySelector('[data-testid="btn-crear-categoria-vacio"]') as HTMLButtonElement;
+      expect(btnCrearVacio).toBeTruthy();
+
+      // Sin listas vacías ni secciones
+      expect(el.querySelector('[data-testid="seccion-gastos"]')).toBeNull();
+      expect(el.querySelector('[data-testid="seccion-ingresos"]')).toBeNull();
+      // El botón de final de lista no aparece en estado vacío porque ya está el del bloque
+      expect(el.querySelector('[data-testid="btn-crear-categoria"]')).toBeNull();
+
+      // Pulsar el botón del estado vacío navega a /categorias/nueva
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      btnCrearVacio.click();
+      expect(navigateSpy).toHaveBeenCalledWith(['/categorias/nueva']);
+    });
   });
 });

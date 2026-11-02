@@ -50,6 +50,7 @@ export class CategoriasComponent implements OnInit {
 
   /** Código de la categoría cuyo menú ⋮ está desplegado actualmente */
   readonly menuAbiertoCod = signal<number | null>(null);
+  readonly cargando = computed<boolean>(() => this.categoriasService.cargandoPropias());
 
   /** Cierra el menú al pulsar Escape */
   @HostListener('document:keydown.escape')

@@ -32,6 +32,43 @@
   <!-- Contenido principal -->
   <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
     <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
+      <!-- Estado vacío (RF-152, DESIGN.md §12.11, T168): solo mensaje informativo y botón, sin listas vacías -->
+      @if (sinCategorias() && !cargando()) {
+        <section
+          aria-label="Sin categorías personalizadas"
+          class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-surface-container flex flex-col items-center text-center gap-4 my-auto"
+          data-testid="bloque-estado-vacio"
+        >
+          <div
+            class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-tertiary mb-1"
+            aria-hidden="true"
+          >
+            <svg class="w-8 h-8 stroke-current fill-none stroke-[1.75]" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+              <line x1="12" y1="10" x2="12" y2="16"/>
+              <line x1="9" y1="13" x2="15" y2="13"/>
+            </svg>
+          </div>
+
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+            Crea tus propias categorías
+          </h2>
+
+          <p class="font-body-md text-body-md text-tertiary max-w-sm">
+            Organiza tus gastos e ingresos a tu manera. Puedes crear categorías principales o añadir subcategorías a las ya existentes.
+          </p>
+
+          <button
+            type="button"
+            (click)="abrirAlta()"
+            class="w-full min-h-[48px] rounded-xl bg-primary text-on-primary font-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer mt-2"
+            data-testid="btn-crear-categoria-vacio"
+          >
+            Crear categoría personalizada
+          </button>
+        </section>
+      }
+
       <!-- Sección 1: Gastos (DESIGN.md §12.11: ↗ Gastos con flecha en primary; se oculta si no tiene) -->
       @if (filasGastos().length > 0) {
         <section aria-label="Categorías propias de gastos" class="flex flex-col gap-2" data-testid="seccion-gastos">
