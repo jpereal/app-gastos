@@ -13,6 +13,7 @@ import type { CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
 import { obtenerIcono } from '../../shared/iconos';
+import { CategoriaEliminarModalComponent } from './modales/categoria-eliminar-modal.component';
 import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
 import { CategoriaRenombrarModalComponent } from './modales/categoria-renombrar-modal.component';
 
@@ -43,7 +44,11 @@ export interface CategoriaFila {
 @Component({
   selector: 'app-categorias',
   standalone: true,
-  imports: [CategoriaRenombrarModalComponent, CategoriaMoverModalComponent],
+  imports: [
+    CategoriaRenombrarModalComponent,
+    CategoriaMoverModalComponent,
+    CategoriaEliminarModalComponent,
+  ],
   templateUrl: './categorias.component.html',
 })
 export class CategoriasComponent implements OnInit {
@@ -60,6 +65,9 @@ export class CategoriasComponent implements OnInit {
 
   /** Categoría seleccionada para mover (T171, RF-161) */
   readonly categoriaParaMover = signal<CategoriaPropia | null>(null);
+
+  /** Categoría seleccionada para eliminar (T172, RF-165 a RF-169) */
+  readonly categoriaParaEliminar = signal<CategoriaPropia | null>(null);
 
   /** Cierra el menú al pulsar Escape */
   @HostListener('document:keydown.escape')
@@ -96,6 +104,15 @@ export class CategoriasComponent implements OnInit {
 
   cerrarMover(): void {
     this.categoriaParaMover.set(null);
+  }
+
+  abrirEliminar(cat: CategoriaPropia): void {
+    this.cerrarMenu();
+    this.categoriaParaEliminar.set(cat);
+  }
+
+  cerrarEliminar(): void {
+    this.categoriaParaEliminar.set(null);
   }
 
   alternarMenu(codCategoria: number, event: MouseEvent): void {

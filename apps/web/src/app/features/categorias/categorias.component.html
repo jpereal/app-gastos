@@ -191,7 +191,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirEliminar(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
                           data-testid="btn-accion-eliminar"
                         >
@@ -335,7 +335,7 @@
                         <button
                           type="button"
                           role="menuitem"
-                          (click)="cerrarMenu()"
+                          (click)="abrirEliminar(fila.categoria)"
                           class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
                           data-testid="btn-accion-eliminar"
                         >
@@ -391,6 +391,14 @@
     <app-categoria-mover-modal
       [categoria]="cat"
       (cerrar)="cerrarMover()"
+    />
+  }
+
+  <!-- Modal para eliminar categoría propia (T172, RF-165 a RF-169) -->
+  @if (categoriaParaEliminar(); as cat) {
+    <app-categoria-eliminar-modal
+      [categoria]="cat"
+      (cerrar)="cerrarEliminar()"
     />
   }
 </div>

@@ -262,6 +262,21 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     expect(el.querySelector('app-categoria-mover-modal')).toBeTruthy();
   });
 
+  it('abre el modal de eliminar al pulsar la opción en el menú de acciones', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const filaActiva = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+    const btnMenu = filaActiva.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+    btnMenu.click();
+    fixture.detectChanges();
+
+    const btnEliminar = filaActiva.querySelector('[data-testid="btn-accion-eliminar"]') as HTMLButtonElement;
+    btnEliminar.click();
+    fixture.detectChanges();
+
+    expect(component.categoriaParaEliminar()).toEqual(CATEGORIAS_PROPIAS_MOCK[0]);
+    expect(el.querySelector('app-categoria-eliminar-modal')).toBeTruthy();
+  });
+
   it('oculta una sección si no tiene categorías propias', () => {
     // Solo gastos
     mockPropias.set(CATEGORIAS_PROPIAS_MOCK.filter((c) => c.tipoMovimiento === 'gasto'));

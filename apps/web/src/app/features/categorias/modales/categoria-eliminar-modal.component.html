@@ -1,0 +1,178 @@
+<div
+  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  (click)="cancelar()"
+  aria-hidden="true"
+></div>
+
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="modal-eliminar-titulo"
+>
+  <div
+    class="w-full max-w-[380px] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all"
+    (click)="$event.stopPropagation()"
+  >
+    @if (errorMensaje()) {
+      <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-eliminar" />
+    }
+
+    <!-- 1. Caso sin movimientos: Diálogo de confirmación simple (RF-166, DESIGN.md §8) -->
+    @if (paso() === 'confirmacion-simple') {
+      <div class="flex flex-col gap-2 text-left">
+        <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+          Eliminar «{{ categoria().dscCategoria }}»
+        </h2>
+        <p class="font-body-md text-body-md text-tertiary">
+          ¿Seguro que quieres eliminar esta categoría y sus subcategorías? Esta acción no se puede deshacer.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 pt-2">
+        <app-boton
+          variante="secundario"
+          tipo="button"
+          (pulsado)="cancelar()"
+          [estaDeshabilitado]="procesando()"
+          data-testid="btn-cancelar-eliminar"
+        >
+          Cancelar
+        </app-boton>
+
+        <app-boton
+          variante="destructivo"
+          tipo="button"
+          (pulsado)="confirmarEliminacionSimple()"
+          [estaDeshabilitado]="procesando()"
+          data-testid="btn-confirmar-eliminar-simple"
+        >
+          Eliminar
+        </app-boton>
+      </div>
+    }
+
+    <!-- 2. Caso con movimientos: Paso 1 - Elección entre Desactivar o Pasar (RF-167, RF-168, DESIGN.md §12.11) -->
+    @if (paso() === 'eleccion-con-movimientos') {
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1 text-left">
+          <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+            Eliminar «{{ categoria().dscCategoria }}»
+          </h2>
+        </div>
+        <!-- Cierre con × en cabecera que hace de cancelar (DESIGN.md §12.11) -->
+        <button
+          type="button"
+          aria-label="Cerrar"
+          (click)="cancelar()"
+          class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center text-tertiary hover:text-on-surface rounded-full transition-colors cursor-pointer"
+          data-testid="btn-cerrar-x"
+        >
+          <svg class="w-6 h-6 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="font-body-md text-body-md text-tertiary text-left">
+        Esta categoría o sus subcategorías tienen movimientos registrados. Puedes desactivarla para conservarlos en el historial o pasar todos sus movimientos a otra categoría y eliminarla definitivamente.
+      </p>
+
+      <div class="flex flex-col gap-3 pt-2">
+        <!-- Secundario primero: Desactivar y conservar -->
+        <app-boton
+          variante="secundario"
+          tipo="button"
+          (pulsado)="desactivarYConservar()"
+          [estaDeshabilitado]="procesando()"
+          data-testid="btn-desactivar-conservar"
+        >
+          Desactivar y conservar
+        </app-boton>
+
+        <!-- Primario después: Pasar a otra categoría -->
+        <app-boton
+          variante="primario"
+          tipo="button"
+          (pulsado)="irARecategorizar()"
+          [estaDeshabilitado]="procesando()"
+          data-testid="btn-pasar-otra"
+        >
+          Pasar a otra categoría
+        </app-boton>
+      </div>
+    }
+
+    <!-- 3. Caso con movimientos: Paso 2 - Selector de destino y confirmación (RF-167, RF-168, DESIGN.md §12.11) -->
+    @if (paso() === 'recategorizar') {
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1 text-left">
+          <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+            Eliminar «{{ categoria().dscCategoria }}»
+          </h2>
+        </div>
+        <!-- Cierre con × en cabecera que hace de cancelar (DESIGN.md §12.11) -->
+        <button
+          type="button"
+          aria-label="Cerrar"
+          (click)="cancelar()"
+          class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center text-tertiary hover:text-on-surface rounded-full transition-colors cursor-pointer"
+          data-testid="btn-cerrar-x"
+        >
+          <svg class="w-6 h-6 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5 text-left">
+        <label for="select-destino-recategorizar" class="font-label-md text-label-md font-medium text-tertiary">
+          Pasar los movimientos a
+        </label>
+        <select
+          id="select-destino-recategorizar"
+          [value]="destinoRecategorizar() === null ? '' : destinoRecategorizar()"
+          (change)="seleccionarDestino($any($event.target).value === '' ? null : +$any($event.target).value)"
+          class="w-full min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+          data-testid="select-destino-recategorizar"
+        >
+          <option [value]="''">Selecciona una categoría...</option>
+          @for (cat of destinosRecategorizar(); track cat.codCategoria) {
+            <option [value]="cat.codCategoria">
+              {{ obtenerRuta(cat) }}
+            </option>
+          }
+        </select>
+        <p class="font-body-sm text-body-sm text-tertiary">
+          Todos los movimientos de la rama se transferirán a la categoría elegida y esta categoría se borrará definitivamente.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 pt-2">
+        <!-- Secundario primero: Cancelar -->
+        <app-boton
+          variante="secundario"
+          tipo="button"
+          (pulsado)="cancelar()"
+          [estaDeshabilitado]="procesando()"
+          data-testid="btn-cancelar-recategorizar"
+        >
+          Cancelar
+        </app-boton>
+
+        <!-- Destructivo después: Pasar y eliminar (inactivo hasta elegir un destino válido, RF-167, DESIGN.md §12.11) -->
+        <app-boton
+          variante="destructivo"
+          tipo="button"
+          (pulsado)="pasarYEliminar()"
+          [estaDeshabilitado]="procesando() || !destinoRecategorizar()"
+          data-testid="btn-pasar-eliminar"
+        >
+          Pasar y eliminar
+        </app-boton>
+      </div>
+    }
+  </div>
+</div>
