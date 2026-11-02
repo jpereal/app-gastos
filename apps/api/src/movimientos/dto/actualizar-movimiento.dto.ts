@@ -1,13 +1,17 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
 import { IsFechaValida } from '../../common/fecha-validator';
-import type { Importe, MovimientoActualizacion } from '@gastos/shared';
+import type { Importe, MovimientoActualizacion, TipoMovimiento } from '@gastos/shared';
 
 /**
  * DTO para la petición de modificación parcial de un movimiento (openapi.yaml, CONVENTIONS.md §6).
  * Modificación parcial: admite los mismos campos que el alta pero opcionales (RF-091, RF-092).
- * El cambio de tipo de movimiento se pospone a T175 (fase 13).
+ * Cambio de tipo de movimiento (RF-098, T175).
  */
 export class ActualizarMovimientoDto implements MovimientoActualizacion {
+  @IsOptional()
+  @IsIn(['gasto', 'ingreso'], { message: "El tipo de movimiento debe ser 'gasto' o 'ingreso'" })
+  tipoMovimiento?: TipoMovimiento;
+
   @IsOptional()
   @IsString({ message: 'La descripción debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La descripción no puede estar vacía' })

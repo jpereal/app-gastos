@@ -719,6 +719,107 @@ describe('MovimientosService', () => {
       expect(movimientosRepoMock.actualizar).toHaveBeenCalled();
     });
 
+    it('exige codCategoria al cambiar el tipo de movimiento con 400 VALIDACION (RF-098, T175)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+
+      await expect(
+        service.actualizar(idUsuario, 'uuid-10', { tipoMovimiento: 'ingreso' }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'El código de categoría es obligatorio al indicar el tipo de movimiento',
+        },
+      });
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('permite cambiar el tipo de movimiento con una categoría activa del nuevo tipo (RF-098, T175)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 500000,
+        tipoMovimiento: 'ingreso',
+        dscCategoria: 'Nómina',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+      const movimientoActualizado = {
+        ...movimientoBase,
+        tipoMovimiento: 'ingreso' as const,
+        codCategoria: 500000,
+      };
+      movimientosRepoMock.actualizar.mockResolvedValue(movimientoActualizado);
+
+      const res = await service.actualizar(idUsuario, 'uuid-10', {
+        tipoMovimiento: 'ingreso',
+        codCategoria: 500000,
+      });
+
+      expect(catalogosRepoMock.buscarCategoria).toHaveBeenCalledWith(500000, idUsuario);
+      expect(movimientosRepoMock.actualizar).toHaveBeenCalledWith(idUsuario, 'uuid-10', {
+        tipoMovimiento: 'ingreso',
+        codCategoria: 500000,
+      });
+      expect(res.tipoMovimiento).toBe('ingreso');
+      expect(res.codCategoria).toBe(500000);
+    });
+
+    it('rechaza cambiar el tipo si la categoría elegida es del árbol antiguo (RF-098, T175)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Supermercado',
+        nivel: 2,
+        codPadre: 1,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+
+      await expect(
+        service.actualizar(idUsuario, 'uuid-10', {
+          tipoMovimiento: 'ingreso',
+          codCategoria: 10,
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_NO_VALIDA',
+          mensaje: 'La categoría elegida no es válida',
+        },
+      });
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('rechaza cambiar el tipo si la categoría del nuevo árbol está desactivada (RF-098, RF-099, T175)', async () => {
+      movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(movimientoBase);
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 500000,
+        tipoMovimiento: 'ingreso',
+        dscCategoria: 'Nómina antigua',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: false,
+        idUser: null,
+      });
+
+      await expect(
+        service.actualizar(idUsuario, 'uuid-10', {
+          tipoMovimiento: 'ingreso',
+          codCategoria: 500000,
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'CATEGORIA_DESACTIVADA',
+          mensaje: 'La categoría está desactivada. Elige otra o reactívala en «Mis categorías»',
+        },
+      });
+      expect(movimientosRepoMock.actualizar).not.toHaveBeenCalled();
+    });
+
     it('un movimiento inexistente o ajeno lanza NO_ENCONTRADO 404 (RF-097)', async () => {
       movimientosRepoMock.buscarPorCodPublico.mockResolvedValue(null);
 

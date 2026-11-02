@@ -273,6 +273,15 @@ export class MovimientosService {
       );
     }
 
+    // RF-098: Si se envía tipoMovimiento, codCategoria es obligatorio (dependentRequired en openapi.yaml)
+    if (dto.tipoMovimiento !== undefined && dto.codCategoria === undefined) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El código de categoría es obligatorio al indicar el tipo de movimiento',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     if (dto.dscMovimiento !== undefined) {
       const dscTrim = dto.dscMovimiento.trim();
       if (dscTrim.length === 0) {
@@ -314,10 +323,17 @@ export class MovimientosService {
       }
     }
 
-    if (dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria) {
-      // RF-099: Si la categoría cambia, se valida según plan.md §4.3 contra el tipo actual del movimiento.
-      // El cambio de tipo de movimiento en edición se implementa en T175 (fase 13).
-      await this.validarCategoria(idUser, dto.codCategoria, movimientoActual.tipoMovimiento);
+    const tipoDestino = dto.tipoMovimiento ?? movimientoActual.tipoMovimiento;
+    const tipoCambia =
+      dto.tipoMovimiento !== undefined && dto.tipoMovimiento !== movimientoActual.tipoMovimiento;
+
+    // RF-098, RF-099: La categoría se valida si cambia de código o si cambia el tipo del movimiento.
+    // Si no cambia, se conserva aunque esté desactivada.
+    const categoriaCambia =
+      dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria;
+
+    if (categoriaCambia || (dto.codCategoria !== undefined && tipoCambia)) {
+      await this.validarCategoria(idUser, dto.codCategoria, tipoDestino);
     }
 
     const dscCambia =
@@ -326,15 +342,16 @@ export class MovimientosService {
       dto.valueMovimiento !== undefined && redondearImporte(dto.valueMovimiento) !== movimientoActual.valueMovimiento;
     const fechaCambia =
       dto.fechaMovimiento !== undefined && dto.fechaMovimiento !== movimientoActual.fechaMovimiento;
-    const categoriaCambia =
-      dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria;
 
-    // RF-093: Sin cambios reales, no se escribe y se devuelve el recurso existente
-    if (!dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
+    // RF-093: Sin cambios reales, no se escribe y se devuelve el recurso existente (updated_at no cambia)
+    if (!tipoCambia && !dscCambia && !importeCambia && !fechaCambia && !categoriaCambia) {
       return movimientoActual;
     }
 
     const cambios: DatosActualizarMovimiento = {};
+    if (tipoCambia) {
+      cambios.tipoMovimiento = dto.tipoMovimiento!;
+    }
     if (dscCambia) {
       cambios.dscMovimiento = dto.dscMovimiento!.trim();
     }
