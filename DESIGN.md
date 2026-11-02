@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 2.0.0
+version: 2.0.1
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -146,6 +146,10 @@ spacing:
 > **Este fichero es vinculante.** Los valores de aquí son los que se
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
+>
+> **Versión 2.0.1.** El primer diálogo de eliminar una categoría con
+> movimientos dice que la rama los tiene, sin dar la cifra: el contrato solo
+> expone `tieneMovimientosEnRama` (§12.11).
 >
 > **Versión 2.0.0.** Añade el §12 con los cambios de la V2, pendientes de
 > implementar; mientras no se implementen, el código sigue los apartados 1 a 11.
@@ -785,8 +789,9 @@ personalizada». Sin listas vacías.
 mantiene la regla del §8 de dos botones por diálogo; el cierre con × de la
 cabecera hace de cancelar.
 
-1. **Primer diálogo**, «Eliminar «Tiendas»»: explica cuántos movimientos tiene
-   la rama y las dos salidas. Botones: **«Desactivar y conservar»**
+1. **Primer diálogo**, «Eliminar «Tiendas»»: explica que la rama tiene
+   movimientos, sin dar la cifra (el contrato solo expone
+   `tieneMovimientosEnRama`), y las dos salidas. Botones: **«Desactivar y conservar»**
    (secundario, primero) y **«Pasar a otra categoría»** (primario, después).
 2. **Segundo diálogo**, si elige pasar: el selector «Pasar los movimientos a»,
    que solo ofrece categorías válidas, y los botones **«Cancelar»**
