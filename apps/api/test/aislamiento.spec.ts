@@ -24,14 +24,21 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { UsuarioPerfil, Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
+import type {
+  UsuarioPerfil,
+  Movimiento,
+  ListaMovimientos,
+  Resumen,
+  CategoriaPropia,
+  Categoria,
+} from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
   return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
 }
 
-describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004)', () => {
+describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, CE-004)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
@@ -64,6 +71,10 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
   let codPublicoA: string;
   let codPublicoB: string;
+
+  // codCategoria de categorías propias de cada usuario
+  let codCatPropiaA: number;
+  let codCatPropiaB: number;
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
@@ -112,13 +123,29 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     idUserA = registroDbA.idUser;
     idUserB = registroDbB.idUser;
 
-    // 3. Crear gasto para Usuario A
+    // 3. Crear categorías propias de cada usuario (nivel 1, tipo gasto)
+    const resCatA = await fetch(`${baseUrl}/categorias/propias`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+      body: JSON.stringify({ tipoMovimiento: 'gasto', dscCategoria: 'Categoria Propia A', codIcono: 1 }),
+    });
+    expect(resCatA.status).toBe(201);
+    const jsonCatA = (await resCatA.json()) as CategoriaPropia[];
+    codCatPropiaA = jsonCatA[0].codCategoria;
+
+    const resCatB = await fetch(`${baseUrl}/categorias/propias`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+      body: JSON.stringify({ tipoMovimiento: 'gasto', dscCategoria: 'Categoria Propia B', codIcono: 2 }),
+    });
+    expect(resCatB.status).toBe(201);
+    const jsonCatB = (await resCatB.json()) as CategoriaPropia[];
+    codCatPropiaB = jsonCatB[0].codCategoria;
+
+    // 4. Crear un movimiento para cada usuario
     const resGastoA = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Cookie: cookiesA,
-      },
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
       body: JSON.stringify({
         tipoMovimiento: 'gasto',
         dscMovimiento: 'Gasto exclusivo de A',
@@ -131,13 +158,9 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     const jsonGastoA = (await resGastoA.json()) as Movimiento;
     codPublicoA = jsonGastoA.codPublico;
 
-    // 4. Crear gasto para Usuario B
     const resGastoB = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Cookie: cookiesB,
-      },
+      headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
       body: JSON.stringify({
         tipoMovimiento: 'gasto',
         dscMovimiento: 'Gasto confidencial de B',
@@ -154,7 +177,6 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
   afterAll(async () => {
     try {
       if (prisma) {
-        // Limpiar usuarios creados en este test y en subpruebas
         await prisma.usuario.deleteMany({
           where: {
             email: {
@@ -444,8 +466,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
           Cookie: cookiesConservar,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Gasto usuario conservado',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto usuario conservado',
           valueMovimiento: '75.00',
           fechaMovimiento: '2026-10-18',
           codCategoria: 10000,
@@ -488,8 +510,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
     });
   });
 
-  describe('7. GET /api/gastos (Lista de gastos y filtros)', () => {
-    it('el usuario A ve solo sus propios gastos y ninguno de los gastos del usuario B', async () => {
+  describe('7. GET /api/movimientos (Lista de movimientos y filtros)', () => {
+    it('el usuario A ve solo sus propios movimientos y ninguno de los de B', async () => {
       const resA = await fetch(`${baseUrl}/movimientos`, {
         headers: { Cookie: cookiesA },
       });
@@ -511,19 +533,18 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       expect(listaB.datos.some((g) => g.dscMovimiento.includes('exclusivo de A'))).toBe(false);
     });
 
-    it('buscar texto del gasto de B desde la sesión de A no produce coincidencias', async () => {
+    it('buscar texto del movimiento de B desde la sesión de A no produce coincidencias', async () => {
       const res = await fetch(`${baseUrl}/movimientos?busqueda=confidencial`, {
         headers: { Cookie: cookiesA },
       });
       expect(res.status).toBe(200);
       const lista = (await res.json()) as ListaMovimientos;
-      // total retirado en V2
       expect(lista.datos.length).toBe(0);
     });
   });
 
-  describe('8. POST /api/gastos (Creación de gasto)', () => {
-    it('crear un gasto desde la sesión de A lo asocia a A y no afecta a B', async () => {
+  describe('8. POST /api/movimientos (Creación de movimiento)', () => {
+    it('crear un movimiento desde la sesión de A lo asocia a A y no es visible desde B', async () => {
       const res = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
@@ -531,8 +552,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Segundo gasto de A',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Segundo gasto de A',
           valueMovimiento: '12.00',
           fechaMovimiento: '2026-10-17',
           codCategoria: 10000,
@@ -556,8 +577,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Intento inyección',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Intento inyección',
           valueMovimiento: '10.00',
           fechaMovimiento: '2026-10-17',
           codCategoria: 10000,
@@ -566,9 +587,28 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       });
       expect(res.status).toBe(400);
     });
+
+    it('A no puede usar la categoría propia de B al crear un movimiento (CATEGORIA_NO_VALIDA)', async () => {
+      const res = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Intento con categoria de B',
+          valueMovimiento: '10.00',
+          fechaMovimiento: '2026-10-17',
+          codCategoria: codCatPropiaB,
+        }),
+      });
+      // La categoría propia de B es inexistente/ajena para A → 400 o 422
+      expect([400, 422]).toContain(res.status);
+    });
   });
 
-  describe('9. GET /api/gastos/resumen (Acumulados)', () => {
+  describe('9. GET /api/movimientos/resumen (Acumulados)', () => {
     let cookiesResumenA: string;
     let cookiesResumenB: string;
 
@@ -604,8 +644,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Gasto 1 de A para resumen',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto 1 de A para resumen',
           valueMovimiento: '35.50',
           fechaMovimiento: '2026-10-15',
           codCategoria: 10000,
@@ -615,8 +655,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenA },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Gasto 2 de A para resumen',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto 2 de A para resumen',
           valueMovimiento: '22.00',
           fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
@@ -627,8 +667,8 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookiesResumenB },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: 'Gasto 1 de B para resumen',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto 1 de B para resumen',
           valueMovimiento: '99.90',
           fechaMovimiento: '2026-10-16',
           codCategoria: 10000,
@@ -636,7 +676,7 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       });
     });
 
-    it('el resumen de A suma únicamente los gastos de A sin incluir importes de B', async () => {
+    it('el resumen de A suma únicamente los movimientos de A sin incluir importes de B', async () => {
       const resA = await fetch(
         `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
         { headers: { Cookie: cookiesResumenA } },
@@ -656,38 +696,38 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
       expect(resB.status).toBe(200);
       const resumenB = (await resB.json()) as Resumen;
 
-      // Gasto 1 de B: 99.90 -> Total = 99.90
+      // Gasto 1 de B: 99.90
       expect(resumenB.periodos.length).toBe(1);
       expect(resumenB.periodos[0].gastos).toBe('99.90');
       expect(resumenB.periodos[0].balance).toBe('-99.90');
     });
   });
 
-  describe('10. GET /api/gastos/:id (Detalle de gasto)', () => {
-    it('el usuario A recibe HTTP 404 al consultar un gasto del usuario B (indistinguible de inexistente)', async () => {
+  describe('10. GET /api/movimientos/:codPublico (Detalle de movimiento)', () => {
+    it('el usuario A recibe HTTP 404 al consultar un movimiento de B (indistinguible de inexistente)', async () => {
       const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesA },
       });
 
-      // No debe ser 200, ni 403 (Principio IV y D-03: un recurso ajeno devuelve 404)
+      // No debe ser 200, ni 403 (Principio IV)
       expect(res.status).toBe(404);
       const errorJson = (await res.json()) as { codigo: string; mensaje: string };
       expect(errorJson.codigo).toBe('NO_ENCONTRADO');
     });
 
-    it('el usuario B sí puede acceder al detalle de su propio gasto', async () => {
+    it('el usuario B sí puede acceder al detalle de su propio movimiento', async () => {
       const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
       expect(res.status).toBe(200);
-      const gasto = (await res.json()) as Movimiento;
-      expect(gasto.codPublico).toBe(codPublicoB);
-      expect(gasto.dscMovimiento).toBe('Gasto confidencial de B');
+      const movimiento = (await res.json()) as Movimiento;
+      expect(movimiento.codPublico).toBe(codPublicoB);
+      expect(movimiento.dscMovimiento).toBe('Gasto confidencial de B');
     });
   });
 
-  describe('11. PATCH /api/gastos/:id (Modificación de gasto)', () => {
-    it('el usuario A recibe HTTP 404 al intentar modificar un gasto de B y el gasto de B no cambia', async () => {
+  describe('11. PATCH /api/movimientos/:codPublico (Edición de movimiento)', () => {
+    it('el usuario A recibe HTTP 404 al intentar editar un movimiento de B y el movimiento de B no cambia', async () => {
       const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         method: 'PATCH',
         headers: {
@@ -695,26 +735,26 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
           Cookie: cookiesA,
         },
         body: JSON.stringify({
-        dscMovimiento: 'Gasto adulterado por usuario A',
+          dscMovimiento: 'Movimiento adulterado por A',
           valueMovimiento: '0.01',
         }),
       });
 
       expect(res.status).toBe(404);
 
-      // Comprobar con la sesión de B que el gasto permanece intacto
-      const resGastoB = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
+      // Comprobar con la sesión de B que el movimiento permanece intacto
+      const resMov = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
-      expect(resGastoB.status).toBe(200);
-      const gastoB = (await resGastoB.json()) as Movimiento;
-      expect(gastoB.dscMovimiento).toBe('Gasto confidencial de B');
-      expect(gastoB.valueMovimiento).toBe('99.90');
+      expect(resMov.status).toBe(200);
+      const movimiento = (await resMov.json()) as Movimiento;
+      expect(movimiento.dscMovimiento).toBe('Gasto confidencial de B');
+      expect(movimiento.valueMovimiento).toBe('99.90');
     });
   });
 
-  describe('12. DELETE /api/gastos/:id (Eliminación de gasto)', () => {
-    it('el usuario A recibe HTTP 404 al intentar eliminar un gasto de B y el gasto de B no se borra', async () => {
+  describe('12. DELETE /api/movimientos/:codPublico (Baja de movimiento)', () => {
+    it('el usuario A recibe HTTP 404 al intentar eliminar un movimiento de B y el movimiento de B no se borra', async () => {
       const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         method: 'DELETE',
         headers: { Cookie: cookiesA },
@@ -722,13 +762,214 @@ describe('T101 · Prueba de aislamiento por usuario (Principio I, RF-133, CE-004
 
       expect(res.status).toBe(404);
 
-      // Comprobar con la sesión de B que el gasto sigue existiendo
-      const resGastoB = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
+      // Comprobar con la sesión de B que el movimiento sigue existiendo
+      const resMov = await fetch(`${baseUrl}/movimientos/${codPublicoB}`, {
         headers: { Cookie: cookiesB },
       });
-      expect(resGastoB.status).toBe(200);
-      const gastoB = (await resGastoB.json()) as Movimiento;
-      expect(gastoB.codPublico).toBe(codPublicoB);
+      expect(resMov.status).toBe(200);
+      const movimiento = (await resMov.json()) as Movimiento;
+      expect(movimiento.codPublico).toBe(codPublicoB);
+    });
+  });
+
+  describe('13. POST /api/movimientos/:codPublico/duplicado (Duplicado de movimiento)', () => {
+    it('A no puede duplicar un movimiento de B (404)', async () => {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoB}/duplicado`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({ fechaMovimiento: '2026-10-20' }),
+      });
+
+      expect(res.status).toBe(404);
+    });
+
+    it('A puede duplicar su propio movimiento y el duplicado no es visible desde B', async () => {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoA}/duplicado`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({ fechaMovimiento: '2026-10-20' }),
+      });
+
+      expect(res.status).toBe(201);
+      const duplicado = (await res.json()) as Movimiento;
+      expect(duplicado.codPublico).toBeDefined();
+      expect(duplicado.codPublico).not.toBe(codPublicoA);
+
+      // El duplicado no es visible desde B
+      const resB = await fetch(`${baseUrl}/movimientos/${duplicado.codPublico}`, {
+        headers: { Cookie: cookiesB },
+      });
+      expect(resB.status).toBe(404);
+    });
+  });
+
+  describe('14. GET /api/categorias/propias (Listar categorías propias)', () => {
+    it('A solo ve sus propias categorías y no las de B', async () => {
+      const resA = await fetch(`${baseUrl}/categorias/propias`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resA.status).toBe(200);
+      const catsA = (await resA.json()) as CategoriaPropia[];
+      const codsA = catsA.map((c) => c.codCategoria);
+      expect(codsA).toContain(codCatPropiaA);
+      expect(codsA).not.toContain(codCatPropiaB);
+
+      const resB = await fetch(`${baseUrl}/categorias/propias`, {
+        headers: { Cookie: cookiesB },
+      });
+      expect(resB.status).toBe(200);
+      const catsB = (await resB.json()) as CategoriaPropia[];
+      const codsB = catsB.map((c) => c.codCategoria);
+      expect(codsB).toContain(codCatPropiaB);
+      expect(codsB).not.toContain(codCatPropiaA);
+    });
+  });
+
+  describe('15. POST /api/categorias/propias (Alta de categoría propia)', () => {
+    it('A no puede usar la categoría propia de B como madre (codPadre)', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcategoria con madre ajena',
+          codPadre: codCatPropiaB,
+        }),
+      });
+      // La madre es ajena o inexistente para A → debe rechazarlo
+      expect([400, 404, 422]).toContain(res.status);
+    });
+  });
+
+  describe('16. PATCH /api/categorias/propias/:codCategoria (Editar categoría propia)', () => {
+    it('A no puede editar la categoría propia de B (404)', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias/${codCatPropiaB}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({ dscCategoria: 'Renombrado por A' }),
+      });
+      expect(res.status).toBe(404);
+
+      // La categoría de B sigue con el nombre original
+      const resB = await fetch(`${baseUrl}/categorias/propias`, {
+        headers: { Cookie: cookiesB },
+      });
+      const catsB = (await resB.json()) as CategoriaPropia[];
+      const catBOriginal = catsB.find((c) => c.codCategoria === codCatPropiaB);
+      expect(catBOriginal?.dscCategoria).toBe('Categoria Propia B');
+    });
+
+    it('A no puede mover su categoría propia para que cuelgue de la categoría propia de B', async () => {
+      // Crear una subcategoría de A para intentar moverla
+      const resSubcat = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcat temporal A',
+          codPadre: codCatPropiaA,
+        }),
+      });
+      expect(resSubcat.status).toBe(201);
+      const subcatsA = (await resSubcat.json()) as CategoriaPropia[];
+      const subcatA = subcatsA.find((c) => c.dscCategoria === 'Subcat temporal A');
+      if (!subcatA) return; // guard
+
+      // Intentar moverla bajo la categoría de B
+      const resMover = await fetch(`${baseUrl}/categorias/propias/${subcatA.codCategoria}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ codPadre: codCatPropiaB }),
+      });
+      // La madre de B es ajena para A → debe rechazarlo (404 o 400/422)
+      expect([400, 404, 422]).toContain(resMover.status);
+    });
+  });
+
+  describe('17. DELETE /api/categorias/propias/:codCategoria (Eliminar categoría propia)', () => {
+    it('A no puede eliminar la categoría propia de B (404)', async () => {
+      const res = await fetch(`${baseUrl}/categorias/propias/${codCatPropiaB}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesA },
+      });
+      expect(res.status).toBe(404);
+
+      // La categoría de B sigue existiendo
+      const resB = await fetch(`${baseUrl}/categorias/propias`, {
+        headers: { Cookie: cookiesB },
+      });
+      const catsB = (await resB.json()) as CategoriaPropia[];
+      const catBSigue = catsB.find((c) => c.codCategoria === codCatPropiaB);
+      expect(catBSigue).toBeDefined();
+    });
+
+    it('A no puede usar la categoría propia de B como destino de recategorización', async () => {
+      // Crear un movimiento en A con categoría propia de A para que tenga movimientos
+      const resMovCatA = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Movimiento con cat propia A',
+          valueMovimiento: '5.00',
+          fechaMovimiento: '2026-10-15',
+          codCategoria: codCatPropiaA,
+        }),
+      });
+      expect(resMovCatA.status).toBe(201);
+
+      // Intentar eliminar la categoría de A recategorizando en B
+      const resElim = await fetch(`${baseUrl}/categorias/propias/${codCatPropiaA}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({ recategorizarEn: codCatPropiaB }),
+      });
+      // La categoría destino de B es ajena → debe rechazarlo (400 o 404)
+      expect([400, 404, 422]).toContain(resElim.status);
+    });
+  });
+
+  describe('18. GET /api/movimientos?categoria_n1 (Filtro por categoría propia ajena)', () => {
+    it('A filtrando por la categoría propia de B no devuelve sus movimientos', async () => {
+      const res = await fetch(`${baseUrl}/movimientos?categoria_n1=${codCatPropiaB}`, {
+        headers: { Cookie: cookiesA },
+      });
+      // No revela que B tiene categoría con ese código: devuelve lista vacía o 200 sin resultados
+      expect(res.status).toBe(200);
+      const lista = (await res.json()) as ListaMovimientos;
+      expect(lista.datos.length).toBe(0);
+    });
+  });
+
+  describe('19. GET /api/categorias (Catálogo del sistema: no incluye propias)', () => {
+    it('GET /categorias devuelve solo categorías del sistema (id_user IS NULL) para ambos usuarios', async () => {
+      const resA = await fetch(`${baseUrl}/categorias`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resA.status).toBe(200);
+      const catsA = (await resA.json()) as Categoria[];
+      // Ninguna categoría propia de A ni de B debe aparecer aquí
+      const codsA = catsA.map((c) => c.codCategoria);
+      expect(codsA).not.toContain(codCatPropiaA);
+      expect(codsA).not.toContain(codCatPropiaB);
+      // Todas deben ser del sistema (códigos del catálogo, no propios)
+      // Las categorías propias tienen códigos >= 10000000 (secuencia seq_categoria_propia)
+      // Ninguna debe venir de la tabla d_categoria (propias)
+      for (const cat of catsA) {
+        expect(cat.codCategoria).toBeLessThan(10000000);
+      }
     });
   });
 });
