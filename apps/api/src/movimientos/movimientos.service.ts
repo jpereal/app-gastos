@@ -333,7 +333,7 @@ export class MovimientosService {
     const categoriaCambia =
       dto.codCategoria !== undefined && dto.codCategoria !== movimientoActual.codCategoria;
 
-    if (categoriaCambia || (dto.codCategoria !== undefined && tipoCambia)) {
+    if (dto.codCategoria !== undefined && (categoriaCambia || tipoCambia)) {
       await this.validarCategoria(idUser, dto.codCategoria, tipoDestino);
     }
 
