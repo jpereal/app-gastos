@@ -1,5 +1,8 @@
-<div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col">
-  <!-- Cabecera fija de Mis categorías -->
+<div
+  class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col"
+  (click)="cerrarMenu()"
+>
+  <!-- Cabecera fija de Mis categorías (DESIGN.md §8, §12.11) -->
   <header
     class="fixed top-0 inset-x-0 z-30 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"
   >
@@ -29,7 +32,312 @@
   <!-- Contenido principal -->
   <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
     <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
-      <p class="font-body-md text-body-md text-on-surface">Mis categorías</p>
+      <!-- Sección 1: Gastos (DESIGN.md §12.11: ↗ Gastos con flecha en primary; se oculta si no tiene) -->
+      @if (filasGastos().length > 0) {
+        <section aria-label="Categorías propias de gastos" class="flex flex-col gap-2" data-testid="seccion-gastos">
+          <div class="flex items-center gap-1.5 px-1">
+            <svg
+              class="w-3.5 h-3.5 stroke-primary stroke-[1.75] fill-none shrink-0"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 7"></polyline>
+            </svg>
+            <h2 class="font-label-md text-label-md text-tertiary font-semibold uppercase tracking-wider">
+              Gastos
+            </h2>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container overflow-visible">
+            @for (fila of filasGastos(); track fila.categoria.codCategoria; let ultima = $last) {
+              <div
+                class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-surface-container-low"
+                [class.border-b]="!ultima"
+                [class.border-surface-container]="!ultima"
+                [style.padding-left.px]="fila.nivelSangria > 0 ? 16 + (fila.nivelSangria * 46) : null"
+                [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
+              >
+                <!-- Ruta de la categoría del sistema de la que cuelga (DESIGN.md §12.11) -->
+                @if (fila.rutaSistema) {
+                  <span
+                    class="font-body-sm text-body-sm text-tertiary mb-0.5"
+                    data-testid="ruta-sistema"
+                  >
+                    {{ fila.rutaSistema }}
+                  </span>
+                }
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <!-- Icono solo si es raíz propia (las hijas van sin icono, DESIGN.md §12.11) -->
+                    @if (fila.codIcono !== null) {
+                      <div
+                        class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                          viewBox="0 0 24 24"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          [innerHTML]="sanitizarSvg(fila.codIcono)"
+                        ></svg>
+                      </div>
+                    }
+
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <span
+                        class="font-body-md text-body-md font-medium truncate"
+                        [class.text-tertiary]="!fila.categoria.activo"
+                        [class.text-on-surface]="fila.categoria.activo"
+                        data-testid="nombre-categoria"
+                      >
+                        {{ fila.categoria.dscCategoria }}
+                      </span>
+
+                      <!-- Píldora Desactivada (DESIGN.md §12.10) -->
+                      @if (!fila.categoria.activo) {
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium shrink-0"
+                          data-testid="pildora-desactivada"
+                        >
+                          Desactivada
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Menú contextual de acciones ⋮ (44x44px, cursor y dedo, DESIGN.md §9, §12.11) -->
+                  <div class="relative shrink-0">
+                    <button
+                      type="button"
+                      aria-label="Acciones de la categoría"
+                      [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
+                      (click)="alternarMenu(fila.categoria.codCategoria, $event)"
+                      class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                      data-testid="btn-menu-acciones"
+                    >
+                      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <circle cx="12" cy="5" r="1.75" />
+                        <circle cx="12" cy="12" r="1.75" />
+                        <circle cx="12" cy="19" r="1.75" />
+                      </svg>
+                    </button>
+
+                    <!-- Desplegable del menú de acciones -->
+                    @if (menuAbiertoCod() === fila.categoria.codCategoria) {
+                      <div
+                        class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
+                        role="menu"
+                        (click)="$event.stopPropagation()"
+                        data-testid="menu-acciones-desplegado"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                          data-testid="btn-accion-renombrar"
+                        >
+                          Renombrar
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                          data-testid="btn-accion-mover"
+                        >
+                          Mover
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
+                          data-testid="btn-accion-eliminar"
+                        >
+                          Eliminar
+                        </button>
+                        @if (!fila.categoria.activo) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="cerrarMenu()"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                            data-testid="btn-accion-reactivar"
+                          >
+                            Reactivar
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Sección 2: Ingresos (DESIGN.md §12.11: ↙ Ingresos con flecha en secondary; se oculta si no tiene) -->
+      @if (filasIngresos().length > 0) {
+        <section aria-label="Categorías propias de ingresos" class="flex flex-col gap-2" data-testid="seccion-ingresos">
+          <div class="flex items-center gap-1.5 px-1">
+            <svg
+              class="w-3.5 h-3.5 stroke-secondary stroke-[1.75] fill-none shrink-0"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <line x1="17" y1="7" x2="7" y2="17"></line>
+              <polyline points="17 17 7 17 7 7"></polyline>
+            </svg>
+            <h2 class="font-label-md text-label-md text-tertiary font-semibold uppercase tracking-wider">
+              Ingresos
+            </h2>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container overflow-visible">
+            @for (fila of filasIngresos(); track fila.categoria.codCategoria; let ultima = $last) {
+              <div
+                class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-surface-container-low"
+                [class.border-b]="!ultima"
+                [class.border-surface-container]="!ultima"
+                [style.padding-left.px]="fila.nivelSangria > 0 ? 16 + (fila.nivelSangria * 46) : null"
+                [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
+              >
+                @if (fila.rutaSistema) {
+                  <span
+                    class="font-body-sm text-body-sm text-tertiary mb-0.5"
+                    data-testid="ruta-sistema"
+                  >
+                    {{ fila.rutaSistema }}
+                  </span>
+                }
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    @if (fila.codIcono !== null) {
+                      <div
+                        class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                          viewBox="0 0 24 24"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          [innerHTML]="sanitizarSvg(fila.codIcono)"
+                        ></svg>
+                      </div>
+                    }
+
+                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                      <span
+                        class="font-body-md text-body-md font-medium truncate"
+                        [class.text-tertiary]="!fila.categoria.activo"
+                        [class.text-on-surface]="fila.categoria.activo"
+                        data-testid="nombre-categoria"
+                      >
+                        {{ fila.categoria.dscCategoria }}
+                      </span>
+
+                      @if (!fila.categoria.activo) {
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium shrink-0"
+                          data-testid="pildora-desactivada"
+                        >
+                          Desactivada
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="relative shrink-0">
+                    <button
+                      type="button"
+                      aria-label="Acciones de la categoría"
+                      [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
+                      (click)="alternarMenu(fila.categoria.codCategoria, $event)"
+                      class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                      data-testid="btn-menu-acciones"
+                    >
+                      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <circle cx="12" cy="5" r="1.75" />
+                        <circle cx="12" cy="12" r="1.75" />
+                        <circle cx="12" cy="19" r="1.75" />
+                      </svg>
+                    </button>
+
+                    @if (menuAbiertoCod() === fila.categoria.codCategoria) {
+                      <div
+                        class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
+                        role="menu"
+                        (click)="$event.stopPropagation()"
+                        data-testid="menu-acciones-desplegado"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                          data-testid="btn-accion-renombrar"
+                        >
+                          Renombrar
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                          data-testid="btn-accion-mover"
+                        >
+                          Mover
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          (click)="cerrarMenu()"
+                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
+                          data-testid="btn-accion-eliminar"
+                        >
+                          Eliminar
+                        </button>
+                        @if (!fila.categoria.activo) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="cerrarMenu()"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                            data-testid="btn-accion-reactivar"
+                          >
+                            Reactivar
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Botón primario al final de la pantalla (DESIGN.md §12.11) -->
+      @if (!sinCategorias()) {
+        <div class="pt-2">
+          <button
+            type="button"
+            (click)="abrirAlta()"
+            class="w-full min-h-[48px] rounded-xl bg-primary text-on-primary font-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer"
+            data-testid="btn-crear-categoria"
+          >
+            Crear categoría personalizada
+          </button>
+        </div>
+      }
     </div>
   </main>
 </div>

@@ -1,0 +1,256 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+
+import type { Categoria, CategoriaPropia } from '@gastos/shared';
+
+import { CategoriasService } from '../../core/categorias.service';
+import { CategoriasComponent } from './categorias.component';
+
+const CATEGORIAS_SISTEMA_MOCK: Categoria[] = [
+  {
+    codCategoria: 10000,
+    codPadre: null,
+    tipoMovimiento: 'gasto',
+    nivel: 1,
+    dscCategoria: 'Hogar',
+    orden: 1,
+    codIcono: 1,
+  },
+  {
+    codCategoria: 10100,
+    codPadre: 10000,
+    tipoMovimiento: 'gasto',
+    nivel: 2,
+    dscCategoria: 'Vivienda',
+    orden: 1,
+    codIcono: null,
+  },
+  {
+    codCategoria: 500000,
+    codPadre: null,
+    tipoMovimiento: 'ingreso',
+    nivel: 1,
+    dscCategoria: 'Trabajo',
+    orden: 1,
+    codIcono: 21,
+  },
+];
+
+const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
+  // Raíz propia N1 de gasto (activa, con icono)
+  {
+    codCategoria: 10000001,
+    codPadre: null,
+    tipoMovimiento: 'gasto',
+    nivel: 1,
+    dscCategoria: 'Tiendas',
+    orden: 1000,
+    codIcono: 41,
+    activo: true,
+    tieneMovimientosEnRama: true,
+  },
+  // Hija de raíz propia (N2 bajo Tiendas: sangrada, sin icono)
+  {
+    codCategoria: 10000002,
+    codPadre: 10000001,
+    tipoMovimiento: 'gasto',
+    nivel: 2,
+    dscCategoria: 'Perfumería',
+    orden: 1000,
+    codIcono: null,
+    activo: true,
+    tieneMovimientosEnRama: false,
+  },
+  // Raíz propia que cuelga del sistema (Vivienda 10100 -> Hogar 10000), desactivada
+  {
+    codCategoria: 10000003,
+    codPadre: 10100,
+    tipoMovimiento: 'gasto',
+    nivel: 3,
+    dscCategoria: 'Alquiler vacacional',
+    orden: 1000,
+    codIcono: null,
+    activo: false,
+    tieneMovimientosEnRama: true,
+  },
+  // Raíz propia de ingreso
+  {
+    codCategoria: 10000004,
+    codPadre: null,
+    tipoMovimiento: 'ingreso',
+    nivel: 1,
+    dscCategoria: 'Clases particulares',
+    orden: 1000,
+    codIcono: 42,
+    activo: true,
+    tieneMovimientosEnRama: false,
+  },
+];
+
+describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)', () => {
+  let fixture: ComponentFixture<CategoriasComponent>;
+  let component: CategoriasComponent;
+  let router: Router;
+
+  const mockPropias = signal<readonly CategoriaPropia[]>(CATEGORIAS_PROPIAS_MOCK);
+  const mockSistema = signal<readonly Categoria[]>(CATEGORIAS_SISTEMA_MOCK);
+
+  const mockCategoriasService = {
+    categoriasPropias: mockPropias.asReadonly(),
+    categoriasSistema: mockSistema.asReadonly(),
+    todas: signal([
+      ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
+        ...c,
+        activo: true,
+        esPropia: false,
+        tieneMovimientosEnRama: true,
+      })),
+      ...CATEGORIAS_PROPIAS_MOCK.map((p) => ({
+        ...p,
+        esPropia: true,
+      })),
+    ]),
+    cargarSistema: vi.fn().mockResolvedValue(undefined),
+    cargarPropias: vi.fn().mockResolvedValue(undefined),
+    obtenerRutaCategoria: (codPadre: number | null) => {
+      if (codPadre === 10100) return 'Hogar › Vivienda';
+      if (codPadre === 10000) return 'Hogar';
+      return '';
+    },
+  };
+
+  beforeEach(async () => {
+    mockPropias.set(CATEGORIAS_PROPIAS_MOCK);
+    mockSistema.set(CATEGORIAS_SISTEMA_MOCK);
+    vi.clearAllMocks();
+
+    await TestBed.configureTestingModule({
+      imports: [CategoriasComponent],
+      providers: [
+        provideRouter([]),
+        { provide: CategoriasService, useValue: mockCategoriasService },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CategoriasComponent);
+    component = fixture.componentInstance;
+    router = TestBed.inject(Router);
+    fixture.detectChanges();
+  });
+
+  it('muestra secciones separadas de Gastos e Ingresos con sus categorías propias', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const seccionGastos = el.querySelector('[data-testid="seccion-gastos"]');
+    const seccionIngresos = el.querySelector('[data-testid="seccion-ingresos"]');
+
+    expect(seccionGastos).toBeTruthy();
+    expect(seccionIngresos).toBeTruthy();
+
+    expect(seccionGastos?.textContent).toContain('Tiendas');
+    expect(seccionGastos?.textContent).toContain('Perfumería');
+    expect(seccionGastos?.textContent).toContain('Alquiler vacacional');
+
+    expect(seccionIngresos?.textContent).toContain('Clases particulares');
+  });
+
+  it('no muestra ninguna categoría del sistema como fila independiente', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    // Las categorías del sistema (Hogar, Vivienda, Trabajo) NO deben existir como filas
+    expect(el.querySelector('[data-testid="fila-categoria-10000"]')).toBeNull();
+    expect(el.querySelector('[data-testid="fila-categoria-10100"]')).toBeNull();
+    expect(el.querySelector('[data-testid="fila-categoria-500000"]')).toBeNull();
+  });
+
+  it('muestra la ruta encima de una categoría propia que cuelga del sistema', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const filaVacacional = el.querySelector('[data-testid="fila-categoria-10000003"]');
+    expect(filaVacacional).toBeTruthy();
+
+    const ruta = filaVacacional?.querySelector('[data-testid="ruta-sistema"]');
+    expect(ruta?.textContent?.trim()).toBe('Hogar › Vivienda');
+  });
+
+  it('sanga las hijas de una categoría propia y las muestra sin icono', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const filaMadre = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+    const filaHija = el.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
+
+    // Madre (nivelSangria 0): tiene icono
+    expect(filaMadre.querySelector('svg.w-5')).toBeTruthy();
+    expect(filaMadre.style.paddingLeft).toBe('');
+
+    // Hija (nivelSangria 1): sangrada 46px (16 + 46 = 62px) y SIN icono
+    expect(filaHija.style.paddingLeft).toBe('62px');
+    // En la hija no hay contenedor de icono
+    expect(filaHija.querySelector('.w-10.h-10')).toBeNull();
+  });
+
+  it('muestra la píldora «Desactivada» solo en categorías inactivas', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const filaActiva = el.querySelector('[data-testid="fila-categoria-10000001"]');
+    const filaDesactivada = el.querySelector('[data-testid="fila-categoria-10000003"]');
+
+    expect(filaActiva?.querySelector('[data-testid="pildora-desactivada"]')).toBeNull();
+
+    const pildora = filaDesactivada?.querySelector('[data-testid="pildora-desactivada"]');
+    expect(pildora).toBeTruthy();
+    expect(pildora?.textContent?.trim()).toBe('Desactivada');
+  });
+
+  it('despliega menú ⋮ de 44x44px con Renombrar, Mover y Eliminar en activas, y Reactivar solo en inactivas', () => {
+    const el = fixture.nativeElement as HTMLElement;
+
+    // 1. Categoría activa (10000001)
+    const filaActiva = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+    const btnMenuActiva = filaActiva.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+    expect(btnMenuActiva.classList.contains('w-11')).toBe(true);
+    expect(btnMenuActiva.classList.contains('h-11')).toBe(true);
+
+    btnMenuActiva.click();
+    fixture.detectChanges();
+
+    expect(component.menuAbiertoCod()).toBe(10000001);
+    let menu = filaActiva.querySelector('[data-testid="menu-acciones-desplegado"]');
+    expect(menu).toBeTruthy();
+    expect(menu?.querySelector('[data-testid="btn-accion-renombrar"]')).toBeTruthy();
+    expect(menu?.querySelector('[data-testid="btn-accion-mover"]')).toBeTruthy();
+    expect(menu?.querySelector('[data-testid="btn-accion-eliminar"]')).toBeTruthy();
+    expect(menu?.querySelector('[data-testid="btn-accion-reactivar"]')).toBeNull();
+
+    // 2. Categoría desactivada (10000003)
+    const filaDesactivada = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+    const btnMenuDesact = filaDesactivada.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+
+    btnMenuDesact.click();
+    fixture.detectChanges();
+
+    expect(component.menuAbiertoCod()).toBe(10000003);
+    menu = filaDesactivada.querySelector('[data-testid="menu-acciones-desplegado"]');
+    expect(menu?.querySelector('[data-testid="btn-accion-reactivar"]')).toBeTruthy();
+  });
+
+  it('oculta una sección si no tiene categorías propias', () => {
+    // Solo gastos
+    mockPropias.set(CATEGORIAS_PROPIAS_MOCK.filter((c) => c.tipoMovimiento === 'gasto'));
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="seccion-gastos"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="seccion-ingresos"]')).toBeNull();
+  });
+
+  it('navega a /movimientos al pulsar Volver y a /categorias/nueva al pulsar Crear categoría personalizada', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const el = fixture.nativeElement as HTMLElement;
+
+    const btnVolver = el.querySelector('[data-testid="btn-volver-categorias"]') as HTMLButtonElement;
+    btnVolver.click();
+    expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+
+    const btnCrear = el.querySelector('[data-testid="btn-crear-categoria"]') as HTMLButtonElement;
+    btnCrear.click();
+    expect(navigateSpy).toHaveBeenCalledWith(['/categorias/nueva']);
+  });
+});

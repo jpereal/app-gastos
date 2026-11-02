@@ -1,18 +1,183 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
+import type { CategoriaPropia } from '@gastos/shared';
+
+import { CategoriasService } from '../../core/categorias.service';
+import { obtenerIcono } from '../../shared/iconos';
+
 /**
- * Pantalla principal de «Mis categorías» (T166, T167, RF-035, RF-150..RF-152).
+ * Elemento preparado para renderizar en la lista de «Mis categorías».
+ * Calcula la sangría (46px por nivel descendiente), la ruta del sistema si cuelga de él
+ * y el icono aplicable (el propio si es N1 o el del N1 del sistema; null si es hija de propia).
+ */
+export interface CategoriaFila {
+  categoria: CategoriaPropia;
+  esRaizPropia: boolean;
+  nivelSangria: number;
+  rutaSistema: string | null;
+  codIcono: number | null;
+}
+
+/**
+ * Pantalla «Mis categorías» (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11).
+ * Accesible desde el menú de perfil (RF-035).
+ * - Secciones separadas de Gastos e Ingresos con sus flechas de tipo.
+ * - Una sección sin categorías propias no se muestra.
+ * - No aparece ninguna categoría del sistema como fila (solo como ruta encima de la raíz propia).
+ * - Hijas sangradas 46px debajo de su madre y sin icono.
+ * - Píldora «Desactivada» en surface-container para categorías inactivas.
+ * - Menú contextual ⋮ de 44×44px con Renombrar, Mover, Eliminar y Reactivar (si está desactivada).
+ * - Botón primario «Crear categoría personalizada».
  */
 @Component({
   selector: 'app-categorias',
   standalone: true,
   templateUrl: './categorias.component.html',
 })
-export class CategoriasComponent {
+export class CategoriasComponent implements OnInit {
+  readonly categoriasService = inject(CategoriasService);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  /** Código de la categoría cuyo menú ⋮ está desplegado actualmente */
+  readonly menuAbiertoCod = signal<number | null>(null);
+
+  /** Cierra el menú al pulsar Escape */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.cerrarMenu();
+  }
+
+  ngOnInit(): void {
+    void this.categoriasService.cargarSistema();
+    void this.categoriasService.cargarPropias();
+  }
 
   volver(): void {
     void this.router.navigate(['/movimientos']);
   }
+
+  abrirAlta(): void {
+    void this.router.navigate(['/categorias/nueva']);
+  }
+
+  alternarMenu(codCategoria: number, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.menuAbiertoCod() === codCategoria) {
+      this.menuAbiertoCod.set(null);
+    } else {
+      this.menuAbiertoCod.set(codCategoria);
+    }
+  }
+
+  cerrarMenu(): void {
+    this.menuAbiertoCod.set(null);
+  }
+
+  sanitizarSvg(codIcono?: number | null): SafeHtml {
+    const icono = obtenerIcono(codIcono);
+    return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
+  }
+
+  // ────────────────────────────────────────────────────────────
+  // Transformación en árbol jerárquico plano para la vista
+  // ────────────────────────────────────────────────────────────
+
+  private aplanarRamas(
+    propias: readonly CategoriaPropia[],
+    tipo: 'gasto' | 'ingreso',
+  ): readonly CategoriaFila[] {
+    const propiasDelTipo = propias.filter((c) => c.tipoMovimiento === tipo);
+    const codsPropias = new Set(propiasDelTipo.map((c) => c.codCategoria));
+    const resultado: CategoriaFila[] = [];
+
+    // Raíces de categorías propias: las que no tienen codPadre o su codPadre es del sistema
+    const raices = propiasDelTipo
+      .filter((c) => c.codPadre === null || !codsPropias.has(c.codPadre))
+      .slice()
+      .sort((a, b) => {
+        if (a.orden !== b.orden) return a.orden - b.orden;
+        return a.dscCategoria.localeCompare(b.dscCategoria, 'es', { sensitivity: 'base' });
+      });
+
+    const agregarConDescendientes = (
+      cat: CategoriaPropia,
+      nivelSangria: number,
+      esRaizPropia: boolean,
+    ): void => {
+      let rutaSistema: string | null = null;
+      let codIcono: number | null = null;
+
+      if (esRaizPropia) {
+        if (cat.codPadre !== null) {
+          rutaSistema = this.categoriasService.obtenerRutaCategoria(cat.codPadre);
+          // Si cuelga del sistema, el icono es el del nivel 1 de esa rama del sistema
+          codIcono = this.obtenerIconoN1Sistema(cat.codPadre);
+        } else {
+          // Si es N1 propia, su propio icono
+          codIcono = cat.codIcono;
+        }
+      }
+
+      resultado.push({
+        categoria: cat,
+        esRaizPropia,
+        nivelSangria,
+        rutaSistema,
+        codIcono,
+      });
+
+      // Hijas que cuelgan de esta categoría propia
+      const hijas = propiasDelTipo
+        .filter((h) => h.codPadre === cat.codCategoria)
+        .slice()
+        .sort((a, b) => {
+          if (a.orden !== b.orden) return a.orden - b.orden;
+          return a.dscCategoria.localeCompare(b.dscCategoria, 'es', { sensitivity: 'base' });
+        });
+
+      for (const hija of hijas) {
+        agregarConDescendientes(hija, nivelSangria + 1, false);
+      }
+    };
+
+    for (const raiz of raices) {
+      agregarConDescendientes(raiz, 0, true);
+    }
+
+    return resultado;
+  }
+
+  private obtenerIconoN1Sistema(codPadre: number): number | null {
+    const todas = this.categoriasService.todas();
+    let actual = todas.find((c) => c.codCategoria === codPadre);
+    while (actual && actual.codPadre !== null) {
+      actual = todas.find((c) => c.codCategoria === actual!.codPadre);
+    }
+    return actual?.codIcono ?? null;
+  }
+
+  /** Filas de gastos estructuradas en jerarquía */
+  readonly filasGastos = computed<readonly CategoriaFila[]>(() =>
+    this.aplanarRamas(this.categoriasService.categoriasPropias(), 'gasto'),
+  );
+
+  /** Filas de ingresos estructuradas en jerarquía */
+  readonly filasIngresos = computed<readonly CategoriaFila[]>(() =>
+    this.aplanarRamas(this.categoriasService.categoriasPropias(), 'ingreso'),
+  );
+
+  /** True si no existe ninguna categoría propia */
+  readonly sinCategorias = computed<boolean>(
+    () => this.categoriasService.categoriasPropias().length === 0,
+  );
 }
