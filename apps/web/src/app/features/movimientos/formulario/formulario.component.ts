@@ -578,7 +578,7 @@ export class FormularioComponent implements OnInit {
     if (param !== null) {
       if (!UUID_REGEX.test(param)) {
         this.notificacionService.mostrarError(
-          'El gasto solicitado no existe o no tienes acceso a él.',
+          'El movimiento solicitado no existe o no tienes acceso a él.',
         );
         void this.router.navigate(['/movimientos']);
         return;
@@ -607,11 +607,11 @@ export class FormularioComponent implements OnInit {
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.notificacionService.mostrarError(
-          'El gasto solicitado no existe o no tienes acceso a él.',
+          'El movimiento solicitado no existe o no tienes acceso a él.',
         );
       } else {
         this.notificacionService.mostrarError(
-          'No se ha podido cargar el gasto. Inténtalo de nuevo.',
+          'No se ha podido cargar el movimiento. Inténtalo de nuevo.',
         );
       }
       void this.router.navigate(['/movimientos']);
