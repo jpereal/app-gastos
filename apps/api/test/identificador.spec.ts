@@ -84,6 +84,7 @@ describe('T185 · Prueba del identificador interno (RF-136, plan.md §10.6)', ()
       }),
     });
     expect(resReg.status).toBe(201);
+    expect(contieneIdInterno(await resReg.json())).toBe(false);
     cookiesAuth = extraerCookies(resReg);
 
     const resGasto = await fetch(`${baseUrl}/movimientos`, {
@@ -286,4 +287,13 @@ describe('T185 · Prueba del identificador interno (RF-136, plan.md §10.6)', ()
     const json400 = await res400.json();
     expect(contieneIdInterno(json400)).toBe(false);
   });
+
+  it.each(['/iconos', '/paises', '/monedas', '/health', '/health/ready'])(
+    'GET %s no expone el identificador interno',
+    async (ruta) => {
+      const res = await fetch(`${baseUrl}${ruta}`, { headers: { Cookie: cookiesAuth } });
+      expect(res.status).toBe(200);
+      expect(contieneIdInterno(await res.json())).toBe(false);
+    },
+  );
 });
