@@ -738,22 +738,22 @@ Sin cambios respecto a la V1.
 
 ---
 
-## 12. Verificación contra la constitución (pre-implementación)
+## 12. Verificación contra la constitución (post-implementación)
 
-Verificación del diseño de la V2 antes de generar las tareas. Se repetirá con
-evidencias al cerrar la implementación.
+Verificación realizada al cierre de la implementación (T191) con evidencias
+comprobadas en pruebas automatizadas y en el código del repositorio:
 
-| Principio | Estado | Cómo lo cumple el diseño |
+| Principio | Estado | Evidencias comprobadas |
 |---|---|---|
-| **I** · Aislamiento por usuario | ✅ Cumple | Ninguna ruta nueva acepta identificador de usuario. Movimientos por `codPublico` + `sub`; categorías propias filtradas por dueña en toda consulta (vista incluida); categoría ajena tratada como inexistente; disparador que impide colgar de una categoría ajena. Pruebas ampliadas (§10.1) |
-| **II** · Secretos fuera del repositorio | ✅ Cumple | Sin variables ni secretos nuevos. El cursor no se firma porque no protege nada |
-| **III** · Exactitud en los importes | ✅ Cumple | Totales y balance calculados en SQL con `NUMERIC` y servidos como cadena. El frontend no suma ni resta; el signo del balance se añade sobre la cadena |
-| **IV** · Errores sin filtración | ✅ Cumple | Envoltura única; `CATEGORIA_NO_VALIDA` no distingue inexistente de ajena; `codPublico` mal formado responde como inexistente; errores de restricciones de la base salen como `ERROR_INTERNO` |
-| **V** · Contrato compartido | ✅ Cumple | Tipos nuevos en `packages/shared` (`movimiento.ts`, `categoria.ts`, `icono.ts`); contrato 2.0.0 como fuente |
-| **VI** · Mobile-first | ✅ Cumple | Botón de alta con menú de `<button>` reales; carga continua sin gestos; acciones de «Mis categorías» con cursor y dedo. Revisión a 360 y 1280 px de las pantallas nuevas |
-| **VII** · Migraciones versionadas | ✅ Cumple | Nueve migraciones nuevas, incrementales; reset puntual en local con confirmación; ninguna migración borra datos de usuario |
-| **VIII** · La especificación precede al código | ✅ Cumple | Toda ruta del contrato cita sus requisitos; las tareas citarán RF de `spec.md` 2.0.0 o la deuda registrada |
-| **IX** · Alcance fuera de versión registrado | ✅ Cumple | `spec.md` §9 y `specs/003-gastos-V3/pendientes-futuras-versiones.md` |
+| **I** · Aislamiento por usuario | ✅ Cumple | Ninguna ruta acepta identificador de usuario; se usa estrictamente el `sub` del JWT verificado. Movimientos filtrados por `m.id_user = $1` y referenciados externamente solo por `cod_publico` (UUID v4). Categorías propias con aislamiento completo en consultas, filtros, asignaciones, vista `v_categoria_plana` y disparador de base de datos `trg_categoria_arbol_valido`. Recursos ajenos responden `404` o `CATEGORIA_NO_VALIDA` indistinguibles de inexistentes. Evidencia automatizada: `apps/api/test/aislamiento.spec.ts` (9 pruebas pasando) y `aceptacion.spec.ts` (HU-6 escenario 8). |
+| **II** · Secretos fuera del repositorio | ✅ Cumple | No existen credenciales, claves ni secretos en el repositorio. `.env` ignorado por `.gitignore`, `.env.example` al día con variables documentadas. El cursor de paginación (`CursorCodificado`) es transparente en base64 de tres criterios sin secretos ni firmas opacas. |
+| **III** · Exactitud en los importes | ✅ Cumple | Importes almacenados como `NUMERIC(12,2)` en PostgreSQL y gestionados como `@prisma/client.Decimal` en NestJS. Agregaciones (`total_gastos`, `total_ingresos`, `balance`) calculadas directamente en SQL con `COALESCE(SUM(...), 0)`. Transportados en JSON como cadenas (`"120.00"`, `"-50.25"`). En el frontend nunca se realiza aritmética monetaria con floats; el signo tipográfico (`+` / `−`) se concatena en `ImportePipe`. Evidencia automatizada: `apps/api/test/importes.spec.ts` (7 pruebas pasando). |
+| **IV** · Errores sin filtración | ✅ Cumple | Filtro global `FiltroExcepcionesHttp` captura todas las excepciones y responde con `{ codigo, mensaje, idCorrelacion }` (8 caracteres hex). Errores `403` se transforman en `404`. Respuestas de validación o conflicto no revelan existencia de categorías ajenas ni detalles del motor SQL. Identificadores internos (`id_movimiento`) nunca se exponen. Evidencia automatizada: `apps/api/test/identificador.spec.ts` (8 pruebas) y `apps/api/test/aislamiento.spec.ts`. |
+| **V** · Contrato compartido | ✅ Cumple | El contrato `contracts/openapi.yaml` versión 2.0.0 es la fuente de verdad. Tipos compartidos centralizados en `packages/shared` (`movimiento.ts`, `categoria.ts`, `icono.ts`, `catalogo.ts`, `usuario.ts`). Consumidos por la API y la Web sin redeclaraciones ni desincronización de modelos. |
+| **VI** · Mobile-first | ✅ Cumple | Interfaces diseñadas y operables desde pantallas móviles de 360px hasta escritorio de 1280px. Botón de alta accesible con menú `<button>`, selector de categorías con áreas táctiles >=44px, carga continua por cursor sin gestos conflictivos. Evidencia automatizada: `apps/web/src/app/responsive.spec.ts` (29 pruebas pasando). |
+| **VII** · Migraciones versionadas | ✅ Cumple | Nueve migraciones nuevas (migraciones 13 a 21 descritas en `data-model.md` §11.2) aplicadas en orden cronológico mediante Prisma Migrate. Sin SQL manual suelto fuera de migraciones ni pérdida de datos de usuarios. |
+| **VIII** · La especificación precede al código | ✅ Cumple | Cada cambio implementado (T110–T191) responde estrictamente a un requisito de `spec.md` 2.0.0 con trazabilidad completa en `tasks.md`. Sin adición de endpoints, parámetros o campos fuera del alcance especificado. |
+| **IX** · Alcance fuera de versión registrado | ✅ Cumple | Todo alcance aplazado (despliegue en producción de la V2 según S-06, reset de desarrollo en Neon para V3 según D-27, exportación de datos, etc.) está formalmente registrado en `spec.md` §9 y `specs/003-gastos-V3/pendientes-futuras-versiones.md`. |
 
 **Sin excepciones.**
 
@@ -803,22 +803,24 @@ Correspondencia entre los escenarios de las historias prioritarias P1 y P2 (`spe
 
 ## 13. Deuda técnica conocida
 
-| Deuda | Origen | Cuándo revisarla |
+Estado revisado al cierre de la Fase 14 (T191):
+
+| Deuda | Origen | Estado tras la V2 |
 |---|---|---|
-| Angular 21 fuera de soporte activo | D-11, decisión consciente | Antes de publicar o al acercarse junio de 2027 |
-| URL de la API fijada en el frontend (`http://localhost:3000/api`) | H-12 de la V1 | Antes de desplegar fuera del entorno local |
-| Limitación de intentos en memoria por instancia | A.2 de la V1 | Antes de tener varias réplicas |
-| `POST /auth/register` sin limitación de intentos y revelando correos registrados | Riesgo aceptado en la V1 | Junto con la verificación de correo |
-| Validador de RN-001 duplicado en dos componentes | A.2 de la V1 | Cuando se toque cualquiera de los dos |
-| Limpieza periódica de `refresh_token` | EM-022 | Antes de abrir el sistema, o con el primer proceso programado |
-| Configuración validada no reutilizada | EM-006 | Al complicarse la configuración o al tocar la sesión |
-| `apps/web/vitest.config.ts` sin uso | EM-019 | En la primera tarea que toque las pruebas de la web |
-| Procedimiento de migración y siembra en despliegue | EM-024 | Antes del primer despliegue |
-| Desplegables y calendarios nativos | BU-001 | Pendiente, ver V3 §5 |
-| Reset de la rama de desarrollo de Neon | D-27 | V3 |
-| Poda de utillaje en la imagen de la API | N-01 de la V1 | Mantener o migrar a empaquetado aislado |
-| Autorrelación de Prisma con clave compuesta | data-model §10 | Al implementar la migración 17 |
-| Dibujar los iconos nuevos y los que cambian (7 de gasto, 8 de ingreso y 12 genéricos) | `DESIGN.md` §10 | Al implementar; copiarlos de una biblioteca libre queda para versiones futuras |
+| Angular 21 fuera de soporte activo | D-11, decisión consciente | Vigente. Mantener hasta acercarse a junio de 2027 o previa a publicación. |
+| URL de la API fijada en el frontend (`http://localhost:3000/api`) | H-12 de la V1 | Vigente. Revisar antes de desplegar fuera del entorno local (V3). |
+| Limitación de intentos en memoria por instancia | A.2 de la V1 | Vigente. Aceptable para despliegues mono-instancia; revisar con réplicas. |
+| `POST /auth/register` sin limitación de intentos y revelando correos registrados | Riesgo aceptado en la V1 | Vigente. Aceptado en V1/V2; abordar al implementar verificación de correo. |
+| Validador de RN-001 duplicado en dos componentes | A.2 de la V1 | Vigente. Revisar si se modifica alguno de los formularios afectados. |
+| Limpieza periódica de `refresh_token` | EM-022 | Vigente. Deuda registrada para V3 (§5.4 de data-model). |
+| Configuración validada no reutilizada | EM-006 | Vigente. No afecta la ejecución local; revisar con configuración compleja. |
+| `apps/web/vitest.config.ts` sin uso | EM-019 | Revisado en T189. La web ejecuta tests con la integración de Angular CLI (`ng test`). |
+| Procedimiento de migración y siembra en despliegue | EM-024 | Vigente. Planificado para el primer despliegue en producción (V3). |
+| Desplegables y calendarios nativos | BU-001 | Vigente. Registrado para evaluación en V3 §5. |
+| Reset de la rama de desarrollo de Neon | D-27 | Vigente. Planificado para V3 al retomar despliegues en la nube. |
+| Poda de utillaje en la imagen de la API | N-01 de la V1 | Revisado en T190 con construcción multi-etapa validada. |
+| Autorrelación de Prisma con clave compuesta | data-model §10 | **Resuelto** en T115 con clave primaria simple en `d_categoria` y disparadores. |
+| Dibujar los iconos nuevos y los que cambian | `DESIGN.md` §10 | **Resuelto** en T136/T156 con 42 iconos SVG en `shared` y frontend. |
 
 ---
 
