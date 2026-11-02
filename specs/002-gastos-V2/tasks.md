@@ -442,6 +442,14 @@ no funcionalidades. Son obligatorias.
   cuatro mediciones técnicas, pero falta la observación humana de CE-001.
   No se marca la casilla ni se presenta ese extremo como validado.
 
+  **Decisión de la responsable (2026-11-02, revisión F14 H-01):** CE-001 se
+  acepta en la V2 **con reserva**, solo con la medición técnica anterior. La V2
+  no se publica (S-06) y no hay personas usuarias reales que observar. La
+  observación de una persona sin cuenta previa y sin ayuda externa queda
+  pendiente para antes de la primera versión publicada, y está registrada en
+  `specs/003-gastos-V3/pendientes-futuras-versiones.md` §2. Con esta reserva,
+  el criterio de T188 se da por cerrado.
+
 - [ ] **T189** · Revisión responsive
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T181
   ✓ Todas las pantallas, incluidas las nuevas, utilizables a 360 px y a 1280 px sin desbordamientos; toda acción con cursor y con dedo, con objetivos de 44 px; medición con navegador real registrada como en T105

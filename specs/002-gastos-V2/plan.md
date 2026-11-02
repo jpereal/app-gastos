@@ -761,8 +761,11 @@ exhaustiva de secretos ni una conformidad sin reservas.
 
 **Conclusión limitada:** los nueve principios se han revisado, pero **no se da
 por satisfecho el extremo «sin excepciones pendientes» de T191** mientras el
-registro conserve los menores de alcance anteriores. Tampoco se da por
-validada la observación humana de CE-001. No se corrigen menores ni se cambia
+registro conserve los menores de alcance anteriores. CE-001 se acepta **con
+reserva** por decisión de la responsable (2026-11-02): solo con la medición
+técnica de T188, y la observación humana queda registrada en
+`specs/003-gastos-V3/pendientes-futuras-versiones.md` §2 para antes de la
+primera versión publicada. No se corrigen menores ni se cambia
 su estado desde esta tarea; se dejan para la sesión 12 según el flujo acordado.
 Las mediciones de uso, responsive y sondas están bajo T188, T189 y T190 en
 `tasks.md`, con sus métodos y limitaciones, no sustituidas por esta tabla.
