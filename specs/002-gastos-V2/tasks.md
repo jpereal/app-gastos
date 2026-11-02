@@ -312,47 +312,47 @@ a mano. Las que llevan SQL propio se crean con `--create-only`.
 
 ## Fase 12 · Mis categorías
 
-- [x] **T164** · Servicio de categorías
+- [ ] **T164** · Servicio de categorías
   `apps/web/src/app/core/categorias.service.ts` · Req: RF-170, RF-172, RF-175 · Dep: T152, T155
   ✓ Une las del sistema y las propias y expone signals por tipo: solo activas para alta y edición; activas más desactivadas con movimientos para los filtros; recarga las propias tras cada operación de «Mis categorías» y se vacía al cerrar sesión
 
-- [x] **T165** · Selectores con categorías propias
+- [ ] **T165** · Selectores con categorías propias
   `apps/web/src/app/features/movimientos/categoria-selector/`, `filtros/` · Req: RF-063, RF-071, RF-170, RF-172, RF-175 · Dep: T164
   ✓ Las propias aparecen en su posición de la jerarquía, siguen resolviéndose en memoria sin peticiones, y una desactivada solo aparece en los filtros, con su marca (`DESIGN.md` §12.10)
 
-- [x] **T166** [P] · Acceso a «Mis categorías»
+- [ ] **T166** [P] · Acceso a «Mis categorías»
   `apps/web/src/app/features/perfil/`, `app.routes.ts` · Req: RF-035 · Dep: T164
   ✓ El menú de perfil ofrece datos personales, «Mis categorías» y cerrar sesión; la ruta se carga en perezoso y exige sesión
 
-- [x] **T167** · Pantalla «Mis categorías»
+- [ ] **T167** · Pantalla «Mis categorías»
   `apps/web/src/app/features/categorias/` · Req: RF-150, RF-151 · Dep: T136, T166
   ✓ Según `DESIGN.md` §12.11 y §12.10: secciones de gastos e ingresos, la ruta encima de las que cuelgan del sistema, las hijas sangradas, la píldora «Desactivada» y el menú ⋮ de 44×44 px con las acciones que correspondan; no aparece ninguna categoría del sistema como fila
 
-- [x] **T168** · Estado vacío de «Mis categorías»
+- [ ] **T168** · Estado vacío de «Mis categorías»
   `apps/web/src/app/features/categorias/` · Req: RF-152 · Dep: T167
   ✓ Sin categorías propias, solo el mensaje informativo y el botón «Crear categoría personalizada», sin listas vacías
 
-- [x] **T169** · Formulario de alta de una rama
+- [ ] **T169** · Formulario de alta de una rama
   `apps/web/src/app/features/categorias/formulario/` · Req: RF-155, RF-156, RF-157, RF-158, RF-159 · Dep: T153, T157, T167
   ✓ Pide tipo, nombre, madre opcional e icono por ese orden; la rejilla de 34 iconos solo aparece si la raíz queda en nivel 1; las subcategorías con `FormArray` anidado solo ofrecen los niveles que caben; `NOMBRE_REPETIDO` y `LIMITE_CATEGORIAS` se muestran bajo el campo correspondiente sin perder lo escrito
 
-- [x] **T170** · Renombrar desde «Mis categorías»
+- [ ] **T170** · Renombrar desde «Mis categorías»
   `apps/web/src/app/features/categorias/` · Req: RF-160 · Dep: T158, T167
   ✓ Renombrar actualiza la pantalla y los selectores; un nombre repetido se explica en el propio diálogo
 
-- [x] **T171** · Mover desde «Mis categorías»
+- [ ] **T171** · Mover desde «Mis categorías»
   `apps/web/src/app/features/categorias/` · Req: RF-161 · Dep: T159, T167
   ✓ Solo ofrece destinos válidos; si la categoría pasa a nivel 1 pide el icono antes de guardar; si deja de serlo avisa de que su icono se descarta
 
-- [x] **T172** · Eliminar en dos pasos
+- [ ] **T172** · Eliminar en dos pasos
   `apps/web/src/app/features/categorias/` · Req: RF-165, RF-166, RF-167, RF-168, RF-169 · Dep: T161, T167
   ✓ Sin movimientos en la rama, el diálogo normal de confirmación; con movimientos, los dos diálogos de `DESIGN.md` §12.11, con «Pasar y eliminar» inactivo hasta elegir un destino válido; el mensaje final dice si la rama se ha borrado o desactivado
 
-- [x] **T173** · Reactivar desde «Mis categorías»
+- [ ] **T173** · Reactivar desde «Mis categorías»
   `apps/web/src/app/features/categorias/` · Req: RF-173 · Dep: T160, T167
   ✓ Solo se ofrece si la madre está activa; ante `NOMBRE_REPETIDO` pide un nombre nuevo y repite la petición con él
 
-- [x] **T174** [P] · Aviso de la baja de cuenta
+- [ ] **T174** [P] · Aviso de la baja de cuenta
   `apps/web/src/app/features/perfil/baja/baja-cuenta-modal.component.ts` · Req: RF-120 · Dep: —
   ✓ El aviso dice que se eliminan todos los movimientos y todas las categorías propias, y que no se puede deshacer
 
