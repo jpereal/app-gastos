@@ -4,6 +4,7 @@ import type { ArgumentMetadata } from '@nestjs/common';
 
 import { MovimientosController, pipeCodPublico } from './movimientos.controller';
 import type { MovimientosService } from './movimientos.service';
+import type { Resumen } from '@gastos/shared';
 import type { CrearMovimientoDto } from './dto/crear-movimiento.dto';
 import { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
@@ -18,6 +19,7 @@ describe('MovimientosController', () => {
     listar: ReturnType<typeof vi.fn>;
     obtenerPorCodPublico: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
+    duplicar: ReturnType<typeof vi.fn>;
     eliminar: ReturnType<typeof vi.fn>;
   };
 
@@ -91,14 +93,12 @@ describe('MovimientosController', () => {
           ingresos: '1000.00',
           gastos: '150.00',
           balance: '850.00',
-          total: '150.00',
         },
         {
           periodo: '2026-09',
           ingresos: '0.00',
           gastos: '200.00',
           balance: '-200.00',
-          total: '200.00',
         },
       ],
     };
