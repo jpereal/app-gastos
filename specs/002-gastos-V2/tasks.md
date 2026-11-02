@@ -446,6 +446,84 @@ no funcionalidades. Son obligatorias.
   `apps/web/` · Req: RF-134, RF-135, CE-005, Principio VI · Dep: T181
   ✓ Todas las pantallas, incluidas las nuevas, utilizables a 360 px y a 1280 px sin desbordamientos; toda acción con cursor y con dedo, con objetivos de 44 px; medición con navegador real registrada como en T105
 
+  **Constancia de medición con navegador real (2026-11-02, revisión F14):**
+  Edge headless `156.0.4314.58`, Chromium real, no jsdom. Mismos servicios
+  locales que T188, con cuentas exclusivas de prueba, movimientos y ramas de
+  categorías propias de tres niveles, de gasto e ingreso, activas y desactivadas.
+  Viewports **360×900 y 1280×900**, escala 1. Se repite el recorrido en las
+  cuatro combinaciones de anchura y entrada: ratón y toque emulado CDP
+  (`Input.dispatchMouseEvent` / `Input.dispatchTouchEvent`).
+
+  Medidas con `getBoundingClientRect()` tras cargar la vista y las fuentes;
+  comprobación de `document.documentElement.scrollWidth <= innerWidth`, de
+  controles visibles de al menos 44×44 y de alcance mediante desplazamiento
+  y `elementFromPoint()` en su centro. En un modal o menú se comprueban sus
+  controles, no el fondo intencionadamente bloqueado. Las barras de
+  desplazamiento de Windows reservan 15 px: el documento mide 345 o 360 px
+  en móvil y 1265 o 1280 px en escritorio, siempre sin desbordamiento global.
+  Medidas siguientes en píxeles CSS, ancho×alto; los intervalos reflejan esa
+  reserva y los distintos estados, no estimaciones a partir de clases CSS.
+
+  | Pantalla o estado medido | 360 px | 1280 px |
+  |---|---|---|
+  | `/`, presentación | Acciones 320×48 | Acciones 448×48 |
+  | `/login` | Volver y visibilidad 44×44; campos y entrar 320×48; enlace crear 75,55×44 | Campos y entrar 448×48; volver, visibilidad y enlace con los mismos mínimos |
+  | `/registro` | Campos y crear 320×48; volver y visibilidad 44×44; enlace entrar 49,86×44 | Campos y crear 448×48; demás mínimos iguales |
+  | `/movimientos`, panel con lista | Perfil, búsqueda, filtros y acciones de fila 44×44; fila accionable 241×48; FAB 56×56 | Fila accionable 408×48; demás controles iguales |
+  | Panel sin movimientos | Búsqueda, filtros y chips visibles deshabilitados; perfil 44×44 y FAB 56×56 | Mismos mínimos, sin acciones inaccesibles |
+  | Menú de alta | Ingreso 115,27×44; gasto 103,75×44 | Mismas medidas |
+  | Alta de **gasto e ingreso** | Volver 44×44; cancelar 84,97×44; importe 242,91×44; descripción/fecha 286×46; categoría principal 246×46; guardar 320×48 | Importe 394,91×44; descripción/fecha 438×46; categoría principal 398×46; guardar 472×48 |
+  | Detalle de movimiento | Campos bloqueados; editar 320×48; eliminar 320×44; volver 44×44 | Editar 472×48; eliminar 472×44; volver 44×44 |
+  | Edición de movimiento | Chips de tipo 147,5–149,5×44; campos 271×46; guardar 305×48; cancelar 305×44 | Chips 231–233×44; campos 438×46; guardar 472×48; cancelar 472×44 |
+  | Buscador con texto y sin coincidencias | Campo 114,03×46; borrar 44×44; cancelar 84,97×44; limpiar filtros 172,47×44 | Campo 281,03×46; borrar y otras acciones con los mismos mínimos |
+  | Hoja de filtros | Fechas 120,5×46; categoría 271×46; cerrar 44×44; limpiar 68,97×44; aplicar 305×48 | Fechas 204×46; categoría 438×46; aplicar 472×48; cierre y limpieza iguales |
+  | Menú de movimiento | Duplicar/eliminar 160×44; duplicar deshabilitado cuando su categoría está desactivada | Mismas medidas |
+  | Confirmación de eliminar movimiento | Cancelar/eliminar 257×48 | Cancelar 92,97×48; eliminar 86,38×48 |
+  | `/perfil`, consulta | Volver 44×44; acciones de cuenta 305×56 | Volver 44×44; acciones 440×56 |
+  | Edición de perfil, con cambios | Campos 288×48; cancelar/guardar 154×48 | Campos 408×48; cancelar 92,97×48; guardar 148,63×48 |
+  | Cambio de contraseña | Cerrar 44×44; campos 257×48; visibilidad 44×48; cancelar/guardar 122,5×48 | Campos 312×48; cancelar/guardar 150×48; cierre y visibilidad iguales |
+  | Baja de cuenta | Campo y acciones 257×48; visibilidad 44×48 | Campo y acciones 312×48; visibilidad 44×48 |
+  | `/categorias`, estado vacío | Volver 44×44; crear 254×48 | Volver 44×44; crear 374×48 |
+  | «Mis categorías», árbol activo/desactivado, gasto/ingreso | Menús y volver 44×44; crear 305×48; hijas/nietas alcanzables tras desplazar | Menús y volver 44×44; crear 440×48 |
+  | Menú de categoría | Renombrar/mover/eliminar/reactivar 174×44 | Mismas medidas |
+  | `/categorias/nueva`, raíz con rejilla completa | **34 botones 44×44**, seis columnas; nombre/madre/crear 305×48; tipo 147,5–149,5×44; cancelar 305×44 | Iconos 44×44; nombre/madre/crear 440×48; tipo 215–217×44; cancelar 440×44 |
+  | Alta de rama con hija y nieta | Hija 239×44; nieta 225×44; quitar 44×44; añadir hija 153,22×44; añadir nieta 277×44; formulario `clientWidth=scrollWidth=305` | Hija 374×44; nieta 360×44; quitar 44×44; formulario `clientWidth=scrollWidth=440` |
+  | Alta bajo categoría del sistema | Sin iconos al elegir madre; hija 254×44; nombre/madre/crear 320×48 | Hija 374×44; nombre/madre/crear 440×48 |
+  | Diálogo **renombrar** | Campo y cancelar/guardar 257×48 | Campo y acciones 312×48 |
+  | Diálogo **mover**, bajando de nivel 1 | Aviso de descarte de icono; selector y acciones 257×48 | Selector y acciones 352×48 |
+  | Diálogo **mover**, subiendo a nivel 1 | Rejilla de 34 objetivos 44×44, cuatro columnas, con desplazamiento vertical; selector/acciones 257×48; sin desbordamiento interno | Seis columnas, objetivos 44×44; selector/acciones 352×48 |
+  | Diálogo **eliminar**, sin movimientos | Cancelar/eliminar 257×48 | Cancelar/eliminar 332×48 |
+  | Eliminar con movimientos, primer paso | Cerrar 44×44; desactivar y pasar 257×48 | Cerrar 44×44; desactivar y pasar 332×48 |
+  | Recategorizar, segundo paso | Selector y acciones 257×48; cerrar 44×44; «Pasar y eliminar» deshabilitado sin destino y habilitado tras elegirlo | Selector y acciones 332×48; cerrar 44×44; misma transición de habilitación |
+  | Diálogo **reactivar** tras conflicto real de nombre | Campo y cancelar/reactivar 257×48; acción deshabilitada hasta introducir nombre diferente | Campo y acciones 312×48; misma transición |
+
+  Las cuatro repeticiones terminan sin objetivos menores de 44 px ni centros
+  de controles habilitados tapados o fuera del viewport tras desplazarlos.
+  Comprobación funcional con **ratón y toque en ambas anchuras**: abrir/cerrar
+  buscador, filtros y menús, entrar en alta y edición, añadir/quitar niveles de
+  rama, abrir/cancelar los cuatro diálogos y completar renombrado, movimiento
+  bajo Hogar, recategorización con eliminación, reactivación con nombre nuevo
+  tras un `409` real y eliminación de una rama sin movimientos. Se comprueba la
+  desaparición del diálogo y el resultado en la lista, sin mocks de la API.
+
+  La primera pasada detectó y esta tarea corrige: contracción por flexbox del
+  botón de borrar búsqueda (30,84/36,61 px) y de cerrar eliminación
+  (27,22/34,52 px con nombres largos), desbordamiento de 16 px en la rama con
+  nietas y rejilla del diálogo de mover demasiado ancha para su contenedor
+  móvil. La repetición registra los valores corregidos de la tabla. El alta
+  conserva sus seis columnas; solo el diálogo de mover adapta su rejilla.
+  Los excesos locales restantes de 8 px son márgenes negativos intencionados
+  de cierres/iconos dentro de las tarjetas, sin scroll horizontal del documento
+  ni objetivos cortados; no se confunden con el desbordamiento de las ramas.
+
+  Criterio comprobado para la geometría y operabilidad descritas en Chromium.
+  **Límites:** el toque es emulado, no una prueba con un dedo físico; no se
+  valida el teclado virtual de un teléfono ni el desplegable de un sistema
+  móvil real. Las elecciones de los `<select>` se introducen mediante su valor
+  y evento `change`; se mide el control nativo real. No se han confirmado bajas
+  de cuenta ni cambios de contraseña en estos recorridos geométricos. M-43 y
+  el resto de menores pendientes no se modifican.
+
 - [ ] **T190** [P] · Imágenes de despliegue
   `apps/api/Dockerfile`, `apps/web/Dockerfile` · Req: — (`plan.md` §11) · Dep: T181
   ✓ Las dos imágenes se construyen y la de la API responde en `/api/health` y `/api/health/ready` contra el PostgreSQL local; la V2 no se despliega (S-06)
