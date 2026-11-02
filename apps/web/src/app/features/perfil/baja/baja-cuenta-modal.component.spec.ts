@@ -8,7 +8,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { PerfilService } from '../perfil.service';
 import { BajaCuentaModalComponent } from './baja-cuenta-modal.component';
 
-describe('BajaCuentaModalComponent (T099)', () => {
+describe('BajaCuentaModalComponent (T099, T174, RF-120)', () => {
   let component: BajaCuentaModalComponent;
   let fixture: ComponentFixture<BajaCuentaModalComponent>;
   let router: Router;
@@ -51,7 +51,7 @@ describe('BajaCuentaModalComponent (T099)', () => {
     const advertencia = compiled.querySelector('#modal-baja-descripcion');
 
     expect(advertencia).not.toBeNull();
-    expect(advertencia?.textContent).toContain('Se borrarán tu cuenta y todos tus gastos');
+    expect(advertencia?.textContent).toContain('Se borrarán tu cuenta, todos tus movimientos y todas tus categorías propias');
     expect(advertencia?.textContent).toContain('Esta acción no se puede deshacer');
     expect(advertencia?.className).toContain('bg-error-container');
     expect(advertencia?.className).toContain('text-on-error-container');
