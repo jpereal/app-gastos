@@ -287,6 +287,49 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </section>
 
+            <!-- Selector de tipo en edición (chips: ↗ Gasto / ↙ Ingreso, RF-098, DESIGN.md §12.8) -->
+            @if (modo() === 'edicion') {
+              <div class="flex flex-col gap-1.5" data-testid="selector-tipo-edicion">
+                <span class="font-label-md text-label-md text-on-surface font-medium">
+                  Tipo de movimiento
+                </span>
+                <div class="flex gap-2" role="group" aria-label="Cambiar tipo de movimiento">
+                  <button
+                    type="button"
+                    (click)="cambiarTipo('gasto')"
+                    class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+                    [class.bg-primary-fixed]="tipoMovimiento() === 'gasto'"
+                    [class.text-on-primary-fixed-variant]="tipoMovimiento() === 'gasto'"
+                    [class.font-semibold]="tipoMovimiento() === 'gasto'"
+                    [class.bg-surface-container-lowest]="tipoMovimiento() !== 'gasto'"
+                    [class.text-tertiary]="tipoMovimiento() !== 'gasto'"
+                    [class.border]="tipoMovimiento() !== 'gasto'"
+                    [class.border-surface-container]="tipoMovimiento() !== 'gasto'"
+                    data-testid="chip-tipo-gasto"
+                  >
+                    <span class="text-primary font-bold">↗</span>
+                    <span>Gasto</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cambiarTipo('ingreso')"
+                    class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+                    [class.bg-primary-fixed]="tipoMovimiento() === 'ingreso'"
+                    [class.text-on-primary-fixed-variant]="tipoMovimiento() === 'ingreso'"
+                    [class.font-semibold]="tipoMovimiento() === 'ingreso'"
+                    [class.bg-surface-container-lowest]="tipoMovimiento() !== 'ingreso'"
+                    [class.text-tertiary]="tipoMovimiento() !== 'ingreso'"
+                    [class.border]="tipoMovimiento() !== 'ingreso'"
+                    [class.border-surface-container]="tipoMovimiento() !== 'ingreso'"
+                    data-testid="chip-tipo-ingreso"
+                  >
+                    <span class="text-secondary font-bold">↙</span>
+                    <span>Ingreso</span>
+                  </button>
+                </div>
+              </div>
+            }
+
             <!-- Campo Descripción (RF-070, RF-090, DESIGN.md §8) -->
             <div class="flex flex-col gap-1.5">
               <label
@@ -580,6 +623,9 @@ export class FormularioComponent implements OnInit {
     this.modo.set('edicion');
     const movimiento = this.movimientoActual();
     if (movimiento) {
+      if (movimiento.tipoMovimiento) {
+        this.tipoMovimiento.set(movimiento.tipoMovimiento);
+      }
       this.form.patchValue({
         // Mismo formato que el detalle (1.234,56): el validador admite el punto de millares (BU-005)
         importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
@@ -588,10 +634,25 @@ export class FormularioComponent implements OnInit {
     this.form.enable();
   }
 
+  /**
+   * Cambia el tipo de movimiento durante la edición (RF-098, DESIGN.md §12.8).
+   * Al cambiar de tipo se vacían los selectores de categoría y se pasa al árbol del otro tipo.
+   */
+  cambiarTipo(nuevoTipo: TipoMovimiento): void {
+    if (this.modo() !== 'edicion') return;
+    if (this.tipoMovimiento() === nuevoTipo) return;
+    this.tipoMovimiento.set(nuevoTipo);
+    this.form.controls['codCategoria'].setValue(null);
+    this.form.controls['codCategoria'].markAsUntouched();
+  }
+
   cancelar(): void {
     if (this.modo() === 'edicion') {
       const movimiento = this.movimientoActual();
       if (movimiento) {
+        if (movimiento.tipoMovimiento) {
+          this.tipoMovimiento.set(movimiento.tipoMovimiento);
+        }
         this.form.patchValue({
           importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
           dscMovimiento: movimiento.dscMovimiento,
@@ -794,6 +855,9 @@ export class FormularioComponent implements OnInit {
         fechaMovimiento,
         codCategoria: codCategoria!,
       };
+      if (this.tipoMovimiento() !== this.movimientoActual()?.tipoMovimiento) {
+        cambios.tipoMovimiento = this.tipoMovimiento();
+      }
 
       try {
         await this.movimientosStore.actualizarMovimiento(codPublico, cambios);

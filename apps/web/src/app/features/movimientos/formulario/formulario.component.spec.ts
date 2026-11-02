@@ -1066,6 +1066,124 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
+    it('en edición muestra los chips de tipo, y cambiar el tipo vacía los selectores y pasa al árbol del otro tipo (RF-091, RF-098, T178)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+
+      // En consulta NO se muestran los chips de cambiar tipo
+      expect(el.querySelector('[data-testid="chip-tipo-gasto"]')).toBeNull();
+      expect(el.querySelector('[data-testid="chip-tipo-ingreso"]')).toBeNull();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      // En edición se ven los chips de cambiar tipo y los 3 selectores de categoría
+      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]') as HTMLButtonElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      expect(chipGasto).toBeTruthy();
+      expect(chipIngreso).toBeTruthy();
+
+      expect(el.querySelector('[data-testid="select-categoria-n1"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n2"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeTruthy();
+
+      // Cambiar tipo a ingreso
+      chipIngreso.click();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.tipoMovimiento()).toBe('ingreso');
+      expect(componentDetalle.form.controls['codCategoria'].value).toBeNull();
+
+      // Nivel 1 muestra ahora las opciones de ingreso
+      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+      const opciones = Array.from(selectN1.options).map((o) => o.text);
+      expect(opciones).toContain('Nómina');
+      expect(opciones).not.toContain('Alimentación');
+    });
+
+    it('en edición no se puede guardar tras cambiar el tipo sin haber seleccionado una nueva categoría (RF-098, T178)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureDetalle.detectChanges();
+
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
+      expect(componentDetalle.puedeGuardar()).toBe(false);
+      expect(btnGuardar.getAttribute('aria-disabled')).toBe('true');
+
+      await componentDetalle.guardar();
+      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
+    });
+
+    it('al seleccionar categoría del nuevo árbol y guardar en edición, envía el tipo cambiado y la nueva categoría (RF-098, T178)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureDetalle.detectChanges();
+
+      // Seleccionar categoría de ingreso (500000 - Nómina)
+      componentDetalle.form.controls['codCategoria'].setValue(500000);
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.puedeGuardar()).toBe(true);
+
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
+
+      await componentDetalle.guardar();
+
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
+        dscMovimiento: 'Supermercado semanal',
+        valueMovimiento: '45.50',
+        fechaMovimiento: '2026-10-10',
+        codCategoria: 500000,
+        tipoMovimiento: 'ingreso',
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Ingreso modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('al cancelar la edición tras cambiar de tipo, se restaura el tipo original y los valores previos (RF-098, T178)', async () => {
+      fixtureDetalle.detectChanges();
+      await fixtureDetalle.whenStable();
+      fixtureDetalle.detectChanges();
+
+      componentDetalle.activarEdicion();
+      fixtureDetalle.detectChanges();
+
+      const el = fixtureDetalle.nativeElement as HTMLElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.tipoMovimiento()).toBe('ingreso');
+
+      componentDetalle.cancelar();
+      fixtureDetalle.detectChanges();
+
+      expect(componentDetalle.modo()).toBe('consulta');
+      expect(componentDetalle.tipoMovimiento()).toBe('gasto');
+      expect(componentDetalle.form.controls['codCategoria'].value).toBe(20100);
+      expect(componentDetalle.form.disabled).toBe(true);
+    });
+
     it('la edición aplica las mismas validaciones que el alta (RF-092)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
