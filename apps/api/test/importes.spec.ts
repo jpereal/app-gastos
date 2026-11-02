@@ -24,14 +24,14 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { Gasto, ListaGastos, Resumen } from '@gastos/shared';
+import type { Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
   return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
 }
 
-describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T064)', () => {
+describe('T183 · Prueba de exactitud de importes (Principio III, CE-003, RN-015)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
@@ -42,13 +42,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
   let cookiesAuth = '';
 
   // Conjunto de importes con decimales conflictivos para coma flotante binaria (IEEE-754):
-  // 0.10 + 0.20 != 0.30 en Number
-  // 0.70 + 0.10 != 0.80 en Number
-  // 0.14 + 0.01 != 0.15 en Number
-  // 10 veces 0.07 != 0.70 en Number
-  // 2.345 redondeado a 2 decimales según RN-012 -> 2.35
-  // 1.115 redondeado a 2 decimales según RN-012 -> 1.12
-  const importesConflictivos = [
+  const gastosConflictivos = [
     { valorEntrada: '0.10', centimosEsperados: 10n },
     { valorEntrada: '0.20', centimosEsperados: 20n },
     { valorEntrada: '0.70', centimosEsperados: 70n },
@@ -69,19 +63,31 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     { valorEntrada: '0.07', centimosEsperados: 7n },
     { valorEntrada: '0.07', centimosEsperados: 7n },
     { valorEntrada: '0.07', centimosEsperados: 7n },
-    // Importes con 3 decimales que deben redondearse al alza en caso intermedio (RN-012)
+    // Importes con 3 decimales que deben redondearse (RN-012)
     { valorEntrada: '2.345', centimosEsperados: 235n },
     { valorEntrada: '1.115', centimosEsperados: 112n },
   ];
 
-  // Cálculo manual exacto en céntimos enteros (BigInt)
-  const sumaCentimosEsperada = importesConflictivos.reduce(
+  // Un ingreso mayor que los gastos para producir balance positivo
+  const ingreso = { valorEntrada: '200.00', centimosEsperados: 20000n };
+
+  const sumaCentimosGastos = gastosConflictivos.reduce(
     (acc, curr) => acc + curr.centimosEsperados,
     0n,
   );
-  const totalEsperado = `${sumaCentimosEsperada / 100n}.${(sumaCentimosEsperada % 100n)
+  const totalGastosEsperado = `${sumaCentimosGastos / 100n}.${(sumaCentimosGastos % 100n)
     .toString()
     .padStart(2, '0')}`;
+
+  // balance = ingresos - gastos
+  const centimosIngresos = ingreso.centimosEsperados;
+  const centimosBalance = centimosIngresos - sumaCentimosGastos;
+  const absBalance = centimosBalance < 0n ? -centimosBalance : centimosBalance;
+  // OpenAPI schema Balance: Lleva '-' si es negativo y nada si es positivo o cero
+  const balanceEsperado =
+    centimosBalance >= 0n
+      ? `${absBalance / 100n}.${(absBalance % 100n).toString().padStart(2, '0')}`
+      : `-${absBalance / 100n}.${(absBalance % 100n).toString().padStart(2, '0')}`;
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
@@ -114,8 +120,8 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     cookiesAuth = extraerCookies(resReg);
 
     // 2. Registro de cada gasto conflictivo
-    for (let i = 0; i < importesConflictivos.length; i++) {
-      const item = importesConflictivos[i];
+    for (let i = 0; i < gastosConflictivos.length; i++) {
+      const item = gastosConflictivos[i];
       const resGasto = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
         headers: {
@@ -123,8 +129,8 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
           Cookie: cookiesAuth,
         },
         body: JSON.stringify({
-        tipoMovimiento: 'gasto',
-        dscMovimiento: `Gasto conflictivo ${i + 1}`,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: `Gasto conflictivo ${i + 1}`,
           valueMovimiento: item.valorEntrada,
           fechaMovimiento: '2026-10-15',
           codCategoria: 10000,
@@ -132,6 +138,23 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
       });
       expect(resGasto.status).toBe(201);
     }
+
+    // 3. Registro de un ingreso para producir balance positivo
+    const resIngreso = await fetch(`${baseUrl}/movimientos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiesAuth,
+      },
+      body: JSON.stringify({
+        tipoMovimiento: 'ingreso',
+        dscMovimiento: 'Ingreso exactitud',
+        valueMovimiento: ingreso.valorEntrada,
+        fechaMovimiento: '2026-10-15',
+        codCategoria: 500000,
+      }),
+    });
+    expect(resIngreso.status).toBe(201);
   }, 60000);
 
   afterAll(async () => {
@@ -152,7 +175,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     }
   });
 
-  it('CE-003: la suma acumulada de los indicadores coincide exactamente al céntimo con el total esperado', async () => {
+  it('CE-003: la suma acumulada de gastos coincide exactamente al céntimo con el total esperado', async () => {
     const res = await fetch(
       `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
       {
@@ -164,17 +187,86 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumen = (await res.json()) as Resumen;
 
     expect(resumen.periodos.length).toBe(1);
-    const totalApi = resumen.periodos[0].gastos;
+    const gastoApi = resumen.periodos[0].gastos;
 
-    // Comprobar coincidencia exacta al céntimo
-    expect(totalApi).toBe(totalEsperado);
-    expect(typeof totalApi).toBe('string');
-    // Asegurar que no hay artefactos de coma flotante como "25.610000000000003"
-    expect(totalApi).toMatch(/^\d+\.\d{2}$/);
+    expect(gastoApi).toBe(totalGastosEsperado);
+    expect(typeof gastoApi).toBe('string');
+    expect(gastoApi).toMatch(/^\d+\.\d{2}$/);
   });
 
+  it('RN-015: el balance se calcula en SQL con signo correcto (positivo: +, negativo: −U+2212)', async () => {
+    const res = await fetch(
+      `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+      {
+        headers: { Cookie: cookiesAuth },
+      },
+    );
+
+    expect(res.status).toBe(200);
+    const resumen = (await res.json()) as Resumen;
+
+    expect(resumen.periodos.length).toBe(1);
+    const balanceApi = resumen.periodos[0].balance;
+
+    expect(balanceApi).toBe(balanceEsperado);
+    expect(typeof balanceApi).toBe('string');
+  });
+
+  it('Principio III: balance negativo cuando gastos > ingresos', async () => {
+    const emailNeg = `importes_neg_${timestamp}@ejemplo.com`;
+    const resReg = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailNeg,
+        password: passwordTest,
+        nombre: 'Balance Negativo',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      }),
+    });
+    expect(resReg.status).toBe(201);
+    const cookiesNeg = extraerCookies(resReg);
+
+    for (const [importe, tipo, codCat] of [
+      ['100.00', 'gasto', 10000],
+      ['50.00', 'gasto', 10000],
+      ['30.00', 'ingreso', 500000],
+    ] as Array<[string, string, number]>) {
+      const r = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesNeg },
+        body: JSON.stringify({
+          tipoMovimiento: tipo,
+          dscMovimiento: `${tipo} ${importe}`,
+          valueMovimiento: importe,
+          fechaMovimiento: '2026-10-15',
+          codCategoria: codCat,
+        }),
+      });
+      expect(r.status).toBe(201);
+    }
+
+    const resResumen = await fetch(
+      `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=total`,
+      { headers: { Cookie: cookiesNeg } },
+    );
+    expect(resResumen.status).toBe(200);
+    const resumen = (await resResumen.json()) as Resumen;
+
+    expect(resumen.periodos.length).toBe(1);
+    const { gastos, ingresos, balance } = resumen.periodos[0];
+
+    expect(gastos).toBe('150.00');
+    expect(ingresos).toBe('30.00');
+    expect(balance).toBe('-120.00');
+
+    if (prisma) {
+      await prisma.usuario.deleteMany({ where: { email: emailNeg.toLowerCase() } });
+    }
+  }, 30000);
+
   it('los acumulados por mes y por año también coinciden exactamente al céntimo', async () => {
-    // Acumulado agrupado por mes
     const resMes = await fetch(
       `${baseUrl}/movimientos/resumen?desde=2026-10-01&hasta=2026-10-31&agrupar=mes`,
       {
@@ -185,9 +277,8 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumenMes = (await resMes.json()) as Resumen;
     expect(resumenMes.periodos.length).toBe(1);
     expect(resumenMes.periodos[0].periodo).toBe('2026-10');
-    expect(resumenMes.periodos[0].gastos).toBe(totalEsperado);
+    expect(resumenMes.periodos[0].gastos).toBe(totalGastosEsperado);
 
-    // Acumulado agrupado por año
     const resAnio = await fetch(
       `${baseUrl}/movimientos/resumen?desde=2026-01-01&hasta=2026-12-31&agrupar=anio`,
       {
@@ -198,7 +289,7 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     const resumenAnio = (await resAnio.json()) as Resumen;
     expect(resumenAnio.periodos.length).toBe(1);
     expect(resumenAnio.periodos[0].periodo).toBe('2026');
-    expect(resumenAnio.periodos[0].gastos).toBe(totalEsperado);
+    expect(resumenAnio.periodos[0].gastos).toBe(totalGastosEsperado);
   });
 
   it('T134: GET /movimientos/resumen devuelve 400 VALIDACION ante un rango de fechas invertido (desde > hasta)', async () => {
@@ -215,36 +306,34 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
     expect(error.mensaje).toBe('La fecha inicial no puede ser posterior a la fecha final');
   });
 
-  it('Principio III: cada gasto individual en el listado se serializa como cadena exacta con dos decimales', async () => {
+  it('Principio III: cada movimiento individual en el listado se serializa como cadena exacta con dos decimales', async () => {
     const res = await fetch(`${baseUrl}/movimientos?limite=100`, {
       headers: { Cookie: cookiesAuth },
     });
     expect(res.status).toBe(200);
-    const lista = (await res.json()) as ListaGastos;
+    const lista = (await res.json()) as ListaMovimientos;
 
-    // total retirado en V2
-    expect(lista.datos.length).toBe(importesConflictivos.length);
+    expect(lista.datos.length).toBe(gastosConflictivos.length + 1);
 
-    for (const gasto of lista.datos) {
-      expect(typeof gasto.valueMovimiento).toBe('string');
-      expect(gasto.valueMovimiento).toMatch(/^\d+\.\d{2}$/);
+    for (const mov of lista.datos) {
+      expect(typeof mov.valueMovimiento).toBe('string');
+      expect(mov.valueMovimiento).toMatch(/^\d+\.\d{2}$/);
     }
 
-    // Verificar que los importes redondeados de 3 decimales son exactamente 2.35 y 1.12
     const gastoRedondeado1 = lista.datos.find(
-      (g: Gasto) => g.dscMovimiento.includes('2.345') || g.valueMovimiento === '2.35',
+      (g: Movimiento) => g.dscMovimiento.includes('2.345') || g.valueMovimiento === '2.35',
     );
     expect(gastoRedondeado1).toBeDefined();
     expect(gastoRedondeado1?.valueMovimiento).toBe('2.35');
 
     const gastoRedondeado2 = lista.datos.find(
-      (g: Gasto) => g.dscMovimiento.includes('1.115') || g.valueMovimiento === '1.12',
+      (g: Movimiento) => g.dscMovimiento.includes('1.115') || g.valueMovimiento === '1.12',
     );
     expect(gastoRedondeado2).toBeDefined();
     expect(gastoRedondeado2?.valueMovimiento).toBe('1.12');
   });
 
-  it('la suma directa en base de datos mediante SUM(value_movimiento) arroja el mismo valor exacto', async () => {
+  it('la suma directa en base de datos mediante SUM(value_movimiento) de gastos arroja el mismo valor exacto', async () => {
     const usuarioDb = await prisma.usuario.findFirst({
       where: { email: emailTest.toLowerCase() },
     });
@@ -254,10 +343,11 @@ describe('T102 · Prueba de exactitud de importes (Principio III, CE-003, Dep: T
       SELECT SUM(value_movimiento) as total
       FROM f_movimiento
       WHERE id_user = ${usuarioDb?.idUser}::uuid
+        AND tipo_movimiento = 'gasto'
     `;
 
     expect(resultadoRaw.length).toBe(1);
     const totalDecimal = String(resultadoRaw[0].total);
-    expect(totalDecimal).toBe(totalEsperado);
+    expect(totalDecimal).toBe(totalGastosEsperado);
   });
 });
