@@ -91,7 +91,11 @@ import {
           >
             <option value="" [selected]="codN1() === null">Selecciona una categoría</option>
             @for (cat of categoriasN1(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
+              <option
+                [value]="cat.codCategoria"
+                [selected]="cat.codCategoria === codN1()"
+                [disabled]="esDesactivada(cat)"
+              >
                 {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
               </option>
             }
@@ -154,7 +158,11 @@ import {
                 {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
               </option>
               @for (cat of categoriasN2(); track cat.codCategoria) {
-                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
+                <option
+                  [value]="cat.codCategoria"
+                  [selected]="cat.codCategoria === codN2()"
+                  [disabled]="esDesactivada(cat)"
+                >
                   {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                 </option>
               }
@@ -217,7 +225,11 @@ import {
                 {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
               </option>
               @for (cat of categoriasN3(); track cat.codCategoria) {
-                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
+                <option
+                  [value]="cat.codCategoria"
+                  [selected]="cat.codCategoria === codN3()"
+                  [disabled]="esDesactivada(cat)"
+                >
                   {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
                 </option>
               }
@@ -263,9 +275,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
       const valor = this.valorControl();
       const todas = this.todasLasCategorias();
       if (!valor) {
-        this.codN1.set(null);
-        this.codN2.set(null);
-        this.codN3.set(null);
         return;
       }
       this.resolverJerarquia(valor, todas);
@@ -390,7 +399,15 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     this.codN2.set(null);
     this.codN3.set(null);
 
-    this.notificarCambio(valor);
+    let valorEfectivo = valor;
+    if (valorEfectivo !== null) {
+      const catN1 = this.todasLasCategorias().find((c) => c.codCategoria === valorEfectivo);
+      if (this.esDesactivada(catN1)) {
+        valorEfectivo = null;
+      }
+    }
+
+    this.notificarCambio(valorEfectivo);
   }
 
   alCambiarNivel2(event: Event): void {
@@ -401,7 +418,17 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     this.codN2.set(valor);
     this.codN3.set(null);
 
-    const valorEfectivo = valor ?? this.codN1();
+    let valorEfectivo = valor;
+    if (valorEfectivo === null) {
+      const catN1 = this.catSeleccionadaN1();
+      valorEfectivo = catN1 && !this.esDesactivada(catN1) ? catN1.codCategoria : null;
+    } else {
+      const catN2 = this.todasLasCategorias().find((c) => c.codCategoria === valorEfectivo);
+      if (this.esDesactivada(catN2)) {
+        valorEfectivo = null;
+      }
+    }
+
     this.notificarCambio(valorEfectivo);
   }
 
@@ -411,12 +438,26 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
 
     this.codN3.set(valor);
 
-    const valorEfectivo = valor ?? this.codN2() ?? this.codN1();
+    let valorEfectivo = valor;
+    if (valorEfectivo === null) {
+      const catN2 = this.catSeleccionadaN2();
+      if (catN2) {
+        valorEfectivo = !this.esDesactivada(catN2) ? catN2.codCategoria : null;
+      } else {
+        const catN1 = this.catSeleccionadaN1();
+        valorEfectivo = catN1 && !this.esDesactivada(catN1) ? catN1.codCategoria : null;
+      }
+    } else {
+      const catN3 = this.todasLasCategorias().find((c) => c.codCategoria === valorEfectivo);
+      if (this.esDesactivada(catN3)) {
+        valorEfectivo = null;
+      }
+    }
+
     this.notificarCambio(valorEfectivo);
   }
 
   private notificarCambio(valor: number | null): void {
-    this.valorControl.set(valor);
     this.onTouched();
     this.onChange(valor);
     this.alSeleccionar.emit(valor);

@@ -508,6 +508,136 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(textosActualesN2).not.toContain('Tienda barrio desactivada');
     });
 
+    it('no permite seleccionar una categoría desactivada al vaciar un nivel inferior en una rama desactivada (H-02, revisión F13)', async () => {
+      const ramaDesactivada = [
+        ...CATEGORIAS_PRUEBA,
+        // Nivel 2 desactivado bajo Nivel 1 activo (20000 - Alimentación)
+        {
+          codCategoria: 10000002,
+          codPadre: 20000,
+          nivel: 2,
+          dscCategoria: 'Supermercado propio desactivado',
+          orden: 3,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+        // Nivel 3 desactivado bajo Nivel 2 desactivado
+        {
+          codCategoria: 10000003,
+          codPadre: 10000002,
+          nivel: 3,
+          dscCategoria: 'Frutería propia desactivada',
+          orden: 1,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+        // Nivel 1 propio desactivado
+        {
+          codCategoria: 10000010,
+          codPadre: null,
+          nivel: 1,
+          dscCategoria: 'Hogar propio desactivado',
+          orden: 4,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: 1,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+        // Nivel 2 propio desactivado bajo Nivel 1 desactivado
+        {
+          codCategoria: 10000011,
+          codPadre: 10000010,
+          nivel: 2,
+          dscCategoria: 'Muebles propios desactivados',
+          orden: 1,
+          tipoMovimiento: 'gasto' as const,
+          codIcono: null,
+          activo: false,
+          esPropia: true,
+          tieneMovimientosEnRama: true,
+        },
+      ];
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [CategoriaSelectorComponent],
+        providers: [
+          {
+            provide: CategoriasService,
+            useValue: {
+              categoriasAltaEdicionGastos: signal(
+                ramaDesactivada.filter(
+                  (c) => (!('activo' in c) || c.activo !== false) && c.tipoMovimiento === 'gasto',
+                ),
+              ),
+              categoriasAltaEdicionIngresos: signal([]),
+              todas: signal(ramaDesactivada),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(CategoriaSelectorComponent);
+      const comp = f.componentInstance;
+      f.detectChanges();
+
+      // Caso 1: Movimiento en N3 desactivada con madre N2 también desactivada y abuela N1 activa
+      comp.writeValue(10000003);
+      f.detectChanges();
+
+      let valorNotificado: number | null | undefined;
+      comp.registerOnChange((val: number | null) => {
+        valorNotificado = val;
+      });
+
+      const el = f.nativeElement as HTMLElement;
+      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
+      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+
+      expect(comp.codN1()).toBe(20000);
+      expect(comp.codN2()).toBe(10000002);
+      expect(comp.codN3()).toBe(10000003);
+
+      // Vaciar N3: la madre N2 está desactivada, por lo que NO debe ofrecerse ni seleccionarse (valor null)
+      selectN3.value = '';
+      selectN3.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      expect(comp.codN3()).toBeNull();
+      expect(valorNotificado).toBeNull();
+
+      // Vaciar N2: la abuela N1 (20000) es activa, por lo que aquí sí produce 20000
+      selectN2.value = '';
+      selectN2.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      expect(comp.codN2()).toBeNull();
+      expect(valorNotificado).toBe(20000);
+
+      // Caso 2: Rama con N1 y N2 ambos desactivados
+      comp.writeValue(10000011);
+      f.detectChanges();
+
+      expect(comp.codN1()).toBe(10000010);
+      expect(comp.codN2()).toBe(10000011);
+
+      // Vaciar N2: la madre N1 está desactivada, por lo que NO debe seleccionarse (valor null)
+      const selectN2Caso2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+      selectN2Caso2.value = '';
+      selectN2Caso2.dispatchEvent(new Event('change'));
+      f.detectChanges();
+
+      expect(comp.codN2()).toBeNull();
+      expect(valorNotificado).toBeNull();
+    });
+
     it('resuelve la jerarquía reactivamente cuando las categorías se cargan tras writeValue (H-01, revisión F12)', async () => {
       const categoriasDinamicas = signal<readonly Categoria[]>([]);
 
