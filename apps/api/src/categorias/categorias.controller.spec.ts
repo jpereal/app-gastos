@@ -111,7 +111,7 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
     expect(respuesta.message.join('; ')).toContain('subcategorias.0.subcategorias.0.dscCategoria');
   });
 
-  it('acota el código de ruta al rango de categorías propias y de PostgreSQL', async () => {
+  it('acota el código de ruta al rango entero de PostgreSQL', async () => {
     const pipe = new ParseCodigoCategoriaPipe();
     const metadata: ArgumentMetadata = {
       type: 'param',
@@ -119,9 +119,10 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
       data: 'codCategoria',
     };
 
-    await expect(pipe.transform('10000000', metadata)).resolves.toBe(10000000);
+    await expect(pipe.transform('10000', metadata)).resolves.toBe(10000);
+    await expect(pipe.transform('-2147483648', metadata)).resolves.toBe(-2147483648);
     await expect(pipe.transform('2147483647', metadata)).resolves.toBe(2147483647);
-    await expect(pipe.transform('9999999', metadata)).rejects.toThrow(BadRequestException);
+    await expect(pipe.transform('-2147483649', metadata)).rejects.toThrow(BadRequestException);
     await expect(pipe.transform('2147483648', metadata)).rejects.toThrow(BadRequestException);
   });
 

@@ -25,7 +25,7 @@ import { Sujeto } from '../auth/sujeto.decorator';
 export class ParseCodigoCategoriaPipe extends ParseIntPipe {
   override async transform(value: string, metadata: ArgumentMetadata): Promise<number> {
     const codCategoria = await super.transform(value, metadata);
-    if (codCategoria < 10_000_000 || codCategoria > 2_147_483_647) {
+    if (codCategoria < -2_147_483_648 || codCategoria > 2_147_483_647) {
       throw new BadRequestException('El código de categoría está fuera de rango');
     }
     return codCategoria;
