@@ -98,11 +98,13 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
   const mockPropias = signal<readonly CategoriaPropia[]>(CATEGORIAS_PROPIAS_MOCK);
   const mockSistema = signal<readonly Categoria[]>(CATEGORIAS_SISTEMA_MOCK);
+  const mockErrorPropias = signal<string | null>(null);
 
   const mockCategoriasService = {
     categoriasPropias: mockPropias.asReadonly(),
     categoriasSistema: mockSistema.asReadonly(),
     cargandoPropias: signal(false).asReadonly(),
+    errorPropias: mockErrorPropias.asReadonly(),
     todas: signal([
       ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
         ...c,
@@ -133,6 +135,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
   beforeEach(async () => {
     mockPropias.set(CATEGORIAS_PROPIAS_MOCK);
     mockSistema.set(CATEGORIAS_SISTEMA_MOCK);
+    mockErrorPropias.set(null);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -413,6 +416,21 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       const navigateSpy = vi.spyOn(router, 'navigate');
       btnCrearVacio.click();
       expect(navigateSpy).toHaveBeenCalledWith(['/categorias/nueva']);
+    });
+
+    it('distingue un error de carga del estado vacío y permite reintentar', () => {
+      mockPropias.set([]);
+      mockErrorPropias.set('No se han podido cargar las categorías propias.');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="bloque-estado-vacio"]')).toBeNull();
+      expect(el.querySelector('[data-testid="error-carga-propias"]')?.textContent).toContain(
+        'No se han podido cargar las categorías propias.',
+      );
+
+      (el.querySelector('[data-testid="btn-reintentar-propias"] button') as HTMLButtonElement).click();
+      expect(mockCategoriasService.cargarPropias).toHaveBeenCalledWith(true);
     });
   });
 });

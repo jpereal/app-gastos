@@ -13,8 +13,10 @@ import type { CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { BotonComponent } from '../../shared/boton/boton.component';
 import { mensajeDeError } from '../../shared/errores';
 import { obtenerIcono } from '../../shared/iconos';
+import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { CategoriaEliminarModalComponent } from './modales/categoria-eliminar-modal.component';
 import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
 import { CategoriaReactivarModalComponent } from './modales/categoria-reactivar-modal.component';
@@ -48,6 +50,8 @@ export interface CategoriaFila {
   selector: 'app-categorias',
   standalone: true,
   imports: [
+    BotonComponent,
+    MensajeComponent,
     CategoriaRenombrarModalComponent,
     CategoriaMoverModalComponent,
     CategoriaEliminarModalComponent,
@@ -86,6 +90,10 @@ export class CategoriasComponent implements OnInit {
   ngOnInit(): void {
     void this.categoriasService.cargarSistema();
     void this.categoriasService.cargarPropias();
+  }
+
+  reintentarCargaPropias(): void {
+    void this.categoriasService.cargarPropias(true);
   }
 
   volver(): void {

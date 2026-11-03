@@ -32,8 +32,23 @@
   <!-- Contenido principal -->
   <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
     <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
+      @if (categoriasService.errorPropias()) {
+        <div class="flex flex-col gap-space-sm" data-testid="error-carga-propias">
+          <app-mensaje [texto]="categoriasService.errorPropias()" tipo="error" />
+          <app-boton
+            variante="secundario"
+            tipo="button"
+            (pulsado)="reintentarCargaPropias()"
+            [estaDeshabilitado]="cargando()"
+            data-testid="btn-reintentar-propias"
+          >
+            Reintentar
+          </app-boton>
+        </div>
+      }
+
       <!-- Estado vacío (RF-152, DESIGN.md §12.11, T168): solo mensaje informativo y botón, sin listas vacías -->
-      @if (sinCategorias() && !cargando()) {
+      @if (sinCategorias() && !cargando() && !categoriasService.errorPropias()) {
         <section
           aria-label="Sin categorías personalizadas"
           class="bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-surface-container flex flex-col items-center text-center gap-4 my-auto"
