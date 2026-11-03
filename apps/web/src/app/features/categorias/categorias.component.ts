@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -143,10 +142,8 @@ export class CategoriasComponent implements OnInit {
       await this.categoriasService.reactivar(cat.codCategoria);
       this.notificacionService.mostrarExito('Categoría reactivada.');
     } catch (err: unknown) {
-      if (
-        (err instanceof HttpErrorResponse && err.status === 409) ||
-        (err as { error?: { codigo?: string } })?.error?.codigo === 'NOMBRE_REPETIDO'
-      ) {
+      const codigoError = (err as { error?: { codigo?: string } })?.error?.codigo;
+      if (codigoError === 'NOMBRE_REPETIDO') {
         this.categoriaParaReactivarConNombre.set(cat);
       } else {
         this.notificacionService.mostrarError(

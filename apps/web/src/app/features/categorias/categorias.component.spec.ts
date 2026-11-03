@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -340,6 +341,25 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
       expect(component.categoriaParaReactivarConNombre()).toEqual(CATEGORIAS_PROPIAS_MOCK[2]);
       expect(el.querySelector('app-categoria-reactivar-modal')).toBeTruthy();
+    });
+
+    it('muestra otros errores 409 sin abrir el modal de nombre nuevo', async () => {
+      mockCategoriasService.reactivar.mockRejectedValueOnce(
+        new HttpErrorResponse({
+          status: 409,
+          error: {
+            codigo: 'CATEGORIA_DESACTIVADA',
+            mensaje: 'La categoría madre está desactivada.',
+          },
+        }),
+      );
+
+      await component.reactivar(CATEGORIAS_PROPIAS_MOCK[2]);
+
+      expect(component.categoriaParaReactivarConNombre()).toBeNull();
+      expect(mockNotificacionService.mostrarError).toHaveBeenCalledWith(
+        'La categoría madre está desactivada.',
+      );
     });
   });
 
