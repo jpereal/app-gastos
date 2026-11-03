@@ -31,7 +31,7 @@ export function crearValidationPipe(): ValidationPipe {
         return mensajes;
       };
 
-      const mensajesFinales = errors.flatMap(formatearError);
+      const mensajesFinales = errors.flatMap((error) => formatearError(error));
       return new BadRequestException(mensajesFinales);
     },
   });
