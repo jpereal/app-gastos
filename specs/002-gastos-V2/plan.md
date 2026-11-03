@@ -4,8 +4,8 @@
 **Versión:** 2.0.1
 **Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
-**Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
-`data-model.md` v2.0.0, `contracts/openapi.yaml` v2.0.1 y `plan.md` v1.11.0 de
+**Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.1,
+`data-model.md` v2.0.3, `contracts/openapi.yaml` v2.0.1 y `plan.md` v1.11.0 de
 la V1
 
 > **Cambios en 2.0.1** — §4.4: el bloqueo por persona es `FOR NO KEY UPDATE`, no

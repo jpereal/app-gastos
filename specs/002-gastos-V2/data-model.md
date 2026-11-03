@@ -4,7 +4,7 @@
 **Versión:** 2.0.3
 **Fecha:** 2026-11-01
 **Estado:** revisado por la responsable del proyecto, listo para implementación
-**Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.0,
+**Documentos de referencia:** `spec.md` v2.0.0, `research.md` v2.0.1,
 `decisiones-previas.md` y `data-model.md` v1.4.0 de la V1
 
 > **Cambios en 2.0.3** — §5.1: el bloqueo de la fila de la persona es
