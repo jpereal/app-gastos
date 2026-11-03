@@ -299,7 +299,7 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
         status: 409,
         error: {
           codigo: 'NOMBRE_REPETIDO',
-          mensaje: 'Ya existe una categoría «Cine» en ese mismo lugar',
+          mensaje: 'Ya existe una categoría «Cine» en ese mismo lugar (posición 1)',
         },
       });
       mockCategoriasService.crear.mockRejectedValueOnce(errorHttp);
@@ -314,6 +314,36 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       // No se borra nada del formulario
       expect(component.form.controls.dscCategoria.value).toBe('Ocio propio');
       expect(component.subcategorias.at(0).controls.dscCategoria.value).toBe('Cine');
+    });
+
+    it('asigna el conflicto a la posición indicada aunque haya nombres iguales en otros niveles', async () => {
+      component.form.controls.dscCategoria.setValue('Ocio');
+      component.anadirSubcategoria();
+      component.subcategorias.at(0).controls.dscCategoria.setValue('Cine');
+      component.anadirSubcategoriaNieta(0);
+      component.anadirSubcategoriaNieta(0);
+      component.subcategorias.at(0).controls.subcategorias.at(0).controls.dscCategoria.setValue('Cine');
+      component.subcategorias.at(0).controls.subcategorias.at(1).controls.dscCategoria.setValue('cine');
+
+      mockCategoriasService.crear.mockRejectedValueOnce(
+        new HttpErrorResponse({
+          status: 409,
+          error: {
+            codigo: 'NOMBRE_REPETIDO',
+            mensaje: 'Ya existe una categoría «cine» en ese mismo lugar (posición 1.2)',
+          },
+        }),
+      );
+
+      await component.guardar();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="error-subcategoria-0"]')).toBeNull();
+      expect(el.querySelector('[data-testid="error-nieta-0-0"]')).toBeNull();
+      expect(el.querySelector('[data-testid="error-nieta-0-1"]')?.textContent).toContain(
+        'posición 1.2',
+      );
     });
 
     it('muestra LIMITE_CATEGORIAS bajo el tipo de categoría sin perder lo escrito', async () => {

@@ -191,6 +191,7 @@ export class CategoriasReglas {
   static async validarNombresHermanasLocales(
     txRepo: CategoriasTransaccional,
     subs?: SubcategoriaEntrada[],
+    rutaPadre: number[] = [],
   ): Promise<void> {
     if (!subs || subs.length === 0) return;
     if (subs.length > 1) {
@@ -199,19 +200,23 @@ export class CategoriasReglas {
         subs.map((sub) => sub.dscCategoria.trim()),
       );
       for (const [indice, s] of subs.entries()) {
+        const ruta = [...rutaPadre, indice + 1];
         const norm = nombresNormalizados[indice];
         if (vistos.has(norm)) {
           throw new ErrorAplicacionException(
             'NOMBRE_REPETIDO',
-            `Ya existe una categoría «${s.dscCategoria}» en ese mismo lugar`,
+            `Ya existe una categoría «${s.dscCategoria}» en ese mismo lugar (posición ${ruta.join('.')})`,
             HttpStatus.CONFLICT,
           );
         }
         vistos.add(norm);
       }
     }
-    for (const sub of subs) {
-      await this.validarNombresHermanasLocales(txRepo, sub.subcategorias);
+    for (const [indice, sub] of subs.entries()) {
+      await this.validarNombresHermanasLocales(txRepo, sub.subcategorias, [
+        ...rutaPadre,
+        indice + 1,
+      ]);
     }
   }
 

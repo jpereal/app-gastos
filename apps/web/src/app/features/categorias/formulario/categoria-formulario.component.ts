@@ -385,50 +385,36 @@ export class CategoriaFormularioComponent implements OnInit {
         'Conflicto al crear la categoría';
 
       if (codigo === 'NOMBRE_REPETIDO') {
-        // Intenta extraer el nombre conflictivo entre comillas «...»
-        const coincidencia = /«([^»]+)»/.exec(mensaje);
-        const nombreFallido = coincidencia ? coincidencia[1].toLowerCase() : null;
-
-        let asignado = false;
-        if (nombreFallido) {
-          // Comprobar si coincide con la raíz
-          if (
-            this.form.controls.dscCategoria.value.trim().toLowerCase() ===
-            nombreFallido
-          ) {
-            this.errorNombreRaiz.set(mensaje);
-            asignado = true;
-          } else {
-            // Comprobar si coincide con alguna subcategoría
-            const mapaErrores: Record<string, string> = {};
-            this.subcategorias.controls.forEach((sub, i) => {
-              if (
-                sub.controls.dscCategoria.value.trim().toLowerCase() ===
-                nombreFallido
-              ) {
-                mapaErrores[`sub-${i}`] = mensaje;
-                asignado = true;
-              }
-              sub.controls.subcategorias.controls.forEach((nieta, j) => {
-                if (
-                  nieta.controls.dscCategoria.value.trim().toLowerCase() ===
-                  nombreFallido
-                ) {
-                  mapaErrores[`nieta-${i}-${j}`] = mensaje;
-                  asignado = true;
-                }
-              });
-            });
-            if (asignado) {
-              this.erroresSubcategorias.set(mapaErrores);
-            }
-          }
-        }
-
-        if (!asignado) {
-          // Si no se puede determinar exactamente la subcategoría, se muestra en la raíz
+        const posicion = /\(posición ([1-9]\d*(?:\.[1-9]\d*)*)\)/.exec(mensaje)?.[1];
+        if (!posicion) {
           this.errorNombreRaiz.set(mensaje);
+          return;
         }
+
+        const indices = posicion.split('.').map((indice) => Number(indice) - 1);
+        const [indiceSub, indiceNieta] = indices;
+        const mapaErrores: Record<string, string> = {};
+
+        if (
+          indices.length === 1 &&
+          indiceSub >= 0 &&
+          indiceSub < this.subcategorias.length
+        ) {
+          mapaErrores[`sub-${indiceSub}`] = mensaje;
+        } else if (
+          indices.length === 2 &&
+          indiceSub >= 0 &&
+          indiceSub < this.subcategorias.length &&
+          indiceNieta >= 0 &&
+          indiceNieta < this.subcategorias.at(indiceSub).controls.subcategorias.length
+        ) {
+          mapaErrores[`nieta-${indiceSub}-${indiceNieta}`] = mensaje;
+        } else {
+          this.errorGeneral.set(mensaje);
+          return;
+        }
+
+        this.erroresSubcategorias.set(mapaErrores);
         return;
       }
 

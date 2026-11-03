@@ -100,7 +100,37 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
           { dscCategoria: 'comida' },
           ],
         ),
-      ).rejects.toThrowError(ErrorAplicacionException);
+      ).rejects.toMatchObject({
+        status: HttpStatus.CONFLICT,
+        response: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: 'Ya existe una categoría «comida» en ese mismo lugar (posición 2)',
+        },
+      });
+    });
+
+    it('incluye la posición del nodo duplicado en las ramas anidadas', async () => {
+      await expect(
+        CategoriasReglas.validarNombresHermanasLocales(
+          txRepoMock as unknown as CategoriasTransaccional,
+          [
+            {
+              dscCategoria: 'Cine',
+              subcategorias: [
+                { dscCategoria: 'Arte' },
+                { dscCategoria: 'cine' },
+                { dscCategoria: 'CINE' },
+              ],
+            },
+          ],
+        ),
+      ).rejects.toMatchObject({
+        status: HttpStatus.CONFLICT,
+        response: {
+          codigo: 'NOMBRE_REPETIDO',
+          mensaje: 'Ya existe una categoría «CINE» en ese mismo lugar (posición 1.3)',
+        },
+      });
     });
   });
 
