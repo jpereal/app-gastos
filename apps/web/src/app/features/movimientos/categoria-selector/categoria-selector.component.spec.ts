@@ -331,6 +331,39 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     expect(icono().classList.contains('bg-secondary-fixed')).toBe(false);
   });
 
+  it('conserva la selección manual si las categorías se actualizan después (M-39)', () => {
+    fixture.componentRef.setInput('activa', false);
+    component.writeValue(20000);
+    fixture.detectChanges();
+
+    const selectN1 = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="select-categoria-n1"]',
+    ) as HTMLSelectElement;
+    selectN1.value = '10000';
+    selectN1.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.codN1()).toBe(10000);
+    expect(component.esDesactivada(CATEGORIAS_PRUEBA[0])).toBe(false);
+
+    mockCategorias.set([
+      ...CATEGORIAS_PRUEBA,
+      {
+        codCategoria: 30000,
+        codPadre: null,
+        nivel: 1,
+        dscCategoria: 'Transporte',
+        orden: 3,
+        tipoMovimiento: 'gasto',
+        codIcono: 3,
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.codN1()).toBe(10000);
+    expect(component.esDesactivada(CATEGORIAS_PRUEBA[0])).toBe(false);
+  });
+
   describe('modo consulta (BU-003)', () => {
     const el = () => fixture.nativeElement as HTMLElement;
     const selector = (nivel: number) =>

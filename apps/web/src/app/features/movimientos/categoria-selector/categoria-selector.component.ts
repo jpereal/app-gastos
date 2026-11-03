@@ -266,12 +266,13 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   readonly codN3 = signal<number | null>(null);
   readonly estaDeshabilitadoPorForm = signal<boolean>(false);
 
-  /** Valor del control establecido mediante writeValue o selección manual (H-01, revisión F12). */
+  /** Valor original del control, necesario para conservar la categoría desactivada asignada. */
   private readonly valorControl = signal<number | null>(null);
+  private readonly valorAResolver = signal<number | null>(null);
 
   constructor() {
     effect(() => {
-      const valor = this.valorControl();
+      const valor = this.valorAResolver();
       const todas = this.todasLasCategorias();
       if (!valor) {
         return;
@@ -457,6 +458,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   }
 
   private notificarCambio(valor: number | null): void {
+    this.valorAResolver.set(valor);
     this.onTouched();
     this.onChange(valor);
     this.alSeleccionar.emit(valor);
@@ -503,6 +505,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   writeValue(valor: number | null | undefined): void {
     const num = valor ?? null;
     this.valorControl.set(num);
+    this.valorAResolver.set(num);
     if (!num) {
       this.codN1.set(null);
       this.codN2.set(null);
