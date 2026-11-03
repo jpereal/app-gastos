@@ -772,6 +772,30 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       expect(movimiento.dscMovimiento).toBe('Gasto confidencial de B');
       expect(movimiento.valueMovimiento).toBe('99.90');
     });
+
+    it('A no puede asignar a su movimiento una categoría propia de B', async () => {
+      const res = await fetch(`${baseUrl}/movimientos/${codPublicoA}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: cookiesA,
+        },
+        body: JSON.stringify({ codCategoria: codCatPropiaB }),
+      });
+
+      expect(res.status).toBe(400);
+      const errorJson = (await res.json()) as { codigo: string; mensaje: string };
+      expect(errorJson.codigo).toBe('CATEGORIA_NO_VALIDA');
+      expect(errorJson.mensaje).toBe('La categoría elegida no es válida');
+
+      const resMovimiento = await fetch(`${baseUrl}/movimientos/${codPublicoA}`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resMovimiento.status).toBe(200);
+      const movimiento = (await resMovimiento.json()) as Movimiento;
+      expect(movimiento.codCategoria).toBe(10000);
+      expect(movimiento.dscMovimiento).toBe('Gasto exclusivo de A');
+    });
   });
 
   describe('12. DELETE /api/movimientos/:codPublico (Baja de movimiento)', () => {
