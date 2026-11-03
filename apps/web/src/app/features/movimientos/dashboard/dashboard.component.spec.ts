@@ -103,8 +103,6 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             ingresosAnio: mockIngresosAnio,
             gastosAnio: mockGastosAnio,
             balanceAnio: mockBalanceAnio,
-            acumuladoMes: mockGastosMes,
-            acumuladoAnio: mockGastosAnio,
             codMoneda: mockCodMoneda,
             cargandoResumen: mockCargandoResumen,
             errorResumen: mockErrorResumen,

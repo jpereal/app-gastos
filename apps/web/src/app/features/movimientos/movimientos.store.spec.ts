@@ -15,12 +15,7 @@ import type {
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
-import {
-  aCentimosBigInt,
-  centimosACadena,
-  MovimientosStore,
-  sumarCadenasImporte,
-} from './movimientos.store';
+import { MovimientosStore } from './movimientos.store';
 
 const MOVIMIENTO_PRUEBA_1: Movimiento = {
   codPublico: '11111111-1111-4111-8111-111111111111',
@@ -90,26 +85,6 @@ describe('MovimientosStore (T069, T129)', () => {
   afterEach(() => {
     httpMock.verify();
     TestBed.resetTestingModule();
-  });
-
-  describe('Aritmética exacta de importes (Principio III)', () => {
-    it('convierte cadenas con distintos formatos a céntimos exactos sin Number/parseFloat', () => {
-      expect(aCentimosBigInt('12.50')).toBe(1250n);
-      expect(aCentimosBigInt('12,50')).toBe(1250n);
-      expect(aCentimosBigInt('100')).toBe(10000n);
-      expect(aCentimosBigInt('0.05')).toBe(5n);
-    });
-
-    it('rechaza explícitamente importes negativos según RN-009 y DESIGN.md §1 (H-12)', () => {
-      expect(() => aCentimosBigInt('-25.30')).toThrow();
-      expect(() => centimosACadena(-1250n)).toThrow();
-    });
-
-    it('suma dos cadenas monetarias sin pérdida de precisión decimal', () => {
-      expect(sumarCadenasImporte('0.10', '0.20')).toBe('0.30');
-      expect(sumarCadenasImporte('1234567.89', '9876543.21')).toBe('11111111.10');
-      expect(sumarCadenasImporte('0.00', '15.50')).toBe('15.50');
-    });
   });
 
   describe('Carga inicial y paginación de lista (RF-050 a RF-053)', () => {
@@ -1022,7 +997,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       expect(store.movimientos()).toHaveLength(1);
       expect(store.codMoneda()).toBe('USD');
-      expect(store.acumuladoMes()).toBe('75.00');
+      expect(store.gastosMes()).toBe('75.00');
       expect(store.busqueda()).toBe('restaurante');
       expect(store.categoriaN1()).toBe(1);
       expect(store.categoriaN2()).toBe(101);
@@ -1035,8 +1010,8 @@ describe('MovimientosStore (T069, T129)', () => {
       expect(store.cargando()).toBe(false);
       expect(store.error()).toBeNull();
 
-      expect(store.acumuladoAnio()).toBe('0.00');
-      expect(store.acumuladoMes()).toBe('0.00');
+      expect(store.gastosAnio()).toBe('0.00');
+      expect(store.gastosMes()).toBe('0.00');
       expect(store.codMoneda()).toBe('EUR');
       expect(store.cargandoResumen()).toBe(false);
       expect(store.errorResumen()).toBeNull();

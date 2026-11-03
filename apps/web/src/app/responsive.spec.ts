@@ -92,8 +92,6 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     ingresosAnio: signal<string>('0.00'),
     gastosAnio: signal<string>('142.80'),
     balanceAnio: signal<string>('-142.80'),
-    acumuladoMes: signal<string>('142.80'),
-    acumuladoAnio: signal<string>('142.80'),
     cargandoResumen: signal<boolean>(false),
     errorResumen: signal<string | null>(null),
     cargarResumen: vi.fn(),

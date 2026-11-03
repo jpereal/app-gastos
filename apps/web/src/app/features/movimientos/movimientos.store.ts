@@ -46,46 +46,6 @@ export const RESUMEN_TOTALES_VACIO: ResumenTotales = {
 };
 
 /**
- * Convierte una cadena de importe a céntimos en BigInt exacto sin usar coma flotante (Principio III).
- * Todo importe es estrictamente positivo según RN-009 y DESIGN.md §1 (H-12).
- */
-export function aCentimosBigInt(importe: string): bigint {
-  const limpio = importe.trim();
-  if (!limpio) return 0n;
-  if (limpio.startsWith('-')) {
-    throw new Error('No se admiten importes negativos (RN-009, DESIGN.md §1)');
-  }
-  const partes = limpio.split(/[.,]/);
-  const enteraStr = partes[0] || '0';
-  let decimalStr = partes[1] || '00';
-  if (decimalStr.length === 0) decimalStr = '00';
-  else if (decimalStr.length === 1) decimalStr = `${decimalStr}0`;
-  else if (decimalStr.length > 2) decimalStr = decimalStr.slice(0, 2);
-
-  return BigInt(enteraStr) * 100n + BigInt(decimalStr);
-}
-
-/**
- * Convierte céntimos en BigInt a cadena decimal exacta con dos decimales (Principio III, RN-009).
- */
-export function centimosACadena(centimos: bigint): string {
-  if (centimos < 0n) {
-    throw new Error('No se admiten importes negativos (RN-009, DESIGN.md §1)');
-  }
-  const entera = centimos / 100n;
-  const decimal = centimos % 100n;
-  const decimalStr = decimal < 10n ? `0${decimal}` : `${decimal}`;
-  return `${entera}.${decimalStr}`;
-}
-
-/**
- * Suma dos cadenas de importe monetario con precisión decimal exacta (Principio III).
- */
-export function sumarCadenasImporte(a: string, b: string): string {
-  return centimosACadena(aCentimosBigInt(a) + aCentimosBigInt(b));
-}
-
-/**
  * Almacén de estado para movimientos e indicadores del panel (T148, RF-030 a RF-035, RF-050 a RF-058, RF-066, D-20).
  * Paginación por cursor con acumulación de bloques y control de generaciones (EM-031, EM-032).
  */
@@ -152,9 +112,6 @@ export class MovimientosStore {
   readonly ingresosAnio = computed(() => this.resumenAnioInterno().ingresos);
   readonly gastosAnio = computed(() => this.resumenAnioInterno().gastos);
   readonly balanceAnio = computed(() => this.resumenAnioInterno().balance);
-  readonly acumuladoMes = computed(() => this.resumenMesInterno().gastos);
-  readonly acumuladoAnio = computed(() => this.resumenAnioInterno().gastos);
-
   readonly tipo = this.tipoInterno.asReadonly();
   readonly busqueda = this.busquedaInterno.asReadonly();
   readonly categoriaN1 = this.categoriaN1Interno.asReadonly();
