@@ -59,9 +59,9 @@ describe('ListaRepository (T146, RF-050 a RF-053, RF-067, D-20)', () => {
     // El cursor debe corresponder al vigésimo elemento
     const vigesimo = resultado.datos[19];
     const cursorDecodificado = decodificarCursor(resultado.siguienteCursor!);
-    expect(cursorDecodificado.codPublico).toBe(vigesimo.codPublico);
-    expect(cursorDecodificado.fechaMovimiento).toBe(vigesimo.fechaMovimiento);
-    expect(cursorDecodificado.createdAt).toBe(vigesimo.createdAt);
+    expect(cursorDecodificado.p).toBe(vigesimo.codPublico);
+    expect(cursorDecodificado.f).toBe(vigesimo.fechaMovimiento);
+    expect(cursorDecodificado.c).toBe(vigesimo.createdAt);
 
     // Sin desplazamiento ni total
     expect((resultado as Record<string, unknown>)['total']).toBeUndefined();
@@ -102,9 +102,9 @@ describe('ListaRepository (T146, RF-050 a RF-053, RF-067, D-20)', () => {
 
   it('pasa los parámetros de cursor a la comparación de tupla en SQL cuando se proporciona cursor', async () => {
     const cursor = codificarCursor({
-      fechaMovimiento: '2026-10-15',
-      createdAt: '2026-10-15T10:00:00.000020Z',
-      codPublico: 'a3f2c891-0000-0000-0000-000000000020',
+      f: '2026-10-15',
+      c: '2026-10-15T10:00:00.000020Z',
+      p: 'a3f2c891-0000-0000-0000-000000000020',
     });
 
     prismaMock.$queryRaw.mockResolvedValueOnce([crearFila(21)]);

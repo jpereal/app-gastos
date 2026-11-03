@@ -2,33 +2,18 @@ import { HttpStatus } from '@nestjs/common';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { esFechaCalendarioValida } from '../common/fecha-validator';
 
-/**
- * Datos de entrada para codificar un cursor de paginación (D-20).
- * Admite tanto notación camelCase como snake_case.
- */
+/** Datos de entrada para codificar un cursor de paginación (D-20). */
 export interface DatosCursor {
-  fechaMovimiento?: string;
-  fecha_movimiento?: string;
-  createdAt?: string | Date;
-  created_at?: string | Date;
-  codPublico?: string;
-  cod_publico?: string;
-  f?: string;
-  c?: string | Date;
-  p?: string;
+  f: string;
+  c: string | Date;
+  p: string;
 }
 
-/**
- * Cursor decodificado con los tres criterios de orden determinista (D-20).
- * Expone tanto camelCase como snake_case para compatibilidad total con repositorios y pruebas.
- */
+/** Cursor decodificado con los tres criterios de orden determinista (D-20). */
 export interface CursorMovimiento {
-  fechaMovimiento: string;
-  createdAt: string;
-  codPublico: string;
-  fecha_movimiento: string;
-  created_at: string;
-  cod_publico: string;
+  f: string;
+  c: string;
+  p: string;
 }
 
 const INSTANTE_REGEX = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:0\d|1[0-5]):?[0-5]\d)$/;
@@ -36,15 +21,10 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
 
 /**
- * Codifica en base64url un JSON con fecha_movimiento, created_at y cod_publico (D-20).
- * Incluye tanto claves compactas (f, c, p) como nombres descriptivos.
+ * Codifica en base64url un JSON compacto con los tres campos del cursor (D-20).
  */
 export function codificarCursor(datos: DatosCursor): string {
-  const fecha = datos.fechaMovimiento ?? datos.fecha_movimiento ?? datos.f;
-  const rawCreatedAt = datos.createdAt ?? datos.created_at ?? datos.c;
-  const codPublico = datos.codPublico ?? datos.cod_publico ?? datos.p;
-
-  if (!fecha || !rawCreatedAt || !codPublico) {
+  if (!datos.f || !datos.c || !datos.p) {
     throw new ErrorAplicacionException(
       'VALIDACION',
       'No se puede codificar un cursor con campos incompletos',
@@ -52,15 +32,10 @@ export function codificarCursor(datos: DatosCursor): string {
     );
   }
 
-  const createdAt = rawCreatedAt instanceof Date ? rawCreatedAt.toISOString() : String(rawCreatedAt);
-
   const payload = {
-    f: fecha,
-    c: createdAt,
-    p: codPublico,
-    fecha_movimiento: fecha,
-    created_at: createdAt,
-    cod_publico: codPublico,
+    f: datos.f,
+    c: datos.c instanceof Date ? datos.c.toISOString() : String(datos.c),
+    p: datos.p,
   };
 
   return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -109,9 +84,9 @@ export function decodificarCursor(cursor: string): CursorMovimiento {
   }
 
   const obj = parsed as Record<string, unknown>;
-  const fecha = (obj['f'] ?? obj['fecha_movimiento'] ?? obj['fechaMovimiento']) as unknown;
-  const createdAt = (obj['c'] ?? obj['created_at'] ?? obj['createdAt']) as unknown;
-  const codPublico = (obj['p'] ?? obj['cod_publico'] ?? obj['codPublico']) as unknown;
+  const fecha = obj['f'];
+  const createdAt = obj['c'];
+  const codPublico = obj['p'];
 
   if (typeof fecha !== 'string' || !esFechaCalendarioValida(fecha)) {
     throw new ErrorAplicacionException(
@@ -143,11 +118,8 @@ export function decodificarCursor(cursor: string): CursorMovimiento {
   }
 
   return {
-    fechaMovimiento: fecha,
-    createdAt,
-    codPublico,
-    fecha_movimiento: fecha,
-    created_at: createdAt,
-    cod_publico: codPublico,
+    f: fecha,
+    c: createdAt,
+    p: codPublico,
   };
 }

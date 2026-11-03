@@ -4,9 +4,9 @@ import { ErrorAplicacionException } from '../common/error.filter';
 
 describe('cursor de lista (D-20, RF-053, RF-067)', () => {
   const datosValidos = {
-    fechaMovimiento: '2026-10-24',
-    createdAt: '2026-10-24T10:15:30.123456Z',
-    codPublico: 'a3f2c891-1234-4567-89ab-cdef01234567',
+    f: '2026-10-24',
+    c: '2026-10-24T10:15:30.123456Z',
+    p: 'a3f2c891-1234-4567-89ab-cdef01234567',
   };
 
   it('codifica y decodifica un cursor válido en base64url', () => {
@@ -15,38 +15,33 @@ describe('cursor de lista (D-20, RF-053, RF-067)', () => {
     expect(cursor).not.toContain('+');
     expect(cursor).not.toContain('/');
     expect(cursor).not.toContain('=');
+    expect(cursor.length).toBeLessThanOrEqual(300);
+    expect(JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))).toEqual(datosValidos);
 
     const decodificado = decodificarCursor(cursor);
-    expect(decodificado.fechaMovimiento).toBe('2026-10-24');
-    expect(decodificado.fecha_movimiento).toBe('2026-10-24');
-    expect(decodificado.createdAt).toBe('2026-10-24T10:15:30.123456Z');
-    expect(decodificado.created_at).toBe('2026-10-24T10:15:30.123456Z');
-    expect(decodificado.codPublico).toBe('a3f2c891-1234-4567-89ab-cdef01234567');
-    expect(decodificado.cod_publico).toBe('a3f2c891-1234-4567-89ab-cdef01234567');
+    expect(decodificado).toEqual(datosValidos);
   });
 
   it('admite Date como createdAt al codificar', () => {
     const fecha = new Date('2026-10-24T12:00:00.000Z');
     const cursor = codificarCursor({
-      fechaMovimiento: '2026-10-24',
-      createdAt: fecha,
-      codPublico: 'b5e1c891-1234-4567-89ab-cdef01234567',
+      f: '2026-10-24',
+      c: fecha,
+      p: 'b5e1c891-1234-4567-89ab-cdef01234567',
     });
 
     const decodificado = decodificarCursor(cursor);
-    expect(decodificado.createdAt).toBe(fecha.toISOString());
+    expect(decodificado.c).toBe(fecha.toISOString());
   });
 
-  it('admite nombres snake_case al codificar', () => {
-    const cursor = codificarCursor({
+  it('rechaza las claves descriptivas que no forman parte del cursor (D-20)', () => {
+    const cursor = Buffer.from(JSON.stringify({
       fecha_movimiento: '2026-10-24',
       created_at: '2026-10-24T12:00:00.000Z',
       cod_publico: 'c5e1c891-1234-4567-89ab-cdef01234567',
-    });
+    }), 'utf8').toString('base64url');
 
-    const decodificado = decodificarCursor(cursor);
-    expect(decodificado.fechaMovimiento).toBe('2026-10-24');
-    expect(decodificado.codPublico).toBe('c5e1c891-1234-4567-89ab-cdef01234567');
+    expect(() => decodificarCursor(cursor)).toThrow(ErrorAplicacionException);
   });
 
   it('decodifica cursores compactos con claves {f, c, p}', () => {
@@ -58,9 +53,7 @@ describe('cursor de lista (D-20, RF-053, RF-067)', () => {
     const cursor = Buffer.from(jsonCompacto, 'utf8').toString('base64url');
 
     const decodificado = decodificarCursor(cursor);
-    expect(decodificado.fechaMovimiento).toBe('2026-10-24');
-    expect(decodificado.createdAt).toBe('2026-10-24T10:15:30.123456Z');
-    expect(decodificado.codPublico).toBe('a3f2c891-1234-4567-89ab-cdef01234567');
+    expect(decodificado).toEqual(datosValidos);
   });
 
   it('rechaza cursor vacío con 400 VALIDACION', () => {
@@ -211,7 +204,7 @@ describe('cursor de lista (D-20, RF-053, RF-067)', () => {
       'utf8',
     ).toString('base64url');
     const dec = decodificarCursor(zonaValida);
-    expect(dec.createdAt).toBe('2026-10-24T10:15:30+02:00');
+    expect(dec.c).toBe('2026-10-24T10:15:30+02:00');
   });
 
   it('rechaza cursor con UUID ausente o mal formado', () => {

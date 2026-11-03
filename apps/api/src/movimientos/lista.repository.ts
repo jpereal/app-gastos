@@ -58,9 +58,9 @@ export class ListaRepository {
 
     if (params.cursor && params.cursor.trim().length > 0) {
       const dec = decodificarCursor(params.cursor.trim());
-      cursorFecha = dec.fechaMovimiento;
-      cursorCreatedAt = dec.createdAt;
-      cursorCodPublico = dec.codPublico;
+      cursorFecha = dec.f;
+      cursorCreatedAt = dec.c;
+      cursorCodPublico = dec.p;
     }
 
     const filas = await this.prisma.$queryRaw<FilaMovimientoDb[]>`
@@ -113,15 +113,15 @@ export class ListaRepository {
     if (haySiguiente && datosFilas.length > 0) {
       const ultimo = datosFilas[datosFilas.length - 1];
       siguienteCursor = codificarCursor({
-        fechaMovimiento:
+        f:
           typeof ultimo.fecha_movimiento === 'string'
             ? ultimo.fecha_movimiento
             : ultimo.fecha_movimiento.toISOString().slice(0, 10),
-        createdAt:
+        c:
           typeof ultimo.created_at === 'string'
             ? ultimo.created_at
             : ultimo.created_at.toISOString(),
-        codPublico: String(ultimo.cod_publico),
+        p: String(ultimo.cod_publico),
       });
     }
 
