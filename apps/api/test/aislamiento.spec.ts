@@ -1008,14 +1008,64 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
   });
 
   describe('18. GET /api/movimientos?categoria_n1 (Filtro por categoría propia ajena)', () => {
-    it('A filtrando por la categoría propia de B no devuelve sus movimientos', async () => {
-      const res = await fetch(`${baseUrl}/movimientos?categoria_n1=${codCatPropiaB}`, {
-        headers: { Cookie: cookiesA },
+    it('las categorías propias ajenas se tratan como inexistentes en los tres niveles', async () => {
+      const resCrear = await fetch(`${baseUrl}/categorias/propias`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Subcategoría B aislamiento',
+          codPadre: codCatPropiaB,
+          subcategorias: [{ dscCategoria: 'Subcategoría nivel 3 B aislamiento' }],
+        }),
       });
-      // No revela que B tiene categoría con ese código: devuelve lista vacía o 200 sin resultados
-      expect(res.status).toBe(200);
-      const lista = (await res.json()) as ListaMovimientos;
-      expect(lista.datos.length).toBe(0);
+      expect(resCrear.status).toBe(201);
+      const ramaB = (await resCrear.json()) as CategoriaPropia[];
+      const codCatNivel2B = ramaB.find((categoria) => categoria.dscCategoria === 'Subcategoría B aislamiento')
+        ?.codCategoria;
+      const codCatNivel3B = ramaB.find((categoria) => categoria.dscCategoria === 'Subcategoría nivel 3 B aislamiento')
+        ?.codCategoria;
+      expect(codCatNivel2B).toBeDefined();
+      expect(codCatNivel3B).toBeDefined();
+
+      for (const [codCategoria, dscMovimiento] of [
+        [codCatPropiaB, 'Movimiento B nivel 1'],
+        [codCatNivel2B!, 'Movimiento B nivel 2'],
+        [codCatNivel3B!, 'Movimiento B nivel 3'],
+      ] as const) {
+        const resMovimiento = await fetch(`${baseUrl}/movimientos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+          body: JSON.stringify({
+            tipoMovimiento: 'gasto',
+            dscMovimiento,
+            valueMovimiento: '3.00',
+            fechaMovimiento: '2026-10-15',
+            codCategoria,
+          }),
+        });
+        expect(resMovimiento.status).toBe(201);
+      }
+
+      for (const [filtro, codCategoria] of [
+        ['categoria_n1', codCatPropiaB],
+        ['categoria_n2', codCatNivel2B!],
+        ['categoria_n3', codCatNivel3B!],
+      ] as const) {
+        const resAjena = await fetch(`${baseUrl}/movimientos?${filtro}=${codCategoria}`, {
+          headers: { Cookie: cookiesA },
+        });
+        const resInexistente = await fetch(`${baseUrl}/movimientos?${filtro}=2147483647`, {
+          headers: { Cookie: cookiesA },
+        });
+        expect(resAjena.status).toBe(200);
+        expect(resInexistente.status).toBe(200);
+
+        const listaAjena = (await resAjena.json()) as ListaMovimientos;
+        const listaInexistente = (await resInexistente.json()) as ListaMovimientos;
+        expect(listaAjena).toEqual(listaInexistente);
+        expect(listaAjena.datos).toHaveLength(0);
+      }
     });
   });
 
