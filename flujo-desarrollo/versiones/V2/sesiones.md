@@ -1,6 +1,7 @@
 # Sesiones de la V2
 
-Las rutas son relativas al repositorio. Las fases van de la 8 a la 14 y las
+Lo lee la skill `construir-sesion` (apartado 1), con la V2 como versión activa
+en `flujo-desarrollo/flujo.config.json`. Las rutas son relativas al repositorio. Las fases van de la 8 a la 14 y las
 tareas de T110 a T191 (`specs/002-gastos-V2/tasks.md`).
 
 | Sesión | Tareas | Fase | Puntos de control | ¿Cierra fase? |
@@ -172,7 +173,7 @@ movimientos y catálogos del contrato.
 el informe de su columna Informe.
 
 - Solo después de que la sesión 11 haya quedado aprobada.
-- El procedimiento está en el apartado 8 de `SKILL.md`.
+- El procedimiento está en el apartado 8 de la skill `construir-sesion`.
 - Cada corrección en el commit de la tarea afectada, con `(revisión menores)`.
   No es alcance nuevo: no hay tareas nuevas en `tasks.md`.
 - Un menor que ya no aplica se marca, no se «arregla».

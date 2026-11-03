@@ -1,0 +1,47 @@
+{
+  "proyecto": {
+    "nombre": "App de control de gastos",
+    "entorno": "flujo-desarrollo/proyecto/entorno.md",
+    "autocomprobacion": [
+      "pnpm lint",
+      "pnpm --filter api typecheck",
+      "pnpm --filter web typecheck",
+      "pnpm --filter api test",
+      "pnpm --filter web test"
+    ],
+    "comandosRevisor": [
+      "psql",
+      "docker compose ps",
+      "pnpm --filter api exec prisma validate",
+      "pnpm --filter api exec prisma migrate status",
+      "pnpm --filter api exec prisma migrate diff"
+    ],
+    "conexionBaseDatos": "DATABASE_URL_UNPOOLED",
+    "variablesEntorno": {
+      "SWC_NATIVE_BINDING_CACHE": "~/.swc-cache"
+    }
+  },
+  "version": {
+    "id": "V2",
+    "specs": "specs/002-gastos-V2",
+    "informes": "specs/002-gastos-V2/revisiones-v2",
+    "registroMenores": "menores-V2.md",
+    "detalle": "flujo-desarrollo/versiones/V2",
+    "fases": {
+      "8": "T110-T132",
+      "9": "T133-T144",
+      "10": "T145-T151",
+      "11": "T152-T163",
+      "12": "T164-T174",
+      "13": "T175-T181",
+      "14": "T182-T191"
+    },
+    "controles": ["T115", "T126", "T146", "T154", "T161", "T163", "T182"],
+    "sesionMenores": 12
+  },
+  "revisor": {
+    "claude": "~/.local/bin/claude.exe",
+    "modelo": "claude-opus-5-5",
+    "esfuerzo": "medium"
+  }
+}

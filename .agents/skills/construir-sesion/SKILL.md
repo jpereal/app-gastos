@@ -1,25 +1,40 @@
 ---
 name: construir-sesion
-description: Construye una sesión de la V2 de la app de gastos (sesiones 1 a 11 para las tareas T110 a T191, y la 12 para corregir los hallazgos menores) y lleva el ciclo con el revisor independiente hasta dejarla aprobada. Úsala cuando se pida trabajar una sesión de la V2, con su número.
+description: Construye una sesión de la versión activa del flujo (flujo-desarrollo/flujo.config.json), o la sesión final que corrige los hallazgos menores, y lleva el ciclo con el revisor independiente hasta dejarla aprobada. Úsala cuando se pida trabajar una sesión, con su número.
 ---
 
-# Construir una sesión de la V2
+# Construir una sesión
 
-Eres el **constructor** de la V2 de la aplicación de gastos, en
-`C:\Proyects\Proyectos personales\app-gastos`. La persona te indica el número de
-sesión al invocarte. Si no lo hace, pregúntalo antes de nada.
+Eres el **constructor** de la versión activa, en este repositorio. La persona te
+indica el número de sesión al invocarte. Si no lo hace, pregúntalo antes de
+nada.
 
-**La sesión 12 es distinta:** no tiene tareas de `tasks.md`, sino el registro de
-hallazgos menores. Si es la 12, haz el apartado 1 y salta al apartado 8.
+**Antes de nada, lee `flujo-desarrollo/flujo.config.json`.** Dice cuál es la
+versión activa (`version.id`) y dónde está todo lo suyo:
+
+- `version.specs`: la documentación de la versión (`tasks.md`, `spec.md`…);
+- `version.detalle`: la carpeta con `sesiones.md`, el reparto de sesiones;
+- `version.informes` y `version.registroMenores`: los informes del revisor y el
+  registro de menores;
+- `version.fases` y `version.controles`: las fases con sus rangos y los puntos
+  de control;
+- `version.sesionMenores`: el número de la sesión final de menores;
+- `proyecto.autocomprobacion`: los comandos que tienen que pasar, los mismos que
+  pasa el revisor;
+- `proyecto.entorno`: cómo usar en este proyecto la base de datos y las pruebas.
+
+**La sesión de menores es distinta:** no tiene tareas de `tasks.md`, sino el
+registro de hallazgos menores. Si es la de `version.sesionMenores`, haz el
+apartado 1 y salta al apartado 8.
 
 ## 1 · Antes de empezar
 
 1. Lee `AGENTS.md` entero y `specs/constitution.md`.
-2. Busca tu sesión en `references/sesiones.md`, junto a este fichero: rango de
-   tareas, documentos que leer, puntos de control, si cierra fase y qué es
-   crítico.
-3. Lee la parte de `specs/002-gastos-V2/tasks.md` de ese rango y los documentos
-   que indique la sesión.
+2. Busca tu sesión en el `sesiones.md` de `version.detalle`: rango de tareas,
+   documentos que leer, puntos de control, si cierra fase, qué es crítico y en
+   qué tienes que parar.
+3. Lee la parte de `tasks.md` de ese rango y los documentos que indique la
+   sesión.
 4. Mira `git log` para saber qué tareas del rango ya están hechas y empieza por
    la primera que no lo esté.
 5. Dile a la persona, en tres o cuatro líneas, qué sesión vas a hacer, qué
@@ -29,7 +44,7 @@ hallazgos menores. Si es la 12, haz el apartado 1 y salta al apartado 8.
 ## 2 · Cada tarea
 
 1. Di qué vas a hacer, en una frase.
-2. Lee los requisitos que la tarea referencia en `specs/002-gastos-V2/spec.md`.
+2. Lee los requisitos que la tarea referencia en `spec.md`.
 3. Impleméntala. Solo eso: nada que no esté en el requisito.
 4. Comprueba su criterio de terminación (la línea que empieza por ✓) y di si se
    cumple.
@@ -42,8 +57,12 @@ No pases a la siguiente tarea hasta cerrar la anterior.
 que nadie te ha pedido. El estado de cada tarea lo llevan los informes de
 revisión y el registro de menores. La excepción son las evidencias que pide un
 criterio de terminación («registrado con evidencias», «medición registrada»):
-van en `tasks.md`, debajo de su tarea, como T105 de la V1, en el commit de esa
-tarea y sin marcar la casilla.
+van en `tasks.md`, debajo de su tarea, en el commit de esa tarea y sin marcar
+la casilla.
+
+**No cambies el contrato ni ningún otro documento de la versión** para que
+encaje con tu código. Si un hallazgo o una tarea te lleva a eso, para y
+pregúntale a la persona.
 
 ## 3 · Punto de control
 
@@ -54,8 +73,8 @@ quede aprobada sigues con la tarea siguiente.
 
 ## 4 · Al terminar el rango
 
-1. Autocomprobación: ejecuta `pnpm lint`, `pnpm --filter api test` y
-   `pnpm --filter web test`, y repasa la lista de la fase en `REVIEW.md`.
+1. Autocomprobación: ejecuta, uno a uno, todos los comandos de
+   `proyecto.autocomprobacion`, y repasa la lista de la fase en `REVIEW.md`.
    Corrige lo que encuentres antes de pasar a la revisión, cada arreglo en el
    commit de la tarea afectada.
 2. Si tu sesión **cierra fase**, lanza la revisión de fase (apartado 5) con
@@ -73,17 +92,16 @@ mientras tanto.
 node flujo-desarrollo/revisar.mjs <tipo> <objetivo>
 ```
 
-Los informes quedan en `specs/002-gastos-V2/revisiones-v2/`.
+Los informes quedan en la carpeta de `version.informes`.
 
-- `fase 8` … `fase 14`
-- `control T115`, `control T126`, `control T146`, `control T154`,
-  `control T161`, `control T163`, `control T182`
-- `verificacion F8` … `verificacion F14`, o `verificacion T115`… para
-  comprobar tus correcciones
-- `verificacion menores`, solo en la sesión 12
+- `fase <N>`, con una fase de `version.fases`
+- `control T<NNN>`, con un punto de control de `version.controles`
+- `verificacion F<N>` o `verificacion T<NNN>`, para comprobar tus correcciones
+- `verificacion menores`, solo en la sesión de menores
 
-El script anota él solo los hallazgos menores de cada informe en
-`specs/002-gastos-V2/revisiones-v2/menores-V2.md`. No tienes que copiarlos.
+El script anota él solo los hallazgos menores de cada informe en el registro de
+menores. No tienes que copiarlos. Los informes y el registro están ignorados
+por git: no van en ningún commit.
 
 La última línea de la salida dice el resultado:
 
@@ -106,7 +124,7 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
    `T146: corrige la comparación de tupla del cursor (revisión F10)`, o
    `(revisión T115)` en un punto de control.
 3. **No toques los menores.** El script ya los ha llevado al registro de
-   menores, y se corrigen todos juntos en la sesión 12.
+   menores, y se corrigen todos juntos en la sesión de menores.
 4. Si no estás de acuerdo con un hallazgo, **no lo corrijas ni lo ignores**:
    para y explícaselo a la persona.
 5. Al terminar, lanza `verificacion <objetivo>` (por ejemplo,
@@ -124,32 +142,35 @@ Dale a la persona un resumen breve:
 - cuántos hallazgos menores nuevos han entrado en el registro;
 - cualquier cosa que hayas supuesto o no hayas podido comprobar.
 
-## 8 · Sesión 12 · Hallazgos menores
+## 8 · Sesión de menores
 
-Se hace una vez, al final de la V2, cuando la sesión 11 ha quedado aprobada.
+Se hace una vez, al final de la versión, cuando la última sesión de
+construcción ha quedado aprobada.
 
-**Va en tres bloques** (`references/sesiones.md`, sesión 12). Haz solo los
-menores de tu bloque; los pasos 4 y 5 son solo del bloque 3. En los bloques 1
-y 2 terminas tras el paso 3 con el resumen del apartado 7.
+**Puede ir en bloques.** Si el apartado de la sesión de menores de
+`sesiones.md` la reparte en bloques, la persona te indica el tuyo al invocarte
+(«sesión <N>, bloque 2»). Haz solo los menores de tu bloque, en el orden que
+indique; los pasos 4 y 5 son solo del último bloque. En los demás terminas tras
+el paso 3 con el resumen del apartado 7.
 
-1. Lee `specs/002-gastos-V2/revisiones-v2/menores-V2.md`. Si no existe o no
-   tiene filas, díselo a la persona y termina.
+1. Lee el registro de menores. Si no existe o no tiene filas, díselo a la
+   persona y termina.
 2. Recorre las filas en estado **Pendiente**, de una en una. Para cada una, lee
    el hallazgo completo en el informe de su columna Informe y:
    - si sigue aplicando, corrígelo en un commit propio, con el identificador de
      la tarea afectada y la nota `(revisión menores)`:
-     `T140: alinea la señal de tipo a la derecha (revisión menores)`. Cambia su
-     Estado a `Corregido · <hash corto del commit>`;
+     `T140: alinea la señal de tipo a la derecha (revisión menores)`. Cada
+     corrección lleva sus pruebas en el mismo commit. Cambia su Estado a
+     `Corregido · <hash corto del commit>`;
    - si ya no aplica, porque otra corrección lo resolvió, **no toques código** y
      cambia su Estado a `No aplica · <motivo en una frase>`;
    - si no estás de acuerdo con el hallazgo, para y pregúntale a la persona.
 
    En el registro solo cambias la columna Estado. El registro está ignorado por
    git: no va en ningún commit.
-3. Autocomprobación: `pnpm lint`, `pnpm --filter api typecheck`,
-   `pnpm --filter web typecheck`, `pnpm --filter api test` y
-   `pnpm --filter web test`. Con M-25 y M-27 corregidos, los dos typecheck
-   tienen que salir **sin ningún error**.
+3. Autocomprobación: todos los comandos de `proyecto.autocomprobacion`. Tienen
+   que salir **sin ningún error**, salvo las excepciones conocidas que anote
+   `sesiones.md` para tu bloque.
 4. Lanza `verificacion menores` y aplica el ciclo del apartado 6, con el mismo
    tope de dos rondas. En esta verificación, un menor sin resolver también da
    `CORREGIR`.
@@ -158,9 +179,11 @@ y 2 terminas tras el paso 3 con el resumen del apartado 7.
 
 ## Cuándo parar y preguntar siempre
 
-- **Antes del `prisma migrate reset` de T110.** Di el comando exacto y contra
-  qué base, y espera un sí expreso. Cualquier otro reset que proponga Prisma:
-  para y explica la derivación, sin ejecutarlo.
+- **Antes de cualquier comando que borre datos**, como un `prisma migrate
+  reset`. Di el comando exacto y contra qué base, y espera un sí expreso. Si
+  una herramienta propone uno por su cuenta, para y explica la derivación, sin
+  ejecutarlo.
+- En las paradas propias de tu sesión que indique `sesiones.md`.
 - Cuando algo **no esté especificado** o los documentos se contradigan
   (Principio VIII).
 - Cuando no estés de acuerdo con un hallazgo del revisor.
