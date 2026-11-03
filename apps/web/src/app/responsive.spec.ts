@@ -21,6 +21,7 @@ import { CambioPasswordModalComponent } from './features/perfil/password/cambio-
 import { BajaCuentaModalComponent } from './features/perfil/baja/baja-cuenta-modal.component';
 
 import { API_BASE_URL, AuthService } from './core/auth/auth.service';
+import { CategoriasService } from './core/categorias.service';
 import { MovimientosStore } from './features/movimientos/movimientos.store';
 import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
@@ -117,6 +118,20 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     cargarCatalogos: vi.fn(),
   };
 
+  const categoriasServiceMock = {
+    categoriasPropias: signal([]),
+    cargandoPropias: signal(false),
+    errorPropias: signal<string | null>(null),
+    categoriasFiltros: signal([]),
+    categoriasAltaEdicionGastos: signal([]),
+    categoriasAltaEdicionIngresos: signal([]),
+    todas: signal([]),
+    cargarSistema: vi.fn().mockResolvedValue(undefined),
+    cargarPropias: vi.fn().mockResolvedValue([]),
+    crear: vi.fn(),
+    obtenerRutaCategoria: vi.fn().mockReturnValue(''),
+  };
+
   const confirmServiceMock = {
     confirmar: vi.fn(),
   };
@@ -141,6 +156,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         { provide: AuthService, useValue: authServiceMock },
         { provide: MovimientosStore, useValue: movimientosStoreMock },
         { provide: CatalogosService, useValue: catalogosServiceMock },
+        { provide: CategoriasService, useValue: categoriasServiceMock },
         { provide: ConfirmService, useValue: confirmServiceMock },
         { provide: NotificacionService, useValue: notificacionServiceMock },
         { provide: PerfilService, useValue: perfilServiceMock },
@@ -576,27 +592,29 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(headerInner?.classList.contains('max-w-[480px]')).toBe(true);
 
       const btnVolver = compiled.querySelector('button[data-testid="btn-volver-categorias"]');
+      expect(btnVolver).not.toBeNull();
       expect(btnVolver?.classList.contains('w-11') && btnVolver?.classList.contains('h-11')).toBe(true);
 
       const btnAltaVacio = compiled.querySelector('button[data-testid="btn-crear-categoria-vacio"]');
-      if (btnAltaVacio) {
-        expect(btnAltaVacio.classList.contains('min-h-[48px]')).toBe(true);
-      }
+      expect(btnAltaVacio).not.toBeNull();
+      expect(btnAltaVacio?.classList.contains('min-h-[48px]')).toBe(true);
     });
 
-    it('RF-134, CE-005: CategoriaFormularioComponent acotado a max-w-lg centrado y botones táctiles >= 44px', async () => {
+    it('RF-134, CE-005: CategoriaFormularioComponent acotado a max-w-[480px] y control de regreso >= 44px', async () => {
       const fixtureCatForm = TestBed.createComponent(CategoriaFormularioComponent);
       fixtureCatForm.detectChanges();
       await fixtureCatForm.whenStable();
 
       const compiled = fixtureCatForm.nativeElement as HTMLElement;
-      const contenedor = compiled.querySelector('.max-w-lg');
-      expect(contenedor).toBeDefined();
+      const contenedor = compiled.querySelector('main > div');
+      expect(contenedor).not.toBeNull();
+      expect(contenedor?.classList.contains('max-w-[480px]')).toBe(true);
+      expect(contenedor?.classList.contains('mx-auto')).toBe(true);
 
-      const btnVolver = compiled.querySelector('button[aria-label="Volver"]') as HTMLElement;
-      if (btnVolver) {
-        expect(btnVolver.classList.contains('w-11') && btnVolver.classList.contains('h-11')).toBe(true);
-      }
+      const btnVolver = compiled.querySelector('a[data-testid="btn-volver"]') as HTMLElement | null;
+      expect(btnVolver).not.toBeNull();
+      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
     });
   });
 });
