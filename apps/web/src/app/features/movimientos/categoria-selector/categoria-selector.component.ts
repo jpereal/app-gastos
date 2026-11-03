@@ -66,8 +66,7 @@ import {
         >
           <!-- Icono representativo de la categoría seleccionada (DESIGN.md §8, §10, §12.3) -->
           <div
-            class="w-7 h-7 rounded-full flex items-center justify-center mr-3 shrink-0"
-            [class]="tipo() === 'ingreso' ? 'bg-secondary-fixed text-secondary' : 'bg-primary-fixed text-primary'"
+            class="w-7 h-7 rounded-full flex items-center justify-center mr-3 shrink-0 bg-surface-container text-tertiary"
             aria-hidden="true"
           >
             <svg

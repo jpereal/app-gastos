@@ -316,6 +316,21 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     expect(component.codIconoN1()).toBe(1);
   });
 
+  it('mantiene el icono de categoría en tertiary sobre surface-container para ambos tipos (DESIGN.md §10, §12.2)', () => {
+    const icono = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('svg')?.parentElement as HTMLElement;
+
+    expect(icono().classList.contains('bg-surface-container')).toBe(true);
+    expect(icono().classList.contains('text-tertiary')).toBe(true);
+
+    fixture.componentRef.setInput('tipo', 'ingreso');
+    fixture.detectChanges();
+
+    expect(icono().classList.contains('bg-surface-container')).toBe(true);
+    expect(icono().classList.contains('text-tertiary')).toBe(true);
+    expect(icono().classList.contains('bg-secondary-fixed')).toBe(false);
+  });
+
   describe('modo consulta (BU-003)', () => {
     const el = () => fixture.nativeElement as HTMLElement;
     const selector = (nivel: number) =>
