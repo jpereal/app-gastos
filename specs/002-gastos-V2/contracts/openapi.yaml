@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: API de Control de Gastos
-  version: 2.0.0
+  version: 2.0.1
   summary: Contrato de la V2
   description: |
     Contrato de la API de la aplicación de control de gastos e ingresos
@@ -761,10 +761,14 @@ paths:
       - name: codCategoria
         in: path
         required: true
-        description: Código de una categoría propia. Una categoría del sistema o ajena responde `404`
+        description: |
+          Código de una categoría propia. Una categoría del sistema o ajena
+          responde `404`, como una inexistente; por eso el parámetro no se
+          acota al rango de las propias. Un valor fuera del rango de `int32`
+          responde `400`.
         schema:
           type: integer
-          minimum: 10000000
+          format: int32
 
     patch:
       tags: [categorias]
