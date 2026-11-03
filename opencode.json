@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "skill": {
+      "*": "allow",
+      "revisar-fase": "deny",
+      "revisar-control": "deny",
+      "verificar-arreglos": "deny"
+    }
+  }
+}
