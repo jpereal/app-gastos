@@ -33,6 +33,7 @@ comandos_docker.md
 .claude/*
 !.claude/skills/
 
-# Informes del revisor y registro de menores: se quedan en local
-specs/*/revisiones-v*/
+# Informes del revisor: se quedan en local. El registro de menores sí se versiona
+specs/*/revisiones-v*/*
+!specs/*/revisiones-v*/menores-V*.md
 

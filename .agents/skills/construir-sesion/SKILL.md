@@ -100,8 +100,8 @@ Los informes quedan en la carpeta de `version.informes`.
 - `verificacion menores`, solo en la sesión de menores
 
 El script anota él solo los hallazgos menores de cada informe en el registro de
-menores. No tienes que copiarlos. Los informes y el registro están ignorados
-por git: no van en ningún commit.
+menores. No tienes que copiarlos. Los informes están ignorados por git, y el
+registro no va en tus commits: lo sube la persona al cerrar la sesión.
 
 La última línea de la salida dice el resultado:
 
@@ -166,8 +166,9 @@ el paso 3 con el resumen del apartado 7.
      cambia su Estado a `No aplica · <motivo en una frase>`;
    - si no estás de acuerdo con el hallazgo, para y pregúntale a la persona.
 
-   En el registro solo cambias la columna Estado. El registro está ignorado por
-   git: no va en ningún commit.
+   En el registro solo cambias la columna Estado. **El registro no va en tus
+   commits:** un commit no puede llevar su propio hash. Lo sube la persona al
+   cerrar la sesión.
 3. Autocomprobación: todos los comandos de `proyecto.autocomprobacion`. Tienen
    que salir **sin ningún error**, salvo las excepciones conocidas que anote
    `sesiones.md` para tu bloque.

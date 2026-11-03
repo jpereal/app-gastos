@@ -4,7 +4,8 @@
 **Fecha:** 2026-11-03
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
 dos constructores. Versionado en git desde el cierre de la V2, salvo los
-informes del revisor y el registro de menores, que se quedan en local.
+informes del revisor, que se quedan en local. El registro de menores sí se
+versiona.
 
 **Tres capas.** El script y las skills son **genéricos**: no llevan escrito nada
 del proyecto ni de la versión, y lo leen de
@@ -111,15 +112,20 @@ app-gastos/
     ├── anexos_apoyo_desarrollo/      Apoyo visual, no vinculante · borrable al cerrar la versión
     │   ├── PROMPTS-V2-constructor.md Qué se hace en cada sesión
     │   └── PROMPTS-V2-revisor.md     Qué revisiones hay y qué mira cada una
-    └── revisiones-v2/                Informes (version.informes) · ignorado por git
-        └── menores-V2.md             Registro de hallazgos menores (version.registroMenores)
+    └── revisiones-v2/                Informes (version.informes) · ignorados por git
+        └── menores-V2.md             Registro de hallazgos menores (version.registroMenores) · versionado
 ```
 
 Todo esto está versionado en git desde el cierre de la V2 (commit `2bb7d78`),
-salvo lo local de cada herramienta dentro de `.claude/` y las carpetas de
-informes (`specs/*/revisiones-v*/`). Los informes son material de trabajo de
-cada versión: lo que importa de ellos llega al código y a los documentos por
-los commits de corrección, que llevan la nota de revisión.
+salvo lo local de cada herramienta dentro de `.claude/` y los informes de las
+carpetas `specs/*/revisiones-v*/`. Los informes son material de trabajo de cada
+versión: lo que importa de ellos llega al código y a los documentos por los
+commits de corrección, que llevan la nota de revisión.
+
+**El registro de menores sí se versiona** (`menores-V*.md`, excepción del
+`.gitignore`). Los `M-NN` se citan en documentos y commits, y el registro es lo
+único que relaciona cada uno con su tarea, su hallazgo y el commit que lo
+cerró.
 
 ---
 
@@ -395,8 +401,10 @@ contradigan a `REVIEW.md` en cómo lanzar un comando, mandan ellos.
 | Registro de menores | `version.registroMenores` (en la V2, `menores-V2.md`), una fila por menor: `M-01`, clave, fecha, tarea, dónde, hallazgo, informe y estado |
 
 En el registro, el constructor solo cambia la columna Estado: de `Pendiente` a
-`Corregido · <commit>` o `No aplica · <motivo>`. Los informes y el registro
-están ignorados por git y no van en ningún commit.
+`Corregido · <commit>` o `No aplica · <motivo>`. Los informes están ignorados
+por git. El registro se versiona, pero no en los commits del constructor,
+porque un commit no puede llevar su propio hash: lo sube la persona al cerrar
+cada sesión (10.3).
 
 **Salida.** La última línea es siempre:
 
@@ -516,6 +524,8 @@ Lee el resumen del constructor y los menores pendientes. Además:
   la API arrancada es un defecto (en la V2, M-48).
 - **Mira el historial de la sesión**: un commit por tarea con su identificador,
   sin casillas marcadas ni documentos de la versión cambiados sin pedirlo.
+- **Sube el registro de menores** si la sesión lo ha cambiado, en un commit
+  propio: `flujo: registro de menores de la sesión <N>`.
 - Las comprobaciones propias de cada sesión, en la `guia.md` de la versión.
 
 ### 10.4 · Situaciones
@@ -694,7 +704,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | Cambio de constructor | En la V2 se pasó de Antigravity a OpenCode en la sesión 11, por agotar el límite de uso. Las skills sirvieron sin cambios porque las dos herramientas leen `.agents/skills/`. Dos constructores en marcha a la vez dejaron cambios a medias que rompieron pruebas: uno solo cada vez |
 | El constructor ve las skills del revisor | OpenCode lee también `.claude/skills/`. `opencode.json` le deniega `revisar-fase`, `revisar-control` y `verificar-arreglos`. El revisor solo se lanza con el script |
 | El constructor cambia documentos para que encajen | En la V2 marcó casillas de `tasks.md` y tocó el contrato sin preguntar. `construir-sesion` §2 lo prohíbe expresamente, y la persona lo revisa en el historial (10.3) |
-| Informes sin copia de seguridad | Los informes y el registro de menores se quedan en local, ignorados por git. Si se pierde el disco, se pierden. Fuera del utillaje, solo `pendientes-futuras-versiones.md` cita uno (`verificacion-F14-r1.md`, en la fila de CE-001); lo esencial de cada informe está en los documentos de la versión y en los mensajes de los commits de corrección |
+| Informes sin copia de seguridad | Los informes se quedan en local, ignorados por git. Si se pierde el disco, se pierden. Ningún documento del proyecto los cita; el registro de menores, que sí se versiona, conserva de cada menor la tarea, la ubicación, una frase y el commit que lo cerró, y los commits de corrección dicen qué se corrigió |
 | Esperas largas | Una revisión tarda de diez a cuarenta minutos. Una sesión con control y cierre de fase puede encadenar varias |
 | Pruebas que dependen de servidores arrancados | Pasan en la máquina de la persona y fallan sin ellos. Por eso la autocomprobación de 10.3 se pasa con los servidores cerrados |
 | Caché de SWC rechazada | Desde el 2026-11-01, SWC (el compilador de las pruebas de la API) se niega a usar su caché por defecto, `C:\Users\Usuario\AppData\Local\swc`, porque `AppData\Local` concede control total a un identificador de entorno aislado (`S-1-15-3-…`). Tampoco acepta una carpeta dentro de `C:\Proyects`, donde «Usuarios autentificados» puede modificar. Sí acepta `C:\Users\Usuario\.swc-cache`. No se ha tocado ningún permiso de Windows; se resuelve con `SWC_NATIVE_BINDING_CACHE` |
@@ -717,7 +727,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.5.1 | 2026-11-01 | `entorno.md` y `formato-informe.md` salen de `revisar-fase/` a `flujo-desarrollo/revisor/`, porque son comunes a las tres skills del revisor |
 | 0.6.0 | 2026-11-02 | El revisor puede y debe pasar `pnpm --filter api typecheck` y `pnpm --filter web typecheck`. Hasta ahora se le denegaba, y Vitest no comprueba tipos: el bloqueante del control de T161, que impedía compilar la API, pasó lint y pruebas. `entorno.md` fija la gravedad (Bloqueante en `src/`, Menor en pruebas) y los errores ya registrados |
 | 0.7.0 | 2026-11-03 | La sesión 12 se divide en tres bloques por área (API, web de movimientos, web de categorías), cada uno en una conversación nueva, y solo el último lanza `verificacion menores`. Su autocomprobación incluye los dos typecheck, que deben salir sin errores. Las evidencias que pide un criterio van en `tasks.md` bajo su tarea, sin marcar la casilla. `opencode.json` local impide al constructor cargar las skills del revisor |
-| 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes y el registro de menores, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. Resuelve el pendiente de V3 §2 |
+| 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes del revisor, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. El registro de menores se versiona y lo sube la persona al cerrar cada sesión. Resuelve el pendiente de V3 §2 |
 
 ---
 
