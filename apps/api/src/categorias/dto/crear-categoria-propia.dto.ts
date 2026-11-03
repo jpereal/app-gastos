@@ -7,6 +7,7 @@ import {
   IsString,
   Length,
   Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -43,11 +44,13 @@ export class CrearCategoriaPropiaDto implements CategoriaPropiaEntrada {
 
   @IsOptional()
   @IsInt({ message: 'El código de la categoría madre debe ser un número entero' })
+  @Min(1, { message: 'El código de la categoría madre debe ser positivo' })
   @Max(2_147_483_647, { message: 'El código de la categoría madre supera el límite permitido' })
   codPadre?: number | null;
 
   @IsOptional()
   @IsInt({ message: 'El código de icono debe ser un número entero' })
+  @Min(1, { message: 'El código de icono debe ser positivo' })
   @Max(2_147_483_647, { message: 'El código de icono supera el límite permitido' })
   codIcono?: number | null;
 

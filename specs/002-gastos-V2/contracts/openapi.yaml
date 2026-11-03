@@ -1541,9 +1541,13 @@ components:
           maxLength: 60
         codPadre:
           type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
           description: Madre activa del mismo tipo, del sistema o propia. `null` u omitida, nivel 1.
         codIcono:
           type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
           description: Obligatorio si la categoría queda en nivel 1; no se admite en otro caso.
         subcategorias:
           type: array
@@ -1579,9 +1583,13 @@ components:
           maxLength: 60
         codPadre:
           type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
           description: Nueva madre, o `null` para pasar a nivel 1.
         codIcono:
           type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
           description: Obligatorio si la categoría pasa a nivel 1.
         activo:
           type: boolean
@@ -1594,6 +1602,8 @@ components:
       properties:
         recategorizarEn:
           type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
           description: Categoría destino de todos los movimientos de la rama. Omitida, la rama con movimientos se desactiva.
 
     ResultadoEliminacionCategoria:

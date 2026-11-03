@@ -138,13 +138,28 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
       pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Raíz', codIcono: 2147483648 }, metadata(CrearCategoriaPropiaDto)),
     ).rejects.toThrow(BadRequestException);
     await expect(
+      pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Raíz', codIcono: -3000000000 }, metadata(CrearCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
       pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Hija', codPadre: 2147483648 }, metadata(CrearCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Hija', codPadre: -3000000000 }, metadata(CrearCategoriaPropiaDto)),
     ).rejects.toThrow(BadRequestException);
     await expect(
       pipe.transform({ codPadre: 2147483648 }, metadata(ActualizarCategoriaPropiaDto)),
     ).rejects.toThrow(BadRequestException);
     await expect(
+      pipe.transform({ codPadre: -3000000000 }, metadata(ActualizarCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ codIcono: -3000000000 }, metadata(ActualizarCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
       pipe.transform({ recategorizarEn: 2147483648 }, metadata(EliminarCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ recategorizarEn: -3000000000 }, metadata(EliminarCategoriaPropiaDto)),
     ).rejects.toThrow(BadRequestException);
   });
 
