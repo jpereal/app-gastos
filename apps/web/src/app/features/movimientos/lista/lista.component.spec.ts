@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Movimiento, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
+import { CategoriasService } from '../../../core/categorias.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { MovimientosStore } from '../movimientos.store';
@@ -165,6 +166,14 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
               { codMoneda: 'EUR', simbolo: '€', nombre: 'Euro', decimales: 2 },
             ]),
             categorias: signal([]),
+          },
+        },
+        {
+          provide: CategoriasService,
+          useValue: {
+            categoriasFiltros: signal([]),
+            cargarPropias: vi.fn().mockResolvedValue([]),
+            cargarSistema: vi.fn().mockResolvedValue(undefined),
           },
         },
         {
