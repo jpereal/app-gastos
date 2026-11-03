@@ -340,17 +340,9 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     });
   });
 
-  it('navega a /categorias al pulsar Mis categorías (T166, RF-035)', () => {
-    const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigate');
-
-    const btnMisCategorias = fixture.nativeElement.querySelector(
-      '[data-testid="btn-mis-categorias-perfil"]',
-    ) as HTMLButtonElement;
-
-    expect(btnMisCategorias).toBeTruthy();
-    btnMisCategorias.click();
-
-    expect(navigateSpy).toHaveBeenCalledWith(['/categorias']);
+  it('no duplica el acceso a Mis categorías dentro de los datos personales', () => {
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="btn-mis-categorias-perfil"]'),
+    ).toBeNull();
   });
 });

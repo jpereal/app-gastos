@@ -240,7 +240,4 @@ export class PerfilComponent implements OnInit {
     this.mostrarModalBaja.set(false);
   }
 
-  irAMisCategorias(): void {
-    void this.router.navigate(['/categorias']);
-  }
 }

@@ -17,7 +17,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import type {
   CategoriaPropiaEntrada,
@@ -71,7 +71,6 @@ export class CategoriaFormularioComponent implements OnInit {
   readonly categoriasService = inject(CategoriasService);
   private readonly notificacionService = inject(NotificacionService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly sanitizer = inject(DomSanitizer);
 
@@ -177,11 +176,6 @@ export class CategoriaFormularioComponent implements OnInit {
   ngOnInit(): void {
     void this.categoriasService?.cargarPropias?.();
     void this.categoriasService?.cargarSistema?.();
-    // Si viene por queryParam tipo=ingreso, preseleccionar ingreso
-    const paramTipo = this.route.snapshot.queryParamMap.get('tipo');
-    if (paramTipo === 'ingreso' || paramTipo === 'gasto') {
-      this.seleccionarTipo(paramTipo);
-    }
   }
 
   /**
