@@ -16,7 +16,6 @@ import type {
   CategoriaPropiaEliminacion,
   CategoriaPropiaEntrada,
   ResultadoEliminacionCategoria,
-  TipoMovimiento,
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from './auth/auth.service';
@@ -46,9 +45,8 @@ export class CategoriasService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
   private readonly authService = inject(AuthService);
-  private readonly catalogosService = inject(CatalogosService, { optional: true });
+  private readonly catalogosService = inject(CatalogosService);
 
-  private readonly sistemaDirecto = signal<readonly Categoria[]>([]);
   private readonly propiasInterno = signal<readonly CategoriaPropia[]>([]);
   private readonly cargandoPropiasInterno = signal<boolean>(false);
   private readonly errorPropiasInterno = signal<string | null>(null);
@@ -65,28 +63,13 @@ export class CategoriasService {
     }
   });
 
-  /** Categorías del sistema (desde CatalogosService si está disponible, o directas). */
-  readonly categoriasSistema = computed<readonly Categoria[]>(() => {
-    const deCatalogos = this.catalogosService?.categorias() ?? [];
-    if (deCatalogos.length > 0) {
-      return deCatalogos;
-    }
-    return this.sistemaDirecto();
-  });
+  /** Categorías del sistema desde el catálogo compartido. */
+  readonly categoriasSistema = this.catalogosService.categorias;
 
   /** Categorías propias de la persona (activas y desactivadas). */
   readonly categoriasPropias = this.propiasInterno.asReadonly();
   readonly cargandoPropias = this.cargandoPropiasInterno.asReadonly();
   readonly errorPropias = this.errorPropiasInterno.asReadonly();
-
-  /** Categorías propias filtradas por tipo. */
-  readonly categoriasPropiasGastos = computed<readonly CategoriaPropia[]>(() =>
-    this.propiasInterno().filter((c) => c.tipoMovimiento === 'gasto'),
-  );
-
-  readonly categoriasPropiasIngresos = computed<readonly CategoriaPropia[]>(() =>
-    this.propiasInterno().filter((c) => c.tipoMovimiento === 'ingreso'),
-  );
 
   /**
    * Lista unificada completa de todas las categorías (sistema + propias).
@@ -124,10 +107,6 @@ export class CategoriasService {
     this.categoriasActivas().filter((c) => c.tipoMovimiento === 'ingreso'),
   );
 
-  /** Alias para conveniencia */
-  readonly categoriasActivasGastos = this.categoriasAltaEdicionGastos;
-  readonly categoriasActivasIngresos = this.categoriasAltaEdicionIngresos;
-
   /**
    * Categorías para filtros (RF-172, RF-175).
    * Incluye todas las activas más aquellas desactivadas que tengan movimientos en su rama.
@@ -136,28 +115,11 @@ export class CategoriasService {
     this.todas().filter((c) => c.activo || c.tieneMovimientosEnRama),
   );
 
-  readonly categoriasFiltrosGastos = computed<readonly CategoriaElemento[]>(() =>
-    this.categoriasFiltros().filter((c) => c.tipoMovimiento === 'gasto'),
-  );
-
-  readonly categoriasFiltrosIngresos = computed<readonly CategoriaElemento[]>(() =>
-    this.categoriasFiltros().filter((c) => c.tipoMovimiento === 'ingreso'),
-  );
-
   /**
    * Carga las categorías del sistema si no están ya en memoria.
    */
   async cargarSistema(): Promise<void> {
-    if (typeof this.catalogosService?.cargarCatalogos === 'function') {
-      await this.catalogosService.cargarCatalogos();
-    } else if (this.catalogosService?.categorias && this.catalogosService.categorias().length > 0) {
-      return;
-    } else {
-      const cats = await firstValueFrom(
-        this.http.get<Categoria[]>(`${this.baseUrl}/categorias`),
-      );
-      this.sistemaDirecto.set(cats);
-    }
+    await this.catalogosService.cargarCatalogos();
   }
 
   /**
@@ -234,31 +196,6 @@ export class CategoriasService {
     this.cargadasPropiasInterno = false;
     this.cargaPropiasEnVuelo = null;
     this.errorPropiasInterno.set(null);
-  }
-
-  /**
-   * Resuelve y ordena las categorías hijas de un nivel dado enteramente en memoria.
-   */
-  filtrarPorPadre(
-    lista: readonly CategoriaElemento[] | readonly Categoria[],
-    nivel: number,
-    codPadre: number | null,
-    tipoMovimiento?: TipoMovimiento,
-  ): readonly CategoriaElemento[] {
-    return (lista as readonly CategoriaElemento[])
-      .filter(
-        (c) =>
-          c.nivel === nivel &&
-          c.codPadre === codPadre &&
-          (!tipoMovimiento || c.tipoMovimiento === tipoMovimiento),
-      )
-      .slice()
-      .sort((a, b) => {
-        if (a.orden !== b.orden) {
-          return a.orden - b.orden;
-        }
-        return a.dscCategoria.localeCompare(b.dscCategoria, 'es', { sensitivity: 'base' });
-      });
   }
 
   /**

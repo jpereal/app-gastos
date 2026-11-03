@@ -174,14 +174,10 @@ describe('CategoriasService (T164, RF-170, RF-172, RF-175)', () => {
     // Signals para filtros: ACTIVAS + DESACTIVADAS CON MOVIMIENTOS (RF-172, RF-175)
     // Gastos filtros: Hogar, Vivienda, Alquiler extra, y 10000002 (desactivada con movimientos).
     // 10000003 se excluye porque activo === false y tieneMovimientosEnRama === false.
-    const gastosFiltros = service.categoriasFiltrosGastos();
-    expect(gastosFiltros.map((c) => c.codCategoria)).toEqual([
-      10000, 10100, 10000001, 10000002,
+    const categoriasFiltros = service.categoriasFiltros();
+    expect(categoriasFiltros.map((c) => c.codCategoria)).toEqual([
+      10000, 10100, 500000, 10000001, 10000002, 10000004,
     ]);
-
-    // Ingresos filtros: Trabajo y Consultoría propia
-    const ingresosFiltros = service.categoriasFiltrosIngresos();
-    expect(ingresosFiltros.map((c) => c.codCategoria)).toEqual([500000, 10000004]);
   });
 
   it('se vacía al cerrar sesión (limpiar)', async () => {

@@ -56,6 +56,7 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
           provide: CatalogosService,
           useValue: {
             categorias: mockCategorias,
+            cargarCatalogos: vi.fn().mockResolvedValue(undefined),
           },
         },
         {
@@ -384,6 +385,7 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
             provide: CategoriasService,
             useValue: {
               categoriasFiltros: signal(categoriasFiltrosMock),
+              cargarSistema: vi.fn().mockResolvedValue(undefined),
             },
           },
           {
