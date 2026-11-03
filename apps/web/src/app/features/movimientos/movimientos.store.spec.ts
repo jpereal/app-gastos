@@ -362,6 +362,20 @@ describe('MovimientosStore (T069, T129)', () => {
     });
 
     it('cargarResumen() fija acumulados en 0.00 si la respuesta viene sin periodos (RF-032)', async () => {
+      const cargaInicial = store.cargarResumen();
+      const respuestasIniciales = httpMock.match((r) =>
+        r.url.startsWith('http://localhost:3000/api/movimientos/resumen'),
+      );
+      respuestasIniciales[0].flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: 'total', ingresos: '25.00', gastos: '10.00', balance: '15.00' }],
+      });
+      respuestasIniciales[1].flush({
+        codMoneda: 'EUR',
+        periodos: [{ periodo: 'total', ingresos: '100.00', gastos: '40.00', balance: '60.00' }],
+      });
+      await cargaInicial;
+
       const mockResumen: Resumen = {
         codMoneda: 'EUR',
         periodos: [],

@@ -19,6 +19,7 @@ import type {
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
+import { obtenerFechaHoy } from '../../shared/fechas';
 
 export interface MovimientosFiltrosEntrada {
   tipo?: TipoMovimiento | null;
@@ -185,22 +186,26 @@ export class MovimientosStore {
       if (generacion !== this.generacionResumen) return;
 
       const periodoMes = resMes.periodos[0];
-      if (periodoMes) {
-        this.resumenMesInterno.set({
-          ingresos: periodoMes.ingresos,
-          gastos: periodoMes.gastos,
-          balance: periodoMes.balance,
-        });
-      }
+      this.resumenMesInterno.set(
+        periodoMes
+          ? {
+              ingresos: periodoMes.ingresos,
+              gastos: periodoMes.gastos,
+              balance: periodoMes.balance,
+            }
+          : RESUMEN_TOTALES_VACIO,
+      );
 
       const periodoAnio = resAnio.periodos[0];
-      if (periodoAnio) {
-        this.resumenAnioInterno.set({
-          ingresos: periodoAnio.ingresos,
-          gastos: periodoAnio.gastos,
-          balance: periodoAnio.balance,
-        });
-      }
+      this.resumenAnioInterno.set(
+        periodoAnio
+          ? {
+              ingresos: periodoAnio.ingresos,
+              gastos: periodoAnio.gastos,
+              balance: periodoAnio.balance,
+            }
+          : RESUMEN_TOTALES_VACIO,
+      );
 
       this.codMonedaInterno.set(resMes.codMoneda || 'EUR');
     } catch {
@@ -537,15 +542,4 @@ export class MovimientosStore {
 
     return params;
   }
-}
-
-/**
- * Devuelve la fecha actual en formato local YYYY-MM-DD del dispositivo (RN-003, RF-076).
- */
-function obtenerFechaHoy(): string {
-  const d = new Date();
-  const anio = d.getFullYear();
-  const mes = String(d.getMonth() + 1).padStart(2, '0');
-  const dia = String(d.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
 }
