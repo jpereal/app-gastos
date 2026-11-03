@@ -2,56 +2,34 @@
 
 Te lanza `flujo-desarrollo/revisar.mjs` con permisos de solo lectura. Lo que no
 está permitido se deniega sin preguntar, así que usa los comandos exactamente
-así:
+como se indican aquí y en el entorno del proyecto.
 
-## Base de datos local
+## Qué más leer
 
-- **No uses `psql "$DATABASE_URL_UNPOOLED"`**, aunque lo diga `REVIEW.md`:
-  cualquier comando que expanda una variable se deniega.
-- El entorno ya trae la conexión en `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`
-  y `PGDATABASE`. Basta con `psql -c "…"`, sin cadena de conexión:
+- **`flujo-desarrollo/flujo.config.json`:** la versión activa, sus rutas
+  (`version.specs`, `version.informes`, `version.registroMenores`), sus fases
+  con sus rangos, sus puntos de control y la autocomprobación
+  (`proyecto.autocomprobacion`).
+- **El entorno del proyecto**, en la ruta de `proyecto.entorno`: cómo usar la
+  base de datos, las migraciones, el lint y las pruebas, y qué gravedad tiene
+  cada tipo de fallo.
+- **La carpeta de la versión**, en `version.detalle`: lo que se comprueba en
+  cada fase y en cada punto de control.
 
-  ```
-  psql -c "SELECT tipo_movimiento, nivel, count(*) FROM d_categoria GROUP BY 1, 2;"
-  psql -c "BEGIN; INSERT INTO … ; ROLLBACK;"
-  ```
+## Autocomprobación
 
-- Todo lo que escriba va dentro de `BEGIN … ROLLBACK`, en el mismo `-c`.
-
-## Prisma, lint y pruebas
-
-Permitidos, siempre desde la raíz del repositorio:
-
-- `pnpm --filter api exec prisma validate`
-- `pnpm --filter api exec prisma migrate status`
-- `pnpm --filter api exec prisma migrate diff …`
-- `pnpm lint`
-- `pnpm --filter api test` y `pnpm --filter web test`
-- `pnpm --filter api typecheck` y `pnpm --filter web typecheck`
-
-**Pasa siempre los dos typecheck.** Vitest no comprueba tipos al ejecutar, así
-que un error de tipos pasa lint y pruebas. El de la API incluye `test/` y los
-`*.spec.ts`. Un error de tipos en código de `src/` que no sea prueba impide
-compilar la API: es **Bloqueante**. En un fichero de prueba es **Menor**. Antes
-de informar uno, mira si ya está en `menores-V2.md`: los de M-05, M-13 y M-25 a
-M-27 ya están registrados y no se repiten.
-
-`prisma generate`, `migrate dev`, `migrate reset` y cualquier otro que escriba no
-están permitidos.
-
-**Fallos esperables a mitad de la fase 8.** Las migraciones de la V2 ya están
-aplicadas y el código de la V1 todavía no se ha adaptado. Hasta que lo hagan
-T124 (alta sin sexo) y T125–T127 (movimientos), fallan las pruebas que registran
-usuarios o usan gastos: `aislamiento`, `importes`, `cascada` y `sesion`, con
-`500` o `401` en el alta. No son hallazgos de la tarea que revisas, salvo que su
-criterio de terminación diga lo contrario. Sí lo es cualquier otro fallo, y
-también que alguna de estas siga fallando en el cierre de la fase 8.
+Pasa **todos** los comandos de `proyecto.autocomprobacion`, uno a uno, en ese
+orden y desde la raíz del repositorio. Si alguno falla, es un hallazgo. Antes de
+informar un fallo, mira si ya está en el registro de menores: lo que ya está
+registrado no se repite.
 
 ## Cómo lanzar los comandos
 
 - **Uno cada vez.** Los comandos compuestos con `&&`, `;` o `cd` se pueden
   denegar. Las tuberías hacia `head`, `tail`, `grep`, `wc`, `sort` o `uniq` sí
   están permitidas.
+- **No expandas variables** (`$VAR`, `%VAR%`): cualquier comando que lo haga se
+  deniega.
 - Si un comando se deniega, no insistas con variantes: anótalo en «Lo que no he
   podido comprobar» con el comando exacto.
 

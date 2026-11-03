@@ -1,8 +1,8 @@
 # Formato del informe de revisión
 
 El informe es **tu respuesta final, completa, y nada más**. No escribas ningún
-fichero: el script que te ha lanzado guarda tu respuesta en
-`specs/002-gastos-V2/revisiones-v2/`. No añadas saludos, avisos ni
+fichero: el script que te ha lanzado guarda tu respuesta en la carpeta de
+informes de la versión (`version.informes`). No añadas saludos, avisos ni
 texto antes de la cabecera, porque el script la lee de forma automática.
 
 ## Cabecera obligatoria
@@ -12,8 +12,8 @@ La respuesta empieza exactamente así, en la primera línea:
 ```
 ---
 tipo: fase | control | verificacion
-objetivo: F8 | T115 | F8 (lo que se ha revisado)
-rango: T110-T132 (los commits revisados)
+objetivo: F<número> | T<NNN> | menores (lo que se ha revisado)
+rango: T<NNN>-T<NNN> (los commits revisados)
 veredicto: APROBADO | CORREGIR
 bloqueantes: 0
 antes_siguiente_fase: 0
@@ -41,7 +41,7 @@ Dos o tres frases: qué se ha revisado y en qué estado queda.
 
 ## Hallazgos
 ### H-01 · Bloqueante · <título breve>
-- **Tarea:** T115
+- **Tarea:** T<NNN>
 - **Dónde:** `ruta/fichero.ts:42`
 - **Qué falla:** una frase.
 - **Por qué importa:** el requisito, principio o convención que incumple.

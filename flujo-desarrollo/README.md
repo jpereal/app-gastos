@@ -1,9 +1,17 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.7.0
-**Fecha:** 2026-11-01
-**Estado:** en prueba durante las primeras fases de la V2. **Sin versionar en
-git** hasta confirmar que funciona (ver apartado 13).
+**Versión:** 0.8.0
+**Fecha:** 2026-11-03
+**Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
+dos constructores. Versionado en git desde el cierre de la V2.
+
+**Tres capas.** El script y las skills son **genéricos**: no llevan escrito nada
+del proyecto ni de la versión, y lo leen de
+`flujo-desarrollo/flujo.config.json`. Lo **del proyecto** (comandos,
+base de datos) está en el apartado `proyecto` de ese fichero y en
+`flujo-desarrollo/proyecto/`. Lo **de la versión** (rutas, fases, puntos de
+control, sesiones) está en su apartado `version` y en
+`flujo-desarrollo/versiones/<versión>/`.
 
 Este documento es la **fuente de verdad del flujo**: qué piezas hay, qué hace
 cada una, cómo se lanzan, cómo se mantienen y cómo se reutilizan en otra versión
@@ -53,15 +61,16 @@ automatiza ese ir y venir sin cambiar las reglas de `AGENTS.md` ni de
 
 | Pieza | Qué es | Dónde |
 |---|---|---|
-| **Constructor** | Google Antigravity, en su entorno agéntico (no el IDE) | — |
-| **Revisor** | Claude Code CLI, lanzado sin interfaz (`claude -p`) | `C:\Users\Usuario\.local\bin\claude.exe` |
-| Skills del constructor | Instrucciones guardadas de Antigravity | `.agents/skills/` |
+| **Constructor** | OpenCode desde la sesión 11 de la V2; antes, Google Antigravity. Cualquier agente que lea skills de `.agents/skills/` | — |
+| **Revisor** | Claude Code CLI, lanzado sin interfaz (`claude -p`) | `revisor.claude` en la configuración |
+| **Configuración** | Lo del proyecto y lo de la versión activa | `flujo-desarrollo/flujo.config.json` |
+| Skills del constructor | Instrucciones guardadas del constructor | `.agents/skills/` |
 | Skills del revisor | Instrucciones guardadas de Claude Code | `.claude/skills/` |
 | **Script del revisor** | Lanza al revisor, guarda el informe y devuelve el veredicto | `flujo-desarrollo/revisar.mjs` |
-| Informes | Lo que devuelve cada revisión | `specs/002-gastos-V2/revisiones-v2/` |
+| Informes y registro de menores | Lo que devuelve cada revisión | `version.informes` (en la V2, `specs/002-gastos-V2/revisiones-v2/`) |
 | Reglas del proyecto | Lo que lee cada agente antes de trabajar | `AGENTS.md` (constructor), `REVIEW.md` (revisor) |
-| Plan de trabajo | Tareas, requisitos y criterios de terminación | `specs/002-gastos-V2/tasks.md`, `spec.md`, etc. |
-| Anexos de apoyo | Guía visual no vinculante para la persona responsable | `specs/002-gastos-V2/anexos_apoyo_desarrollo/` |
+| Plan de trabajo | Tareas, requisitos y criterios de terminación | `version.specs` (`tasks.md`, `spec.md`, etc.) |
+| Anexos de apoyo | Guía visual no vinculante para la persona responsable | `specs/<versión>/anexos_apoyo_desarrollo/` |
 
 Las rutas son relativas a la raíz del repositorio,
 `C:\Proyects\Proyectos personales\app-gastos`.
@@ -74,34 +83,39 @@ Las rutas son relativas a la raíz del repositorio,
 app-gastos/
 ├── AGENTS.md                         Reglas del constructor (versionado)
 ├── REVIEW.md                         Reglas del revisor (versionado)
-├── .agents/skills/                   Antigravity · ignorado por git
-│   ├── construir-sesion/
-│   │   ├── SKILL.md                  El ciclo completo de una sesión
-│   │   └── references/sesiones.md    Las 12 sesiones de la V2
-│   └── corregir-informe/
-│       └── SKILL.md                  Corregir un informe fuera del ciclo
-├── .claude/skills/                   Claude Code · ignorado por git
+├── opencode.json                     Impide al constructor cargar las skills del revisor
+├── .agents/skills/                   Constructor · genérico
+│   ├── construir-sesion/SKILL.md     El ciclo completo de una sesión
+│   └── corregir-informe/SKILL.md     Corregir un informe fuera del ciclo
+├── .claude/skills/                   Revisor (Claude Code) · genérico
 │   ├── revisar-fase/SKILL.md         Revisión de cierre de fase
 │   ├── revisar-control/SKILL.md      Revisión de punto de control
 │   ├── verificar-arreglos/SKILL.md   Verificación de correcciones
 │   └── explain-flow/                 Ajena al flujo: explicación de flujos del código
-├── flujo-desarrollo/                 Ignorado por git
-│   ├── README.md                     Este documento
-│   ├── revisar.mjs                   Script que lanza al revisor
-│   └── revisor/                      Común a las tres skills del revisor
-│       ├── entorno.md                Cómo lanzar comandos con sus permisos
-│       └── formato-informe.md        Formato de todos los informes
+├── flujo-desarrollo/
+│   ├── README.md                     Este documento · genérico
+│   ├── flujo.config.json             Proyecto, versión activa y revisor
+│   ├── revisar.mjs                   Script que lanza al revisor · genérico
+│   ├── revisor/                      Común a las tres skills del revisor · genérico
+│   │   ├── entorno.md                Cómo lanzar comandos con sus permisos
+│   │   └── formato-informe.md        Formato de todos los informes
+│   ├── proyecto/
+│   │   └── entorno.md                Base de datos, Prisma y pruebas de este proyecto
+│   └── versiones/V2/                 Lo de la V2
+│       ├── sesiones.md               Las 12 sesiones: rango, lecturas, notas críticas y paradas
+│       ├── fases.md                  Añadidos de la revisión de cada fase
+│       ├── controles.md              Qué verificar en cada punto de control
+│       └── guia.md                   Orden de sesiones y comprobaciones de la persona
 └── specs/002-gastos-V2/
-    ├── anexos_apoyo_desarrollo/      Apoyo visual, no vinculante · ignorado por git · borrable al cerrar la V2
+    ├── anexos_apoyo_desarrollo/      Apoyo visual, no vinculante · borrable al cerrar la versión
     │   ├── PROMPTS-V2-constructor.md Qué se hace en cada sesión
     │   └── PROMPTS-V2-revisor.md     Qué revisiones hay y qué mira cada una
-    └── revisiones-v2/                Informes · ignorado por git
-        └── menores-V2.md             Registro de hallazgos menores, para la sesión 12
+    └── revisiones-v2/                Informes (version.informes)
+        └── menores-V2.md             Registro de hallazgos menores (version.registroMenores)
 ```
 
-Las cuatro carpetas del flujo están en el `.gitignore` (commit `9ea5a1d`). Los
-anexos de apoyo también, con el patrón `specs/*/anexos_apoyo_desarrollo/`, que
-cubre las carpetas de todas las versiones.
+Todo esto está versionado en git desde el cierre de la V2 (commit `c606f76`).
+Solo sigue ignorado lo local de cada herramienta dentro de `.claude/`.
 
 ---
 
@@ -110,7 +124,7 @@ cubre las carpetas de todas las versiones.
 ```mermaid
 sequenceDiagram
     actor P as Persona
-    participant C as Constructor (Antigravity)
+    participant C as Constructor
     participant S as revisar.mjs
     participant R as Revisor (Claude CLI)
     P->>C: /construir-sesion N
@@ -124,7 +138,7 @@ sequenceDiagram
             C->>C: Ciclo de correcciones
         end
     end
-    C->>C: Autocomprobación (lint, pruebas, lista de REVIEW.md)
+    C->>C: Autocomprobación (proyecto.autocomprobacion, lista de REVIEW.md)
     opt Si la sesión cierra fase
         C->>S: fase N
         S->>R: /revisar-fase N
@@ -140,15 +154,17 @@ sequenceDiagram
 1. El constructor corrige los hallazgos **Bloqueante** y **Corregir antes de la
    siguiente fase**, uno por commit, con la nota `(revisión F<N>)` o
    `(revisión T<NNN>)`.
-2. Los **Menores** no se tocan. El script los ha anotado en el registro
-   `menores-V2.md`.
+2. Los **Menores** no se tocan. El script los ha anotado en el registro de
+   menores de la versión.
 3. Lanza `verificacion <objetivo>`. El revisor mira solo los commits de
    corrección.
 4. Como máximo **dos rondas** de verificación. Si tras la segunda sigue habiendo
    pendientes, el constructor para y avisa.
 
 **Los menores, al final.** Durante toda la versión se acumulan en el registro.
-Cuando la sesión 11 queda aprobada, la **sesión 12** los recorre todos:
+Cuando la última sesión de construcción queda aprobada, la **sesión de menores**
+(`version.sesionMenores`; en la V2, la 12) los recorre todos, en una
+conversación o en varios bloques:
 
 1. Corrige cada uno en un commit con `(revisión menores)`, o lo marca como
    «No aplica» si otra corrección ya lo resolvió.
@@ -161,34 +177,37 @@ revisiones: el script lo arranca en limpio cada vez y se cierra al entregar.
 
 ---
 
-## 5 · Skills del constructor (Antigravity)
+## 5 · Skills del constructor
 
-Viven en `.agents/skills/`, a nivel de espacio de trabajo. Se invocan
-escribiendo `/<nombre>` en el chat del agente.
+Viven en `.agents/skills/`, a nivel de espacio de trabajo, que leen tanto
+Antigravity como OpenCode. En Antigravity se invocan con `/<nombre>`; en
+OpenCode, pidiendo al agente que use la skill («Usa la skill construir-sesion:
+sesión 12, bloque 2»). Las dos empiezan leyendo `flujo.config.json`.
 
 ### `construir-sesion`
 
-**Se lanza con** `/construir-sesion` y el número de sesión: de 1 a 11 para las
-tareas y 12 para los menores. Si no se indica el número, el agente lo pregunta.
+**Se lanza con** el número de sesión: las de construcción o la de menores
+(`version.sesionMenores`). Si no se indica el número, el agente lo pregunta.
 
 **Qué hace**, por apartados de su `SKILL.md`:
 
 | Apartado | Contenido |
 |---|---|
-| §1 Antes de empezar | Lee `AGENTS.md`, la constitución, su sesión en `references/sesiones.md` y los documentos que indique. Mira `git log` para seguir desde la primera tarea sin hacer. Resume lo que va a hacer y empieza sin esperar |
-| §2 Cada tarea | Dice qué va a hacer, lee los requisitos, implementa solo eso, comprueba el criterio ✓, hace el commit y explica en pocas líneas qué ha hecho |
+| §1 Antes de empezar | Lee `AGENTS.md`, la constitución, su sesión en el `sesiones.md` de la versión y los documentos que indique. Mira `git log` para seguir desde la primera tarea sin hacer. Resume lo que va a hacer y empieza sin esperar |
+| §2 Cada tarea | Dice qué va a hacer, lee los requisitos, implementa solo eso, comprueba el criterio ✓, hace el commit y explica en pocas líneas qué ha hecho. No marca casillas ni cambia documentos de la versión por su cuenta |
 | §3 Punto de control | Al cerrar una tarea de control, lanza `control T<NNN>` y aplica el ciclo de correcciones antes de seguir |
-| §4 Al terminar el rango | Autocomprobación con lint, pruebas y la lista de la fase de `REVIEW.md`. Si la sesión cierra fase, lanza `fase <N>` |
+| §4 Al terminar el rango | Autocomprobación con `proyecto.autocomprobacion` y la lista de la fase de `REVIEW.md`. Si la sesión cierra fase, lanza `fase <N>` |
 | §5 Lanzar al revisor | El comando, los tipos de revisión y cómo leer el resultado |
 | §6 Ciclo de correcciones | Lo descrito en el apartado 4 de este documento |
 | §7 Al terminar | Resumen: tareas, revisiones, menores nuevos en el registro y lo que no ha podido comprobar |
-| §8 Sesión 12 | Recorre el registro de menores: corrige o marca «No aplica» cada fila, se autocomprueba y lanza `verificacion menores` |
+| §8 Sesión de menores | Recorre el registro de menores, en bloques si `sesiones.md` los define: corrige o marca «No aplica» cada fila, se autocomprueba y, en el último bloque, lanza `verificacion menores` |
 | Cuándo parar | Las paradas obligatorias (apartado 9) |
 
-**`references/sesiones.md`** contiene la tabla de las doce sesiones, con su
-rango, su fase, sus puntos de control y si cierran fase. Para cada sesión indica
-también qué documentos leer y qué es crítico. Es lo que en la V1 era el prompt
-específico de cada sesión.
+**El `sesiones.md` de la versión** (en la V2,
+`flujo-desarrollo/versiones/V2/sesiones.md`) contiene la tabla de sesiones, con
+su rango, su fase, sus puntos de control y si cierran fase. Para cada sesión
+indica también qué documentos leer, qué es crítico y en qué parar. Es lo que en
+la V1 era el prompt específico de cada sesión.
 
 ### `corregir-informe`
 
@@ -198,7 +217,7 @@ específico de cada sesión.
 Aplica el §6 de `construir-sesion` sobre ese informe y lanza la verificación.
 Sirve para corregir fuera del ciclo automático: por ejemplo, después de una
 revisión lanzada a mano o tras resolver una discrepancia. No corrige los
-menores, que van a la sesión 12, salvo que la persona pida adelantar alguno; en
+menores, que van a la sesión de menores, salvo que la persona pida adelantar alguno; en
 ese caso actualiza también su Estado en el registro.
 
 ---
@@ -214,33 +233,34 @@ proponer código y entregar el informe en el formato de `formato-informe.md`.
 
 ### `revisar-fase`
 
-**Argumento:** el número de fase, de 8 a 14.
+**Argumento:** el número de fase, una de `version.fases`.
 
-Contiene la tabla de rangos de cada fase y las seis comprobaciones de toda
+Toma el rango de la fase de la configuración y aplica las comprobaciones de toda
 revisión:
 
-1. las ocho comprobaciones de constitución de `REVIEW.md`;
+1. todas las comprobaciones de constitución de `REVIEW.md`;
 2. la lista de la fase;
 3. los criterios de terminación;
 4. que no haya nada sin requisito;
 5. un análisis del código;
-6. lint y pruebas.
+6. la autocomprobación completa;
+7. los añadidos de su fase en `fases.md` de la versión (en la V2: la base de
+   datos con `psql`, la aritmética de importes, la prueba de paginación, el
+   bloqueo de categorías y la prueba de aislamiento).
 
-Añade comprobaciones extra para las fases 8, 9, 10, 11 y 14 (la base de datos
-con `psql`, la aritmética de importes, la prueba de paginación, el bloqueo de
-categorías y la prueba de aislamiento) y define las tres gravedades.
+Define también las tres gravedades.
 
 ### `revisar-control`
 
-**Argumento:** una de las siete tareas de control: T115, T126, T146, T154, T161,
-T163 o T182.
+**Argumento:** una de las tareas de `version.controles`.
 
 Revisa los commits de esa tarea, su criterio de terminación y las comprobaciones
-de constitución, y además lo específico de cada una, en un apartado por tarea.
+de constitución, y además lo específico de la tarea, en su apartado de
+`controles.md` de la versión.
 
 ### `verificar-arreglos`
 
-**Argumentos:** el objetivo (`F8`… `F14`, `T<NNN>` o `menores`) y la ruta del
+**Argumentos:** el objetivo (`F<número>`, `T<NNN>` o `menores`) y la ruta del
 informe anterior o del registro de menores. El script los pone solo.
 
 Con un informe, revisa únicamente los commits de corrección:
@@ -265,8 +285,10 @@ Con `menores`, recorre el registro:
 Las tres skills leen dos ficheros que no pertenecen a ninguna de ellas, y por eso
 viven fuera de `.claude/skills/`:
 
-- **`entorno.md`**: cómo lanzar comandos con los permisos del revisor (apartado
-  7).
+- **`entorno.md`**: cómo lanzar comandos con los permisos del revisor y qué más
+  leer: la configuración, el entorno del proyecto
+  (`flujo-desarrollo/proyecto/entorno.md`, con `psql`, Prisma y la gravedad de
+  los errores de tipos) y la carpeta de la versión (apartado 7).
 - **`formato-informe.md`**: el formato de todos los informes, descrito abajo.
 
 Una carpeta común dentro de `.claude/skills/` sin `SKILL.md` podría tomarse por
@@ -315,37 +337,47 @@ node flujo-desarrollo/revisar.mjs control T115
 node flujo-desarrollo/revisar.mjs verificacion F8
 node flujo-desarrollo/revisar.mjs verificacion menores
 node flujo-desarrollo/revisar.mjs registrar <ruta de un informe>
+node flujo-desarrollo/revisar.mjs fase 8 --ensayo
 ```
 
 `registrar` no lanza al revisor: solo lleva al registro los menores de un
 informe ya guardado. Sirve para un informe hecho a mano o para reconstruir el
-registro.
+registro. Igual que al guardar un informe, ignora los de la verificación de
+menores.
+
+`--ensayo`, al final de cualquier otra orden, tampoco lanza al revisor ni
+escribe nada: muestra la versión activa, el encargo, el informe que se
+guardaría, el entorno y los argumentos completos. Sirve para comprobar un
+cambio de la configuración sin gastar una revisión (apartado 11.3).
 
 **Qué hace:**
 
-1. Valida los argumentos.
+1. Lee `flujo.config.json` y valida los argumentos contra sus fases y puntos de
+   control.
 2. Lanza Claude Code sin interfaz, con contexto limpio y sin guardar la sesión,
    ejecutando la skill que corresponde.
-3. Del `.env` solo toma `DATABASE_URL_UNPOOLED`, y se la pasa también
-   descompuesta en `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` y `PGDATABASE`. Así
-   el revisor consulta la base con `psql -c "…"` sin expandir ninguna variable,
-   porque Claude Code deniega en este modo todo comando que lo haga.
-4. Fija `SWC_NATIVE_BINDING_CACHE` en `~/.swc-cache` (apartado 13), sin la que
-   las pruebas de la API no arrancan en esta máquina.
+3. Del `.env` solo toma la conexión de `proyecto.conexionBaseDatos` (en este
+   proyecto, `DATABASE_URL_UNPOOLED`), y se la pasa también descompuesta en
+   `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` y `PGDATABASE`. Así el revisor
+   consulta la base con `psql -c "…"` sin expandir ninguna variable, porque
+   Claude Code deniega en este modo todo comando que lo haga.
+4. Añade las variables de `proyecto.variablesEntorno` que no vengan ya
+   definidas. En este proyecto, `SWC_NATIVE_BINDING_CACHE` en `~/.swc-cache`
+   (apartado 13), sin la que las pruebas de la API no arrancan en esta máquina.
 5. Espera a que termine. Descarta lo que el revisor haya escrito antes de la
    primera línea `---` y comprueba que la cabecera es válida.
-6. Guarda el informe.
-7. Lleva sus hallazgos menores al registro `menores-V2.md`, salvo en la
-   verificación de menores. La clave de cada uno es objetivo más número de
-   hallazgo (`F8·H-03`), así que un menor que se repite en una verificación no
-   se anota dos veces.
+6. Guarda el informe en `version.informes`.
+7. Lleva sus hallazgos menores al registro de `version.registroMenores`, salvo
+   en la verificación de menores. La clave de cada uno es objetivo más número
+   de hallazgo (`F8·H-03`), así que un menor que se repite en una verificación
+   no se anota dos veces.
 8. Escribe una línea final fija.
 
 **Cómo lanzar comandos en ese entorno.** Lo explica al revisor
-`flujo-desarrollo/revisor/entorno.md`, que leen las tres skills: `psql` sin
-cadena de conexión, los comandos de Prisma permitidos, un comando cada vez y
-ninguna frase antes del `---`. Donde contradiga a `REVIEW.md` en cómo lanzar un
-comando, manda `entorno.md`.
+`flujo-desarrollo/revisor/entorno.md`, que leen las tres skills, junto con el
+entorno del proyecto: `psql` sin cadena de conexión, los comandos de Prisma
+permitidos, un comando cada vez y ninguna frase antes del `---`. Donde
+contradigan a `REVIEW.md` en cómo lanzar un comando, mandan ellos.
 
 **Nombres de los informes:**
 
@@ -356,10 +388,12 @@ comando, manda `entorno.md`.
 | Verificación | `verificacion-F8-r1.md`, `-r2.md`… (la ronda se numera sola) |
 | Verificación de menores | `verificacion-menores-r1.md`, `-r2.md`… |
 | Respuesta inválida | El mismo nombre con `.invalido.md`, con la salida de error al final |
-| Registro de menores | `menores-V2.md`, una fila por menor: `M-01`, clave, fecha, tarea, dónde, hallazgo, informe y estado |
+| Registro de menores | `version.registroMenores` (en la V2, `menores-V2.md`), una fila por menor: `M-01`, clave, fecha, tarea, dónde, hallazgo, informe y estado |
 
 En el registro, el constructor solo cambia la columna Estado: de `Pendiente` a
-`Corregido · <commit>` o `No aplica · <motivo>`.
+`Corregido · <commit>` o `No aplica · <motivo>`. Ni los informes ni el registro
+van en los commits del constructor, porque un commit no puede llevar su propio
+hash: los sube la persona al cerrar cada sesión (10.3).
 
 **Salida.** La última línea es siempre:
 
@@ -372,13 +406,13 @@ si ha habido un error: argumentos, CLI no encontrado, sesión de Claude caducada
 o respuesta sin cabecera válida. En `verificacion menores`, el script exige
 además que `menores` sea cero para dar `APROBADO`.
 
-**Modelo del revisor.** Fijado en el script, no el que tenga la cuenta por
-defecto (que era Sonnet 5.5): **Opus 5.5 con esfuerzo medio** (`--model
+**Modelo del revisor.** Fijado en la configuración, no el que tenga la cuenta
+por defecto (que era Sonnet 5.5): **Opus 5.5 con esfuerzo medio** (`--model
 claude-opus-5-5 --effort medium`), en todas las revisiones. Decidido el
-2026-11-01. Tras las primeras fases se valorará un reparto mixto: Opus en
-puntos de control y cierres de fase, y Sonnet en las verificaciones, que solo
-miran unos commits concretos. Se cambia en las constantes `MODELO` y `ESFUERZO`
-del script.
+2026-11-01 y mantenido en toda la V2. Si el consumo pesa, la alternativa es un
+reparto mixto: Opus en puntos de control y cierres de fase, y Sonnet en las
+verificaciones, que solo miran unos commits concretos. Se cambia en
+`revisor.modelo` y `revisor.esfuerzo` de `flujo.config.json`.
 
 **Sin sesiones guardadas.** Se lanza con `--no-session-persistence`: cada
 revisión es de usar y tirar, y lo que queda de ella es el informe. Por eso no
@@ -394,16 +428,22 @@ independencia frente al constructor.
 `--permission-prompts none`: todo lo que no está permitido se deniega sin
 preguntar.
 
-- **Permitido:** `Read`, `Grep`, `Glob`; de git, `log`, `show`, `diff`, `status`,
-  `ls-files`, `ls-tree`, `blame`, `branch`, `rev-parse` y `check-ignore`;
-  `pnpm lint`, las pruebas y el typecheck de `api` y `web`; de Prisma, `validate`,
-  `migrate status` y `migrate diff`; `psql`; `docker compose ps`; y
-  `ls`, `head`, `tail`, `wc`, `sort`, `uniq` y `grep`.
+- **Permitido, común a cualquier proyecto:** `Read`, `Grep`, `Glob`; de git,
+  `log`, `show`, `diff`, `status`, `ls-files`, `ls-tree`, `blame`, `branch`,
+  `rev-parse` y `check-ignore`; y `ls`, `head`, `tail`, `wc`, `sort`, `uniq` y
+  `grep`.
+- **Permitido, del proyecto:** los comandos de `proyecto.autocomprobacion` (en
+  este proyecto, `pnpm lint` y el typecheck y las pruebas de `api` y `web`) y
+  los de `proyecto.comandosRevisor` (`psql`, `docker compose ps` y, de Prisma,
+  `validate`, `migrate status` y `migrate diff`).
 - **Prohibido expresamente:** `Edit`, `Write` y `NotebookEdit`.
 
 El revisor **no escribe ningún fichero**: su respuesta final es el informe, y es
-el script quien lo guarda. Las listas están en `HERRAMIENTAS_PERMITIDAS` y
-`HERRAMIENTAS_PROHIBIDAS`, al principio del script.
+el script quien lo guarda. La lista común y la de prohibidos están en
+`HERRAMIENTAS_PERMITIDAS` y `HERRAMIENTAS_PROHIBIDAS`, al principio del script.
+**La autocomprobación tiene una sola fuente:** el constructor la pasa, el
+revisor la pasa y el script la permite, desde la misma lista de la
+configuración.
 
 ---
 
@@ -413,7 +453,7 @@ el script quien lo guarda. Las listas están en `HERRAMIENTAS_PERMITIDAS` y
 |---|---|---|---|
 | **Bloqueante** | Incumple la constitución o un requisito, y no se puede construir encima | Se corrige antes de seguir | Sí, verificación |
 | **Corregir antes de la siguiente fase** | Defecto real | Se corrige dentro del ciclo | Sí, verificación |
-| **Menor** | Estilo, nombres o detalles sin efecto | Va al registro `menores-V2.md` y se corrige en la sesión 12, al final de la versión | Sí, una sola: `verificacion menores` |
+| **Menor** | Estilo, nombres o detalles sin efecto | Va al registro de menores y se corrige en la sesión de menores, al final de la versión | Sí, una sola: `verificacion menores` |
 
 Si un menor no puede esperar al final, la persona puede pedir adelantarlo con
 `/corregir-informe`.
@@ -426,8 +466,10 @@ El constructor trabaja solo **salvo** en estos casos, en los que para y pregunta
 
 | Parada | Por qué |
 |---|---|
-| Antes del `prisma migrate reset` de T110 | Borra la base local; exige un sí expreso (`AGENTS.md`) |
-| Cualquier otro reset que proponga Prisma | Nunca se ejecuta; se explica la derivación |
+| Antes de cualquier comando que borre datos (en la V2, el `prisma migrate reset` de T110) | Exige un sí expreso (`AGENTS.md`) |
+| Un reset que proponga una herramienta por su cuenta | Nunca se ejecuta; se explica la derivación |
+| Las paradas propias de una sesión | Las indica el `sesiones.md` de la versión |
+| Un cambio en el contrato o en otro documento de la versión | El constructor no los adapta a su código: decide la persona (en la V2 pasó con los límites de los códigos de categoría) |
 | Algo no especificado, o documentos que se contradicen | Principio VIII: decide la persona y se actualiza `spec.md` antes del código |
 | Discrepancia con un hallazgo del revisor | Ni se corrige a medias ni se ignora |
 | El revisor devuelve `ERROR` | Se relanza una vez como mucho; después, se avisa |
@@ -443,8 +485,9 @@ El constructor trabaja solo **salvo** en estos casos, en los que para y pregunta
 - **Claude Code CLI** instalado y con la sesión iniciada. Si caduca:
   `& "$env:USERPROFILE\.local\bin\claude.exe"`, luego `/login` y `/exit`. No
   hace falta que esté en el PATH: el script lo llama por su ruta completa.
-- **Antigravity** con el proyecto abierto como espacio de trabajo. Al escribir
-  `/` deben aparecer `construir-sesion` y `corregir-informe`.
+- **El constructor** con el proyecto abierto como espacio de trabajo y las
+  skills de `.agents/skills/` visibles. En OpenCode, `opencode.json` le deniega
+  las tres skills del revisor, que también vería en `.claude/skills/`.
 - **Docker** con la base local en marcha: `docker compose up -d`.
 - **La variable `SWC_NATIVE_BINDING_CACHE`** en tu usuario de Windows, apuntando
   a `C:\Users\Usuario\.swc-cache` (apartado 13). Sin ella, `pnpm --filter api
@@ -453,23 +496,10 @@ El constructor trabaja solo **salvo** en estos casos, en los que para y pregunta
 
 ### 10.2 · Arrancar una sesión
 
-En Antigravity, `/construir-sesion <N>`, una sesión cada vez y con contexto
-limpio, en este orden:
-
-| Sesión | Tareas | Fase | Puntos de control | Cierra fase |
-|---|---|---|---|---|
-| 1 | T110–T122 | 8 | T115 | No |
-| 2 | T123–T132 | 8 | T126 | Sí |
-| 3 | T133–T138 | 9 | — | No |
-| 4 | T139–T144 | 9 | — | Sí |
-| 5 | T145–T151 | 10 | T146 | Sí |
-| 6 | T152–T157 | 11 | T154 | No |
-| 7 | T158–T163 | 11 | T161, T163 | Sí |
-| 8 | T164–T169 | 12 | — | No |
-| 9 | T170–T174 | 12 | — | Sí |
-| 10 | T175–T181 | 13 | — | Sí |
-| 11 | T182–T191 | 14 | T182 | Sí |
-| 12 | Registro de menores | — | — | Cierra la V2 |
+Pide al constructor la sesión `<N>` con la skill `construir-sesion`, una sesión
+cada vez, con contexto limpio y **un solo constructor a la vez**: dos agentes
+sobre el mismo repositorio se pisan los cambios. El orden de las sesiones está
+en la `guia.md` de la versión (en la V2, `flujo-desarrollo/versiones/V2/guia.md`).
 
 Una revisión puede tardar de diez a cuarenta minutos, y una sesión con punto de
 control y cierre de fase puede encadenar varias. Es normal.
@@ -478,36 +508,21 @@ control y cierre de fase puede encadenar varias. Es normal.
 
 Lee el resumen del constructor y los menores pendientes. Además:
 
-- **Sesión 1:**
-  - que la rama `dev` de Neon sigue intacta y el `.env` apunta a la base local;
-  - que `prisma studio` muestra `f_movimiento`, `d_icono` con 34 filas y
-    `d_categoria` con 222, y que ya no existe `d_sexo`;
-  - que insertar un gasto con una categoría de ingreso falla;
-  - que `git diff` de las doce migraciones de la V1 sale vacío.
-- **Sesión 2:**
-  - que puedes registrarte, entrar, dar de alta un gasto, verlo, abrirlo,
-    editarlo y borrarlo como en la V1;
-  - que la dirección del detalle lleva un UUID;
-  - que el registro y el perfil ya no piden el sexo.
-- **Sesión 4:**
-  - que puedes registrar un ingreso y el balance cambia;
-  - que, con más gastos que ingresos, el balance sale con `−` y sin rojo;
-  - que una cuenta nueva ve «Sin movimientos», y una con movimientos antiguos
-    pero ninguno este mes, no.
-- **Sesión 5:**
-  - que la lista carga sola al bajar, sin botón;
-  - que un día repartido en dos bloques sale en una sola tarjeta.
-- **Sesión 9:**
-  - que puedes crear una categoría con subcategorías en un solo formulario y
-    usarla;
-  - que eliminar una con movimientos ofrece pasarlos a otra o desactivarla;
-  - que una desactivada sigue saliendo en sus movimientos.
+- **Pasa tú la autocomprobación** (`proyecto.autocomprobacion`), con los
+  servidores de desarrollo cerrados: una prueba que funciona solo porque tienes
+  la API arrancada es un defecto (en la V2, M-48).
+- **Mira el historial de la sesión**: un commit por tarea con su identificador,
+  sin casillas marcadas ni documentos de la versión cambiados sin pedirlo.
+- **Sube los informes y el registro de menores** que haya dejado la sesión, en
+  un commit propio: `flujo: informes y registro de la sesión <N>`.
+- Las comprobaciones propias de cada sesión, en la `guia.md` de la versión.
 
 ### 10.4 · Situaciones
 
 | Situación | Qué hacer |
 |---|---|
-| La sesión se interrumpe | Relanza `/construir-sesion <N>`: mira `git log` y sigue desde la primera tarea sin hacer |
+| La sesión se interrumpe | Relanza la sesión `<N>`: mira `git log` y sigue desde la primera tarea sin hacer |
+| Cambias de constructor a mitad de una sesión | Para el anterior antes de lanzar el nuevo, revisa qué ha dejado sin commit y descarta o termina eso primero (en la V2, la sesión 11) |
 | El constructor pregunta algo no especificado | Decide tú, actualiza `spec.md` **antes** y dile que continúe |
 | El constructor discrepa de un hallazgo | Lee el informe y decide. Si el revisor tiene razón, `/corregir-informe`; si no, díselo al constructor para que siga |
 | El revisor reporta algo ya decidido en `research.md` | Es un falso positivo. Díselo al constructor para que no lo corrija |
@@ -518,17 +533,16 @@ Lee el resumen del constructor y los menores pendientes. Además:
 
 ### 10.5 · Lo que no delegues
 
-1. **El reset de T110**: que va contra la base local, una sola vez y después de
-   tu sí.
+1. **Cualquier comando que borre datos**: que va contra la base que toca, y
+   después de tu sí.
 2. **Que `.env` no está en ningún commit**: `git log --all --full-history -- .env`
    debe salir vacío.
-3. **Los criterios de terminación de las siete tareas de control.**
-4. **Que las pruebas pasan de verdad**: `pnpm --filter api test` y
-   `pnpm --filter web test`, ejecutadas por ti.
-5. **Las pantallas a 360 px y 1280 px**, sobre todo las nuevas.
-6. **El registro de menores**: échale un vistazo al cerrar cada fase, por si
-   alguno no es tan menor y conviene adelantarlo. Al final, que la sesión 12
-   lo deja sin ninguna fila «Pendiente».
+3. **Los criterios de terminación de las tareas de control.**
+4. **Que la autocomprobación pasa de verdad**, ejecutada por ti.
+5. **El registro de menores**: échale un vistazo al cerrar cada fase, por si
+   alguno no es tan menor y conviene adelantarlo. Al final, que la sesión de
+   menores lo deja sin ninguna fila «Pendiente».
+6. Lo propio de la versión, en su `guia.md`.
 
 ---
 
@@ -550,11 +564,17 @@ Después viene el cuerpo en Markdown con las instrucciones. Junto al `SKILL.md`
 puede haber ficheros de apoyo (`references/`, `scripts/`…) a los que el cuerpo
 remite.
 
-| | Antigravity | Claude Code |
+| | Constructor (Antigravity, OpenCode) | Revisor (Claude Code) |
 |---|---|---|
 | Carpeta del proyecto | `.agents/skills/<nombre>/` | `.claude/skills/<nombre>/` |
-| Argumentos | No documentados: el agente los lee del mensaje tras `/<nombre>` | `$ARGUMENTS` en el cuerpo |
-| Invocación | `/<nombre>` en el chat | `/<nombre> <argumentos>`, también con `claude -p` |
+| Argumentos | No documentados: el agente los lee del mensaje | `$ARGUMENTS` en el cuerpo |
+| Invocación | `/<nombre>` en Antigravity; en OpenCode, pidiendo que use la skill | `/<nombre> <argumentos>`, también con `claude -p` |
+
+**Lo genérico no nombra la versión.** Una skill, el script o un fichero de
+`revisor/` no llevan escritos rutas, fases, tareas ni comandos del proyecto:
+remiten a la clave de `flujo.config.json` o al fichero de
+`versiones/<versión>/` que corresponda. Un ejemplo con un identificador
+concreto vale, siempre que se lea como ejemplo.
 
 **Reglas al modificar:**
 
@@ -566,26 +586,38 @@ remite.
   las funciones `leerCabecera` y `hallazgosMenores` del script. Si no, el
   constructor dejará de entender los veredictos o los menores dejarán de llegar
   al registro.
-- **Si cambias los tipos de revisión o los puntos de control**, cambia a la vez
-  las listas `FASES` y `CONTROLES` del script, la skill del revisor
-  correspondiente y `references/sesiones.md`.
-- Después de cambiar una skill de Antigravity, comprueba que sigue apareciendo
-  con `/`. Las de Claude se pueden probar a mano antes de dejarlas al script.
+- **Si cambias las fases o los puntos de control**, cambia a la vez
+  `version.fases` o `version.controles` de la configuración, el `sesiones.md`
+  de la versión y, si tienen comprobaciones propias, `fases.md` o
+  `controles.md`.
+- **Si cambias la autocomprobación**, cámbiala solo en
+  `proyecto.autocomprobacion`: el constructor, el revisor y los permisos la
+  toman de ahí.
+- Después de cambiar una skill del constructor, comprueba que el agente la
+  sigue viendo. Las de Claude se pueden probar a mano antes de dejarlas al
+  script.
 
 ### 11.2 · Ampliar o recortar los permisos del revisor
 
-Edita `HERRAMIENTAS_PERMITIDAS` en `revisar.mjs`. Usa el formato de reglas de
-Claude Code: `Bash(<prefijo>:*)` para un comando y sus argumentos. Añade solo
-comandos que lean. Si en un informe aparece «comando denegado» en lo que no se
-ha podido comprobar, es la señal de que falta alguno.
+Un comando del proyecto va en `proyecto.comandosRevisor` de la configuración, o
+en `proyecto.autocomprobacion` si también lo pasa el constructor; el script lo
+convierte en la regla `Bash(<comando>:*)` de Claude Code. Los comunes a
+cualquier proyecto (git, `ls`, `grep`…) están en `HERRAMIENTAS_PERMITIDAS` del
+script. Añade solo comandos que lean. Si en un informe aparece «comando
+denegado» en lo que no se ha podido comprobar, es la señal de que falta alguno.
 
 ### 11.3 · Probar un cambio sin gastar una revisión real
 
-El ensayo en seco del 2026-11-01 sirve de modelo:
-`node flujo-desarrollo/revisar.mjs control T115` antes de que T115 exista. El
-revisor debe responder `CORREGIR` con un bloqueante («la tarea no existe»), y el
-script debe guardar el informe con la cabecera válida. Borra después el informe
-de prueba.
+**Primero, `--ensayo`.** Con cualquier orden, por ejemplo
+`node flujo-desarrollo/revisar.mjs fase 8 --ensayo`, el script muestra lo que
+lanzaría sin lanzarlo: versión, encargo, informe de destino, entorno y
+argumentos completos. Basta para un cambio de la configuración o del script.
+
+**Si cambian las skills**, hace falta una revisión real. El ensayo del
+2026-11-01 sirve de modelo: `node flujo-desarrollo/revisar.mjs control T115`
+antes de que T115 exista. El revisor debe responder `CORREGIR` con un
+bloqueante («la tarea no existe»), y el script debe guardar el informe con la
+cabecera válida. Borra después el informe de prueba.
 
 ---
 
@@ -608,23 +640,19 @@ de prueba.
    Empiezan con el aviso de que son **apoyo no vinculante** y que **se pueden
    borrar al cerrar la versión**. Los de la V2 sirven de modelo. Son la guía
    visual de lo que va a pasar, y la base de la que salen las skills.
-3. **Adaptar las skills y el script**, con la tabla de abajo.
-4. **Hacer el ensayo en seco** del apartado 11.3.
+3. **Crear la carpeta de la versión y activarla.** Lo genérico no se toca:
+   - crea `flujo-desarrollo/versiones/V<n>/` con `sesiones.md`, `fases.md`,
+     `controles.md` y `guia.md`, tomando los de la versión anterior como
+     modelo. Las paradas propias de la versión (como el reset de T110 de la V2)
+     van en la sesión que toque de `sesiones.md`;
+   - en `flujo.config.json`, cambia el apartado `version`: `id`, `specs`,
+     `informes`, `registroMenores`, `detalle`, `fases`, `controles` y
+     `sesionMenores`.
+
+   La carpeta de la versión anterior se conserva: es su historial y el modelo
+   de la siguiente.
+4. **Comprobarlo con `--ensayo`** (apartado 11.3) para cada tipo de revisión.
 5. Al cerrar la versión, los anexos se pueden borrar.
-
-Lo genérico se queda; lo que hay que adaptar en el paso 3 es:
-
-| Qué | Dónde |
-|---|---|
-| Carpeta de informes (`revisiones-v2`) | `INFORMES` en `revisar.mjs`, `formato-informe.md`, `corregir-informe` y `construir-sesion` §5 |
-| Registro de menores (`menores-V2.md`) | `REGISTRO_MENORES` y el título de `CABECERA_REGISTRO` en `revisar.mjs`, `construir-sesion` §5 y §8, `corregir-informe` y `sesiones.md` |
-| Sesión final de menores (la 12) | `construir-sesion` §8 y la tabla de `sesiones.md`, con el número que toque |
-| Fases y puntos de control | `FASES` y `CONTROLES` en `revisar.mjs`, `revisar-fase`, `revisar-control` y `sesiones.md` |
-| Rangos de cada fase | Tabla de `revisar-fase` |
-| Sesiones, documentos y notas críticas | `references/sesiones.md` entero |
-| Comprobaciones específicas de cada control | `revisar-control`, un apartado por tarea |
-| Añadidos por fase | `revisar-fase` |
-| Paradas propias de la versión (como el reset de T110) | «Cuándo parar» de `construir-sesion` |
 
 Las reglas de fondo están en `AGENTS.md` y `REVIEW.md`, que se adaptan a cada
 versión como parte de su planificación. El flujo no las duplica.
@@ -642,19 +670,19 @@ El flujo supone tres cosas del proyecto. Sin ellas no funciona tal cual:
 
 Pasos:
 
-1. Copia `flujo-desarrollo/revisar.mjs` y las cinco skills.
-2. Genera los anexos de apoyo, como en el paso 2 del 12.1.
-3. Adapta lo de la tabla del 12.1.
-4. Revisa la lista de comandos permitidos del revisor: lint, pruebas y acceso a
-   la base cambian de un proyecto a otro.
-5. Haz el ensayo en seco del 11.3.
+1. Copia lo genérico sin cambios: `flujo-desarrollo/revisar.mjs`,
+   `flujo-desarrollo/revisor/`, este README, las cinco skills y, si el
+   constructor es OpenCode, `opencode.json`.
+2. Escribe lo del proyecto: el apartado `proyecto` de `flujo.config.json`
+   (autocomprobación, comandos del revisor, conexión a la base y variables de
+   entorno) y `flujo-desarrollo/proyecto/entorno.md`.
+3. Genera los anexos de apoyo, como en el paso 2 del 12.1.
+4. Crea la carpeta de la versión y su apartado `version`, como en el paso 3 del
+   12.1.
+5. Compruébalo con `--ensayo` y con una revisión real de prueba (11.3).
 
-**Lo que hoy cuesta más al exportarlo.** Las fases, los rangos, los puntos de
-control y las rutas están escritos dentro del script y de las skills, así que
-hay que cambiarlos en varios sitios a la vez. Mejora pendiente: sacarlos a un
-fichero de configuración que lean el script y las skills. **Se hará al cerrar
-la V2 y antes de empezar la V3**, si el flujo ha funcionado. Está registrado en
-`specs/003-gastos-V3/pendientes-futuras-versiones.md` §2.
+Si el flujo llega a usarse en un segundo proyecto, lo genérico debería salir a
+un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 
 ---
 
@@ -662,10 +690,11 @@ la V2 y antes de empezar la V3**, si el flujo ha funcionado. Está registrado en
 
 | Riesgo | Situación |
 |---|---|
-| **Sin copia de seguridad** | Las cuatro carpetas del flujo y los anexos de apoyo están ignorados por git hasta probarlo. Si se pierde el disco o el repositorio, se pierden. Decidido el 2026-11-01: se versionarán tras un par de fases |
-| Antigravity es reciente y cambia | Los *workflows* dejaron de funcionar el 2026-10-19 y se sustituyeron por skills. La documentación y la comunidad dan rutas distintas para las globales, por eso se usan las del espacio de trabajo |
-| Aprobaciones de comandos en Antigravity | Hay informes de que la lista de comandos permitidos no siempre se respeta. En la prueba del 2026-11-01 el comando del revisor se ejecutó sin problemas |
-| Esperas largas | Una revisión puede tardar decenas de minutos. Probado con una corta; las largas se verán en la sesión 1 |
+| Cambio de constructor | En la V2 se pasó de Antigravity a OpenCode en la sesión 11, por agotar el límite de uso. Las skills sirvieron sin cambios porque las dos herramientas leen `.agents/skills/`. Dos constructores en marcha a la vez dejaron cambios a medias que rompieron pruebas: uno solo cada vez |
+| El constructor ve las skills del revisor | OpenCode lee también `.claude/skills/`. `opencode.json` le deniega `revisar-fase`, `revisar-control` y `verificar-arreglos`. El revisor solo se lanza con el script |
+| El constructor cambia documentos para que encajen | En la V2 marcó casillas de `tasks.md` y tocó el contrato sin preguntar. `construir-sesion` §2 lo prohíbe expresamente, y la persona lo revisa en el historial (10.3) |
+| Esperas largas | Una revisión tarda de diez a cuarenta minutos. Una sesión con control y cierre de fase puede encadenar varias |
+| Pruebas que dependen de servidores arrancados | Pasan en la máquina de la persona y fallan sin ellos. Por eso la autocomprobación de 10.3 se pasa con los servidores cerrados |
 | Caché de SWC rechazada | Desde el 2026-11-01, SWC (el compilador de las pruebas de la API) se niega a usar su caché por defecto, `C:\Users\Usuario\AppData\Local\swc`, porque `AppData\Local` concede control total a un identificador de entorno aislado (`S-1-15-3-…`). Tampoco acepta una carpeta dentro de `C:\Proyects`, donde «Usuarios autentificados» puede modificar. Sí acepta `C:\Users\Usuario\.swc-cache`. No se ha tocado ningún permiso de Windows; se resuelve con `SWC_NATIVE_BINDING_CACHE` |
 | Denegaciones silenciosas | En modo `dontAsk`, Claude Code deniega cualquier comando que expanda variables y puede denegar los compuestos. El revisor lo sabe por `entorno.md`. Si un informe dice que no pudo comprobar algo por un comando denegado, se amplía la lista o se ajusta `entorno.md` |
 | `psql` puede escribir | Los permisos no distinguen lectura de escritura dentro de `psql`. El revisor tiene la orden de envolver todo en `BEGIN … ROLLBACK`, y la base es local |
@@ -686,6 +715,7 @@ la V2 y antes de empezar la V3**, si el flujo ha funcionado. Está registrado en
 | 0.5.1 | 2026-11-01 | `entorno.md` y `formato-informe.md` salen de `revisar-fase/` a `flujo-desarrollo/revisor/`, porque son comunes a las tres skills del revisor |
 | 0.6.0 | 2026-11-02 | El revisor puede y debe pasar `pnpm --filter api typecheck` y `pnpm --filter web typecheck`. Hasta ahora se le denegaba, y Vitest no comprueba tipos: el bloqueante del control de T161, que impedía compilar la API, pasó lint y pruebas. `entorno.md` fija la gravedad (Bloqueante en `src/`, Menor en pruebas) y los errores ya registrados |
 | 0.7.0 | 2026-11-03 | La sesión 12 se divide en tres bloques por área (API, web de movimientos, web de categorías), cada uno en una conversación nueva, y solo el último lanza `verificacion menores`. Su autocomprobación incluye los dos typecheck, que deben salir sin errores. Las evidencias que pide un criterio van en `tasks.md` bajo su tarea, sin marcar la casilla. `opencode.json` local impide al constructor cargar las skills del revisor |
+| 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`c606f76`) y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar, y los informes y el registro los sube la persona. Resuelve el pendiente de V3 §2 |
 
 ---
 
@@ -697,9 +727,9 @@ skill que no aparece. Remiten a los mismos documentos que las skills.
 **Constructor, una sesión:**
 
 ```
-Lee AGENTS.md entero, specs/constitution.md y, en
-.agents/skills/construir-sesion/, el SKILL.md y la sesión <N> de
-references/sesiones.md. Sigue esas instrucciones al pie de la letra para la
+Lee AGENTS.md entero, specs/constitution.md, flujo-desarrollo/flujo.config.json,
+.agents/skills/construir-sesion/SKILL.md y la sesión <N> del sesiones.md de la
+carpeta version.detalle. Sigue esas instrucciones al pie de la letra para la
 sesión <N>.
 ```
 
@@ -715,9 +745,9 @@ Lee AGENTS.md y .agents/skills/corregir-informe/SKILL.md, y aplícalo al informe
 ```
 Lee REVIEW.md y .claude/skills/revisar-fase/SKILL.md, y revisa la fase <N>.
 Eres de solo lectura. Entrega el informe con el formato de
-flujo-desarrollo/revisor/formato-informe.md y guárdalo en
-specs/002-gastos-V2/revisiones-v2/revision-F<N>.md: es la única escritura que
-se te permite.
+flujo-desarrollo/revisor/formato-informe.md y guárdalo como revision-F<N>.md en
+la carpeta version.informes de flujo-desarrollo/flujo.config.json: es la única
+escritura que se te permite.
 ```
 
 Para un punto de control o una verificación, igual con `revisar-control` o

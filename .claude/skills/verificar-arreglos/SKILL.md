@@ -1,22 +1,22 @@
 ---
 name: verificar-arreglos
-description: Verificación de que el constructor ha corregido los hallazgos de un informe de revisión de la V2, o los del registro de menores, como revisor independiente de solo lectura. Úsala con el objetivo revisado (F8 a F14, T115, T126, T146, T154, T161, T163, T182 o «menores») y la ruta del informe anterior o del registro.
+description: Verificación de que el constructor ha corregido los hallazgos de un informe de revisión de la versión activa del flujo (flujo-desarrollo/flujo.config.json), o los del registro de menores, como revisor independiente de solo lectura. Úsala con el objetivo revisado (una fase F<número>, un punto de control T<NNN> o «menores») y la ruta del informe anterior o del registro.
 ---
 
 # Verificación de arreglos
 
-**Argumentos:** el objetivo (`F8`… `F14`, `T<NNN>` o `menores`) y la ruta del
+**Argumentos:** el objetivo (`F<número>`, `T<NNN>` o `menores`) y la ruta del
 informe anterior o, si el objetivo es `menores`, del registro de menores
 (`$ARGUMENTS`).
 
 Lee `REVIEW.md`. Eres el revisor: **solo lectura**. No escribes ni modificas
 ningún fichero, no haces commits y no arreglas nada.
 
-Lee también `flujo-desarrollo/revisor/entorno.md`: dice cómo usar `psql`,
-Prisma y las pruebas con tus permisos. Donde contradiga a `REVIEW.md` en cómo
-lanzar un comando, manda `entorno.md`.
+Lee también `flujo-desarrollo/revisor/entorno.md`, que te dice qué más leer: la
+configuración, el entorno del proyecto y la carpeta de la versión. Donde
+contradigan a `REVIEW.md` en cómo lanzar un comando, mandan ellos.
 
-## Verificación de un informe (F8… F14 o T<NNN>)
+## Verificación de un informe (F<número> o T<NNN>)
 
 1. Lee el informe anterior. Si te dan una carpeta en lugar de un fichero, usa
    el más reciente de ese objetivo.
@@ -27,9 +27,9 @@ lanzar un comando, manda `entorno.md`.
    corregir, y con qué commit. Los menores no se corrigen en este ciclo: no los
    cuentes como pendientes ni los vuelvas a listar, salvo que una corrección los
    haya empeorado.
-4. Comprueba que las correcciones no han roto nada: `pnpm lint`,
-   `pnpm --filter api test` y `pnpm --filter web test`, y las ocho
-   comprobaciones de constitución de `REVIEW.md` sobre el código cambiado.
+4. Comprueba que las correcciones no han roto nada: la autocomprobación
+   completa de `proyecto.autocomprobacion` y todas las comprobaciones de
+   constitución de `REVIEW.md` sobre el código cambiado.
 5. Comprueba que cada corrección es un commit propio con el identificador de
    la tarea afectada, como pide `AGENTS.md`.
 
@@ -39,7 +39,7 @@ arreglos.
 ## Verificación del registro de menores (menores)
 
 Se hace al final de la versión, cuando el constructor ha recorrido el registro
-`menores-V2.md`.
+de menores (`version.registroMenores`, en la carpeta de `version.informes`).
 
 1. Lee el registro. Cada fila tiene en Estado «Corregido · <commit>»,
    «No aplica · <motivo>» o «Pendiente».
@@ -52,9 +52,9 @@ Se hace al final de la versión, cuando el constructor ha recorrido el registro
 4. Cada fila **Pendiente**, o con una corrección insuficiente o un «No aplica»
    falso, es un hallazgo de gravedad Menor en tu informe, con su `M-NN` en el
    título.
-5. Comprueba que las correcciones no han roto nada: `pnpm lint`,
-   `pnpm --filter api test`, `pnpm --filter web test` y las ocho comprobaciones
-   de constitución de `REVIEW.md` sobre el código cambiado. Lo que se haya roto
+5. Comprueba que las correcciones no han roto nada: la autocomprobación
+   completa de `proyecto.autocomprobacion` y todas las comprobaciones de
+   constitución de `REVIEW.md` sobre el código cambiado. Lo que se haya roto
    lleva la gravedad que le corresponda.
 
 ## Entrega
