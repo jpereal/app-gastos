@@ -178,20 +178,30 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
       }).not.toThrow();
     });
 
-    it('sin madre (nivel 1), rechaza si las subcategorías intentan crear un cuarto nivel', () => {
-      expect(() => {
+    it('indica la subcategoría que intenta crear un cuarto nivel', () => {
+      let error: unknown;
+      try {
         CategoriasReglas.validarProfundidad(1, [
           {
             dscCategoria: 'Nivel 2',
             subcategorias: [
               {
                 dscCategoria: 'Nivel 3',
-                subcategorias: [{ dscCategoria: 'Nivel 4' }],
+                subcategorias: [
+                  { dscCategoria: 'Nivel 4', subcategorias: [{ dscCategoria: 'Nivel 5' }] },
+                ],
               },
             ],
           },
         ]);
-      }).toThrowError(ErrorAplicacionException);
+      } catch (capturado) {
+        error = capturado;
+      }
+      expect(error).toBeInstanceOf(ErrorAplicacionException);
+      expect((error as ErrorAplicacionException).getResponse()).toEqual({
+        codigo: 'CATEGORIA_NO_VALIDA',
+        mensaje: 'La subcategoría «Nivel 4» (posición 1.1.1) no puede superar el nivel 3',
+      });
     });
 
     it('con madre de nivel 2 (la raíz queda en nivel 3), rechaza cualquier subcategoría', () => {

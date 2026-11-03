@@ -11,20 +11,21 @@ export function crearValidationPipe(): ValidationPipe {
     forbidNonWhitelisted: true,
     transform: true,
     exceptionFactory: (errors: ValidationError[]) => {
-      const formatearError = (err: ValidationError): string[] => {
+      const formatearError = (err: ValidationError, rutaPadre = ''): string[] => {
         const mensajes: string[] = [];
+        const ruta = rutaPadre ? `${rutaPadre}.${err.property}` : err.property;
         if (err.constraints) {
           for (const [clave, valor] of Object.entries(err.constraints)) {
             if (clave === 'whitelistValidation') {
               mensajes.push(`El campo '${err.property}' no está permitido`);
             } else {
-              mensajes.push(valor);
+              mensajes.push(ruta.includes('subcategorias.') ? `${ruta}: ${valor}` : valor);
             }
           }
         }
         if (err.children && err.children.length > 0) {
           for (const hijo of err.children) {
-            mensajes.push(...formatearError(hijo));
+            mensajes.push(...formatearError(hijo, ruta));
           }
         }
         return mensajes;

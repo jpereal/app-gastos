@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { BadRequestException } from '@nestjs/common';
+import type { ArgumentMetadata } from '@nestjs/common';
 import type { CategoriaPropia, CategoriaPropiaEntrada } from '@gastos/shared';
 
 import { CategoriasController } from './categorias.controller';
 import type { CategoriasService } from './categorias.service';
+import { CrearCategoriaPropiaDto } from './dto/crear-categoria-propia.dto';
+import { crearValidationPipe } from '../common/validation.pipe';
 
 describe('T155, T157, T158 y T161 · CategoriasController', () => {
   let controller: CategoriasController;
@@ -76,6 +80,33 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
 
     expect(resultado).toEqual(creadasMock);
     expect(serviceMock.crear).toHaveBeenCalledWith(idUser, entrada);
+  });
+
+  it('la validación de longitud identifica la posición de la subcategoría anidada', async () => {
+    const pipe = crearValidationPipe();
+    const metadata: ArgumentMetadata = {
+      type: 'body',
+      metatype: CrearCategoriaPropiaDto,
+      data: '',
+    };
+
+    let error: unknown;
+    try {
+      await pipe.transform({
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Raíz',
+        codIcono: 1,
+        subcategorias: [
+          { dscCategoria: 'Nivel 2', subcategorias: [{ dscCategoria: 'x'.repeat(61) }] },
+        ],
+      }, metadata);
+    } catch (capturado) {
+      error = capturado;
+    }
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    const respuesta = (error as BadRequestException).getResponse() as { message: string[] };
+    expect(respuesta.message.join('; ')).toContain('subcategorias.0.subcategorias.0.dscCategoria');
   });
 
   it('PATCH /categorias/propias/:codCategoria llama a actualizar con idUser, codCategoria y DTO', async () => {

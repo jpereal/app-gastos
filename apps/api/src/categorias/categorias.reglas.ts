@@ -90,33 +90,29 @@ export class CategoriasReglas {
   }
 
   /**
-   * Calcula la profundidad máxima de una lista de subcategorías a partir de un nivel inicial.
-   */
-  static calcularProfundidadMaxima(
-    nivelActual: number,
-    subs?: SubcategoriaEntrada[],
-  ): number {
-    let max = nivelActual;
-    if (subs && subs.length > 0) {
-      for (const s of subs) {
-        const profSub = this.calcularProfundidadMaxima(nivelActual + 1, s.subcategorias);
-        if (profSub > max) {
-          max = profSub;
-        }
-      }
-    }
-    return max;
-  }
-
-  /**
    * Valida la profundidad de la rama completa (RN-004, RF-157).
    */
   static validarProfundidad(nivelRaiz: number, subs?: SubcategoriaEntrada[]): void {
-    const profMaxima = this.calcularProfundidadMaxima(nivelRaiz, subs);
-    if (profMaxima > 3) {
+    const buscarSubcategoriaIlegal = (
+      nodos: SubcategoriaEntrada[] | undefined,
+      nivelPadre: number,
+      rutaPadre: number[],
+    ): { nombre: string; ruta: number[] } | null => {
+      if (!nodos) return null;
+      for (const [indice, nodo] of nodos.entries()) {
+        const ruta = [...rutaPadre, indice + 1];
+        if (nivelPadre + 1 > 3) return { nombre: nodo.dscCategoria, ruta };
+        const descendienteIlegal = buscarSubcategoriaIlegal(nodo.subcategorias, nivelPadre + 1, ruta);
+        if (descendienteIlegal) return descendienteIlegal;
+      }
+      return null;
+    };
+
+    const subcategoriaIlegal = buscarSubcategoriaIlegal(subs, nivelRaiz, []);
+    if (subcategoriaIlegal) {
       throw new ErrorAplicacionException(
         'CATEGORIA_NO_VALIDA',
-        'La rama no puede superar el nivel 3',
+        `La subcategoría «${subcategoriaIlegal.nombre}» (posición ${subcategoriaIlegal.ruta.join('.')}) no puede superar el nivel 3`,
         HttpStatus.BAD_REQUEST,
       );
     }
