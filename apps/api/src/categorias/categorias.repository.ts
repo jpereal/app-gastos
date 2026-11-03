@@ -82,10 +82,13 @@ export class CategoriasTransaccional {
   async normalizarNombres(nombres: string[]): Promise<string[]> {
     if (nombres.length === 0) return [];
 
-    const valores = Prisma.join(nombres.map((nombre) => Prisma.sql`(${nombre})`));
+    const valores = Prisma.join(
+      nombres.map((nombre, pos) => Prisma.sql`(${pos}, ${nombre})`),
+    );
     const filas = await this.tx.$queryRaw<{ nombre_normalizado: string }[]>(Prisma.sql`
       SELECT f_unaccent(lower(nombres.valor)) AS nombre_normalizado
-      FROM (VALUES ${valores}) AS nombres(valor)
+      FROM (VALUES ${valores}) AS nombres(pos, valor)
+      ORDER BY nombres.pos
     `);
 
     return filas.map((fila) => fila.nombre_normalizado);

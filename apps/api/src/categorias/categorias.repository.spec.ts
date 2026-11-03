@@ -153,15 +153,28 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       });
     });
 
-    it('normalizarNombres usa f_unaccent(lower()) de PostgreSQL con parámetros', async () => {
-      txMock.$queryRaw.mockResolvedValue([{ nombre_normalizado: 'lodz' }]);
+    it('normalizarNombres conserva el orden de entrada usando f_unaccent(lower()) con parámetros', async () => {
+      txMock.$queryRaw.mockResolvedValue([
+        { nombre_normalizado: 'lodz' },
+        { nombre_normalizado: 'sao paulo' },
+        { nombre_normalizado: 'munchen' },
+      ]);
 
-      const nombres = await txRepo.normalizarNombres(['Łodz']);
+      const nombresEntrada = ['Łodz', 'São Paulo', 'München'];
+      const nombres = await txRepo.normalizarNombres(nombresEntrada);
 
-      expect(nombres).toEqual(['lodz']);
+      expect(nombres).toEqual(['lodz', 'sao paulo', 'munchen']);
       const [consulta] = txMock.$queryRaw.mock.calls[0];
       expect(consulta.sql).toContain('f_unaccent(lower(nombres.valor))');
-      expect(consulta.values).toContain('Łodz');
+      expect(consulta.sql).toContain('ORDER BY nombres.pos');
+      expect(consulta.values).toEqual([
+        0,
+        'Łodz',
+        1,
+        'São Paulo',
+        2,
+        'München',
+      ]);
     });
 
     it('existeIcono consulta el catálogo dentro de la transacción', async () => {
