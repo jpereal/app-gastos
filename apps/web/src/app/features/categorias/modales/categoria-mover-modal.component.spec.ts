@@ -190,6 +190,17 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
       const seccionIconos = el.querySelector('[data-testid="seccion-iconos-mover"]');
       expect(seccionIconos).toBeTruthy();
       expect(seccionIconos?.textContent).toContain('Elige un icono');
+      expect(component.codIconoSeleccionado()).toBeNull();
+      expect(
+        (el.querySelector('[data-testid="btn-guardar-mover"] button') as HTMLButtonElement).disabled,
+      ).toBe(true);
+
+      component.seleccionarIcono(5);
+      fixture.detectChanges();
+
+      expect(
+        (el.querySelector('[data-testid="btn-guardar-mover"] button') as HTMLButtonElement).disabled,
+      ).toBe(false);
     });
 
     it('envía el icono seleccionado al guardar cuando pasa a nivel 1', async () => {

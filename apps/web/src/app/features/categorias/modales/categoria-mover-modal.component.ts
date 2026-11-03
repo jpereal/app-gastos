@@ -52,14 +52,11 @@ export class CategoriaMoverModalComponent implements OnInit {
   /** Destino seleccionado: null para categoría principal (Nivel 1) */
   readonly codPadreSeleccionado = signal<number | null>(null);
   /** Icono seleccionado si pasa a nivel 1 */
-  readonly codIconoSeleccionado = signal<number>(1);
+  readonly codIconoSeleccionado = signal<number | null>(null);
 
   ngOnInit(): void {
     // Inicializar con la madre actual (o null)
     this.codPadreSeleccionado.set(this.categoria().codPadre);
-    if (this.categoria().codIcono) {
-      this.codIconoSeleccionado.set(this.categoria().codIcono!);
-    }
   }
 
   @HostListener('window:keydown.escape')
