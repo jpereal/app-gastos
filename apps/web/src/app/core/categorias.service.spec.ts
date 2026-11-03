@@ -214,6 +214,21 @@ describe('CategoriasService (T164, RF-170, RF-172, RF-175)', () => {
     expect(service.categoriasPropias().length).toBe(4);
   });
 
+  it('restablece el indicador al limpiar durante una carga en vuelo (M-50, T164)', async () => {
+    const promesa = service.cargarPropias();
+    const req = httpMock.expectOne('http://localhost:3000/api/categorias/propias');
+    expect(service.cargandoPropias()).toBe(true);
+
+    service.limpiar();
+    expect(service.cargandoPropias()).toBe(false);
+
+    req.flush(CATEGORIAS_PROPIAS_MOCK);
+    await promesa;
+
+    expect(service.cargandoPropias()).toBe(false);
+    expect(service.categoriasPropias()).toEqual([]);
+  });
+
   it('recarga las propias tras crear una categoría', async () => {
     const nueva = [CATEGORIAS_PROPIAS_MOCK[0]];
     const promesaCrear = service.crear({

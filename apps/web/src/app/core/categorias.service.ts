@@ -193,6 +193,7 @@ export class CategoriasService {
   limpiar(): void {
     ++this.generacionPropias;
     this.propiasInterno.set([]);
+    this.cargandoPropiasInterno.set(false);
     this.cargadasPropiasInterno = false;
     this.cargaPropiasEnVuelo = null;
     this.errorPropiasInterno.set(null);
