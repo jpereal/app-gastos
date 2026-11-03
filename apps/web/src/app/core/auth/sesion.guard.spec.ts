@@ -73,7 +73,7 @@ describe('sesionGuard (T057)', () => {
     expect(router.serializeUrl(resultado as UrlTree)).toBe('/login');
   });
 
-  it('permite acceder a /gastos cuando existe una sesión válida (RF-004)', async () => {
+  it('permite acceder a /movimientos cuando existe una sesión válida (RF-004)', async () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
     const fixture = TestBed.createComponent(App);
 
@@ -83,13 +83,13 @@ describe('sesionGuard (T057)', () => {
     expect(router.url).toBe('/movimientos');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cuentas claras');
 
-    // Drenar peticiones de inicialización de GastosStore lanzadas al montar DashboardComponent
+    // Drenar peticiones de inicialización de MovimientosStore lanzadas al montar DashboardComponent
     const peticionesGastos = httpMock.match((req) => req.url.includes('/movimientos'));
     peticionesGastos.forEach((req) => {
       if (req.request.url.includes('/resumen')) {
         req.flush({ codMoneda: 'EUR', periodos: [] });
       } else {
-        req.flush({ datos: [], total: 0, limite: 20, desplazamiento: 0 });
+        req.flush({ datos: [], siguienteCursor: null });
       }
     });
   });

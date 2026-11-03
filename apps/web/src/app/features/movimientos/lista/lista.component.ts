@@ -590,10 +590,6 @@ export class ListaComponent {
     void this.router.navigate(['/movimientos', codPublico]);
   }
 
-  cargarSiguienteBloque(): void {
-    void this.movimientosStore.cargarSiguienteBloque();
-  }
-
   descripcionCategoria(movimiento: Movimiento): string {
     return (
       movimiento.categoria.dscN3 ??
