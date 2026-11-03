@@ -32,13 +32,6 @@ export class CatalogosService {
   readonly monedas = this.monedasInterno.asReadonly();
   readonly categorias = this.categoriasInterno.asReadonly();
 
-  readonly categoriasGastos = computed<readonly Categoria[]>(() => {
-    return this.categoriasInterno().filter((c) => !c.tipoMovimiento || c.tipoMovimiento === 'gasto');
-  });
-
-  readonly categoriasIngresos = computed<readonly Categoria[]>(() => {
-    return this.categoriasInterno().filter((c) => c.tipoMovimiento === 'ingreso');
-  });
   readonly cargados = this.cargadosInterno.asReadonly();
   readonly errorCarga = this.errorCargaInterno.asReadonly();
 
