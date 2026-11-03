@@ -64,8 +64,8 @@ describe('ListaRepository (T146, RF-050 a RF-053, RF-067, D-20)', () => {
     expect(cursorDecodificado.c).toBe(vigesimo.createdAt);
 
     // Sin desplazamiento ni total
-    expect((resultado as Record<string, unknown>)['total']).toBeUndefined();
-    expect((resultado as Record<string, unknown>)['desplazamiento']).toBeUndefined();
+    expect(Object.hasOwn(resultado, 'total')).toBe(false);
+    expect(Object.hasOwn(resultado, 'desplazamiento')).toBe(false);
 
     // Verificación del SQL emitido
     const llamada = prismaMock.$queryRaw.mock.calls[0];
