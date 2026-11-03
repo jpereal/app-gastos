@@ -19,15 +19,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
-import { debeMostrarError } from '../../../shared/validacion';
-
-function validarTextoNoVacio(control: AbstractControl): { required: true } | null {
-  const val = control.value;
-  if (typeof val === 'string' && val.length > 0 && val.trim().length === 0) {
-    return { required: true };
-  }
-  return null;
-}
+import { debeMostrarError, validarCampoNoVacio } from '../../../shared/validacion';
 
 /**
  * Modal para renombrar una categoría propia (T170, RF-160, RN-016).
@@ -66,7 +58,7 @@ export class CategoriaRenombrarModalComponent implements OnInit {
   readonly form = new FormGroup({
     dscCategoria: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(60), validarTextoNoVacio],
+      validators: [validarCampoNoVacio, Validators.maxLength(60)],
     }),
   });
 

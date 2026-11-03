@@ -1,9 +1,13 @@
 import { signal } from '@angular/core';
-import type { AbstractControl } from '@angular/forms';
+import type { AbstractControl, ValidationErrors } from '@angular/forms';
 
 /** Un valor está vacío si es nulo, indefinido o solo tiene espacios (BU-010). */
 export function campoVacio(valor: unknown): boolean {
   return valor === null || valor === undefined || String(valor).trim().length === 0;
+}
+
+export function validarCampoNoVacio(control: AbstractControl): ValidationErrors | null {
+  return campoVacio(control.value) ? { required: true } : null;
 }
 
 /** Último resultado «visible» de cada aviso (por control y clave) mientras el campo no tenía el foco. */
