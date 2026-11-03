@@ -437,16 +437,22 @@ paths:
           description: Código de categoría de primer nivel
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
         - name: categoria_n2
           in: query
           description: Código de categoría de segundo nivel
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
         - name: categoria_n3
           in: query
           description: Código de categoría de tercer nivel
           schema:
             type: integer
+            minimum: 1
+            maximum: 2147483647
         - name: desde
           in: query
           description: Fecha mínima, inclusive

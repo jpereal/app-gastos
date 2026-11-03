@@ -324,6 +324,9 @@ describe('MovimientosController', () => {
     });
 
     it('rechaza códigos de categoría fuera del rango de enteros de PostgreSQL', async () => {
+      await expect(pipe.transform({ categoria_n1: '-1' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ categoria_n2: '-1' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ categoria_n3: '-1' }, metadata)).rejects.toThrow(BadRequestException);
       await expect(pipe.transform({ categoria_n1: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
       await expect(pipe.transform({ categoria_n2: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
       await expect(pipe.transform({ categoria_n3: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
