@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { HttpStatus } from '@nestjs/common';
 import type { CategoriaPropiaEntrada } from '@gastos/shared';
 
-import { CategoriasReglas, normalizarNombre } from './categorias.reglas';
+import { CategoriasReglas } from './categorias.reglas';
 import type { CategoriasTransaccional } from './categorias.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 
@@ -10,6 +10,7 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
   let txRepoMock: {
     buscarMadre: ReturnType<typeof vi.fn>;
     listarNombresHermanas: ReturnType<typeof vi.fn>;
+    normalizarNombres: ReturnType<typeof vi.fn>;
     contarPorTipo: ReturnType<typeof vi.fn>;
   };
 
@@ -17,18 +18,14 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
     txRepoMock = {
       buscarMadre: vi.fn(),
       listarNombresHermanas: vi.fn(),
+      normalizarNombres: vi.fn().mockImplementation(async (nombres: string[]) =>
+        nombres.map((nombre) => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()),
+      ),
       contarPorTipo: vi.fn(),
     };
   });
 
   describe('1. Regla de nombres repetidos entre hermanas (RN-016)', () => {
-    it('normalizarNombre elimina mayúsculas, acentos y espacios sobrantes', () => {
-      expect(normalizarNombre('  Café  ')).toBe('cafe');
-      expect(normalizarNombre('Alimentación')).toBe('alimentacion');
-      expect(normalizarNombre('PERFUMERÍA')).toBe('perfumeria');
-      expect(normalizarNombre('restaurante')).toBe('restaurante');
-    });
-
     it('rechaza si el nombre coincide exactamente con una hermana existente', async () => {
       txRepoMock.listarNombresHermanas.mockResolvedValue(['Vivienda', 'Transporte']);
 
@@ -61,6 +58,21 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
       });
     });
 
+    it('compara con la normalización de PostgreSQL, incluidos caracteres transliterados', async () => {
+      txRepoMock.listarNombresHermanas.mockResolvedValue(['Lodz']);
+      txRepoMock.normalizarNombres.mockResolvedValue(['lodz', 'lodz']);
+
+      await expect(
+        CategoriasReglas.validarNombreHermana(
+          txRepoMock as unknown as CategoriasTransaccional,
+          null,
+          'gasto',
+          'Łodz',
+        ),
+      ).rejects.toMatchObject({ response: { codigo: 'NOMBRE_REPETIDO' } });
+      expect(txRepoMock.normalizarNombres).toHaveBeenCalledWith(['Łodz', 'Lodz']);
+    });
+
     it('permite el nombre si coincide con una de otra rama (distinta madre)', async () => {
       // En la rama codPadre = 20 no hay ninguna hermana con ese nombre
       txRepoMock.listarNombresHermanas.mockResolvedValue(['Ocio']);
@@ -75,13 +87,18 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
       ).resolves.toBeUndefined();
     });
 
-    it('rechaza si dos subcategorías hermanas en la misma petición tienen el mismo nombre', () => {
-      expect(() => {
-        CategoriasReglas.validarNombresHermanasLocales([
+    it('rechaza si dos subcategorías hermanas en la misma petición tienen el mismo nombre', async () => {
+      txRepoMock.normalizarNombres.mockResolvedValue(['comida', 'comida']);
+
+      await expect(
+        CategoriasReglas.validarNombresHermanasLocales(
+          txRepoMock as unknown as CategoriasTransaccional,
+          [
           { dscCategoria: 'Comida' },
           { dscCategoria: 'comida' },
-        ]);
-      }).toThrowError(ErrorAplicacionException);
+          ],
+        ),
+      ).rejects.toThrowError(ErrorAplicacionException);
     });
   });
 

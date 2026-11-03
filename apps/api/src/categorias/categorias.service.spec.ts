@@ -13,6 +13,7 @@ describe('T155 y T157 · CategoriasService', () => {
   let txRepoMock: {
     buscarMadre: ReturnType<typeof vi.fn>;
     listarNombresHermanas: ReturnType<typeof vi.fn>;
+    normalizarNombres: ReturnType<typeof vi.fn>;
     contarPorTipo: ReturnType<typeof vi.fn>;
     crearCategoria: ReturnType<typeof vi.fn>;
     buscarPropia: ReturnType<typeof vi.fn>;
@@ -30,6 +31,9 @@ describe('T155 y T157 · CategoriasService', () => {
     txRepoMock = {
       buscarMadre: vi.fn(),
       listarNombresHermanas: vi.fn().mockResolvedValue([]),
+      normalizarNombres: vi.fn().mockImplementation(async (nombres: string[]) =>
+        nombres.map((nombre) => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()),
+      ),
       contarPorTipo: vi.fn().mockResolvedValue(0),
       crearCategoria: vi.fn(),
       buscarPropia: vi.fn(),

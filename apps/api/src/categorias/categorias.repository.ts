@@ -79,6 +79,18 @@ export class CategoriasTransaccional {
     return filas.map((f) => f.dscCategoria);
   }
 
+  async normalizarNombres(nombres: string[]): Promise<string[]> {
+    if (nombres.length === 0) return [];
+
+    const valores = Prisma.join(nombres.map((nombre) => Prisma.sql`(${nombre})`));
+    const filas = await this.tx.$queryRaw<{ nombre_normalizado: string }[]>(Prisma.sql`
+      SELECT f_unaccent(lower(nombres.valor)) AS nombre_normalizado
+      FROM (VALUES ${valores}) AS nombres(valor)
+    `);
+
+    return filas.map((fila) => fila.nombre_normalizado);
+  }
+
   /**
    * Inserta una categoría propia para el usuario bloqueado.
    */

@@ -11,6 +11,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
   let repository: CategoriasRepository;
   let txMock: {
     $executeRaw: ReturnType<typeof vi.fn>;
+    $queryRaw: ReturnType<typeof vi.fn>;
     categoria: {
       count: ReturnType<typeof vi.fn>;
       findFirst: ReturnType<typeof vi.fn>;
@@ -34,6 +35,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
   beforeEach(() => {
     txMock = {
       $executeRaw: vi.fn().mockResolvedValue(1),
+      $queryRaw: vi.fn(),
       categoria: {
         count: vi.fn(),
         findFirst: vi.fn(),
@@ -147,6 +149,17 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
         },
         select: { dscCategoria: true },
       });
+    });
+
+    it('normalizarNombres usa f_unaccent(lower()) de PostgreSQL con parámetros', async () => {
+      txMock.$queryRaw.mockResolvedValue([{ nombre_normalizado: 'lodz' }]);
+
+      const nombres = await txRepo.normalizarNombres(['Łodz']);
+
+      expect(nombres).toEqual(['lodz']);
+      const [consulta] = txMock.$queryRaw.mock.calls[0];
+      expect(consulta.sql).toContain('f_unaccent(lower(nombres.valor))');
+      expect(consulta.values).toContain('Łodz');
     });
 
     it('crearCategoria asocia automáticamente la categoría al usuario bloqueado', async () => {

@@ -5,17 +5,6 @@ import { ErrorAplicacionException } from '../common/error.filter';
 import type { CategoriasTransaccional } from './categorias.repository';
 
 /**
- * Normaliza un nombre para comparar hermanas sin mayúsculas ni acentos (RN-016).
- */
-export function normalizarNombre(nombre: string): string {
-  return nombre
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
-/**
  * Reglas de negocio del árbol de categorías (RN-004, RN-016, RN-017, RF-156, RF-176).
  * No importa Prisma: solo trabaja sobre la clase transaccional o estructuras en memoria.
  */
@@ -171,9 +160,13 @@ export class CategoriasReglas {
     codCategoriaExcluir?: number,
   ): Promise<void> {
     const hermanasDb = await txRepo.listarNombresHermanas(codPadre, tipoMovimiento, codCategoriaExcluir);
-    const nombreNorm = normalizarNombre(dscCategoria);
+    const nombresNormalizados = await txRepo.normalizarNombres([
+      dscCategoria.trim(),
+      ...hermanasDb,
+    ]);
 
-    const choca = hermanasDb.some((h) => normalizarNombre(h) === nombreNorm);
+    const nombreNorm = nombresNormalizados[0];
+    const choca = nombresNormalizados.slice(1).includes(nombreNorm);
     if (choca) {
       throw new ErrorAplicacionException(
         'NOMBRE_REPETIDO',
@@ -186,19 +179,30 @@ export class CategoriasReglas {
   /**
    * Valida que una lista de subcategorías hermanas no tenga nombres repetidos entre sí.
    */
-  static validarNombresHermanasLocales(subs?: SubcategoriaEntrada[]): void {
-    if (!subs || subs.length <= 1) return;
-    const vistos = new Set<string>();
-    for (const s of subs) {
-      const norm = normalizarNombre(s.dscCategoria);
-      if (vistos.has(norm)) {
-        throw new ErrorAplicacionException(
-          'NOMBRE_REPETIDO',
-          `Ya existe una categoría «${s.dscCategoria}» en ese mismo lugar`,
-          HttpStatus.CONFLICT,
-        );
+  static async validarNombresHermanasLocales(
+    txRepo: CategoriasTransaccional,
+    subs?: SubcategoriaEntrada[],
+  ): Promise<void> {
+    if (!subs || subs.length === 0) return;
+    if (subs.length > 1) {
+      const vistos = new Set<string>();
+      const nombresNormalizados = await txRepo.normalizarNombres(
+        subs.map((sub) => sub.dscCategoria.trim()),
+      );
+      for (const [indice, s] of subs.entries()) {
+        const norm = nombresNormalizados[indice];
+        if (vistos.has(norm)) {
+          throw new ErrorAplicacionException(
+            'NOMBRE_REPETIDO',
+            `Ya existe una categoría «${s.dscCategoria}» en ese mismo lugar`,
+            HttpStatus.CONFLICT,
+          );
+        }
+        vistos.add(norm);
       }
-      vistos.add(norm);
+    }
+    for (const sub of subs) {
+      await this.validarNombresHermanasLocales(txRepo, sub.subcategorias);
     }
   }
 
@@ -235,16 +239,7 @@ export class CategoriasReglas {
     );
 
     // 6. Validar subcategorías recursivamente
-    const validarSubarbol = (
-      subs?: SubcategoriaEntrada[],
-    ) => {
-      if (!subs) return;
-      this.validarNombresHermanasLocales(subs);
-      for (const sub of subs) {
-        validarSubarbol(sub.subcategorias);
-      }
-    };
-    validarSubarbol(entrada.subcategorias);
+    await this.validarNombresHermanasLocales(txRepo, entrada.subcategorias);
 
     return { codPadre, nivelRaiz };
   }
