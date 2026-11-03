@@ -11,6 +11,7 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
     buscarMadre: ReturnType<typeof vi.fn>;
     listarNombresHermanas: ReturnType<typeof vi.fn>;
     normalizarNombres: ReturnType<typeof vi.fn>;
+    existeIcono: ReturnType<typeof vi.fn>;
     contarPorTipo: ReturnType<typeof vi.fn>;
   };
 
@@ -21,6 +22,7 @@ describe('T156 · Reglas de una rama (RN-004, RN-016, RN-017, RF-156, RF-176)', 
       normalizarNombres: vi.fn().mockImplementation(async (nombres: string[]) =>
         nombres.map((nombre) => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()),
       ),
+      existeIcono: vi.fn().mockResolvedValue(true),
       contarPorTipo: vi.fn(),
     };
   });

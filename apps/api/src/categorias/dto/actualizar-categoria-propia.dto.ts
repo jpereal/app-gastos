@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Max,
   ValidateIf,
 } from 'class-validator';
 import type { CategoriaPropiaActualizacion } from '@gastos/shared';
@@ -23,11 +24,13 @@ export class ActualizarCategoriaPropiaDto implements CategoriaPropiaActualizacio
   @IsOptional()
   @ValidateIf((_, val) => val !== null)
   @IsInt({ message: 'El código de la categoría madre debe ser un número entero o null' })
+  @Max(2_147_483_647, { message: 'El código de la categoría madre supera el límite permitido' })
   codPadre?: number | null;
 
   @IsOptional()
   @ValidateIf((_, val) => val !== null)
   @IsInt({ message: 'El código de icono debe ser un número entero o null' })
+  @Max(2_147_483_647, { message: 'El código de icono supera el límite permitido' })
   codIcono?: number | null;
 
   @IsOptional()

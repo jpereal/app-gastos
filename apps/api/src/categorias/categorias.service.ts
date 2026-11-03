@@ -174,6 +174,7 @@ export class CategoriasService {
               );
             }
             nuevoCodIcono = entrada.codIcono;
+            await CategoriasReglas.validarIconoExistente(txRepo, nuevoCodIcono);
           } else {
             // Ya era nivel 1: no se permite cambiar el icono sin mover (H-02)
             if (entrada.codIcono !== undefined) {

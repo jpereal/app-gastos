@@ -14,6 +14,7 @@ describe('T155 y T157 · CategoriasService', () => {
     buscarMadre: ReturnType<typeof vi.fn>;
     listarNombresHermanas: ReturnType<typeof vi.fn>;
     normalizarNombres: ReturnType<typeof vi.fn>;
+    existeIcono: ReturnType<typeof vi.fn>;
     contarPorTipo: ReturnType<typeof vi.fn>;
     crearCategoria: ReturnType<typeof vi.fn>;
     buscarPropia: ReturnType<typeof vi.fn>;
@@ -34,6 +35,7 @@ describe('T155 y T157 · CategoriasService', () => {
       normalizarNombres: vi.fn().mockImplementation(async (nombres: string[]) =>
         nombres.map((nombre) => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()),
       ),
+      existeIcono: vi.fn().mockResolvedValue(true),
       contarPorTipo: vi.fn().mockResolvedValue(0),
       crearCategoria: vi.fn(),
       buscarPropia: vi.fn(),
@@ -143,6 +145,21 @@ describe('T155 y T157 · CategoriasService', () => {
         },
       });
 
+      expect(txRepoMock.crearCategoria).not.toHaveBeenCalled();
+    });
+
+    it('rechaza un icono que no existe antes de insertar la rama', async () => {
+      txRepoMock.existeIcono.mockResolvedValue(false);
+
+      await expect(
+        service.crear(idUser, {
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Mascotas',
+          codIcono: 999,
+        }),
+      ).rejects.toMatchObject({
+        response: { codigo: 'VALIDACION', mensaje: 'El código de icono no es válido' },
+      });
       expect(txRepoMock.crearCategoria).not.toHaveBeenCalled();
     });
   });
@@ -305,6 +322,42 @@ describe('T155 y T157 · CategoriasService', () => {
       expect(txRepoMock.actualizarCategoria).toHaveBeenCalledWith(codHija, {
         nivel: 2,
       });
+    });
+
+    it('rechaza al subir a nivel 1 un icono que no existe', async () => {
+      const codCategoria = 10000002;
+      txRepoMock.buscarPropia.mockResolvedValue({
+        codCategoria,
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Mover A Nivel 1',
+        codPadre: 10000001,
+        nivel: 2,
+        orden: 1000,
+        codIcono: null,
+        activo: true,
+      });
+      txRepoMock.obtenerRama.mockResolvedValue([
+        {
+          codCategoria,
+          codPadre: 10000001,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Mover A Nivel 1',
+          orden: 1000,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+      txRepoMock.existeIcono.mockResolvedValue(false);
+
+      await expect(
+        service.actualizar(idUser, codCategoria, { codPadre: null, codIcono: 999 }),
+      ).rejects.toMatchObject({
+        response: { codigo: 'VALIDACION', mensaje: 'El código de icono no es válido' },
+      });
+      expect(txRepoMock.actualizarCategoria).not.toHaveBeenCalled();
     });
 
     it('rechaza mover a nivel 1 sin codIcono', async () => {

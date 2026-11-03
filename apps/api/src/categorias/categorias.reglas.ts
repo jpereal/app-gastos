@@ -142,6 +142,19 @@ export class CategoriasReglas {
     }
   }
 
+  static async validarIconoExistente(
+    txRepo: CategoriasTransaccional,
+    codIcono: number,
+  ): Promise<void> {
+    if (!(await txRepo.existeIcono(codIcono))) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El código de icono no es válido',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
   /**
    * Valida la unicidad de nombres entre hermanas (RN-016, RF-158).
    * Compara sin distinguir mayúsculas ni acentos.
@@ -225,6 +238,9 @@ export class CategoriasReglas {
 
     // 4. Validar icono de la raíz
     this.validarIcono(nivelRaiz, entrada.codIcono);
+    if (nivelRaiz === 1 && entrada.codIcono !== null && entrada.codIcono !== undefined) {
+      await this.validarIconoExistente(txRepo, entrada.codIcono);
+    }
 
     // 5. Validar nombre de la raíz frente a hermanas existentes en BBDD
     await this.validarNombreHermana(

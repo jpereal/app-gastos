@@ -91,6 +91,14 @@ export class CategoriasTransaccional {
     return filas.map((fila) => fila.nombre_normalizado);
   }
 
+  async existeIcono(codIcono: number): Promise<boolean> {
+    const icono = await this.tx.icono.findUnique({
+      where: { codIcono },
+      select: { codIcono: true },
+    });
+    return icono !== null;
+  }
+
   /**
    * Inserta una categoría propia para el usuario bloqueado.
    */

@@ -20,6 +20,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       updateMany: ReturnType<typeof vi.fn>;
       deleteMany: ReturnType<typeof vi.fn>;
     };
+    icono: { findUnique: ReturnType<typeof vi.fn> };
   };
   let prismaMock: {
     $transaction: ReturnType<typeof vi.fn>;
@@ -44,6 +45,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
         updateMany: vi.fn(),
         deleteMany: vi.fn(),
       },
+      icono: { findUnique: vi.fn() },
     };
 
     prismaMock = {
@@ -160,6 +162,16 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
       const [consulta] = txMock.$queryRaw.mock.calls[0];
       expect(consulta.sql).toContain('f_unaccent(lower(nombres.valor))');
       expect(consulta.values).toContain('Łodz');
+    });
+
+    it('existeIcono consulta el catálogo dentro de la transacción', async () => {
+      txMock.icono.findUnique.mockResolvedValue({ codIcono: 7 });
+
+      await expect(txRepo.existeIcono(7)).resolves.toBe(true);
+      expect(txMock.icono.findUnique).toHaveBeenCalledWith({
+        where: { codIcono: 7 },
+        select: { codIcono: true },
+      });
     });
 
     it('crearCategoria asocia automáticamente la categoría al usuario bloqueado', async () => {

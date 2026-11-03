@@ -3,9 +3,11 @@ import { BadRequestException } from '@nestjs/common';
 import type { ArgumentMetadata } from '@nestjs/common';
 import type { CategoriaPropia, CategoriaPropiaEntrada } from '@gastos/shared';
 
-import { CategoriasController } from './categorias.controller';
+import { CategoriasController, ParseCodigoCategoriaPipe } from './categorias.controller';
 import type { CategoriasService } from './categorias.service';
 import { CrearCategoriaPropiaDto } from './dto/crear-categoria-propia.dto';
+import { ActualizarCategoriaPropiaDto } from './dto/actualizar-categoria-propia.dto';
+import { EliminarCategoriaPropiaDto } from './dto/eliminar-categoria-propia.dto';
 import { crearValidationPipe } from '../common/validation.pipe';
 
 describe('T155, T157, T158 y T161 · CategoriasController', () => {
@@ -107,6 +109,42 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
     expect(error).toBeInstanceOf(BadRequestException);
     const respuesta = (error as BadRequestException).getResponse() as { message: string[] };
     expect(respuesta.message.join('; ')).toContain('subcategorias.0.subcategorias.0.dscCategoria');
+  });
+
+  it('acota el código de ruta al rango de categorías propias y de PostgreSQL', async () => {
+    const pipe = new ParseCodigoCategoriaPipe();
+    const metadata: ArgumentMetadata = {
+      type: 'param',
+      metatype: Number,
+      data: 'codCategoria',
+    };
+
+    await expect(pipe.transform('10000000', metadata)).resolves.toBe(10000000);
+    await expect(pipe.transform('2147483647', metadata)).resolves.toBe(2147483647);
+    await expect(pipe.transform('9999999', metadata)).rejects.toThrow(BadRequestException);
+    await expect(pipe.transform('2147483648', metadata)).rejects.toThrow(BadRequestException);
+  });
+
+  it('rechaza códigos de categoría e icono fuera del rango entero de PostgreSQL en los cuerpos', async () => {
+    const pipe = crearValidationPipe();
+    const metadata = (metatype: NonNullable<ArgumentMetadata['metatype']>): ArgumentMetadata => ({
+      type: 'body',
+      metatype,
+      data: '',
+    });
+
+    await expect(
+      pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Raíz', codIcono: 2147483648 }, metadata(CrearCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ tipoMovimiento: 'gasto', dscCategoria: 'Hija', codPadre: 2147483648 }, metadata(CrearCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ codPadre: 2147483648 }, metadata(ActualizarCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      pipe.transform({ recategorizarEn: 2147483648 }, metadata(EliminarCategoriaPropiaDto)),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('PATCH /categorias/propias/:codCategoria llama a actualizar con idUser, codCategoria y DTO', async () => {
