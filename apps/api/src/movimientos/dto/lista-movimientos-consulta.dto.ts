@@ -42,16 +42,19 @@ export class ListaMovimientosConsultaDto implements MovimientosConsulta {
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'La categoría de nivel 1 debe ser un número entero' })
+  @Max(2_147_483_647, { message: 'La categoría de nivel 1 supera el límite permitido' })
   categoria_n1?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'La categoría de nivel 2 debe ser un número entero' })
+  @Max(2_147_483_647, { message: 'La categoría de nivel 2 supera el límite permitido' })
   categoria_n2?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'La categoría de nivel 3 debe ser un número entero' })
+  @Max(2_147_483_647, { message: 'La categoría de nivel 3 supera el límite permitido' })
   categoria_n3?: number;
 
   @IsOptional()

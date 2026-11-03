@@ -323,6 +323,12 @@ describe('MovimientosController', () => {
       await expect(pipe.transform({ categoria_n2: '12.34' }, metadata)).rejects.toThrow(BadRequestException);
     });
 
+    it('rechaza códigos de categoría fuera del rango de enteros de PostgreSQL', async () => {
+      await expect(pipe.transform({ categoria_n1: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ categoria_n2: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
+      await expect(pipe.transform({ categoria_n3: '2147483648' }, metadata)).rejects.toThrow(BadRequestException);
+    });
+
     it('rechaza fechas con formato diferente a AAAA-MM-DD o fechas de calendario inexistentes (H-04)', async () => {
       await expect(pipe.transform({ desde: '15/10/2026' }, metadata)).rejects.toThrow(BadRequestException);
       await expect(pipe.transform({ hasta: '2026-10' }, metadata)).rejects.toThrow(BadRequestException);
