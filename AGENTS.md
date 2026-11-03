@@ -97,7 +97,7 @@ Todo está en `specs/002-gastos-V2/`, salvo lo que se indica.
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión. Sin cambios en la V2 |
 | `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
 | `DESIGN.md` | Valores de diseño. En la raíz. Vinculante para el frontend; los cambios de la V2 están en su §12 y los iconos en su §10 |
-| `REVIEW.md` | **No es para ti.** Son las instrucciones del agente que revisa |
+| `REVIEW.md` | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
 28 decisiones (D-01 a D-28) están ahí con su alternativa descartada y su motivo.

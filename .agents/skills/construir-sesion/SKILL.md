@@ -74,7 +74,9 @@ quede aprobada sigues con la tarea siguiente.
 ## 4 · Al terminar el rango
 
 1. Autocomprobación: ejecuta, uno a uno, todos los comandos de
-   `proyecto.autocomprobacion`, y repasa la lista de la fase en `REVIEW.md`.
+   `proyecto.autocomprobacion`, y repasa la lista de tu fase en `REVIEW.md`.
+   **Es lo único de `REVIEW.md` que lees** (`AGENTS.md`, «Qué leer y cuándo»):
+   el resto son instrucciones del revisor.
    Corrige lo que encuentres antes de pasar a la revisión, cada arreglo en el
    commit de la tarea afectada.
 2. Si tu sesión **cierra fase**, lanza la revisión de fase (apartado 5) con
