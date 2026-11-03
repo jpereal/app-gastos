@@ -44,11 +44,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'gastos',
-    redirectTo: 'movimientos',
-    pathMatch: 'full',
-  },
-  {
     path: 'perfil',
     canActivate: [sesionGuard],
     loadComponent: () =>
