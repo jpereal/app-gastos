@@ -90,7 +90,7 @@
             maxlength="60"
             placeholder="Ej. Restaurantes y cafeterías"
             (input)="limpiarErrores()"
-            class="min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            class="min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
             data-testid="input-nombre"
           />
 
@@ -115,7 +115,7 @@
             id="codPadre"
             [value]="codPadreSeleccionado()"
             (change)="seleccionarMadre($any($event.target).value === '' ? null : +$any($event.target).value)"
-            class="min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            class="min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
             data-testid="select-madre"
           >
             <option [value]="''">Ninguna (categoría principal)</option>
@@ -234,7 +234,7 @@
                     maxlength="60"
                     placeholder="Nombre de la subcategoría"
                     (input)="limpiarErrores()"
-                    class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                    class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                     [attr.data-testid]="'input-subcategoria-' + i"
                   />
                   <button
@@ -270,7 +270,7 @@
                             maxlength="60"
                             placeholder="Nombre de la sub-subcategoría"
                             (input)="limpiarErrores()"
-                            class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-[#8c716c] text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                            class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                             [attr.data-testid]="'input-nieta-' + i + '-' + j"
                           />
                           <button
