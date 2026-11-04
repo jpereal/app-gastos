@@ -16,12 +16,15 @@
 // registro de menores de la misma carpeta, sin duplicar los que ya estén.
 // «registrar» hace solo ese paso sobre un informe ya guardado.
 //
+// Cada revisión deja además una línea en consumo.jsonl, en la misma carpeta:
+// modelo, duración, tokens, coste equivalente, tamaño revisado y hallazgos.
+//
 // Salida por consola, en la última línea:
 //   VEREDICTO=<APROBADO|CORREGIR|ERROR> BLOQUEANTES=n ANTES=n MENORES=n INFORME=<ruta>
 // Código de salida: 0 aprobado, 2 hay que corregir, 1 error.
 
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -259,9 +262,93 @@ if (tipo === 'fase') {
 }
 
 const destino = join(INFORMES, fichero);
+const CONSUMO = join(INFORMES, 'consumo.jsonl');
+
+// Tamaño de lo revisado, para comparar consumos entre revisiones de distinto
+// tamaño. Sale del rango de la cabecera: «T145-T151» (los commits cuyo mensaje
+// empieza por una tarea del rango) o «abc123…def456» (los commits entre dos).
+function tamanoRevisado(rango) {
+  const git = (...a) => {
+    const r = spawnSync('git', a, { cwd: REPOSITORIO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return r.status === 0 ? r.stdout : '';
+  };
+  let commits = [];
+  const tareas = rango?.match(/^T(\d+)\s*[-–]\s*T(\d+)$/);
+  const hashes = rango?.match(/^([0-9a-f]{7,40})\s*(?:…|\.\.\.?)\s*([0-9a-f]{7,40})$/);
+  if (tareas) {
+    const [desde, hasta] = [Number(tareas[1]), Number(tareas[2])];
+    commits = git('log', '--format=%H %s')
+      .split('\n')
+      .filter((l) => {
+        const t = l.match(/^\S+ T(\d+)\b/);
+        return t && Number(t[1]) >= desde && Number(t[1]) <= hasta;
+      })
+      .map((l) => l.split(' ')[0]);
+  } else if (hashes) {
+    commits = git('rev-list', `${hashes[1]}^..${hashes[2]}`).split('\n').filter(Boolean);
+  }
+  if (!commits.length) return null;
+  const ficheros = new Set();
+  let anadidas = 0;
+  let quitadas = 0;
+  for (const c of commits) {
+    for (const linea of git('show', '--numstat', '--format=', c).split('\n')) {
+      const [a, q, ruta] = linea.split('\t');
+      if (!ruta) continue;
+      ficheros.add(ruta);
+      anadidas += Number(a) || 0;
+      quitadas += Number(q) || 0;
+    }
+  }
+  return { commits: commits.length, ficheros: ficheros.size, anadidas, quitadas };
+}
+
+// Una línea por revisión en consumo.jsonl, en la carpeta de informes: tipo,
+// modelo, duración, tokens, coste equivalente, tamaño revisado y hallazgos.
+// Se anota también cuando el revisor falla, porque ese gasto también cuenta.
+function anotarConsumo(respuesta, cabecera) {
+  const tokens = { entrada: 0, salida: 0, cacheLeida: 0, cacheEscrita: 0 };
+  for (const uso of Object.values(respuesta?.modelUsage ?? {})) {
+    tokens.entrada += uso.inputTokens ?? 0;
+    tokens.salida += uso.outputTokens ?? 0;
+    tokens.cacheLeida += uso.cacheReadInputTokens ?? 0;
+    tokens.cacheEscrita += uso.cacheCreationInputTokens ?? 0;
+  }
+  const linea = {
+    fecha: new Date().toISOString(),
+    version: VERSION.id,
+    tipo,
+    objetivo: argumento,
+    informe: fichero,
+    modelo: MODELO,
+    esfuerzo: ESFUERZO,
+    duracionMin: respuesta?.duration_ms ? Math.round(respuesta.duration_ms / 6000) / 10 : null,
+    turnos: respuesta?.num_turns ?? null,
+    tokens,
+    costeUsd: respuesta?.total_cost_usd ?? null,
+    denegaciones: respuesta?.permission_denials?.length ?? null,
+    // Qué se denegó, abreviado: es lo que dice si falta un permiso.
+    denegados: (respuesta?.permission_denials ?? []).map((d) =>
+      `${d.tool_name}: ${String(d.tool_input?.command ?? d.tool_input?.file_path ?? JSON.stringify(d.tool_input ?? '')).slice(0, 120)}`,
+    ),
+    veredicto: cabecera?.veredicto ?? 'ERROR',
+    hallazgos: cabecera
+      ? { bloqueantes: Number(cabecera.bloqueantes), antes: Number(cabecera.antes_siguiente_fase), menores: Number(cabecera.menores) }
+      : null,
+    rango: cabecera?.rango ?? null,
+    tamano: tamanoRevisado(cabecera?.rango),
+  };
+  appendFileSync(CONSUMO, `${JSON.stringify(linea)}\n`, 'utf8');
+  console.error(
+    `Consumo: ${linea.duracionMin ?? '?'} min, ${linea.turnos ?? '?'} turnos, ` +
+      `${tokens.entrada + tokens.cacheLeida + tokens.cacheEscrita} tokens de entrada, ${tokens.salida} de salida, ` +
+      `${linea.costeUsd ?? '?'} USD equivalentes (${CONSUMO})`,
+  );
+}
+
 const argumentos = [
   '-p', prompt,
-  '--output-format', 'text',
+  '--output-format', 'json',
   '--model', MODELO,
   '--effort', ESFUERZO,
   '--permission-mode', 'dontAsk',
@@ -282,6 +369,9 @@ if (ENSAYO) {
   console.log(`CLAUDE=${CLAUDE} EXISTE=${existsSync(CLAUDE)}`);
   console.log(`PGHOST=${entorno.PGHOST ?? '-'} PGDATABASE=${entorno.PGDATABASE ?? '-'}`);
   for (const nombre of Object.keys(PROYECTO.variablesEntorno ?? {})) console.log(`${nombre}=${entorno[nombre]}`);
+  const rango = tipo === 'fase' ? VERSION.fases[argumento] : tipo === 'control' ? `${argumento}-${argumento}` : null;
+  console.log(`CONSUMO=${CONSUMO}`);
+  if (rango) console.log(`TAMANO=${rango} ${JSON.stringify(tamanoRevisado(rango))}`);
   console.log(`ARGUMENTOS=${JSON.stringify(argumentos.slice(2))}`);
   process.exit(0);
 }
@@ -304,8 +394,17 @@ proceso.stdout.on('data', (d) => { salida += d; });
 proceso.stderr.on('data', (d) => { errores += d; });
 
 proceso.on('close', (codigo) => {
-  const texto = recortarInforme(salida.trim());
-  const cabecera = leerCabecera(texto);
+  // Con --output-format json, la salida es un único objeto: el informe va en
+  // «result» y el consumo en el resto de campos.
+  let respuesta = null;
+  try {
+    respuesta = JSON.parse(salida);
+  } catch {
+    respuesta = null;
+  }
+  const texto = recortarInforme(String(respuesta?.result ?? salida).trim());
+  const cabecera = respuesta?.is_error ? null : leerCabecera(texto);
+  anotarConsumo(respuesta, cabecera);
 
   if (codigo !== 0 || !cabecera) {
     const invalido = destino.replace(/\.md$/, '.invalido.md');

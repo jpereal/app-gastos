@@ -1,7 +1,7 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.8.0
-**Fecha:** 2026-11-03
+**Versión:** 0.9.0
+**Fecha:** 2026-11-04
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
 dos constructores. Versionado en git desde el cierre de la V2, salvo los
 informes del revisor, que se quedan en local. El registro de menores sí se
@@ -381,7 +381,9 @@ cambio de la configuración sin gastar una revisión (apartado 11.3).
    en la verificación de menores. La clave de cada uno es objetivo más número
    de hallazgo (`F8·H-03`), así que un menor que se repite en una verificación
    no se anota dos veces.
-8. Escribe una línea final fija.
+8. Anota el consumo de la revisión en `consumo.jsonl`, también si ha fallado
+   (apartado 15.1).
+9. Escribe una línea final fija.
 
 **Cómo lanzar comandos en ese entorno.** Lo explica al revisor
 `flujo-desarrollo/revisor/entorno.md`, que leen las tres skills, junto con el
@@ -420,10 +422,9 @@ además que `menores` sea cero para dar `APROBADO`.
 **Modelo del revisor.** Fijado en la configuración, no el que tenga la cuenta
 por defecto (que era Sonnet 5.5): **Opus 5.5 con esfuerzo medio** (`--model
 claude-opus-5-5 --effort medium`), en todas las revisiones. Decidido el
-2026-11-01 y mantenido en toda la V2. Si el consumo pesa, la alternativa es un
-reparto mixto: Opus en puntos de control y cierres de fase, y Sonnet en las
-verificaciones, que solo miran unos commits concretos. Se cambia en
-`revisor.modelo` y `revisor.esfuerzo` de `flujo.config.json`.
+2026-11-01 y mantenido en toda la V2. Se cambia en `revisor.modelo` y
+`revisor.esfuerzo` de `flujo.config.json`. El reparto por tipo de revisión es
+la primera mejora prevista para la V3 (apartado 15).
 
 **Sin sesiones guardadas.** Se lanza con `--no-session-persistence`: cada
 revisión es de usar y tirar, y lo que queda de ella es el informe. Por eso no
@@ -660,6 +661,9 @@ cabecera válida. Borra después el informe de prueba.
      `informes`, `registroMenores`, `detalle`, `fases`, `controles` y
      `sesionMenores`.
 
+   Anota también en qué etapa de la medición del apartado 15.2 empieza la
+   versión.
+
    La carpeta de la versión anterior se conserva: es su historial y el modelo
    de la siguiente.
 4. **Comprobarlo con `--ensayo`** (apartado 11.3) para cada tipo de revisión.
@@ -710,7 +714,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | Caché de SWC rechazada | Desde el 2026-11-01, SWC (el compilador de las pruebas de la API) se niega a usar su caché por defecto, `C:\Users\Usuario\AppData\Local\swc`, porque `AppData\Local` concede control total a un identificador de entorno aislado (`S-1-15-3-…`). Tampoco acepta una carpeta dentro de `C:\Proyects`, donde «Usuarios autentificados» puede modificar. Sí acepta `C:\Users\Usuario\.swc-cache`. No se ha tocado ningún permiso de Windows; se resuelve con `SWC_NATIVE_BINDING_CACHE` |
 | Denegaciones silenciosas | En modo `dontAsk`, Claude Code deniega cualquier comando que expanda variables y puede denegar los compuestos. El revisor lo sabe por `entorno.md`. Si un informe dice que no pudo comprobar algo por un comando denegado, se amplía la lista o se ajusta `entorno.md` |
 | `psql` puede escribir | Los permisos no distinguen lectura de escritura dentro de `psql`. El revisor tiene la orden de envolver todo en `BEGIN … ROLLBACK`, y la base es local |
-| Coste | Cada revisión es una ejecución completa de Claude Code con Opus 5.5, que consume bastante más límite de uso que Sonnet. El tope de dos rondas acota el máximo por revisión. Si el consumo pesa, el paso siguiente es el reparto mixto (apartado 7) |
+| Coste | Cada revisión es una ejecución completa de Claude Code; con Opus 5.5 consume bastante más límite de uso que con Sonnet. El tope de dos rondas acota el máximo por revisión. Medido el 2026-11-04 sobre la V2 cerrada: un control de cinco commits, 8,4 min, 40 turnos y 1,6 millones de tokens de entrada, casi todos de caché que se reenvía en cada turno. Lo que más pesa es el número de turnos. Las mejoras y su medición, en el apartado 15 |
 | Mismo criterio de gravedad | Si el revisor sobreclasifica, el ciclo se alarga; si infraclasifica, algo grave pasa como menor. Por eso los menores se revisan al cerrar fase (10.5) |
 
 ---
@@ -728,6 +732,119 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.6.0 | 2026-11-02 | El revisor puede y debe pasar `pnpm --filter api typecheck` y `pnpm --filter web typecheck`. Hasta ahora se le denegaba, y Vitest no comprueba tipos: el bloqueante del control de T161, que impedía compilar la API, pasó lint y pruebas. `entorno.md` fija la gravedad (Bloqueante en `src/`, Menor en pruebas) y los errores ya registrados |
 | 0.7.0 | 2026-11-03 | La sesión 12 se divide en tres bloques por área (API, web de movimientos, web de categorías), cada uno en una conversación nueva, y solo el último lanza `verificacion menores`. Su autocomprobación incluye los dos typecheck, que deben salir sin errores. Las evidencias que pide un criterio van en `tasks.md` bajo su tarea, sin marcar la casilla. `opencode.json` local impide al constructor cargar las skills del revisor |
 | 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes del revisor, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. El registro de menores se versiona y lo sube la persona al cerrar cada sesión. Resuelve el pendiente de V3 §2 |
+| 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
+
+---
+
+## 15 · Mejoras previstas y medición
+
+**Por qué.** El revisor es la parte cara del flujo: cada revisión es una
+ejecución completa de Opus 5.5. En la V2 hubo unas treinta, de diez a cuarenta
+minutos cada una. El constructor puede usar modelos pequeños y baratos; el
+revisor no se ha medido nunca. Decidido el 2026-11-04: medir durante la V3 con
+desarrollo real, no sobre la V2 cerrada. Una revisión de código ya revisado
+tarda la cuarta parte y daría una línea base engañosa.
+
+### 15.1 · Cómo se mide
+
+Desde la versión 0.9.0, el script deja una línea por revisión en
+`consumo.jsonl`, en la carpeta de `version.informes` (ignorada por git como los
+informes). Cada línea lleva:
+
+| Campo | Qué es |
+|---|---|
+| `tipo`, `objetivo`, `informe` | Qué se ha revisado |
+| `modelo`, `esfuerzo` | Con qué |
+| `duracionMin`, `turnos` | Cuánto ha tardado y cuántas idas y vueltas con las herramientas |
+| `tokens` | `entrada`, `salida`, `cacheLeida` y `cacheEscrita`, sumados de todos los modelos que haya usado |
+| `costeUsd` | Coste equivalente según el CLI. Con suscripción no se paga, pero sirve para comparar |
+| `denegaciones` | Comandos que el revisor intentó y se le denegaron |
+| `veredicto`, `hallazgos` | El resultado, con los hallazgos por gravedad |
+| `rango`, `tamano` | Lo revisado: `commits`, `ficheros`, líneas `anadidas` y `quitadas`, calculados del rango de la cabecera |
+
+Se anota también cuando el revisor falla, porque ese gasto también cuenta.
+`--ensayo` muestra el tamaño de una fase o de un control antes de lanzarlo.
+
+**Cómo comparar.** Las fases no se parecen entre sí, así que los tokens a secas
+engañan. Se comparan **tokens por commit** o **por cada cien líneas cambiadas**,
+dentro del mismo tipo de revisión. Y la calidad, por los hallazgos: si tras un
+cambio los controles dejan de encontrar cosas y el cierre de fase encuentra más,
+algo se les está escapando a los controles.
+
+### 15.2 · Las mejoras, en orden
+
+**Una cada vez**, durante una o dos fases, para saber qué ha ahorrado cada una
+y qué ha empeorado la calidad, si algo lo hace. Al empezar cada fase de la V3 se
+mira en qué etapa estamos; la etapa que toca se anota en `versiones/V3/`.
+
+| Etapa | Qué se aplica | Qué se mira |
+|---|---|---|
+| 0 · Línea base | Nada, solo la medición. La primera fase de la V3, con sus controles | El consumo por tipo de revisión |
+| 1 · Modelo por tipo | Ver 15.3, mejora 1 | Si baja el consumo y si los controles y verificaciones con Sonnet siguen encontrando lo que importa |
+| 2 · Autocomprobación en el script | Mejora 2 | Tokens y tiempo por revisión, y cuántas revisiones evita el corte |
+| 3 · Menos revisiones duplicadas | Mejora 3 | Cuántas se evitan, y que la revisión de fase siga encontrando lo de los controles |
+| 4 · Informes cortos | Mejora 4 | Tokens de salida |
+
+Si una etapa empeora la calidad, se deshace o se ajusta antes de pasar a la
+siguiente.
+
+### 15.3 · Qué cambia cada mejora
+
+**1 · Modelo y esfuerzo por tipo de revisión.**
+- `flujo.config.json`: `revisor.modelo` y `revisor.esfuerzo` pasan a ser uno
+  por tipo (`fase`, `control`, `controlCritico`, `verificacion`, `menores`), y
+  `version.controlesCriticos` lista los controles que siguen con el modelo
+  fuerte (en la V2 habrían sido T115, T154 y T182: migración del árbol,
+  bloqueo y aislamiento).
+- `revisar.mjs`: elige modelo y esfuerzo según el tipo y el objetivo; `--ensayo`
+  los muestra.
+- Reparto inicial propuesto: Opus con esfuerzo medio en fases y controles
+  críticos; Sonnet con esfuerzo medio en los demás controles; Sonnet con
+  esfuerzo bajo en verificaciones y en `menores`.
+
+**2 · El script pasa la autocomprobación.**
+- `revisar.mjs`: antes de lanzar al revisor ejecuta `proyecto.autocomprobacion`
+  y guarda, de cada comando, el código de salida y el resumen final en
+  `autocomprobacion-<objetivo>.txt`, junto al informe; en una fase añade el
+  `git log --oneline` de su rango. Pasa la ruta al revisor en el encargo
+  (`/revisar-fase 10 <ruta>`).
+- Las tres skills del revisor y `revisor/entorno.md`: leer ese fichero en lugar
+  de relanzar los comandos, salvo uno concreto para ver un fallo con detalle
+  (por eso siguen permitidos).
+- **Corte si falla:** si la autocomprobación no pasa, el script no lanza al
+  revisor y sale con un código nuevo. `construir-sesion` §5: el constructor la
+  arregla y relanza, sin contar ronda.
+
+**3 · Menos revisiones duplicadas.**
+- Un punto de control que es la última tarea de una sesión que cierra fase no
+  se revisa aparte: lo cubre la revisión de fase con su apartado de
+  `controles.md`. En la V2 habría evitado T163 y T182.
+- `construir-sesion` §3 y `revisar-fase`, y la marca en el `sesiones.md` de la
+  versión.
+- **Las verificaciones no se suprimen**, aunque los arreglos sean triviales: sin
+  revisor, el constructor se daría el visto bueno a sí mismo. Se abaratan con la
+  mejora 1.
+
+**4 · Informes cortos.**
+- `formato-informe.md`: una línea por comprobación de constitución que se
+  cumple, con el detalle solo en las que no o en duda; la tabla de criterios,
+  con nota solo si no se cumple o se cumple a medias. La cabecera y los
+  hallazgos no cambian, porque los lee el script.
+
+**Fuera de las etapas.** La persona coordinadora (o el agente que la ayuda)
+no repite la autocomprobación ni la revisión: al cerrar una sesión lee el
+veredicto, el registro y el historial, y solo vuelve a pasar las pruebas si
+algo no cuadra (10.3). Esa coordinación puede ir con un modelo medio.
+
+### 15.4 · Descartado por ahora
+
+- **Revisor en un worktree** para que el constructor siga trabajando mientras
+  tanto: los dos comparten la base local y hay pruebas que crean y borran bases.
+  Haría falta una base aparte para el revisor.
+- **Otra herramienta para el revisor** (otro CLI u otra suscripción): el script
+  solo depende de la herramienta en el comando y en los permisos de solo
+  lectura, así que es posible. Se valorará con los datos de 15.1, comparando la
+  misma revisión con las dos.
 
 ---
 
