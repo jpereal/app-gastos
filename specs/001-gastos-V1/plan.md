@@ -435,7 +435,7 @@ se rehace.
 
 **Esta simplificación depende de RF-066.** Si en el futuro aparece un "guardar y
 añadir otro", una edición en línea o cualquier escritura que no fuerce la
-recarga, hay que revisar esta decisión. Queda anotado en el apartado 12.
+recarga, hay que revisar esta decisión. Queda anotado en el apartado 13.
 
 El orden determinista de RF-050 sí es imprescindible con o sin recarga, porque
 los dos bloques son dos consultas independientes:

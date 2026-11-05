@@ -8,7 +8,8 @@ pasan aquí, apartado 5; se elimina `specs/002-gastos-V2/deuda-heredada-V1.md`);
 apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 (hecha la separación del flujo de agentes y versionado su utillaje, y estructura
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
-de reconstrucción del esquema, apartado 2)
+de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
+`plan.md` §5, apartado 4)
 
 Inventario de lo que la V1 dejó fuera de alcance, aplazado o pendiente de
 revisar y que **no entra en el alcance acordado para la V2**. Se guarda aquí
@@ -115,8 +116,9 @@ decisión de especificación.
   despliegue). Se descartaron para la V1 el 2026-10-27, se aplazaron a la V2 el
   2026-10-29 y salieron de la V2 el 2026-10-31. Su descripción y lo que hará
   falta para cerrarlos están en el apartado 5.
-- **Errata en `plan.md` §5:** la nota sobre la paginación remite al «apartado
-  12», pero la deuda está en el §13.
+- **Errata en `plan.md` §5:** la nota sobre la paginación remitía al «apartado
+  12», pero la deuda está en el §13. **Hecho el 2026-11-05:** corregida la
+  referencia en `specs/001-gastos-V1/plan.md`.
 
 ---
 
