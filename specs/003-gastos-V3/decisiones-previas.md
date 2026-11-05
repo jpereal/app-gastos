@@ -6,7 +6,7 @@ técnicos de la V3
 **Fecha:** 2026-11-05
 **Documentos de referencia:** `specs/constitution.md`, `specs/002-gastos-V2/`
 (`spec.md`, `research.md`, `plan.md`), `DESIGN.md` y
-`specs/003-gastos-V3/pendientes-futuras-versiones.md`
+`specs/004-gastos-V4/pendientes-futuras-versiones.md`
 
 > **Qué es este documento.** Recoge las decisiones de producto tomadas por la
 > responsable del proyecto antes de redactar la especificación de la V3. **No
