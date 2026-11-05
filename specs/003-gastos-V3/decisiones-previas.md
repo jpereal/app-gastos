@@ -15,7 +15,7 @@ técnicos de la V3
 > `research.md`. Hasta entonces no se implementa nada a partir de aquí
 > (Principio VIII).
 >
-> Las decisiones continúan la numeración de la V2 (DP-52 en adelante). Las
+> Las decisiones continúan la numeración de la V2 (DP-52 a DP-70). Las
 > cuestiones abiertas del análisis (`CA-V3-01` a `CA-V3-19`) se resolvieron el
 > 2026-11-05; cada decisión cita la cuestión de la que sale.
 
@@ -74,6 +74,28 @@ Ambos vuelven a `pendientes-futuras-versiones.md`.
 - **DP-54 · Numeración** (CA-V3-02). Continúa la de la V2: decisiones desde
   DP-52, requisitos desde RF-177, reglas desde RN-023, decisiones técnicas desde
   D-29, tareas desde T192 y fases desde la 15.
+- **DP-70 · Los documentos de la V3 recogen solo lo que cambia** (2026-11-05).
+  - La V2 hizo documentos completos porque cambiaba casi todo. Copiarlos en
+    cada versión los vuelve intratables y caros de leer, y multiplica las
+    copias de un mismo requisito.
+  - Cada documento de la V3 declara su base, que es el de la V2. Lo que no
+    menciona sigue vigente tal como está en la V2. Donde dice algo, manda sobre
+    la V2.
+  - Un requisito modificado se reproduce entero, con su texto nuevo, de modo
+    que su texto vigente está completo en la versión más reciente que lo tocó.
+    Un retirado se lista tachado, con su motivo.
+  - `research.md` solo lleva las decisiones técnicas nuevas (D-29 en
+    adelante), y `plan.md` solo lo que cambia. `data-model.md` y `openapi.yaml`
+    no se crean en la V3 si no cambian. `DESIGN.md` sigue siendo uno solo, en
+    la raíz.
+  - `AGENTS.md` se actualiza antes de construir. La documentación de la V3 es
+    vinculante, y la de la V2 lo sigue siendo en lo que la V3 no cambia.
+  - Si en una versión futura hay que consultar tres o más documentos para
+    saber cómo funciona algo, se hace una versión consolidada. Se decide
+    entonces, no ahora.
+  - Sustituye a la respuesta «documentos completos» dada al empezar el
+    `spec.md` de la V3, que llegó a producir una copia completa descartada el
+    mismo día.
 
 ### 2.2 Infraestructura y deuda técnica
 
