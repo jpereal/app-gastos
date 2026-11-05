@@ -9,7 +9,16 @@ apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 (hecha la separación del flujo de agentes y versionado su utillaje, y estructura
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
 de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
-`plan.md` §5, apartado 4)
+`plan.md` §5, apartado 4; alcance de la V3)
+
+> **Alcance de la V3 (2026-11-05).** Entran en la V3, y salen de este inventario
+> cuando se cierren, siete puntos: la URL de la API fijada en el frontend, la
+> poda de utillaje en la imagen de la API, la observación humana de CE-001, la
+> estructura ARIA de la lista agrupada por día y la prueba intermitente de
+> reconstrucción del esquema (apartado 2), más EM-006 y EM-019 (apartado 5). Se
+> consideraron y **se aplazan de nuevo** la instalación como aplicación
+> (apartado 1) y las sondas de salud (apartado 2). Detalle en
+> `specs/003-gastos-V3/decisiones-previas.md`.
 
 Inventario de lo que la V1 dejó fuera de alcance, aplazado o pendiente de
 revisar y que **no entra en el alcance acordado para la V2**. Se guarda aquí
@@ -42,7 +51,7 @@ las que salen del alcance de la V2.
 | Recuperación de contraseña por correo | V2 | Exige un proveedor de correo; la V1 no es pública | Proveedor de correo sin elegir. Supabase se descartó aunque la resolvía (D-01) | `spec.md` §9, `research.md` D-01 y decisiones aplazadas, diagrama de flujo V1 |
 | Baja lógica de la cuenta con periodo de conservación | V2 | Simplificación de la V1 a baja definitiva | La columna `f_usuario.fecha_baja` existe y está inactiva (RN-011). Quedan tres decisiones de producto: plazo de conservación, proceso programado que borre al vencer, y qué ocurre si la persona vuelve a entrar o a registrarse con el mismo correo | `spec.md` RN-011, `research.md` D-15, `data-model.md` §5.1 |
 | Modificación del correo electrónico | V2 | Requiere verificar la nueva dirección | Depende de tener proveedor de correo, igual que la recuperación de contraseña | `spec.md` §9, RN-006 |
-| Instalación como aplicación en el dispositivo | V2 | No aporta a la lógica funcional | — | `spec.md` §9, `plan.md` §13 |
+| Instalación como aplicación en el dispositivo | V2 | No aporta a la lógica funcional. Considerada para la V3 y aplazada de nuevo el 2026-11-05 | Basta un manifiesto web con iconos y las etiquetas `<meta>` de iOS, sin service worker ni dependencias nuevas. Quedan por decidir el icono de la aplicación y si se ofrece un botón propio «Instalar». El service worker iría con el funcionamiento sin conexión | `spec.md` §9, `plan.md` §13 |
 | Varias monedas por persona y conversión de divisa | V2+ | Requiere servicio externo de tipos de cambio y definir cómo se suman los acumulados | Cada gasto guarda `cod_moneda` como fotografía histórica: no hay que tocar el esquema (D-08, RN-008). Los catálogos usan ISO 4217, que es lo que hablan los servicios externos (D-16). Servicio de tipos de cambio sin elegir | `spec.md` §9, RN-007, RN-008, `research.md` D-08 y D-16 |
 | Gastos e ingresos recurrentes | Previsto inicialmente en la V2; aplazado el 2026-10-27 | La V2 cambia la base de datos y el tratamiento de los importes con los ingresos; conviene abordarlo cuando ese modelo esté asentado. Exige además un proceso programado, que la V1 no tiene | Revisar **cuando la aplicación se vaya a publicar en internet**. Decisiones pendientes: cuándo se generan las ocurrencias, qué pasa al editar o borrar la plantilla, si se generan con carácter retroactivo y quién ejecuta el proceso programado en el despliegue | Decisión de alcance de la V2 |
 | Pulsación larga como atajo en la lista | V2/V3 | Comodidad; el menú de acciones ya lo cubre | — | `spec.md` §9, diagrama de flujo V1 |
@@ -63,7 +72,7 @@ Procedente de `plan.md` §13 y de `research.md`.
 |---|---|---|---|
 | Angular 21 fuera de soporte activo | Solo parches de seguridad desde junio de 2026, hasta junio de 2027. La migración a la 22 es `ng update`, sin cambio de arquitectura, y trae Signal Forms y Angular ARIA estables. `AGENTS.md` prohíbe hoy la actualización. La revisión prevista «antes de abrir la V2» se hizo el 2026-10-31: se mantiene la 21 durante la V2, que no se publica (DP-33) | **Antes de publicar la aplicación o al acercarse junio de 2027**, lo que ocurra antes | `specs/002-gastos-V2/research.md` D-11 (Revisión V2), `specs/002-gastos-V2/decisiones-previas.md` DP-33, `specs/002-gastos-V2/plan.md` §13 |
 | URL de la API fijada en el frontend | `API_BASE_URL` devuelve `'http://localhost:3000/api'`; la compilación estática servida por nginx no la recibe por entorno (H-12) | Antes de desplegar fuera del entorno local / V2 | `plan.md` §13 |
-| Sonda de salud | Se corrige en la V1 (EM-039, bloque 3): `/api/health` pasa a ser sonda de vida y `/api/health/ready` de disponibilidad, con `503` si la base falla. Queda pendiente configurarlas en el orquestador (vida para reinicios, disponibilidad para tráfico) | Arquitectura y orquestación en V2 | `plan.md` §13, `soluciones-EM-bloque-3.md` |
+| Sonda de salud | Se corrige en la V1 (EM-039, bloque 3): `/api/health` pasa a ser sonda de vida y `/api/health/ready` de disponibilidad, con `503` si la base falla. Queda pendiente configurarlas en el orquestador (vida para reinicios, disponibilidad para tráfico). Considerada para la V3 y aplazada de nuevo el 2026-11-05: sin despliegue no hay orquestador que las consulte. La disponibilidad solo hace `SELECT 1` y no detecta una base sin migrar (EM-024) | Junto con la estrategia de despliegue en Kubernetes y EM-024 | `plan.md` §13, `soluciones-EM-bloque-3.md` |
 | Poda de utillaje en la imagen de la API | El `Dockerfile` elimina a mano `prisma`, `typescript` y `@prisma/engines` tras `pnpm deploy --prod` (N-01) | Mantener la poda o migrar a empaquetado aislado en V2 | `plan.md` §13 |
 | Reset de la rama de desarrollo de Neon | La V2 cambia el esquema y rehace el catálogo con migraciones escritas para una base sin movimientos (DP-48 de la V2). En local se limpia con un `prisma migrate reset`; la rama de desarrollo de Neon sigue con el esquema de la V1 y necesitará el mismo reset, con confirmación expresa, antes de aplicarle las migraciones de la V2. Borra también los usuarios de prueba | **En la V3**, antes de desplegar la V2 o posterior sobre Neon | `specs/002-gastos-V2/decisiones-previas.md` DP-48 |
 | Principio de conservación de datos en las migraciones | La constitución exige migraciones versionadas (Principio VII), pero no que conserven los datos existentes. La V2 lo descarta a propósito: sus migraciones 13 y 16 fallan si hay movimientos y la base local se limpia con un reset (D-27), porque no hay usuarios reales. Revisada la constitución el 2026-10-31 (1.1.0), se decide no enmendarla todavía y plantear entonces un principio nuevo, del tipo «una migración nunca destruye ni reasigna datos de usuario sin una decisión expresa», que sería una versión MENOR | **Antes de la primera versión publicada**, junto con el reset de Neon y EM-024 | `specs/constitution.md` 1.1.0, `specs/002-gastos-V2/research.md` D-27 |
