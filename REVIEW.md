@@ -50,28 +50,59 @@ decide cómo resolverlo. Si la causa no es evidente, dilo en lugar de adivinar.
 
 ## Qué leer
 
-**Se está construyendo la V2.** Su documentación está en `specs/002-gastos-V2/`.
-La de `specs/001-gastos-v1/` es histórico. La constitución, común a todas las
-versiones, está en `specs/constitution.md`.
+**Se está construyendo la V3.** Su documentación está en `specs/003-gastos-V3/`.
+La V3 es pequeña: correcciones y mejoras detectadas por los usuarios de prueba,
+**sin cambios de base de datos ni de contrato**. La constitución, común a todas
+las versiones, está en `specs/constitution.md`.
 
-| Documento | Para qué |
-|---|---|
-| `specs/constitution.md` | **Siempre.** Nueve principios no negociables, comunes a todas las versiones |
-| `specs/002-gastos-V2/tasks.md` | Qué debía hacer cada commit y su criterio de terminación (T110–T191) |
-| `specs/002-gastos-V2/spec.md` | Los requisitos que cada tarea referencia |
-| `specs/002-gastos-V2/contracts/openapi.yaml` | El contrato de cada endpoint |
-| `specs/002-gastos-V2/data-model.md` | Para cualquier cosa que toque la base de datos |
-| `specs/002-gastos-V2/decisiones-previas.md` | El detalle de una decisión `DP-NN` citada por un requisito |
-| `CONVENTIONS.md` | Nomenclatura, estructura, estilo |
-| `DESIGN.md` | Valores de diseño, para el frontend. Los de la V2, en §10 y §12 |
-| `specs/002-gastos-V2/research.md` | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+**Los documentos de la V3 solo recogen lo que cambia** (DP-70). Cada uno declara
+como base el de la V2, en `specs/002-gastos-V2/`:
 
-**Ese último importa.** Las 28 decisiones de `research.md` (D-01 a D-28) llevan
-su alternativa descartada y su motivo. Señalar que «sería mejor usar X» cuando X
+- **Lo que la V3 no menciona sigue vigente tal como está en la V2.** Antes de
+  reportar algo como «sin requisito», búscalo también en el `spec.md` de la V2.
+- **Donde la V3 dice algo, manda sobre la V2.**
+- `data-model.md`, `contracts/openapi.yaml` y los catálogos JSON no tienen
+  versión V3: los vigentes son los de la V2.
+
+La de `specs/001-gastos-v1/` es histórico.
+
+| Documento | Dónde | Para qué |
+|---|---|---|
+| `specs/constitution.md` | Común | **Siempre.** Nueve principios no negociables, comunes a todas las versiones |
+| `tasks.md` | V3 | Qué debía hacer cada commit y su criterio de terminación (T192–T225) |
+| `spec.md` | V3, sobre la V2 | Los requisitos que cada tarea referencia. Primero la V3; para lo que no cambia, la V2 |
+| `plan.md` | V3, sobre la V2 | Dónde va cada cambio |
+| `contracts/openapi.yaml` | V2 | El contrato de cada endpoint. La V3 no lo cambia |
+| `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. La V3 no la cambia |
+| `decisiones-previas.md` | V3 (DP-52 a DP-70) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
+| `DESIGN.md` | Raíz | Valores de diseño, para el frontend. **Los de la V3, en §13**, con los textos exactos de la interfaz; los de la V2, en §10 y §12 |
+| `research.md` | V2 (D-01 a D-28) y V3 (D-29 a D-36) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+
+**Ese último importa.** Las 36 decisiones de `research.md` llevan su
+alternativa descartada y su motivo. Señalar que «sería mejor usar X» cuando X
 está documentado como descartado es ruido. Si tienes un argumento **nuevo**,
 dilo explícitamente como tal.
 
-**Decisiones de la V2 que parecen errores y no lo son:**
+**Decisiones de la V3 que parecen errores y no lo son:**
+
+- **CORS sigue configurado** con origen exacto, aunque con el proxy el
+  navegador ya no lo aplica (revisión de D-10). Se revisará al desplegar.
+- **`TRUST_PROXY` vale `1` solo en la composición completa** (D-29, D-30). En
+  desarrollo sigue en `0`, y el proxy de `ng serve` no añade `X-Forwarded-For`:
+  allí todo es `127.0.0.1` y no cambia nada.
+- **La imagen de la API no migra ni siembra**, y la composición completa usa la
+  base de desarrollo ya migrada (D-30). Resolverlo es EM-024, fuera de la V3.
+- **El segundo selector de madre aparece al elegir grupo**, en lugar de
+  mostrarse deshabilitado (DP-66). Es una excepción expresa a `DESIGN.md` §8.
+- **«Categoría» sigue en los títulos genéricos** («Renombrar categoría», «Mover
+  categoría»…), aunque la categoría sea un grupo (RF-182, `DESIGN.md` §13.1).
+- **La nomenclatura Grupo / Categoría / Subcategoría no llega al código**
+  (RN-023, D-36): `nivel1`, `codCategoria` y los tipos compartidos no cambian.
+- **El origen de la edición viaja en el estado de la navegación**, no en la URL
+  (D-35). Que se pierda al recargar es lo que pide RF-181.
+
+**Decisiones de la V2 que parecen errores y no lo son, y siguen vigentes:**
 
 - El cursor de paginación **no se firma** (D-20): no protege nada, porque cada
   consulta filtra igualmente por la persona.
@@ -87,19 +118,15 @@ dilo explícitamente como tal.
 
 ## Cuándo revisar
 
-**En los siete cierres de fase de la V2** (fases 8 a 14), y además de inmediato
-en estas siete tareas, porque establecen patrones que el resto del código
-replica o concentran el riesgo de la versión:
+**En los cinco cierres de fase de la V3** (fases 15 a 19), y además de inmediato
+en estas cuatro tareas, porque concentran el riesgo de la versión:
 
 | Tarea | Por qué es punto de control |
 |---|---|
-| **T115** | La migración de categorías propias: claves compuestas de tipo, índices de hermanas y disparador de jerarquía. Toda la integridad del árbol depende de ella |
-| **T126** | La identificación por `codPublico` e `id_user`. La replican detalle, edición, baja y duplicado |
-| **T146** | La consulta de lista por cursor con los tres criterios. Si falla, la carga continua repite u omite |
-| **T154** | El bloqueo por persona. Toda escritura de categorías propias lo replica |
-| **T161** | Eliminar o desactivar una rama: la operación más compleja de la V2, con tres desenlaces y atómica |
-| **T163** | Búsqueda y filtros con categorías propias: donde es más fácil filtrar mal y donde una categoría ajena podría colarse |
-| **T182** | La prueba de aislamiento ampliada |
+| **T196** | La sesión con la configuración inyectada (EM-006). Toca token, refresco y cookies: un valor mal leído rompe el inicio de sesión o la caducidad |
+| **T201** | La composición completa. Primera vez que la sesión pasa por un proxy: cookies, origen y `TRUST_PROXY` |
+| **T204** | La ruta de edición. Una dirección nueva que muestra datos de un movimiento: tiene que responder igual que el detalle ante uno ajeno |
+| **T212** | El componente de madre en dos pasos. Decide en qué nivel queda una categoría, en el alta y al mover |
 
 Una sesión por revisión, con contexto limpio. No encadenes la revisión de dos
 fases en la misma sesión.
@@ -182,8 +209,13 @@ cuando un total no cuadra.
 
 - [ ] Todo cambio de esquema está en una migración del repositorio
 - [ ] No hay señales de cambios aplicados a mano
-- [ ] Las migraciones aplicadas no se han editado después. **Las doce de la V1
-      no cambian en la V2**: `git diff` de sus carpetas debe salir vacío
+- [ ] Las migraciones aplicadas no se han editado después
+- [ ] **La V3 no tiene migraciones** (S-08): siguen siendo las 21 de la V2, y
+      `git diff` de `apps/api/prisma/migrations/` y de `schema.prisma` desde el
+      inicio de la V3 debe salir vacío. Una migración nueva es un hallazgo
+      bloqueante
+- [ ] **La V3 no cambia el contrato**: `specs/002-gastos-V2/contracts/` y las
+      rutas de la API no cambian
 
 ### La especificación precede al código — Principio VIII
 
@@ -200,8 +232,18 @@ alcance no acordado, y da igual que sea útil.
 
 Leer el SQL de una migración no es lo mismo que comprobar que hace lo que dice.
 No necesitas ninguna herramienta adicional: `psql` con la cadena de conexión
-directa basta. **En la V2 la base de desarrollo es la local** de
+directa basta. **Desde la V2 la base de desarrollo es la local** de
 `docker-compose`.
+
+**En la V3 el esquema no cambia**, así que estas consultas sirven para
+confirmar que sigue como lo dejó la V2, no para revisar migraciones nuevas. Lo
+primero, que siguen siendo 21:
+
+```bash
+psql "$DATABASE_URL_UNPOOLED" -c "
+  SELECT count(*) FILTER (WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL)
+  FROM _prisma_migrations;"
+```
 
 ```bash
 # El disparador debe restaurar created_at, no actualizarlo
@@ -279,150 +321,135 @@ lectura.
 
 ## Qué revisar en cada fase
 
-Las listas de las fases 0 a 7 de la V1 están en el historial de este fichero.
-Lo que de ellas sigue valiendo para todo el código está en las comprobaciones
-que no se negocian.
+Las listas de las fases 0 a 7 de la V1 y de las fases 8 a 14 de la V2 están en
+el historial de este fichero. Lo que de ellas sigue valiendo para todo el
+código está en las comprobaciones que no se negocian.
 
-### Fase 8 · Esquema V2 (T110–T132)
+**En todas las fases de la V3:** ninguna migración nueva, ningún cambio en el
+contrato y ninguna dependencia nueva (`plan.md` de la V3, §1).
 
-- **El reset se hizo una sola vez, en local**, con confirmación previa; la rama
-  de desarrollo de Neon no se ha tocado. El único `.env` apunta a la base local
-- Las doce migraciones de la V1 no han cambiado; las nueve nuevas siguen el
-  orden de `data-model.md` §11.2
-- Las migraciones 13 y 16 **fallan** con movimientos: no asignan un tipo por
-  defecto ni reasignan categorías
-- `tipo_movimiento` es `NOT NULL`, **sin valor por defecto**, con su `CHECK`
-- `cod_publico` es UUID v4 con índice único
-- Claves compuestas de tipo de movimiento a categoría y de categoría a madre
-- Los índices de nombres de hermanas incluyen **el tipo** y comparan con
-  `f_unaccent(lower())`
-- El catálogo se ha generado a partir de los JSON, no transcrito a mano; la
-  verificación de volúmenes e iconos no falla
-- `prisma migrate diff` entre migraciones y `schema.prisma` sale vacío
-- **Renombrado con `git mv`**: `git log --follow` conserva el historial de los
-  ficheros de `gastos/`
-- No quedan nombres de dominio con «gasto» salvo el valor de tipo, ni nada de
-  sexo (`grep -ri sexo` en `apps/` y `packages/`)
-- `GET /categorias` filtra `id_user IS NULL`
-- **No hay funcionalidad nueva.** Esta fase solo adapta la V1 al esquema nuevo
+### Fase 15 · Fiabilidad de la base (T192–T197)
 
-### Fase 9 · Ingresos y panel (T133–T144)
+- T192 **solo mide**: no cambia código, y las cifras están anotadas en
+  `tasks.md`
+- `esquema.spec.ts` se ejecuta en su propio proyecto de Vitest, **después** del
+  resto y sin otros ficheros a la vez; `pnpm --filter api test` sigue lanzando
+  las dos partes
+- El total de pruebas de la API no baja respecto a T192. Ejecuta la suite **al
+  menos tres veces seguidas**: un solo fallo intermitente es un hallazgo
+- El límite de 90 s solo ha cambiado si la medición lo justifica, con la cifra
+  anotada
+- `apps/web/vitest.config.ts` ya no existe y la web ejecuta el mismo número de
+  pruebas
+- **`process.env` no aparece en `apps/api/src` fuera de `config/` y `main.ts`**
+- `validarEntorno()` se llama una sola vez y lo que se inyecta es ese mismo
+  objeto; no se ha añadido `@nestjs/config`
+- Las cookies siguen saliendo con `HttpOnly`, `Secure`, `SameSite=Lax` y ruta
+  `/`, con las mismas duraciones; las pruebas de env, cookies, token, refresco
+  y sesión no bajan en número
 
-- El balance se resta **en SQL**; con `agrupar=total` el resumen devuelve
-  ceros, no una lista vacía
-- El signo del balance se pone sobre la cadena: `+`, `−` (U+2212) o ninguno si
-  es cero. Los totales de ingresos y gastos no llevan signo
-- El color marca el tipo, **nunca el importe**; `error` no se usa para gastos
-  (`DESIGN.md` §12.2)
-- Las opciones del botón de alta son `<button>` reales de 44 px y el menú se
-  cierra con Escape y al tocar fuera
-- En el alta el tipo no se puede cambiar y los selectores solo ofrecen su árbol
-- El estado vacío solo aparece sin ningún movimiento; un mes sin movimientos no
-  lo es
-- Hay **dos** pruebas de iconos: `icono.ts` frente a `d_icono`, y la constante
-  del frontend frente a `icono.ts`
+### Fase 16 · Infraestructura local (T198–T203)
 
-### Fase 10 · Lista continua (T145–T151)
+- **Ninguna dirección absoluta de la API** queda en `apps/web/src`; el frontend
+  llama a `/api`
+- `proxy.conf.json` reenvía `/api` a `localhost:3000` **sin** `xfwd`, y está
+  enlazado desde `angular.json`
+- **T199 es un commit de solo renombrado**, y `git log --follow` sobre
+  `nginx.conf.template` conserva el historial
+- La plantilla de nginx reenvía `/api/` a `${API_UPSTREAM}` con `Host`,
+  `X-Forwarded-For` y `X-Forwarded-Proto`, y conserva las reglas de caché y de
+  SPA
+- `docker-compose.yml` no ha cambiado; la composición completa reutiliza su
+  servicio y su volumen de base
+- `TRUST_PROXY=1` aparece **solo** en la composición completa; el `.env`
+  de desarrollo y `.env.example` no han cambiado; no hay un segundo `.env`
+- Ningún secreto escrito en la composición: las variables vienen del `.env`
+- El script de comprobación de la imagen existe, y `tasks.md` anota que se le
+  ha visto fallar con la poda desactivada
+- **No hay cambios funcionales** en esta fase
 
-- La consulta continúa con una comparación de tupla sobre **los tres
-  criterios**, en el mismo orden y sentido que el índice, y parametrizada
-- Pide 21 filas para devolver 20; no quedan desplazamiento ni total
-- Un cursor mal formado responde `400`, nunca `500`
-- Una respuesta de una generación anterior se descarta; el centinela no lanza
-  dos cargas a la vez
-- `formatearCabeceraDia` opera sobre la cadena: ningún `new Date()` que pueda
-  desplazar el día por la zona horaria
-- Un día partido entre dos bloques se pinta en un solo grupo, con su cabecera
-  `<h3>`
-- La prueba de paginación usa movimientos con la misma fecha **y** el mismo
-  `created_at`
+### Fase 17 · Movimientos (T204–T209)
 
-### Fase 11 · Categorías propias, backend (T152–T163)
+- `/movimientos/:codPublico/editar` carga el movimiento **con la misma llamada
+  que el detalle**; un movimiento inexistente, ajeno o con identificador mal
+  formado da exactamente el mismo resultado en las dos rutas
+- El origen de la edición viaja en el estado de la navegación, no en la URL
+- Guardar vuelve siempre a `/movimientos`; Cancelar vuelve al detalle solo si
+  el origen es `detalle`, y a `/movimientos` en cualquier otro caso, incluida
+  la recarga (RF-181)
+- El botón «Editar» del detalle navega a la ruta de edición
+- El menú es **Editar · Duplicar · Eliminar**; «Editar» está habilitado
+  también con la categoría desactivada
+- El botón de volver arriba **no toca el store ni lanza peticiones**, se oculta
+  con el menú de alta abierto, respeta `prefers-reduced-motion` y lleva
+  `aria-label`
+- Se oculta la × **del navegador**, no la de la aplicación; el campo sigue
+  siendo `type="search"`
+- El contenedor de la lista ya no tiene `role="feed"` ni `aria-busy`; los días
+  siguen siendo secciones con `<h3>`
 
-- Toda escritura empieza con el `SELECT … FOR NO KEY UPDATE` sobre la fila de
-  `f_usuario`, **dentro** de la transacción, y comprueba las reglas después del
-  bloqueo, no antes
-- Un `codCategoria` del sistema o ajeno responde `404`; las del sistema no se
-  pueden modificar por ningún camino
-- El alta de una rama se valida entera antes de escribir, y si un nodo falla no
-  se crea ninguno
-- El límite de 100 por tipo cuenta las desactivadas
-- La regla de nombres compara con las del sistema y las propias activas, sin
-  mayúsculas ni acentos
-- Mover comprueba profundidad, tipo, madre activa y que la madre no sea de la
-  propia rama; el icono se exige al subir a nivel 1 y se descarta al bajar
-- Eliminar cuenta los movimientos **dentro** de la transacción y tiene tres
-  desenlaces; ninguno deja el estado a medias
-- No hay ruta para desactivar directamente: la desactivación solo es el
-  resultado de eliminar una rama con movimientos
-- Búsqueda y filtros van contra las columnas de nivel de la vista y filtran por
-  la dueña
+### Fase 18 · Categorías (T210–T218)
 
-### Fase 12 · Mis categorías (T164–T174)
+- **Ningún renombrado hacia «grupo» fuera de los textos de la interfaz**: ni
+  en variables, tipos, `packages/shared`, rutas ni API
+- Los nombres de los niveles salen de la constante de `shared/`, y los textos
+  visibles coinciden con las tablas de `DESIGN.md` §13.1, §13.6 y §13.7. No
+  queda «Detalle» como nombre de nivel
+- El componente de madre emite un único `codPadre` (o `null`) y el backend no
+  ha cambiado
+- «Categoría padre» solo aparece con un grupo elegido y solo ofrece las de
+  nivel 2 de ese grupo; cambiar o quitar el grupo lo vacía
+- Ninguna opción de madre es una categoría propia de otra persona, de otro tipo
+  o desactivada, ni deja la rama por encima del nivel 3
+- En «Mover» se conserva la petición de icono al pasar a grupo y su descarte al
+  dejar de serlo
+- Todas las filas de «Mis categorías» llevan el icono del nivel 1 de su rama y,
+  las de nivel 2 y 3, su ruta completa; ninguna lleva sangrado
+- El estado de plegado vive en el componente: **ni servicio, ni
+  `localStorage`, ni `sessionStorage`**
+- Tras crear o mover, la categoría afectada queda a la vista
+- El chevron tiene 44×44 px, `aria-expanded` y `aria-label`
 
-- El servicio de categorías se vacía al cerrar sesión
-- Los selectores siguen resolviéndose en memoria; una desactivada solo aparece
-  en los filtros, y solo si su rama tiene movimientos
-- La pantalla no muestra categorías del sistema como filas
-- La rejilla de iconos solo aparece si la raíz queda en nivel 1; cada celda es
-  un `<button>` de 44 px con `aria-label`
-- El formulario no ofrece niveles de subcategoría que no caben
-- Cada diálogo tiene dos botones; «Pasar y eliminar» no se activa sin destino
-- Los errores de nombre y de límite aparecen bajo su campo sin perder lo
-  escrito
-- El aviso de baja de cuenta menciona las categorías propias
+### Fase 19 · Cierre (T219–T225)
 
-### Fase 13 · Detalle, edición y duplicado (T175–T181)
-
-- Una edición sin cambios reales no escribe y `updated_at` no varía
-- Una categoría desactivada se conserva si no se cambia, y solo entonces se
-  comprueba que esté activa
-- Cambiar el tipo vacía los selectores y no deja guardar sin categoría
-- El duplicado se hace en el servidor, con la fecha del cliente validada como
-  en el alta, y responde `409` si la categoría está desactivada
-- Tras duplicar, la lista **conserva** búsqueda y filtros; tras alta, edición o
-  baja, **no**
-- En consulta solo se ven los niveles de categoría asignados; en edición, los
-  tres
-
-### Fase 14 · Cierre (T182–T191)
-
-- **Las pruebas obligatorias existen y pasan**: aislamiento, exactitud de
-  importes, ciclo de tokens, borrado en cascada, paginación, identificador
-  interno, normas de la base e iconos (`plan.md` §10)
-- La de aislamiento cubre **todas** las rutas que devuelven o modifican datos,
-  categorías propias incluidas, no una muestra
-- La de exactitud incluye un balance negativo; la de cascada comprueba
-  `d_categoria`
-- La prueba del ciclo de tokens de la V1 pasa **sin modificarla**
-- Ninguna prueba está marcada como pendiente ni desactivada
-- Las pantallas, incluidas las nuevas, funcionan a 360 px y a 1280 px
+- Cada escenario nuevo de la V3 (HU-3 8 a 10, HU-4 8 y HU-6 9 a 11) tiene al
+  menos una prueba automatizada que pasa, con la correspondencia anotada
+- La revisión responsive de lo nuevo está medida en navegador real, a 360 y a
+  1280 px, con su constancia
+- **T223 la ha hecho una persona**: la plantilla de la observación de CE-001
+  está rellena y no se ha sustituido por una medición automatizada
+- `plan.md` §8 se apoya en evidencias reales, principio por principio
+- El inventario de pendientes solo ha retirado los siete puntos que la V3 ha
+  cerrado
+- Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
+  pendiente ni desactivada
 - Las imágenes siguen construyendo
 
 ---
 
 ## Errores que vas a encontrar
 
-Por frecuencia esperada:
+Por frecuencia esperada en la V3:
 
 1. **Funcionalidad que nadie pidió.** Un campo de más, un endpoint preventivo,
-   un botón extra. Compruébalo contra `spec.md` siempre
-2. **Mezcla de inglés y castellano** en los nombres. El dominio va en
+   un botón extra. Compruébalo contra el `spec.md` de la V3 **y** el de la V2:
+   lo que no está en ninguno de los dos es alcance no acordado
+2. **La nomenclatura de interfaz filtrada al código**: variables, tipos o rutas
+   renombrados a «grupo» (RN-023)
+3. **Textos improvisados**: una etiqueta, marcador o aviso que no coincide con
+   `DESIGN.md` §13, o un «Detalle» o una «categoría principal» que sobrevive
+4. **Una migración o un cambio en el API** que la V3 no prevé
+5. **Una dirección absoluta de la API** que sobrevive en el frontend
+6. **Estado que se guarda donde no toca**: el plegado de «Mis categorías» en un
+   servicio o en el almacenamiento del navegador, o el origen de la edición en
+   la URL
+7. **Un `process.env` que sobrevive** fuera de `config/` y `main.ts`
+8. **Mezcla de inglés y castellano** en los nombres. El dominio va en
    castellano; los sufijos de patrón del framework, en inglés
-3. **Restos de «gasto»** después del renombrado a movimiento
-4. **Un importe convertido a `number`** en algún punto del recorrido, o un
+9. **Un importe convertido a `number`** en algún punto del recorrido, o un
    balance calculado en el frontend
-5. **Una consulta de categorías sin filtro de dueña**
-6. **Filtro de categoría contra `cod_categoria`** en lugar de las columnas de
-   nivel
-7. **Orden o cursor con menos de tres criterios**
-8. **Reglas de categorías comprobadas antes del bloqueo**, o fuera de la
-   transacción
-9. **Un tipo ignorado**: una categoría del otro árbol aceptada, o un índice de
-   hermanas sin el tipo
-10. **Campos de formulario sin borde visible**, que incumplen el contraste de
-    elementos no textuales
-11. **Un segundo `.env`** dentro de `apps/api/`
+10. **Una categoría ajena o de otro tipo** ofrecida en un selector
+11. **Un segundo `.env`**, o `TRUST_PROXY=1` fuera de la composición completa
 
 ---
 
