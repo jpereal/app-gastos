@@ -8,6 +8,7 @@ import { CategoriasController } from '../src/catalogos/categorias.controller';
 import { CatalogosService } from '../src/catalogos/catalogos.service';
 import { CatalogosRepository } from '../src/catalogos/catalogos.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T128 · Catálogo de categorías con tipo e icono (RF-071, RF-072, RN-005, RN-018)', () => {
   let catalogosServiceMock: {
@@ -41,6 +42,18 @@ describe('T128 · Catálogo de categorías con tipo e icono (RF-071, RF-072, RN-
     };
   });
 
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
+
   beforeEach(() => {
     catalogosServiceMock = {
       listarCategorias: vi.fn(),
@@ -48,6 +61,7 @@ describe('T128 · Catálogo de categorías con tipo e icono (RF-071, RF-072, RN-
 
     categoriasController = new CategoriasController(
       catalogosServiceMock as unknown as CatalogosService,
+      configMock,
     );
   });
 

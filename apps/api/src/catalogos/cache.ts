@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import type { Request, Response } from 'express';
 import { HttpStatus } from '@nestjs/common';
+import type { ConfiguracionEntorno } from '../config/env';
 
 /**
  * Aplica la política de caché para catálogos estáticos (plan.md §4.4, openapi.yaml).
@@ -10,16 +11,17 @@ export function aplicarCacheCatalogo(
   req: Request,
   res: Response,
   datos: unknown,
+  config: Pick<ConfiguracionEntorno, 'CATALOGOS_MAX_AGE' | 'NODE_ENV'>,
 ): boolean {
   const contenido = JSON.stringify(datos);
   const etag = `"${createHash('sha256').update(contenido).digest('hex')}"`;
-  const maxAgeEnv = process.env.CATALOGOS_MAX_AGE;
+  const maxAgeEnv = config.CATALOGOS_MAX_AGE;
   let maxAge: number;
   if (maxAgeEnv !== undefined && maxAgeEnv.trim() !== '') {
     const parsed = parseInt(maxAgeEnv, 10);
-    maxAge = isNaN(parsed) ? (process.env.NODE_ENV === 'production' ? 3600 : 0) : parsed;
+    maxAge = isNaN(parsed) ? (config.NODE_ENV === 'production' ? 3600 : 0) : parsed;
   } else {
-    maxAge = process.env.NODE_ENV === 'production' ? 3600 : 0;
+    maxAge = config.NODE_ENV === 'production' ? 3600 : 0;
   }
 
   const cacheControl =

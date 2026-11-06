@@ -8,6 +8,7 @@ import { PaisesController } from '../src/catalogos/paises.controller';
 import { MonedasController } from '../src/catalogos/monedas.controller';
 import { IconosController } from '../src/catalogos/iconos.controller';
 import { CatalogosService } from '../src/catalogos/catalogos.service';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (RF-155, RF-161, RN-018)', () => {
   let catalogosServiceMock: {
@@ -34,6 +35,18 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
     { codIcono: 2, dscIcono: 'Supermercado y alimentación', orden: 2 },
   ];
 
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
+
   beforeEach(() => {
     catalogosServiceMock = {
       listarPaises: vi.fn(),
@@ -43,12 +56,15 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
 
     paisesController = new PaisesController(
       catalogosServiceMock as unknown as CatalogosService,
+      configMock,
     );
     monedasController = new MonedasController(
       catalogosServiceMock as unknown as CatalogosService,
+      configMock,
     );
     iconosController = new IconosController(
       catalogosServiceMock as unknown as CatalogosService,
+      configMock,
     );
   });
 
@@ -108,7 +124,10 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
     });
 
     it('con CATALOGOS_MAX_AGE > 0 emite stale-while-revalidate', async () => {
-      vi.stubEnv('CATALOGOS_MAX_AGE', '3600');
+      const controllerConMaxAge = new PaisesController(
+        catalogosServiceMock as unknown as CatalogosService,
+        { ...configMock, CATALOGOS_MAX_AGE: '3600' },
+      );
       catalogosServiceMock.listarPaises.mockResolvedValue(paisesMock);
 
       const headersSet: Record<string, string> = {};
@@ -121,12 +140,11 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
         end: vi.fn(),
       } as unknown as Response;
 
-      await paisesController.listar(reqMock, resMock);
+      await controllerConMaxAge.listar(reqMock, resMock);
 
       expect(headersSet['cache-control']).toBe(
         'public, max-age=3600, stale-while-revalidate=86400',
       );
-      vi.unstubAllEnvs();
     });
   });
 
@@ -241,7 +259,10 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
     });
 
     it('con CATALOGOS_MAX_AGE > 0 emite stale-while-revalidate', async () => {
-      vi.stubEnv('CATALOGOS_MAX_AGE', '3600');
+      const controllerConMaxAge = new IconosController(
+        catalogosServiceMock as unknown as CatalogosService,
+        { ...configMock, CATALOGOS_MAX_AGE: '3600' },
+      );
       catalogosServiceMock.listarIconos.mockResolvedValue(iconosMock);
 
       const headersSet: Record<string, string> = {};
@@ -254,12 +275,11 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
         end: vi.fn(),
       } as unknown as Response;
 
-      await iconosController.listar(reqMock, resMock);
+      await controllerConMaxAge.listar(reqMock, resMock);
 
       expect(headersSet['cache-control']).toBe(
         'public, max-age=3600, stale-while-revalidate=86400',
       );
-      vi.unstubAllEnvs();
     });
   });
 });

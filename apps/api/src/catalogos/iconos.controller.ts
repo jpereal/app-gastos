@@ -1,10 +1,12 @@
-import { Controller, Get, Req, Res } from '@nestjs/common';
+import { Controller, Get, Inject, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 import type { Icono } from '@gastos/shared';
 
 import { CatalogosService } from './catalogos.service';
 import { aplicarCacheCatalogo } from './cache';
+import { CONFIGURACION_ENTORNO } from '../config/config.module';
+import type { ConfiguracionEntorno } from '../config/env';
 
 /**
  * Controlador del catálogo de iconos (RF-155, RF-161, RN-018, openapi.yaml).
@@ -12,7 +14,11 @@ import { aplicarCacheCatalogo } from './cache';
  */
 @Controller('iconos')
 export class IconosController {
-  constructor(private readonly catalogosService: CatalogosService) {}
+  constructor(
+    private readonly catalogosService: CatalogosService,
+    @Inject(CONFIGURACION_ENTORNO)
+    private readonly config: ConfiguracionEntorno,
+  ) {}
 
   @Get()
   async listar(
@@ -20,7 +26,7 @@ export class IconosController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<Icono[] | void> {
     const iconos = await this.catalogosService.listarIconos();
-    if (!aplicarCacheCatalogo(req, res, iconos)) {
+    if (!aplicarCacheCatalogo(req, res, iconos, this.config)) {
       return iconos;
     }
   }
