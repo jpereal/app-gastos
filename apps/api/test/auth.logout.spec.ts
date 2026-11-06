@@ -10,6 +10,7 @@ import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { NOMBRE_COOKIE_REFRESH, NOMBRE_COOKIE_ACCESS } from '../src/auth/cookies';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T046 · Cierre de sesión (RF-026)', () => {
   let authServiceMock: {
@@ -20,11 +21,19 @@ describe('T046 · Cierre de sesión (RF-026)', () => {
   };
   let authController: AuthController;
 
-  beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
-    vi.stubEnv('JWT_ACCESS_TTL', '15m');
-    vi.stubEnv('JWT_REFRESH_TTL', '7d');
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
 
+  beforeEach(() => {
     authServiceMock = {
       cerrarSesion: vi.fn(),
       refrescar: vi.fn(),
@@ -32,7 +41,10 @@ describe('T046 · Cierre de sesión (RF-026)', () => {
       autenticar: vi.fn(),
     };
 
-    authController = new AuthController(authServiceMock as unknown as AuthService);
+    authController = new AuthController(
+      authServiceMock as unknown as AuthService,
+      configMock,
+    );
   });
 
   it('revoca token de refresco y borra ambas cookies con Max-Age=0 (SetCookieBorrado)', async () => {

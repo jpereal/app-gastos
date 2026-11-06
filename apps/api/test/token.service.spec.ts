@@ -3,7 +3,7 @@ import * as jwt from 'jsonwebtoken';
 
 import { TokenService } from '../src/auth/token.service';
 import { obtenerOpcionesCookieAccess } from '../src/auth/cookies';
-import type { ConfiguracionEntorno } from '../src/config/env';
+import { parsearDuracionMs, type ConfiguracionEntorno } from '../src/config/env';
 
 function crearConfigPrueba(jwtAccessTtl = '15m'): ConfiguracionEntorno {
   return {
@@ -14,6 +14,8 @@ function crearConfigPrueba(jwtAccessTtl = '15m'): ConfiguracionEntorno {
     JWT_REFRESH_TTL: '7d',
     CORS_ORIGIN: 'http://localhost:4200',
     NODE_ENV: 'test',
+    accessTtlMs: parsearDuracionMs(jwtAccessTtl),
+    refreshTtlMs: 604_800_000,
   };
 }
 

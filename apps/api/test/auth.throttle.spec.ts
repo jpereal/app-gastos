@@ -14,11 +14,24 @@ import { ErrorAplicacionException } from '../src/common/error.filter';
 import { AuthController } from '../src/auth/auth.controller';
 import { AuthService } from '../src/auth/auth.service';
 import type { LoginDto } from '../src/auth/dto/login.dto';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
   let throttleService: ThrottleService;
   let throttleGuard: ThrottleGuard;
   let throttleInterceptor: ThrottleInterceptor;
+
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
 
   const mockIp = '192.168.1.100';
 
@@ -80,7 +93,7 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
       registrar: vi.fn(),
     } as unknown as AuthService;
 
-    const controller = new AuthController(authServiceMock);
+    const controller = new AuthController(authServiceMock, configMock);
     const dto: LoginDto = {
       email: 'usuario@ejemplo.com',
       password: 'PasswordIncorrecta1!',
@@ -195,7 +208,7 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
       autenticar: vi.fn(),
     } as unknown as AuthService;
 
-    const controller = new AuthController(authServiceMock);
+    const controller = new AuthController(authServiceMock, configMock);
     const dto: LoginDto = {
       email: 'usuario@ejemplo.com',
       password: 'Password123!',

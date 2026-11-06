@@ -33,6 +33,8 @@ const CONFIG_MOCK: ConfiguracionEntorno = {
   CORS_ORIGIN: 'http://localhost:4200',
   NODE_ENV: 'test',
   PORT: '3000',
+  accessTtlMs: 900_000,
+  refreshTtlMs: 604_800_000,
 };
 
 @Injectable()

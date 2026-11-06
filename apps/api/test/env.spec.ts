@@ -80,6 +80,8 @@ describe('T008 · validarEntorno (EM-005)', () => {
       CATALOGOS_MAX_AGE: undefined,
       PORT: undefined,
       TRUST_PROXY: undefined,
+      accessTtlMs: 900_000,
+      refreshTtlMs: 604_800_000,
     });
   });
 

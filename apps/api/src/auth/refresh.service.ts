@@ -3,7 +3,6 @@ import type { Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
-import { parsearDuracionMs } from '../config/env';
 import type { ConfiguracionEntorno } from '../config/env';
 import { CONFIGURACION_ENTORNO } from '../config/config.module';
 import { RefreshRepository } from './refresh.repository';
@@ -47,7 +46,7 @@ export class RefreshService {
     @Inject(CONFIGURACION_ENTORNO)
     config: ConfiguracionEntorno,
   ) {
-    this.refreshTtlMs = config.refreshTtlMs ?? parsearDuracionMs(config.JWT_REFRESH_TTL, 'JWT_REFRESH_TTL');
+    this.refreshTtlMs = config.refreshTtlMs;
   }
 
   /**

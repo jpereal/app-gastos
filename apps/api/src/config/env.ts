@@ -9,8 +9,8 @@ export interface ConfiguracionEntorno {
   CATALOGOS_MAX_AGE?: string;
   PORT?: string;
   TRUST_PROXY?: string;
-  accessTtlMs?: number;
-  refreshTtlMs?: number;
+  accessTtlMs: number;
+  refreshTtlMs: number;
 }
 
 const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
@@ -94,7 +94,7 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     }
   }
 
-  const resultado: ConfiguracionEntorno = {
+  return {
     DATABASE_URL: env.DATABASE_URL!,
     DATABASE_URL_UNPOOLED: env.DATABASE_URL_UNPOOLED!,
     JWT_SECRET: env.JWT_SECRET!,
@@ -105,12 +105,7 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     CATALOGOS_MAX_AGE: env.CATALOGOS_MAX_AGE,
     PORT: puerto || undefined,
     TRUST_PROXY: env.TRUST_PROXY,
+    accessTtlMs,
+    refreshTtlMs,
   };
-
-  Object.defineProperties(resultado, {
-    accessTtlMs: { value: accessTtlMs, enumerable: false, writable: false },
-    refreshTtlMs: { value: refreshTtlMs, enumerable: false, writable: false },
-  });
-
-  return resultado;
 }

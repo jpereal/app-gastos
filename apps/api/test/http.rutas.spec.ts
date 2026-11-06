@@ -19,6 +19,8 @@ import { TokenService } from '../src/auth/token.service';
 import { SesionGuard } from '../src/auth/sesion.guard';
 import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from '../src/auth/throttle';
 import { ErrorAplicacionException } from '../src/common/error.filter';
+import { CONFIGURACION_ENTORNO } from '../src/config/config.module';
+import type { ConfiguracionEntorno } from '../src/config/env';
 import type { UsuarioPerfil, Pais, Moneda, Categoria, Icono } from '@gastos/shared';
 
 describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
@@ -84,6 +86,20 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       { provide: AuthService, useValue: authServiceMock },
       { provide: CatalogosService, useValue: catalogosServiceMock },
       { provide: TokenService, useValue: tokenServiceMock },
+      {
+        provide: CONFIGURACION_ENTORNO,
+        useValue: {
+          DATABASE_URL: 'postgresql://localhost:5432',
+          DATABASE_URL_UNPOOLED: 'postgresql://localhost:5432',
+          JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+          JWT_ACCESS_TTL: '15m',
+          JWT_REFRESH_TTL: '7d',
+          CORS_ORIGIN: 'http://localhost:4200',
+          NODE_ENV: 'test',
+          accessTtlMs: 900_000,
+          refreshTtlMs: 604_800_000,
+        } as ConfiguracionEntorno,
+      },
       ThrottleService,
       ThrottleGuard,
       ThrottleInterceptor,

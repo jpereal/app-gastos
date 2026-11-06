@@ -13,6 +13,7 @@ import { SesionGuard } from '../src/auth/sesion.guard';
 import { TokenService } from '../src/auth/token.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { NOMBRE_COOKIE_ACCESS } from '../src/auth/cookies';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T047 · Estado de sesión (RF-004)', () => {
   let authRepository: {
@@ -40,6 +41,18 @@ describe('T047 · Estado de sesión (RF-004)', () => {
     updatedAt: new Date('2026-10-10T12:00:00Z'),
   };
 
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
+
   beforeEach(() => {
     authRepository = {
       buscarPorId: vi.fn(),
@@ -54,7 +67,7 @@ describe('T047 · Estado de sesión (RF-004)', () => {
       tokenService as unknown as TokenService,
       {} as unknown as RefreshService,
     );
-    authController = new AuthController(authService);
+    authController = new AuthController(authService, configMock);
     sesionGuard = new SesionGuard(tokenService as unknown as TokenService);
   });
 

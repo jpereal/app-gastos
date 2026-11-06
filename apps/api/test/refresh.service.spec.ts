@@ -14,6 +14,8 @@ const CONFIG_PRUEBA: ConfiguracionEntorno = {
   JWT_REFRESH_TTL: '7d',
   CORS_ORIGIN: 'http://localhost:4200',
   NODE_ENV: 'test',
+  accessTtlMs: 900_000,
+  refreshTtlMs: 604_800_000,
 };
 
 describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {

@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
-  Optional,
   Post,
   Req,
   Res,
@@ -30,7 +29,6 @@ import { SesionGuard } from './sesion.guard';
 import { Sujeto } from './sujeto.decorator';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { CONFIGURACION_ENTORNO } from '../config/config.module';
-import { parsearDuracionMs } from '../config/env';
 import type { ConfiguracionEntorno } from '../config/env';
 
 /**
@@ -42,24 +40,12 @@ export class AuthController {
 
   constructor(
     private readonly authService: AuthService,
-    @Optional()
     @Inject(CONFIGURACION_ENTORNO)
-    config?: ConfiguracionEntorno,
+    config: ConfiguracionEntorno,
   ) {
-    const accessTtl =
-      config?.accessTtlMs ??
-      (config?.JWT_ACCESS_TTL
-        ? parsearDuracionMs(config.JWT_ACCESS_TTL, 'JWT_ACCESS_TTL')
-        : 900_000);
-    const refreshTtl =
-      config?.refreshTtlMs ??
-      (config?.JWT_REFRESH_TTL
-        ? parsearDuracionMs(config.JWT_REFRESH_TTL, 'JWT_REFRESH_TTL')
-        : 604_800_000);
-
     this.duracionesCookies = {
-      accessTtlMs: accessTtl,
-      refreshTtlMs: refreshTtl,
+      accessTtlMs: config.accessTtlMs,
+      refreshTtlMs: config.refreshTtlMs,
     };
   }
 

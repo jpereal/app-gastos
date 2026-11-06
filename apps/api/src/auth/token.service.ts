@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 
-import { parsearDuracionMs } from '../config/env';
 import type { ConfiguracionEntorno } from '../config/env';
 import { CONFIGURACION_ENTORNO } from '../config/config.module';
 
@@ -26,7 +25,7 @@ export class TokenService {
     config: ConfiguracionEntorno,
   ) {
     this.secreto = config.JWT_SECRET;
-    this.accessTtlMs = config.accessTtlMs ?? parsearDuracionMs(config.JWT_ACCESS_TTL, 'JWT_ACCESS_TTL');
+    this.accessTtlMs = config.accessTtlMs;
     this.accessTtlSegundos = Math.floor(this.accessTtlMs / 1000);
   }
 
