@@ -29,7 +29,7 @@ import { sinCacheMiddleware } from './common/sin-cache.middleware';
 
 async function bootstrap() {
   const config = validarEntorno();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule.forRoot(config));
   app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance();

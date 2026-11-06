@@ -1,0 +1,80 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { NestFactory } from '@nestjs/core';
+import { Injectable, Inject, Module } from '@nestjs/common';
+import type { INestApplicationContext } from '@nestjs/common';
+import { ConfigModule, CONFIGURACION_ENTORNO } from './config.module';
+import type { ConfiguracionEntorno } from './env';
+
+const CONFIG_MOCK: ConfiguracionEntorno = {
+  DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+  DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+  JWT_SECRET: 'secreto-super-seguro-de-prueba-minimo-32-caracteres',
+  JWT_ACCESS_TTL: '15m',
+  JWT_REFRESH_TTL: '7d',
+  CORS_ORIGIN: 'http://localhost:4200',
+  NODE_ENV: 'test',
+  PORT: '3000',
+};
+
+@Injectable()
+class ConsumidorPrueba {
+  constructor(
+    @Inject(CONFIGURACION_ENTORNO)
+    public readonly config: ConfiguracionEntorno,
+  ) {}
+}
+
+@Module({
+  imports: [ConfigModule.forRoot(CONFIG_MOCK)],
+  providers: [ConsumidorPrueba],
+})
+class ModuloPruebaConConfig {}
+
+describe('ConfigModule (T195, D-33, DP-61)', () => {
+  let appCtx: INestApplicationContext | undefined;
+
+  afterEach(async () => {
+    if (appCtx) {
+      await appCtx.close();
+      appCtx = undefined;
+    }
+  });
+
+  it('provee la configuración inyectable cuando se pasa explícitamente en forRoot', async () => {
+    appCtx = await NestFactory.createApplicationContext(ModuloPruebaConConfig, { logger: false });
+    const consumidor = appCtx.get(ConsumidorPrueba);
+    const configInyectada = appCtx.get<ConfiguracionEntorno>(CONFIGURACION_ENTORNO);
+
+    expect(consumidor.config).toBe(CONFIG_MOCK);
+    expect(configInyectada).toBe(CONFIG_MOCK);
+    expect(consumidor.config.JWT_SECRET).toBe('secreto-super-seguro-de-prueba-minimo-32-caracteres');
+    expect(consumidor.config.DATABASE_URL).toBe('postgresql://test:test@localhost:5432/test');
+  });
+
+  it('provee la configuración validada del entorno cuando forRoot se llama sin argumentos', async () => {
+    const originalEnv = { ...process.env };
+    process.env.DATABASE_URL = CONFIG_MOCK.DATABASE_URL;
+    process.env.DATABASE_URL_UNPOOLED = CONFIG_MOCK.DATABASE_URL_UNPOOLED;
+    process.env.JWT_SECRET = CONFIG_MOCK.JWT_SECRET;
+    process.env.JWT_ACCESS_TTL = CONFIG_MOCK.JWT_ACCESS_TTL;
+    process.env.JWT_REFRESH_TTL = CONFIG_MOCK.JWT_REFRESH_TTL;
+    process.env.CORS_ORIGIN = CONFIG_MOCK.CORS_ORIGIN;
+    process.env.NODE_ENV = CONFIG_MOCK.NODE_ENV;
+
+    try {
+      @Module({
+        imports: [ConfigModule.forRoot()],
+        providers: [ConsumidorPrueba],
+      })
+      class ModuloPorDefecto {}
+
+      appCtx = await NestFactory.createApplicationContext(ModuloPorDefecto, { logger: false });
+      const consumidor = appCtx.get(ConsumidorPrueba);
+
+      expect(consumidor.config).toBeDefined();
+      expect(consumidor.config.JWT_SECRET).toBe(CONFIG_MOCK.JWT_SECRET);
+    } finally {
+      process.env = originalEnv;
+    }
+  });
+});
