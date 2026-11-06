@@ -12,10 +12,24 @@ móvil. Monorepo con tres paquetes: una API en NestJS, un frontend en Angular y
 un paquete de tipos compartidos. PostgreSQL alojado en Neon. El proyecto se ha
 planificado siguiendo *spec-driven development*.
 
-**Se está construyendo la V2.** Su documentación está en `specs/002-gastos-V2/`
-y **es vinculante**, no orientativa. La de `specs/001-gastos-v1/` queda como
-histórico, salvo el diagrama de flujo de tokens, que sigue vigente. La
-constitución, común a todas las versiones, está en `specs/constitution.md`.
+**Se está construyendo la V3.** Su documentación está en `specs/003-gastos-V3/`
+y **es vinculante**, no orientativa. La V3 es pequeña: correcciones y mejoras
+detectadas por los usuarios de prueba, sin cambios de base de datos ni de
+contrato.
+
+**Los documentos de la V3 solo recogen lo que cambia** (DP-70). Cada uno declara
+como base el de la V2, en `specs/002-gastos-V2/`:
+
+- **Lo que la V3 no menciona sigue vigente tal como está en la V2**, y es
+  igual de vinculante.
+- **Donde la V3 dice algo, manda sobre la V2.** Un requisito modificado está
+  entero en la V3.
+- `data-model.md`, `contracts/openapi.yaml` y los catálogos JSON no tienen
+  versión V3: los vigentes son los de la V2.
+
+La de `specs/001-gastos-v1/` queda como histórico, salvo el diagrama de flujo de
+tokens, que sigue vigente. La constitución, común a todas las versiones, está en
+`specs/constitution.md`.
 
 ---
 
@@ -81,28 +95,29 @@ hace.
 
 ## Qué leer y cuándo
 
-Todo está en `specs/002-gastos-V2/`, salvo lo que se indica.
+«V3» es `specs/003-gastos-V3/` y «V2» es `specs/002-gastos-V2/`.
 
-| Documento | Cuándo lo necesitas |
-|---|---|
-| `specs/constitution.md` | **Siempre.** 9 principios no negociables, comunes a todas las versiones |
-| `tasks.md` | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
-| `spec.md` | Antes de implementar cualquier comportamiento. El qué y el porqué |
-| `plan.md` | Para saber dónde va cada cosa y con qué tecnología |
-| `data-model.md` | Para cualquier cosa que toque la base de datos |
-| `contracts/openapi.yaml` | Para cualquier endpoint. Es el contrato, no una sugerencia |
-| `research.md` | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
-| `categorias_gastos.json`, `categorias_ingresos.json` | Fuente del catálogo del sistema. Solo para la migración que lo carga |
-| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Para cualquier cosa relacionada con la sesión. Sin cambios en la V2 |
-| `CONVENTIONS.md` | Nombres, estructura y estilo de código. En la raíz |
-| `DESIGN.md` | Valores de diseño. En la raíz. Vinculante para el frontend; los cambios de la V2 están en su §12 y los iconos en su §10 |
-| `REVIEW.md` | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
+| Documento | Dónde | Cuándo lo necesitas |
+|---|---|---|
+| `specs/constitution.md` | Común | **Siempre.** 9 principios no negociables, comunes a todas las versiones |
+| `tasks.md` | V3 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
+| `spec.md` | V3, sobre la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V3; para lo que no cambia, la V2 |
+| `plan.md` | V3, sobre la V2 | Para saber dónde va cada cosa y con qué tecnología |
+| `research.md` | V2 (D-01 a D-28) y V3 (D-29 a D-36) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
+| `decisiones-previas.md` | V3 (DP-52 a DP-70) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. La V3 no la cambia |
+| `contracts/openapi.yaml` | V2 | Para cualquier endpoint. Es el contrato, no una sugerencia. La V3 no lo cambia |
+| `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
+| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios en la V2 ni en la V3 |
+| `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
+| `DESIGN.md` | Raíz | Valores de diseño. Vinculante para el frontend. **Los cambios de la V3 están en su §13**, incluidos los textos exactos de la interfaz; los de la V2, en su §12; los iconos, en su §10 |
+| `REVIEW.md` | Raíz | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
-28 decisiones (D-01 a D-28) están ahí con su alternativa descartada y su motivo.
-D-14 y D-17 están sustituidas por D-20 y D-23. Proponer la alternativa que ya se
-descartó, sin argumento nuevo, es ruido.
+36 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
+en el de la V2 y D-29 a D-36 en el de la V3. D-14 y D-17 están sustituidas por
+D-20 y D-23. Proponer la alternativa que ya se descartó, sin argumento nuevo, es
+ruido.
 
 ---
 
@@ -133,8 +148,9 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Prohibido | En su lugar |
 |---|---|
 | Modificar el esquema desde la consola de Neon o con SQL suelto | Siempre una migración versionada |
-| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. La V2 prevé uno solo, en local (T110), y aun así se confirma antes de lanzarlo |
-| Tocar la rama de desarrollo de Neon en la V2 | La V2 se desarrolla en local; su reset en Neon es de la V3 |
+| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. La V3 no prevé ninguno |
+| Crear una migración en la V3 | La V3 no cambia el esquema (S-08). Si una tarea parece necesitarla, para y señálalo |
+| Tocar la rama de desarrollo de Neon | La V3 se desarrolla en local y no se despliega (DP-53); el reset de Neon queda para la primera versión que se despliegue |
 | Editar una migración ya aplicada | Una migración nueva |
 | Renumerar códigos de categoría | Son permanentes. La V2 los renumeró **una vez**, en la migración 19, sobre una base sin movimientos. El orden lo da la columna `orden` |
 | Actualizar `created_at` en una edición | Es inmutable. Para eso está `updated_at` |
@@ -160,8 +176,12 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 # Instalación (desde la raíz)
 pnpm install
 
-# Base de datos local: en la V2 es el entorno de desarrollo
+# Base de datos local: desde la V2 es el entorno de desarrollo
 docker compose up -d
+
+# Aplicación completa con las imágenes reales, detrás de un proxy (V3, D-30)
+# Necesita la base de desarrollo ya migrada y sembrada
+docker compose -f docker-compose.completo.yml up --build
 
 # Migraciones
 pnpm --filter api exec prisma migrate dev --name <nombre>
@@ -181,8 +201,12 @@ pnpm --filter api test
 pnpm --filter web test
 ```
 
-**En la V2 se desarrolla contra el PostgreSQL local**, no contra Neon. El único
-`.env` de la raíz apunta a la base de `docker-compose` (T110).
+**Desde la V2 se desarrolla contra el PostgreSQL local**, no contra Neon. El
+único `.env` de la raíz apunta a la base de `docker-compose` (T110).
+
+**Desde la V3 el frontend llama a la API por `/api`** (D-29). En desarrollo lo
+reenvía el proxy de `ng serve` y en la composición completa, nginx. No vuelvas a
+escribir una dirección absoluta de la API en el frontend.
 
 **Las migraciones usan la conexión directa**, no la agrupada. `schema.prisma`
 declara `directUrl = env("DATABASE_URL_UNPOOLED")`. Si una migración falla con un
@@ -210,9 +234,10 @@ Antes de escribir código, lee en este orden:
 
 1. Este fichero, entero.
 2. `specs/constitution.md`. Son nueve principios: cabe.
-3. La tarea concreta en `specs/002-gastos-V2/tasks.md`, con su criterio de
+3. La tarea concreta en `specs/003-gastos-V3/tasks.md`, con su criterio de
    terminación.
-4. Los requisitos que esa tarea referencia en `spec.md`.
+4. Los requisitos que esa tarea referencia: primero en el `spec.md` de la V3 y,
+   si no están ahí, en el de la V2.
 5. El documento específico que toque: contrato si es un endpoint, modelo de datos
    si toca la base de datos, `DESIGN.md` si es una pantalla, el diagrama de
    flujo de tokens si toca la sesión.
@@ -222,10 +247,10 @@ que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` de la V2 tiene 82 tareas, de **T110 a T191**, con sus dependencias. La
-numeración continúa la de la V1 (T001–T109), y las fases también: la V2 va de la
-8 a la 14. Trabaja en la que se te indique, no en la siguiente que te parezca
-lógica.
+`tasks.md` de la V3 tiene 34 tareas, de **T192 a T225**, con sus dependencias. La
+numeración continúa la de la V1 (T001–T109) y la V2 (T110–T191), y las fases
+también: la V3 va de la 15 a la 19. Trabaja en la que se te indique, no en la
+siguiente que te parezca lógica.
 
 Para cada tarea:
 
@@ -267,6 +292,8 @@ Si la especificación, el contrato y el modelo de datos se contradicen entre sí
 ```
 constitution.md  >  spec.md  >  contracts/  >  data-model.md  >  plan.md
 ```
+
+Dentro de cada documento, la V3 manda sobre la V2 en lo que cambia.
 
 Si algo es ambiguo, pregunta. Una suposición tuya que resulte equivocada cuesta
 más que una pregunta.
@@ -357,13 +384,25 @@ bloque está en vuelo, su respuesta se descarta (contador de generación, EM-031
 paleta, tipografía ni espaciado, y no uses emojis como iconos. El color marca el
 tipo de movimiento, nunca el importe (`DESIGN.md` §12.2).
 
+**Confundir el nombre de un nivel con el nivel.** Desde la V3, la interfaz llama
+a los niveles 1, 2 y 3 **Grupo**, **Categoría** y **Subcategoría** (RN-023). Es
+solo presentación: el código, el API, la base de datos y la documentación
+técnica siguen hablando de «categoría» y de «nivel N». No renombres `nivel1` a
+`grupo` en el código ni en `packages/shared`. Los nombres salen de la constante
+del frontend (D-36), y los textos exactos de cada sitio están en `DESIGN.md`
+§13.1: no los improvises.
+
+**Leer solo la V3.** Los documentos de la V3 son de cambios. Si un requisito,
+una decisión o una regla no aparece en ellos, no es que no exista: búscalo en la
+V2 antes de suponer nada.
+
 ---
 
 ## Hay un revisor independiente
 
-Otro agente revisa este código en los siete cierres de fase de la V2 y en siete
-tareas de control: **T115, T126, T146, T154, T161, T163 y T182**. **No escribe
-código: solo reporta hallazgos.**
+Otro agente revisa este código en los cinco cierres de fase de la V3 y en cuatro
+tareas de control: **T196, T201, T204 y T212**. **No escribe código: solo
+reporta hallazgos.**
 
 Eso significa dos cosas para ti:
 
