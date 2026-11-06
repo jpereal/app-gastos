@@ -1,9 +1,11 @@
-import { Injectable, HttpStatus, Logger } from '@nestjs/common';
+import { Inject, Injectable, HttpStatus, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { parsearDuracionMs } from '../config/env';
+import type { ConfiguracionEntorno } from '../config/env';
+import { CONFIGURACION_ENTORNO } from '../config/config.module';
 import { RefreshRepository } from './refresh.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 
@@ -37,17 +39,15 @@ class TokenYaRotadoError extends Error {
 @Injectable()
 export class RefreshService {
   private readonly logger = new Logger(RefreshService.name);
-  private readonly refreshTtlMs: number;
+  public readonly refreshTtlMs: number;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly refreshRepository: RefreshRepository,
+    @Inject(CONFIGURACION_ENTORNO)
+    config: ConfiguracionEntorno,
   ) {
-    const ttlConfig = process.env.JWT_REFRESH_TTL;
-    if (!ttlConfig || ttlConfig.trim() === '') {
-      throw new Error('JWT_REFRESH_TTL no está configurado en las variables de entorno (Principio II)');
-    }
-    this.refreshTtlMs = parsearDuracionMs(ttlConfig, 'JWT_REFRESH_TTL');
+    this.refreshTtlMs = config.refreshTtlMs ?? parsearDuracionMs(config.JWT_REFRESH_TTL, 'JWT_REFRESH_TTL');
   }
 
   /**

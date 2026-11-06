@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { Response } from 'express';
 import {
   obtenerOpcionesCookieAccess,
@@ -11,39 +11,25 @@ import {
 } from '../src/auth/cookies';
 
 describe('Cookies de sesión por entorno (T040, D-10 - revisión F2)', () => {
-  const envOriginal = { ...process.env };
-
-  beforeEach(() => {
-    process.env.NODE_ENV = 'development';
-    process.env.JWT_ACCESS_TTL = '15m';
-    process.env.JWT_REFRESH_TTL = '7d';
-  });
-
-  afterEach(() => {
-    process.env = { ...envOriginal };
-  });
-
   it('secure es true incondicionalmente según el contrato (H-04)', () => {
-    process.env.NODE_ENV = 'development';
-    const devOpts = obtenerOpcionesCookieAccess();
+    const devOpts = obtenerOpcionesCookieAccess(15 * 60 * 1000);
     expect(devOpts.secure).toBe(true);
     expect(devOpts.httpOnly).toBe(true);
     expect(devOpts.sameSite).toBe('lax');
 
-    process.env.NODE_ENV = 'production';
-    const prodOpts = obtenerOpcionesCookieAccess();
+    const prodOpts = obtenerOpcionesCookieAccess(15 * 60 * 1000);
     expect(prodOpts.secure).toBe(true);
   });
 
   it('duraciones se leen del entorno: 15m para access y 7d para refresh (H-06)', () => {
-    process.env.JWT_ACCESS_TTL = '30m';
-    process.env.JWT_REFRESH_TTL = '14d';
+    const accessTtlMs = 30 * 60 * 1000;
+    const refreshTtlMs = 14 * 24 * 60 * 60 * 1000;
 
-    const accessOpts = obtenerOpcionesCookieAccess();
-    expect(accessOpts.maxAge).toBe(30 * 60 * 1000);
+    const accessOpts = obtenerOpcionesCookieAccess(accessTtlMs);
+    expect(accessOpts.maxAge).toBe(accessTtlMs);
 
-    const refreshOpts = obtenerOpcionesCookieRefresh();
-    expect(refreshOpts.maxAge).toBe(14 * 24 * 60 * 60 * 1000);
+    const refreshOpts = obtenerOpcionesCookieRefresh(refreshTtlMs);
+    expect(refreshOpts.maxAge).toBe(refreshTtlMs);
   });
 
   it('opciones de borrado fijan Max-Age a 0', () => {
@@ -58,17 +44,20 @@ describe('Cookies de sesión por entorno (T040, D-10 - revisión F2)', () => {
       cookie: vi.fn(),
     } as unknown as Response;
 
-    establecerCookiesSesion(mockRes, 'token-access-123', 'token-refresh-456');
+    establecerCookiesSesion(mockRes, 'token-access-123', 'token-refresh-456', {
+      accessTtlMs: 900_000,
+      refreshTtlMs: 604_800_000,
+    });
 
     expect(mockRes.cookie).toHaveBeenCalledWith(
       NOMBRE_COOKIE_ACCESS,
       'token-access-123',
-      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax', maxAge: 900_000 }),
     );
     expect(mockRes.cookie).toHaveBeenCalledWith(
       NOMBRE_COOKIE_REFRESH,
       'token-refresh-456',
-      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax', maxAge: 604_800_000 }),
     );
 
     borrarCookiesSesion(mockRes);

@@ -6,6 +6,7 @@ import { AuthController } from '../src/auth/auth.controller';
 import { AuthService } from '../src/auth/auth.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { NOMBRE_COOKIE_REFRESH } from '../src/auth/cookies';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
   let authServiceMock: {
@@ -15,18 +16,29 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
   };
   let authController: AuthController;
 
-  beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
-    vi.stubEnv('JWT_ACCESS_TTL', '15m');
-    vi.stubEnv('JWT_REFRESH_TTL', '7d');
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
 
+  beforeEach(() => {
     authServiceMock = {
       refrescar: vi.fn(),
       registrar: vi.fn(),
       autenticar: vi.fn(),
     };
 
-    authController = new AuthController(authServiceMock as unknown as AuthService);
+    authController = new AuthController(
+      authServiceMock as unknown as AuthService,
+      configMock,
+    );
   });
 
   it('204 con cookies nuevas cuando el token de refresco es válido', async () => {

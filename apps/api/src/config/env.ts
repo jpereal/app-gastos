@@ -9,6 +9,8 @@ export interface ConfiguracionEntorno {
   CATALOGOS_MAX_AGE?: string;
   PORT?: string;
   TRUST_PROXY?: string;
+  accessTtlMs?: number;
+  refreshTtlMs?: number;
 }
 
 const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
@@ -79,8 +81,8 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
   }
 
   // Validar formato estricto de duraciones obligatorias (H-06)
-  parsearDuracionMs(env.JWT_ACCESS_TTL!, 'JWT_ACCESS_TTL');
-  parsearDuracionMs(env.JWT_REFRESH_TTL!, 'JWT_REFRESH_TTL');
+  const accessTtlMs = parsearDuracionMs(env.JWT_ACCESS_TTL!, 'JWT_ACCESS_TTL');
+  const refreshTtlMs = parsearDuracionMs(env.JWT_REFRESH_TTL!, 'JWT_REFRESH_TTL');
 
   const puerto = env.PORT?.trim();
   if (puerto) {
@@ -92,7 +94,7 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     }
   }
 
-  return {
+  const resultado: ConfiguracionEntorno = {
     DATABASE_URL: env.DATABASE_URL!,
     DATABASE_URL_UNPOOLED: env.DATABASE_URL_UNPOOLED!,
     JWT_SECRET: env.JWT_SECRET!,
@@ -104,4 +106,11 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     PORT: puerto || undefined,
     TRUST_PROXY: env.TRUST_PROXY,
   };
+
+  Object.defineProperties(resultado, {
+    accessTtlMs: { value: accessTtlMs, enumerable: false, writable: false },
+    refreshTtlMs: { value: refreshTtlMs, enumerable: false, writable: false },
+  });
+
+  return resultado;
 }

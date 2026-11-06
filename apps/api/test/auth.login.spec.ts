@@ -16,6 +16,8 @@ import { ErrorAplicacionException } from '../src/common/error.filter';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import { LoginDto } from '../src/auth/dto/login.dto';
 
+import type { ConfiguracionEntorno } from '../src/config/env';
+
 describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
   let authRepository: AuthRepository;
   let hashService: HashService;
@@ -23,6 +25,18 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
   let refreshService: RefreshService;
   let authService: AuthService;
   let authController: AuthController;
+
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
 
   const usuarioDbMock: Usuario = {
     idUser: '123e4567-e89b-12d3-a456-426614174000',
@@ -38,14 +52,10 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
   };
 
   beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
-    vi.stubEnv('JWT_ACCESS_TTL', '15m');
-    vi.stubEnv('JWT_REFRESH_TTL', '7d');
-
     authRepository = new AuthRepository({} as PrismaService);
     hashService = new HashService();
-    tokenService = new TokenService();
-    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository);
+    tokenService = new TokenService(configMock);
+    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository, configMock);
 
     authService = new AuthService(
       authRepository,
@@ -53,7 +63,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
       tokenService,
       refreshService,
     );
-    authController = new AuthController(authService);
+    authController = new AuthController(authService, configMock);
   });
 
   it('autenticación exitosa devuelve 200 con perfil y cookies configuradas', async () => {

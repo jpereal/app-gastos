@@ -4,6 +4,17 @@ import { RefreshService } from '../src/auth/refresh.service';
 import type { RefreshRepository } from '../src/auth/refresh.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
+import type { ConfiguracionEntorno } from '../src/config/env';
+
+const CONFIG_PRUEBA: ConfiguracionEntorno = {
+  DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+  DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+  JWT_SECRET: 'secreto-de-prueba-muy-seguro-1234567890',
+  JWT_ACCESS_TTL: '15m',
+  JWT_REFRESH_TTL: '7d',
+  CORS_ORIGIN: 'http://localhost:4200',
+  NODE_ENV: 'test',
+};
 
 describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
   let mockPrisma: PrismaService;
@@ -11,8 +22,6 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
   let service: RefreshService;
 
   beforeEach(() => {
-    process.env.JWT_REFRESH_TTL = '7d';
-
     mockPrisma = {
       $transaction: vi.fn().mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) => cb({})),
     } as unknown as PrismaService;
@@ -27,7 +36,7 @@ describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {
       revocarTodosDeUsuario: vi.fn(),
     } as unknown as RefreshRepository;
 
-    service = new RefreshService(mockPrisma, mockRepo);
+    service = new RefreshService(mockPrisma, mockRepo, CONFIG_PRUEBA);
   });
 
   it('emitirTokenInicial guarda un nuevo token con una familia asignada', async () => {

@@ -14,6 +14,7 @@ import { ErrorAplicacionException } from '../src/common/error.filter';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import type { RefreshRepository } from '../src/auth/refresh.repository';
+import type { ConfiguracionEntorno } from '../src/config/env';
 
 describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   let authRepository: AuthRepository;
@@ -22,6 +23,18 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   let refreshService: RefreshService;
   let authService: AuthService;
   let authController: AuthController;
+
+  const configMock: ConfiguracionEntorno = {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars',
+    JWT_ACCESS_TTL: '15m',
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+    accessTtlMs: 900_000,
+    refreshTtlMs: 604_800_000,
+  };
 
   const usuarioDbMock: Usuario = {
     idUser: '123e4567-e89b-12d3-a456-426614174000',
@@ -37,14 +50,10 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   };
 
   beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'clave-secreta-de-prueba-muy-larga-y-segura-32-chars');
-    vi.stubEnv('JWT_ACCESS_TTL', '15m');
-    vi.stubEnv('JWT_REFRESH_TTL', '7d');
-
     authRepository = new AuthRepository({} as PrismaService);
     hashService = new HashService();
-    tokenService = new TokenService();
-    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository);
+    tokenService = new TokenService(configMock);
+    refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository, configMock);
 
     authService = new AuthService(
       authRepository,
@@ -52,7 +61,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       tokenService,
       refreshService,
     );
-    authController = new AuthController(authService);
+    authController = new AuthController(authService, configMock);
   });
 
   it('alta exitosa devuelve 201 con perfil y cookies configuradas', async () => {

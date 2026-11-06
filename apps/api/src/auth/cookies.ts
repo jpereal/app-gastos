@@ -1,7 +1,5 @@
 import type { CookieOptions, Response } from 'express';
 
-import { parsearDuracionMs } from '../config/env';
-
 export const NOMBRE_COOKIE_ACCESS = 'access_token';
 export const NOMBRE_COOKIE_REFRESH = 'refresh_token';
 
@@ -20,27 +18,17 @@ export function obtenerOpcionesBaseCookie(): CookieOptions {
   };
 }
 
-export function obtenerOpcionesCookieAccess(): CookieOptions {
-  const ttl = process.env.JWT_ACCESS_TTL;
-  if (!ttl || ttl.trim() === '') {
-    throw new Error('JWT_ACCESS_TTL no está configurado (Principio II)');
-  }
-
+export function obtenerOpcionesCookieAccess(accessTtlMs: number): CookieOptions {
   return {
     ...obtenerOpcionesBaseCookie(),
-    maxAge: parsearDuracionMs(ttl, 'JWT_ACCESS_TTL'),
+    maxAge: accessTtlMs,
   };
 }
 
-export function obtenerOpcionesCookieRefresh(): CookieOptions {
-  const ttl = process.env.JWT_REFRESH_TTL;
-  if (!ttl || ttl.trim() === '') {
-    throw new Error('JWT_REFRESH_TTL no está configurado (Principio II)');
-  }
-
+export function obtenerOpcionesCookieRefresh(refreshTtlMs: number): CookieOptions {
   return {
     ...obtenerOpcionesBaseCookie(),
-    maxAge: parsearDuracionMs(ttl, 'JWT_REFRESH_TTL'),
+    maxAge: refreshTtlMs,
   };
 }
 
@@ -51,6 +39,11 @@ export function obtenerOpcionesCookieBorrado(): CookieOptions {
   };
 }
 
+export interface DuracionesCookies {
+  accessTtlMs: number;
+  refreshTtlMs: number;
+}
+
 /**
  * Aplica las cookies de sesión (access_token y refresh_token) en la cabecera de la respuesta.
  */
@@ -58,9 +51,10 @@ export function establecerCookiesSesion(
   res: Response,
   accessToken: string,
   refreshToken: string,
+  duraciones: DuracionesCookies,
 ): void {
-  res.cookie(NOMBRE_COOKIE_ACCESS, accessToken, obtenerOpcionesCookieAccess());
-  res.cookie(NOMBRE_COOKIE_REFRESH, refreshToken, obtenerOpcionesCookieRefresh());
+  res.cookie(NOMBRE_COOKIE_ACCESS, accessToken, obtenerOpcionesCookieAccess(duraciones.accessTtlMs));
+  res.cookie(NOMBRE_COOKIE_REFRESH, refreshToken, obtenerOpcionesCookieRefresh(duraciones.refreshTtlMs));
 }
 
 /**

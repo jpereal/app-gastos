@@ -4,6 +4,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
+  Optional,
   Post,
   Req,
   Res,
@@ -21,18 +23,45 @@ import {
   establecerCookiesSesion,
   borrarCookiesSesion,
   NOMBRE_COOKIE_REFRESH,
+  type DuracionesCookies,
 } from './cookies';
 import { ThrottleGuard, ThrottleInterceptor } from './throttle';
 import { SesionGuard } from './sesion.guard';
 import { Sujeto } from './sujeto.decorator';
 import { ErrorAplicacionException } from '../common/error.filter';
+import { CONFIGURACION_ENTORNO } from '../config/config.module';
+import { parsearDuracionMs } from '../config/env';
+import type { ConfiguracionEntorno } from '../config/env';
 
 /**
  * Controlador de autenticación y ciclo de sesión (H-07, openapi.yaml).
  */
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  private readonly duracionesCookies: DuracionesCookies;
+
+  constructor(
+    private readonly authService: AuthService,
+    @Optional()
+    @Inject(CONFIGURACION_ENTORNO)
+    config?: ConfiguracionEntorno,
+  ) {
+    const accessTtl =
+      config?.accessTtlMs ??
+      (config?.JWT_ACCESS_TTL
+        ? parsearDuracionMs(config.JWT_ACCESS_TTL, 'JWT_ACCESS_TTL')
+        : 900_000);
+    const refreshTtl =
+      config?.refreshTtlMs ??
+      (config?.JWT_REFRESH_TTL
+        ? parsearDuracionMs(config.JWT_REFRESH_TTL, 'JWT_REFRESH_TTL')
+        : 604_800_000);
+
+    this.duracionesCookies = {
+      accessTtlMs: accessTtl,
+      refreshTtlMs: refreshTtl,
+    };
+  }
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
@@ -41,7 +70,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<UsuarioPerfil> {
     const resultado = await this.authService.registrar(dto);
-    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
     return resultado.perfil;
   }
 
@@ -54,7 +83,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<UsuarioPerfil> {
     const resultado = await this.authService.autenticar(dto);
-    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
     return resultado.perfil;
   }
 
@@ -82,7 +111,7 @@ export class AuthController {
 
     try {
       const resultado = await this.authService.refrescar(refreshToken);
-      establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken);
+      establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
     } catch (err: unknown) {
       if (
         err instanceof ErrorAplicacionException &&

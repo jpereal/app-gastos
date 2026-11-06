@@ -1,7 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 
 import { parsearDuracionMs } from '../config/env';
+import type { ConfiguracionEntorno } from '../config/env';
+import { CONFIGURACION_ENTORNO } from '../config/config.module';
 
 export interface TokenPayload {
   sub: string;
@@ -17,20 +19,15 @@ export interface TokenPayload {
 export class TokenService {
   private readonly secreto: string;
   private readonly accessTtlSegundos: number;
+  public readonly accessTtlMs: number;
 
-  constructor() {
-    const secreto = process.env.JWT_SECRET;
-    const ttl = process.env.JWT_ACCESS_TTL;
-
-    if (!secreto || secreto.trim() === '') {
-      throw new Error('JWT_SECRET no está configurado en las variables de entorno (Principio II)');
-    }
-    if (!ttl || ttl.trim() === '') {
-      throw new Error('JWT_ACCESS_TTL no está configurado en las variables de entorno (Principio II)');
-    }
-
-    this.secreto = secreto;
-    this.accessTtlSegundos = Math.floor(parsearDuracionMs(ttl, 'JWT_ACCESS_TTL') / 1000);
+  constructor(
+    @Inject(CONFIGURACION_ENTORNO)
+    config: ConfiguracionEntorno,
+  ) {
+    this.secreto = config.JWT_SECRET;
+    this.accessTtlMs = config.accessTtlMs ?? parsearDuracionMs(config.JWT_ACCESS_TTL, 'JWT_ACCESS_TTL');
+    this.accessTtlSegundos = Math.floor(this.accessTtlMs / 1000);
   }
 
   /**

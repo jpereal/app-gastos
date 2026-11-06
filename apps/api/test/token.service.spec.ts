@@ -1,25 +1,27 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import * as jwt from 'jsonwebtoken';
 
 import { TokenService } from '../src/auth/token.service';
 import { obtenerOpcionesCookieAccess } from '../src/auth/cookies';
+import type { ConfiguracionEntorno } from '../src/config/env';
+
+function crearConfigPrueba(jwtAccessTtl = '15m'): ConfiguracionEntorno {
+  return {
+    DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+    DATABASE_URL_UNPOOLED: 'postgresql://test:test@localhost:5432/test',
+    JWT_SECRET: 'secreto-de-prueba-muy-seguro-1234567890',
+    JWT_ACCESS_TTL: jwtAccessTtl,
+    JWT_REFRESH_TTL: '7d',
+    CORS_ORIGIN: 'http://localhost:4200',
+    NODE_ENV: 'test',
+  };
+}
 
 describe('TokenService (T035, RF-024, D-10)', () => {
-  const secretoOriginal = process.env.JWT_SECRET;
-  const ttlOriginal = process.env.JWT_ACCESS_TTL;
-
-  beforeEach(() => {
-    process.env.JWT_SECRET = 'secreto-de-prueba-muy-seguro-1234567890';
-    process.env.JWT_ACCESS_TTL = '15m';
-  });
-
-  afterEach(() => {
-    process.env.JWT_SECRET = secretoOriginal;
-    process.env.JWT_ACCESS_TTL = ttlOriginal;
-  });
+  const configBase = crearConfigPrueba();
 
   it('firma y verifica un token válido con algoritmo HS256', () => {
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(configBase);
     const sub = 'user-uuid-1234';
 
     const token = tokenService.firmarAccessToken(sub);
@@ -32,7 +34,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('el contenido del token lleva ÚNICAMENTE sub, iat y exp', () => {
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(configBase);
     const sub = 'user-uuid-1234';
 
     const token = tokenService.firmarAccessToken(sub);
@@ -46,7 +48,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('un token manipulado en su firma se rechaza', () => {
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(configBase);
     const token = tokenService.firmarAccessToken('user-uuid-1234');
 
     // Manipular el último carácter de la firma
@@ -56,7 +58,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('un token firmado con otra clave secreta se rechaza', () => {
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(configBase);
     const tokenFirmadoConOtroSecreto = jwt.sign(
       { sub: 'user-uuid-1234' },
       'clave-falsa-distinta',
@@ -67,7 +69,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('un token caducado se rechaza', () => {
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(configBase);
     const tokenCaducado = jwt.sign(
       { sub: 'user-uuid-1234', exp: Math.floor(Date.now() / 1000) - 10 },
       'secreto-de-prueba-muy-seguro-1234567890',
@@ -78,8 +80,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('con JWT_ACCESS_TTL=900, el token firmado cumple exp - iat === 900 (EM-030)', () => {
-    process.env.JWT_ACCESS_TTL = '900';
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(crearConfigPrueba('900'));
     const token = tokenService.firmarAccessToken('user-uuid-1234');
     const payload = tokenService.verificarAccessToken(token);
 
@@ -87,8 +88,7 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   });
 
   it('con JWT_ACCESS_TTL=15m, exp - iat === 900 (EM-030)', () => {
-    process.env.JWT_ACCESS_TTL = '15m';
-    const tokenService = new TokenService();
+    const tokenService = new TokenService(crearConfigPrueba('15m'));
     const token = tokenService.firmarAccessToken('user-uuid-1234');
     const payload = tokenService.verificarAccessToken(token);
 
@@ -98,11 +98,10 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   it('exp - iat del token coincide con el Max-Age de la cookie de acceso para 900, 15m y 1h (criterio ✓ EM-030)', () => {
     const valores = ['900', '15m', '1h'];
     for (const valor of valores) {
-      process.env.JWT_ACCESS_TTL = valor;
-      const tokenService = new TokenService();
+      const tokenService = new TokenService(crearConfigPrueba(valor));
       const token = tokenService.firmarAccessToken('user-uuid-1234');
       const payload = tokenService.verificarAccessToken(token);
-      const opcionesCookie = obtenerOpcionesCookieAccess();
+      const opcionesCookie = obtenerOpcionesCookieAccess(tokenService.accessTtlMs);
       const maxAgeSegundos = (opcionesCookie.maxAge as number) / 1000;
 
       expect(payload.exp - payload.iat).toBe(maxAgeSegundos);
