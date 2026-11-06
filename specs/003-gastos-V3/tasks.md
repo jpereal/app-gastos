@@ -62,6 +62,17 @@ poner un proxy delante.
   `apps/api/test/esquema.spec.ts` · Req: — (DP-60, D-32) · Dep: —
   ✓ Anotados debajo de esta tarea, sin cambiar código: la duración del `beforeAll` de `esquema.spec.ts` ejecutado solo (tres veces) y dentro de `pnpm --filter api test` completo (tres veces), con el código de salida de cada ejecución y el número total de pruebas de la API
 
+  **Medición registrada (2026-11-07):**
+  - Número total de pruebas de la API: 556 pruebas en 51 ficheros.
+  - `esquema.spec.ts` ejecutado solo:
+    - Ejecución 1: 49,06 s (código de salida: 0, 31 pruebas pasadas)
+    - Ejecución 2: 9,54 s (código de salida: 0, 31 pruebas pasadas)
+    - Ejecución 3: 9,67 s (código de salida: 0, 31 pruebas pasadas)
+  - `esquema.spec.ts` dentro de `pnpm --filter api test` completo:
+    - Ejecución 1: 12,19 s en `esquema.spec.ts` (duración total suite: 60,43 s, código de salida: 0, 556 pruebas pasadas)
+    - Ejecución 2: 26,87 s en `esquema.spec.ts` (duración total suite: 33,71 s, código de salida: 0, 556 pruebas pasadas)
+    - Ejecución 3: 26,97 s en `esquema.spec.ts` (duración total suite: 34,66 s, código de salida: 0, 556 pruebas pasadas)
+
 - [ ] **T193** · Prueba del esquema en su propio proyecto de Vitest
   `apps/api/vitest.config.ts`, `apps/api/package.json` · Req: — (DP-60, D-32) · Dep: T192
   ✓ `pnpm --filter api test` ejecuta primero el resto de la suite y después `esquema.spec.ts`, sin otros ficheros a la vez; el total de pruebas es el mismo que el anotado en T192; **cinco ejecuciones seguidas** terminan con código 0; el límite de 90 s solo cambia si la medición de T192 lo justifica, y la cifra queda anotada
