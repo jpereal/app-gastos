@@ -10,36 +10,34 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { HealthModule } from './health/health.module';
 
+const MODULOS_DOMINIO = [
+  PrismaModule,
+  AuthModule,
+  CatalogosModule,
+  MovimientosModule,
+  UsuariosModule,
+  CategoriasModule,
+  HealthModule,
+];
+
 @Module({
-  imports: [
-    ConfigModule.forRoot(),
-    PrismaModule,
-    AuthModule,
-    CatalogosModule,
-    MovimientosModule,
-    UsuariosModule,
-    CategoriasModule,
-    HealthModule,
-  ],
+  imports: MODULOS_DOMINIO,
+})
+export class AppBaseModule {}
+
+@Module({})
+export class AppRootModule {}
+
+@Module({
+  imports: [ConfigModule.forRoot(), AppBaseModule],
   controllers: [],
   providers: [],
 })
 export class AppModule {
-  static forRoot(config: ConfiguracionEntorno): DynamicModule {
+  static forRoot(config?: ConfiguracionEntorno): DynamicModule {
     return {
-      module: AppModule,
-      imports: [
-        ConfigModule.forRoot(config),
-        PrismaModule,
-        AuthModule,
-        CatalogosModule,
-        MovimientosModule,
-        UsuariosModule,
-        CategoriasModule,
-        HealthModule,
-      ],
-      controllers: [],
-      providers: [],
+      module: AppRootModule,
+      imports: [ConfigModule.forRoot(config), AppBaseModule],
     };
   }
 }

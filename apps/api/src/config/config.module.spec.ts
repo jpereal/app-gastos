@@ -1,9 +1,28 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as dotenv from 'dotenv';
+
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+
 import { NestFactory } from '@nestjs/core';
 import { Injectable, Inject, Module } from '@nestjs/common';
 import type { INestApplicationContext } from '@nestjs/common';
 import { ConfigModule, CONFIGURACION_ENTORNO } from './config.module';
 import type { ConfiguracionEntorno } from './env';
+import * as envModule from './env';
+import { AppModule } from '../app.module';
 
 const CONFIG_MOCK: ConfiguracionEntorno = {
   DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
@@ -75,6 +94,21 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
       expect(consumidor.config.JWT_SECRET).toBe(CONFIG_MOCK.JWT_SECRET);
     } finally {
       process.env = originalEnv;
+    }
+  });
+
+  it('AppModule.forRoot(config) inyecta exactamente el objeto pasado y no vuelve a validar el entorno (H-02)', async () => {
+    const spyValidar = vi.spyOn(envModule, 'validarEntorno');
+    try {
+      appCtx = await NestFactory.createApplicationContext(AppModule.forRoot(CONFIG_MOCK), {
+        logger: false,
+      });
+      const configInyectada = appCtx.get<ConfiguracionEntorno>(CONFIGURACION_ENTORNO);
+
+      expect(configInyectada).toBe(CONFIG_MOCK);
+      expect(spyValidar).not.toHaveBeenCalled();
+    } finally {
+      spyValidar.mockRestore();
     }
   });
 });
