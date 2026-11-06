@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 2.0.1
+version: 2.1.0
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -146,6 +146,12 @@ spacing:
 > **Este fichero es vinculante.** Los valores de aquí son los que se
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
+>
+> **Versión 2.1.0.** Añade el §13 con los cambios de la V3, pendientes de
+> implementar: denominación de los niveles (Grupo, Categoría, Subcategoría),
+> Editar en el menú del movimiento, botón de volver arriba, madre en dos pasos y
+> árbol plegable en «Mis categorías». Corrige la contradicción del §12.11 sobre
+> el icono de las hijas de una categoría propia.
 >
 > **Versión 2.0.1.** El primer diálogo de eliminar una categoría con
 > movimientos dice que la rama los tiene, sin dar la cifra: el contrato solo
@@ -807,3 +813,226 @@ El estado «Sin gastos» del §8 pasa a ser **«Sin movimientos»** (RF-040): so
 aparece si no hay ni gastos ni ingresos, y su única acción es el botón de alta
 con sus dos opciones. «Sin coincidencias» no cambia y sirve también para el
 filtro de tipo (RF-045).
+
+---
+
+## 13. Cambios de la V3 · pendientes de implementar
+
+> Decididos el 2026-11-05 con la responsable del proyecto (DP-63 a DP-69 de
+> `specs/003-gastos-V3/decisiones-previas.md`). **Prevalecen sobre los apartados
+> 1 a 12 cuando se implemente la V3**; hasta entonces, el código sigue lo
+> anterior. Los requisitos citados son los de `specs/003-gastos-V3/spec.md`, o
+> los de la V2 cuando la V3 no los cambia. El §12 ya está implementado: su
+> título conserva «pendientes de implementar» solo como registro.
+
+### 13.1 · Denominación de los niveles
+
+Regla general para toda la interfaz (RN-023, RF-182):
+
+| Nivel | Denominación | Género |
+|---|---|---|
+| 1 | **Grupo** | masculino: «un grupo», «todos los grupos» |
+| 2 | **Categoría** | femenino |
+| 3 | **Subcategoría** | femenino |
+
+«Categoría» sigue siendo también la palabra genérica para cualquier elemento de
+la jerarquía cuando no importa su nivel: «Mis categorías», «Nueva categoría»,
+«Crear categoría personalizada», «Renombrar categoría», «Mover categoría»,
+«Reactivar categoría», «Eliminar «…»», «Pasar a otra categoría». **Lo que
+cambia es todo texto que nombra un nivel concreto**, y cualquier «subcategoría»
+usada para decir «lo que cuelga de ella», porque ahora significa nivel 3.
+
+**Textos que cambian.** La columna «Ahora» es el texto actual del código.
+
+*Formulario y detalle de movimiento (selectores en cascada del §8):*
+
+| Sitio | Ahora | Pasa a |
+|---|---|---|
+| Etiqueta nivel 1 | Categoría | **Grupo** |
+| Marcador nivel 1 | Selecciona una categoría | **Selecciona un grupo** |
+| Etiqueta nivel 2 | Subcategoría | **Categoría** |
+| Marcador nivel 2 | Selecciona una subcategoría (opcional) | **Selecciona una categoría (opcional)** |
+| Marcador nivel 2 sin opciones | Sin subcategorías | **Sin categorías** |
+| Etiqueta nivel 3 | Detalle | **Subcategoría** |
+| Marcador nivel 3 | Selecciona un detalle (opcional) | **Selecciona una subcategoría (opcional)** |
+| Marcador nivel 3 sin opciones | Sin más detalle | **Sin subcategorías** |
+| Error sin nivel 1 | Debes seleccionar al menos una categoría principal. | **Debes seleccionar al menos un grupo.** |
+
+*Filtros de la lista:*
+
+| Sitio | Ahora | Pasa a |
+|---|---|---|
+| Etiqueta nivel 1 | Categoría | **Grupo** |
+| Marcador nivel 1 | Todas las categorías | **Todos los grupos** |
+| Etiqueta nivel 2 | Subcategoría | **Categoría** |
+| Marcador nivel 2 sin nivel 1 | Selecciona primero una categoría | **Selecciona primero un grupo** |
+| Marcador nivel 2 sin opciones | Sin subcategorías | **Sin categorías** |
+| Marcador nivel 2 | Todas las subcategorías | **Todas las categorías** |
+| Etiqueta nivel 3 | Detalle | **Subcategoría** |
+| Marcador nivel 3 sin nivel 2 | Selecciona primero una subcategoría | **Selecciona primero una categoría** |
+| Marcador nivel 3 sin opciones | Sin más detalle | **Sin subcategorías** |
+| Marcador nivel 3 | Todo el detalle | **Todas las subcategorías** |
+
+*«Mis categorías»:*
+
+| Sitio | Ahora | Pasa a |
+|---|---|---|
+| Texto del estado vacío | … Puedes crear categorías principales o añadir subcategorías a las ya existentes. | … **Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.** |
+| Eliminar, sin movimientos | ¿Seguro que quieres eliminar esta categoría y sus subcategorías? … | ¿Seguro que quieres eliminar esta categoría **y todo lo que contiene**? … |
+| Eliminar, con movimientos | Esta categoría o sus subcategorías tienen movimientos registrados. … | Esta categoría **o alguna de las que contiene** tiene movimientos registrados. … |
+| Mover, texto al dejar el nivel 1 | Al dejar de ser una categoría principal, su icono se descartará… | Al dejar de ser **un grupo**, su icono se descartará… |
+| Mover, petición de icono | Elige un icono (obligatorio para nivel 1) | Elige un icono (**obligatorio para un grupo**) |
+| Mover, `aria-label` de la rejilla | Seleccionar icono para nivel 1 | Seleccionar icono **del grupo** |
+
+El selector de madre del formulario de alta y del modal «Mover» se rehace
+entero (§13.6), y sus textos están allí. La sección de hijas del formulario de
+alta, también (§13.7).
+
+**Implementación.** Los nombres de los niveles salen de la constante de
+`shared/` (`research.md` D-36). Los textos con frase propia se escriben
+completos, como en estas tablas.
+
+### 13.2 · Menú de acciones del movimiento
+
+Sustituye al §12.9. Tres opciones, en este orden (RF-060):
+
+1. **Editar**, con icono de lápiz.
+2. **Duplicar**, sin cambios respecto al §12.9, deshabilitado con su motivo si
+   la categoría está desactivada.
+3. **Eliminar**, en `error`, sin cambios.
+
+«Editar» tiene el mismo aspecto que «Duplicar»: icono de contorno de 18px en
+`tertiary` y texto `body-md` en `on-surface`, con al menos 44px de alto.
+**Siempre está habilitado**, también con la categoría desactivada (RF-180).
+
+El botón «Editar» de la vista de detalle no cambia de aspecto: solo pasa a
+llevar a la ruta de edición.
+
+### 13.3 · Botón de volver arriba
+
+Excepción al §8, que dice que el botón de acción flotante es el único del
+panel (RF-177, RF-178).
+
+- **Forma:** circular de **44px**, fondo `surface-container-lowest`, sombra de
+  flotante (la de las píldoras del §12.7) y flecha hacia arriba de contorno de
+  20px en `primary`.
+  Es deliberadamente más discreto que el botón de alta, que sigue siendo la
+  acción principal.
+- **Posición:** fija, en la misma columna que el botón de alta, centrado sobre
+  él y **12px por encima**. Respeta el área segura inferior igual que el de
+  alta.
+- **Cuándo se ve:** cuando el bloque de título, búsqueda, filtros y chips de
+  tipo de la lista sale de la pantalla. Desaparece al volver a verlo.
+- **Se oculta mientras el menú de alta está abierto**, porque las píldoras
+  «↙ Ingreso» y «↗ Gasto» ocupan ese sitio.
+- **Aparición:** fundido de 150ms. Sin animación si la persona ha pedido
+  reducir el movimiento, y en ese caso el desplazamiento hacia arriba también
+  es instantáneo.
+- **Accesibilidad:** `<button>` con `aria-label` «Volver arriba».
+
+### 13.4 · Buscador de la lista
+
+Una sola ×, la de la aplicación (gris, `tertiary`), que ya existe (RF-179). La
+que dibuja el navegador en los campos de búsqueda se oculta. El campo sigue
+siendo de búsqueda, para que el teclado del móvil muestre la tecla «Buscar».
+
+### 13.5 · Cabecera del formulario «Nueva categoría»
+
+Igual que la de «Mis categorías» (§12.11), en lugar de la blanca con borde
+actual:
+
+- fija arriba, de 56px de alto;
+- fondo `surface` translúcido con desenfoque y la misma sombra suave;
+- flecha de volver a la izquierda y título «Nueva categoría» **centrado**, en
+  `headline-sm`.
+
+El contenido empieza por debajo de la cabecera, como en «Mis categorías».
+
+### 13.6 · Elegir la madre en dos pasos
+
+Sustituye al punto 3 del formulario de alta del §12.11 y al selector «Nueva
+categoría madre» del modal «Mover» (RF-187, RF-155, RF-161).
+
+**Dos selectores apilados**, con el aspecto de los campos y selectores del §8 y
+16px entre ellos:
+
+1. **«Grupo padre»**, con la etiqueta `opcional`. Solo ofrece categorías de
+   nivel 1. Primera opción: **«Ninguno (será un grupo)»**.
+2. **«Categoría padre»**, con la etiqueta `opcional`. **Aparece al elegir un
+   grupo** y desaparece al quitarlo. Solo ofrece las categorías de nivel 2 de
+   ese grupo. Primera opción: **«Ninguna (será una categoría de «Grupo»)»**,
+   con el nombre del grupo elegido.
+
+**Excepción expresa al §8.** «El elemento deshabilitado se mantiene visible,
+nunca se oculta» no se aplica al segundo selector, que no se muestra
+deshabilitado: aparece cuando tiene sentido (DP-66). Al aparecer no hay
+animación que desplace el resto del formulario de forma brusca: entra en su
+sitio sin más.
+
+**Texto de ayuda** bajo los selectores, en `body-sm` y `tertiary`, según lo
+elegido:
+
+| Elección | Ayuda |
+|---|---|
+| Nada | La nueva categoría será un **grupo**. |
+| Solo grupo | La nueva categoría será una **categoría** dentro de «Grupo». |
+| Grupo y categoría | La nueva categoría será una **subcategoría** dentro de «Grupo › Categoría». |
+
+En el modal «Mover», el mismo texto empieza por «La categoría pasará a ser…».
+Sustituye a «Al no elegir madre, se creará en el nivel principal (nivel 1)».
+
+**Si una categoría de nivel 2 no admite hijas**, por ejemplo porque la rama que
+se crea o se mueve no cabría, no aparece en el segundo selector. Si un grupo se
+queda sin categorías elegibles, el segundo selector aparece igualmente con solo
+su primera opción.
+
+### 13.7 · Hijas en el formulario de alta
+
+Sustituye a los textos del punto 5 del formulario de alta del §12.11. La
+estructura visual no cambia, pero los textos dicen el nivel que tendrá cada una
+según dónde quede la raíz:
+
+| La raíz queda como | Sección | Botón | Marcador del campo | Hijas de cada hija |
+|---|---|---|---|---|
+| Grupo | **Categorías** | **+ Añadir categoría** | Nombre de la categoría | Botón **+ Añadir subcategoría a «…»**, marcador **Nombre de la subcategoría** |
+| Categoría | **Subcategorías** | **+ Añadir subcategoría** | Nombre de la subcategoría | — (no caben) |
+| Subcategoría | No hay sección. En su lugar, el aviso: **Una subcategoría no admite más niveles.** | — | — | — |
+
+Los botones de quitar llevan `aria-label` «Quitar categoría» o «Quitar
+subcategoría», según el nivel.
+
+### 13.8 · Árbol de «Mis categorías»
+
+Sustituye a los puntos «Cada fila», «Una categoría que cuelga de otra del
+sistema» y «Las hijas de una categoría propia» del §12.11 (RF-183 a RF-186).
+
+- **Cada fila:**
+  - A la izquierda, el círculo de 40px con el icono **del nivel 1 de su rama**,
+    sea del sistema o propio. Lo llevan todas las filas.
+  - A continuación, el nombre en `body-md`.
+  - Si tiene hijas, un **botón chevron**.
+  - A la derecha, el menú ⋮ de 44×44px, sin cambios.
+- **La ruta** va encima del nombre, en `body-sm` y `tertiary`, en toda fila de
+  nivel 2 o 3: la cadena completa de sus superiores, sean del sistema o
+  propios. Por ejemplo, «Ocio y cultura › Aficiones» o «Subs. Developer › IAs».
+  Las filas de nivel 1 no llevan ruta.
+- **Sin sangrado.** Todas las filas quedan alineadas a la izquierda, sea cual
+  sea su nivel. Se retira el sangrado de 46px.
+- **Botón chevron:**
+  - De 44×44px, justo a la izquierda del menú ⋮, con un chevron de contorno de
+    20px en `tertiary`.
+  - Apunta hacia abajo con la rama plegada y gira 180° al desplegarla, en
+    150ms, sin animación si se ha pedido reducir el movimiento.
+  - Lleva `aria-expanded`, y `aria-label` «Mostrar lo que contiene «Nombre»» u
+    «Ocultar lo que contiene «Nombre»».
+  - Las filas sin hijas no llevan chevron, y su nombre ocupa ese hueco.
+- **Desplegar:** las hijas directas aparecen justo debajo de su madre, con el
+  mismo aspecto que cualquier otra fila y separadas por el mismo divisor.
+  Plegar una fila oculta también todo lo que hubiera desplegado debajo.
+- **Estado inicial:** todo plegado. La excepción es la vuelta tras crear o
+  mover una categoría, en la que se despliegan sus superiores (RF-184).
+
+### 13.9 · Lista agrupada por día
+
+Sin cambio visual. Se retira `role="feed"` del contenedor (`research.md` D-34),
+y cada día sigue siendo una sección con su encabezado (§12.4).
