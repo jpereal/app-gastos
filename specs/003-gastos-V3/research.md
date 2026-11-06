@@ -63,9 +63,18 @@ no puede recibir la dirección por entorno (H-12 de la V1). Decidido en DP-55.
 - **En desarrollo**, `ng serve` hace lo mismo con un `proxy.conf.json` enlazado
   desde `angular.json`. Es una función del propio servidor de desarrollo de
   Angular: no hay dependencia nueva.
-- **El proxy añade `X-Forwarded-For`.** La API debe ejecutarse entonces con
-  `TRUST_PROXY=1`, o el límite de intentos de RN-002 contaría todas las
-  peticiones como si vinieran de la misma IP, la del proxy.
+- **IP del cliente detrás del proxy.** Con un proxy delante, la API ve la IP
+  del proxy, y el límite de intentos de RN-002 contaría a todas las personas
+  como una sola. Se resuelve con dos mitades a la vez: el proxy añade
+  `X-Forwarded-For` con la IP original y la API lo lee con `TRUST_PROXY=1`.
+  - En desarrollo no se configura ninguna de las dos, porque navegador,
+    `ng serve` y API son todos `127.0.0.1` y no cambiaría nada. El `.env`
+    sigue con `TRUST_PROXY=0`.
+  - En la composición completa (D-30) se configuran las dos: nginx añade la
+    cabecera y la API arranca con `TRUST_PROXY=1`.
+  - En un despliegue son obligatorias.
+  - `TRUST_PROXY` nunca debe superar el número real de proxies: si la API se
+    fía de la cabecera sin proxy delante, cualquiera puede falsearla.
 
 **Consecuencias en la sesión.** Ver la revisión de D-10.
 
