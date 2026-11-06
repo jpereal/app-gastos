@@ -22,22 +22,20 @@
     }
   },
   "version": {
-    "id": "V2",
-    "specs": "specs/002-gastos-V2",
-    "informes": "specs/002-gastos-V2/revisiones-v2",
-    "registroMenores": "menores-V2.md",
-    "detalle": "flujo-desarrollo/versiones/V2",
+    "id": "V3",
+    "specs": "specs/003-gastos-V3",
+    "informes": "specs/003-gastos-V3/revisiones-v3",
+    "registroMenores": "menores-V3.md",
+    "detalle": "flujo-desarrollo/versiones/V3",
     "fases": {
-      "8": "T110-T132",
-      "9": "T133-T144",
-      "10": "T145-T151",
-      "11": "T152-T163",
-      "12": "T164-T174",
-      "13": "T175-T181",
-      "14": "T182-T191"
+      "15": "T192-T197",
+      "16": "T198-T203",
+      "17": "T204-T209",
+      "18": "T210-T218",
+      "19": "T219-T225"
     },
-    "controles": ["T115", "T126", "T146", "T154", "T161", "T163", "T182"],
-    "sesionMenores": 12
+    "controles": ["T196", "T201", "T204", "T212"],
+    "sesionMenores": 7
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",
