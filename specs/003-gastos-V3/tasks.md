@@ -97,6 +97,11 @@ poner un proxy delante.
   `apps/api/src/catalogos/cache.ts` y quien la llama · Req: — (DP-61, D-33) · Dep: T196
   ✓ `cache.ts` no lee `process.env`; **ningún fichero de `apps/api/src` fuera de `config/` y `main.ts` lee `process.env`** (búsqueda anotada); la suite de la API pasa con el mismo número de pruebas que en T193
 
+  **Búsqueda de `process.env` y recuento de pruebas (2026-11-07):**
+  - Comando de búsqueda: `Get-ChildItem -Path "apps/api/src" -Recurse -Filter "*.ts" | Select-String -Pattern "process\.env"`
+  - Resultado: Únicamente aparece en `apps/api/src/config/env.ts` (línea 66, valor por defecto del argumento opcional `validarEntorno(env = process.env)`) y en `apps/api/src/config/config.module.spec.ts`. Cero coincidencias en controladores, servicios, middlewares o utilidades de `apps/api/src` fuera de `config/` y `main.ts`.
+  - Recuento de pruebas de la API tras T197: 559 pruebas en 52 ficheros (frente a 556 en T192/T193; 3 pruebas unitarias añadidas en `config.module.spec.ts`). Todas pasan (código de salida: 0).
+
 ---
 
 ## Fase 16 · Infraestructura local
