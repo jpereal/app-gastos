@@ -81,6 +81,10 @@ poner un proxy delante.
   `apps/web/vitest.config.ts` · Req: — (DP-62) · Dep: —
   ✓ El fichero no existe; `pnpm --filter web test` ejecuta el mismo número de pruebas que antes de borrarlo, anotado antes y después
 
+  **Pruebas de la web antes y después de la retirada (2026-11-07):**
+  - Antes de borrar `vitest.config.ts` (en commit `558813a`): 419 pruebas en 35 ficheros (código de salida: 0).
+  - Después de borrar `vitest.config.ts`: 419 pruebas en 35 ficheros (código de salida: 0).
+
 - [ ] **T195** · Módulo de configuración inyectable
   `apps/api/src/config/`, `apps/api/src/app.module.ts`, `apps/api/src/main.ts` · Req: — (DP-61, D-33) · Dep: T193
   ✓ Un módulo global provee, con un token propio, la `ConfiguracionEntorno` que `main.ts` valida **una sola vez** con `validarEntorno()`; prueba unitaria del proveedor; sin `@nestjs/config` ni otra dependencia
