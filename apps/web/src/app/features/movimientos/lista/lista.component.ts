@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -44,7 +45,8 @@ export interface GrupoMovimientosDia {
   imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent],
   template: `
     <section aria-label="Últimos movimientos" class="flex flex-col w-full">
-      <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
+      <div #bloqueCabecera class="flex flex-col w-full">
+        <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
       <div class="flex items-center justify-between mb-space-sm">
         <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
           Últimos movimientos
@@ -171,6 +173,7 @@ export interface GrupoMovimientosDia {
       @if (buscadorVisible()) {
         <app-buscador (alCerrar)="cerrarBuscador()" />
       }
+      </div>
 
       <!-- Estados de lista: error, vacía sin movimientos, sin coincidencias o con elementos -->
       @if (error()) {
@@ -479,10 +482,21 @@ export class ListaComponent {
   private readonly importePipe = new ImportePipe();
 
   readonly centinelaRef = viewChild<ElementRef<HTMLElement>>('centinela');
+  readonly bloqueCabecera = viewChild<ElementRef<HTMLElement>>('bloqueCabecera');
+  readonly cabeceraVisible = output<boolean>();
   private observer: IntersectionObserver | null = null;
+  private observerCabecera: IntersectionObserver | null = null;
 
   constructor() {
     if (typeof IntersectionObserver !== 'undefined') {
+      this.observerCabecera = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          this.cabeceraVisible.emit(visible);
+        },
+        { threshold: 0 },
+      );
+
       this.observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -509,9 +523,21 @@ export class ListaComponent {
         }
       });
 
+      effect((onCleanup) => {
+        const elemento = this.bloqueCabecera()?.nativeElement;
+        if (elemento && this.observerCabecera) {
+          this.observerCabecera.observe(elemento);
+          onCleanup(() => {
+            this.observerCabecera?.unobserve(elemento);
+          });
+        }
+      });
+
       this.destroyRef.onDestroy(() => {
         this.observer?.disconnect();
         this.observer = null;
+        this.observerCabecera?.disconnect();
+        this.observerCabecera = null;
       });
     }
   }

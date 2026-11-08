@@ -233,7 +233,7 @@ import { ListaComponent } from '../lista/lista.component';
 
         <!-- Contenedor para lista de movimientos y estados (RF-034, desarrollado en T071 y T072) -->
         <section aria-label="Lista de movimientos" class="mt-space-xl flex-1 flex flex-col pb-28">
-          <app-lista-movimientos />
+          <app-lista-movimientos (cabeceraVisible)="alCambiarVisibilidadCabecera($event)" />
         </section>
       </main>
 
@@ -246,8 +246,30 @@ import { ListaComponent } from '../lista/lista.component';
         ></div>
       }
 
-      <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, RF-037) -->
+      <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, §13.3, RF-037, RF-177) -->
       <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
+        <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207) -->
+        @if (mostrarBotonVolverArriba()) {
+          <button
+            type="button"
+            (click)="volverArriba()"
+            aria-label="Volver arriba"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 transition-opacity duration-150 motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
+            data-testid="btn-volver-arriba"
+          >
+            <svg
+              class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        }
+
         @if (menuAltaAbierto()) {
           <div
             class="flex flex-col items-end gap-[10px] mb-[10px] z-50"
@@ -337,6 +359,10 @@ export class DashboardComponent implements OnInit {
 
   readonly menuPerfilAbierto = signal<boolean>(false);
   readonly menuAltaAbierto = signal<boolean>(false);
+  readonly cabeceraListaVisible = signal<boolean>(true);
+  readonly mostrarBotonVolverArriba = computed<boolean>(
+    () => !this.cabeceraListaVisible() && !this.menuAltaAbierto(),
+  );
 
   readonly usuario = this.authService.usuarioActual;
   readonly nombre = computed(() => this.usuario()?.nombre ?? 'Usuario');
@@ -414,5 +440,21 @@ export class DashboardComponent implements OnInit {
 
   reintentarResumen(): void {
     void this.movimientosStore.reintentarResumen();
+  }
+
+  alCambiarVisibilidadCabecera(visible: boolean): void {
+    this.cabeceraListaVisible.set(visible);
+  }
+
+  volverArriba(): void {
+    const reducirMovimiento =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (typeof window !== 'undefined') {
+      window.scrollTo({
+        top: 0,
+        behavior: reducirMovimiento ? 'auto' : 'smooth',
+      });
+    }
   }
 }

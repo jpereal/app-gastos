@@ -19,6 +19,7 @@ class MockIntersectionObserver {
 
   constructor(callback: IntersectionObserverCallback) {
     this.callback = callback;
+    MockIntersectionObserver.instances.push(this);
     MockIntersectionObserver.instance = this;
   }
 
@@ -41,6 +42,7 @@ class MockIntersectionObserver {
     );
   }
 
+  static instances: MockIntersectionObserver[] = [];
   static instance: MockIntersectionObserver | null = null;
 }
 
@@ -114,6 +116,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   const mockMostrarError = vi.fn();
 
   beforeEach(async () => {
+    MockIntersectionObserver.instances = [];
     MockIntersectionObserver.instance = null;
     (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = MockIntersectionObserver;
 
@@ -199,6 +202,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   });
 
   afterEach(() => {
+    MockIntersectionObserver.instances = [];
     MockIntersectionObserver.instance = null;
     delete (globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver;
   });
@@ -897,6 +901,24 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
         ['/movimientos', movimientoConCategoriaDesactivada.codPublico, 'editar'],
         { state: { origen: 'lista' } },
       );
+    });
+  });
+
+  describe('T207 · Visibilidad de la cabecera (RF-177)', () => {
+    it('emite cabeceraVisible cuando el bloque cabecera entra o sale del viewport', () => {
+      const emisionSpy = vi.fn();
+      component.cabeceraVisible.subscribe(emisionSpy);
+
+      // El primer observer en MockIntersectionObserver.instances es el observerCabecera
+      const observerCabecera = MockIntersectionObserver.instances[0];
+      expect(observerCabecera).toBeTruthy();
+      expect(observerCabecera.elements.size).toBe(1);
+
+      observerCabecera.trigger(false);
+      expect(emisionSpy).toHaveBeenCalledWith(false);
+
+      observerCabecera.trigger(true);
+      expect(emisionSpy).toHaveBeenCalledWith(true);
     });
   });
 });

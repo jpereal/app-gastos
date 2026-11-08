@@ -451,4 +451,105 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       });
     });
   });
+
+  describe('T207 · Botón de volver arriba (RF-177, RF-178, DESIGN.md §13.3)', () => {
+    it('está oculto por defecto cuando la cabecera está visible (RF-177)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnVolverArriba = el.querySelector('[data-testid="btn-volver-arriba"]');
+      expect(btnVolverArriba).toBeNull();
+      expect(component.mostrarBotonVolverArriba()).toBe(false);
+    });
+
+    it('aparece con aria-label «Volver arriba» cuando la cabecera sale de pantalla (RF-177, DESIGN.md §13.3)', () => {
+      component.alCambiarVisibilidadCabecera(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnVolverArriba = el.querySelector(
+        '[data-testid="btn-volver-arriba"]',
+      ) as HTMLButtonElement;
+      expect(btnVolverArriba).toBeTruthy();
+      expect(btnVolverArriba.getAttribute('aria-label')).toBe('Volver arriba');
+      expect(component.mostrarBotonVolverArriba()).toBe(true);
+
+      // Desaparece al volver a ver la cabecera
+      component.alCambiarVisibilidadCabecera(true);
+      fixture.detectChanges();
+
+      expect(el.querySelector('[data-testid="btn-volver-arriba"]')).toBeNull();
+      expect(component.mostrarBotonVolverArriba()).toBe(false);
+    });
+
+    it('se oculta mientras el menú de alta está abierto (DESIGN.md §13.3)', () => {
+      component.alCambiarVisibilidadCabecera(false);
+      fixture.detectChanges();
+
+      expect(component.mostrarBotonVolverArriba()).toBe(true);
+
+      component.alternarMenuAlta();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(component.menuAltaAbierto()).toBe(true);
+      expect(component.mostrarBotonVolverArriba()).toBe(false);
+      expect(el.querySelector('[data-testid="btn-volver-arriba"]')).toBeNull();
+
+      component.cerrarMenuAlta();
+      fixture.detectChanges();
+
+      expect(component.mostrarBotonVolverArriba()).toBe(true);
+      expect(el.querySelector('[data-testid="btn-volver-arriba"]')).toBeTruthy();
+    });
+
+    it('pulsar el botón hace scroll a top 0 con smooth y NO invoca métodos del store ni recarga la lista (RF-178)', () => {
+      const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      component.alCambiarVisibilidadCabecera(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnVolverArriba = el.querySelector(
+        '[data-testid="btn-volver-arriba"]',
+      ) as HTMLButtonElement;
+      btnVolverArriba.click();
+      fixture.detectChanges();
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+      expect(mockCargarPrimerBloque).toHaveBeenCalledTimes(1); // solo en ngOnInit
+      expect(mockCargarResumen).toHaveBeenCalledTimes(1); // solo en ngOnInit
+      expect(mockReintentarResumen).not.toHaveBeenCalled();
+      scrollToSpy.mockRestore();
+    });
+
+    it('respeta prefers-reduced-motion desplazando de forma instantánea con behavior auto (DESIGN.md §13.3)', () => {
+      const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation(
+        (query: string) =>
+          ({
+            matches: query === '(prefers-reduced-motion: reduce)',
+            media: query,
+            onchange: null,
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+          }) as unknown as MediaQueryList,
+      );
+
+      component.alCambiarVisibilidadCabecera(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnVolverArriba = el.querySelector(
+        '[data-testid="btn-volver-arriba"]',
+      ) as HTMLButtonElement;
+      btnVolverArriba.click();
+      fixture.detectChanges();
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      scrollToSpy.mockRestore();
+      window.matchMedia = originalMatchMedia;
+    });
+  });
 });
