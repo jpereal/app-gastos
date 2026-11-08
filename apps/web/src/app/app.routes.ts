@@ -36,6 +36,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'movimientos/:codPublico/editar',
+    canActivate: [sesionGuard],
+    loadComponent: () =>
+      import('./features/movimientos/formulario/formulario.component').then(
+        (m) => m.FormularioComponent,
+      ),
+  },
+  {
     path: 'movimientos/:codPublico',
     canActivate: [sesionGuard],
     loadComponent: () =>

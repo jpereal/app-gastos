@@ -61,6 +61,13 @@ describe('Rutas de acceso (T051)', () => {
     expect(typeof rutaDetalle?.loadComponent).toBe('function');
   });
 
+  it('declara la ruta movimientos/:codPublico/editar protegida por sesionGuard (T204, RF-180)', () => {
+    const rutaEdicion = routes.find((r) => r.path === 'movimientos/:codPublico/editar');
+    expect(rutaEdicion).toBeDefined();
+    expect(rutaEdicion?.canActivate?.length).toBeGreaterThan(0);
+    expect(typeof rutaEdicion?.loadComponent).toBe('function');
+  });
+
   it('declara la ruta categorias con carga perezosa y protegida por sesionGuard (T166, RF-035)', () => {
     const rutaCategorias = routes.find((r) => r.path === 'categorias');
     expect(rutaCategorias).toBeDefined();

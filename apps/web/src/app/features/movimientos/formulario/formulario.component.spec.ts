@@ -1422,4 +1422,176 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
   });
 
+  describe('T204 · Ruta de edición /movimientos/:codPublico/editar (RF-180, RF-136, RF-097)', () => {
+    let fixtureEdicion: ComponentFixture<FormularioComponent>;
+    let componentEdicion: FormularioComponent;
+    const mockObtenerMovimiento = vi.fn();
+    const mockActualizarMovimiento = vi.fn();
+    const mockEliminarMovimiento = vi.fn();
+    const mockConfirmar = vi.fn();
+
+    const MOVIMIENTO_PRUEBA: Movimiento = {
+      codPublico: '11111111-1111-4111-8111-111111111111',
+      tipoMovimiento: 'gasto',
+      dscMovimiento: 'Supermercado semanal',
+      valueMovimiento: '45.50',
+      codMoneda: 'EUR',
+      fechaMovimiento: '2026-10-10',
+      codCategoria: 20100,
+      categoria: {
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: 20100,
+        dscN2: 'Supermercado',
+        codN3: null,
+        dscN3: null,
+        codIcono: 1,
+        activa: true,
+      },
+      createdAt: '2026-10-10T12:00:00.000Z',
+      updatedAt: '2026-10-10T12:00:00.000Z',
+    };
+
+    const configurarModulo = async (
+      paramMap: Record<string, string>,
+      routeConfigPath = 'movimientos/:codPublico/editar',
+      urlSegments = [
+        { path: 'movimientos' },
+        { path: '11111111-1111-4111-8111-111111111111' },
+        { path: 'editar' },
+      ],
+    ) => {
+      mockObtenerMovimiento.mockReset();
+      mockObtenerMovimiento.mockResolvedValue(MOVIMIENTO_PRUEBA);
+      mockActualizarMovimiento.mockReset();
+      mockActualizarMovimiento.mockResolvedValue(MOVIMIENTO_PRUEBA);
+      mockEliminarMovimiento.mockReset();
+      mockEliminarMovimiento.mockResolvedValue(undefined);
+      mockConfirmar.mockReset();
+      mockConfirmar.mockResolvedValue(true);
+
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FormularioComponent],
+        providers: [
+          provideRouter([{ path: '**', children: [] }]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: {
+                paramMap: convertToParamMap(paramMap),
+                routeConfig: { path: routeConfigPath },
+                url: urlSegments,
+              },
+            },
+          },
+          {
+            provide: AuthService,
+            useValue: {
+              usuarioActual: mockUsuarioActual,
+            },
+          },
+          {
+            provide: MovimientosStore,
+            useValue: {
+              codMoneda: mockCodMonedaStore,
+              crearMovimiento: mockCrearMovimiento,
+              obtenerMovimientoPorCodPublico: mockObtenerMovimiento,
+              obtenerMovimiento: mockObtenerMovimiento,
+              actualizarMovimiento: mockActualizarMovimiento,
+              eliminarMovimiento: mockEliminarMovimiento,
+            },
+          },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal<Moneda[]>([
+                { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
+              ]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: {
+              mostrarExito: mockMostrarExito,
+              mostrarError: mockMostrarError,
+            },
+          },
+          {
+            provide: ConfirmService,
+            useValue: {
+              confirmar: mockConfirmar,
+            },
+          },
+        ],
+      }).compileComponents();
+
+      fixtureEdicion = TestBed.createComponent(FormularioComponent);
+      componentEdicion = fixtureEdicion.componentInstance;
+    };
+
+    it('/movimientos/:codPublico/editar abre el formulario directamente en edición (RF-180)', async () => {
+      await configurarModulo({ codPublico: '11111111-1111-4111-8111-111111111111' });
+      fixtureEdicion.detectChanges();
+      await fixtureEdicion.whenStable();
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.modo()).toBe('edicion');
+      expect(componentEdicion.tituloVista()).toBe('Editar gasto');
+      expect(componentEdicion.form.enabled).toBe(true);
+      expect(componentEdicion.form.value.dscMovimiento).toBe('Supermercado semanal');
+      expect(componentEdicion.form.value.importe).toBe('45,50');
+
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="selector-tipo-edicion"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="btn-guardar-edicion"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="btn-activar-edicion"]')).toBeNull();
+    });
+
+    it('recargar la página sigue en edición del mismo movimiento (RF-180)', async () => {
+      // Simula recarga de página: nueva inicialización en la misma ruta
+      await configurarModulo({ codPublico: '11111111-1111-4111-8111-111111111111' });
+      fixtureEdicion.detectChanges();
+      await fixtureEdicion.whenStable();
+      fixtureEdicion.detectChanges();
+
+      expect(mockObtenerMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
+      expect(componentEdicion.codPublico()).toBe('11111111-1111-4111-8111-111111111111');
+      expect(componentEdicion.modo()).toBe('edicion');
+      expect(componentEdicion.form.enabled).toBe(true);
+      expect(componentEdicion.form.value.dscMovimiento).toBe('Supermercado semanal');
+    });
+
+    it('con un movimiento inexistente o ajeno responde igual que el detalle (RF-097)', async () => {
+      await configurarModulo({ codPublico: '11111111-1111-4111-8111-111111111111' });
+      mockObtenerMovimiento.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
+
+      fixtureEdicion.detectChanges();
+      await fixtureEdicion.whenStable();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El movimiento solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('con un identificador no UUID responde igual que el detalle y redirige (RF-097, RF-136)', async () => {
+      await configurarModulo({ codPublico: 'no-es-un-uuid' });
+      const routerLocal = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
+
+      fixtureEdicion.detectChanges();
+      await fixtureEdicion.whenStable();
+
+      expect(mockMostrarError).toHaveBeenCalledWith(
+        'El movimiento solicitado no existe o no tienes acceso a él.',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+      expect(mockObtenerMovimiento).not.toHaveBeenCalled();
+    });
+  });
 });

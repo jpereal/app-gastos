@@ -574,6 +574,10 @@ export class FormularioComponent implements OnInit {
       this.tipoMovimiento.set(tipoParam);
     }
 
+    const esRutaEdicion =
+      this.route.snapshot.routeConfig?.path?.endsWith('/editar') === true ||
+      this.route.snapshot.url?.some((segment) => segment.path === 'editar') === true;
+
     const param = this.route.snapshot.paramMap.get('codPublico') ?? this.route.snapshot.paramMap.get('id');
     if (param !== null) {
       if (!UUID_REGEX.test(param)) {
@@ -584,12 +588,17 @@ export class FormularioComponent implements OnInit {
         return;
       }
       this.codPublico.set(param);
-      this.modo.set('consulta');
-      void this.cargarMovimiento(param);
+      if (esRutaEdicion) {
+        this.modo.set('edicion');
+        void this.cargarMovimiento(param, true);
+      } else {
+        this.modo.set('consulta');
+        void this.cargarMovimiento(param, false);
+      }
     }
   }
 
-  async cargarMovimiento(codPublico: string): Promise<void> {
+  async cargarMovimiento(codPublico: string, enEdicion = this.modo() === 'edicion'): Promise<void> {
     this.cargandoDetalle.set(true);
     try {
       const movimiento = await this.movimientosStore.obtenerMovimientoPorCodPublico(codPublico);
@@ -603,7 +612,11 @@ export class FormularioComponent implements OnInit {
         fechaMovimiento: movimiento.fechaMovimiento,
         codCategoria: movimiento.codCategoria,
       });
-      this.form.disable();
+      if (enEdicion) {
+        this.form.enable();
+      } else {
+        this.form.disable();
+      }
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.notificacionService.mostrarError(
