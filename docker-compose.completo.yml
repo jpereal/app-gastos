@@ -1,3 +1,6 @@
+# Composición completa en local (D-30, DP-56).
+# Reutiliza el servicio db y el volumen postgres_data de docker-compose.yml sin publicar puertos internos.
+# Solo publica el puerto 8080 de la web. Para volver al entorno de desarrollo: docker compose up -d
 services:
   db:
     image: postgres:17
@@ -23,7 +26,7 @@ services:
       JWT_REFRESH_TTL: ${JWT_REFRESH_TTL}
       CORS_ORIGIN: http://localhost:8080
       NODE_ENV: production
-      CATALOGOS_MAX_AGE: ${CATALOGOS_MAX_AGE:-0}
+      CATALOGOS_MAX_AGE: ${CATALOGOS_MAX_AGE}
       TRUST_PROXY: "1"
       PORT: "3000"
     depends_on:
