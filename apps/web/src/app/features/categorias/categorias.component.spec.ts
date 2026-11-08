@@ -53,7 +53,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     activo: true,
     tieneMovimientosEnRama: true,
   },
-  // Hija de raíz propia (N2 bajo Tiendas: sangrada, sin icono)
+  // Hija de raíz propia (N2 bajo Tiendas: sin sangrado, icono de Tiendas)
   {
     codCategoria: 10000002,
     codPadre: 10000001,
@@ -89,6 +89,18 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     activo: true,
     tieneMovimientosEnRama: false,
   },
+  // Hija N3 de Perfumería (rama propia de 3 niveles: Tiendas N1 -> Perfumería N2 -> Cremas N3)
+  {
+    codCategoria: 10000005,
+    codPadre: 10000002,
+    tipoMovimiento: 'gasto',
+    nivel: 3,
+    dscCategoria: 'Cremas',
+    orden: 1000,
+    codIcono: null,
+    activo: true,
+    tieneMovimientosEnRama: false,
+  },
 ];
 
 describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)', () => {
@@ -120,8 +132,11 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     cargarSistema: vi.fn().mockResolvedValue(undefined),
     cargarPropias: vi.fn().mockResolvedValue(undefined),
     obtenerRutaCategoria: (codPadre: number | null) => {
+      if (!codPadre) return '';
       if (codPadre === 10100) return 'Hogar › Vivienda';
       if (codPadre === 10000) return 'Hogar';
+      if (codPadre === 10000001) return 'Tiendas';
+      if (codPadre === 10000002) return 'Tiendas › Perfumería';
       return '';
     },
     reactivar: vi.fn().mockResolvedValue([]),
@@ -176,28 +191,48 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     expect(el.querySelector('[data-testid="fila-categoria-500000"]')).toBeNull();
   });
 
-  it('muestra la ruta encima de una categoría propia que cuelga del sistema', () => {
+  it('muestra icono del nivel 1 de su rama, ruta completa de superiores y sin sangrado en una rama propia de tres niveles (T216, RF-185, RF-186, DESIGN.md §13.8)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const filaVacacional = el.querySelector('[data-testid="fila-categoria-10000003"]');
-    expect(filaVacacional).toBeTruthy();
+    const filaN1 = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+    const filaN2 = el.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
+    const filaN3 = el.querySelector('[data-testid="fila-categoria-10000005"]') as HTMLElement;
 
-    const ruta = filaVacacional?.querySelector('[data-testid="ruta-sistema"]');
-    expect(ruta?.textContent?.trim()).toBe('Hogar › Vivienda');
+    expect(filaN1).toBeTruthy();
+    expect(filaN2).toBeTruthy();
+    expect(filaN3).toBeTruthy();
+
+    // 1. Nivel 1 (Tiendas): icono propio, sin ruta, sin sangrado
+    expect(filaN1.querySelector('svg.w-5')).toBeTruthy();
+    expect(filaN1.querySelector('[data-testid="ruta-categoria"]')).toBeNull();
+    expect(filaN1.style.paddingLeft).toBe('');
+
+    // 2. Nivel 2 (Perfumería): icono del N1 (Tiendas), ruta "Tiendas", sin sangrado
+    expect(filaN2.querySelector('svg.w-5')).toBeTruthy();
+    const rutaN2 = filaN2.querySelector('[data-testid="ruta-categoria"]');
+    expect(rutaN2?.textContent?.trim()).toBe('Tiendas');
+    expect(filaN2.style.paddingLeft).toBe('');
+
+    // 3. Nivel 3 (Cremas): icono del N1 (Tiendas), ruta "Tiendas › Perfumería", sin sangrado
+    expect(filaN3.querySelector('svg.w-5')).toBeTruthy();
+    const rutaN3 = filaN3.querySelector('[data-testid="ruta-categoria"]');
+    expect(rutaN3?.textContent?.trim()).toBe('Tiendas › Perfumería');
+    expect(filaN3.style.paddingLeft).toBe('');
   });
 
-  it('sanga las hijas de una categoría propia y las muestra sin icono', () => {
+  it('muestra icono del nivel 1 del sistema, ruta de superiores y sin sangrado en una categoría que cuelga del sistema (T216, RF-185, RF-186, DESIGN.md §13.8)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const filaMadre = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
-    const filaHija = el.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
+    const filaVacacional = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+    expect(filaVacacional).toBeTruthy();
 
-    // Madre (nivelSangria 0): tiene icono
-    expect(filaMadre.querySelector('svg.w-5')).toBeTruthy();
-    expect(filaMadre.style.paddingLeft).toBe('');
+    // Icono del nivel 1 del sistema (Hogar, codIcono 1)
+    expect(filaVacacional.querySelector('svg.w-5')).toBeTruthy();
 
-    // Hija (nivelSangria 1): sangrada 46px (16 + 46 = 62px) y SIN icono
-    expect(filaHija.style.paddingLeft).toBe('62px');
-    // En la hija no hay contenedor de icono
-    expect(filaHija.querySelector('.w-10.h-10')).toBeNull();
+    // Ruta de superiores del sistema
+    const ruta = filaVacacional.querySelector('[data-testid="ruta-categoria"]');
+    expect(ruta?.textContent?.trim()).toBe('Hogar › Vivienda');
+
+    // Sin sangrado
+    expect(filaVacacional.style.paddingLeft).toBe('');
   });
 
   it('muestra la píldora «Desactivada» solo en categorías inactivas', () => {

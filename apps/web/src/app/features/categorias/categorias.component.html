@@ -107,36 +107,33 @@
                 class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-surface-container-low"
                 [class.border-b]="!ultima"
                 [class.border-surface-container]="!ultima"
-                [style.padding-left.px]="fila.nivelSangria > 0 ? 16 + (fila.nivelSangria * 46) : null"
                 [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
               >
-                <!-- Ruta de la categoría del sistema de la que cuelga (DESIGN.md §12.11) -->
-                @if (fila.rutaSistema) {
+                <!-- Ruta de superiores para nivel 2 o 3 (DESIGN.md §13.8, RF-185) -->
+                @if (fila.ruta) {
                   <span
                     class="font-body-sm text-body-sm text-tertiary mb-0.5"
-                    data-testid="ruta-sistema"
+                    data-testid="ruta-categoria"
                   >
-                    {{ fila.rutaSistema }}
+                    {{ fila.ruta }}
                   </span>
                 }
 
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    <!-- Icono solo si es raíz propia (las hijas van sin icono, DESIGN.md §12.11) -->
-                    @if (fila.codIcono !== null) {
-                      <div
-                        class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
-                        aria-hidden="true"
-                      >
-                        <svg
-                          class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-                          viewBox="0 0 24 24"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          [innerHTML]="sanitizarSvg(fila.codIcono)"
-                        ></svg>
-                      </div>
-                    }
+                    <!-- Icono del nivel 1 de su rama (DESIGN.md §13.8, RF-186) -->
+                    <div
+                      class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                        viewBox="0 0 24 24"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        [innerHTML]="sanitizarSvg(fila.codIcono)"
+                      ></svg>
+                    </div>
 
                     <div class="flex items-center gap-2 flex-wrap min-w-0">
                       <span
@@ -256,34 +253,33 @@
                 class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-surface-container-low"
                 [class.border-b]="!ultima"
                 [class.border-surface-container]="!ultima"
-                [style.padding-left.px]="fila.nivelSangria > 0 ? 16 + (fila.nivelSangria * 46) : null"
                 [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
               >
-                @if (fila.rutaSistema) {
+                <!-- Ruta de superiores para nivel 2 o 3 (DESIGN.md §13.8, RF-185) -->
+                @if (fila.ruta) {
                   <span
                     class="font-body-sm text-body-sm text-tertiary mb-0.5"
-                    data-testid="ruta-sistema"
+                    data-testid="ruta-categoria"
                   >
-                    {{ fila.rutaSistema }}
+                    {{ fila.ruta }}
                   </span>
                 }
 
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    @if (fila.codIcono !== null) {
-                      <div
-                        class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
-                        aria-hidden="true"
-                      >
-                        <svg
-                          class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-                          viewBox="0 0 24 24"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          [innerHTML]="sanitizarSvg(fila.codIcono)"
-                        ></svg>
-                      </div>
-                    }
+                    <!-- Icono del nivel 1 de su rama (DESIGN.md §13.8, RF-186) -->
+                    <div
+                      class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-tertiary"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                        viewBox="0 0 24 24"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        [innerHTML]="sanitizarSvg(fila.codIcono)"
+                      ></svg>
+                    </div>
 
                     <div class="flex items-center gap-2 flex-wrap min-w-0">
                       <span

@@ -9,7 +9,7 @@ import {
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
-import type { CategoriaPropia } from '@gastos/shared';
+import type { Categoria, CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
@@ -24,15 +24,15 @@ import { CategoriaRenombrarModalComponent } from './modales/categoria-renombrar-
 
 /**
  * Elemento preparado para renderizar en la lista de «Mis categorías».
- * Calcula la sangría (46px por nivel descendiente), la ruta del sistema si cuelga de él
- * y el icono aplicable (el propio si es N1 o el del N1 del sistema; null si es hija de propia).
+ * Cada fila lleva el icono del nivel 1 de su rama (sea del sistema o propio),
+ * la ruta completa de sus superiores (para nivel 2 o 3, sin sangrado) y si tiene hijas (DESIGN.md §13.8, RF-185, RF-186).
  */
 export interface CategoriaFila {
   categoria: CategoriaPropia;
   esRaizPropia: boolean;
-  nivelSangria: number;
-  rutaSistema: string | null;
+  ruta: string | null;
   codIcono: number | null;
+  tieneHijas: boolean;
 }
 
 /**
@@ -206,29 +206,21 @@ export class CategoriasComponent implements OnInit {
 
     const agregarConDescendientes = (
       cat: CategoriaPropia,
-      nivelSangria: number,
       esRaizPropia: boolean,
     ): void => {
-      let rutaSistema: string | null = null;
-      let codIcono: number | null = null;
-
-      if (esRaizPropia) {
-        if (cat.codPadre !== null) {
-          rutaSistema = this.categoriasService.obtenerRutaCategoria(cat.codPadre);
-          // Si cuelga del sistema, el icono es el del nivel 1 de esa rama del sistema
-          codIcono = this.obtenerIconoN1Sistema(cat.codPadre);
-        } else {
-          // Si es N1 propia, su propio icono
-          codIcono = cat.codIcono;
-        }
-      }
+      const ruta =
+        cat.nivel > 1 && cat.codPadre !== null
+          ? this.categoriasService.obtenerRutaCategoria(cat.codPadre) || null
+          : null;
+      const codIcono = this.obtenerIconoRama(cat);
+      const tieneHijas = propiasDelTipo.some((h) => h.codPadre === cat.codCategoria);
 
       resultado.push({
         categoria: cat,
         esRaizPropia,
-        nivelSangria,
-        rutaSistema,
+        ruta,
         codIcono,
+        tieneHijas,
       });
 
       // Hijas que cuelgan de esta categoría propia
@@ -241,24 +233,33 @@ export class CategoriasComponent implements OnInit {
         });
 
       for (const hija of hijas) {
-        agregarConDescendientes(hija, nivelSangria + 1, false);
+        agregarConDescendientes(hija, false);
       }
     };
 
     for (const raiz of raices) {
-      agregarConDescendientes(raiz, 0, true);
+      agregarConDescendientes(raiz, true);
     }
 
     return resultado;
   }
 
-  private obtenerIconoN1Sistema(codPadre: number): number | null {
-    const todas = this.categoriasService.todas();
-    let actual = todas.find((c) => c.codCategoria === codPadre);
-    while (actual && actual.codPadre !== null) {
-      actual = todas.find((c) => c.codCategoria === actual!.codPadre);
+  private obtenerIconoRama(cat: CategoriaPropia): number | null {
+    if (cat.codPadre === null && cat.codIcono !== null) {
+      return cat.codIcono;
     }
-    return actual?.codIcono ?? null;
+    const todas = this.categoriasService.todas();
+    let actual: CategoriaPropia | Categoria | undefined = todas.find(
+      (c) => c.codCategoria === cat.codCategoria,
+    ) ?? cat;
+    while (actual && actual.codPadre !== null) {
+      const padre: CategoriaPropia | Categoria | undefined = todas.find(
+        (c) => c.codCategoria === actual!.codPadre,
+      );
+      if (!padre) break;
+      actual = padre;
+    }
+    return actual?.codIcono ?? cat.codIcono ?? null;
   }
 
   /** Filas de gastos estructuradas en jerarquía */
