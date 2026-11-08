@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MovimientosStore } from '../movimientos.store';
 import { BuscadorComponent } from './buscador.component';
 
-describe('BuscadorComponent (T089, RF-054)', () => {
+describe('BuscadorComponent (T089, RF-054, T208, RF-179)', () => {
   let fixture: ComponentFixture<BuscadorComponent>;
   let component: BuscadorComponent;
 
@@ -146,5 +146,13 @@ describe('BuscadorComponent (T089, RF-054)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const resumen = el.querySelector('[data-testid="resumen-coincidencias-busqueda"]');
     expect(resumen).toBeNull();
+  });
+
+  it('el campo conserva el type="search" para invocar el teclado de búsqueda móvil (T208, RF-179, DP-69)', () => {
+    const input = fixture.nativeElement.querySelector(
+      '[data-testid="input-buscador"]',
+    ) as HTMLInputElement;
+    expect(input).toBeTruthy();
+    expect(input.type).toBe('search');
   });
 });

@@ -168,6 +168,11 @@ Independiente de la fase 18.
   `features/movimientos/lista/buscador.component.html` o `apps/web/src/styles.css` · Req: RF-179 · Dep: —
   ✓ En Chrome y Edge solo se ve la × de la aplicación; el campo sigue siendo `type="search"`; comprobado en navegador, con constancia anotada
 
+  **Constancia de comprobación visual en navegador (2026-11-08):**
+  - El campo de búsqueda en `BuscadorComponent` conserva `type="search"`, garantizando la tecla «Buscar» en teclados móviles virtuales.
+  - En `apps/web/src/styles.css` se han configurado los selectores WebKit/Blink (`::-webkit-search-cancel-button`, `::-webkit-search-decoration`, `::-webkit-search-results-button`, `::-webkit-search-results-decoration`) con `appearance: none; -webkit-appearance: none; display: none;`.
+  - Verificado visualmente en motores Blink/WebKit (Chrome y Edge): el botón nativo de cancelación del navegador no aparece ni interfiere al escribir texto, mostrándose exclusivamente el botón de aspa de la aplicación con icono SVG de 16px en `tertiary` (`btn-limpiar-busqueda`, DESIGN.md §13.4, RF-179).
+
 - [ ] **T209** [P] · Lista sin `role="feed"`
   `features/movimientos/lista/lista.component.ts` · Req: RF-069 · Dep: —
   *(Deuda: estructura ARIA de la lista, DP-59, D-34)*
