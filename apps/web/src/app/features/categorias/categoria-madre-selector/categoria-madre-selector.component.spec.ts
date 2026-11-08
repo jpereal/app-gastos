@@ -283,23 +283,51 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     expect(selectCat.options[0].text.trim()).toBe('Ninguna (será una categoría de «Alimentación»)');
   });
 
-  it('admite filtro adicional permiteCategoria para excluir N2 específicas', () => {
-    // Solo permitir Supermercado (20100) y excluir Restauración (20200)
-    fixture.componentRef.setInput('permiteCategoria', (cat: Categoria) => cat.codCategoria !== 20200);
+  it('excluye los grupos (nivel 1) cuando la rama tiene altura 2 (nietas) para no superar nivel 3 (H-01, RF-156, RN-019)', () => {
+    // Si la rama tiene altura 2 (nietas), ningún nivel 1 puede ser madre porque dejaría la rama en nivel 4
+    fixture.componentRef.setInput('alturaRama', 2);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+
+    expect(component.categoriasN1()).toHaveLength(0);
+    expect(selectGrupo.options.length).toBe(1);
+    expect(selectGrupo.options[0].text.trim()).toBe('Ninguno (será un grupo)');
+
+    // No hay grupo elegido, por lo que el segundo selector no se renderiza
+    expect(el.querySelector('[data-testid="select-categoria-padre"]')).toBeNull();
+
+    const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
+    expect(ayuda?.textContent?.trim()).toBe('La nueva categoría será un grupo.');
+  });
+
+  it('admite filtro adicional permiteCategoria para excluir tanto N1 como N2 específicas (H-01)', () => {
+    // Excluir Hogar (10000) en N1 y Restauración (20200) en N2
+    fixture.componentRef.setInput(
+      'permiteCategoria',
+      (cat: Categoria) => cat.codCategoria !== 10000 && cat.codCategoria !== 20200,
+    );
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const opcionesGrupo = Array.from(selectGrupo.options).map((o) => o.text.trim());
+
+    // N1 no debe contener Hogar
+    expect(opcionesGrupo).not.toContain('Hogar');
+    expect(opcionesGrupo).toContain('Alimentación');
+    expect(opcionesGrupo).toContain('Transporte');
 
     selectGrupo.value = '20000';
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
-    const opciones = Array.from(selectCat.options).map((o) => o.text.trim());
+    const opcionesCat = Array.from(selectCat.options).map((o) => o.text.trim());
 
-    expect(opciones).toContain('Supermercado');
-    expect(opciones).not.toContain('Restauración');
+    expect(opcionesCat).toContain('Supermercado');
+    expect(opcionesCat).not.toContain('Restauración');
   });
 
   it('un grupo sin categorías de nivel 2 muestra el segundo selector con solo su primera opción', () => {

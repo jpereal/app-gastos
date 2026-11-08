@@ -216,7 +216,17 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
 
   /** Categorías de nivel 1 elegibles como Grupo padre. */
   readonly categoriasN1 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
-    return this.categorias().filter((c) => c.nivel === 1);
+    // Si la rama que se crea o mueve tiene altura >= 2 (tiene nietas), ningún nivel 1 puede ser madre
+    // porque dejaría la rama en nivel 4 (madre.nivel 1 + 1 + 2 = 4 > 3, RF-156, RN-019)
+    if (this.alturaRama() >= 2) return [];
+
+    const filtroAdicional = this.permiteCategoria();
+
+    return this.categorias().filter((c) => {
+      if (c.nivel !== 1) return false;
+      if (filtroAdicional && !filtroAdicional(c)) return false;
+      return true;
+    });
   });
 
   /** Instancia de la categoría del grupo seleccionado. */
