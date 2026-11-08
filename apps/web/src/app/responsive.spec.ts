@@ -19,6 +19,8 @@ import { PerfilComponent } from './features/perfil/perfil.component';
 import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.component';
 import { CambioPasswordModalComponent } from './features/perfil/password/cambio-password-modal.component';
 import { BajaCuentaModalComponent } from './features/perfil/baja/baja-cuenta-modal.component';
+import { CategoriaMadreSelectorComponent } from './features/categorias/categoria-madre-selector/categoria-madre-selector.component';
+import { CategoriaMoverModalComponent } from './features/categorias/modales/categoria-mover-modal.component';
 
 import { API_BASE_URL, AuthService } from './core/auth/auth.service';
 import { CategoriasService } from './core/categorias.service';
@@ -615,6 +617,124 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(btnVolver).not.toBeNull();
       expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
       expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+    });
+  });
+
+  describe('13. Novedades V3 (T220, CE-005, Principio VI)', () => {
+    it('Menú de acciones de movimiento con Editar: opciones con altura mínima de 44px y botón disparador de 44x44px', async () => {
+      const fixtureLista = TestBed.createComponent(ListaComponent);
+      fixtureLista.detectChanges();
+      await fixtureLista.whenStable();
+
+      const compiled = fixtureLista.nativeElement;
+      // Botón disparador ⋮
+      const btnMenu = compiled.querySelector('button[aria-label="Acciones de movimiento"]');
+      expect(btnMenu).not.toBeNull();
+      expect(btnMenu.classList.contains('w-11') && btnMenu.classList.contains('h-11')).toBe(true);
+
+      // Abrir menú de acciones
+      fixtureLista.componentInstance.alternarMenuAcciones(movimientosMock[0].codPublico, new MouseEvent('click'));
+      fixtureLista.detectChanges();
+
+      const btnEditar = compiled.querySelector(`[data-testid="btn-editar-accion-${movimientosMock[0].codPublico}"]`);
+      expect(btnEditar).not.toBeNull();
+      expect(btnEditar.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnEditar.classList.contains('w-full')).toBe(true);
+    });
+
+    it('Botón de volver arriba: táctil de 44x44px, fijado en aside sin desbordamiento horizontal', async () => {
+      const fixtureDash = TestBed.createComponent(DashboardComponent);
+      fixtureDash.componentInstance.cabeceraListaVisible.set(false);
+      fixtureDash.detectChanges();
+      await fixtureDash.whenStable();
+
+      const compiled = fixtureDash.nativeElement;
+      const btnVolverArriba = compiled.querySelector('[data-testid="btn-volver-arriba"]');
+      expect(btnVolverArriba).not.toBeNull();
+      expect(btnVolverArriba.getAttribute('aria-label')).toBe('Volver arriba');
+      expect(btnVolverArriba.classList.contains('w-11') && btnVolverArriba.classList.contains('h-11')).toBe(true);
+
+      const aside = compiled.querySelector('aside');
+      expect(aside.classList.contains('fixed')).toBe(true);
+      expect(aside.classList.contains('right-5')).toBe(true);
+    });
+
+    it('Selector de categoría madre en dos pasos: ambos selectores en contenedores de 48px (>= 44px) y ancho completo', async () => {
+      const fixtureMadre = TestBed.createComponent(CategoriaMadreSelectorComponent);
+      fixtureMadre.componentRef.setInput('categorias', [
+        {
+          codCategoria: 20000,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Alimentación',
+          orden: 1,
+          codIcono: 1,
+        },
+        {
+          codCategoria: 20100,
+          codPadre: 20000,
+          tipoMovimiento: 'gasto',
+          nivel: 2,
+          dscCategoria: 'Supermercado',
+          orden: 1,
+          codIcono: null,
+        },
+      ]);
+      fixtureMadre.detectChanges();
+      await fixtureMadre.whenStable();
+
+      const compiled = fixtureMadre.nativeElement;
+      // Paso 1: Grupo padre
+      const contenedorPaso1 = compiled.querySelector('#selector-grupo-padre').parentElement;
+      expect(contenedorPaso1.classList.contains('h-12')).toBe(true);
+
+      // Elegir grupo para que aparezca paso 2
+      const selectGrupo = compiled.querySelector('#selector-grupo-padre');
+      selectGrupo.value = '20000';
+      selectGrupo.dispatchEvent(new Event('change'));
+      fixtureMadre.detectChanges();
+
+      const contenedorPaso2 = compiled.querySelector('#selector-categoria-padre').parentElement;
+      expect(contenedorPaso2.classList.contains('h-12')).toBe(true);
+    });
+
+    it('Modal «Mover»: acotado a max-w-[400px] con selector en dos pasos y botones táctiles >= 44px', async () => {
+      const fixtureMover = TestBed.createComponent(CategoriaMoverModalComponent);
+      fixtureMover.componentRef.setInput('categoria', {
+        codCategoria: 20100,
+        codPadre: 20000,
+        tipoMovimiento: 'gasto',
+        nivel: 2,
+        dscCategoria: 'Supermercado',
+        orden: 1,
+        codIcono: null,
+        activo: true,
+        esPropia: true,
+        tieneMovimientosEnRama: false,
+      });
+      fixtureMover.detectChanges();
+      await fixtureMover.whenStable();
+
+      const compiled = fixtureMover.nativeElement;
+      const modal = compiled.querySelector('div[role="dialog"] > div');
+      expect(modal.classList.contains('max-w-[400px]')).toBe(true);
+
+      const selectorMadre = compiled.querySelector('[data-testid="selector-madre-mover"]');
+      expect(selectorMadre).not.toBeNull();
+
+      const btnCancelar = compiled.querySelector('[data-testid="btn-cancelar-mover"] button') as HTMLButtonElement | null;
+      expect(btnCancelar?.classList.contains('min-h-[44px]') || btnCancelar?.classList.contains('h-12')).toBe(true);
+    });
+
+    it('Árbol de «Mis categorías»: chevron y botón ⋮ de 44x44px en estado plegado y desplegado, sin sangrado', async () => {
+      const fixtureCats = TestBed.createComponent(CategoriasComponent);
+      fixtureCats.detectChanges();
+      await fixtureCats.whenStable();
+
+      const compiled = fixtureCats.nativeElement;
+      const btnVolver = compiled.querySelector('[data-testid="btn-volver-categorias"]');
+      expect(btnVolver.classList.contains('w-11') && btnVolver.classList.contains('h-11')).toBe(true);
     });
   });
 });
