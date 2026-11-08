@@ -235,8 +235,8 @@ export interface GrupoMovimientosDia {
           </button>
         </div>
       } @else {
-        <!-- Bloque de lista con movimientos agrupados por día (T151, RF-068, RF-069, DESIGN.md §12.4) -->
-        <div class="flex flex-col" role="feed" aria-busy="false">
+        <!-- Bloque de lista con movimientos agrupados por día (T151, RF-068, RF-069, DESIGN.md §12.4, T209, DP-59, D-34) -->
+        <div class="flex flex-col">
           @for (grupo of movimientosPorDia(); track grupo.fecha) {
             <section class="mb-5 last:mb-0" [attr.data-testid]="'grupo-dia-' + grupo.fecha">
               <h3

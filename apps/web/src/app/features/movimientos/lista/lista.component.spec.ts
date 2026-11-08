@@ -921,4 +921,25 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(emisionSpy).toHaveBeenCalledWith(true);
     });
   });
+
+  describe('T209 · Lista sin role="feed" (RF-069, DP-59, D-34)', () => {
+    it('el contenedor de la lista no tiene role="feed" ni aria-busy, conservando sections y articles', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const feed = el.querySelector('[role="feed"]');
+      expect(feed).toBeNull();
+
+      const ariaBusy = el.querySelector('[aria-busy]');
+      expect(ariaBusy).toBeNull();
+
+      const secciones = el.querySelectorAll('section[data-testid^="grupo-dia-"]');
+      expect(secciones.length).toBeGreaterThan(0);
+      for (const seccion of Array.from(secciones)) {
+        const h3 = seccion.querySelector('h3');
+        expect(h3).toBeTruthy();
+      }
+
+      const articulos = el.querySelectorAll('article[data-testid^="movimiento-item-"]');
+      expect(articulos.length).toBe(2);
+    });
+  });
 });
