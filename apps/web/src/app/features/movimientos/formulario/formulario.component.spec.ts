@@ -665,7 +665,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('[data-testid="error-importe"]')).toBeDefined();
       expect(el.querySelector('[data-testid="error-descripcion"]')).toBeDefined();
-      expect(el.querySelector('[data-testid="error-categoria"]')).toBeDefined();
+      const errorCat = el.querySelector('[data-testid="error-categoria"]');
+      expect(errorCat).toBeDefined();
+      expect(errorCat?.textContent?.trim()).toBe('Debes seleccionar al menos un grupo.');
       expect(mockCrearMovimiento).not.toHaveBeenCalled();
     });
   });

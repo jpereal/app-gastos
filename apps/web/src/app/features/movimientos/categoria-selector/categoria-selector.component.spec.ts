@@ -733,4 +733,58 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(comp.codN3()).toBe(20101);
     });
   });
+
+  describe('T210 · Denominaciones de los niveles en movimientos (RN-023, RF-182, DESIGN.md §13.1)', () => {
+    it('muestra las etiquetas Grupo, Categoría y Subcategoría y no conserva Detalle (RN-023)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const labels = Array.from(el.querySelectorAll('label')).map((l) => l.textContent?.trim());
+      expect(labels).toContain('Grupo');
+      expect(labels).toContain('Categoría');
+      expect(labels).toContain('Subcategoría');
+      expect(labels).not.toContain('Detalle');
+    });
+
+    it('muestra los marcadores de las tablas de DESIGN.md §13.1', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
+
+      // Nivel 1: Selecciona un grupo (no Selecciona una categoría)
+      expect(selectN1.options[0].text).toBe('Selecciona un grupo');
+      expect(selectN1.options[0].text).not.toContain('Selecciona una categoría');
+
+      // Nivel 2 inicial (sin N1): Selecciona una categoría (opcional)
+      expect(selectN2.options[0].text).toBe('Selecciona una categoría (opcional)');
+
+      // Nivel 3 inicial (sin N2): Selecciona una subcategoría (opcional)
+      expect(selectN3.options[0].text).toBe('Selecciona una subcategoría (opcional)');
+    });
+
+    it('muestra «Sin categorías» en N2 cuando un grupo no tiene hijas y «Sin subcategorías» en N3 cuando una categoría no tiene hijas', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
+
+      // Hogar (10000) no tiene hijas en CATEGORIAS_PRUEBA
+      selectN1.value = '10000';
+      selectN1.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectN2.options[0].text).toBe('Sin categorías');
+
+      // Ahora seleccionamos Alimentación (20000) -> Restauración (20200) que no tiene nivel 3
+      selectN1.value = '20000';
+      selectN1.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      selectN2.value = '20200';
+      selectN2.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
+      expect(selectN3.options[0].text).toBe('Sin subcategorías');
+      expect(selectN3.options[0].text).not.toContain('Sin más detalle');
+    });
+  });
 });

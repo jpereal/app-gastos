@@ -113,14 +113,14 @@
 
     <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, RF-172, T141, T165) -->
     <section class="flex flex-col gap-4">
-      <!-- Selector Nivel 1: Categoría principal -->
+      <!-- Selector Nivel 1: Grupo (RF-055, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n1"
             class="font-label-md text-label-md font-medium text-on-surface"
           >
-            Categoría
+            {{ DENOMINACIONES[1].nombre }}
           </label>
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
@@ -146,7 +146,7 @@
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8"
             data-testid="select-filtro-n1"
           >
-            <option value="" [selected]="codN1() === null">Todas las categorías</option>
+            <option value="" [selected]="codN1() === null">{{ DENOMINACIONES[1].todos }}</option>
             @if (tipo() === null) {
               <optgroup label="Gastos" data-testid="optgroup-gastos">
                 @for (cat of categoriasN1Gastos(); track cat.codCategoria) {
@@ -181,14 +181,14 @@
         </div>
       </div>
 
-      <!-- Selector Nivel 2: Subcategoría (RF-063, RF-172, T165) -->
+      <!-- Selector Nivel 2: Categoría (RF-063, RF-172, T165, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n2"
             class="font-label-md text-label-md font-medium text-on-surface"
           >
-            Subcategoría
+            {{ DENOMINACIONES[2].nombre }}
           </label>
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
@@ -220,10 +220,10 @@
             <option value="" [selected]="codN2() === null">
               {{
                 !codN1()
-                  ? 'Selecciona primero una categoría'
+                  ? ('Selecciona primero un ' + DENOMINACIONES[1].nombre.toLowerCase())
                   : categoriasN2().length === 0
-                    ? 'Sin subcategorías'
-                    : 'Todas las subcategorías'
+                    ? ('Sin ' + DENOMINACIONES[2].plural.toLowerCase())
+                    : DENOMINACIONES[2].todos
               }}
             </option>
             @for (cat of categoriasN2(); track cat.codCategoria) {
@@ -243,14 +243,14 @@
         </div>
       </div>
 
-      <!-- Selector Nivel 3: Detalle (RF-063, RF-172, T165) -->
+      <!-- Selector Nivel 3: Subcategoría (RF-063, RF-172, T165, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n3"
             class="font-label-md text-label-md font-medium text-on-surface"
           >
-            Detalle
+            {{ DENOMINACIONES[3].nombre }}
           </label>
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
@@ -282,10 +282,10 @@
             <option value="" [selected]="codN3() === null">
               {{
                 !codN2()
-                  ? 'Selecciona primero una subcategoría'
+                  ? ('Selecciona primero una ' + DENOMINACIONES[2].nombre.toLowerCase())
                   : categoriasN3().length === 0
-                    ? 'Sin más detalle'
-                    : 'Todo el detalle'
+                    ? ('Sin ' + DENOMINACIONES[3].plural.toLowerCase())
+                    : DENOMINACIONES[3].todos
               }}
             </option>
             @for (cat of categoriasN3(); track cat.codCategoria) {

@@ -20,6 +20,7 @@ import {
   filtrarCategoriasPorPadre,
   obtenerIcono,
 } from '../../../shared/iconos';
+import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 
 /**
  * Componente de selectores de categoría en cascada (T073, T143, RF-071, RF-072, RF-073, RF-081).
@@ -41,14 +42,14 @@ import {
   ],
   template: `
     <div class="flex flex-col gap-4 w-full">
-      <!-- Selector Nivel 1: Categoría principal (Obligatoria, RF-071) -->
+      <!-- Selector Nivel 1: Grupo (Obligatorio, RF-071, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="cat-nivel-1"
             class="font-label-md text-label-md text-on-surface font-medium"
           >
-            Categoría
+            {{ DENOMINACIONES[1].nombre }}
           </label>
           @if (esDesactivada(catSeleccionadaN1())) {
             <span
@@ -88,7 +89,7 @@ import {
             [class.text-on-surface]="!esDesactivada(catSeleccionadaN1())"
             data-testid="select-categoria-n1"
           >
-            <option value="" [selected]="codN1() === null">Selecciona una categoría</option>
+            <option value="" [selected]="codN1() === null">Selecciona un {{ DENOMINACIONES[1].nombre.toLowerCase() }}</option>
             @for (cat of categoriasN1(); track cat.codCategoria) {
               <option
                 [value]="cat.codCategoria"
@@ -112,7 +113,7 @@ import {
         </div>
       </div>
 
-      <!-- Selector Nivel 2: Subcategoría (Opcional, habilitada con N1, RF-071, RF-072) -->
+      <!-- Selector Nivel 2: Categoría (Opcional, habilitada con N1, RF-071, RF-072, RN-023) -->
       @if (!soloConsulta() || codN2()) {
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center gap-2">
@@ -120,7 +121,7 @@ import {
               for="cat-nivel-2"
               class="font-label-md text-label-md text-on-surface font-medium"
             >
-              Subcategoría
+              {{ DENOMINACIONES[2].nombre }}
             </label>
             @if (!soloConsulta()) {
               <span
@@ -154,7 +155,7 @@ import {
               data-testid="select-categoria-n2"
             >
               <option value="" [selected]="codN2() === null">
-                {{ categoriasN2().length === 0 && codN1() ? 'Sin subcategorías' : 'Selecciona una subcategoría (opcional)' }}
+                {{ categoriasN2().length === 0 && codN1() ? ('Sin ' + DENOMINACIONES[2].plural.toLowerCase()) : ('Selecciona una ' + DENOMINACIONES[2].nombre.toLowerCase() + ' (opcional)') }}
               </option>
               @for (cat of categoriasN2(); track cat.codCategoria) {
                 <option
@@ -179,7 +180,7 @@ import {
         </div>
       }
 
-      <!-- Selector Nivel 3: Detalle / Subcategoría 3 (Opcional, habilitada con N2, RF-071, RF-072) -->
+      <!-- Selector Nivel 3: Subcategoría (Opcional, habilitada con N2, RF-071, RF-072, RN-023) -->
       @if (!soloConsulta() || codN3()) {
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center gap-2">
@@ -187,7 +188,7 @@ import {
               for="cat-nivel-3"
               class="font-label-md text-label-md text-on-surface font-medium"
             >
-              Detalle
+              {{ DENOMINACIONES[3].nombre }}
             </label>
             @if (!soloConsulta()) {
               <span
@@ -221,7 +222,7 @@ import {
               data-testid="select-categoria-n3"
             >
               <option value="" [selected]="codN3() === null">
-                {{ categoriasN3().length === 0 && codN2() ? 'Sin más detalle' : 'Selecciona un detalle (opcional)' }}
+                {{ categoriasN3().length === 0 && codN2() ? ('Sin ' + DENOMINACIONES[3].plural.toLowerCase()) : ('Selecciona una ' + DENOMINACIONES[3].nombre.toLowerCase() + ' (opcional)') }}
               </option>
               @for (cat of categoriasN3(); track cat.codCategoria) {
                 <option
@@ -249,6 +250,7 @@ import {
   `,
 })
 export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit {
+  readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer);

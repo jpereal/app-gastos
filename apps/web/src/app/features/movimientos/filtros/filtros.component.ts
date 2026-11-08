@@ -14,6 +14,7 @@ import type { Categoria, TipoMovimiento } from '@gastos/shared';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { CategoriasService, type CategoriaElemento } from '../../../core/categorias.service';
 import { filtrarCategoriasPorPadre } from '../../../shared/iconos';
+import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
@@ -31,6 +32,7 @@ import { MovimientosStore } from '../movimientos.store';
   templateUrl: './filtros.component.html',
 })
 export class FiltrosComponent implements OnInit {
+  readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly movimientosStore = inject(MovimientosStore);

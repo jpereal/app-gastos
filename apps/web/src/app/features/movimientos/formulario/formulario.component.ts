@@ -22,6 +22,7 @@ import { obtenerFechaHoy } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { debeMostrarError } from '../../../shared/validacion';
 import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
+import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { MovimientosStore } from '../movimientos.store';
 
@@ -427,7 +428,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 class="font-body-sm text-body-sm text-on-error-container -mt-2"
                 data-testid="error-categoria"
               >
-                Debes seleccionar al menos una categoría principal.
+                Debes seleccionar al menos un {{ DENOMINACIONES[1].nombre.toLowerCase() }}.
               </p>
             }
 
@@ -507,6 +508,7 @@ export class FormularioComponent implements OnInit {
   private readonly notificacionService = inject(NotificacionService);
   private readonly confirmService = inject(ConfirmService);
   private readonly importePipe = new ImportePipe();
+  readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
 
   get fechaHoy(): string {
     return obtenerFechaHoy();

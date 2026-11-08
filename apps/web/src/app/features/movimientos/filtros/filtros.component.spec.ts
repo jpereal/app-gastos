@@ -425,4 +425,66 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
       expect(pildora?.textContent?.trim()).toBe('Desactivada');
     });
   });
+
+  describe('T210 · Denominaciones de los niveles en filtros (RN-023, RF-182, DESIGN.md §13.1)', () => {
+    it('muestra las etiquetas Grupo, Categoría y Subcategoría y no conserva Detalle', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const labels = Array.from(el.querySelectorAll('label')).map((l) => l.textContent?.trim());
+      expect(labels).toContain('Grupo');
+      expect(labels).toContain('Categoría');
+      expect(labels).toContain('Subcategoría');
+      expect(labels).not.toContain('Detalle');
+    });
+
+    it('muestra los marcadores de las tablas de DESIGN.md §13.1 en los tres niveles', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
+      const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
+      const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
+
+      // Nivel 1 inicial: Todos los grupos
+      expect(selectN1.options[0].text).toBe('Todos los grupos');
+      expect(selectN1.options[0].text).not.toContain('Todas las categorías');
+
+      // Nivel 2 inicial (sin N1): Selecciona primero un grupo
+      expect(selectN2.options[0].text).toBe('Selecciona primero un grupo');
+
+      // Nivel 3 inicial (sin N2): Selecciona primero una categoría
+      expect(selectN3.options[0].text).toBe('Selecciona primero una categoría');
+
+      // Seleccionamos Alimentación (20000, con hijas N2)
+      selectN1.value = '20000';
+      selectN1.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectN2.options[0].text).toBe('Todas las categorías');
+
+      // Seleccionamos Transporte (30000, sin hijas N2)
+      selectN1.value = '30000';
+      selectN1.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectN2.options[0].text).toBe('Sin categorías');
+
+      // Volvemos a Alimentación y seleccionamos Supermercado (20100, con hijas N3)
+      selectN1.value = '20000';
+      selectN1.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      selectN2.value = '20100';
+      selectN2.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectN3.options[0].text).toBe('Todas las subcategorías');
+      expect(selectN3.options[0].text).not.toContain('Todo el detalle');
+
+      // Seleccionamos Restauración (20200, sin hijas N3)
+      selectN2.value = '20200';
+      selectN2.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectN3.options[0].text).toBe('Sin subcategorías');
+      expect(selectN3.options[0].text).not.toContain('Sin más detalle');
+    });
+  });
 });
