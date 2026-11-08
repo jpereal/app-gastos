@@ -57,7 +57,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
   const pass = 'ClaveAceptacion123!';
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

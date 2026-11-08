@@ -52,7 +52,7 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
   let idUser = '';
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

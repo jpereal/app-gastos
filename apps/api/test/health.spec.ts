@@ -30,7 +30,7 @@ describe('T106 · Sondas de vida y disponibilidad (plan.md §11, openapi.yaml, E
   let originUrl: string;
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

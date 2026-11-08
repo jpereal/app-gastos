@@ -77,7 +77,7 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
   let codCatPropiaB: number;
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

@@ -44,7 +44,7 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
   let idUser = '';
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.setGlobalPrefix('api');
     app.use(cookieParser());
     app.useGlobalPipes(crearValidationPipe());

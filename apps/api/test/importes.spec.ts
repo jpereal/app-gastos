@@ -90,7 +90,7 @@ describe('T183 · Prueba de exactitud de importes (Principio III, CE-003, RN-015
       : `-${absBalance / 100n}.${(absBalance % 100n).toString().padStart(2, '0')}`;
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
     app.use(cookieParser());
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new ErrorFilter());

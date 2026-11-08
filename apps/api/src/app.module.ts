@@ -22,22 +22,14 @@ const MODULOS_DOMINIO = [
 
 @Module({
   imports: MODULOS_DOMINIO,
-})
-export class AppBaseModule {}
-
-@Module({})
-export class AppRootModule {}
-
-@Module({
-  imports: [ConfigModule.forRoot(), AppBaseModule],
   controllers: [],
   providers: [],
 })
 export class AppModule {
   static forRoot(config?: ConfiguracionEntorno): DynamicModule {
     return {
-      module: AppRootModule,
-      imports: [ConfigModule.forRoot(config), AppBaseModule],
+      module: AppModule,
+      imports: [ConfigModule.forRoot(config)],
     };
   }
 }
