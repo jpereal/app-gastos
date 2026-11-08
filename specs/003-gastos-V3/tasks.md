@@ -129,6 +129,12 @@ detrás de un proxy, con la imagen podada comprobada. **Ningún cambio funcional
   `scripts/comprobar-imagen-api.sh` · Req: — (DP-57, D-31) · Dep: T201
   ✓ El script construye la imagen y falla si se resuelve `prisma`, `typescript` o `@prisma/engines`, o si no se resuelve `@prisma/client`; con la composición levantada comprueba `200` en `/api/health`; pasa con la imagen actual y **se ha comprobado que falla** desactivando temporalmente la poda (resultado anotado, sin commitear la prueba)
 
+  **Comprobación de poda y fallo forzado (2026-11-08):**
+  - Con poda activa (estado normal): el script `scripts/comprobar-imagen-api.sh` construye la imagen, comprueba que `prisma`, `typescript` y `@prisma/engines` no se resuelven, que `@prisma/client` sí se resuelve, y que con la composición levantada `/api/health` responde 200 OK (código de salida: 0).
+  - Con poda desactivada temporalmente (sustituyendo `rm -rf` en `apps/api/Dockerfile` por `:`): la comprobación detecta la presencia de las dependencias arrastradas dentro del contenedor y el script falla con:
+    `ERROR: el paquete 'prisma' no debería resolverse dentro de la imagen podada` (código de salida: 1).
+
+
 - [ ] **T203** [P] · Documentación de la composición completa
   `README.md` · Req: — (DP-56, DP-57) · Dep: T202
   ✓ El `README.md` explica cuándo usar `docker-compose.completo.yml`, que necesita la base de desarrollo ya migrada, cómo lanzar el script de T202 y por qué `TRUST_PROXY` vale `1` solo en la composición; `.env.example` no cambia
