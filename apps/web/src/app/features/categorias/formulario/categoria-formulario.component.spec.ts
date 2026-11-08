@@ -467,5 +467,24 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(component.tipoSeleccionado()).toBe('ingreso');
       expect(component.codPadreSeleccionado()).toBeNull();
     });
+
+    it('muestra la cabecera fija con título centrado y contenido sin solapar (T215, DP-67, DESIGN.md §13.5)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const header = el.querySelector('header');
+      expect(header).toBeTruthy();
+      expect(header?.classList.contains('fixed')).toBe(true);
+      expect(header?.classList.contains('top-0')).toBe(true);
+
+      const h1 = header?.querySelector('h1');
+      expect(h1?.textContent?.trim()).toBe('Nueva categoría');
+      expect(h1?.parentElement?.classList.contains('absolute')).toBe(true);
+      expect(h1?.parentElement?.classList.contains('left-1/2')).toBe(true);
+
+      const btnVolver = header?.querySelector('[data-testid="btn-volver"]');
+      expect(btnVolver).toBeTruthy();
+
+      const main = el.querySelector('main');
+      expect(main?.classList.contains('pt-16')).toBe(true);
+    });
   });
 });
