@@ -169,6 +169,9 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   /** Deshabilitado mediante propiedad de entrada. */
   readonly deshabilitado = input<boolean>(false);
 
+  /** Valor inicial o enlace bidireccional opcional. */
+  readonly valor = input<number | null | undefined>(undefined);
+
   /** Emite el identificador de la categoría madre seleccionada (`codPadre`) o `null`. */
   readonly alCambiar = output<number | null>();
   readonly valorChange = output<number | null>();
@@ -180,6 +183,13 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   private readonly valorControl = signal<number | null>(null);
 
   constructor() {
+    effect(() => {
+      const v = this.valor();
+      if (v !== undefined) {
+        this.valorControl.set(v);
+      }
+    });
+
     // Resuelve reactivamente el grupo y categoría seleccionados cuando cambian el valor o las categorías
     effect(() => {
       const val = this.valorControl();

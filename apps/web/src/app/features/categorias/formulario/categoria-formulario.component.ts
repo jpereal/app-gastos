@@ -34,6 +34,7 @@ import {
   ICONOS_DEL_SISTEMA,
   ICONOS_GENERICOS,
 } from '../../../shared/iconos';
+import { CategoriaMadreSelectorComponent } from '../categoria-madre-selector/categoria-madre-selector.component';
 
 export interface FormSubcategoriaNieta {
   dscCategoria: FormControl<string>;
@@ -62,7 +63,7 @@ export interface FormCategoria {
 @Component({
   selector: 'app-categoria-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CategoriaMadreSelectorComponent],
   templateUrl: './categoria-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -113,13 +114,19 @@ export class CategoriaFormularioComponent implements OnInit {
   /** Determina si la categoría raíz queda en nivel 1 (sin madre seleccionada) */
   readonly esNivel1 = computed<boolean>(() => this.codPadreSeleccionado() === null);
 
+  /** Categorías activas del tipo de movimiento actualmente seleccionado */
+  readonly categoriasDelTipo = computed<readonly CategoriaElemento[]>(() =>
+    this.tipoSeleccionado() === 'gasto'
+      ? this.categoriasService.categoriasAltaEdicionGastos()
+      : this.categoriasService.categoriasAltaEdicionIngresos(),
+  );
+
   /** Obtiene la categoría madre seleccionada de entre las activas */
   readonly madreSeleccionada = computed<CategoriaElemento | null>(() => {
     const cod = this.codPadreSeleccionado();
     if (cod === null) return null;
     return (
-      this.categoriasService
-        .categoriasActivas()
+      this.categoriasDelTipo()
         .find((c) => c.codCategoria === cod) ?? null
     );
   });
@@ -146,25 +153,6 @@ export class CategoriaFormularioComponent implements OnInit {
     return tieneNietas ? 2 : 1;
   });
 
-  /**
-   * Categorías candidatas a madre disponibles (RF-156):
-   * - Activas del mismo tipo.
-   * - Dejan la rama como mucho en nivel 3: madre.nivel + 1 + profundidad <= 3.
-   * - Como mucho madre de nivel 2.
-   */
-  readonly madresDisponibles = computed<readonly CategoriaElemento[]>(() => {
-    const tipo = this.tipoSeleccionado();
-    const activasTipo =
-      tipo === 'gasto'
-        ? this.categoriasService.categoriasAltaEdicionGastos()
-        : this.categoriasService.categoriasAltaEdicionIngresos();
-
-    const maxNivelMadre = 2 - this.profundidadSubcategorias();
-    return activasTipo.filter(
-      (c) => c.nivel <= Math.max(0, maxNivelMadre) && c.nivel <= 2,
-    );
-  });
-
   /** Puede añadir subcategorías directas a la raíz (si nivelRaiz < 3) */
   readonly puedeAnadirSubcategoria = computed<boolean>(
     () => this.nivelRaiz() < 3,
@@ -172,6 +160,30 @@ export class CategoriaFormularioComponent implements OnInit {
 
   /** Puede añadir subcategorías a una hija (solo si nivelRaiz === 1) */
   readonly puedeAnadirNieta = computed<boolean>(() => this.nivelRaiz() === 1);
+
+  /**
+   * Textos dinámicos para la sección de hijas según el nivel en que queda la raíz (DESIGN.md §13.7).
+   * - Grupo (nivel 1): Sección «Categorías», botón «+ Añadir categoría», placeholder «Nombre de la categoría», quitar «Quitar categoría».
+   *   Sus hijas admiten nietas con botón «+ Añadir subcategoría a «…»», placeholder «Nombre de la subcategoría», quitar «Quitar subcategoría».
+   * - Categoría (nivel 2): Sección «Subcategorías», botón «+ Añadir subcategoría», placeholder «Nombre de la subcategoría», quitar «Quitar subcategoría».
+   *   No admite nietas.
+   * - Subcategoría (nivel 3): No hay sección de hijas. Se muestra el aviso «Una subcategoría no admite más niveles.»
+   */
+  readonly tituloSeccionHijas = computed<string>(() =>
+    this.nivelRaiz() === 1 ? 'Categorías' : 'Subcategorías',
+  );
+
+  readonly textoBotonAnadirHija = computed<string>(() =>
+    this.nivelRaiz() === 1 ? '+ Añadir categoría' : '+ Añadir subcategoría',
+  );
+
+  readonly placeholderHija = computed<string>(() =>
+    this.nivelRaiz() === 1 ? 'Nombre de la categoría' : 'Nombre de la subcategoría',
+  );
+
+  readonly ariaLabelQuitarHija = computed<string>(() =>
+    this.nivelRaiz() === 1 ? 'Quitar categoría' : 'Quitar subcategoría',
+  );
 
   ngOnInit(): void {
     void this.categoriasService?.cargarPropias?.();
@@ -204,6 +216,24 @@ export class CategoriaFormularioComponent implements OnInit {
       // Si pasa a nivel 2 o 3, no lleva icono propio (RN-018)
       this.form.controls.codIcono.setValue(null);
     }
+
+    const nivel = this.nivelRaiz();
+    if (nivel === 2) {
+      // Si pasa a nivel 2, las subcategorías no admiten nietas
+      for (const sub of this.subcategorias.controls) {
+        if (sub.controls.subcategorias.length > 0) {
+          sub.controls.subcategorias.clear();
+        }
+      }
+      this.versionSubcategorias.update((v) => v + 1);
+    } else if (nivel === 3) {
+      // Si pasa a nivel 3, no admite más niveles
+      if (this.subcategorias.length > 0) {
+        this.subcategorias.clear();
+        this.versionSubcategorias.update((v) => v + 1);
+      }
+    }
+
     this.limpiarErrores();
   }
 

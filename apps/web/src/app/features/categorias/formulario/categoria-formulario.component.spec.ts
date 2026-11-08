@@ -193,20 +193,36 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
     });
   });
 
-  describe('Subcategorías y niveles jerárquicos (RF-156, RF-157)', () => {
-    it('raíz en nivel 1 permite añadir subcategorías y subcategorías nietas (hasta nivel 3)', () => {
+  describe('Subcategorías y niveles jerárquicos (RF-156, RF-157, DESIGN.md §13.7)', () => {
+    it('raíz en nivel 1 (Grupo) sigue los textos y placeholders de DESIGN.md §13.7', () => {
       expect(component.nivelRaiz()).toBe(1);
       expect(component.puedeAnadirSubcategoria()).toBe(true);
       expect(component.puedeAnadirNieta()).toBe(true);
+      expect(component.tituloSeccionHijas()).toBe('Categorías');
+      expect(component.textoBotonAnadirHija()).toBe('+ Añadir categoría');
 
-      // Añadir subcategoría (nivel 2)
+      const el = fixture.nativeElement as HTMLElement;
+      const seccion = el.querySelector('[data-testid="seccion-subcategorias"]');
+      expect(seccion).toBeTruthy();
+      expect(seccion?.getAttribute('aria-label')).toBe('Categorías');
+
+      const btnAnadir = el.querySelector('[data-testid="btn-anadir-subcategoria"]');
+      expect(btnAnadir?.textContent?.trim()).toBe('+ Añadir categoría');
+
+      // Añadir categoría hija (nivel 2)
       component.anadirSubcategoria();
       fixture.detectChanges();
       expect(component.subcategorias.length).toBe(1);
 
-      const el = fixture.nativeElement as HTMLElement;
+      const inputHija = el.querySelector('[data-testid="input-subcategoria-0"]') as HTMLInputElement;
+      expect(inputHija.placeholder).toBe('Nombre de la categoría');
+
+      const btnQuitarHija = el.querySelector('[data-testid="btn-eliminar-subcategoria-0"]');
+      expect(btnQuitarHija?.getAttribute('aria-label')).toBe('Quitar categoría');
+
       const btnAnadirNieta = el.querySelector('[data-testid="btn-anadir-nieta-0"]');
       expect(btnAnadirNieta).toBeTruthy();
+      expect(btnAnadirNieta?.textContent?.trim()).toContain('+ Añadir subcategoría a');
 
       // Añadir subcategoría nieta (nivel 3)
       component.anadirSubcategoriaNieta(0);
@@ -214,27 +230,48 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       const subsHijo = component.subcategorias.at(0).controls.subcategorias;
       expect(subsHijo.length).toBe(1);
 
+      const inputNieta = el.querySelector('[data-testid="input-nieta-0-0"]') as HTMLInputElement;
+      expect(inputNieta.placeholder).toBe('Nombre de la subcategoría');
+
+      const btnQuitarNieta = el.querySelector('[data-testid="btn-eliminar-nieta-0-0"]');
+      expect(btnQuitarNieta?.getAttribute('aria-label')).toBe('Quitar subcategoría');
+
       // La nieta (nivel 3) NO tiene botón para añadir más subcategorías
       expect(el.querySelector('[data-testid="btn-anadir-nieta-0-0"]')).toBeNull();
     });
 
-    it('raíz en nivel 2 permite añadir subcategorías (nivel 3) pero NO subcategorías nietas', () => {
-      // Madre nivel 1 -> raíz nivel 2
+    it('raíz en nivel 2 (Categoría) sigue los textos de DESIGN.md §13.7 y NO permite nietas', () => {
+      // Madre nivel 1 (10000 Hogar) -> raíz nivel 2
       component.seleccionarMadre(10000);
       fixture.detectChanges();
 
       expect(component.nivelRaiz()).toBe(2);
       expect(component.puedeAnadirSubcategoria()).toBe(true);
       expect(component.puedeAnadirNieta()).toBe(false);
+      expect(component.tituloSeccionHijas()).toBe('Subcategorías');
+      expect(component.textoBotonAnadirHija()).toBe('+ Añadir subcategoría');
+
+      const el = fixture.nativeElement as HTMLElement;
+      const seccion = el.querySelector('[data-testid="seccion-subcategorias"]');
+      expect(seccion?.getAttribute('aria-label')).toBe('Subcategorías');
+
+      const btnAnadir = el.querySelector('[data-testid="btn-anadir-subcategoria"]');
+      expect(btnAnadir?.textContent?.trim()).toBe('+ Añadir subcategoría');
 
       component.anadirSubcategoria();
       fixture.detectChanges();
 
-      const el = fixture.nativeElement as HTMLElement;
+      const inputHija = el.querySelector('[data-testid="input-subcategoria-0"]') as HTMLInputElement;
+      expect(inputHija.placeholder).toBe('Nombre de la subcategoría');
+
+      const btnQuitarHija = el.querySelector('[data-testid="btn-eliminar-subcategoria-0"]');
+      expect(btnQuitarHija?.getAttribute('aria-label')).toBe('Quitar subcategoría');
+
+      // No se ofrecen nietas
       expect(el.querySelector('[data-testid="btn-anadir-nieta-0"]')).toBeNull();
     });
 
-    it('raíz en nivel 3 (madre nivel 2) NO permite añadir ninguna subcategoría', () => {
+    it('raíz en nivel 3 (Subcategoría) muestra el aviso de DESIGN.md §13.7 y no tiene sección', () => {
       // Madre nivel 2 (10100 Vivienda) -> raíz nivel 3
       component.seleccionarMadre(10100);
       fixture.detectChanges();
@@ -243,7 +280,31 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(component.puedeAnadirSubcategoria()).toBe(false);
 
       const el = fixture.nativeElement as HTMLElement;
+      // No hay sección de subcategorías
+      expect(el.querySelector('[data-testid="seccion-subcategorias"]')).toBeNull();
       expect(el.querySelector('[data-testid="btn-anadir-subcategoria"]')).toBeNull();
+
+      // En su lugar, aviso exacto de DESIGN.md §13.7
+      const aviso = el.querySelector('[data-testid="aviso-subcategoria-sin-hijas"]');
+      expect(aviso).toBeTruthy();
+      expect(aviso?.textContent?.trim()).toBe('Una subcategoría no admite más niveles.');
+    });
+
+    it('al seleccionar madre nivel 1 o nivel 2 descarta nietas o hijas incompatibles', () => {
+      // Empezar en nivel 1 y añadir hija con nieta
+      component.anadirSubcategoria();
+      component.anadirSubcategoriaNieta(0);
+      expect(component.subcategorias.at(0).controls.subcategorias.length).toBe(1);
+
+      // Pasar a nivel 2 (madre nivel 1): las nietas se eliminan
+      component.seleccionarMadre(10000);
+      expect(component.nivelRaiz()).toBe(2);
+      expect(component.subcategorias.at(0).controls.subcategorias.length).toBe(0);
+
+      // Pasar a nivel 3 (madre nivel 2): todas las hijas se vacían
+      component.seleccionarMadre(10100);
+      expect(component.nivelRaiz()).toBe(3);
+      expect(component.subcategorias.length).toBe(0);
     });
 
     it('permite quitar subcategorías directas y nietas', () => {
