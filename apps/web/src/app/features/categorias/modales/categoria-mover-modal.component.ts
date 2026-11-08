@@ -18,9 +18,11 @@ import { BotonComponent } from '../../../shared/boton/boton.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { ICONOS_DEL_SISTEMA, ICONOS_GENERICOS } from '../../../shared/iconos';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
+import { CategoriaMadreSelectorComponent } from '../categoria-madre-selector/categoria-madre-selector.component';
 
 /**
- * Modal para mover una categoría propia a otra categoría madre o a nivel 1 (T171, RF-161, RN-018, RN-019).
+ * Modal para mover una categoría propia a otra categoría madre o a nivel 1 (T171, T214, RF-161, RF-187, RN-018, RN-019).
+ * - Usa el selector de madre en dos pasos (T212, RF-187, DESIGN.md §13.6).
  * - Solo ofrece destinos válidos: mismo tipo, activas, fuera de su propia subrama,
  *   y que no superen los 3 niveles de profundidad total.
  * - Si la categoría pasa a nivel 1 (era N2 o N3), pide elegir el icono antes de guardar.
@@ -30,7 +32,7 @@ import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 @Component({
   selector: 'app-categoria-mover-modal',
   standalone: true,
-  imports: [BotonComponent, MensajeComponent],
+  imports: [BotonComponent, MensajeComponent, CategoriaMadreSelectorComponent],
   templateUrl: './categoria-mover-modal.component.html',
 })
 export class CategoriaMoverModalComponent implements OnInit {

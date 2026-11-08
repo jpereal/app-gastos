@@ -168,6 +168,16 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
       expect(mockCategoriasService.mover).toHaveBeenCalledWith(10000001, 10000, undefined);
       expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith('Categoría movida correctamente.');
     });
+
+    it('usa el selector de madre en dos pasos en modo mover (T214, RF-187, DESIGN.md §13.6)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const selector = el.querySelector('app-categoria-madre-selector[data-testid="selector-madre-mover"]');
+      expect(selector).toBeTruthy();
+
+      // En modo mover el texto de ayuda empieza por «La categoría pasará a ser...»
+      const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
+      expect(ayuda?.textContent?.trim()).toContain('La categoría pasará a ser');
+    });
   });
 
   describe('Mover categoría N2 a N1 (Perfumería, sin hijas)', () => {
@@ -214,6 +224,20 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
 
       expect(mockCategoriasService.mover).toHaveBeenCalledWith(10000002, null, 5);
       expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith('Categoría movida correctamente.');
+    });
+
+    it('permite mover bajo una categoría de nivel 2 usando los dos pasos (RF-187)', async () => {
+      mockCategoriasService.mover.mockResolvedValueOnce([]);
+      // Perfumería sin hijas (altura 0) puede moverse a N3 bajo Vivienda (10100)
+      component.seleccionarMadre(10100);
+      fixture.detectChanges();
+
+      expect(component.codPadreSeleccionado()).toBe(10100);
+      expect(component.pasaANivel1()).toBe(false);
+      expect(component.dejaNivel1()).toBe(false);
+
+      await component.guardar();
+      expect(mockCategoriasService.mover).toHaveBeenCalledWith(10000002, 10100, undefined);
     });
   });
 });

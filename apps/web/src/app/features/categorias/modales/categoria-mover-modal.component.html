@@ -27,26 +27,15 @@
       <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-mover" />
     }
 
-    <!-- Selector de categoría madre / destino (RF-161, RN-019) -->
-    <div class="flex flex-col gap-1.5 text-left">
-      <label for="select-destino-mover" class="font-label-md text-label-md font-medium text-tertiary">
-        Nueva categoría madre
-      </label>
-      <select
-        id="select-destino-mover"
-        [value]="codPadreSeleccionado() === null ? '' : codPadreSeleccionado()"
-        (change)="seleccionarMadre($any($event.target).value === '' ? null : +$any($event.target).value)"
-        class="w-full min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-        data-testid="select-destino-mover"
-      >
-        <option [value]="''">Ninguna (categoría principal - Nivel 1)</option>
-        @for (cat of destinosValidos(); track cat.codCategoria) {
-          <option [value]="cat.codCategoria">
-            {{ obtenerRuta(cat) }}
-          </option>
-        }
-      </select>
-    </div>
+    <!-- Selector de categoría madre en dos pasos (RF-161, RF-187, DESIGN.md §13.6) -->
+    <app-categoria-madre-selector
+      [categorias]="destinosValidos()"
+      [alturaRama]="alturaSubarbol()"
+      [valor]="codPadreSeleccionado()"
+      modo="mover"
+      (alCambiar)="seleccionarMadre($event)"
+      data-testid="selector-madre-mover"
+    />
 
     <!-- Aviso si deja de ser nivel 1: su icono se descarta (RF-161, RN-018) -->
     @if (dejaNivel1()) {
