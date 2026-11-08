@@ -514,6 +514,7 @@ export class FormularioComponent implements OnInit {
 
   readonly modo = signal<ModoFormulario>('alta');
   readonly codPublico = signal<string | null>(null);
+  readonly origenEdicion = signal<string | null>(null);
   readonly movimientoActual = signal<Movimiento | null>(null);
   readonly tipoMovimiento = signal<TipoMovimiento>('gasto');
   /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
@@ -578,6 +579,20 @@ export class FormularioComponent implements OnInit {
       this.route.snapshot.routeConfig?.path?.endsWith('/editar') === true ||
       this.route.snapshot.url?.some((segment) => segment.path === 'editar') === true;
 
+    const estadoNavegacion =
+      (this.router.getCurrentNavigation()?.extras?.state as { origen?: string } | undefined) ??
+      (typeof history !== 'undefined' ? (history.state as { origen?: string } | undefined) : undefined);
+
+    const esRecarga =
+      typeof performance !== 'undefined' &&
+      ((performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined)
+        ?.type === 'reload' ||
+        (performance as { navigation?: { type: number } }).navigation?.type === 1);
+
+    if (!esRecarga && estadoNavegacion?.origen) {
+      this.origenEdicion.set(estadoNavegacion.origen);
+    }
+
     const param = this.route.snapshot.paramMap.get('codPublico') ?? this.route.snapshot.paramMap.get('id');
     if (param !== null) {
       if (!UUID_REGEX.test(param)) {
@@ -634,18 +649,12 @@ export class FormularioComponent implements OnInit {
   }
 
   activarEdicion(): void {
-    this.modo.set('edicion');
-    const movimiento = this.movimientoActual();
-    if (movimiento) {
-      if (movimiento.tipoMovimiento) {
-        this.tipoMovimiento.set(movimiento.tipoMovimiento);
-      }
-      this.form.patchValue({
-        // Mismo formato que el detalle (1.234,56): el validador admite el punto de millares (BU-005)
-        importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
+    const codPublico = this.codPublico();
+    if (codPublico) {
+      void this.router.navigate(['/movimientos', codPublico, 'editar'], {
+        state: { origen: 'detalle' },
       });
     }
-    this.form.enable();
   }
 
   /**
@@ -662,20 +671,9 @@ export class FormularioComponent implements OnInit {
 
   cancelar(): void {
     if (this.modo() === 'edicion') {
-      const movimiento = this.movimientoActual();
-      if (movimiento) {
-        if (movimiento.tipoMovimiento) {
-          this.tipoMovimiento.set(movimiento.tipoMovimiento);
-        }
-        this.form.patchValue({
-          importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
-          dscMovimiento: movimiento.dscMovimiento,
-          fechaMovimiento: movimiento.fechaMovimiento,
-          codCategoria: movimiento.codCategoria,
-        });
-        this.form.disable();
-        this.intentoEnvio.set(false);
-        this.modo.set('consulta');
+      const codPublico = this.codPublico();
+      if (this.origenEdicion() === 'detalle' && codPublico) {
+        void this.router.navigate(['/movimientos', codPublico]);
         return;
       }
     }

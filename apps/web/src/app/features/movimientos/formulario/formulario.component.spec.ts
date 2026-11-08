@@ -789,7 +789,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(btnGuardar).toBeNull();
     });
 
-    it('en consulta oculta los niveles de categoría sin dato y la etiqueta «opcional»; al editar muestra los tres (BU-003)', async () => {
+    it('en consulta oculta los niveles de categoría sin dato y la etiqueta «opcional» (BU-003)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
@@ -807,12 +807,6 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(selector(2)).toBeTruthy();
       expect(selector(3)).toBeNull();
       expect(opcionales()).toHaveLength(0);
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      expect(selector(3)).toBeTruthy();
-      expect(opcionales()).toHaveLength(2);
     });
 
     it('en consulta de un ingreso se ven el tipo ingreso y todos los campos no modificables (RF-090, T177)', async () => {
@@ -931,305 +925,21 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
-    it('activarEdicion con importe de miles muestra el mismo formato que el detalle y sigue siendo válido (BU-005)', async () => {
+    it('el botón «Editar» del detalle navega a la ruta de edición con origen detalle (RF-181, T205)', async () => {
       fixtureDetalle.detectChanges();
       await fixtureDetalle.whenStable();
       fixtureDetalle.detectChanges();
-
-      componentDetalle.movimientoActual.set({ ...MOVIMIENTO_PRUEBA, valueMovimiento: '1234.50' });
-      componentDetalle.activarEdicion();
-
-      const control = componentDetalle.form.controls['importe'];
-      expect(control.value).toBe('1.234,50');
-      expect(control.valid).toBe(true);
-      expect(normalizarImporteCadena(control.value)).toBe('1234.50');
-    });
-
-    it('activarEdicion pasa a modo edicion, muestra el importe en formato español y desbloquea el formulario (RF-091)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.modo()).toBe('edicion');
-      expect(componentDetalle.form.enabled).toBe(true);
-      expect(componentDetalle.form.controls['importe'].value).toBe('45,50');
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-      const btnGuardarEdicion = el.querySelector('[data-testid="btn-guardar-edicion"]');
-      expect(btnGuardarEdicion).toBeTruthy();
-    });
-
-    it('en edición el botón se inactiva si queda algún campo necesario vacío o con error (BU-009)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-      const boton = () =>
-        el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
-
-      expect(boton().hasAttribute('aria-disabled')).toBe(false);
-
-      componentDetalle.form.patchValue({ importe: '' });
-      fixtureDetalle.detectChanges();
-      expect(boton().getAttribute('aria-disabled')).toBe('true');
-      expect(boton().classList.contains('opacity-45')).toBe(true);
-
-      componentDetalle.form.patchValue({ importe: '45,50', dscMovimiento: '' });
-      fixtureDetalle.detectChanges();
-      expect(boton().getAttribute('aria-disabled')).toBe('true');
-
-      componentDetalle.form.patchValue({ dscMovimiento: 'Supermercado semanal' });
-      fixtureDetalle.detectChanges();
-      expect(boton().hasAttribute('aria-disabled')).toBe(false);
-    });
-
-    it('guarda cambios correctamente invocando actualizarGasto y navegando al panel (RF-091, RF-092)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.form.patchValue({
-        importe: '52,30',
-        dscMovimiento: 'Supermercado ampliado',
-      });
 
       const routerLocal = TestBed.inject(Router);
       const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
 
-      await componentDetalle.guardar();
-
-      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
-        dscMovimiento: 'Supermercado ampliado',
-        valueMovimiento: '52.30',
-        fechaMovimiento: '2026-10-10',
-        codCategoria: 20100,
-      });
-      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
-      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
-    });
-
-    it('en edición muestra los chips de tipo, y cambiar el tipo vacía los selectores y pasa al árbol del otro tipo (RF-091, RF-098, T178)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
       const el = fixtureDetalle.nativeElement as HTMLElement;
+      const btnEditar = el.querySelector('[data-testid="btn-activar-edicion"]') as HTMLButtonElement;
+      btnEditar.click();
 
-      // En consulta NO se muestran los chips de cambiar tipo
-      expect(el.querySelector('[data-testid="chip-tipo-gasto"]')).toBeNull();
-      expect(el.querySelector('[data-testid="chip-tipo-ingreso"]')).toBeNull();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      // En edición se ven los chips de cambiar tipo y los 3 selectores de categoría
-      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]') as HTMLButtonElement;
-      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
-      expect(chipGasto).toBeTruthy();
-      expect(chipIngreso).toBeTruthy();
-
-      expect(el.querySelector('[data-testid="select-categoria-n1"]')).toBeTruthy();
-      expect(el.querySelector('[data-testid="select-categoria-n2"]')).toBeTruthy();
-      expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeTruthy();
-
-      // Cambiar tipo a ingreso
-      chipIngreso.click();
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.tipoMovimiento()).toBe('ingreso');
-      expect(componentDetalle.form.controls['codCategoria'].value).toBeNull();
-
-      // Nivel 1 muestra ahora las opciones de ingreso
-      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-      const opciones = Array.from(selectN1.options).map((o) => o.text);
-      expect(opciones).toContain('Nómina');
-      expect(opciones).not.toContain('Alimentación');
-    });
-
-    it('en edición no se puede guardar tras cambiar el tipo sin haber seleccionado una nueva categoría (RF-098, T178)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
-      chipIngreso.click();
-      fixtureDetalle.detectChanges();
-
-      const btnGuardar = el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
-      expect(componentDetalle.puedeGuardar()).toBe(false);
-      expect(btnGuardar.getAttribute('aria-disabled')).toBe('true');
-
-      await componentDetalle.guardar();
-      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
-    });
-
-    it('al seleccionar categoría del nuevo árbol y guardar en edición, envía el tipo cambiado y la nueva categoría (RF-098, T178)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
-      chipIngreso.click();
-      fixtureDetalle.detectChanges();
-
-      // Seleccionar categoría de ingreso (500000 - Nómina)
-      componentDetalle.form.controls['codCategoria'].setValue(500000);
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.puedeGuardar()).toBe(true);
-
-      const routerLocal = TestBed.inject(Router);
-      const navigateSpy = vi.spyOn(routerLocal, 'navigate').mockResolvedValue(true);
-
-      await componentDetalle.guardar();
-
-      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
-        dscMovimiento: 'Supermercado semanal',
-        valueMovimiento: '45.50',
-        fechaMovimiento: '2026-10-10',
-        codCategoria: 500000,
-        tipoMovimiento: 'ingreso',
-      });
-      expect(mockMostrarExito).toHaveBeenCalledWith('Ingreso modificado correctamente');
-      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
-    });
-
-    it('al cancelar la edición tras cambiar de tipo, se restaura el tipo original y los valores previos (RF-098, T178)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
-      chipIngreso.click();
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.tipoMovimiento()).toBe('ingreso');
-
-      componentDetalle.cancelar();
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.modo()).toBe('consulta');
-      expect(componentDetalle.tipoMovimiento()).toBe('gasto');
-      expect(componentDetalle.form.controls['codCategoria'].value).toBe(20100);
-      expect(componentDetalle.form.disabled).toBe(true);
-    });
-
-    it('la edición aplica las mismas validaciones que el alta (RF-092)', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.form.patchValue({
-        importe: '0',
-        dscMovimiento: '',
-      });
-
-      await componentDetalle.guardar();
-
-      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
-      expect(componentDetalle.form.invalid).toBe(true);
-      expect(componentDetalle.form.get('importe')?.invalid).toBe(true);
-      expect(componentDetalle.form.get('dscMovimiento')?.invalid).toBe(true);
-    });
-
-    it('cancelar en modo edición restaura los valores originales y vuelve a bloquear los campos en modo consulta', async () => {
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      componentDetalle.form.patchValue({
-        importe: '999,99',
-        dscMovimiento: 'Modificación no guardada',
-      });
-
-      componentDetalle.cancelar();
-      fixtureDetalle.detectChanges();
-
-      expect(componentDetalle.modo()).toBe('consulta');
-      expect(componentDetalle.form.disabled).toBe(true);
-      expect(componentDetalle.form.getRawValue()).toEqual({
-        importe: '45,50',
-        dscMovimiento: 'Supermercado semanal',
-        fechaMovimiento: '2026-10-10',
-        codCategoria: 20100,
-      });
-      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
-    });
-
-    it('en detalle y edición muestra la píldora «Desactivada» y conserva la categoría al guardar si no se toca (T179, RF-099, RF-171)', async () => {
-      // Mock de movimiento con categoría desactivada
-      const movimientoDesactivado: Movimiento = {
-        ...MOVIMIENTO_PRUEBA,
-        codCategoria: 20100,
-        categoria: {
-          ...MOVIMIENTO_PRUEBA.categoria,
-          activa: false,
-        },
-      };
-
-      mockObtenerMovimiento.mockResolvedValue(movimientoDesactivado);
-      await componentDetalle.cargarMovimiento('11111111-1111-4111-8111-111111111111');
-      fixtureDetalle.detectChanges();
-      await fixtureDetalle.whenStable();
-      fixtureDetalle.detectChanges();
-
-      const el = fixtureDetalle.nativeElement as HTMLElement;
-
-      // En modo consulta: se muestra la píldora «Desactivada» (DESIGN.md §12.8, §12.10)
-      let pildora = el.querySelector('[data-testid="pildora-desactivada"]');
-      expect(pildora).toBeTruthy();
-      expect(pildora?.textContent?.trim()).toBe('Desactivada');
-
-      // Activar edición
-      componentDetalle.activarEdicion();
-      fixtureDetalle.detectChanges();
-
-      // En edición: sigue mostrándose la píldora «Desactivada»
-      pildora = el.querySelector('[data-testid="pildora-desactivada"]');
-      expect(pildora).toBeTruthy();
-
-      // Modificar solo la descripción sin tocar la categoría
-      componentDetalle.form.patchValue({
-        dscMovimiento: 'Compra en tienda antigua',
-      });
-
-      await componentDetalle.guardar();
-
-      // Se guarda conservando la categoría desactivada original (RF-099)
-      expect(mockActualizarMovimiento).toHaveBeenCalledWith(
-        '11111111-1111-4111-8111-111111111111',
-        expect.objectContaining({
-          dscMovimiento: 'Compra en tienda antigua',
-          codCategoria: 20100,
-        }),
+      expect(navigateSpy).toHaveBeenCalledWith(
+        ['/movimientos', '11111111-1111-4111-8111-111111111111', 'editar'],
+        { state: { origen: 'detalle' } },
       );
     });
 
@@ -1592,6 +1302,351 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
       expect(mockObtenerMovimiento).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('T205 · Origen de la edición: detalle, guardar y cancelar (RF-181, RF-091 a RF-093, RF-098, RF-099, T205)', () => {
+    let fixtureEdicion: ComponentFixture<FormularioComponent>;
+    let componentEdicion: FormularioComponent;
+    let routerEdicion: Router;
+    const mockObtenerMovimiento = vi.fn();
+    const mockActualizarMovimiento = vi.fn();
+    const mockEliminarMovimiento = vi.fn();
+    const mockConfirmar = vi.fn();
+
+    const MOVIMIENTO_PRUEBA: Movimiento = {
+      codPublico: '11111111-1111-4111-8111-111111111111',
+      tipoMovimiento: 'gasto',
+      dscMovimiento: 'Supermercado semanal',
+      valueMovimiento: '45.50',
+      codMoneda: 'EUR',
+      fechaMovimiento: '2026-10-10',
+      codCategoria: 20100,
+      categoria: {
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: 20100,
+        dscN2: 'Supermercado',
+        codN3: null,
+        dscN3: null,
+        codIcono: 1,
+        activa: true,
+      },
+      createdAt: '2026-10-10T12:00:00.000Z',
+      updatedAt: '2026-10-10T12:00:00.000Z',
+    };
+
+    const configurarEdicion = async (
+      movimiento: Movimiento = MOVIMIENTO_PRUEBA,
+      estadoNavegacion?: { origen?: string },
+    ) => {
+      mockObtenerMovimiento.mockReset();
+      mockObtenerMovimiento.mockResolvedValue(movimiento);
+      mockActualizarMovimiento.mockReset();
+      mockActualizarMovimiento.mockResolvedValue(movimiento);
+      mockEliminarMovimiento.mockReset();
+      mockEliminarMovimiento.mockResolvedValue(undefined);
+      mockConfirmar.mockReset();
+      mockConfirmar.mockResolvedValue(true);
+
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FormularioComponent],
+        providers: [
+          provideRouter([{ path: '**', children: [] }]),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: {
+                paramMap: convertToParamMap({ codPublico: movimiento.codPublico }),
+                routeConfig: { path: 'movimientos/:codPublico/editar' },
+                url: [{ path: 'movimientos' }, { path: movimiento.codPublico }, { path: 'editar' }],
+              },
+            },
+          },
+          {
+            provide: AuthService,
+            useValue: {
+              usuarioActual: mockUsuarioActual,
+            },
+          },
+          {
+            provide: MovimientosStore,
+            useValue: {
+              codMoneda: mockCodMonedaStore,
+              crearMovimiento: mockCrearMovimiento,
+              obtenerMovimientoPorCodPublico: mockObtenerMovimiento,
+              obtenerMovimiento: mockObtenerMovimiento,
+              actualizarMovimiento: mockActualizarMovimiento,
+              eliminarMovimiento: mockEliminarMovimiento,
+            },
+          },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal<Moneda[]>([
+                { codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' },
+              ]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: {
+              mostrarExito: mockMostrarExito,
+              mostrarError: mockMostrarError,
+            },
+          },
+          {
+            provide: ConfirmService,
+            useValue: {
+              confirmar: mockConfirmar,
+            },
+          },
+        ],
+      }).compileComponents();
+
+      routerEdicion = TestBed.inject(Router);
+      if (estadoNavegacion) {
+        vi.spyOn(routerEdicion, 'getCurrentNavigation').mockReturnValue({
+          extras: { state: estadoNavegacion },
+        } as unknown as ReturnType<Router['getCurrentNavigation']>);
+      }
+
+      fixtureEdicion = TestBed.createComponent(FormularioComponent);
+      componentEdicion = fixtureEdicion.componentInstance;
+      fixtureEdicion.detectChanges();
+      await fixtureEdicion.whenStable();
+      fixtureEdicion.detectChanges();
+    };
+
+    it('en edición con importe de miles muestra el formato correcto y es válido (BU-005, RF-091)', async () => {
+      await configurarEdicion({ ...MOVIMIENTO_PRUEBA, valueMovimiento: '1234.50' });
+      const control = componentEdicion.form.controls['importe'];
+      expect(control.value).toBe('1.234,50');
+      expect(control.valid).toBe(true);
+      expect(normalizarImporteCadena(control.value)).toBe('1234.50');
+    });
+
+    it('en edición muestra los 3 selectores de categoría y las etiquetas «opcional» (BU-003)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="select-categoria-n1"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n2"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="select-categoria-n3"]')).toBeTruthy();
+      const opcionales = Array.from(el.querySelectorAll('app-categoria-selector span')).filter(
+        (s) => s.textContent?.trim() === 'opcional',
+      );
+      expect(opcionales).toHaveLength(2);
+    });
+
+    it('en edición el botón se inactiva si queda algún campo necesario vacío o con error (BU-009)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+      const boton = () =>
+        el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
+
+      expect(boton().hasAttribute('aria-disabled')).toBe(false);
+
+      componentEdicion.form.patchValue({ importe: '' });
+      fixtureEdicion.detectChanges();
+      expect(boton().getAttribute('aria-disabled')).toBe('true');
+      expect(boton().classList.contains('opacity-45')).toBe(true);
+
+      componentEdicion.form.patchValue({ importe: '45,50', dscMovimiento: '' });
+      fixtureEdicion.detectChanges();
+      expect(boton().getAttribute('aria-disabled')).toBe('true');
+
+      componentEdicion.form.patchValue({ dscMovimiento: 'Supermercado semanal' });
+      fixtureEdicion.detectChanges();
+      expect(boton().hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('«Guardar cambios» vuelve siempre a /movimientos (RF-181, RF-091, RF-092)', async () => {
+      await configurarEdicion();
+      componentEdicion.form.patchValue({
+        importe: '52,30',
+        dscMovimiento: 'Supermercado ampliado',
+      });
+
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+      await componentEdicion.guardar();
+
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
+        dscMovimiento: 'Supermercado ampliado',
+        valueMovimiento: '52.30',
+        fechaMovimiento: '2026-10-10',
+        codCategoria: 20100,
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('guardado sin cambios reales no altera el identificador y vuelve a /movimientos (RF-093, RF-181)', async () => {
+      await configurarEdicion();
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+
+      await componentEdicion.guardar();
+
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
+        dscMovimiento: 'Supermercado semanal',
+        valueMovimiento: '45.50',
+        fechaMovimiento: '2026-10-10',
+        codCategoria: 20100,
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Gasto modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('en edición muestra los chips de tipo, y cambiar el tipo vacía los selectores y pasa al árbol del otro tipo (RF-098, T178)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+
+      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]') as HTMLButtonElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      expect(chipGasto).toBeTruthy();
+      expect(chipIngreso).toBeTruthy();
+
+      chipIngreso.click();
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.tipoMovimiento()).toBe('ingreso');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBeNull();
+
+      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
+      const opciones = Array.from(selectN1.options).map((o) => o.text);
+      expect(opciones).toContain('Nómina');
+      expect(opciones).not.toContain('Alimentación');
+    });
+
+    it('en edición no se puede guardar tras cambiar el tipo sin haber seleccionado nueva categoría (RF-098, T178)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureEdicion.detectChanges();
+
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-edicion"]') as HTMLButtonElement;
+      expect(componentEdicion.puedeGuardar()).toBe(false);
+      expect(btnGuardar.getAttribute('aria-disabled')).toBe('true');
+
+      await componentEdicion.guardar();
+      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
+    });
+
+    it('al seleccionar categoría del nuevo árbol y guardar en edición, envía el tipo cambiado y vuelve a /movimientos (RF-098, RF-181)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureEdicion.detectChanges();
+
+      componentEdicion.form.controls['codCategoria'].setValue(500000);
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.puedeGuardar()).toBe(true);
+
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+      await componentEdicion.guardar();
+
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', {
+        dscMovimiento: 'Supermercado semanal',
+        valueMovimiento: '45.50',
+        fechaMovimiento: '2026-10-10',
+        codCategoria: 500000,
+        tipoMovimiento: 'ingreso',
+      });
+      expect(mockMostrarExito).toHaveBeenCalledWith('Ingreso modificado correctamente');
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('«Cancelar» con origen detalle vuelve a /movimientos/:codPublico (RF-181, T205)', async () => {
+      await configurarEdicion(MOVIMIENTO_PRUEBA, { origen: 'detalle' });
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+
+      componentEdicion.cancelar();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos', '11111111-1111-4111-8111-111111111111']);
+    });
+
+    it('«Cancelar» con origen lista vuelve a /movimientos (RF-181, T205)', async () => {
+      await configurarEdicion(MOVIMIENTO_PRUEBA, { origen: 'lista' });
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+
+      componentEdicion.cancelar();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('«Cancelar» sin origen (abierto directamente) vuelve a /movimientos (RF-181, T205)', async () => {
+      await configurarEdicion(MOVIMIENTO_PRUEBA);
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+
+      componentEdicion.cancelar();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+    });
+
+    it('«Cancelar» tras recarga de página vuelve a /movimientos (RF-181, T205)', async () => {
+      const getEntriesSpy = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+        { type: 'reload' } as PerformanceNavigationTiming,
+      ]);
+
+      await configurarEdicion(MOVIMIENTO_PRUEBA, { origen: 'detalle' });
+      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+
+      componentEdicion.cancelar();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+      getEntriesSpy.mockRestore();
+    });
+
+    it('la edición aplica las mismas validaciones que el alta (RF-092)', async () => {
+      await configurarEdicion();
+      componentEdicion.form.patchValue({
+        importe: '0',
+        dscMovimiento: '',
+      });
+
+      await componentEdicion.guardar();
+
+      expect(mockActualizarMovimiento).not.toHaveBeenCalled();
+      expect(componentEdicion.form.invalid).toBe(true);
+      expect(componentEdicion.form.get('importe')?.invalid).toBe(true);
+      expect(componentEdicion.form.get('dscMovimiento')?.invalid).toBe(true);
+    });
+
+    it('en edición muestra la píldora «Desactivada» y conserva la categoría al guardar si no se toca (T179, RF-099, RF-171)', async () => {
+      const movimientoDesactivado: Movimiento = {
+        ...MOVIMIENTO_PRUEBA,
+        codCategoria: 20100,
+        categoria: {
+          ...MOVIMIENTO_PRUEBA.categoria,
+          activa: false,
+        },
+      };
+
+      await configurarEdicion(movimientoDesactivado);
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+
+      const pildora = el.querySelector('[data-testid="pildora-desactivada"]');
+      expect(pildora).toBeTruthy();
+      expect(pildora?.textContent?.trim()).toBe('Desactivada');
+
+      componentEdicion.form.patchValue({
+        dscMovimiento: 'Compra en tienda antigua',
+      });
+
+      await componentEdicion.guardar();
+
+      expect(mockActualizarMovimiento).toHaveBeenCalledWith(
+        '11111111-1111-4111-8111-111111111111',
+        expect.objectContaining({
+          dscMovimiento: 'Compra en tienda antigua',
+          codCategoria: 20100,
+        }),
+      );
     });
   });
 });
