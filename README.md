@@ -128,6 +128,34 @@ pnpm --filter web start         # http://localhost:4200
 > Cada arranque recompila `packages/shared`. Si cambias algo en ese paquete
 > con las aplicaciones en marcha, reinícialas: no lo vigilan.
 
+### 6. Composición completa en local (V3, D-30)
+
+Permite comprobar la aplicación completa (PostgreSQL, API NestJS y frontend Angular servido por Nginx como proxy inverso hacia `/api`) con sus imágenes reales de Docker bajo un único origen en `http://localhost:8080`.
+
+**Cuándo usarla:** Para verificar el comportamiento empaquetado de producción, las cookies `SameSite=Lax` en el mismo origen y el proxy inverso local sin levantar los servidores de desarrollo de Node.
+
+**Requiere la base de desarrollo previamente migrada:** La composición completa reutiliza el servicio `db` y el volumen persistente `postgres_data` de `docker-compose.yml`. La imagen de la API no aplica migraciones ni siembra en el contenedor (EM-024). Por ello, la base debe haberse migrado y sembrado antes con los comandos de desarrollo habituales (paso 4).
+
+```bash
+# Levantar la aplicación completa detrás del proxy
+docker compose -f docker-compose.completo.yml up --build
+```
+
+**Alternancia con el entorno de desarrollo:**
+Ambas composiciones comparten el volumen de datos, pero **no conviven a la vez**. La composición completa arranca la base de datos sin publicar puertos hacia el anfitrión (solo se publica el puerto `8080` de la web). Para volver a desarrollar en local o ejecutar las pruebas de integración de la API (`pnpm --filter api test`), hay que detener la composición completa y restaurar la de desarrollo:
+
+```bash
+docker compose -f docker-compose.completo.yml down
+docker compose up -d
+```
+
+**Comprobación de la imagen de producción de la API (D-31):**
+El script automatizado verifica que la poda de utillaje de desarrollo (`prisma`, `typescript`, `@prisma/engines`) se mantiene efectiva en la imagen de la API, que `@prisma/client` se resuelve y que con la composición completa levantada la sonda de salud responde `200`:
+
+```bash
+bash scripts/comprobar-imagen-api.sh
+```
+
 ---
 
 ## Comandos
@@ -137,11 +165,18 @@ pnpm --filter web start         # http://localhost:4200
 pnpm --filter api start:dev
 pnpm --filter web start
 
-# Base de datos
+# Base de datos (desarrollo local)
 docker compose up -d
 docker compose down
 pnpm --filter api exec prisma studio          # Interfaz web para ver datos
 pnpm --filter api exec prisma generate        # Regenera el cliente tipado
+
+# Composición completa en local (V3, D-30)
+docker compose -f docker-compose.completo.yml up --build
+docker compose -f docker-compose.completo.yml down
+
+# Comprobación de la imagen de producción de la API (V3, D-31)
+bash scripts/comprobar-imagen-api.sh
 
 # Migraciones
 pnpm --filter api exec prisma migrate dev --name <nombre>
@@ -251,6 +286,7 @@ En la raíz, además:
 | `JWT_REFRESH_TTL` | Vida del token de refresco | `7d` |
 | `CORS_ORIGIN` | Origen exacto del frontend | `http://localhost:4200` |
 | `NODE_ENV` | Entorno | `development` |
+| `TRUST_PROXY` | Saltos de proxy inverso de confianza (0 en desarrollo) | `0` |
 
 **Dos cadenas de conexión, no una.** Neon da ambas: la agrupada lleva `-pooler`
 en el host y la usa la aplicación; la directa no lo lleva y la usa la CLI de
@@ -262,6 +298,8 @@ Prisma para migrar. Con una sola cadena agrupada la aplicación arranca bien y
 
 `CORS_ORIGIN` no admite comodín: con cookies de por medio, `*` no es válido y hay
 que declarar el origen exacto.
+
+**`TRUST_PROXY` vale `1` solo en la composición completa.** Para que la limitación de intentos de autenticación (RN-002) cuente las peticiones por la IP real de cada cliente y no por la del proxy inverso, hacen falta dos mitades: Nginx añade la cabecera `X-Forwarded-For` y la API la interpreta activando `TRUST_PROXY=1`. En desarrollo local (`ng serve`), tanto el navegador como la API se comunican directamente en `127.0.0.1`, por lo que ninguna de las dos partes aporta nada y `TRUST_PROXY` se mantiene en `0` en el `.env`. Nunca debe configurarse `TRUST_PROXY` con más saltos de los proxies reales presentes, pues permitiría a un cliente falsear su IP.
 
 ---
 
