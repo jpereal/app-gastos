@@ -130,9 +130,12 @@ detrás de un proxy, con la imagen podada comprobada. **Ningún cambio funcional
   ✓ El script construye la imagen y falla si se resuelve `prisma`, `typescript` o `@prisma/engines`, o si no se resuelve `@prisma/client`; con la composición levantada comprueba `200` en `/api/health`; pasa con la imagen actual y **se ha comprobado que falla** desactivando temporalmente la poda (resultado anotado, sin commitear la prueba)
 
   **Comprobación de poda y fallo forzado (2026-11-08):**
-  - Con poda activa (estado normal): el script `scripts/comprobar-imagen-api.sh` construye la imagen, comprueba que `prisma`, `typescript` y `@prisma/engines` no se resuelven, que `@prisma/client` sí se resuelve, y que con la composición levantada `/api/health` responde 200 OK (código de salida: 0).
-  - Con poda desactivada temporalmente (sustituyendo `rm -rf` en `apps/api/Dockerfile` por `:`): la comprobación detecta la presencia de las dependencias arrastradas dentro del contenedor y el script falla con:
+  - Con poda activa y composición levantada (estado normal): el script `scripts/comprobar-imagen-api.sh` construye la imagen, comprueba que `prisma`, `typescript` y `@prisma/engines` no se resuelven, que `@prisma/client` sí se resuelve, recrea el contenedor del servicio `api` con la imagen recién construida, verifica que coinciden sus identificadores de imagen y comprueba que `/api/health` responde 200 OK (código de salida: 0).
+  - Con poda desactivada temporalmente (sustituyendo `rm -rf` en `apps/api/Dockerfile` por `:`): la comprobación detecta la presencia de las dependencias arrastradas dentro del contenedor y el script falla en el paso 2 con:
     `ERROR: el paquete 'prisma' no debería resolverse dentro de la imagen podada` (código de salida: 1).
+  - Con arranque fallido forzado temporalmente (sustituyendo el `CMD` en `apps/api/Dockerfile` por `CMD ["node", "-e", "process.exit(1)"]`): los pasos 2 y 3 pasan, la recreación del contenedor `api` despliega la imagen recién construida y el script falla en el paso 4 al no arrancar la API y responder `/api/health` con 502 (código de salida: 1):
+    `ERROR: la sonda http://localhost:8080/api/health devolvió HTTP '502' tras 20 s (se esperaba 200).`
+    `La API no ha podido arrancar o responder con la imagen recién construida.`
 
 
 - [ ] **T203** [P] · Documentación de la composición completa
