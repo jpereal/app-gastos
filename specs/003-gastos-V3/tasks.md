@@ -229,6 +229,18 @@ ellas.
   `apps/web/src/` · Req: CE-008 · Dep: T209, T218
   ✓ Los escenarios nuevos de HU-3 (8 a 10), HU-4 (8) y HU-6 (9 a 11) tienen al menos una prueba automatizada que pasa; la correspondencia queda anotada debajo de esta tarea; las suites completas de la API y de la web pasan
 
+  **Correspondencia de escenarios de aceptación de la V3 (CE-008, 2026-11-08):**
+
+  | Historia | Escenario | Prueba automatizada | Estado |
+  |---|---|---|---|
+  | **HU-3** (P2) | 8. «Editar» en menú de acciones abre directamente en edición sin pasar por consulta | `apps/web/src/app/features/movimientos/lista/lista.component.spec.ts` > «Editar» navega a la ruta de edición con origen lista y cierra el menú (RF-180); `formulario.component.spec.ts` > /movimientos/:codPublico/editar abre el formulario directamente en edición (RF-180) | ✅ Pasa |
+  | **HU-3** (P2) | 9. Guardar o cancelar tras abrir edición desde lista vuelve a pantalla principal | `apps/web/src/app/features/movimientos/formulario/formulario.component.spec.ts` > «Guardar cambios» vuelve siempre a /movimientos (RF-181, RF-091, RF-092) y «Cancelar» con origen lista vuelve a /movimientos (RF-181, T205) | ✅ Pasa |
+  | **HU-3** (P2) | 10. Recargar la página durante edición sigue en edición del mismo movimiento | `apps/web/src/app/features/movimientos/formulario/formulario.component.spec.ts` > recargar la página sigue en edición del mismo movimiento (RF-180) | ✅ Pasa |
+  | **HU-4** (P2) | 8. Volver al inicio tras bajar por la lista sin alterar movimientos, búsqueda ni filtros | `apps/web/src/app/features/movimientos/dashboard/dashboard.component.spec.ts` > aparece con aria-label «Volver arriba» cuando la cabecera sale de pantalla (RF-177, DESIGN.md §13.3) y pulsar el botón hace scroll a top 0 con smooth y NO invoca métodos del store ni recarga la lista (RF-178); `lista.component.spec.ts` > emite cabeceraVisible false | ✅ Pasa |
+  | **HU-6** (P2) | 9. Elegir grupo «Alimentación» y categoría «Supermercado» deja la nueva en nivel 3 colgando de «Supermercado» | `apps/web/src/app/features/categorias/formulario/categoria-formulario.component.spec.ts` > crear una categoría dentro de «Alimentación › Supermercado» la deja en nivel 3 colgando de «Supermercado» (HU-6 Escenario 9, RF-155, RF-187); `categoria-madre-selector.component.spec.ts` > al elegir una categoría N2 emite su código y actualiza el texto de ayuda con la ruta completa | ✅ Pasa |
+  | **HU-6** (P2) | 10. «Mis categorías» muestra solo fila superior de cada rama y permite desplegar hijas | `apps/web/src/app/features/categorias/categorias.component.spec.ts` > al entrar muestra solo las filas superiores de cada rama (RF-183, DESIGN.md §13.8) y pulsar el chevron despliega únicamente las hijas directas de nivel 2 (RF-183) | ✅ Pasa |
+  | **HU-6** (P2) | 11. Categoría propia de nivel 2 o 3 muestra ruta de superiores e icono de su nivel 1 | `apps/web/src/app/features/categorias/categorias.component.spec.ts` > muestra icono del nivel 1 de su rama, ruta completa de superiores y sin sangrado en una rama propia de tres niveles (T216, RF-185, RF-186, DESIGN.md §13.8) y muestra icono del nivel 1 del sistema, ruta de superiores y sin sangrado en una categoría que cuelga del sistema (T216, RF-185, RF-186, DESIGN.md §13.8) | ✅ Pasa |
+
 - [ ] **T220** [P] · Revisión responsive de lo nuevo
   `apps/web/` · Req: CE-005, Principio VI · Dep: T219
   ✓ Medido en navegador real a 360 y 1280 px: menú con Editar, botón de volver arriba junto al de alta, los dos selectores de madre en el alta y en «Mover», y el árbol plegado y desplegado; todos los controles de al menos 44×44, sin desbordamiento horizontal; constancia anotada debajo de esta tarea

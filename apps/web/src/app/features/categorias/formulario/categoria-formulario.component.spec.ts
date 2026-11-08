@@ -58,6 +58,32 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       esPropia: false,
       tieneMovimientosEnRama: true,
     },
+    // Gastos nivel 1 - Alimentación (HU-6 Escenario 9)
+    {
+      codCategoria: 20000,
+      codPadre: null,
+      tipoMovimiento: 'gasto',
+      nivel: 1,
+      dscCategoria: 'Alimentación',
+      orden: 2,
+      codIcono: 2,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
+    // Gastos nivel 2 - Supermercado (HU-6 Escenario 9)
+    {
+      codCategoria: 20100,
+      codPadre: 20000,
+      tipoMovimiento: 'gasto',
+      nivel: 2,
+      dscCategoria: 'Supermercado',
+      orden: 1,
+      codIcono: null,
+      activo: true,
+      esPropia: false,
+      tieneMovimientosEnRama: true,
+    },
     // Ingresos nivel 1
     {
       codCategoria: 500000,
@@ -470,6 +496,60 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       );
       expect(navigateSpy).toHaveBeenCalledWith(['/categorias'], {
         state: { codCategoriaCreada: 10000020 },
+      });
+    });
+
+    it('crear una categoría dentro de «Alimentación › Supermercado» la deja en nivel 3 colgando de «Supermercado» (HU-6 Escenario 9, RF-155, RF-187)', async () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      mockCategoriasService.crear.mockResolvedValueOnce([
+        {
+          codCategoria: 10000030,
+          codPadre: 20100,
+          tipoMovimiento: 'gasto',
+          nivel: 3,
+          dscCategoria: 'Panadería artesanal',
+          orden: 1000,
+          codIcono: null,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+
+      const el = fixture.nativeElement as HTMLElement;
+
+      // 1. Elegir grupo Alimentación (Nivel 1)
+      const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+      selectGrupo.value = '20000';
+      selectGrupo.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      // 2. Elegir categoría Supermercado (Nivel 2)
+      const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+      expect(selectCat).toBeTruthy();
+      selectCat.value = '20100';
+      selectCat.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      // Al ser nivel 3, no se pide icono
+      expect(component.esNivel1()).toBe(false);
+      expect(el.querySelector('[data-testid="seccion-iconos"]')).toBeNull();
+
+      // 3. Introducir nombre
+      component.form.controls.dscCategoria.setValue('Panadería artesanal');
+
+      await component.guardar();
+
+      expect(mockCategoriasService.crear).toHaveBeenCalledWith({
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Panadería artesanal',
+        codPadre: 20100,
+      } satisfies CategoriaPropiaEntrada);
+
+      expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith(
+        'Categoría creada correctamente',
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/categorias'], {
+        state: { codCategoriaCreada: 10000030 },
       });
     });
 
