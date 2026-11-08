@@ -264,6 +264,18 @@ ellas.
   `docker-compose.completo.yml`, `scripts/comprobar-imagen-api.sh` · Req: — (DP-56, DP-57) · Dep: T219
   ✓ Sobre el código final, el script de T202 pasa y en la composición completa funcionan registro, inicio de sesión, edición desde la lista y refresco de sesión; constancia anotada
 
+  **Constancia de comprobación de composición completa e imagen podada (2026-11-09):**
+  - **Script `scripts/comprobar-imagen-api.sh`:**
+    - Construcción multietapa de la imagen Docker de la API (`apps/api/Dockerfile`).
+    - Exclusión verificada de dependencias podadas en producción: `prisma`, `typescript` y `@prisma/engines` no se resuelven dentro del contenedor (código 0).
+    - Presencia verificada del cliente Prisma generado (`@prisma/client`).
+    - Recreación del servicio `api` con la imagen construida y verificación de la sonda de salud `http://localhost:8080/api/health` respondiendo HTTP 200 OK a través del proxy inverso de nginx.
+  - **Flujos sobre la composición completa (`http://localhost:8080`):**
+    - **Registro:** `POST /api/auth/register` crea la cuenta y devuelve HTTP 201 con perfil de usuario y cookies HttpOnly.
+    - **Inicio de sesión:** `POST /api/auth/login` valida credenciales y devuelve HTTP 200 con par de tokens `access_token` y `refresh_token`.
+    - **Edición desde la lista:** Creación de movimiento (`POST /api/movimientos`, HTTP 201), consulta del detalle (`GET /api/movimientos/:codPublico`, HTTP 200) y actualización del movimiento (`PATCH /api/movimientos/:codPublico`, HTTP 200) modificando descripción e importe correctamente.
+    - **Refresco de sesión:** `POST /api/auth/refresh` procesa la rotación de token (HTTP 204), emitiendo nuevo par y confirmando la validez con `GET /api/auth/me` (HTTP 200).
+
 - [ ] **T222** · Guion y plantilla de la observación de CE-001
   `specs/003-gastos-V3/observacion-ce-001.md` · Req: CE-001 · Dep: T219
   ✓ El documento contiene el guion (qué se le dice a la persona y qué no, desde dónde empieza, cuándo se para el cronómetro) y una plantilla para anotar fecha, dispositivo, navegador, tiempo, si pidió ayuda y dificultades observadas
