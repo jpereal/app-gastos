@@ -221,6 +221,15 @@ cuando un total no cuadra.
 
 - [ ] Cada cosa implementada tiene un requisito que la respalde
 - [ ] **No hay funcionalidad que nadie pidió**
+- [ ] **El constructor no ha modificado ningún documento vinculante**: `git diff
+      --stat` del rango sobre `specs/`, `AGENTS.md`, `CONVENTIONS.md`,
+      `DESIGN.md`, `REVIEW.md`, `flujo-desarrollo/` y las skills solo puede
+      mostrar evidencias anotadas debajo de su tarea en `tasks.md` o el
+      documento que una tarea nombra como su fichero, en lo que pide su
+      criterio (T222, T224, T225). Cualquier
+      otro cambio es un hallazgo `Corregir antes de la siguiente fase`, aunque
+      el texto nuevo sea correcto: los documentos los cambia la persona
+      responsable
 
 Esto último es el hallazgo más frecuente con un agente que construye: campos de
 más, endpoints «que harán falta», un botón extra. Si no está en `spec.md`, es

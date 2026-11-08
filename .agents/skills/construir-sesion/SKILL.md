@@ -60,9 +60,26 @@ criterio de terminación («registrado con evidencias», «medición registrada�
 van en `tasks.md`, debajo de su tarea, en el commit de esa tarea y sin marcar
 la casilla.
 
-**No cambies el contrato ni ningún otro documento de la versión** para que
-encaje con tu código. Si un hallazgo o una tarea te lleva a eso, para y
-pregúntale a la persona.
+**No modifiques ningún documento vinculante**, ni siquiera para aclararlo o
+para que encaje con tu código:
+
+- todo lo que hay en `specs/` (constitución, `spec.md`, `research.md`,
+  `plan.md`, `decisiones-previas.md`, `data-model.md`, el contrato y los
+  catálogos), de cualquier versión;
+- `AGENTS.md`, `CONVENTIONS.md`, `DESIGN.md` y `REVIEW.md`;
+- lo de `flujo-desarrollo/` y las skills.
+
+Hay solo tres excepciones:
+
+- las evidencias de `tasks.md` del párrafo anterior;
+- el documento que una tarea nombra como su fichero, y solo en lo que pide su
+  criterio (por ejemplo, `plan.md` §8 en la verificación contra la
+  constitución);
+- la columna Estado del registro de menores, en la sesión de menores.
+
+Si un hallazgo, una tarea o tu propia implementación te llevan a cambiar uno de
+esos documentos, **para**, explícale a la persona qué cambiarías y por qué, y
+espera. Los documentos los cambia ella.
 
 ## 3 · Punto de control
 
@@ -124,7 +141,10 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
    siguiente fase`, de uno en uno y empezando por el más grave. Un commit por
    hallazgo, con el identificador de la tarea afectada y la nota de revisión:
    `T146: corrige la comparación de tupla del cursor (revisión F10)`, o
-   `(revisión T115)` en un punto de control.
+   `(revisión T115)` en un punto de control. Si una verificación devuelve
+   un hallazgo ya corregido, el nuevo intento va en **otro commit**: no uses
+   `git commit --amend` ni reescribas commits ya revisados, porque el revisor
+   cita sus hashes.
 3. **No toques los menores.** El script ya los ha llevado al registro de
    menores, y se corrigen todos juntos en la sesión de menores.
 4. Si no estás de acuerdo con un hallazgo, **no lo corrijas ni lo ignores**:
