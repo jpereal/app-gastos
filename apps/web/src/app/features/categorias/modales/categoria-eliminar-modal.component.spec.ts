@@ -105,6 +105,7 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
     it('muestra diálogo normal de confirmación de 2 botones', () => {
       const el = fixture.nativeElement as HTMLElement;
       expect(component.paso()).toBe('confirmacion-simple');
+      expect(el.textContent).toContain('¿Seguro que quieres eliminar esta categoría y todo lo que contiene?');
       expect(el.querySelector('[data-testid="btn-cancelar-eliminar"]')).toBeTruthy();
       expect(el.querySelector('[data-testid="btn-confirmar-eliminar-simple"]')).toBeTruthy();
     });
@@ -153,7 +154,7 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
     it('inicia en el primer diálogo explicando opciones y ofreciendo «Desactivar y conservar» o «Pasar a otra categoría»', () => {
       const el = fixture.nativeElement as HTMLElement;
       expect(component.paso()).toBe('eleccion-con-movimientos');
-      expect(el.textContent).toContain('Esta categoría o sus subcategorías tienen movimientos');
+      expect(el.textContent).toContain('Esta categoría o alguna de las que contiene tiene movimientos');
 
       const btnDesactivar = el.querySelector('[data-testid="btn-desactivar-conservar"]');
       const btnPasar = el.querySelector('[data-testid="btn-pasar-otra"]');

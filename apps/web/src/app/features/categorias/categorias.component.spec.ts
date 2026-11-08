@@ -400,7 +400,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
       // Mensaje informativo
       expect(bloqueVacio?.textContent).toContain('Crea tus propias categorías');
-      expect(bloqueVacio?.textContent).toContain('Organiza tus gastos e ingresos a tu manera');
+      expect(bloqueVacio?.textContent).toContain('Organiza tus gastos e ingresos a tu manera. Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.');
 
       // Botón crear categoría personalizada
       const btnCrearVacio = el.querySelector('[data-testid="btn-crear-categoria-vacio"]') as HTMLButtonElement;

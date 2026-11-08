@@ -155,7 +155,7 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
 
       const aviso = el.querySelector('[data-testid="aviso-descarta-icono"]');
       expect(aviso).toBeTruthy();
-      expect(aviso?.textContent).toContain('icono se descartará');
+      expect(aviso?.textContent).toContain('Al dejar de ser un grupo, su icono se descartará');
     });
 
     it('ejecuta mover correctamente descartando icono al pasar a nivel 2', async () => {
@@ -189,7 +189,8 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
       expect(component.pasaANivel1()).toBe(true);
       const seccionIconos = el.querySelector('[data-testid="seccion-iconos-mover"]');
       expect(seccionIconos).toBeTruthy();
-      expect(seccionIconos?.textContent).toContain('Elige un icono');
+      expect(seccionIconos?.getAttribute('aria-label')).toBe('Seleccionar icono del grupo');
+      expect(seccionIconos?.textContent).toContain('Elige un icono (obligatorio para un grupo)');
       expect(component.codIconoSeleccionado()).toBeNull();
       expect(
         (el.querySelector('[data-testid="btn-guardar-mover"] button') as HTMLButtonElement).disabled,
