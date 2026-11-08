@@ -31,7 +31,7 @@ RUN pnpm --filter web build --configuration production
 FROM nginxinc/nginx-unprivileged:alpine-slim AS runner
 
 # Copiar la configuración personalizada de Nginx para SPA
-COPY --chown=101:101 apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=101:101 apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
 
 # Copiar los artefactos estáticos compilados de Angular
 COPY --chown=101:101 --from=builder /app/apps/web/dist/web/browser /usr/share/nginx/html
