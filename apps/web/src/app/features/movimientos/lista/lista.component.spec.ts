@@ -695,9 +695,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(menu).toBeTruthy();
 
       const botones = menu?.querySelectorAll('button');
-      expect(botones?.length).toBe(2);
-      expect(botones?.[0].textContent?.trim()).toContain('Duplicar');
-      expect(botones?.[1].textContent?.trim()).toContain('Eliminar');
+      expect(botones?.length).toBe(3);
+      expect(botones?.[0].textContent?.trim()).toContain('Editar');
+      expect(botones?.[1].textContent?.trim()).toContain('Duplicar');
+      expect(botones?.[2].textContent?.trim()).toContain('Eliminar');
 
       // Botón duplicar tiene identificador accesible y min-h 44px
       const btnDuplicar = el.querySelector(
@@ -799,6 +800,103 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
         'No se puede duplicar el movimiento porque su categoría está desactivada.',
       );
       expect(mockReintentarPrimerBloque).toHaveBeenCalled();
+    });
+  });
+
+  describe('T206 · «Editar» en el menú de acciones de la lista (RF-060, RF-180)', () => {
+    it('el menú ofrece Editar · Duplicar · Eliminar en ese orden con el aspecto de DESIGN.md §13.2', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      fixture.detectChanges();
+
+      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      expect(menu).toBeTruthy();
+
+      const botones = Array.from(menu?.querySelectorAll('button') ?? []);
+      expect(botones.length).toBe(3);
+      expect(botones[0].textContent?.trim()).toContain('Editar');
+      expect(botones[1].textContent?.trim()).toContain('Duplicar');
+      expect(botones[2].textContent?.trim()).toContain('Eliminar');
+
+      // Aspecto del botón Editar (DESIGN.md §13.2): min-h 44px, svg de 18px en tertiary, texto body-md en on-surface
+      const btnEditar = el.querySelector(
+        `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnEditar).toBeTruthy();
+      expect(btnEditar.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnEditar.classList.contains('font-body-md')).toBe(true);
+
+      const svgEditar = btnEditar.querySelector('svg');
+      expect(svgEditar).toBeTruthy();
+      expect(svgEditar?.classList.contains('w-[18px]')).toBe(true);
+      expect(svgEditar?.classList.contains('h-[18px]')).toBe(true);
+      expect(svgEditar?.classList.contains('text-tertiary')).toBe(true);
+    });
+
+    it('«Editar» navega a la ruta de edición con origen lista y cierra el menú (RF-180)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      fixture.detectChanges();
+
+      const btnEditar = el.querySelector(
+        `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnEditar).toBeTruthy();
+
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      btnEditar.click();
+      fixture.detectChanges();
+
+      expect(navigateSpy).toHaveBeenCalledWith(
+        ['/movimientos', MOVIMIENTOS_PRUEBA[0].codPublico, 'editar'],
+        { state: { origen: 'lista' } },
+      );
+      expect(component.menuAbiertoCodPublico()).toBeNull();
+    });
+
+    it('«Editar» está habilitado también con la categoría desactivada (RF-180)', () => {
+      const movimientoConCategoriaDesactivada: Movimiento = {
+        ...MOVIMIENTOS_PRUEBA[0],
+        codPublico: '88888888-8888-4888-8888-888888888888',
+        categoria: {
+          ...MOVIMIENTOS_PRUEBA[0].categoria,
+          activa: false,
+        },
+      };
+
+      mockMovimientos.set([movimientoConCategoriaDesactivada]);
+      fixture.detectChanges();
+
+      component.alternarMenuAcciones(
+        movimientoConCategoriaDesactivada.codPublico,
+        new MouseEvent('click'),
+      );
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnEditar = el.querySelector(
+        `[data-testid="btn-editar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
+      ) as HTMLButtonElement;
+      const btnDuplicar = el.querySelector(
+        `[data-testid="btn-duplicar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
+      ) as HTMLButtonElement;
+
+      // Duplicar está deshabilitado
+      expect(btnDuplicar.disabled).toBe(true);
+
+      // Editar permanece habilitado
+      expect(btnEditar).toBeTruthy();
+      expect(btnEditar.disabled).toBe(false);
+      expect(btnEditar.getAttribute('aria-disabled')).toBeNull();
+
+      // Al pulsar Editar navega igualmente con origen lista
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      btnEditar.click();
+
+      expect(navigateSpy).toHaveBeenCalledWith(
+        ['/movimientos', movimientoConCategoriaDesactivada.codPublico, 'editar'],
+        { state: { origen: 'lista' } },
+      );
     });
   });
 });

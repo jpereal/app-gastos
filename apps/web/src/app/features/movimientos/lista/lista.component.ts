@@ -354,21 +354,41 @@ export interface GrupoMovimientosDia {
                           class="absolute right-0 top-11 z-20 min-w-[160px] bg-surface-container-lowest rounded-xl shadow-modal py-1 overflow-hidden"
                           data-testid="menu-acciones-desplegable"
                         >
-                          <!-- Opción Duplicar (RF-060, RF-140, RF-143, DESIGN.md §12.9) -->
+                          <!-- Opción Editar (RF-060, RF-180, DESIGN.md §13.2) -->
+                          <button
+                            type="button"
+                            (click)="editar(movimiento, $event)"
+                            class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-on-surface hover:bg-surface-container text-left font-body-md text-body-md transition-colors focus:outline-none focus:bg-surface-container"
+                            [attr.data-testid]="'btn-editar-accion-' + movimiento.codPublico"
+                          >
+                            <svg
+                              class="w-[18px] h-[18px] text-tertiary stroke-current fill-none stroke-[1.75] shrink-0"
+                              viewBox="0 0 24 24"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                            </svg>
+                            <span>Editar</span>
+                          </button>
+
+                          <!-- Opción Duplicar (RF-060, RF-140, RF-143, DESIGN.md §12.9, §13.2) -->
                           <div class="flex flex-col">
                             <button
                               type="button"
                               [disabled]="!movimiento.categoria.activa || estaDuplicando(movimiento.codPublico)"
                               (click)="duplicar(movimiento, $event)"
-                              class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-on-surface hover:bg-surface-container text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-surface-container disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                              class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-on-surface hover:bg-surface-container text-left font-body-md text-body-md transition-colors focus:outline-none focus:bg-surface-container disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                               [attr.aria-disabled]="!movimiento.categoria.activa ? 'true' : null"
                               [attr.data-testid]="'btn-duplicar-accion-' + movimiento.codPublico"
                             >
                               <svg
-                                class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
+                                class="w-[18px] h-[18px] text-tertiary stroke-current fill-none stroke-[1.75] shrink-0"
                                 viewBox="0 0 24 24"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
+                                aria-hidden="true"
                               >
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -388,14 +408,15 @@ export interface GrupoMovimientosDia {
                           <button
                             type="button"
                             (click)="confirmarYEliminar(movimiento, $event)"
-                            class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-error hover:bg-error-container/20 text-left font-label-md text-label-md transition-colors focus:outline-none focus:bg-error-container/20"
+                            class="w-full min-h-[44px] px-4 py-2.5 flex items-center gap-2.5 text-error hover:bg-error-container/20 text-left font-body-md text-body-md transition-colors focus:outline-none focus:bg-error-container/20"
                             [attr.data-testid]="'btn-eliminar-accion-' + movimiento.codPublico"
                           >
                             <svg
-                              class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
+                              class="w-[18px] h-[18px] text-error stroke-current fill-none stroke-[1.75] shrink-0"
                               viewBox="0 0 24 24"
                               stroke-linecap="round"
                               stroke-linejoin="round"
+                              aria-hidden="true"
                             >
                               <polyline points="3 6 5 6 21 6"></polyline>
                               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -615,6 +636,14 @@ export class ListaComponent {
 
   cerrarMenuAcciones(): void {
     this.menuAbiertoCodPublico.set(null);
+  }
+
+  editar(movimiento: Movimiento, event: MouseEvent): void {
+    event.stopPropagation();
+    this.cerrarMenuAcciones();
+    void this.router.navigate(['/movimientos', movimiento.codPublico, 'editar'], {
+      state: { origen: 'lista' },
+    });
   }
 
   readonly duplicando = signal<Set<string>>(new Set());
