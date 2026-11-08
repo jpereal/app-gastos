@@ -579,11 +579,27 @@ export class FormularioComponent implements OnInit {
       this.route.snapshot.routeConfig?.path?.endsWith('/editar') === true ||
       this.route.snapshot.url?.some((segment) => segment.path === 'editar') === true;
 
+    const navegacionActual =
+      this.router.getCurrentNavigation() ??
+      (typeof this.router.lastSuccessfulNavigation === 'function'
+        ? this.router.lastSuccessfulNavigation()
+        : null);
+
     const estadoNavegacion =
-      (this.router.getCurrentNavigation()?.extras?.state as { origen?: string } | undefined) ??
+      (navegacionActual?.extras?.state as { origen?: string } | undefined) ??
       (typeof history !== 'undefined' ? (history.state as { origen?: string } | undefined) : undefined);
 
+    const idNavegacion =
+      navegacionActual?.id ??
+      (typeof history !== 'undefined'
+        ? (history.state as { navigationId?: number } | undefined)?.navigationId
+        : undefined) ??
+      1;
+
+    const esPrimeraNavegacion = idNavegacion === 1;
+
     const esRecarga =
+      esPrimeraNavegacion &&
       typeof performance !== 'undefined' &&
       ((performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined)
         ?.type === 'reload' ||

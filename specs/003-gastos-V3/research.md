@@ -273,13 +273,16 @@ edición. Decidido en DP-63.
   cambiar el modo en memoria. Así el modo edición siempre tiene su dirección,
   se entre por donde se entre.
 - **El origen viaja en el estado de la navegación** (`history.state`), no en la
-  URL: `lista` o `detalle`. Al recargar o al abrir la dirección directamente,
-  el estado no existe, y «Cancelar» vuelve a la pantalla principal, como pide
-  RF-181.
+  URL: `lista` o `detalle`. Al abrir la dirección directamente el estado no existe,
+  y al recargar la página de edición el frontend descarta el estado en la primera
+  navegación del documento (`idNavegacion === 1`); en ambos casos «Cancelar»
+  vuelve a la pantalla principal, como pide RF-181. En navegaciones internas
+  posteriores (`idNavegacion > 1`) el origen se conserva aunque el documento se
+  haya cargado por recarga.
 
 | Opción para el origen | Valoración |
 |---|---|
-| **Estado de la navegación** | No ensucia la URL. Se pierde al recargar, que es justo el caso en que RF-181 manda a la pantalla principal |
+| **Estado de la navegación** | No ensucia la URL. En apertura directa o al descartarse en la primera navegación tras recargar, «Cancelar» vuelve a la pantalla principal como pide RF-181 |
 | Parámetro en la URL (`?desde=detalle`) | Sobrevive a la recarga, pero eso no aporta nada y la URL deja de describir solo lo que se ve |
 
 **Cuándo revisarla.** Si se añadieran más orígenes posibles para la edición.

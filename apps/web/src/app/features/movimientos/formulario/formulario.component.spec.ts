@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router, RouterOutlet } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Categoria, Movimiento, Moneda, UsuarioPerfil } from '@gastos/shared';
@@ -18,6 +18,19 @@ import {
   motivoRechazoEntradaImporte,
   normalizarImporteCadena,
 } from './formulario.component';
+
+@Component({
+  standalone: true,
+  template: '<router-outlet></router-outlet>',
+  imports: [RouterOutlet],
+})
+class HostEdicionComponent {}
+
+@Component({
+  standalone: true,
+  template: '<div>pantalla destino</div>',
+})
+class DummyDestinoComponent {}
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
   email: 'marta@ejemplo.com',
@@ -1588,17 +1601,136 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
-    it('«Cancelar» tras recarga de página vuelve a /movimientos (RF-181, T205)', async () => {
+    it('«Cancelar» tras recarga de la página de edición en primera navegación vuelve a /movimientos con navegación real (RF-181, H-01)', async () => {
       const getEntriesSpy = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
         { type: 'reload' } as PerformanceNavigationTiming,
       ]);
 
-      await configurarEdicion(MOVIMIENTO_PRUEBA, { origen: 'detalle' });
-      const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent],
+        providers: [
+          provideRouter([
+            { path: 'movimientos', component: DummyDestinoComponent },
+            { path: 'movimientos/:codPublico/editar', component: FormularioComponent },
+            { path: 'movimientos/:codPublico', component: DummyDestinoComponent },
+          ]),
+          { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
+          {
+            provide: MovimientosStore,
+            useValue: {
+              codMoneda: mockCodMonedaStore,
+              crearMovimiento: mockCrearMovimiento,
+              obtenerMovimientoPorCodPublico: mockObtenerMovimiento,
+              obtenerMovimiento: mockObtenerMovimiento,
+              actualizarMovimiento: mockActualizarMovimiento,
+              eliminarMovimiento: mockEliminarMovimiento,
+            },
+          },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal<Moneda[]>([{ codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' }]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: { mostrarExito: mockMostrarExito, mostrarError: mockMostrarError },
+          },
+          { provide: ConfirmService, useValue: { confirmar: mockConfirmar } },
+        ],
+      }).compileComponents();
 
-      componentEdicion.cancelar();
+      const routerReal = TestBed.inject(Router);
+      const hostFixture = TestBed.createComponent(HostEdicionComponent);
 
-      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
+      // Primera navegación hacia /movimientos/:codPublico/editar con origen detalle
+      await routerReal.navigateByUrl(
+        `/movimientos/${MOVIMIENTO_PRUEBA.codPublico}/editar`,
+        { state: { origen: 'detalle' } },
+      );
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
+      const btnCancelar = hostFixture.nativeElement.querySelector(
+        '[data-testid="btn-cancelar"]',
+      ) as HTMLButtonElement;
+      expect(btnCancelar).toBeTruthy();
+      btnCancelar.click();
+      await hostFixture.whenStable();
+
+      expect(routerReal.url).toBe('/movimientos');
+      getEntriesSpy.mockRestore();
+    });
+
+    it('tras recarga previa en otra pantalla y navegación interna a detalle y edición, «Cancelar» vuelve al detalle con navegación real (RF-181, H-01)', async () => {
+      const getEntriesSpy = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+        { type: 'reload' } as PerformanceNavigationTiming,
+      ]);
+
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent],
+        providers: [
+          provideRouter([
+            { path: 'movimientos', component: DummyDestinoComponent },
+            { path: 'movimientos/:codPublico/editar', component: FormularioComponent },
+            { path: 'movimientos/:codPublico', component: DummyDestinoComponent },
+          ]),
+          { provide: AuthService, useValue: { usuarioActual: mockUsuarioActual } },
+          {
+            provide: MovimientosStore,
+            useValue: {
+              codMoneda: mockCodMonedaStore,
+              crearMovimiento: mockCrearMovimiento,
+              obtenerMovimientoPorCodPublico: mockObtenerMovimiento,
+              obtenerMovimiento: mockObtenerMovimiento,
+              actualizarMovimiento: mockActualizarMovimiento,
+              eliminarMovimiento: mockEliminarMovimiento,
+            },
+          },
+          {
+            provide: CatalogosService,
+            useValue: {
+              categorias: mockCategorias,
+              monedas: signal<Moneda[]>([{ codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' }]),
+              cargarCatalogos: mockCargarCatalogos,
+            },
+          },
+          {
+            provide: NotificacionService,
+            useValue: { mostrarExito: mockMostrarExito, mostrarError: mockMostrarError },
+          },
+          { provide: ConfirmService, useValue: { confirmar: mockConfirmar } },
+        ],
+      }).compileComponents();
+
+      const routerReal = TestBed.inject(Router);
+      const hostFixture = TestBed.createComponent(HostEdicionComponent);
+
+      // Primera navegación del documento a /movimientos (simulando recarga en lista)
+      await routerReal.navigateByUrl('/movimientos');
+      await hostFixture.whenStable();
+      expect(routerReal.url).toBe('/movimientos');
+
+      // Segunda navegación interna hacia la ruta de edición con origen detalle
+      await routerReal.navigate(
+        ['/movimientos', MOVIMIENTO_PRUEBA.codPublico, 'editar'],
+        { state: { origen: 'detalle' } },
+      );
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
+      const btnCancelar = hostFixture.nativeElement.querySelector(
+        '[data-testid="btn-cancelar"]',
+      ) as HTMLButtonElement;
+      expect(btnCancelar).toBeTruthy();
+      btnCancelar.click();
+      await hostFixture.whenStable();
+
+      expect(routerReal.url).toBe(`/movimientos/${MOVIMIENTO_PRUEBA.codPublico}`);
       getEntriesSpy.mockRestore();
     });
 
