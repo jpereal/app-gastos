@@ -157,71 +157,96 @@
                     </div>
                   </div>
 
-                  <!-- Menú contextual de acciones ⋮ (44x44px, cursor y dedo, DESIGN.md §9, §12.11) -->
-                  <div class="relative shrink-0">
-                    <button
-                      type="button"
-                      aria-label="Acciones de la categoría"
-                      [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
-                      (click)="alternarMenu(fila.categoria.codCategoria, $event)"
-                      class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
-                      data-testid="btn-menu-acciones"
-                    >
-                      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                        <circle cx="12" cy="5" r="1.75" />
-                        <circle cx="12" cy="12" r="1.75" />
-                        <circle cx="12" cy="19" r="1.75" />
-                      </svg>
-                    </button>
-
-                    <!-- Desplegable del menú de acciones -->
-                    @if (menuAbiertoCod() === fila.categoria.codCategoria) {
-                      <div
-                        class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
-                        role="menu"
-                        (click)="$event.stopPropagation()"
-                        data-testid="menu-acciones-desplegado"
+                  <!-- Botón chevron (si tiene hijas) y menú contextual ⋮ (DESIGN.md §13.8, RF-183) -->
+                  <div class="flex items-center gap-1 shrink-0">
+                    @if (fila.tieneHijas) {
+                      <button
+                        type="button"
+                        [attr.aria-expanded]="estaDesplegada(fila.categoria.codCategoria)"
+                        [attr.aria-label]="ariaLabelChevron(fila.categoria)"
+                        (click)="alternarDesplegado(fila.categoria.codCategoria, $event)"
+                        class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                        data-testid="btn-chevron"
                       >
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirRenombrar(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                          data-testid="btn-accion-renombrar"
+                        <svg
+                          class="w-5 h-5 stroke-current fill-none stroke-[1.75] transition-transform duration-150 motion-reduce:transition-none"
+                          [class.rotate-180]="estaDesplegada(fila.categoria.codCategoria)"
+                          viewBox="0 0 24 24"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
                         >
-                          Renombrar
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirMover(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                          data-testid="btn-accion-mover"
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                    }
+
+                    <!-- Menú contextual de acciones ⋮ (44x44px, cursor y dedo, DESIGN.md §9, §12.11) -->
+                    <div class="relative shrink-0">
+                      <button
+                        type="button"
+                        aria-label="Acciones de la categoría"
+                        [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
+                        (click)="alternarMenu(fila.categoria.codCategoria, $event)"
+                        class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                        data-testid="btn-menu-acciones"
+                      >
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                          <circle cx="12" cy="5" r="1.75" />
+                          <circle cx="12" cy="12" r="1.75" />
+                          <circle cx="12" cy="19" r="1.75" />
+                        </svg>
+                      </button>
+
+                      <!-- Desplegable del menú de acciones -->
+                      @if (menuAbiertoCod() === fila.categoria.codCategoria) {
+                        <div
+                          class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
+                          role="menu"
+                          (click)="$event.stopPropagation()"
+                          data-testid="menu-acciones-desplegado"
                         >
-                          Mover
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirEliminar(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
-                          data-testid="btn-accion-eliminar"
-                        >
-                          Eliminar
-                        </button>
-                        @if (puedeReactivar(fila.categoria)) {
                           <button
                             type="button"
                             role="menuitem"
-                            (click)="reactivar(fila.categoria)"
+                            (click)="abrirRenombrar(fila.categoria)"
                             class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                            data-testid="btn-accion-reactivar"
+                            data-testid="btn-accion-renombrar"
                           >
-                            Reactivar
+                            Renombrar
                           </button>
-                        }
-                      </div>
-                    }
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="abrirMover(fila.categoria)"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                            data-testid="btn-accion-mover"
+                          >
+                            Mover
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="abrirEliminar(fila.categoria)"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
+                            data-testid="btn-accion-eliminar"
+                          >
+                            Eliminar
+                          </button>
+                          @if (puedeReactivar(fila.categoria)) {
+                            <button
+                              type="button"
+                              role="menuitem"
+                              (click)="reactivar(fila.categoria)"
+                              class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                              data-testid="btn-accion-reactivar"
+                            >
+                              Reactivar
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
                   </div>
                 </div>
               </div>
@@ -302,69 +327,94 @@
                     </div>
                   </div>
 
-                  <div class="relative shrink-0">
-                    <button
-                      type="button"
-                      aria-label="Acciones de la categoría"
-                      [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
-                      (click)="alternarMenu(fila.categoria.codCategoria, $event)"
-                      class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
-                      data-testid="btn-menu-acciones"
-                    >
-                      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                        <circle cx="12" cy="5" r="1.75" />
-                        <circle cx="12" cy="12" r="1.75" />
-                        <circle cx="12" cy="19" r="1.75" />
-                      </svg>
-                    </button>
-
-                    @if (menuAbiertoCod() === fila.categoria.codCategoria) {
-                      <div
-                        class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
-                        role="menu"
-                        (click)="$event.stopPropagation()"
-                        data-testid="menu-acciones-desplegado"
+                  <!-- Botón chevron (si tiene hijas) y menú contextual ⋮ (DESIGN.md §13.8, RF-183) -->
+                  <div class="flex items-center gap-1 shrink-0">
+                    @if (fila.tieneHijas) {
+                      <button
+                        type="button"
+                        [attr.aria-expanded]="estaDesplegada(fila.categoria.codCategoria)"
+                        [attr.aria-label]="ariaLabelChevron(fila.categoria)"
+                        (click)="alternarDesplegado(fila.categoria.codCategoria, $event)"
+                        class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                        data-testid="btn-chevron"
                       >
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirRenombrar(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                          data-testid="btn-accion-renombrar"
+                        <svg
+                          class="w-5 h-5 stroke-current fill-none stroke-[1.75] transition-transform duration-150 motion-reduce:transition-none"
+                          [class.rotate-180]="estaDesplegada(fila.categoria.codCategoria)"
+                          viewBox="0 0 24 24"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
                         >
-                          Renombrar
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirMover(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                          data-testid="btn-accion-mover"
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                    }
+
+                    <div class="relative shrink-0">
+                      <button
+                        type="button"
+                        aria-label="Acciones de la categoría"
+                        [attr.aria-expanded]="menuAbiertoCod() === fila.categoria.codCategoria"
+                        (click)="alternarMenu(fila.categoria.codCategoria, $event)"
+                        class="w-11 h-11 flex items-center justify-center rounded-full text-tertiary hover:text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+                        data-testid="btn-menu-acciones"
+                      >
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                          <circle cx="12" cy="5" r="1.75" />
+                          <circle cx="12" cy="12" r="1.75" />
+                          <circle cx="12" cy="19" r="1.75" />
+                        </svg>
+                      </button>
+
+                      @if (menuAbiertoCod() === fila.categoria.codCategoria) {
+                        <div
+                          class="absolute right-0 mt-1 w-44 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-40 border border-surface-container"
+                          role="menu"
+                          (click)="$event.stopPropagation()"
+                          data-testid="menu-acciones-desplegado"
                         >
-                          Mover
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          (click)="abrirEliminar(fila.categoria)"
-                          class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
-                          data-testid="btn-accion-eliminar"
-                        >
-                          Eliminar
-                        </button>
-                        @if (puedeReactivar(fila.categoria)) {
                           <button
                             type="button"
                             role="menuitem"
-                            (click)="reactivar(fila.categoria)"
+                            (click)="abrirRenombrar(fila.categoria)"
                             class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                            data-testid="btn-accion-reactivar"
+                            data-testid="btn-accion-renombrar"
                           >
-                            Reactivar
+                            Renombrar
                           </button>
-                        }
-                      </div>
-                    }
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="abrirMover(fila.categoria)"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                            data-testid="btn-accion-mover"
+                          >
+                            Mover
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            (click)="abrirEliminar(fila.categoria)"
+                            class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-error hover:bg-error-container/30 transition-colors"
+                            data-testid="btn-accion-eliminar"
+                          >
+                            Eliminar
+                          </button>
+                          @if (puedeReactivar(fila.categoria)) {
+                            <button
+                              type="button"
+                              role="menuitem"
+                              (click)="reactivar(fila.categoria)"
+                              class="w-full text-left px-4 py-2.5 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+                              data-testid="btn-accion-reactivar"
+                            >
+                              Reactivar
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
                   </div>
                 </div>
               </div>

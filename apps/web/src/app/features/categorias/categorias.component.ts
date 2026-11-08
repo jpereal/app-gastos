@@ -69,6 +69,9 @@ export class CategoriasComponent implements OnInit {
   readonly menuAbiertoCod = signal<number | null>(null);
   readonly cargando = computed<boolean>(() => this.categoriasService.cargandoPropias());
 
+  /** Conjunto de códigos de categorías desplegadas en la vista actual (RF-183, DESIGN.md §13.8) */
+  readonly categoriasDesplegadas = signal<ReadonlySet<number>>(new Set<number>());
+
   /** Categoría seleccionada para renombrar (T170, RF-160) */
   readonly categoriaParaRenombrar = signal<CategoriaPropia | null>(null);
 
@@ -184,6 +187,39 @@ export class CategoriasComponent implements OnInit {
   }
 
   // ────────────────────────────────────────────────────────────
+  // Plegado y desplegado de categorías (RF-183, DESIGN.md §13.8)
+  // ────────────────────────────────────────────────────────────
+
+  estaDesplegada(codCategoria: number): boolean {
+    return this.categoriasDesplegadas().has(codCategoria);
+  }
+
+  alternarDesplegado(codCategoria: number, event?: MouseEvent): void {
+    event?.stopPropagation();
+    const actuales = new Set(this.categoriasDesplegadas());
+    if (actuales.has(codCategoria)) {
+      this.removerDescendientes(codCategoria, actuales);
+    } else {
+      actuales.add(codCategoria);
+    }
+    this.categoriasDesplegadas.set(actuales);
+  }
+
+  private removerDescendientes(codCategoria: number, set: Set<number>): void {
+    set.delete(codCategoria);
+    const propias = this.categoriasService.categoriasPropias();
+    const hijas = propias.filter((c) => c.codPadre === codCategoria);
+    for (const hija of hijas) {
+      this.removerDescendientes(hija.codCategoria, set);
+    }
+  }
+
+  ariaLabelChevron(cat: CategoriaPropia): string {
+    const accion = this.estaDesplegada(cat.codCategoria) ? 'Ocultar' : 'Mostrar';
+    return `${accion} lo que contiene «${cat.dscCategoria}»`;
+  }
+
+  // ────────────────────────────────────────────────────────────
   // Transformación en árbol jerárquico plano para la vista
   // ────────────────────────────────────────────────────────────
 
@@ -191,6 +227,7 @@ export class CategoriasComponent implements OnInit {
     propias: readonly CategoriaPropia[],
     tipo: 'gasto' | 'ingreso',
   ): readonly CategoriaFila[] {
+    const desplegadas = this.categoriasDesplegadas();
     const propiasDelTipo = propias.filter((c) => c.tipoMovimiento === tipo);
     const codsPropias = new Set(propiasDelTipo.map((c) => c.codCategoria));
     const resultado: CategoriaFila[] = [];
@@ -223,17 +260,19 @@ export class CategoriasComponent implements OnInit {
         tieneHijas,
       });
 
-      // Hijas que cuelgan de esta categoría propia
-      const hijas = propiasDelTipo
-        .filter((h) => h.codPadre === cat.codCategoria)
-        .slice()
-        .sort((a, b) => {
-          if (a.orden !== b.orden) return a.orden - b.orden;
-          return a.dscCategoria.localeCompare(b.dscCategoria, 'es', { sensitivity: 'base' });
-        });
+      // Hijas que cuelgan de esta categoría propia (solo si esta fila está desplegada)
+      if (desplegadas.has(cat.codCategoria)) {
+        const hijas = propiasDelTipo
+          .filter((h) => h.codPadre === cat.codCategoria)
+          .slice()
+          .sort((a, b) => {
+            if (a.orden !== b.orden) return a.orden - b.orden;
+            return a.dscCategoria.localeCompare(b.dscCategoria, 'es', { sensitivity: 'base' });
+          });
 
-      for (const hija of hijas) {
-        agregarConDescendientes(hija, false);
+        for (const hija of hijas) {
+          agregarConDescendientes(hija, false);
+        }
       }
     };
 

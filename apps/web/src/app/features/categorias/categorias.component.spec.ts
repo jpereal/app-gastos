@@ -169,6 +169,10 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
   });
 
   it('muestra secciones separadas de Gastos e Ingresos con sus categorías propias', () => {
+    // Desplegar Tiendas para que sus hijas sean visibles en el contenedor
+    component.alternarDesplegado(10000001);
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const seccionGastos = el.querySelector('[data-testid="seccion-gastos"]');
     const seccionIngresos = el.querySelector('[data-testid="seccion-ingresos"]');
@@ -192,6 +196,11 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
   });
 
   it('muestra icono del nivel 1 de su rama, ruta completa de superiores y sin sangrado en una rama propia de tres niveles (T216, RF-185, RF-186, DESIGN.md §13.8)', () => {
+    // Desplegar la rama para acceder a las filas de N2 y N3
+    component.alternarDesplegado(10000001);
+    component.alternarDesplegado(10000002);
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const filaN1 = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
     const filaN2 = el.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
@@ -233,6 +242,89 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
     // Sin sangrado
     expect(filaVacacional.style.paddingLeft).toBe('');
+  });
+
+  describe('Árbol plegable (T217, RF-183, DESIGN.md §13.8)', () => {
+    it('al entrar se ve solo la fila superior de cada rama y el resto queda plegado', () => {
+      const el = fixture.nativeElement as HTMLElement;
+
+      // Raíces visibles
+      expect(el.querySelector('[data-testid="fila-categoria-10000001"]')).toBeTruthy(); // Tiendas (N1)
+      expect(el.querySelector('[data-testid="fila-categoria-10000003"]')).toBeTruthy(); // Alquiler vacacional (cuelga del sistema)
+      expect(el.querySelector('[data-testid="fila-categoria-10000004"]')).toBeTruthy(); // Clases particulares (ingreso N1)
+
+      // Hijas plegadas
+      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeNull(); // Perfumería (N2)
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull(); // Cremas (N3)
+    });
+
+    it('el chevron de una fila con hijas tiene aria-expanded y aria-label según DESIGN.md §13.8', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const filaTiendas = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+      const btnChevron = filaTiendas.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement;
+
+      expect(btnChevron).toBeTruthy();
+      expect(btnChevron.getAttribute('aria-expanded')).toBe('false');
+      expect(btnChevron.getAttribute('aria-label')).toBe('Mostrar lo que contiene «Tiendas»');
+
+      btnChevron.click();
+      fixture.detectChanges();
+
+      expect(btnChevron.getAttribute('aria-expanded')).toBe('true');
+      expect(btnChevron.getAttribute('aria-label')).toBe('Ocultar lo que contiene «Tiendas»');
+
+      // Fila sin hijas no tiene chevron
+      const filaVacacional = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+      expect(filaVacacional.querySelector('[data-testid="btn-chevron"]')).toBeNull();
+    });
+
+    it('despliega solo las hijas directas y plegar oculta todo lo desplegado debajo', () => {
+      const el = fixture.nativeElement as HTMLElement;
+
+      // 1. Desplegar Tiendas -> aparece Perfumería, pero Cremas sigue plegada
+      const filaTiendas = el.querySelector('[data-testid="fila-categoria-10000001"]') as HTMLElement;
+      (filaTiendas.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const filaPerfumeria = el.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
+      expect(filaPerfumeria).toBeTruthy();
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull();
+
+      // 2. Desplegar Perfumería -> aparece Cremas
+      (filaPerfumeria.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeTruthy();
+
+      // 3. Plegar Tiendas -> se ocultan Perfumería y Cremas
+      (filaTiendas.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeNull();
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull();
+
+      // 4. Volver a desplegar Tiendas -> Perfumería vuelve pero Cremas queda plegada
+      (filaTiendas.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull();
+    });
+
+    it('el estado no sobrevive a salir y volver a entrar', () => {
+      // Desplegar en la instancia actual
+      component.alternarDesplegado(10000001);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="fila-categoria-10000002"]')).toBeTruthy();
+
+      // Simular salir y volver: crear una nueva instancia del componente
+      const nuevaFixture = TestBed.createComponent(CategoriasComponent);
+      nuevaFixture.detectChanges();
+
+      const nuevoEl = nuevaFixture.nativeElement as HTMLElement;
+      expect(nuevoEl.querySelector('[data-testid="fila-categoria-10000001"]')).toBeTruthy();
+      expect(nuevoEl.querySelector('[data-testid="fila-categoria-10000002"]')).toBeNull();
+    });
   });
 
   it('muestra la píldora «Desactivada» solo en categorías inactivas', () => {
