@@ -560,4 +560,54 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       expect(mockCategoriasService.cargarPropias).toHaveBeenCalledWith(true);
     });
   });
+
+  describe('Despliegue tras crear o mover (T218, RF-184)', () => {
+    it('al volver tras crear, la rama creada queda a la vista con sus superiores desplegados y el resto sigue plegado', () => {
+      // Simular que el router entrega el id de la categoría recién creada (Cremas 10000005, N3)
+      vi.spyOn(router, 'getCurrentNavigation').mockReturnValue({
+        extras: { state: { codCategoriaCreada: 10000005 } },
+      } as unknown as ReturnType<Router['getCurrentNavigation']>);
+
+      const nuevaFixture = TestBed.createComponent(CategoriasComponent);
+      nuevaFixture.detectChanges();
+
+      const el = nuevaFixture.nativeElement as HTMLElement;
+
+      // La categoría creada (Cremas) y sus superiores (Tiendas N1, Perfumería N2) están visibles
+      expect(el.querySelector('[data-testid="fila-categoria-10000001"]')).toBeTruthy(); // Tiendas (N1)
+      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeTruthy(); // Perfumería (N2 desplegada)
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeTruthy(); // Cremas (N3 a la vista)
+
+      // Cremas no está en desplegadas (no se despliegan sus hijas si tuviera), el resto sigue plegado
+      expect(nuevaFixture.componentInstance.categoriasDesplegadas().has(10000005)).toBe(false);
+    });
+
+    it('al mover con éxito, la categoría movida queda a la vista en su nuevo sitio con sus superiores desplegados y el resto sigue plegado', () => {
+      const el = fixture.nativeElement as HTMLElement;
+
+      // Inicialmente todo plegado: Cremas (10000005) no está en el DOM
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull();
+
+      // Abrir modal mover para Cremas
+      const catCremas = CATEGORIAS_PROPIAS_MOCK.find((c) => c.codCategoria === 10000005)!;
+      component.abrirMover(catCremas);
+      fixture.detectChanges();
+
+      const modalMover = el.querySelector('app-categoria-mover-modal');
+      expect(modalMover).toBeTruthy();
+
+      // Simular que el modal emite movido con éxito
+      component.alMoverCategoria(catCremas.codCategoria);
+      component.cerrarMover();
+      fixture.detectChanges();
+
+      // Tras mover, Cremas queda a la vista con sus superiores (Tiendas y Perfumería) desplegados
+      expect(el.querySelector('[data-testid="fila-categoria-10000001"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeTruthy();
+
+      // El modal se cerró
+      expect(el.querySelector('app-categoria-mover-modal')).toBeNull();
+    });
+  });
 });

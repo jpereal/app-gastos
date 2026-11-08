@@ -435,9 +435,21 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
   });
 
   describe('Envío correcto y navegación', () => {
-    it('crea la categoría con sus subcategorías, notifica éxito y navega a /categorias', async () => {
+    it('crea la categoría con sus subcategorías, notifica éxito y navega a /categorias con su id en state (T218, RF-184)', async () => {
       const navigateSpy = vi.spyOn(router, 'navigate');
-      mockCategoriasService.crear.mockResolvedValueOnce([]);
+      mockCategoriasService.crear.mockResolvedValueOnce([
+        {
+          codCategoria: 10000020,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Mascotas especiales',
+          orden: 1000,
+          codIcono: 12,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
 
       component.form.controls.dscCategoria.setValue('Mascotas especiales');
       component.seleccionarIcono(12); // Huella
@@ -456,7 +468,9 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith(
         'Categoría creada correctamente',
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['/categorias']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/categorias'], {
+        state: { codCategoriaCreada: 10000020 },
+      });
     });
 
     it('cambiar el tipo de categoría resetea la categoría madre seleccionada', () => {

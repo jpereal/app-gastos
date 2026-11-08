@@ -353,9 +353,12 @@ export class CategoriaFormularioComponent implements OnInit {
 
     try {
       this.guardando.set(true);
-      await this.categoriasService.crear(payload);
+      const creadas = await this.categoriasService.crear(payload);
+      const raizCreada = creadas?.[0];
       this.notificacionService.mostrarExito('Categoría creada correctamente');
-      await this.router.navigate(['/categorias']);
+      await this.router.navigate(['/categorias'], {
+        state: { codCategoriaCreada: raizCreada?.codCategoria },
+      });
     } catch (err: unknown) {
       this.gestionarErrorServidor(err);
     } finally {

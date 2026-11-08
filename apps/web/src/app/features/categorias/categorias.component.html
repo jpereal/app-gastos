@@ -447,11 +447,12 @@
     />
   }
 
-  <!-- Modal para mover categoría propia (T171, RF-161) -->
+  <!-- Modal para mover categoría propia (T171, RF-161, RF-184) -->
   @if (categoriaParaMover(); as cat) {
     <app-categoria-mover-modal
       [categoria]="cat"
       (cerrar)="cerrarMover()"
+      (movido)="alMoverCategoria(cat.codCategoria)"
     />
   }
 

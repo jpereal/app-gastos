@@ -93,6 +93,53 @@ export class CategoriasComponent implements OnInit {
   ngOnInit(): void {
     void this.categoriasService.cargarSistema();
     void this.categoriasService.cargarPropias();
+    this.comprobarDespliegueTrasCrear();
+  }
+
+  /**
+   * Al volver de crear una categoría, despliega sus superiores para que quede a la vista (RF-184, DP-68).
+   */
+  comprobarDespliegueTrasCrear(): void {
+    const navegacion = this.router.getCurrentNavigation();
+    const estado = (navegacion?.extras?.state ??
+      (typeof history !== 'undefined' ? history.state : undefined)) as
+      | { codCategoriaCreada?: number; categoriaCreadaCod?: number }
+      | undefined;
+    const codCreada = estado?.codCategoriaCreada ?? estado?.categoriaCreadaCod;
+    if (codCreada) {
+      this.desplegarSuperiores(codCreada);
+    }
+  }
+
+  /**
+   * Al mover una categoría con éxito, despliega sus superiores en su nueva ubicación (RF-184, DP-68).
+   */
+  alMoverCategoria(codCategoria: number): void {
+    this.desplegarSuperiores(codCategoria);
+  }
+
+  /**
+   * Despliega todos los antepasados propios de una categoría para que quede visible en el árbol (RF-184).
+   */
+  desplegarSuperiores(codCategoria: number): void {
+    const todas = this.categoriasService.todas();
+    const desplegar = new Set(this.categoriasDesplegadas());
+    let actual: CategoriaPropia | Categoria | undefined =
+      todas.find((c) => c.codCategoria === codCategoria) ??
+      this.categoriasService.categoriasPropias().find((c) => c.codCategoria === codCategoria);
+
+    while (actual && actual.codPadre !== null) {
+      const padre =
+        todas.find((c) => c.codCategoria === actual!.codPadre) ??
+        this.categoriasService.categoriasPropias().find((c) => c.codCategoria === actual!.codPadre);
+      if (!padre) break;
+      const esPropia = 'esPropia' in padre ? padre.esPropia : true;
+      if (esPropia) {
+        desplegar.add(padre.codCategoria);
+      }
+      actual = padre;
+    }
+    this.categoriasDesplegadas.set(desplegar);
   }
 
   reintentarCargaPropias(): void {
