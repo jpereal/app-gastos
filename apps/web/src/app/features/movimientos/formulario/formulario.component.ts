@@ -691,7 +691,7 @@ export class FormularioComponent implements OnInit {
     if (this.modo() === 'edicion') {
       const codPublico = this.codPublico();
       if (this.origenEdicion() === 'detalle' && codPublico) {
-        void this.router.navigate(['/movimientos', codPublico]);
+        void this.router.navigate(['/movimientos', codPublico], { replaceUrl: true });
         return;
       }
     }

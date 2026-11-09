@@ -1576,13 +1576,16 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
     });
 
-    it('«Cancelar» con origen detalle vuelve a /movimientos/:codPublico (RF-181, T205)', async () => {
+    it('«Cancelar» con origen detalle vuelve a /movimientos/:codPublico sustituyendo la URL para no apilar la edición (RF-181, T205, H-02)', async () => {
       await configurarEdicion(MOVIMIENTO_PRUEBA, { origen: 'detalle' });
       const navigateSpy = vi.spyOn(routerEdicion, 'navigate').mockResolvedValue(true);
 
       componentEdicion.cancelar();
 
-      expect(navigateSpy).toHaveBeenCalledWith(['/movimientos', '11111111-1111-4111-8111-111111111111']);
+      expect(navigateSpy).toHaveBeenCalledWith(
+        ['/movimientos', '11111111-1111-4111-8111-111111111111'],
+        { replaceUrl: true },
+      );
     });
 
     it('«Cancelar» con origen lista vuelve a /movimientos (RF-181, T205)', async () => {
