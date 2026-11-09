@@ -12,6 +12,8 @@
     "comandosRevisor": [
       "psql",
       "docker compose ps",
+      "docker compose -f docker-compose.completo.yml ps",
+      "docker ps",
       "pnpm --filter api exec prisma validate",
       "pnpm --filter api exec prisma migrate status",
       "pnpm --filter api exec prisma migrate diff"

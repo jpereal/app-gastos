@@ -1,9 +1,9 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.9.0
-**Fecha:** 2026-11-04
+**Versión:** 0.10.0
+**Fecha:** 2026-11-09
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
-dos constructores. Versionado en git desde el cierre de la V2, salvo los
+dos constructores, y en la V3 entera, con su medición (15.5). Versionado en git desde el cierre de la V2, salvo los
 informes del revisor, que se quedan en local. El registro de menores sí se
 versiona.
 
@@ -709,7 +709,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | El constructor ve las skills del revisor | OpenCode lee también `.claude/skills/`. `opencode.json` le deniega `revisar-fase`, `revisar-control` y `verificar-arreglos`. El revisor solo se lanza con el script |
 | El constructor cambia documentos para que encajen | En la V2 marcó casillas de `tasks.md` y tocó el contrato sin preguntar. `construir-sesion` §2 lo prohíbe expresamente, y la persona lo revisa en el historial (10.3) |
 | Informes sin copia de seguridad | Los informes se quedan en local, ignorados por git. Si se pierde el disco, se pierden. Ningún documento del proyecto los cita; el registro de menores, que sí se versiona, conserva de cada menor la tarea, la ubicación, una frase y el commit que lo cerró, y los commits de corrección dicen qué se corrigió |
-| Esperas largas | Una revisión tarda de diez a cuarenta minutos. Una sesión con control y cierre de fase puede encadenar varias |
+| Esperas largas | Medido en la V3: una revisión tarda de 1 a 6 minutos (5,5 de media una fase, 3,3 una verificación). En la V2 se estimaban de diez a cuarenta, sin medir. Una sesión con control y cierre de fase encadena varias |
 | Pruebas que dependen de servidores arrancados | Pasan en la máquina de la persona y fallan sin ellos. Por eso la autocomprobación de 10.3 se pasa con los servidores cerrados |
 | Caché de SWC rechazada | Desde el 2026-11-01, SWC (el compilador de las pruebas de la API) se niega a usar su caché por defecto, `C:\Users\Usuario\AppData\Local\swc`, porque `AppData\Local` concede control total a un identificador de entorno aislado (`S-1-15-3-…`). Tampoco acepta una carpeta dentro de `C:\Proyects`, donde «Usuarios autentificados» puede modificar. Sí acepta `C:\Users\Usuario\.swc-cache`. No se ha tocado ningún permiso de Windows; se resuelve con `SWC_NATIVE_BINDING_CACHE` |
 | Denegaciones silenciosas | En modo `dontAsk`, Claude Code deniega cualquier comando que expanda variables y puede denegar los compuestos. El revisor lo sabe por `entorno.md`. Si un informe dice que no pudo comprobar algo por un comando denegado, se amplía la lista o se ajusta `entorno.md` |
@@ -732,6 +732,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.6.0 | 2026-11-02 | El revisor puede y debe pasar `pnpm --filter api typecheck` y `pnpm --filter web typecheck`. Hasta ahora se le denegaba, y Vitest no comprueba tipos: el bloqueante del control de T161, que impedía compilar la API, pasó lint y pruebas. `entorno.md` fija la gravedad (Bloqueante en `src/`, Menor en pruebas) y los errores ya registrados |
 | 0.7.0 | 2026-11-03 | La sesión 12 se divide en tres bloques por área (API, web de movimientos, web de categorías), cada uno en una conversación nueva, y solo el último lanza `verificacion menores`. Su autocomprobación incluye los dos typecheck, que deben salir sin errores. Las evidencias que pide un criterio van en `tasks.md` bajo su tarea, sin marcar la casilla. `opencode.json` local impide al constructor cargar las skills del revisor |
 | 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes del revisor, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. El registro de menores se versiona y lo sube la persona al cerrar cada sesión. Resuelve el pendiente de V3 §2 |
+| 0.10.0 | 2026-11-09 | Medición de la V3 entera, que quedó toda en la etapa 0 (15.5). Medida inmediata contra las denegaciones: el script prohíbe la herramienta PowerShell al revisor, `revisor/entorno.md` detalla las formas de comando que se deniegan y se permiten `docker ps` y el `ps` de la composición completa. `REVIEW.md` gana dos comprobaciones (método de cada constancia e imágenes reconstruidas). Nuevo calendario de etapas para la V4 (15.2) |
 | 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
 
 ---
@@ -774,8 +775,24 @@ algo se les está escapando a los controles.
 ### 15.2 · Las mejoras, en orden
 
 **Una cada vez**, durante una o dos fases, para saber qué ha ahorrado cada una
-y qué ha empeorado la calidad, si algo lo hace. Al empezar cada fase de la V3 se
-mira en qué etapa estamos; la etapa que toca se anota en `versiones/V3/`.
+y qué ha empeorado la calidad, si algo lo hace. Al empezar cada fase se mira en
+qué etapa estamos; la etapa que toca se anota en la guía de la versión
+(`versiones/<versión>/guia.md`).
+
+**Calendario revisado tras la V3** (15.5). La V3 se quedó entera en la etapa 0.
+Con sus datos, el orden para la V4 es:
+
+| Fase de la V4 | Etapa | Por qué en este orden |
+|---|---|---|
+| 1.ª | 2 · Autocomprobación en el script | Ataca los turnos, lo que más explica el coste, sin riesgo para la calidad |
+| 2.ª | 5 · Leer menos | Ataca la caché escrita, el 56 % del coste; medida sola se ve limpia |
+| 3.ª | 1 · Modelo por tipo, solo Sonnet en las verificaciones de control y de fase | La única que puede empeorar la calidad: se prueba la última, sobre un coste ya rebajado |
+
+Si la V4 tiene menos de tres fases, las etapas 2 y 5 pueden ir juntas, porque
+mueven métricas distintas; la 1 va siempre sola. Las etapas 3 y 4 quedan fuera
+del calendario (15.5).
+
+La tabla siguiente es la ordenación original, de la versión 0.9.0.
 
 | Etapa | Qué se aplica | Qué se mira |
 |---|---|---|
@@ -831,6 +848,12 @@ siguiente.
   con nota solo si no se cumple o se cumple a medias. La cabecera y los
   hallazgos no cambian, porque los lee el script.
 
+**5 · Leer menos** (añadida tras la V3).
+- Las skills del revisor leen de `tasks.md` solo las tareas de su rango, y de
+  `REVIEW.md` las comprobaciones comunes y la lista de su fase, no el fichero
+  entero. En la V3, `tasks.md` pesaba 33 KB y `REVIEW.md` 23 KB, y cada
+  revisión escribía en caché entre 36.000 y 147.000 tokens.
+
 **Fuera de las etapas.** La persona coordinadora (o el agente que la ayuda)
 no repite la autocomprobación ni la revisión: al cerrar una sesión lee el
 veredicto, el registro y el historial, y solo vuelve a pasar las pruebas si
@@ -845,6 +868,51 @@ algo no cuadra (10.3). Esa coordinación puede ir con un modelo medio.
   solo depende de la herramienta en el comando y en los permisos de solo
   lectura, así que es posible. Se valorará con los datos de 15.1, comparando la
   misma revisión con las dos.
+
+### 15.5 · Medición de la V3
+
+Datos de `specs/003-gastos-V3/revisiones-v3/consumo.jsonl`, del 2026-11-06 al
+2026-11-09. Todo en la etapa 0: no se aplicó ninguna mejora. Solo mide al
+revisor; del constructor y de la coordinación no hay datos.
+
+| Tipo | Revisiones | Coste equivalente | Por revisión | Minutos por revisión | Turnos por revisión | Caché leída por revisión |
+|---|---|---|---|---|---|---|
+| Fase | 5 | 8,18 $ | 1,64 $ | 5,5 | 49 | 2,46 M |
+| Control | 4 | 5,00 $ | 1,25 $ | 4,7 | 40 | 1,45 M |
+| Verificación | 10 | 7,72 $ | 0,77 $ | 3,3 | 24 | 0,78 M |
+| **Total** | **19** | **20,90 $** | | **79 min en toda la versión** | | |
+
+**De qué depende el coste.**
+- Correlación del coste con los turnos: **0,83**; con las líneas revisadas:
+  **0,20**. Cuesta lo que el revisor da vueltas, no lo grande que es el cambio.
+- Ajuste exacto sobre las 19 filas: la **caché escrita** es el **56 %** del
+  coste, la caché leída el 25 % y la salida el 19 %. Hasta una verificación
+  escribe unos 50.000 tokens de contexto.
+- Las verificaciones son la mitad de las ejecuciones y el 37 % del coste.
+
+**Calidad.**
+- Ningún bloqueante en toda la versión.
+- **Fallos reales encontrados:** el doble `ConfigModule` (T196), la suite de la
+  API rota con la composición levantada (T201), la sonda del script que no
+  comprobaba la imagen nueva (F16), «Cancelar» tras recargar (F17), ramas que
+  quedaban en nivel 4 (T212), y una verificación (F17 r1) que vio que el primer
+  arreglo no funcionaba. Los otros cuatro «corregir antes» fueron evidencias que
+  faltaban en `tasks.md`.
+- **Se le escaparon:** un cambio del constructor en `research.md` (F17), el uso
+  de `git commit --amend`, y T221 dada por buena con peticiones a la API y la
+  web de la composición sin reconstruir. Las tres tienen ya una regla, en
+  `construir-sesion` o en `REVIEW.md`.
+
+**Denegaciones.** 19 comandos en 10 de las 19 revisiones: la herramienta
+PowerShell (que tumbó el lint y los typecheck de la fase 19), `git -C`,
+`cd … &&`, variables como `${PIPESTATUS[0]}` y comandos de Docker no
+permitidos. Corregido en la versión 0.10.0, sin esperar a medirlo, porque es un
+fallo y no una optimización.
+
+**Decisión.** Calendario revisado en 15.2 y etapa nueva, la 5, en 15.3. La
+etapa 3 no habría evitado ninguna revisión en la V3 (ningún control era la
+última tarea de una sesión que cierra fase) y la 4 ahorraría como mucho la
+mitad del 19 % de salida: quedan fuera del calendario.
 
 ---
 

@@ -88,7 +88,10 @@ const HERRAMIENTAS_PERMITIDAS = [
   'Bash(grep:*)',
   ...[...PROYECTO.autocomprobacion, ...PROYECTO.comandosRevisor].map((c) => `Bash(${c}:*)`),
 ];
-const HERRAMIENTAS_PROHIBIDAS = ['Edit', 'Write', 'NotebookEdit'];
+// PowerShell se prohíbe aunque no esté permitida: si el revisor la ve, la usa y
+// todo lo que lanza por ella se deniega (medición de la V3: 6 de 19 denegaciones,
+// entre ellas el lint y los typecheck de la fase 19). Así solo le queda Bash.
+const HERRAMIENTAS_PROHIBIDAS = ['Edit', 'Write', 'NotebookEdit', 'PowerShell'];
 
 function ultimoInforme(objetivo) {
   const candidatos = readdirSync(INFORMES)

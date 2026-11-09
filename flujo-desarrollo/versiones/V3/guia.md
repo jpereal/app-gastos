@@ -27,10 +27,10 @@ siguiente, decide si se pasa de etapa y anótalo aquí.
 | Fase | Etapa | Fecha | Nota |
 |---|---|---|---|
 | 15 | 0 · Línea base | — | — |
-| 16 | — | — | — |
-| 17 | — | — | — |
-| 18 | — | — | — |
-| 19 | — | — | — |
+| 16 | 0 · Línea base | — | Sin cambio de etapa |
+| 17 | 0 · Línea base | — | Sin cambio de etapa |
+| 18 | 0 · Línea base | — | Sin cambio de etapa |
+| 19 | 0 · Línea base | 2026-11-09 | La V3 entera queda como línea base: README del flujo §15.5 |
 
 **La mejora 2** (autocomprobación como corte en el script) depende de que la
 suite de la API sea estable: no se aplica antes de cerrar T193.

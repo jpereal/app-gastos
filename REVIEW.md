@@ -230,6 +230,18 @@ cuando un total no cuadra.
       otro cambio es un hallazgo `Corregir antes de la siguiente fase`, aunque
       el texto nuevo sea correcto: los documentos los cambia la persona
       responsable
+- [ ] **Cada constancia usa el método que pide su criterio.** Si el criterio
+      dice «en la web», «en navegador» o «en la composición», una constancia
+      hecha llamando a la API, con pruebas unitarias o con un servidor aparte
+      no lo acredita. Compara el método anotado con las palabras del criterio
+      y, si no casan, es `Corregir antes de la siguiente fase`. En la V3, T221
+      se dio por buena con peticiones a la API mientras la web de la
+      composición seguía siendo la de la sesión 2, y no lo detectó ninguna
+      revisión
+- [ ] **Una comprobación sobre la composición completa se hizo con imágenes
+      reconstruidas** (`--build`) después del último commit que toca código.
+      Si la constancia no lo dice, pregúntalo en el informe: sin `--build`,
+      Docker sirve la imagen de la última vez
 
 Esto último es el hallazgo más frecuente con un agente que construye: campos de
 más, endpoints «que harán falta», un botón extra. Si no está en `spec.md`, es

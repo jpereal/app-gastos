@@ -25,11 +25,27 @@ registrado no se repite.
 
 ## Cómo lanzar los comandos
 
-- **Uno cada vez.** Los comandos compuestos con `&&`, `;` o `cd` se pueden
-  denegar. Las tuberías hacia `head`, `tail`, `grep`, `wc`, `sort` o `uniq` sí
-  están permitidas.
-- **No expandas variables** (`$VAR`, `%VAR%`): cualquier comando que lo haga se
-  deniega.
+Los permisos comparan el **principio** del comando con una lista. Todo lo que no
+empiece exactamente por un comando permitido se deniega, y cada denegación es un
+turno perdido. En la V3 se denegaron 19 comandos en 10 de 19 revisiones, casi
+todos por las formas de esta lista:
+
+- **Solo la herramienta Bash.** No tienes PowerShell.
+- **Ya estás en la raíz del repositorio.** Nunca empieces por `cd`, ni uses
+  `git -C <ruta>`: escribe `git log …`, no `git -C "C:/…" log …`.
+- **Uno cada vez.** Nada de `&&`, `;` ni `||` para encadenar comandos.
+- **Tuberías, solo hacia `head`, `tail`, `grep`, `wc`, `sort` o `uniq`**, y sin
+  `2>&1` delante de la tubería si no hace falta.
+- **No expandas variables** (`$VAR`, `%VAR%`, `${PIPESTATUS[0]}`): cualquier
+  comando que lo haga se deniega. El código de salida ya te lo da la
+  herramienta.
+- **Para un solo fichero de pruebas**, el comando de pruebas de la
+  autocomprobación seguido de la ruta: `pnpm --filter api test test/env.spec.ts`.
+  No uses `vitest`, `npx` ni `exec` directamente.
+- **Docker, solo para mirar el estado:** `docker ps` y los `docker compose … ps`
+  de la lista. No puedes levantar la composición ni hacer peticiones HTTP
+  (`curl`): lo que dependa de ella va a «Lo que no he podido comprobar» y lo
+  comprueba la persona.
 - Si un comando se deniega, no insistas con variantes: anótalo en «Lo que no he
   podido comprobar» con el comando exacto.
 

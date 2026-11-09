@@ -30,6 +30,7 @@ Thumbs.db
 
 # Notas locales
 comandos_docker.md
+specs/004-gastos-V4/rendimiento-flujo-V3.md
 .claude/*
 !.claude/skills/
 
