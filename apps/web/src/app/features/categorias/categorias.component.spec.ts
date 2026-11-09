@@ -201,6 +201,15 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     expect(seccionIngresos?.textContent).toContain('Clases particulares');
   });
 
+  it('las cabeceras de Gastos e Ingresos dibujan la flecha completa ↗ y ↙ (DESIGN.md §12.11)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const puntaGastos = el.querySelector('[data-testid="seccion-gastos"] svg polyline');
+    const puntaIngresos = el.querySelector('[data-testid="seccion-ingresos"] svg polyline');
+
+    expect(puntaGastos?.getAttribute('points')).toBe('7 7 17 7 17 17');
+    expect(puntaIngresos?.getAttribute('points')).toBe('17 17 7 17 7 7');
+  });
+
   it('no muestra ninguna categoría del sistema como fila independiente', () => {
     const el = fixture.nativeElement as HTMLElement;
     // Las categorías del sistema (Hogar, Vivienda, Trabajo) NO deben existir como filas
