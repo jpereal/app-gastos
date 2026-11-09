@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 2.2.0
+version: 2.2.1
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -146,6 +146,9 @@ spacing:
 > **Este fichero es vinculante.** Los valores de aquí son los que se
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
+>
+> **Versión 2.2.1.** El §13 pasa a «implementados»: la V3 está construida y
+> revisada.
 >
 > **Versión 2.2.0.** Añade el §13.10: al volver al tipo guardado en la edición
 > se recupera la categoría guardada (DP-71).
@@ -819,12 +822,13 @@ filtro de tipo (RF-045).
 
 ---
 
-## 13. Cambios de la V3 · pendientes de implementar
+## 13. Cambios de la V3 · implementados
 
 > Decididos el 2026-11-05 con la responsable del proyecto (DP-63 a DP-69 de
-> `specs/003-gastos-V3/decisiones-previas.md`). **Prevalecen sobre los apartados
-> 1 a 12 cuando se implemente la V3**; hasta entonces, el código sigue lo
-> anterior. Los requisitos citados son los de `specs/003-gastos-V3/spec.md`, o
+> `specs/003-gastos-V3/decisiones-previas.md`), más el §13.10 (DP-71), añadido
+> el 2026-11-09. **Implementados en la V3** (fases 17 a 19 y sesión de
+> menores, cerrada el 2026-11-09) y **prevalecen sobre los apartados 1 a 12**.
+> Los requisitos citados son los de `specs/003-gastos-V3/spec.md`, o
 > los de la V2 cuando la V3 no los cambia. El §12 ya está implementado: su
 > título conserva «pendientes de implementar» solo como registro.
 
