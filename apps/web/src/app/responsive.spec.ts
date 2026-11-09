@@ -29,7 +29,7 @@ import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
-import type { Movimiento, TipoMovimiento, UsuarioPerfil } from '@gastos/shared';
+import type { Categoria, CategoriaPropia, Movimiento, TipoMovimiento, UsuarioPerfil } from '@gastos/shared';
 
 describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135, CE-005, Principio VI)', () => {
   const usuarioMock: UsuarioPerfil = {
@@ -121,13 +121,13 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
   };
 
   const categoriasServiceMock = {
-    categoriasPropias: signal([]),
+    categoriasPropias: signal<readonly CategoriaPropia[]>([]),
     cargandoPropias: signal(false),
     errorPropias: signal<string | null>(null),
     categoriasFiltros: signal([]),
     categoriasAltaEdicionGastos: signal([]),
     categoriasAltaEdicionIngresos: signal([]),
-    todas: signal([]),
+    todas: signal<readonly (Categoria | CategoriaPropia)[]>([]),
     cargarSistema: vi.fn().mockResolvedValue(undefined),
     cargarPropias: vi.fn().mockResolvedValue([]),
     crear: vi.fn(),
@@ -686,16 +686,21 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
       const compiled = fixtureMadre.nativeElement;
       // Paso 1: Grupo padre
-      const contenedorPaso1 = compiled.querySelector('#selector-grupo-padre').parentElement;
+      const selectGrupo = (compiled.querySelector('[data-testid="select-padre-n1"]') ??
+        compiled.querySelector('#selector-padre-n1') ??
+        compiled.querySelector('#selector-grupo-padre')) as HTMLSelectElement;
+      const contenedorPaso1 = selectGrupo.parentElement!;
       expect(contenedorPaso1.classList.contains('h-12')).toBe(true);
 
       // Elegir grupo para que aparezca paso 2
-      const selectGrupo = compiled.querySelector('#selector-grupo-padre');
       selectGrupo.value = '20000';
       selectGrupo.dispatchEvent(new Event('change'));
       fixtureMadre.detectChanges();
 
-      const contenedorPaso2 = compiled.querySelector('#selector-categoria-padre').parentElement;
+      const selectCat = (compiled.querySelector('[data-testid="select-padre-n2"]') ??
+        compiled.querySelector('#selector-padre-n2') ??
+        compiled.querySelector('#selector-categoria-padre')) as HTMLSelectElement;
+      const contenedorPaso2 = selectCat.parentElement!;
       expect(contenedorPaso2.classList.contains('h-12')).toBe(true);
     });
 
@@ -728,13 +733,67 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
 
     it('Árbol de «Mis categorías»: chevron y botón ⋮ de 44x44px en estado plegado y desplegado, sin sangrado', async () => {
-      const fixtureCats = TestBed.createComponent(CategoriasComponent);
-      fixtureCats.detectChanges();
-      await fixtureCats.whenStable();
+      const catN1: CategoriaPropia = {
+        codCategoria: 10000001,
+        codPadre: null,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        dscCategoria: 'Tiendas',
+        orden: 1,
+        codIcono: 1,
+        activo: true,
+        tieneMovimientosEnRama: true,
+      };
+      const catN2: CategoriaPropia = {
+        codCategoria: 10000002,
+        codPadre: 10000001,
+        tipoMovimiento: 'gasto',
+        nivel: 2,
+        dscCategoria: 'Perfumería',
+        orden: 1,
+        codIcono: null,
+        activo: true,
+        tieneMovimientosEnRama: false,
+      };
+      categoriasServiceMock.categoriasPropias.set([catN1, catN2]);
+      categoriasServiceMock.todas.set([catN1, catN2]);
 
-      const compiled = fixtureCats.nativeElement;
-      const btnVolver = compiled.querySelector('[data-testid="btn-volver-categorias"]');
-      expect(btnVolver.classList.contains('w-11') && btnVolver.classList.contains('h-11')).toBe(true);
+      try {
+        const fixtureCats = TestBed.createComponent(CategoriasComponent);
+        fixtureCats.detectChanges();
+        await fixtureCats.whenStable();
+
+        const compiled = fixtureCats.nativeElement as HTMLElement;
+        const btnVolver = compiled.querySelector('[data-testid="btn-volver-categorias"]');
+        expect(btnVolver?.classList.contains('w-11') && btnVolver?.classList.contains('h-11')).toBe(true);
+
+        // Estado plegado: chevron y botón ⋮ de la fila N1 miden 44x44px (w-11 h-11)
+        const btnChevron = compiled.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement;
+        const btnMenu = compiled.querySelector('[data-testid="btn-menu-acciones"]') as HTMLButtonElement;
+        expect(btnChevron).toBeTruthy();
+        expect(btnChevron.classList.contains('w-11') && btnChevron.classList.contains('h-11')).toBe(true);
+        expect(btnMenu).toBeTruthy();
+        expect(btnMenu.classList.contains('w-11') && btnMenu.classList.contains('h-11')).toBe(true);
+
+        // Desplegar N1
+        btnChevron.click();
+        fixtureCats.detectChanges();
+
+        // Estado desplegado: fila N2 aparece sin sangrado (sin pl- o ml- de 46px) y con botón ⋮ de 44x44px
+        const filaN2 = compiled.querySelector('[data-testid="fila-categoria-10000002"]') as HTMLElement;
+        expect(filaN2).toBeTruthy();
+        expect(filaN2.classList.contains('pl-[46px]')).toBe(false);
+        expect(filaN2.classList.contains('ml-[46px]')).toBe(false);
+
+        const botonesMenu = compiled.querySelectorAll('[data-testid="btn-menu-acciones"]');
+        expect(botonesMenu.length).toBe(2);
+        botonesMenu.forEach((btn) => {
+          expect(btn.classList.contains('w-11') && btn.classList.contains('h-11')).toBe(true);
+        });
+      } finally {
+        categoriasServiceMock.categoriasPropias.set([]);
+        categoriasServiceMock.todas.set([]);
+      }
     });
   });
 });
