@@ -12,6 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { Categoria } from '@gastos/shared';
 
 import type { CategoriaElemento } from '../../../core/categorias.service';
+import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 
 /**
  * Componente de selector de categoría madre en dos pasos (T212, RF-187, RF-156, DP-66, DESIGN.md §13.6).
@@ -44,7 +45,7 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
             for="selector-padre-n1"
             class="font-label-md text-label-md text-on-surface font-medium"
           >
-            Grupo padre
+            {{ DENOMINACIONES[1].nombre }} padre
           </label>
           <span
             class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
@@ -66,7 +67,7 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
             data-testid="select-padre-n1"
           >
             <option value="" [selected]="nivel1Seleccionado() === null">
-              Ninguno (será un grupo)
+              Ninguno (será {{ DENOMINACIONES[1].articuloIndefinido }} {{ DENOMINACIONES[1].nombre.toLowerCase() }})
             </option>
             @for (grupo of categoriasN1(); track grupo.codCategoria) {
               <option
@@ -97,7 +98,7 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
               for="selector-padre-n2"
               class="font-label-md text-label-md text-on-surface font-medium"
             >
-              Categoría padre
+              {{ DENOMINACIONES[2].nombre }} padre
             </label>
             <span
               class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption font-normal"
@@ -119,7 +120,7 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
               data-testid="select-padre-n2"
             >
               <option value="" [selected]="nivel2Seleccionado() === null">
-                Ninguna (será una categoría de «{{ catSeleccionadaN1()?.dscCategoria }}»)
+                Ninguna (será {{ DENOMINACIONES[2].articuloIndefinido }} {{ DENOMINACIONES[2].nombre.toLowerCase() }} de «{{ catSeleccionadaN1()?.dscCategoria }}»)
               </option>
               @for (cat of categoriasN2DelGrupo(); track cat.codCategoria) {
                 <option
@@ -151,6 +152,8 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
   `,
 })
 export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
+  protected readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
+
   /** Categorías disponibles (activas del tipo elegido, RF-156). */
   readonly categorias = input<readonly (CategoriaElemento | Categoria)[]>([]);
 
@@ -279,16 +282,19 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
     const prefijo = esMover ? 'La categoría pasará a ser' : 'La nueva categoría será';
     const grupo = this.catSeleccionadaN1();
     const cat = this.catSeleccionadaN2();
+    const n1 = this.DENOMINACIONES[1];
+    const n2 = this.DENOMINACIONES[2];
+    const n3 = this.DENOMINACIONES[3];
 
     if (!grupo) {
-      return `${prefijo} un grupo.`;
+      return `${prefijo} ${n1.articuloIndefinido} ${n1.nombre.toLowerCase()}.`;
     }
 
     if (!cat) {
-      return `${prefijo} una categoría dentro de «${grupo.dscCategoria}».`;
+      return `${prefijo} ${n2.articuloIndefinido} ${n2.nombre.toLowerCase()} dentro de «${grupo.dscCategoria}».`;
     }
 
-    return `${prefijo} una subcategoría dentro de «${grupo.dscCategoria} › ${cat.dscCategoria}».`;
+    return `${prefijo} ${n3.articuloIndefinido} ${n3.nombre.toLowerCase()} dentro de «${grupo.dscCategoria} › ${cat.dscCategoria}».`;
   });
 
   alCambiarNivel1(event: Event): void {
