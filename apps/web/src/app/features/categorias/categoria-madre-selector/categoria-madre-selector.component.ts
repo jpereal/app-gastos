@@ -41,7 +41,7 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
       <div class="flex flex-col gap-1.5 text-left">
         <div class="flex items-center gap-2">
           <label
-            for="selector-grupo-padre"
+            for="selector-padre-n1"
             class="font-label-md text-label-md text-on-surface font-medium"
           >
             Grupo padre
@@ -58,20 +58,20 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
           [class.pointer-events-none]="estaDeshabilitado()"
         >
           <select
-            id="selector-grupo-padre"
+            id="selector-padre-n1"
             [disabled]="estaDeshabilitado()"
-            [value]="grupoSeleccionado() ?? ''"
-            (change)="alCambiarGrupo($event)"
+            [value]="nivel1Seleccionado() ?? ''"
+            (change)="alCambiarNivel1($event)"
             class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-            data-testid="select-grupo-padre"
+            data-testid="select-padre-n1"
           >
-            <option value="" [selected]="grupoSeleccionado() === null">
+            <option value="" [selected]="nivel1Seleccionado() === null">
               Ninguno (será un grupo)
             </option>
             @for (grupo of categoriasN1(); track grupo.codCategoria) {
               <option
                 [value]="grupo.codCategoria"
-                [selected]="grupo.codCategoria === grupoSeleccionado()"
+                [selected]="grupo.codCategoria === nivel1Seleccionado()"
               >
                 {{ grupo.dscCategoria }}
               </option>
@@ -90,11 +90,11 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
       </div>
 
       <!-- Paso 2: Categoría padre (Nivel 2, RF-187, DESIGN.md §13.6) - Solo aparece si hay grupo elegido -->
-      @if (grupoSeleccionado() !== null) {
+      @if (nivel1Seleccionado() !== null) {
         <div class="flex flex-col gap-1.5 text-left">
           <div class="flex items-center gap-2">
             <label
-              for="selector-categoria-padre"
+              for="selector-padre-n2"
               class="font-label-md text-label-md text-on-surface font-medium"
             >
               Categoría padre
@@ -111,20 +111,20 @@ import type { CategoriaElemento } from '../../../core/categorias.service';
             [class.pointer-events-none]="estaDeshabilitado()"
           >
             <select
-              id="selector-categoria-padre"
+              id="selector-padre-n2"
               [disabled]="estaDeshabilitado()"
-              [value]="categoriaSeleccionada() ?? ''"
-              (change)="alCambiarCategoria($event)"
+              [value]="nivel2Seleccionado() ?? ''"
+              (change)="alCambiarNivel2($event)"
               class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-              data-testid="select-categoria-padre"
+              data-testid="select-padre-n2"
             >
-              <option value="" [selected]="categoriaSeleccionada() === null">
-                Ninguna (será una categoría de «{{ catGrupoSeleccionado()?.dscCategoria }}»)
+              <option value="" [selected]="nivel2Seleccionado() === null">
+                Ninguna (será una categoría de «{{ catSeleccionadaN1()?.dscCategoria }}»)
               </option>
               @for (cat of categoriasN2DelGrupo(); track cat.codCategoria) {
                 <option
                   [value]="cat.codCategoria"
-                  [selected]="cat.codCategoria === categoriaSeleccionada()"
+                  [selected]="cat.codCategoria === nivel2Seleccionado()"
                 >
                   {{ cat.dscCategoria }}
                 </option>
@@ -176,8 +176,8 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   readonly alCambiar = output<number | null>();
   readonly valorChange = output<number | null>();
 
-  readonly grupoSeleccionado = signal<number | null>(null);
-  readonly categoriaSeleccionada = signal<number | null>(null);
+  readonly nivel1Seleccionado = signal<number | null>(null);
+  readonly nivel2Seleccionado = signal<number | null>(null);
   readonly deshabilitadoPorForm = signal<boolean>(false);
 
   private readonly valorControl = signal<number | null>(null);
@@ -190,14 +190,14 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
       }
     });
 
-    // Resuelve reactivamente el grupo y categoría seleccionados cuando cambian el valor o las categorías
+    // Resuelve reactivamente el nivel 1 y nivel 2 seleccionados cuando cambian el valor o las categorías
     effect(() => {
       const val = this.valorControl();
       const cats = this.categorias();
 
       if (val === null || val === undefined) {
-        this.grupoSeleccionado.set(null);
-        this.categoriaSeleccionada.set(null);
+        this.nivel1Seleccionado.set(null);
+        this.nivel2Seleccionado.set(null);
         return;
       }
 
@@ -205,17 +205,17 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
 
       const catActual = cats.find((c) => c.codCategoria === val);
       if (!catActual) {
-        this.grupoSeleccionado.set(null);
-        this.categoriaSeleccionada.set(null);
+        this.nivel1Seleccionado.set(null);
+        this.nivel2Seleccionado.set(null);
         return;
       }
 
       if (catActual.nivel === 1) {
-        this.grupoSeleccionado.set(catActual.codCategoria);
-        this.categoriaSeleccionada.set(null);
+        this.nivel1Seleccionado.set(catActual.codCategoria);
+        this.nivel2Seleccionado.set(null);
       } else if (catActual.nivel === 2) {
-        this.grupoSeleccionado.set(catActual.codPadre);
-        this.categoriaSeleccionada.set(catActual.codCategoria);
+        this.nivel1Seleccionado.set(catActual.codPadre);
+        this.nivel2Seleccionado.set(catActual.codCategoria);
       }
     });
   }
@@ -239,20 +239,20 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
     });
   });
 
-  /** Instancia de la categoría del grupo seleccionado. */
-  readonly catGrupoSeleccionado = computed<(CategoriaElemento | Categoria) | null>(() => {
-    const cod = this.grupoSeleccionado();
+  /** Instancia de la categoría del nivel 1 seleccionado. */
+  readonly catSeleccionadaN1 = computed<(CategoriaElemento | Categoria) | null>(() => {
+    const cod = this.nivel1Seleccionado();
     if (!cod) return null;
     return this.categorias().find((c) => c.codCategoria === cod) ?? null;
   });
 
   /**
-   * Categorías de nivel 2 del grupo seleccionado que admiten la rama (DESIGN.md §13.6).
+   * Categorías de nivel 2 del nivel 1 seleccionado que admiten la rama (DESIGN.md §13.6).
    * Si la rama que se crea o mueve no cabría (alturaRama > 0), se excluyen todas las N2.
    */
   readonly categoriasN2DelGrupo = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
-    const codGrupo = this.grupoSeleccionado();
-    if (!codGrupo) return [];
+    const codN1 = this.nivel1Seleccionado();
+    if (!codN1) return [];
 
     // Si la rama resultante superaría el nivel 3 (madre.nivel 2 + 1 + alturaRama > 3), ninguna N2 admite la rama
     if (this.alturaRama() > 0) return [];
@@ -260,15 +260,15 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
     const filtroAdicional = this.permiteCategoria();
 
     return this.categorias().filter((cat) => {
-      if (cat.nivel !== 2 || cat.codPadre !== codGrupo) return false;
+      if (cat.nivel !== 2 || cat.codPadre !== codN1) return false;
       if (filtroAdicional && !filtroAdicional(cat)) return false;
       return true;
     });
   });
 
   /** Instancia de la categoría de nivel 2 seleccionada. */
-  readonly catCategoriaSeleccionada = computed<(CategoriaElemento | Categoria) | null>(() => {
-    const cod = this.categoriaSeleccionada();
+  readonly catSeleccionadaN2 = computed<(CategoriaElemento | Categoria) | null>(() => {
+    const cod = this.nivel2Seleccionado();
     if (!cod) return null;
     return this.categorias().find((c) => c.codCategoria === cod) ?? null;
   });
@@ -277,8 +277,8 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   readonly textoAyuda = computed<string>(() => {
     const esMover = this.modo() === 'mover';
     const prefijo = esMover ? 'La categoría pasará a ser' : 'La nueva categoría será';
-    const grupo = this.catGrupoSeleccionado();
-    const cat = this.catCategoriaSeleccionada();
+    const grupo = this.catSeleccionadaN1();
+    const cat = this.catSeleccionadaN2();
 
     if (!grupo) {
       return `${prefijo} un grupo.`;
@@ -291,21 +291,21 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
     return `${prefijo} una subcategoría dentro de «${grupo.dscCategoria} › ${cat.dscCategoria}».`;
   });
 
-  alCambiarGrupo(event: Event): void {
+  alCambiarNivel1(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const valor = target.value ? Number(target.value) : null;
-    this.grupoSeleccionado.set(valor);
-    this.categoriaSeleccionada.set(null); // cambiar o quitar grupo vacía el segundo selector
+    this.nivel1Seleccionado.set(valor);
+    this.nivel2Seleccionado.set(null); // cambiar o quitar nivel 1 vacía el segundo selector
     this.valorControl.set(valor);
     this.notificarCambio(valor);
   }
 
-  alCambiarCategoria(event: Event): void {
+  alCambiarNivel2(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const valor = target.value ? Number(target.value) : null;
-    this.categoriaSeleccionada.set(valor);
-    // Si se deselecciona la categoría N2, el codPadre efectivo es el grupo seleccionado
-    const codEmitido = valor !== null ? valor : this.grupoSeleccionado();
+    this.nivel2Seleccionado.set(valor);
+    // Si se deselecciona la categoría N2, el codPadre efectivo es el nivel 1 seleccionado
+    const codEmitido = valor !== null ? valor : this.nivel1Seleccionado();
     this.valorControl.set(codEmitido);
     this.notificarCambio(codEmitido);
   }

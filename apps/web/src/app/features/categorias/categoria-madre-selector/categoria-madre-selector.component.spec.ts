@@ -92,7 +92,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('«Grupo padre» ofrece solo categorías de nivel 1 con la primera opción «Ninguno (será un grupo)»', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     expect(selectGrupo).toBeTruthy();
     const opciones = Array.from(selectGrupo.options).map((o) => o.text.trim());
@@ -109,7 +109,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('«Categoría padre» no aparece en el DOM mientras no haya grupo elegido (DP-66)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-testid="select-categoria-padre"]')).toBeNull();
+    expect(el.querySelector('[data-testid="select-padre-n2"]')).toBeNull();
 
     // Texto de ayuda inicial en modo alta
     const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
@@ -118,7 +118,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('al elegir un grupo aparece «Categoría padre» con su primera opción y ofrece solo las N2 de ese grupo', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     const spyCambio = vi.fn();
     component.alCambiar.subscribe(spyCambio);
@@ -131,7 +131,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     // Emite el id del grupo
     expect(spyCambio).toHaveBeenCalledWith(20000);
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     expect(selectCat).toBeTruthy();
 
     const opcionesCat = Array.from(selectCat.options).map((o) => o.text.trim());
@@ -149,7 +149,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('al elegir una categoría N2 emite su código y actualiza el texto de ayuda con la ruta completa', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     selectGrupo.value = '20000';
     selectGrupo.dispatchEvent(new Event('change'));
@@ -158,7 +158,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     const spyCambio = vi.fn();
     component.alCambiar.subscribe(spyCambio);
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     selectCat.value = '20100'; // Supermercado
     selectCat.dispatchEvent(new Event('change'));
     fixture.detectChanges();
@@ -173,19 +173,19 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('cambiar el grupo vacía el segundo selector y emite el nuevo grupo padre', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     // Primero elegir Alimentación y Supermercado
     selectGrupo.value = '20000';
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     selectCat.value = '20100';
     selectCat.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(component.categoriaSeleccionada()).toBe(20100);
+    expect(component.nivel2Seleccionado()).toBe(20100);
 
     const spyCambio = vi.fn();
     component.alCambiar.subscribe(spyCambio);
@@ -196,10 +196,10 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     fixture.detectChanges();
 
     // El segundo selector se vacía a null
-    expect(component.categoriaSeleccionada()).toBeNull();
+    expect(component.nivel2Seleccionado()).toBeNull();
     expect(spyCambio).toHaveBeenCalledWith(10000);
 
-    const selectCatNuevo = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCatNuevo = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     expect(selectCatNuevo.value).toBe('');
     const opcionesNuevas = Array.from(selectCatNuevo.options).map((o) => o.text.trim());
     expect(opcionesNuevas[0]).toBe('Ninguna (será una categoría de «Hogar»)');
@@ -212,13 +212,13 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('quitar el grupo (seleccionar Ninguno) oculta el segundo selector y emite null', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     selectGrupo.value = '20000';
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(el.querySelector('[data-testid="select-categoria-padre"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="select-padre-n2"]')).toBeTruthy();
 
     const spyCambio = vi.fn();
     component.alCambiar.subscribe(spyCambio);
@@ -228,11 +228,11 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(component.grupoSeleccionado()).toBeNull();
-    expect(component.categoriaSeleccionada()).toBeNull();
+    expect(component.nivel1Seleccionado()).toBeNull();
+    expect(component.nivel2Seleccionado()).toBeNull();
     expect(spyCambio).toHaveBeenCalledWith(null);
 
-    expect(el.querySelector('[data-testid="select-categoria-padre"]')).toBeNull();
+    expect(el.querySelector('[data-testid="select-padre-n2"]')).toBeNull();
 
     const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
     expect(ayuda?.textContent?.trim()).toBe('La nueva categoría será un grupo.');
@@ -246,14 +246,14 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
     expect(ayuda?.textContent?.trim()).toBe('La categoría pasará a ser un grupo.');
 
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
     selectGrupo.value = '20000';
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     expect(ayuda?.textContent?.trim()).toBe('La categoría pasará a ser una categoría dentro de «Alimentación».');
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     selectCat.value = '20100';
     selectCat.dispatchEvent(new Event('change'));
     fixture.detectChanges();
@@ -269,13 +269,13 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     selectGrupo.value = '20000'; // Alimentación (tiene 2 hijas N2 en CATEGORIAS_TEST)
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     expect(selectCat).toBeTruthy();
 
     // Solo debe tener la primera opción porque las N2 no admitirían la rama
@@ -289,14 +289,14 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     expect(component.categoriasN1()).toHaveLength(0);
     expect(selectGrupo.options.length).toBe(1);
     expect(selectGrupo.options[0].text.trim()).toBe('Ninguno (será un grupo)');
 
     // No hay grupo elegido, por lo que el segundo selector no se renderiza
-    expect(el.querySelector('[data-testid="select-categoria-padre"]')).toBeNull();
+    expect(el.querySelector('[data-testid="select-padre-n2"]')).toBeNull();
 
     const ayuda = el.querySelector('[data-testid="texto-ayuda-madre"]');
     expect(ayuda?.textContent?.trim()).toBe('La nueva categoría será un grupo.');
@@ -311,7 +311,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
     const opcionesGrupo = Array.from(selectGrupo.options).map((o) => o.text.trim());
 
     // N1 no debe contener Hogar
@@ -323,7 +323,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     const opcionesCat = Array.from(selectCat.options).map((o) => o.text.trim());
 
     expect(opcionesCat).toContain('Supermercado');
@@ -332,14 +332,14 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
 
   it('un grupo sin categorías de nivel 2 muestra el segundo selector con solo su primera opción', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+    const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
 
     // Transporte (30000) no tiene hijas N2
     selectGrupo.value = '30000';
     selectGrupo.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+    const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
     expect(selectCat).toBeTruthy();
     expect(selectCat.options.length).toBe(1);
     expect(selectCat.options[0].text.trim()).toBe('Ninguna (será una categoría de «Transporte»)');
@@ -350,22 +350,22 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
       component.writeValue(null);
       fixture.detectChanges();
 
-      expect(component.grupoSeleccionado()).toBeNull();
-      expect(component.categoriaSeleccionada()).toBeNull();
+      expect(component.nivel1Seleccionado()).toBeNull();
+      expect(component.nivel2Seleccionado()).toBeNull();
     });
 
     it('writeValue(codNivel1) selecciona el grupo y deja la categoría en null', () => {
       component.writeValue(20000); // Alimentación
       fixture.detectChanges();
 
-      expect(component.grupoSeleccionado()).toBe(20000);
-      expect(component.categoriaSeleccionada()).toBeNull();
+      expect(component.nivel1Seleccionado()).toBe(20000);
+      expect(component.nivel2Seleccionado()).toBeNull();
 
       const el = fixture.nativeElement as HTMLElement;
-      const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+      const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
       expect(selectGrupo.value).toBe('20000');
 
-      const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+      const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
       expect(selectCat.value).toBe('');
     });
 
@@ -373,14 +373,14 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
       component.writeValue(20100); // Supermercado (hija de Alimentación 20000)
       fixture.detectChanges();
 
-      expect(component.grupoSeleccionado()).toBe(20000);
-      expect(component.categoriaSeleccionada()).toBe(20100);
+      expect(component.nivel1Seleccionado()).toBe(20000);
+      expect(component.nivel2Seleccionado()).toBe(20100);
 
       const el = fixture.nativeElement as HTMLElement;
-      const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+      const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
       expect(selectGrupo.value).toBe('20000');
 
-      const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+      const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
       expect(selectCat.value).toBe('20100');
     });
 
@@ -389,7 +389,7 @@ describe('CategoriaMadreSelectorComponent (T212, RF-187, RF-156, DP-66, DESIGN.m
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+      const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
       expect(selectGrupo.disabled).toBe(true);
     });
   });

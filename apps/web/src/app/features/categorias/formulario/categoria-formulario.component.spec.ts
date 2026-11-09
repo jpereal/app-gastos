@@ -518,13 +518,13 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       const el = fixture.nativeElement as HTMLElement;
 
       // 1. Elegir grupo Alimentación (Nivel 1)
-      const selectGrupo = el.querySelector('[data-testid="select-grupo-padre"]') as HTMLSelectElement;
+      const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
       selectGrupo.value = '20000';
       selectGrupo.dispatchEvent(new Event('change'));
       fixture.detectChanges();
 
       // 2. Elegir categoría Supermercado (Nivel 2)
-      const selectCat = el.querySelector('[data-testid="select-categoria-padre"]') as HTMLSelectElement;
+      const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
       expect(selectCat).toBeTruthy();
       selectCat.value = '20100';
       selectCat.dispatchEvent(new Event('change'));
