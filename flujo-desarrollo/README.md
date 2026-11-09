@@ -1,6 +1,6 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.10.0
+**Versión:** 0.11.0
 **Fecha:** 2026-11-09
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
 dos constructores, y en la V3 entera, con su medición (15.5). Versionado en git desde el cierre de la V2, salvo los
@@ -733,6 +733,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.7.0 | 2026-11-03 | La sesión 12 se divide en tres bloques por área (API, web de movimientos, web de categorías), cada uno en una conversación nueva, y solo el último lanza `verificacion menores`. Su autocomprobación incluye los dos typecheck, que deben salir sin errores. Las evidencias que pide un criterio van en `tasks.md` bajo su tarea, sin marcar la casilla. `opencode.json` local impide al constructor cargar las skills del revisor |
 | 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes del revisor, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. El registro de menores se versiona y lo sube la persona al cerrar cada sesión. Resuelve el pendiente de V3 §2 |
 | 0.10.0 | 2026-11-09 | Medición de la V3 entera, que quedó toda en la etapa 0 (15.5). Medida inmediata contra las denegaciones: el script prohíbe la herramienta PowerShell al revisor, `revisor/entorno.md` detalla las formas de comando que se deniegan y se permiten `docker ps` y el `ps` de la composición completa. `REVIEW.md` gana dos comprobaciones (método de cada constancia e imágenes reconstruidas). Nuevo calendario de etapas para la V4 (15.2) |
+| 0.11.0 | 2026-11-09 | Medición del constructor en la V3 a partir de las trazas de Antigravity (15.6). `construir-sesion` gana el apartado «Comandos, lecturas y esperas» (`curl.exe` en PowerShell, corte de comandos que no terminan, esperar avisos sin sondear, lecturas enteras o en tramos amplios) y las pruebas durante la tarea (ficheros afectados en la API, la web una vez por tarea); la duración del revisor pasa a la medida, de uno a seis minutos |
 | 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
 
 ---
@@ -873,7 +874,7 @@ algo no cuadra (10.3). Esa coordinación puede ir con un modelo medio.
 
 Datos de `specs/003-gastos-V3/revisiones-v3/consumo.jsonl`, del 2026-11-06 al
 2026-11-09. Todo en la etapa 0: no se aplicó ninguna mejora. Solo mide al
-revisor; del constructor y de la coordinación no hay datos.
+revisor; el constructor se midió después, en 15.6.
 
 | Tipo | Revisiones | Coste equivalente | Por revisión | Minutos por revisión | Turnos por revisión | Caché leída por revisión |
 |---|---|---|---|---|---|---|
@@ -913,6 +914,48 @@ fallo y no una optimización.
 etapa 3 no habría evitado ninguna revisión en la V3 (ningún control era la
 última tarea de una sesión que cierra fase) y la 4 ahorraría como mucho la
 mitad del 19 % de salida: quedan fuera del calendario.
+
+### 15.6 · El constructor en la V3
+
+Medido el 2026-11-09 a partir de las trazas que Antigravity guarda de cada
+conversación (`~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript_full.jsonl`:
+hora, tokens y herramienta de cada paso), cruzadas con los commits. Son ocho
+conversaciones: las siete sesiones y el arreglo de T195. Sin contar la espera
+de la observación de T223, unas **8,5 horas** de trabajo.
+
+| En qué se fue el tiempo | Min | % |
+|---|---|---|
+| Vueltas del modelo y herramientas rápidas | 220 | 43 % |
+| `curl` colgado (sesión 2: 63 min; sesión 6: 41 min) | 104 | 20 % |
+| Revisor, 19 ejecuciones | 81 | 16 % |
+| Suites completas de pruebas, 83 ejecuciones | 74 | 15 % |
+| Lint, typecheck, build y otros | 28 | 6 % |
+
+**Por qué tantas vueltas** (2.225, de unos 4 s cada una):
+- **Una herramienta por vuelta:** nunca lanzó dos a la vez.
+- **Lecturas a trozos:** 756 lecturas, 667 de ellas de unas 50 líneas.
+  `formulario.component.spec.ts` (unas 1.400 líneas) se leyó 47 veces y
+  `tasks.md` 31.
+- **Sondeos:** 376 vueltas, una de cada seis, solo para preguntar si las
+  pruebas o el revisor habían terminado. La skill decía además que el revisor
+  tardaba de diez a cuarenta minutos.
+- **Suites completas en cada tarea:** en la sesión 1, la de la API 17 veces
+  para 6 tareas. Un fichero de la API tarda unos 12 s y la suite casi un
+  minuto. En la web, un fichero y la suite tardan casi lo mismo (unos 35 s, casi
+  todo en preparar el entorno).
+- **Contexto al techo:** todas las sesiones llegan a unos 255.000 tokens, y por
+  encima de 200.000 cada vuelta tarda un 60 % más que por debajo de 50.000.
+- Unas 28 ediciones fallidas por texto que no coincidía.
+
+**No son el problema:** el arranque (de 1,5 a 6 minutos hasta la primera
+edición) ni la implementación (de 3 a 15 minutos por commit).
+
+**Aplicado en la versión 0.11.0**, en `construir-sesion`: `curl.exe` y corte
+de los comandos que no terminan; esperar los avisos en vez de sondear, con la
+duración real del revisor; leer los ficheros enteros o en tramos amplios; y
+suites completas solo en la autocomprobación. **Queda para la V4:** sesiones
+más cortas si el contexto sigue llegando al techo, y medir la V4 con las mismas
+trazas para ver qué han ahorrado estas medidas.
 
 ---
 

@@ -53,6 +53,17 @@ apartado 1 y salta al apartado 8.
 
 No pases a la siguiente tarea hasta cerrar la anterior.
 
+**Pruebas durante la tarea.** Las suites completas son para la autocomprobación
+del apartado 4, no para cada tarea:
+
+- API: solo los ficheros de prueba afectados,
+  `pnpm --filter api test test/env.spec.ts` (unos 12 s frente a casi un minuto
+  la suite).
+- Web: un fichero tarda casi lo mismo que la suite (unos 35 s, casi todo en
+  preparar el entorno). Pásala **una vez**, cuando hayas terminado los cambios
+  de la tarea, no tras cada edición. Si quieres un solo fichero:
+  `pnpm --filter web test --include=src/app/responsive.spec.ts`.
+
 **No marques las casillas `[ ]` de `tasks.md`** ni hagas commits de documentación
 que nadie te ha pedido. El estado de cada tarea lo llevan los informes de
 revisión y el registro de menores. La excepción son las evidencias que pide un
@@ -104,8 +115,9 @@ quede aprobada sigues con la tarea siguiente.
 
 El revisor es otro agente, independiente y de solo lectura. Se lanza desde la
 terminal, **en la raíz del repositorio**, y **hay que esperar a que termine**:
-puede tardar de diez a cuarenta minutos. No hagas nada en el repositorio
-mientras tanto.
+suele tardar de uno a seis minutos. No hagas nada en el repositorio mientras
+tanto, y espera al aviso de que ha terminado sin consultar su estado (apartado
+«Comandos, lecturas y esperas»).
 
 ```
 node flujo-desarrollo/revisar.mjs <tipo> <objetivo>
@@ -199,6 +211,27 @@ el paso 3 con el resumen del apartado 7.
    `CORREGIR`.
 5. Termina con el resumen del apartado 7: cuántos menores se han corregido,
    cuántos no aplicaban y el veredicto final.
+
+## Comandos, lecturas y esperas
+
+En la V3 el tiempo de las sesiones se fue sobre todo en vueltas cortas del
+modelo y en dos comandos colgados (`flujo-desarrollo/README.md` §15.6). Para
+evitarlo:
+
+- **La terminal es PowerShell: usa `curl.exe`, nunca `curl`.** En PowerShell
+  `curl` es `Invoke-WebRequest`, que se queda esperando sin salida: en la V3
+  colgó dos sesiones 63 y 41 minutos.
+- **Un comando que no termina**, salvo las suites de pruebas, el build y el
+  revisor: si a los dos minutos sigue sin salida, córtalo, no lo relances
+  igual y díselo a la persona con el comando exacto.
+- **Espera los avisos, no sondees.** Cuando un comando largo (pruebas, lint,
+  typecheck, build, revisor) pasa a segundo plano, espera al aviso de que ha
+  terminado. No consultes su estado una y otra vez ni programes recordatorios:
+  en la V3 fue una de cada seis vueltas.
+- **Lee los ficheros enteros en una sola lectura** cuando no pasen de unas 600
+  líneas. En los más grandes, busca primero lo que necesitas y lee un tramo
+  amplio, de al menos 150 líneas, en vez de varios trozos pequeños. No vuelvas
+  a leer lo que ya has leído salvo que haya cambiado.
 
 ## Cuándo parar y preguntar siempre
 
