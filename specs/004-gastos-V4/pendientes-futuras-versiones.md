@@ -18,7 +18,7 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 
 > **Cierre de la V3 (2026-11-09, T225).** Salen del inventario, con fecha y
 > tarea, los seis puntos cerrados por la V3:
-> - **URL de la API fijada en el frontend:** cerrada el 2026-11-07 (T198, D-29, DP-55).
+> - **URL de la API fijada en el frontend:** cerrada el 2026-11-08 (T198, D-29, DP-55).
 > - **Poda de utillaje en la imagen de la API:** cerrada el 2026-11-09 (T221, D-31, DP-57).
 > - **Estructura ARIA de la lista agrupada por día:** cerrada el 2026-11-08 (T209, D-34, DP-59).
 > - **Prueba intermitente de reconstrucción del esquema:** cerrada el 2026-11-07 (T193, D-32, DP-60).
