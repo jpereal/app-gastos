@@ -108,6 +108,10 @@ export class CategoriasComponent implements OnInit {
     const codCreada = estado?.codCategoriaCreada ?? estado?.categoriaCreadaCod;
     if (codCreada) {
       this.desplegarSuperiores(codCreada);
+      if (typeof history !== 'undefined' && history.state) {
+        const { codCategoriaCreada: _1, categoriaCreadaCod: _2, ...restoEstado } = history.state;
+        history.replaceState(restoEstado, '');
+      }
     }
   }
 

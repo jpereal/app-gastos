@@ -582,6 +582,23 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       expect(nuevaFixture.componentInstance.categoriasDesplegadas().has(10000005)).toBe(false);
     });
 
+    it('retira codCategoriaCreada del historial tras desplegar para no repetir el despliegue al recargar (RF-183, H-01)', () => {
+      const replaceStateSpy = vi.spyOn(history, 'replaceState');
+      const originalState = history.state;
+      try {
+        history.replaceState({ codCategoriaCreada: 10000005, dummy: 'ok' }, '');
+        vi.spyOn(router, 'getCurrentNavigation').mockReturnValue(null);
+
+        const nuevaFixture = TestBed.createComponent(CategoriasComponent);
+        nuevaFixture.detectChanges();
+
+        expect(replaceStateSpy).toHaveBeenCalledWith({ dummy: 'ok' }, '');
+      } finally {
+        history.replaceState(originalState, '');
+        replaceStateSpy.mockRestore();
+      }
+    });
+
     it('al mover con éxito, la categoría movida queda a la vista en su nuevo sitio con sus superiores desplegados y el resto sigue plegado', () => {
       const el = fixture.nativeElement as HTMLElement;
 
