@@ -51,38 +51,56 @@ La responsable del proyecto cumplimenta esta sección durante o inmediatamente d
 
 | Campo | Registro |
 |---|---|
-| **Fecha y hora** | |
-| **Identificador del participante** | |
-| **¿Conocía la aplicación previamente?** | Sí / No (debe ser No) |
-| **Dispositivo (marca y modelo)** | |
-| **Sistema operativo y versión** | |
-| **Navegador móvil y versión** | |
-| **Resolución / Viewport aproximado** | |
-| **Tiempo total (cronómetro)** | __ min __ s (Total: ___ segundos) |
-| **¿Completó el recorrido?** | Sí / No |
-| **¿Pidió o necesitó ayuda externa?** | Sí / No |
-| **¿Tiempo total inferior a 120 s?** | Sí / No |
+| **Fecha y hora** | 2026-11-09, 11:40 |
+| **Identificador del participante** | Prueba 1 |
+| **¿Conocía la aplicación previamente?** | No |
+| **Dispositivo (marca y modelo)** | Emulación de iPhone 16 en las DevTools de Chrome, en el PC (no es un teléfono físico) |
+| **Sistema operativo y versión** | No aplica: emulación en el navegador del PC |
+| **Navegador móvil y versión** | Chrome 156.0.8078 (escritorio, en modo de emulación móvil) |
+| **Resolución / Viewport aproximado** | 393 × 852 |
+| **Tiempo total (cronómetro)** | 1 min 22 s (Total: 82 segundos) |
+| **¿Completó el recorrido?** | Sí |
+| **¿Pidió o necesitó ayuda externa?** | No |
+| **¿Tiempo total inferior a 120 s?** | Sí |
+
+**Entorno:** composición completa en local (`docker-compose.completo.yml`), en
+`http://localhost:8080`, con las imágenes reconstruidas sobre el código de la
+sesión 5 (`ae7c10a`) el 2026-11-09. Datos registrados por la responsable del
+proyecto.
+
+**Limitación de la emulación:** el teclado virtual, los toques con el dedo y el
+rendimiento no son los de un teléfono real. La observación acredita que una
+persona que no conoce la aplicación entiende el recorrido y lo completa en
+tiempo; no acredita la parte física del uso en móvil.
 
 ### Fricciones y dificultades observadas
 
 Describir detalladamente cualquier titubeo, error de pulsación, confusión de textos o pasos donde la persona se detuvo:
 
-1. **Fase de registro (landing y formulario de alta de cuenta):**
-   - *[Anotar observaciones: visibilidad del botón de registro, teclado virtual, validación de contraseña...]*
+La responsable no anotó fricciones en ninguna de las cuatro fases del
+recorrido:
 
+1. **Fase de registro (landing y formulario de alta de cuenta):** sin
+   fricciones anotadas.
 2. **Acceso a la pantalla principal y localización del alta de movimiento:**
-   - *[Anotar observaciones: descubrimiento del botón flotante +, comprensión del menú de alta...]*
+   sin fricciones anotadas.
+3. **Formulario de movimiento (importe, fecha, descripción, categoría):** sin
+   fricciones anotadas.
+4. **Confirmación y visualización en la lista:** sin fricciones anotadas.
 
-3. **Formulario de movimiento (importe, fecha, descripción, categoría):**
-   - *[Anotar observaciones: introducción de decimales, teclado numérico, selectores de categoría...]*
-
-4. **Confirmación y visualización en la lista:**
-   - *[Anotar observaciones: guardado, retorno a la lista, localización del movimiento creado...]*
+**Fuera del recorrido de CE-001**, al probar la edición, la responsable detectó
+que, tras cambiar un gasto a ingreso sin guardar, al volver a gasto no se
+recupera la categoría. Se resuelve modificando RF-098 (DP-71) y se corrige en la
+sesión de menores (M-15).
 
 ### Veredicto de CE-001
 
-- [ ] **Cumplido:** El participante completó el registro y su primer movimiento en menos de 120 segundos sin ayuda externa.
+- [x] **Cumplido:** El participante completó el registro y su primer movimiento en menos de 120 segundos sin ayuda externa.
 - [ ] **No cumplido:** Se superaron los 120 segundos o se requirió ayuda externa.
 
+**Reserva:** la observación se hizo en emulación móvil, no en un teléfono
+físico (ver «Limitación de la emulación» en la ficha). Antes de la primera
+versión publicada conviene repetirla en un teléfono real.
+
 **Acciones derivadas o decisión (si no se cumple):**
-*[Si no se cumple, anotar el motivo exacto y la propuesta de ajuste o decisión técnica.]*
+No aplica: se cumple.
