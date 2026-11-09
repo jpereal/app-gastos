@@ -41,8 +41,9 @@ fi
 echo "  ✓ '@prisma/client' se resuelve correctamente"
 
 echo "==> 4. Comprobando sonda de salud /api/health con la imagen recién construida..."
-# Asegurar que la composición completa esté en marcha
-if ! docker compose -f "$COMPOSE_FILE" ps -q db > /dev/null 2>&1 || [ -z "$(docker compose -f "$COMPOSE_FILE" ps -q db 2>/dev/null)" ]; then
+# Asegurar que la composición completa esté en marcha (comprueba web además de db
+# para no darla por buena si solo está levantada la de desarrollo, que no tiene web)
+if [ -z "$(docker compose -f "$COMPOSE_FILE" ps -q db 2>/dev/null)" ] || [ -z "$(docker compose -f "$COMPOSE_FILE" ps -q web 2>/dev/null)" ]; then
   echo "Levantando la composición completa..."
   docker compose -f "$COMPOSE_FILE" up -d
 fi
