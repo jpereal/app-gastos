@@ -69,12 +69,12 @@ import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
             <option value="" [selected]="nivel1Seleccionado() === null">
               Ninguno (será {{ DENOMINACIONES[1].articuloIndefinido }} {{ DENOMINACIONES[1].nombre.toLowerCase() }})
             </option>
-            @for (grupo of categoriasN1(); track grupo.codCategoria) {
+            @for (catN1 of categoriasN1(); track catN1.codCategoria) {
               <option
-                [value]="grupo.codCategoria"
-                [selected]="grupo.codCategoria === nivel1Seleccionado()"
+                [value]="catN1.codCategoria"
+                [selected]="catN1.codCategoria === nivel1Seleccionado()"
               >
-                {{ grupo.dscCategoria }}
+                {{ catN1.dscCategoria }}
               </option>
             }
           </select>
@@ -122,7 +122,7 @@ import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
               <option value="" [selected]="nivel2Seleccionado() === null">
                 Ninguna (será {{ DENOMINACIONES[2].articuloIndefinido }} {{ DENOMINACIONES[2].nombre.toLowerCase() }} de «{{ catSeleccionadaN1()?.dscCategoria }}»)
               </option>
-              @for (cat of categoriasN2DelGrupo(); track cat.codCategoria) {
+              @for (cat of categoriasN2DeNivel1(); track cat.codCategoria) {
                 <option
                   [value]="cat.codCategoria"
                   [selected]="cat.codCategoria === nivel2Seleccionado()"
@@ -254,7 +254,7 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
    * Categorías de nivel 2 del nivel 1 seleccionado que admiten la rama (DESIGN.md §13.6).
    * Si la rama que se crea o mueve no cabría (alturaRama > 0), se excluyen todas las N2.
    */
-  readonly categoriasN2DelGrupo = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
+  readonly categoriasN2DeNivel1 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
     const codN1 = this.nivel1Seleccionado();
     if (!codN1) return [];
 
@@ -281,21 +281,21 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   readonly textoAyuda = computed<string>(() => {
     const esMover = this.modo() === 'mover';
     const prefijo = esMover ? 'La categoría pasará a ser' : 'La nueva categoría será';
-    const grupo = this.catSeleccionadaN1();
+    const catN1 = this.catSeleccionadaN1();
     const cat = this.catSeleccionadaN2();
     const n1 = this.DENOMINACIONES[1];
     const n2 = this.DENOMINACIONES[2];
     const n3 = this.DENOMINACIONES[3];
 
-    if (!grupo) {
+    if (!catN1) {
       return `${prefijo} ${n1.articuloIndefinido} ${n1.nombre.toLowerCase()}.`;
     }
 
     if (!cat) {
-      return `${prefijo} ${n2.articuloIndefinido} ${n2.nombre.toLowerCase()} dentro de «${grupo.dscCategoria}».`;
+      return `${prefijo} ${n2.articuloIndefinido} ${n2.nombre.toLowerCase()} dentro de «${catN1.dscCategoria}».`;
     }
 
-    return `${prefijo} ${n3.articuloIndefinido} ${n3.nombre.toLowerCase()} dentro de «${grupo.dscCategoria} › ${cat.dscCategoria}».`;
+    return `${prefijo} ${n3.articuloIndefinido} ${n3.nombre.toLowerCase()} dentro de «${catN1.dscCategoria} › ${cat.dscCategoria}».`;
   });
 
   alCambiarNivel1(event: Event): void {
