@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 
@@ -9,6 +10,7 @@ import type { Categoria, CategoriaPropia } from '@gastos/shared';
 import { CategoriasService } from '../../core/categorias.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
 import { CategoriasComponent } from './categorias.component';
+import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
 
 const CATEGORIAS_SISTEMA_MOCK: Categoria[] = [
   {
@@ -150,6 +152,18 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
   beforeEach(async () => {
     mockPropias.set(CATEGORIAS_PROPIAS_MOCK);
     mockSistema.set(CATEGORIAS_SISTEMA_MOCK);
+    mockCategoriasService.todas.set([
+      ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
+        ...c,
+        activo: true,
+        esPropia: false,
+        tieneMovimientosEnRama: true,
+      })),
+      ...CATEGORIAS_PROPIAS_MOCK.map((p) => ({
+        ...p,
+        esPropia: true,
+      })),
+    ]);
     mockErrorPropias.set(null);
     vi.clearAllMocks();
 
@@ -605,7 +619,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       // Inicialmente todo plegado: Cremas (10000005) no está en el DOM
       expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeNull();
 
-      // Abrir modal mover para Cremas
+      // Abrir modal mover para Cremas (inicialmente bajo Perfumería 10000002 -> Tiendas 10000001)
       const catCremas = CATEGORIAS_PROPIAS_MOCK.find((c) => c.codCategoria === 10000005)!;
       component.abrirMover(catCremas);
       fixture.detectChanges();
@@ -613,15 +627,42 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       const modalMover = el.querySelector('app-categoria-mover-modal');
       expect(modalMover).toBeTruthy();
 
-      // Simular que el modal emite movido con éxito
-      component.alMoverCategoria(catCremas.codCategoria);
+      // Simular que el servicio recarga las propias con el nuevo sitio de Cremas
+      // (por ejemplo, pasa a colgar de Vivienda 10100 bajo Hogar 10000)
+      const categoriasActualizadas = CATEGORIAS_PROPIAS_MOCK.map((c) =>
+        c.codCategoria === 10000005 ? { ...c, codPadre: 10100 } : c,
+      );
+      mockPropias.set(categoriasActualizadas);
+      mockCategoriasService.todas.set([
+        ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
+          ...c,
+          activo: true,
+          esPropia: false,
+          tieneMovimientosEnRama: true,
+        })),
+        ...categoriasActualizadas.map((p) => ({
+          ...p,
+          esPropia: true,
+        })),
+      ]);
+
+      // Emitir el evento (movido) desde el modal como hace la plantilla
+      const modalMoverDebug = fixture.debugElement.query(By.directive(CategoriaMoverModalComponent));
+      modalMoverDebug.triggerEventHandler('movido', undefined);
       component.cerrarMover();
       fixture.detectChanges();
 
-      // Tras mover, Cremas queda a la vista con sus superiores (Tiendas y Perfumería) desplegados
-      expect(el.querySelector('[data-testid="fila-categoria-10000001"]')).toBeTruthy();
-      expect(el.querySelector('[data-testid="fila-categoria-10000002"]')).toBeTruthy();
+      // Tras mover, Cremas queda a la vista en su nuevo sitio (bajo Hogar 10000 y Vivienda 10100 desplegados)
       expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeTruthy();
+
+      // Los nuevos superiores quedan desplegados
+      expect(component.categoriasDesplegadas().has(10000)).toBe(true);
+      expect(component.categoriasDesplegadas().has(10100)).toBe(true);
+
+      // Y las demás ramas permanecen plegadas
+      expect(component.categoriasDesplegadas().has(10000001)).toBe(false);
+      expect(component.categoriasDesplegadas().has(10000002)).toBe(false);
+      expect(component.categoriasDesplegadas().has(10000004)).toBe(false);
 
       // El modal se cerró
       expect(el.querySelector('app-categoria-mover-modal')).toBeNull();
