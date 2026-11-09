@@ -103,13 +103,13 @@ export class CategoriasComponent implements OnInit {
     const navegacion = this.router.getCurrentNavigation();
     const estado = (navegacion?.extras?.state ??
       (typeof history !== 'undefined' ? history.state : undefined)) as
-      | { codCategoriaCreada?: number; categoriaCreadaCod?: number }
+      | { codCategoriaCreada?: number }
       | undefined;
-    const codCreada = estado?.codCategoriaCreada ?? estado?.categoriaCreadaCod;
+    const codCreada = estado?.codCategoriaCreada;
     if (codCreada) {
       this.desplegarSuperiores(codCreada);
       if (typeof history !== 'undefined' && history.state) {
-        const { codCategoriaCreada: _1, categoriaCreadaCod: _2, ...restoEstado } = history.state;
+        const { codCategoriaCreada: _, ...restoEstado } = history.state;
         history.replaceState(restoEstado, '');
       }
     }
