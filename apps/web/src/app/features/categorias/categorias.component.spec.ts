@@ -628,10 +628,36 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       expect(modalMover).toBeTruthy();
 
       // Simular que el servicio recarga las propias con el nuevo sitio de Cremas
-      // (por ejemplo, pasa a colgar de Vivienda 10100 bajo Hogar 10000)
-      const categoriasActualizadas = CATEGORIAS_PROPIAS_MOCK.map((c) =>
-        c.codCategoria === 10000005 ? { ...c, codPadre: 10100 } : c,
-      );
+      // (pasa a colgar de una nueva rama propia: N1 Deportes 10000006 -> N2 Gimnasio 10000007)
+      const catDeportes: CategoriaPropia = {
+        codCategoria: 10000006,
+        codPadre: null,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        dscCategoria: 'Deportes',
+        orden: 1001,
+        codIcono: 43,
+        activo: true,
+        tieneMovimientosEnRama: true,
+      };
+      const catGimnasio: CategoriaPropia = {
+        codCategoria: 10000007,
+        codPadre: 10000006,
+        tipoMovimiento: 'gasto',
+        nivel: 2,
+        dscCategoria: 'Gimnasio',
+        orden: 1000,
+        codIcono: null,
+        activo: true,
+        tieneMovimientosEnRama: false,
+      };
+      const categoriasActualizadas: CategoriaPropia[] = [
+        ...CATEGORIAS_PROPIAS_MOCK.map((c) =>
+          c.codCategoria === 10000005 ? { ...c, codPadre: 10000007 } : c,
+        ),
+        catDeportes,
+        catGimnasio,
+      ];
       mockPropias.set(categoriasActualizadas);
       mockCategoriasService.todas.set([
         ...CATEGORIAS_SISTEMA_MOCK.map((c) => ({
@@ -648,16 +674,16 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
 
       // Emitir el evento (movido) desde el modal como hace la plantilla
       const modalMoverDebug = fixture.debugElement.query(By.directive(CategoriaMoverModalComponent));
-      modalMoverDebug.triggerEventHandler('movido', undefined);
+      modalMoverDebug.triggerEventHandler('movido', catCremas.codCategoria);
       component.cerrarMover();
       fixture.detectChanges();
 
-      // Tras mover, Cremas queda a la vista en su nuevo sitio (bajo Hogar 10000 y Vivienda 10100 desplegados)
+      // Tras mover, Cremas queda a la vista en su nuevo sitio (bajo Deportes 10000006 y Gimnasio 10000007 desplegados)
       expect(el.querySelector('[data-testid="fila-categoria-10000005"]')).toBeTruthy();
 
       // Los nuevos superiores quedan desplegados
-      expect(component.categoriasDesplegadas().has(10000)).toBe(true);
-      expect(component.categoriasDesplegadas().has(10100)).toBe(true);
+      expect(component.categoriasDesplegadas().has(10000006)).toBe(true);
+      expect(component.categoriasDesplegadas().has(10000007)).toBe(true);
 
       // Y las demás ramas permanecen plegadas
       expect(component.categoriasDesplegadas().has(10000001)).toBe(false);
