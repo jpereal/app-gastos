@@ -460,7 +460,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(component.mostrarBotonVolverArriba()).toBe(false);
     });
 
-    it('aparece con aria-label «Volver arriba» cuando la cabecera sale de pantalla (RF-177, DESIGN.md §13.3)', () => {
+    it('aparece con aria-label «Volver arriba» y fundido de 150ms cuando la cabecera sale de pantalla (RF-177, DESIGN.md §13.3, H-03)', () => {
       component.alCambiarVisibilidadCabecera(false);
       fixture.detectChanges();
 
@@ -470,6 +470,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       ) as HTMLButtonElement;
       expect(btnVolverArriba).toBeTruthy();
       expect(btnVolverArriba.getAttribute('aria-label')).toBe('Volver arriba');
+      expect(btnVolverArriba.classList.contains('animate-fundido-150')).toBe(true);
+      expect(btnVolverArriba.classList.contains('motion-reduce:animate-none')).toBe(true);
       expect(component.mostrarBotonVolverArriba()).toBe(true);
 
       // Desaparece al volver a ver la cabecera

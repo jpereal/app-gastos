@@ -248,13 +248,13 @@ import { ListaComponent } from '../lista/lista.component';
 
       <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, §13.3, RF-037, RF-177) -->
       <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
-        <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207) -->
+        <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207, H-03) -->
         @if (mostrarBotonVolverArriba()) {
           <button
             type="button"
             (click)="volverArriba()"
             aria-label="Volver arriba"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 transition-opacity duration-150 motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
+            class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
             data-testid="btn-volver-arriba"
           >
             <svg
