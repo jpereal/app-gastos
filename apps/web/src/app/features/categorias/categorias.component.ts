@@ -41,7 +41,7 @@ export interface CategoriaFila {
  * - Secciones separadas de Gastos e Ingresos con sus flechas de tipo.
  * - Una sección sin categorías propias no se muestra.
  * - No aparece ninguna categoría del sistema como fila (solo como ruta encima de la raíz propia).
- * - Hijas sangradas 46px debajo de su madre y sin icono.
+ * - Icono del nivel 1 de su rama en todas las filas, ruta encima en los niveles 2 y 3, sin sangrado y con árbol plegable (DESIGN.md §13.8).
  * - Píldora «Desactivada» en surface-container para categorías inactivas.
  * - Menú contextual ⋮ de 44×44px con Renombrar, Mover, Eliminar y Reactivar (si está desactivada).
  * - Botón primario «Crear categoría personalizada».
