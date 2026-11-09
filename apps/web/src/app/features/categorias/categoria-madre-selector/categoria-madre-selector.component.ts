@@ -162,11 +162,12 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
 
   /**
    * Altura de la subrama de la categoría que se crea o mueve (0 si no tiene hijas, 1 si tiene hijas, 2 si tiene nietas).
-   * Si altura > 0, las categorías de nivel 2 no admitirían la rama porque superarían el nivel 3 (RF-187, RN-019).
+   * Si alturaRama >= 2, no se ofrece ningún grupo (nivel 1). Si alturaRama > 0, las categorías de nivel 2
+   * no admitirían la rama porque superarían el nivel 3 (RF-187, RN-019).
    */
   readonly alturaRama = input<number>(0);
 
-  /** Filtro adicional opcional para determinar si una categoría de nivel 2 admite la rama. */
+  /** Filtro adicional opcional para determinar si una categoría de nivel 1 o 2 admite la rama. */
   readonly permiteCategoria = input<((cat: CategoriaElemento | Categoria) => boolean) | null>(null);
 
   /** Deshabilitado mediante propiedad de entrada. */
