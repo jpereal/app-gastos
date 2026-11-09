@@ -127,7 +127,8 @@ y §4.5, y `research.md` de la V3, D-36.
   alguien real. No la simules ni la sustituyas por una medición automatizada.
   No sigas con T224 hasta que te diga que la plantilla está rellena.
 - T224 rehace `plan.md` §8 con evidencias reales.
-- T225 retira del inventario de pendientes solo los siete puntos cerrados.
+- T225 retira del inventario de pendientes solo los seis puntos cerrados. La
+  observación de CE-001 se queda, actualizada, porque se hizo en emulación.
 
 ## Sesión 7 · Hallazgos menores
 

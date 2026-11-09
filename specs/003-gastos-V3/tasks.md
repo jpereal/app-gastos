@@ -276,6 +276,8 @@ ellas.
     - **Edición desde la lista:** Creación de movimiento (`POST /api/movimientos`, HTTP 201), consulta del detalle (`GET /api/movimientos/:codPublico`, HTTP 200) y actualización del movimiento (`PATCH /api/movimientos/:codPublico`, HTTP 200) modificando descripción e importe correctamente.
     - **Refresco de sesión:** `POST /api/auth/refresh` procesa la rotación de token (HTTP 204), emitiendo nuevo par y confirmando la validez con `GET /api/auth/me` (HTTP 200).
 
+  **Validación en la web final (2026-11-09, responsable del proyecto):** las comprobaciones anteriores se hicieron contra la API, con la imagen de la web aún de la sesión 2. Tras reconstruir la composición con `--build` sobre el código de la sesión 5 (`ae7c10a`), la responsable recorrió en `http://localhost:8080` la edición desde la lista y la nueva lógica de la V3, y funciona correctamente.
+
 - [ ] **T222** · Guion y plantilla de la observación de CE-001
   `specs/003-gastos-V3/observacion-ce-001.md` · Req: CE-001 · Dep: T219
   ✓ El documento contiene el guion (qué se le dice a la persona y qué no, desde dónde empieza, cuándo se para el cronómetro) y una plantilla para anotar fecha, dispositivo, navegador, tiempo, si pidió ayuda y dificultades observadas
@@ -291,7 +293,7 @@ ellas.
 
 - [ ] **T225** · Inventario de pendientes actualizado
   `specs/004-gastos-V4/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T224
-  ✓ Salen del inventario, con fecha y tarea, los siete puntos cerrados por la V3 (URL de la API, poda, observación de CE-001, ARIA de la lista, prueba del esquema, EM-006 y EM-019); la nota de alcance de la V3 del inventario queda actualizada
+  ✓ Salen del inventario, con fecha y tarea, los seis puntos cerrados por la V3 (URL de la API, poda, ARIA de la lista, prueba del esquema, EM-006 y EM-019); la observación de CE-001 **no sale**: su fila se actualiza a «hecha en emulación móvil el 2026-11-09 (T223), cumplida en 82 s; pendiente repetirla en un teléfono físico antes de la primera versión publicada»; la nota de alcance de la V3 del inventario queda actualizada
 
 ---
 

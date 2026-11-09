@@ -428,8 +428,9 @@ contrato y ninguna dependencia nueva (`plan.md` de la V3, §1).
 - **T223 la ha hecho una persona**: la plantilla de la observación de CE-001
   está rellena y no se ha sustituido por una medición automatizada
 - `plan.md` §8 se apoya en evidencias reales, principio por principio
-- El inventario de pendientes solo ha retirado los siete puntos que la V3 ha
-  cerrado
+- El inventario de pendientes solo ha retirado los seis puntos que la V3 ha
+  cerrado; la observación de CE-001 sigue en él, actualizada como hecha en
+  emulación y pendiente en un teléfono físico (T225)
 - Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
   pendiente ni desactivada
 - Las imágenes siguen construyendo
