@@ -100,10 +100,11 @@ describe('TokenService (T035, RF-024, D-10)', () => {
   it('exp - iat del token coincide con el Max-Age de la cookie de acceso para 900, 15m y 1h (criterio ✓ EM-030)', () => {
     const valores = ['900', '15m', '1h'];
     for (const valor of valores) {
-      const tokenService = new TokenService(crearConfigPrueba(valor));
+      const config = crearConfigPrueba(valor);
+      const tokenService = new TokenService(config);
       const token = tokenService.firmarAccessToken('user-uuid-1234');
       const payload = tokenService.verificarAccessToken(token);
-      const opcionesCookie = obtenerOpcionesCookieAccess(tokenService.accessTtlMs);
+      const opcionesCookie = obtenerOpcionesCookieAccess(config.accessTtlMs);
       const maxAgeSegundos = (opcionesCookie.maxAge as number) / 1000;
 
       expect(payload.exp - payload.iat).toBe(maxAgeSegundos);

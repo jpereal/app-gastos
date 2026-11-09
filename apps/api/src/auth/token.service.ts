@@ -18,7 +18,7 @@ export interface TokenPayload {
 export class TokenService {
   private readonly secreto: string;
   private readonly accessTtlSegundos: number;
-  public readonly accessTtlMs: number;
+  private readonly accessTtlMs: number;
 
   constructor(
     @Inject(CONFIGURACION_ENTORNO)

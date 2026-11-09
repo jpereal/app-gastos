@@ -38,7 +38,7 @@ class TokenYaRotadoError extends Error {
 @Injectable()
 export class RefreshService {
   private readonly logger = new Logger(RefreshService.name);
-  public readonly refreshTtlMs: number;
+  private readonly refreshTtlMs: number;
 
   constructor(
     private readonly prisma: PrismaService,
