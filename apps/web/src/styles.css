@@ -40,7 +40,7 @@
   }
 }
 
-/* Fundido de 150ms al aparecer el botón de volver arriba (DESIGN.md §13.3, H-03) */
+/* Fundido de 150ms al aparecer el botón de volver arriba (DESIGN.md §13.3, H-03, H-19) */
 @keyframes fundido-entrada {
   from {
     opacity: 0;
@@ -50,6 +50,10 @@
   }
 }
 
-.animate-fundido-150 {
-  animation: fundido-entrada 150ms ease-out;
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-fundido-150 {
+      animation: fundido-entrada 150ms ease-out;
+    }
+  }
 }
