@@ -1535,6 +1535,75 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(opciones).not.toContain('Alimentación');
     });
 
+    it('en edición, al volver sin guardar al tipo con el que estaba guardado el movimiento, recupera la categoría guardada (RF-098, DP-71, HU-3 escenario 11, DESIGN.md §13.10)', async () => {
+      await configurarEdicion();
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+
+      // 1. Inicialmente es gasto con categoría 20100 (Supermercado)
+      expect(componentEdicion.tipoMovimiento()).toBe('gasto');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBe(20100);
+
+      // 2. Se cambia de categoría dentro de gasto (por ejemplo a 20000 Alimentación)
+      componentEdicion.form.controls['codCategoria'].setValue(20000);
+      fixtureEdicion.detectChanges();
+      expect(componentEdicion.form.controls['codCategoria'].value).toBe(20000);
+
+      // 3. Se pasa al otro tipo (ingreso)
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.tipoMovimiento()).toBe('ingreso');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBeNull();
+
+      // 4. Se elige opcionalmente una categoría de ingreso
+      componentEdicion.form.controls['codCategoria'].setValue(500000);
+      fixtureEdicion.detectChanges();
+      expect(componentEdicion.form.controls['codCategoria'].value).toBe(500000);
+
+      // 5. Sin guardar, se vuelve al tipo original (gasto)
+      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]') as HTMLButtonElement;
+      chipGasto.click();
+      fixtureEdicion.detectChanges();
+
+      // Se recupera la categoría guardada originalmente del movimiento (20100), no la modificada (20000) ni la de ingreso (500000)
+      expect(componentEdicion.tipoMovimiento()).toBe('gasto');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBe(20100);
+    });
+
+    it('en edición con categoría guardada desactivada, al cambiar de tipo y volver se recupera y muestra la píldora «Desactivada» (RF-098, RF-099, DP-71, HU-3 escenario 11)', async () => {
+      const movimientoDesactivado: Movimiento = {
+        ...MOVIMIENTO_PRUEBA,
+        codCategoria: 20100,
+        categoria: {
+          ...MOVIMIENTO_PRUEBA.categoria,
+          activa: false,
+        },
+      };
+
+      await configurarEdicion(movimientoDesactivado);
+      const el = fixtureEdicion.nativeElement as HTMLElement;
+
+      expect(el.querySelector('[data-testid="pildora-desactivada"]')).toBeTruthy();
+
+      // Cambiar a ingreso
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]') as HTMLButtonElement;
+      chipIngreso.click();
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.tipoMovimiento()).toBe('ingreso');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBeNull();
+
+      // Volver a gasto
+      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]') as HTMLButtonElement;
+      chipGasto.click();
+      fixtureEdicion.detectChanges();
+
+      expect(componentEdicion.tipoMovimiento()).toBe('gasto');
+      expect(componentEdicion.form.controls['codCategoria'].value).toBe(20100);
+      expect(el.querySelector('[data-testid="pildora-desactivada"]')).toBeTruthy();
+    });
+
     it('en edición no se puede guardar tras cambiar el tipo sin haber seleccionado nueva categoría (RF-098, T178)', async () => {
       await configurarEdicion();
       const el = fixtureEdicion.nativeElement as HTMLElement;

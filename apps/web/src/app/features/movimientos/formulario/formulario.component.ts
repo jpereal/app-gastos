@@ -676,14 +676,22 @@ export class FormularioComponent implements OnInit {
   }
 
   /**
-   * Cambia el tipo de movimiento durante la edición (RF-098, DESIGN.md §12.8).
-   * Al cambiar de tipo se vacían los selectores de categoría y se pasa al árbol del otro tipo.
+   * Cambia el tipo de movimiento durante la edición (RF-098, DP-71, DESIGN.md §12.8, §13.10).
+   * Al pasar al otro tipo se vacía la categoría y se pasa al árbol del nuevo tipo.
+   * Si, sin guardar, se vuelve al tipo con el que estaba guardado el movimiento, se recupera
+   * la categoría que tenía guardada originalmente (no la elegida antes del cambio).
    */
   cambiarTipo(nuevoTipo: TipoMovimiento): void {
     if (this.modo() !== 'edicion') return;
     if (this.tipoMovimiento() === nuevoTipo) return;
     this.tipoMovimiento.set(nuevoTipo);
-    this.form.controls['codCategoria'].setValue(null);
+
+    const movGuardado = this.movimientoActual();
+    if (movGuardado && nuevoTipo === movGuardado.tipoMovimiento) {
+      this.form.controls['codCategoria'].setValue(movGuardado.codCategoria);
+    } else {
+      this.form.controls['codCategoria'].setValue(null);
+    }
     this.form.controls['codCategoria'].markAsUntouched();
   }
 
