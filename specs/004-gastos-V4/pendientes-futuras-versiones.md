@@ -10,18 +10,25 @@ apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
 de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 `plan.md` §5, apartado 4; alcance de la V3; el fichero pasa de
-`specs/003-gastos-V3/` a `specs/004-gastos-V4/`)
+`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223)
 
 > **Ubicación.** Hasta el 2026-11-05 este inventario estuvo en
 > `specs/003-gastos-V3/`, y los documentos de la V1 y la V2 lo citan con esa
 > ruta. Vive en la carpeta de la versión siguiente a la que se construye.
 
-> **Alcance de la V3 (2026-11-05).** Entran en la V3, y salen de este inventario
-> cuando se cierren, siete puntos: la URL de la API fijada en el frontend, la
-> poda de utillaje en la imagen de la API, la observación humana de CE-001, la
-> estructura ARIA de la lista agrupada por día y la prueba intermitente de
-> reconstrucción del esquema (apartado 2), más EM-006 y EM-019 (apartado 5). Se
-> consideraron y **se aplazan de nuevo** la instalación como aplicación
+> **Cierre de la V3 (2026-11-09, T225).** Salen del inventario, con fecha y
+> tarea, los seis puntos cerrados por la V3:
+> - **URL de la API fijada en el frontend:** cerrada el 2026-11-07 (T198, D-29, DP-55).
+> - **Poda de utillaje en la imagen de la API:** cerrada el 2026-11-09 (T221, D-31, DP-57).
+> - **Estructura ARIA de la lista agrupada por día:** cerrada el 2026-11-08 (T209, D-34, DP-59).
+> - **Prueba intermitente de reconstrucción del esquema:** cerrada el 2026-11-07 (T193, D-32, DP-60).
+> - **EM-006 (configuración inyectable):** cerrada el 2026-11-07 (T195–T197, D-33, DP-61).
+> - **EM-019 (`vitest.config.ts` sin uso):** cerrada el 2026-11-07 (T194, DP-62).
+>
+> La **observación de CE-001 no sale**: su fila se actualiza a «hecha en
+> emulación móvil el 2026-11-09 (T223), cumplida en 82 s; pendiente repetirla en
+> un teléfono físico antes de la primera versión publicada».
+> Se consideraron y **se aplazan de nuevo** la instalación como aplicación
 > (apartado 1) y las sondas de salud (apartado 2). Detalle en
 > `specs/003-gastos-V3/decisiones-previas.md`.
 
@@ -76,16 +83,12 @@ Procedente de `plan.md` §13 y de `research.md`.
 | Deuda | Situación | Cuándo revisarla según la V1 | Fuente |
 |---|---|---|---|
 | Angular 21 fuera de soporte activo | Solo parches de seguridad desde junio de 2026, hasta junio de 2027. La migración a la 22 es `ng update`, sin cambio de arquitectura, y trae Signal Forms y Angular ARIA estables. `AGENTS.md` prohíbe hoy la actualización. La revisión prevista «antes de abrir la V2» se hizo el 2026-10-31: se mantiene la 21 durante la V2, que no se publica (DP-33) | **Antes de publicar la aplicación o al acercarse junio de 2027**, lo que ocurra antes | `specs/002-gastos-V2/research.md` D-11 (Revisión V2), `specs/002-gastos-V2/decisiones-previas.md` DP-33, `specs/002-gastos-V2/plan.md` §13 |
-| URL de la API fijada en el frontend | `API_BASE_URL` devuelve `'http://localhost:3000/api'`; la compilación estática servida por nginx no la recibe por entorno (H-12) | Antes de desplegar fuera del entorno local / V2 | `plan.md` §13 |
 | Sonda de salud | Se corrige en la V1 (EM-039, bloque 3): `/api/health` pasa a ser sonda de vida y `/api/health/ready` de disponibilidad, con `503` si la base falla. Queda pendiente configurarlas en el orquestador (vida para reinicios, disponibilidad para tráfico). Considerada para la V3 y aplazada de nuevo el 2026-11-05: sin despliegue no hay orquestador que las consulte. La disponibilidad solo hace `SELECT 1` y no detecta una base sin migrar (EM-024) | Junto con la estrategia de despliegue en Kubernetes y EM-024 | `plan.md` §13, `soluciones-EM-bloque-3.md` |
-| Poda de utillaje en la imagen de la API | El `Dockerfile` elimina a mano `prisma`, `typescript` y `@prisma/engines` tras `pnpm deploy --prod` (N-01) | Mantener la poda o migrar a empaquetado aislado en V2 | `plan.md` §13 |
 | Reset de la rama de desarrollo de Neon | La V2 cambia el esquema y rehace el catálogo con migraciones escritas para una base sin movimientos (DP-48 de la V2). En local se limpia con un `prisma migrate reset`; la rama de desarrollo de Neon sigue con el esquema de la V1 y necesitará el mismo reset, con confirmación expresa, antes de aplicarle las migraciones de la V2. Borra también los usuarios de prueba | Antes de desplegar la V2 o posterior sobre Neon. Previsto para la V3, no entra porque la V3 no se despliega (DP-53 de la V3) | `specs/002-gastos-V2/decisiones-previas.md` DP-48 |
 | Principio de conservación de datos en las migraciones | La constitución exige migraciones versionadas (Principio VII), pero no que conserven los datos existentes. La V2 lo descarta a propósito: sus migraciones 13 y 16 fallan si hay movimientos y la base local se limpia con un reset (D-27), porque no hay usuarios reales. Revisada la constitución el 2026-10-31 (1.1.0), se decide no enmendarla todavía y plantear entonces un principio nuevo, del tipo «una migración nunca destruye ni reasigna datos de usuario sin una decisión expresa», que sería una versión MENOR | **Antes de la primera versión publicada**, junto con el reset de Neon y EM-024 | `specs/constitution.md` 1.1.0, `specs/002-gastos-V2/research.md` D-27 |
 | Separar lo genérico de lo específico en el flujo de agentes | El flujo constructor-revisor (`flujo-desarrollo/README.md`) lleva escritas dentro del script `revisar.mjs` y de las skills de `.agents/skills/` y `.claude/skills/` las fases, los rangos de tareas, los puntos de control y las rutas de la V2. Para reutilizarlo en otra versión o en otro proyecto hay que cambiarlos en varios sitios a la vez. Decidido el 2026-11-01: la V2 se desarrolla entera con el flujo tal como está y, si funciona, se extrae lo específico a un fichero de configuración que lean el script y las skills, para que lo genérico se reutilice sin tocarlo. Se hace después de probarlo, cuando se sepa qué cambia de verdad entre usos. Junto con esto, decidir si el utillaje del flujo pasa a versionarse en git, que hoy está ignorado. **Hecho el 2026-11-03:** el utillaje se versiona (`2bb7d78`), salvo los informes del revisor, que se quedan en local (el registro de menores sí se versiona), y se separa en tres capas, genérica, del proyecto y de la versión, con `flujo-desarrollo/flujo.config.json` y `flujo-desarrollo/versiones/V2/` (README del flujo 0.8.0). Para la V3 basta con crear `versiones/V3/` y cambiar la versión activa | **Hecho** antes de empezar la V3 | `flujo-desarrollo/README.md` §1, §12 y §14 |
 | Copiar los iconos de una biblioteca libre en lugar de dibujarlos | Los iconos de la V1 tienen el estilo de las bibliotecas libres de iconos de contorno (licencias MIT o ISC). En la V2 hay que dibujar 7 iconos de gasto, 8 de ingreso y 12 genéricos (`DESIGN.md` §10). Copiar el SVG de una de esas bibliotecas a la constante del frontend ahorraría ese trabajo sin añadir ninguna dependencia; solo exige conservar el aviso de licencia en el repositorio y adaptar el trazo a 1,75 px | En una próxima versión, al revisar o ampliar la iconografía | Propuesta del 2026-10-31, durante la V2 |
-| Observación humana de CE-001 | CE-001 pide que una persona sin cuenta previa registre su primer movimiento en menos de 2 minutos desde la presentación, sin ayuda externa. En la V2 solo se midió con un recorrido automatizado (1,0 s, T188), que no acredita la parte humana. Decidido el 2026-11-02 aceptarlo con reserva, porque la V2 no se publica (S-06) y no hay personas usuarias reales | **Antes de la primera versión publicada**: observar al menos a una persona que no conozca la aplicación y registrar tiempo y condiciones | `specs/002-gastos-V2/tasks.md` T188 |
-| Estructura ARIA de la lista agrupada por día | La lista de movimientos conserva de la V1 un contenedor `role="feed"` cuyos hijos directos eran los `<article>` de cada movimiento. T151 mete entre ellos un `<section>` por día, con su cabecera, así que el feed ya no tiene los artículos como hijos directos, que es lo que pide ese patrón ARIA. Además, su `aria-busy` está fijo en `"false"` aunque la lista cargue bloques de forma continua. Un lector de pantalla puede navegar mal entre movimientos y no avisa de la carga (S-07, RF-069). Lo detectó el 2026-11-03 la revisión de la fase 10 hecha para probar el flujo de agentes, con la V2 ya cerrada; no entra en su registro de menores. La solución sin alcance nuevo es quitar el `role="feed"`, que ninguna tarea pide, y dejar las secciones con su `<h3>`; la otra es mantenerlo con una estructura que el patrón admita y ligar `aria-busy` a la carga | **En la V3**, al tocar la lista de movimientos o en su revisión de accesibilidad | `apps/web/src/app/features/movimientos/lista/lista.component.ts:236-247`, `specs/002-gastos-V2/tasks.md` T151 |
-| Prueba intermitente de reconstrucción del esquema | El `beforeAll` de `apps/api/test/esquema.spec.ts` crea una base vacía, aplica las 21 migraciones con `npx prisma migrate deploy` y siembra con `npx ts-node`. Con la suite de la API entera corriendo en paralelo, a veces agota su límite de 90 s: el 2026-11-04 tardó 97,6 s, el comando acabó con código 1 y sus 31 pruebas de normas de la base se omitieron; en la segunda pasada, sin cambios, pasaron las 556. Es lo mismo que se vio en el bloque 1 de la sesión 12 de la V2, entonces atribuido a la carga de la máquina. Importa porque la autocomprobación tiene que dar siempre el mismo resultado, y más si el script la usa como corte antes de revisar (mejora 2 del README del flujo, §15). Lo detectó la revisión de control T154 lanzada para probar la medición del flujo, con la V2 ya cerrada. Solución propuesta: que esa preparación no compita con las demás suites de integración, por ejemplo ejecutándola sin concurrencia; si solo se sube el límite, medir antes cuánto tarda con la suite entera | **Al empezar la V3**, antes de aplicar la mejora 2 del flujo | `apps/api/test/esquema.spec.ts:30-60`, `specs/002-gastos-V2/tasks.md` T122, `flujo-desarrollo/README.md` §15 |
+| Observación humana de CE-001 | CE-001 pide que una persona sin cuenta previa registre su primer movimiento en menos de 2 minutos desde la presentación, sin ayuda externa. Hecha en emulación móvil el 2026-11-09 (T223), cumplida en 82 s; pendiente repetirla en un teléfono físico antes de la primera versión publicada | **Antes de la primera versión publicada**: repetir la observación en un teléfono físico | `specs/003-gastos-V3/observacion-ce-001.md`, `specs/003-gastos-V3/tasks.md` T223 |
 | Servicio `db` duplicado en la composición completa | `docker-compose.completo.yml` (V3, T201) no reutiliza el servicio `db` de `docker-compose.yml`: copia su definición, con el mismo `container_name` y el mismo volumen `postgres_data`. Los datos son los mismos, pero un cambio en la base de `docker-compose.yml` (imagen, variables, volumen) hay que repetirlo a mano en la otra. Además, como la copia no publica el puerto, las dos composiciones no pueden estar levantadas a la vez y hay que alternarlas (README). Solución propuesta: que la composición completa herede el servicio con `extends` (o `include`) en lugar de copiarlo. Lo detectó la persona responsable el 2026-11-08, al repasar la sesión 2 de la V3 | **En la V4**, o antes si cambia la definición de la base en `docker-compose.yml` | `docker-compose.completo.yml`, `specs/003-gastos-V3/research.md` D-30, `specs/003-gastos-V3/tasks.md` T201 |
 | Estrategia de despliegue en Kubernetes | Las decisiones ya lo contemplan: sesión sin estado, configuración por entorno, nada en disco | Cuando haya necesidad real de desplegar | `plan.md` §11, `research.md` decisiones aplazadas |
 | Limpieza periódica de `refresh_token` | Los tokens caducados, usados o revocados no se borran nunca y la tabla crece despacio, sin efecto en el rendimiento con el volumen de la V1. Decidido el 2026-10-27 tratarlo como deuda técnica, no como funcionalidad: `data-model.md` §5.4 pasa a describirla en futuro y queda anotada en el anexo A.5 de `plan.md`. Implementarla exige un proceso programado (`@nestjs/schedule` u otro mecanismo, dependencia nueva) que se coordine entre réplicas | Antes de abrir el sistema al público, o junto con el primer proceso programado del proyecto (por ejemplo, el de los recurrentes) | `errores_&_mejorasV1.md` EM-022, `soluciones-EM-bloque-5.md` |
@@ -126,11 +129,7 @@ decisión de especificación.
   - **EM-017**: los DTO usan la constante compartida y una prueba vigila la
     tabla. La ruta `/sexos` se aplazó, y quedó sin objeto el 2026-10-31 al
     eliminarse el sexo de la aplicación en la V2 (DP-51).
-- **Aplazados** por la responsable: EM-006 (configuración inyectable), EM-019
-  (`vitest.config.ts` sin uso) y EM-024 (procedimiento de migración y siembra en
-  despliegue). Se descartaron para la V1 el 2026-10-27, se aplazaron a la V2 el
-  2026-10-29 y salieron de la V2 el 2026-10-31. Su descripción y lo que hará
-  falta para cerrarlos están en el apartado 5.
+- **Cerrados en la V3:** EM-006 (configuración inyectable, T195–T197) y EM-019 (`vitest.config.ts` sin uso, T194). Sigue **aplazado** por la responsable EM-024 (procedimiento de migración y siembra en despliegue, ver apartado 5).
 - **Errata en `plan.md` §5:** la nota sobre la paginación remitía al «apartado
   12», pero la deuda está en el §13. **Hecho el 2026-11-05:** corregida la
   referencia en `specs/001-gastos-V1/plan.md`.
@@ -148,53 +147,13 @@ Procedían de `specs/002-gastos-V2/deuda-heredada-V1.md`, eliminado el
 2026-10-31: este apartado es ahora su referencia única. El quinto punto de aquel
 documento, **BU-004** (identificador numérico en la URL del detalle), sí entra
 en la V2: lo resuelven DP-45 y RF-136, con el cursor de paginación de DP-25.
+EM-006 (configuración inyectable) y EM-019 (`vitest.config.ts` sin uso) salieron
+del inventario al cerrarse en la V3 el 2026-11-07 (T195–T197 y T194).
 
 | ID | Tipo | Sev. | Hallazgo | Por qué no bloquea | Cuándo abordarlo |
 |---|---|---|---|---|---|
-| EM-006 | Diseño | Baja | La configuración validada no se reutiliza | No produce ningún fallo: la validación ocurre antes de crear los servicios | Cuando la configuración por entorno se complique, o al tocar la sesión por otro motivo |
-| EM-019 | Hueco | Baja | `apps/web/vitest.config.ts` sin uso | No tiene efecto: solo confunde a quien lo lea | En la primera tarea que toque las pruebas de la web |
 | EM-024 | Doc | Media | No hay procedimiento para migrar y sembrar un entorno desplegado | La aplicación solo se ejecuta en local, donde el README cubre migración y siembra | **Antes del primer despliegue fuera del entorno local** |
 | BU-001 | Estilo | Media | Los desplegables y calendarios son nativos y no siguen `DESIGN.md` | Es cosmético: los controles funcionan | Cuanto antes: cada pantalla nueva con selectores o fechas encarece el cambio |
-
-### EM-006 · La configuración validada no se reutiliza
-
-- **Dónde:** `apps/api/src/config/env.ts` (`validarEntorno`), `apps/api/src/main.ts`
-  y cuatro ficheros que siguen leyendo `process.env` por su cuenta:
-  `auth/cookies.ts` (duraciones de los tokens), `auth/token.service.ts`
-  (`JWT_SECRET` y `JWT_ACCESS_TTL`, con una comprobación repetida del secreto),
-  `auth/refresh.service.ts` (`JWT_REFRESH_TTL`) y `catalogos/cache.ts`
-  (`CATALOGOS_MAX_AGE` y `NODE_ENV`).
-- **Rastro en la V1:** `plan.md`, anexo A.6; Anexo A de `tasks.md`.
-- **Por qué se aplaza:** no hay requisito que lo pida (sería refactorizar), no
-  falla porque la API valida el entorno antes de crear ningún servicio, y toca
-  la parte más delicada del sistema, la sesión y las cookies.
-- **Riesgo:** al añadir o cambiar una variable hay que acordarse de tocar varios
-  ficheros; un olvido podría hacer que un servicio interprete el valor de otra
-  forma, como ya ocurrió con EM-030.
-- **Qué hará falta:** una tarea propia de deuda técnica; registrar la
-  configuración validada como proveedor inyectable de Nest; que los cuatro
-  ficheros la reciban; y quitar las comprobaciones duplicadas.
-- **Criterio ✓ propuesto:** ningún fichero de `apps/api/src` fuera de `config/` y
-  `main.ts` lee `process.env`, y las pruebas de sesión y de `env.spec.ts` siguen
-  pasando sin bajar en número.
-
-### EM-019 · `apps/web/vitest.config.ts` sin uso
-
-- **Dónde:** `apps/web/vitest.config.ts`, creado en `508c4b5` (T012), y el
-  objetivo `test` de `apps/web/angular.json`.
-- **Situación:** `ng test` usa el builder `@angular/build:unit-test`, que solo
-  carga un `vitest.config.ts` externo si se indica con `runnerConfig`.
-  `angular.json` no lo hace, así que el fichero no tiene efecto (confirmado en la
-  revisión de la V1).
-- **Por qué se aplaza:** las pruebas de la web funcionan (228 en 27 ficheros al
-  cierre de la V1); el único coste es la confusión.
-- **Riesgo:** alguien cambia ese fichero, no ve ningún efecto y pierde tiempo.
-- **Qué hará falta:** borrarlo (opción por defecto) o enlazarlo con
-  `runnerConfig` si hace falta una configuración que el builder no ofrezca. Si se
-  enlaza, revisar que no cambie el entorno de las pruebas.
-- **Criterio ✓ propuesto:** ningún fichero de configuración de pruebas de la web
-  queda sin efecto, y `pnpm --filter web test` ejecuta el mismo número de
-  pruebas antes y después.
 
 ### EM-024 · No hay procedimiento para migrar y sembrar un entorno desplegado
 
