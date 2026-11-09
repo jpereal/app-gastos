@@ -1,11 +1,11 @@
 # Especificación funcional — App de Control de Gastos, V3
 
 **Feature:** `003-gastos-v3`
-**Versión:** 3.0.0
+**Versión:** 3.1.0
 **Fecha:** 2026-11-05
 **Estado:** borrador, pendiente de revisión por la responsable del proyecto
 **Base:** `specs/002-gastos-V2/spec.md` v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-52 a DP-70)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-52 a DP-71)
 
 > **Documento de cambios.** Este documento recoge **solo lo que la V3 cambia**
 > respecto a la V2 (DP-70). Se lee así:
@@ -66,6 +66,9 @@ aceptación a tres de ellas, numerados a continuación de los de la V2.
    cancelo, **entonces** vuelvo a la pantalla principal.
 10. **Dado** que estoy editando un movimiento, **cuando** recargo la página,
     **entonces** sigo en la edición de ese mismo movimiento.
+11. **Dado** que estoy editando un gasto y lo he cambiado a ingreso sin
+    guardar, **cuando** vuelvo a ponerlo como gasto, **entonces** veo de nuevo
+    la categoría que tenía guardada.
 
 ### HU-4 · Encontrar un movimiento entre muchos — **P2**
 
@@ -107,6 +110,7 @@ Se agrupan por los apartados del `spec.md` de la V2 a los que pertenecen.
 
 | ID | Requisito | Origen |
 |---|---|---|
+| **RF-098** | La edición DEBE permitir cambiar el tipo del movimiento. Al cambiarlo, la categoría DEBE descartarse y no DEBE poder guardarse hasta elegir una del árbol del nuevo tipo. Si, sin haber guardado, se vuelve al tipo con el que estaba guardado el movimiento, DEBE recuperarse y mostrarse la categoría que tenía guardada, aunque antes del cambio se hubiera elegido otra; si está desactivada, se aplica **RF-099**. | Se modifica · DP-71 |
 | **RF-180** | La opción de editar del menú de acciones (**RF-060**) DEBE abrir el movimiento directamente en edición, sin pasar por el modo consulta. Se ofrece también si su categoría está desactivada (**RF-099**). La edición DEBE tener una dirección propia, con el mismo identificador que el detalle (**RF-136**): recargar la página o abrir esa dirección directamente DEBE mostrar el movimiento en edición a su titular, y responder como si no existiera en cualquier otro caso (**RF-097**). | Nuevo · DP-63 |
 | **RF-181** | Guardar una edición DEBE volver siempre a la pantalla principal, aplicando **RF-066**. Cancelarla DEBE volver a la vista de detalle en modo consulta si la edición se abrió desde ella, y a la pantalla principal en cualquier otro caso: abierta desde la lista, desde su dirección directamente o tras recargar la página. | Nuevo · DP-63 |
 
@@ -158,6 +162,7 @@ Se añaden a los de la V2.
 |---|---|
 | Se elige «Editar» en el menú de un movimiento con la categoría desactivada | Se abre en edición conservando la categoría mientras no se cambie (**RF-180**, **RF-099**). |
 | Se edita desde la lista teniendo filtros aplicados y se guarda | Se vuelve a la pantalla principal con la lista recargada y sin filtros (**RF-181**, **RF-066**). |
+| En una edición sin guardar se cambia la categoría, se pasa al otro tipo y se vuelve al original | Se muestra la categoría guardada del movimiento, no la elegida antes del cambio (**RF-098**). |
 | Se recarga la página durante una edición y después se cancela | Se vuelve a la pantalla principal (**RF-181**). |
 | Se abre la dirección de edición de un movimiento de otra persona o inexistente | Se responde como si no existiera (**RF-180**, **RF-097**). |
 | Se vuelve al inicio con varios bloques cargados y se baja de nuevo | Los bloques ya cargados siguen ahí y no se vuelven a pedir (**RF-178**). |
@@ -224,7 +229,7 @@ Conforme al **Principio IX**, la tabla completa de exclusiones es la del
 
 | Historia | Requisitos de la V3 |
 |---|---|
-| HU-3 · Consultar y corregir un movimiento | RF-180, RF-181 |
+| HU-3 · Consultar y corregir un movimiento | RF-098, RF-180, RF-181 |
 | HU-4 · Encontrar un movimiento | RF-060, RF-177 a RF-179 |
 | HU-6 · Categorías propias | RF-155, RF-161, RF-183 a RF-187 |
 | Transversal a todas | RF-182, RN-023 |

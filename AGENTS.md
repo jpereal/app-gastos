@@ -104,7 +104,7 @@ hace.
 | `spec.md` | V3, sobre la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V3; para lo que no cambia, la V2 |
 | `plan.md` | V3, sobre la V2 | Para saber dónde va cada cosa y con qué tecnología |
 | `research.md` | V2 (D-01 a D-28) y V3 (D-29 a D-36) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V3 (DP-52 a DP-70) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `decisiones-previas.md` | V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
 | `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. La V3 no la cambia |
 | `contracts/openapi.yaml` | V2 | Para cualquier endpoint. Es el contrato, no una sugerencia. La V3 no lo cambia |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |

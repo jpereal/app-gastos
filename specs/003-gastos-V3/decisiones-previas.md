@@ -15,7 +15,7 @@ técnicos de la V3
 > `research.md`. Hasta entonces no se implementa nada a partir de aquí
 > (Principio VIII).
 >
-> Las decisiones continúan la numeración de la V2 (DP-52 a DP-70). Las
+> Las decisiones continúan la numeración de la V2 (DP-52 a DP-71). Las
 > cuestiones abiertas del análisis (`CA-V3-01` a `CA-V3-19`) se resolvieron el
 > 2026-11-05; cada decisión cita la cuestión de la que sale.
 
@@ -49,6 +49,7 @@ con usuarios.
 | M-5 | Cabecera de «Nueva categoría» con el estilo del resto | DP-67 |
 | M-6 | Árbol plegable en «Mis categorías» | DP-68 |
 | M-7 | Una sola × en el buscador de la lista | DP-69 |
+| M-8 | Recuperar la categoría al volver al tipo original en la edición. Añadida el 2026-11-09, durante la sesión 6 | DP-71 |
 
 ### 1.3 Considerado y aplazado
 
@@ -243,6 +244,20 @@ Ambos vuelven a `pendientes-futuras-versiones.md`.
   Edge añaden a los campos `type="search"` y se conserva la de la aplicación.
   El campo sigue siendo `type="search"`, que da la tecla «Buscar» del teclado
   móvil.
+- **DP-71 · Recuperar la categoría al volver al tipo original.** Detectado por
+  la responsable el 2026-11-09, al probar la aplicación junto a la observación
+  de CE-001 (T223). Hoy, en la edición, cada cambio de tipo descarta la
+  categoría (RF-098), también al volver al tipo con el que estaba guardado el
+  movimiento, y la persona tiene que elegirla de nuevo.
+  - **Decisión:** al pasar al otro tipo la categoría se sigue descartando,
+    pero si, sin guardar, se vuelve al tipo guardado, se recupera la categoría
+    **que tenía guardada el movimiento**, no la última elegida antes del
+    cambio.
+  - Si esa categoría está desactivada, se recupera igual y se aplica RF-099.
+  - Sin cambios en el API ni en la base: es estado del formulario.
+  - **Alcance:** entra en la V3 como corrección de la sesión de menores
+    (M-15 del registro), en el commit de la tarea que implementó RF-098 en la
+    V2 (T178), con sus pruebas. No genera tarea nueva.
 
 ---
 
@@ -257,6 +272,7 @@ Ambos vuelven a `pendientes-futuras-versiones.md`.
 | RF-155, RF-156, RF-161, `DESIGN.md` §8 (deshabilitado visible), §12.11 | Madre en dos selectores, también al mover | DP-66 |
 | `DESIGN.md` §12.11 | Cabecera del formulario de alta | DP-67 |
 | RF-151, `DESIGN.md` §12.11 | Árbol plegable, ruta, icono y sin sangrado | DP-68 |
+| RF-098, `DESIGN.md` §12.8 | Al volver al tipo guardado se recupera la categoría guardada | DP-71 |
 | CE-001 | Se acredita con observación humana | DP-58 |
 | RF-069, S-07 | Sin `role="feed"` | DP-59 |
 | `plan.md` §11 y §13, `research.md` N-01 | URL de la API, composición local y poda | DP-55, DP-56, DP-57 |

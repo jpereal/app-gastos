@@ -1,6 +1,6 @@
 ---
 name: Nordic Warmth Personal Finance
-version: 2.1.0
+version: 2.2.0
 colors:
   surface: '#fdf8f6'
   surface-dim: '#ddd9d7'
@@ -146,6 +146,9 @@ spacing:
 > **Este fichero es vinculante.** Los valores de aquí son los que se
 > implementan. Si una pantalla exportada de Stitch contradice algo de este
 > documento, manda este documento.
+>
+> **Versión 2.2.0.** Añade el §13.10: al volver al tipo guardado en la edición
+> se recupera la categoría guardada (DP-71).
 >
 > **Versión 2.1.0.** Añade el §13 con los cambios de la V3, pendientes de
 > implementar: denominación de los niveles (Grupo, Categoría, Subcategoría),
@@ -1036,3 +1039,12 @@ sistema» y «Las hijas de una categoría propia» del §12.11 (RF-183 a RF-186)
 
 Sin cambio visual. Se retira `role="feed"` del contenedor (`research.md` D-34),
 y cada día sigue siendo una sección con su encabezado (§12.4).
+
+### 13.10 · Cambio de tipo en la edición
+
+Completa el punto «En edición» del §12.8 (RF-098, DP-71). Al pasar al otro tipo,
+los selectores de categoría se siguen vaciando y muestran el árbol de ese tipo.
+Si, sin guardar, se vuelve al tipo con el que estaba guardado el movimiento, los
+selectores vuelven a mostrar **la categoría guardada**, con sus niveles, como al
+abrir la edición, y con la etiqueta «Desactivada» si lo está (§12.10). No hay
+aviso ni animación: los selectores aparecen rellenos sin más.
