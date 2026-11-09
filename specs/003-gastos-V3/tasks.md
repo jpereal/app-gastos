@@ -245,19 +245,21 @@ ellas.
   `apps/web/` · Req: CE-005, Principio VI · Dep: T219
   ✓ Medido en navegador real a 360 y 1280 px: menú con Editar, botón de volver arriba junto al de alta, los dos selectores de madre en el alta y en «Mover», y el árbol plegado y desplegado; todos los controles de al menos 44×44, sin desbordamiento horizontal; constancia anotada debajo de esta tarea
 
-  **Constancia de medición con navegador real (2026-11-08):**
+  **Constancia de medición con navegador real (2026-11-08, completada el 2026-11-09 tras revisión F19):**
   - **Entorno y método:** Microsoft Edge headless 157.0.4341.42 (Chromium Blink) en Windows, con automatización CDP nativa sobre WebSocket (`Emulation.setDeviceMetricsOverride`, `Page.navigate`, `Runtime.evaluate`). Aplicación web compilada en producción (`apps/web/dist/web/browser`), servida en `http://127.0.0.1:4205`. Mediciones reales de `getBoundingClientRect()` y comprobación de desbordamiento horizontal mediante `document.documentElement.scrollWidth <= document.documentElement.clientWidth`.
   - **Medición a 360×800 px (Móvil):**
     - Pantalla `/movimientos`: `clientWidth=360px`, `scrollWidth=360px`, desbordamiento horizontal: no.
     - Menú contextual de lista: botón disparador ⋮ de 44×44 px (`w-11 h-11`); opción «Editar» de 160×44 px (`min-h-[44px]`, táctil con cursor y dedo).
-    - Botón «Volver arriba»: 44×44 px (`w-11 h-11`), margen derecho e inferior seguros, contenido dentro de pantalla (`dentroDePantalla=true`), sin desbordamiento.
+    - Clúster flotante de acciones: botón flotante «Alta (+/×)» de 56×56 px y botón «Volver arriba» de 44×44 px (`w-11 h-11`), ambos visibles dentro de pantalla; «Volver arriba» queda ubicado inmediatamente encima de «Alta» con una separación vertical de 12 px (`mb-3`), compartiendo el margen derecho inferior sin solapamiento ni desbordamiento.
     - Alta de categoría (`/categorias/nueva`): `clientWidth=360px`, `scrollWidth=360px`, desbordamiento horizontal: no. Selector «Grupo padre» (N1) de 320×48 px (`h-12`, área táctil >= 44 px); al elegir grupo, selector «Categoría padre» (N2) de 320×48 px (`h-12`).
-    - Modal «Mover»: `max-w-[400px]` con selectores en dos pasos (`h-12`) y botones de 48 px (`min-h-[44px]`).
-    - «Mis categorías» (`/categorias`): `clientWidth=360px`, `scrollWidth=360px`, desbordamiento horizontal: no. Botón chevron de pliegue/despliegue de 44×44 px (`w-11 h-11`); botón ⋮ de 44×44 px. Al desplegar: sin sangrado (`pl-0`), ruta de superiores visible y `scrollWidth=360px` sin desbordamiento.
+    - «Mis categorías» (`/categorias`): `clientWidth=360px`, `scrollWidth=360px`, desbordamiento horizontal: no. Árbol plegado: botón chevron de pliegue/despliegue de 44×44 px (`w-11 h-11`); botón ⋮ de acciones de 44×44 px. Árbol desplegado: `scrollWidth=360px <= clientWidth=360px`, desbordamiento horizontal: no, sin sangrado (`pl-0`), ruta de superiores visible.
+    - Modal «Mover»: `clientWidth=360px`, `scrollWidth=360px`, desbordamiento horizontal: no. Diálogo modal centrado de 320×372 px (`max-w-[400px]`, `w-full`). Selector «Grupo padre» (en mover) de 272×48 px (`h-12`); al seleccionar grupo, selector «Categoría padre» (en mover) de 272×48 px (`h-12`). Botón secundario «Cancelar» de 272×48 px (`min-h-[44px]`) y botón primario «Mover» de 272×48 px (`min-h-[44px]`). Todos los objetivos táctiles superan o igualan los 44×44 px.
   - **Medición a 1280×800 px (Escritorio):**
-    - Pantalla `/movimientos`: `clientWidth=1265px` (1280 px con barra de scroll), `scrollWidth=1265px`, desbordamiento horizontal: no. Contenedor centrado (`max-w-md` / `max-w-[480px]`). Botón disparador ⋮ (44×44 px), «Editar» (160×44 px), «Volver arriba» (44×44 px).
-    - Alta de categoría (`/categorias/nueva`): `clientWidth=1265px`, `scrollWidth=1265px`, desbordamiento horizontal: no. Selectores de madre en dos pasos de 440×48 px.
-    - «Mis categorías» (`/categorias`): `clientWidth=1280px`, `scrollWidth=1280px`, desbordamiento horizontal: no. Chevron (44×44 px) y botón ⋮ (44×44 px).
+    - Pantalla `/movimientos`: `clientWidth=1265px` (1280 px con barra de scroll vertical), `scrollWidth=1265px`, desbordamiento horizontal: no. Contenedor centrado (`max-w-md` / `max-w-[480px]`). Botón disparador ⋮ (44×44 px), «Editar» (160×44 px).
+    - Clúster flotante de acciones: botón flotante «Alta (+/×)» de 56×56 px y botón «Volver arriba» de 44×44 px, ambos visibles dentro de pantalla; «Volver arriba» ubicado inmediatamente encima de «Alta» con separación vertical de 12 px (`mb-3`), en la esquina inferior derecha.
+    - Alta de categoría (`/categorias/nueva`): `clientWidth=1265px`, `scrollWidth=1265px`, desbordamiento horizontal: no. Selectores de madre en dos pasos de 440×48 px (Grupo padre y Categoría padre, `h-12`).
+    - «Mis categorías» (`/categorias`): `clientWidth=1280px`, `scrollWidth=1280px`, desbordamiento horizontal: no. Árbol plegado: chevron de 44×44 px y botón ⋮ de 44×44 px. Árbol desplegado: `scrollWidth=1280px <= clientWidth=1280px`, desbordamiento horizontal: no, sin sangrado (`pl-0`).
+    - Modal «Mover»: `clientWidth=1280px`, `scrollWidth=1280px`, desbordamiento horizontal: no. Diálogo modal acotado a 400×372 px (`max-w-[400px]`). Selector «Grupo padre» (en mover) de 352×48 px; selector «Categoría padre» (en mover) de 352×48 px. Botón secundario «Cancelar» de 352×48 px (`min-h-[44px]`) y botón primario «Mover» de 352×48 px (`min-h-[44px]`).
   - **Limitaciones de la medición:** Se midieron las vistas clave en navegador real automatizado con mock de endpoints locales de API, sin red externa ni dispositivos táctiles físicos reales con teclado virtual desplegado.
 
 - [ ] **T221** [P] · Comprobación de la composición y de la imagen
