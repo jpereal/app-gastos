@@ -1,0 +1,164 @@
+<title>Gastos V4 · Indicadores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Recreación del módulo de indicadores: una sola tarjeta, el año grande arriba y el mes pequeño abajo.
+   Cada parte: ingresos y gastos | balance | minigráfico decorativo. Por debajo de 1024px el minigráfico baja.
+   Página solo en claro, a propósito: la aplicación no tiene modo oscuro. */
+:root{
+  --lienzo:#FCFDFD; --tarjeta:#FFFFFF; --melocoton:#F7DFD0; --melocoton-suave:#FBEFE7;
+  --tinta:#0E3F4A; --texto-2:#4D5E63; --borde:#7F8E92; --divisor:#E4EAEB;
+  --ingreso:#1E6B52; --gasto:#B23A48;
+  --f:"Plus Jakarta Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--lienzo);color:var(--tinta);font:15px/1.5 var(--f);margin:0}
+.envoltura{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 72px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0;max-width:70ch;color:var(--texto-2)}
+.etiqueta{font-size:13px;font-weight:500;color:var(--texto-2)}
+.intro{display:flex;flex-direction:column;gap:10px}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:999px;padding:3px;background:var(--tarjeta)}
+.seg button{font:500 13px var(--f);color:var(--tinta);background:none;border:0;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--melocoton);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+
+/* El módulo */
+.modulo{background:var(--tarjeta);border:1px solid var(--divisor);border-radius:18px;box-shadow:0 1px 2px rgba(14,63,74,.05);overflow:hidden}
+.parte{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 28px;align-items:center}
+.parte > *{min-width:0}
+.parte .periodo{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--texto-2)}
+.cifras{display:flex;flex-direction:column;gap:10px;padding-right:28px;border-right:1px solid var(--divisor)}
+.cifra{display:flex;flex-direction:column}
+.tipo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--texto-2)}
+.tipo svg{width:14px;height:14px}
+.tipo.ingreso svg{color:var(--ingreso)} .tipo.gasto svg{color:var(--gasto)}
+.v{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.balance{display:flex;flex-direction:column;align-items:flex-start}
+.balance .v{font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.mini{width:100%;display:block}
+.anual{grid-template-columns:auto auto minmax(0,1fr) 230px}
+.ranking{align-self:stretch;border-left:1px solid var(--divisor);padding-left:24px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.ranking h3{margin:0;font-size:12px;font-weight:600;color:var(--texto-2)}
+.ranking ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ranking li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-width:0}
+.ranking .pos{flex:none;width:22px;height:22px;border-radius:7px;background:var(--melocoton-suave);display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.ranking li:first-child .pos{background:var(--melocoton)}
+.ranking .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modulo.v4 .mini{visibility:hidden}
+
+.anual{padding:22px 26px 20px}
+.anual .cifra .v{font-size:20px}
+.anual .balance .v{font-size:36px}
+.anual .mini{height:84px}
+
+.mensual{padding:14px 26px 16px;background:var(--lienzo);border-top:1px solid var(--divisor)}
+.mensual .cifras{flex-direction:row;gap:24px}
+.mensual .cifra .v{font-size:15px}
+.mensual .balance .v{font-size:20px}
+.mensual .mini{height:44px}
+
+@media (max-width:1023px){
+  .parte,.anual{grid-template-columns:minmax(0,1fr) auto}
+  .ranking{display:none}
+  .modulo.v4 .mini{display:none}
+  .balance{align-items:flex-end;text-align:right}
+  .cifras{padding-right:0;border-right:0}
+  .mini{grid-column:1/-1}
+  .anual,.mensual{padding-left:18px;padding-right:18px}
+  .anual .balance .v{font-size:30px}
+  .anual .mini{height:64px}
+  .mensual .cifras{flex-direction:column;gap:4px}
+  .mensual .mini{height:36px}
+}
+@media (max-width:400px){ .anual .balance .v{font-size:25px} .anual .cifra .v{font-size:17px} }
+
+.notas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.nota{background:var(--melocoton-suave);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.nota h3{margin:0;font-size:15px;font-weight:700}
+.nota p{font-size:14px;color:var(--tinta)}
+</style>
+
+<div class="envoltura">
+  <header class="intro">
+    <span class="etiqueta">Gastos · V4 · recreación con datos de ejemplo</span>
+    <h1>Módulo de indicadores</h1>
+    <p>Un solo módulo: el año arriba y en grande, el mes abajo y más pequeño. En desktop, el año lleva a la derecha los cinco grupos con más gasto, solo con su posición y su nombre. Con el selector cambias entre lo que construye la V4 (ranking estático, sin gráficos) y cómo quedará en la V5 (ranking real y minigráficos). Estrecha la ventana por debajo de 1024 px para verlo como en móvil, donde el ranking no aparece.</p>
+  </header>
+
+  <div class="controles">
+    <span class="etiqueta">Versión:</span>
+    <div class="seg" role="group" aria-label="Versión que se muestra">
+      <button type="button" id="v-4" aria-pressed="true">V4</button>
+      <button type="button" id="v-5" aria-pressed="false">V5</button>
+    </div>
+  </div>
+
+  <section class="modulo v4" id="modulo" aria-label="Indicadores"></section>
+
+  <section class="notas">
+    <div class="nota"><h3>El hueco del gráfico en la V4</h3><p>En la V4 el minigráfico no se pinta, pero su columna se conserva entre el balance y el ranking. Así el ranking no cambia de sitio cuando llegue el gráfico en la V5. En móvil no queda hueco: el gráfico iría debajo de las cifras.</p></div>
+    <div class="nota"><h3>Verde y rojo</h3><p>Una de cada doce personas confunde el verde y el rojo. Aquí no impide leer nada: el gráfico es decorativo y las cifras de al lado llevan su flecha y su nombre. Eso sí, el rojo del gasto se parece mucho al de eliminar; habrá que separarlos en el DESIGN.md.</p></div>
+    <div class="nota"><h3>Lo que necesita</h3><p>Aunque sea solo visual, el gráfico necesita los importes por mes y por día. Tendrían que llegar ya calculados desde SQL (D-24), así que hace falta un endpoint nuevo.</p></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // Importes en céntimos: la maqueta no opera con decimales.
+  const anual={clase:'anual',titulo:'2026',total:12,
+    ingresos:[185000,185000,197000,185000,185000,277500,185000,185000,185000,185000,185000],
+    gastos:[142035,128810,151060,136245,147590,169820,183475,159030,140215,145580,41235]};
+  const mensual={clase:'mensual',titulo:'Noviembre',total:30,
+    ingresos:[185000,0,0,0,0,0,0,0,0,0],
+    gastos:[0,6420,1250,0,14280,999,3840,0,12446,2000]};
+  const ICON_IN='<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z"/></svg>', ICON_OUT='<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>';
+  const eur=c=>{const neg=c<0;c=Math.abs(c);const e=Math.floor(c/100),d=String(c%100).padStart(2,'0');
+    return (neg?'−':'')+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+d+' €'};
+  const suma=a=>a.reduce((x,y)=>x+y,0);
+  const acum=a=>{let s=0;return a.map(v=>s+=v)};
+  const modoMes='periodo';
+
+  function parte(d){
+    const ti=suma(d.ingresos),tg=suma(d.gastos),b=ti-tg;
+    const el=document.createElement('div');el.className='parte '+d.clase;
+    el.innerHTML=`<span class="periodo">${d.titulo}</span>
+      <div class="cifras">
+        <div class="cifra"><span class="tipo ingreso">${ICON_IN}Ingresos</span><span class="v">${eur(ti)}</span></div>
+        <div class="cifra"><span class="tipo gasto">${ICON_OUT}Gastos</span><span class="v">${eur(tg)}</span></div>
+      </div>
+      <div class="balance"><span class="etiqueta">Balance</span><span class="v">${b>0?'+':''}${eur(b)}</span></div>
+      <svg class="mini" aria-hidden="true" focusable="false" preserveAspectRatio="none"></svg>`;
+    if(d.clase==='anual'){
+      const grupos=['Hogar','Alimentación','Transporte','Ocio y cultura','Salud'];
+      el.insertAdjacentHTML('beforeend',`<div class="ranking"><h3>Grupos con más gasto</h3><ol>${grupos.map((g,i)=>`<li><span class="pos">${i+1}</span><span class="nom">${g}</span></li>`).join('')}</ol></div>`);
+    }
+    d.el=el;return el;
+  }
+  function dibuja(d){
+    const svg=d.el.querySelector('svg');const W=svg.clientWidth||400,H=svg.clientHeight||60,pad=4;
+    const usaAcum=d.clase==='mensual'&&modoMes==='acum';
+    const ing=usaAcum?acum(d.ingresos):d.ingresos, gas=usaAcum?acum(d.gastos):d.gastos;
+    const max=Math.max(...ing,...gas,1);
+    const x=i=>pad+(W-2*pad)*i/(d.total-1), y=v=>pad+(H-2*pad)*(1-v/max);
+    const serie=(s,c,id)=>{const pts=s.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');const n=s.length-1;
+      return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>
+      <polygon points="${x(0)},${H} ${pts} ${x(n)},${H}" fill="url(#${id})"/>
+      <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=serie(ing,'var(--ingreso)','g-i-'+d.clase)+serie(gas,'var(--gasto)','g-g-'+d.clase);
+  }
+  const mod=document.getElementById('modulo');
+  [anual,mensual].forEach(d=>mod.appendChild(parte(d)));
+  const todo=()=>[anual,mensual].forEach(dibuja);
+  requestAnimationFrame(todo);
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(todo,120)});
+  const b4=document.getElementById('v-4'),b5=document.getElementById('v-5');
+  const ver=v=>{mod.classList.toggle('v4',v===4);b4.setAttribute('aria-pressed',v===4);b5.setAttribute('aria-pressed',v===5);todo()};
+  b4.addEventListener('click',()=>ver(4));b5.addEventListener('click',()=>ver(5));
+  ver(4);
+})();
+</script>

@@ -31,8 +31,14 @@ Thumbs.db
 # Notas locales
 comandos_docker.md
 specs/004-gastos-V4/rendimiento-flujo-V3.md
+
+# Claude Code: solo se versionan las skills del flujo de revisión.
+# El resto de .claude es local, y también estas dos skills:
+# explain-flow es de uso personal y logo-design trae ~1.400 logotipos de terceros.
 .claude/*
 !.claude/skills/
+.claude/skills/explain-flow/
+.claude/skills/logo-design/
 
 # Informes del revisor: se quedan en local. El registro de menores sí se versiona
 specs/*/revisiones-v*/*
