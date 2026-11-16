@@ -360,7 +360,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
     const ctl=(v,icono,ph)=>`<div class="control${lect?' lect':''}${ph?' ph':''}">${icono&&!lect?ic(icono):''}<span class="grow">${v}</span>${!lect&&!icono?ic('caret'):''}</div>`;
     const sel=(v,ph,inact)=>`<div class="control${lect?' lect':''}${ph?' ph':''}${inact?' inact':''}"><span class="grow">${v}</span>${lect?'':ic('caret')}</div>`;
     const imp=lect?`<div class="num">142,80<small>€</small></div>`:`<div class="num">142,8<small>€</small></div>`;
-    const tipoSel=lect?'':`<div class="campo"><label>Tipo de movimiento</label><div class="tipo-sel"><span class="ingreso">${ic('in')}Ingreso</span><span class="gasto on">${ic('out')}Gasto</span></div></div>`;
+    const tipoSel='';
     const importe=`<div class="importe"><label>Importe del gasto</label>${imp}</div>`;
     const fecha=`<div class="campo"><label>Fecha</label>${ctl('11/11/2026','cal')}</div>`;
     const desc=`<div class="campo"><label>Descripción</label>${lect?ctl('Compra semanal'):`<div class="control"><span class="grow">Compra semanal</span></div>`}</div>`;
@@ -374,7 +374,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
       ? `<button class="btn peligro">${ic('papelera')}Eliminar gasto</button><button class="btn pri">${ic('lapiz')}Editar</button>`
       : `<button class="btn pri">Guardar</button>`;
     return `<div class="velo"></div><div class="ventana" role="dialog" aria-modal="true">
-      <div class="v-cab"><h2>${titulo}${modo==='detalle'?tipo('gasto'):''}</h2><span class="cerrar" aria-label="Cerrar">${ic('x')}</span></div>
+      <div class="v-cab"><h2>${titulo}${tipo('gasto')}</h2><span class="cerrar" aria-label="Cerrar">${ic('x')}</span></div>
       <div class="v-cuerpo">${formulario(modo,desk)}</div>
       <div class="v-pie">${pie}</div></div>`;
   }
@@ -458,7 +458,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
   const NOTAS={
     panel:{desk:['Sin navegación lateral: la cabecera es la misma que en móvil, con más ancho. El avatar abre el menú de siempre (Mi perfil, Mis categorías, Cerrar sesión).','La lista se desplaza dentro de su tarjeta y el resto de la página queda fijo; el + va dentro de la tarjeta. Al bajar por la lista aparece encima del + la flecha de volver arriba, como hoy en móvil: pruébalo en el marco. Análisis muestra en la V4 los dos huecos con su texto (provisional, irá al DESIGN.md).'],
            movil:['Movimientos | Análisis alterna lo que hay debajo del módulo de indicadores; pruébalo en el marco. El + solo aparece con Movimientos.','Al bajar aparece encima del + la flecha de volver arriba, como ahora. Los importes van en tinta: el color marca el tipo (la flecha), nunca el importe.']},
-    alta:{desk:['La ventana flota sobre el panel, que queda atenuado detrás. Se cierra solo con la X o con Escape, no al pulsar fuera.','Izquierda: importe, fecha y tipo. Derecha: descripción y los tres niveles. El tipo se elige antes con el + como ahora; el selector de tipo del formulario se conserva porque hoy existe.'],
+    alta:{desk:['La ventana flota sobre el panel, que queda atenuado detrás. Se cierra solo con la X o con Escape, no al pulsar fuera.','Izquierda: importe y fecha. Derecha: descripción y los tres niveles. El tipo se elige antes con el + y en el alta se muestra junto al título, sin poder cambiarlo (RF-081); solo la edición permite cambiarlo (RF-098).'],
           movil:['La hoja sube desde abajo y deja ver la cabecera del panel, atenuada. Sin barrita de arrastre, porque no se cierra deslizando.','Los campos siguen el orden de la pantalla actual y Guardar queda fijo abajo.']},
     detalle:{desk:['Se abre al pulsar un movimiento de la lista (marcado detrás). Los campos se ven en modo lectura y abajo están Eliminar y Editar, como ahora; Editar cambia la misma ventana a edición.','Eliminar sigue pidiendo su confirmación de siempre.'],
              movil:['La misma ventana en móvil, con los botones fijos abajo.','El color de Eliminar es el destructivo provisional: el rojo del gasto y el de eliminar aún hay que separarlos en el DESIGN.md.']},

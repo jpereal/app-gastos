@@ -1,4 +1,4 @@
-# Decisiones previas — Punto Claro, V4
+# Decisiones previas — App de Control de Gastos, V4
 
 **Feature:** `004-gastos-v4`
 **Estado:** cerrado (aprobado por la responsable el 2026-11-11); pendiente de

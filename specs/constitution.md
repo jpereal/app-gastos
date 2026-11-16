@@ -1,8 +1,13 @@
 # Constitución del proyecto — App de Control de Gastos
 
-**Versión:** 1.1.0
+**Versión:** 1.2.0
 **Fecha de ratificación:** 2026-09-28
-**Última modificación:** 2026-10-31
+**Última modificación:** 2026-11-11
+
+> **Cambios en 1.2.0** — Revisión al empezar la planificación de la V4. Se
+> amplía la verificación del principio VI con la anchura de 1024 px, donde la
+> V4 pasa de la vista móvil a la de escritorio (DP-81 de la V4). Ningún
+> principio se elimina ni se redefine.
 
 > **Cambios en 1.1.0** — Revisión al cerrar la planificación de la V2. Ningún
 > principio se elimina ni se redefine. Se amplían los principios I (datos de
@@ -131,8 +136,9 @@ debe funcionar en escritorio. Un gesto como la pulsación larga no existe con
 ratón y no es descubrible: si es el único camino, la funcionalidad no existe
 para parte de los usuarios.
 
-**Cómo se verifica.** Revisión de cada vista a 360 px y a 1280 px antes de darla
-por terminada.
+**Cómo se verifica.** Revisión de cada vista a 360 px, a 1024 px y a 1280 px
+antes de darla por terminada. La de 1024 px comprueba el borde en el que la
+aplicación pasa de la vista móvil a la de escritorio.
 
 ---
 
