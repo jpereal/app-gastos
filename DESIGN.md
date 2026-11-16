@@ -1,1054 +1,1191 @@
 ---
-name: Nordic Warmth Personal Finance
-version: 2.2.1
+name: Punto Claro
+version: 3.0.0
 colors:
-  surface: '#fdf8f6'
-  surface-dim: '#ddd9d7'
-  surface-bright: '#fdf8f6'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f7f3f0'
-  surface-container: '#f2edeb'
-  surface-container-high: '#ece7e5'
-  surface-container-highest: '#e6e2df'
-  on-surface: '#1c1b1a'
-  on-surface-variant: '#58413d'
-  inverse-surface: '#31302f'
-  inverse-on-surface: '#f4f0ee'
-  outline: '#8c716c'
-  outline-variant: '#e0bfb9'
-  surface-tint: '#ab3423'
-  primary: '#a83221'
-  on-primary: '#ffffff'
-  primary-container: '#c94a36'
-  on-primary-container: '#fffbff'
-  inverse-primary: '#ffb4a7'
-  secondary: '#29695c'
-  on-secondary: '#ffffff'
-  secondary-container: '#acecdc'
-  on-secondary-container: '#2d6d60'
-  tertiary: '#655956'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#7f726e'
-  on-tertiary-container: '#fffbff'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#ffdad4'
-  primary-fixed-dim: '#ffb4a7'
-  on-primary-fixed: '#400200'
-  on-primary-fixed-variant: '#8a1c0e'
-  secondary-fixed: '#afefdf'
-  secondary-fixed-dim: '#93d3c3'
-  on-secondary-fixed: '#00201a'
-  on-secondary-fixed-variant: '#055045'
-  tertiary-fixed: '#f0dfda'
-  tertiary-fixed-dim: '#d3c3bf'
-  on-tertiary-fixed: '#221a17'
-  on-tertiary-fixed-variant: '#4f4441'
-  background: '#fdf8f6'
-  on-background: '#1c1b1a'
-  surface-variant: '#e6e2df'
+  lienzo: '#FCFDFD'
+  tarjeta: '#FFFFFF'
+  tinta: '#0E3F4A'
+  sobre-tinta: '#FCFDFD'
+  texto-2: '#4D5E63'
+  borde: '#7F8E92'
+  divisor: '#E4EAEB'
+  melocoton: '#F7DFD0'
+  melocoton-suave: '#FBEFE7'
+  ingreso: '#1E6B52'
+  gasto: '#B23A48'
+  destructivo: '#8E1B1B'
+  destructivo-suave: '#FBE7E7'
+  velo: 'rgba(14, 63, 74, 0.42)'
 typography:
+  display-xl:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 52px
+    fontWeight: '700'
+    lineHeight: 56px
+    letterSpacing: -0.03em
   display-lg:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 34px
-    fontWeight: '600'
-    lineHeight: 42px
+    fontWeight: '700'
+    lineHeight: 40px
     letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Inter
+  display-md:
+    fontFamily: Plus Jakarta Sans
     fontSize: 26px
-    fontWeight: '600'
+    fontWeight: '700'
     lineHeight: 32px
-    letterSpacing: -0.015em
+    letterSpacing: -0.02em
   headline-md:
-    fontFamily: Inter
-    fontSize: 20px
-    fontWeight: '600'
+    fontFamily: Plus Jakarta Sans
+    fontSize: 19px
+    fontWeight: '700'
     lineHeight: 26px
     letterSpacing: -0.01em
   headline-sm:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 17px
     fontWeight: '600'
     lineHeight: 22px
     letterSpacing: -0.005em
   body-lg:
-    fontFamily: Inter
-    fontSize: 17px
+    fontFamily: Plus Jakarta Sans
+    fontSize: 16px
     fontWeight: '400'
     lineHeight: 24px
     letterSpacing: 0em
   body-md:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 15px
     fontWeight: '400'
     lineHeight: 22px
     letterSpacing: 0em
   body-sm:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 13px
     fontWeight: '400'
     lineHeight: 18px
-    letterSpacing: 0.01em
-  numeric-hero:
-    fontFamily: Inter
-    fontSize: 32px
+    letterSpacing: 0em
+  label-md:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 14px
     fontWeight: '600'
-    lineHeight: 38px
+    lineHeight: 18px
+    letterSpacing: 0em
+  label-sm:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 12px
+    fontWeight: '600'
+    lineHeight: 16px
+    letterSpacing: 0.01em
+  caption:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 11px
+    fontWeight: '600'
+    lineHeight: 14px
+    letterSpacing: 0.02em
+  numeric-hero:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 34px
+    fontWeight: '700'
+    lineHeight: 40px
     letterSpacing: -0.02em
   numeric-lg:
-    fontFamily: Inter
-    fontSize: 20px
+    fontFamily: Plus Jakarta Sans
+    fontSize: 19px
     fontWeight: '600'
     lineHeight: 26px
     letterSpacing: -0.01em
   numeric-md:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 15px
-    fontWeight: '500'
+    fontWeight: '600'
     lineHeight: 20px
-    letterSpacing: 0em
-  label-md:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: '500'
-    lineHeight: 18px
-    letterSpacing: 0.01em
-  label-sm:
-    fontFamily: Inter
-    fontSize: 12px
-    fontWeight: '500'
-    lineHeight: 16px
-    letterSpacing: 0.02em
-  caption:
-    fontFamily: Inter
-    fontSize: 11px
-    fontWeight: '500'
-    lineHeight: 14px
-    letterSpacing: 0.03em
+    letterSpacing: -0.01em
 rounded:
-  DEFAULT: 0.25rem
-  lg: 0.5rem
-  xl: 0.75rem
+  sm: 8px
+  md: 12px
+  lg: 14px
+  xl: 18px
+  ventana: 22px
+  hoja: 24px
   full: 9999px
 spacing:
-  gutter: 1rem
-  margin: 1.25rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2rem
+  space-xs: 4px
+  space-sm: 8px
+  space-md: 16px
+  space-lg: 24px
+  space-xl: 32px
+  margen-movil: 16px
+  margen-escritorio: 40px
 ---
 
 > **Este fichero es vinculante.** Los valores de aquí son los que se
-> implementan. Si una pantalla exportada de Stitch contradice algo de este
-> documento, manda este documento.
+> implementan. Si una maqueta contradice algo de este documento, manda este
+> documento.
 >
-> **Versión 2.2.1.** El §13 pasa a «implementados»: la V3 está construida y
-> revisada.
+> **Versión 3.0.0 (V4).** Se reescribe entero (DP-75 de
+> `specs/004-gastos-V4/decisiones-previas.md`): marca Punto Claro, paleta
+> «Petróleo y melocotón», Plus Jakarta Sans, iconos de Phosphor, vista de
+> escritorio y ventanas sobre la pantalla principal. Sustituye a la versión
+> 2.2.1 («Nordic Warmth»), que queda en el historial de Git. **Mientras la V4 no
+> esté construida, el código sigue la 2.2.1.**
 >
-> **Versión 2.2.0.** Añade el §13.10: al volver al tipo guardado en la edición
-> se recupera la categoría guardada (DP-71).
+> Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
+> no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
+> `specs/004-gastos-V4/maquetas/` (pantallas en móvil y escritorio) y
+> `specs/004-gastos-V4/logotipo/` (kit y guía del logotipo).
 >
-> **Versión 2.1.0.** Añade el §13 con los cambios de la V3, pendientes de
-> implementar: denominación de los niveles (Grupo, Categoría, Subcategoría),
-> Editar en el menú del movimiento, botón de volver arriba, madre en dos pasos y
-> árbol plegable en «Mis categorías». Corrige la contradicción del §12.11 sobre
-> el icono de las hijas de una categoría propia.
->
-> **Versión 2.0.1.** El primer diálogo de eliminar una categoría con
-> movimientos dice que la rama los tiene, sin dar la cifra: el contrato solo
-> expone `tieneMovimientosEnRama` (§12.11).
->
-> **Versión 2.0.0.** Añade el §12 con los cambios de la V2, pendientes de
-> implementar; mientras no se implementen, el código sigue los apartados 1 a 11.
->
-> **Versión 1.2.0.** Corregida respecto a la exportación original de Stitch:
-> una sola paleta, escala de radios alineada con el código real, estados que
-> faltaban, y eliminadas funcionalidades que no existen en este producto. En
-> 1.2.0 se fija el orden de botones en los diálogos (§8), tras detectar que la
-> pantalla de eliminar cuenta ponía la acción irreversible en primera posición.
+> **Formato.** Sigue la estructura de los DESIGN.md de Google Stitch
+> (referencia: awesome-design-md): tokens en la cabecera YAML y, después,
+> visión general, colores, tipografía, disposición, elevación, formas,
+> componentes, pantallas, accesibilidad, comportamiento responsive, guía para
+> agentes y huecos conocidos.
 
 ---
 
-## 1. Qué es este producto
+## 1. Visión general
 
-Aplicación web de control de **gastos personales**, de uso principalmente móvil.
-Una persona apunta lo que gasta, lo clasifica y ve cuánto lleva gastado este mes
-y este año.
+**Punto Claro** es una aplicación web para llevar los gastos e ingresos
+personales, sin conectar con bancos. Una persona apunta lo que gasta y lo que
+ingresa, lo clasifica y ve cómo va su año y su mes. Se usa sobre todo en el
+móvil, y desde la V4 tiene también una vista de escritorio pensada para la
+pantalla ancha.
+
+**Carácter de la marca:** cercana, clara, tranquila, honesta, sencilla,
+eficiente, fiable y efectiva. El dinero genera ansiedad; la interfaz la reduce
+con espacio, orden de lectura y un único color de acento sobrio. Nada de
+gamificación, emojis ni exclamaciones.
+
+**Rasgos clave:**
+
+- Tinta **petróleo** (`tinta`) para el texto, las acciones principales y el
+  logotipo, sobre un lienzo casi blanco (`lienzo`).
+- **Melocotón** (`melocoton`, `melocoton-suave`) como único color cálido, para
+  lo seleccionado, los fondos de icono y los destacados suaves.
+- **El color marca el tipo de movimiento, nunca el importe:** verde para el
+  ingreso y rojo para el gasto, solo en flechas y etiquetas de tipo.
+- **Plus Jakarta Sans** en toda la interfaz, con cifras tabulares.
+- Iconos de **Phosphor**, peso regular, copiados como SVG.
+- Botones en **píldora**; tarjetas con borde fino y sin sombra; ventanas con
+  sombra amplia sobre un velo petróleo.
+- Una sola estructura en las dos vistas: cabecera con la marca, módulo de
+  indicadores y, debajo, movimientos y análisis.
 
 ### Qué NO es, y por tanto qué no se diseña
 
-Esta lista existe porque una herramienta generativa tiende a rellenar huecos con
-lo que parece razonable en una app financiera. **Nada de esto forma parte del
-producto. No se diseña ni se implementa:**
+Una herramienta generativa tiende a rellenar huecos con lo que parece razonable
+en una aplicación financiera. **Nada de esto forma parte del producto:**
 
-- ❌ Presupuestos, límites de gasto o barras de progreso de presupuesto
-- ❌ Metas de ahorro, inversiones o patrimonio
-- ❌ **Ingresos.** Todo importe es un gasto y es positivo. No existe el verde de
-  entrada de dinero ni el prefijo `+`
-- ❌ Selectores segmentados de periodo (Día / Semana / Mes / Año)
-- ❌ Gastos recurrentes, suscripciones o alertas de cargo
-- ❌ Gráficas de ningún tipo
-- ❌ Tarjetas bancarias, saldos o conexión con bancos
-- ❌ Notificaciones
-- ❌ Barra de pestañas inferior
-- ❌ Modo oscuro
+- Presupuestos, límites de gasto o barras de progreso.
+- Metas de ahorro, inversiones o patrimonio.
+- Selectores segmentados de periodo (día, semana, mes, año).
+- Gastos o ingresos recurrentes, suscripciones o alertas.
+- Tarjetas bancarias, saldos o conexión con bancos.
+- Notificaciones.
+- Barra de pestañas inferior o navegación lateral.
+- Modo oscuro.
+- **Gráficos con datos.** La V4 solo reserva su sitio en «Análisis» (§8.6); los
+  gráficos llegan en la V5.
 
 Si una pantalla necesita algo de esta lista, el problema está en la pantalla.
 
 ---
 
-## 2. Marca y tono
+## 2. Marca
 
-Minimalismo escandinavo contemporáneo aplicado a las finanzas personales
-cotidianas. Ni hoja de cálculo clínica ni terminal de trading agresiva: el
-lenguaje visual transmite calma, claridad y contención.
+### 2.1 Nombre
 
-- **Claridad serena.** Se reduce la ansiedad asociada al dinero con espacio en
-  blanco generoso y un orden de lectura disciplinado.
-- **Calidez táctil.** Neutros cálidos de lino, nunca grises fríos ni blancos
-  azulados.
-- **Pragmatismo humano.** Comunicación directa y contenida en castellano
-  auténtico, sin gamificación ni emojis.
+La aplicación se llama **Punto Claro** (RF-188). Ningún texto de la interfaz usa
+el nombre anterior, «Cuentas claras». El título del navegador es «Punto Claro».
 
-El contenido es el protagonista. Las cifras se leen con la misma facilidad que
-un recibo bien impreso.
+### 2.2 Logotipo
+
+**Idea:** el punto cierra la C y completa el círculo: las cuentas cuadran. Una
+teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
+
+| Pieza | Fichero en `specs/004-gastos-V4/logotipo/` | Uso |
+|---|---|---|
+| Símbolo pequeño | `punto-claro-simbolo-pequeno.svg` | **Cabecera de la aplicación**, a 26 px en móvil y 30 px en escritorio, y favicon. Válido de 16 a 32 px |
+| Símbolo | `punto-claro-simbolo.svg` | A partir de 48 px |
+| Horizontal | `punto-claro-horizontal.svg` | Teja y nombre, cuando el nombre va en trazos |
+| Nombre | `punto-claro-nombre.svg` | Solo el nombre |
+| Web | `web/` | Favicon, `apple-touch-icon` y color del tema (`#0E3F4A`) |
+
+- **En la cabecera** el símbolo pequeño va seguido del texto «Punto Claro» en
+  `headline-sm` peso 700 y `tinta`, separado 8 px. Es texto vivo, no imagen:
+  se lee, se traduce y se adapta.
+- Se respeta la guía del logotipo (`logotipo/guia-logotipo.md`): sin estirar,
+  sin girar, sin efectos y sin cambiar los colores.
+- El símbolo dentro de la interfaz es decorativo (`aria-hidden="true"`): el
+  nombre escrito al lado es lo que se anuncia.
+- Se instalan el favicon (`.ico` y `.svg`), el `apple-touch-icon` y
+  `<meta name="theme-color" content="#0E3F4A">`. **No** se instala el
+  manifiesto de aplicación (V4, H-3).
+
+### 2.3 Tono de los textos
+
+- Castellano natural, en segunda persona del singular y en voz activa.
+- Frases cortas. Ni exclamaciones ni texto de relleno.
+- **Mayúscula solo al principio** de títulos, botones y etiquetas, como en
+  castellano. No se usa el estilo de título inglés ni las mayúsculas
+  sostenidas, salvo las cabeceras de sección de «Mis categorías» (§8.14).
+- Puntos suspensivos con su carácter propio (`…`), comillas angulares («»)
+  y el signo menos tipográfico (`−`, U+2212) en los balances negativos.
+- Los estados de carga terminan en `…`: «Guardando…», «Cargando…».
+- Los mensajes de error dicen qué ha pasado y qué hacer.
 
 ---
 
-## 3. Colores y su intención
+## 3. Colores
 
-Los nombres de token siguen el sistema de Material 3 porque es lo que genera y
-consume la herramienta de diseño. **Lo que importa no es el nombre sino el
-papel.** Esta tabla es la que debe consultarse al decidir qué color usar:
+### 3.1 Papeles
 
-| Papel | Token | Valor | Contraste |
+| Token | Valor | Papel | Contraste sobre `lienzo` |
 |---|---|---|---|
-| Lienzo de la aplicación | `surface` | `#fdf8f6` | — |
-| Superficie de tarjeta | `surface-container-lowest` | `#ffffff` | — |
-| Texto principal | `on-surface` | `#1c1b1a` | 16,3:1 AAA |
-| **Texto secundario y metadatos** | `tertiary` | `#655956` | 6,4:1 AA |
-| Acción primaria, foco, botón flotante | `primary` | `#a83221` | 6,7:1 AA sobre blanco |
-| Estado pulsado de la acción primaria | `primary-container` | `#c94a36` | 4,7:1 AA |
-| Fondo tintado de énfasis, chip activo | `primary-fixed` | `#ffdad4` | — |
-| **Borde de campo de formulario** | `outline` | `#8c716c` | 4,3:1 — ver §9 |
-| Divisores y separadores | `surface-container` | `#f2edeb` | decorativo |
-| Fondo de icono de categoría | `surface-container` | `#f2edeb` | — |
-| Icono de categoría | `tertiary` | `#655956` | 5,8:1 AA |
-| **Destructivo: eliminar gasto, eliminar cuenta** | `error` | `#ba1a1a` | 6,5:1 AA |
-| Fondo de aviso destructivo | `error-container` | `#ffdad6` | — |
-| Texto sobre aviso destructivo | `on-error-container` | `#93000a` | — |
-| Apoyo informativo | `secondary` | `#29695c` | 6,4:1 AA |
+| `lienzo` | `#FCFDFD` | Fondo de la aplicación | — |
+| `tarjeta` | `#FFFFFF` | Tarjetas, ventanas, campos | — |
+| `tinta` | `#0E3F4A` | Texto principal, acciones principales, logotipo, foco | 11,3:1 |
+| `sobre-tinta` | `#FCFDFD` | Texto e iconos sobre `tinta` | 11,3:1 |
+| `texto-2` | `#4D5E63` | Texto secundario, etiquetas, metadatos, iconos de interfaz | 6,7:1 |
+| `borde` | `#7F8E92` | Borde de campos, botones de contorno y chips | 3,3:1 |
+| `divisor` | `#E4EAEB` | Divisores y borde de tarjetas | decorativo |
+| `melocoton` | `#F7DFD0` | Destacado suave: avatar, icono elegido en la rejilla, posición 1 del ranking, glifo del logotipo | `tinta` encima: 9,0:1 |
+| `melocoton-suave` | `#FBEFE7` | Fondo de icono de categoría, bloque de importe, notas, fila seleccionada | `tinta` encima: 10,2:1 |
+| `ingreso` | `#1E6B52` | Señal de ingreso | 6,3:1 |
+| `gasto` | `#B23A48` | Señal de gasto | 5,7:1 |
+| `destructivo` | `#8E1B1B` | Eliminar movimiento, categoría o cuenta | 8,9:1 |
+| `destructivo-suave` | `#FBE7E7` | Fondo de aviso destructivo | `destructivo` encima: 7,6:1 |
+| `velo` | `rgba(14,63,74,.42)` | Fondo atenuado detrás de ventanas y diálogos | — |
 
-### Reglas de uso
+### 3.2 Reglas
 
-**`tertiary` es el texto secundario.** No `on-surface-variant`, que queda sin uso
-en esta versión.
-
-**`error` es exclusivamente destructivo.** Se usa en el botón de eliminar gasto,
-en el de eliminar cuenta y en los avisos de esos diálogos. No se usa para errores
-de validación de formulario, que se comunican con texto y el borde de foco.
-
-**No existe color de éxito para importes.** Todos los importes son gastos y van
-en `on-surface`. El verde de "entrada de dinero" no tiene sentido aquí.
-
-**El primer elemento de una lista no se destaca.** Todos los elementos reciben el
-mismo tratamiento visual. Resaltar el más reciente no responde a ningún requisito
-y genera la impresión de un estado seleccionado que no existe.
+- **`tinta` es el único acento.** Las acciones principales, el foco y lo
+  activo usan `tinta`. El melocotón acompaña, nunca es una acción por sí solo.
+- **El color marca el tipo, nunca el importe** (RF-039, RF-051). `ingreso` y
+  `gasto` solo aparecen en las flechas y en las palabras de tipo: la señal de
+  cada movimiento, los chips de tipo, las píldoras del botón de alta, las
+  etiquetas de los indicadores y la marca de tipo de una ventana. **Todos los
+  importes van en `tinta`**, también los balances.
+- **El color nunca va solo.** Siempre lo acompaña la flecha (↙ hacia dentro
+  para el ingreso, ↗ hacia fuera para el gasto) y, donde hay sitio, la palabra.
+- **El balance no lleva color.** `tinta`, con `+` o `−`, y sin signo si es cero.
+  Un balance negativo no es un error.
+- **`destructivo` es exclusivamente destructivo.** Eliminar un movimiento, una
+  categoría o la cuenta, y sus avisos. No se usa para gastos ni para errores de
+  validación. Siempre va con su icono de papelera o con su confirmación.
+- **Errores de validación:** texto en `destructivo` bajo el campo y borde del
+  campo en `destructivo`. Es la única excepción a la regla anterior, porque el
+  texto lo explica y no hay acción destructiva que confundir.
+- **Lo deshabilitado** se muestra con opacidad 0,45 y no se oculta.
+- El primer elemento de una lista no se destaca: todos reciben el mismo
+  tratamiento.
 
 ---
 
 ## 4. Tipografía
 
-Inter en todo el producto. Escala completa en el bloque superior.
+**Plus Jakarta Sans** en toda la interfaz, con pesos 400, 500, 600 y 700. La
+sirve la propia aplicación, sin pedirla a Google Fonts (DP-78). Su licencia
+(SIL OFL 1.1) va con los ficheros. La pila de reserva es
+`system-ui, -apple-system, "Segoe UI", sans-serif`.
 
-### Reglas numéricas
+### 4.1 Escala
 
-- **Todo token numérico lleva `font-variant-numeric: tabular-nums`.** Sin esto,
-  los importes de una lista no se alinean y la columna de cifras baila al
-  desplazar.
-- **Formato de moneda español:** `1.234,56 €`. Punto para millares, coma para
-  decimales, espacio irrompible antes del símbolo.
-- **Nunca se formatea un importe convirtiéndolo a número.** Llega del API como
-  cadena y se formatea como cadena. Es el Principio III de la constitución.
-
-### Jerarquía de cifras
-
-| Uso | Token |
+| Token | Uso |
 |---|---|
-| Indicador del mes en el panel | `display-lg` |
-| Importe en detalle de gasto y entrada de importe | `numeric-hero` |
-| Importe en elemento de lista | `numeric-md` |
-| Indicador del año, secundario | `numeric-md` en `tertiary` |
+| `display-xl` | Titular de la portada en escritorio (34 px en móvil: `display-lg` sin cambiar el peso) |
+| `display-lg` | Balance del año en escritorio |
+| `display-md` | Balance del año en móvil; título de la caja de autenticación y alta de cuenta |
+| `headline-md` | Título de ventana; título de la lista y de «Análisis de movimientos» |
+| `headline-sm` | Saludo, nombre de la marca en la cabecera, títulos de diálogo |
+| `body-lg` | Texto de la portada |
+| `body-md` | Texto general, descripciones, opciones |
+| `body-sm` | Metadatos, rutas de categoría, ayudas |
+| `label-md` | Botones, chips, pestañas |
+| `label-sm` | Etiquetas de campo y de indicador, cabeceras de día |
+| `caption` | Palabra de tipo bajo el importe, insignias |
+| `numeric-hero` | Entrada de importe (30 px en móvil) |
+| `numeric-lg` | Ingresos y gastos del año; balance del mes |
+| `numeric-md` | Importe de cada movimiento; ingresos y gastos del mes |
 
-### Texto
+### 4.2 Reglas numéricas
 
-- Microcopia enteramente en castellano.
-- **Sin mayúsculas sostenidas.** Las etiquetas pequeñas van en sentence case, no
-  en versalitas. La exportación original usaba `ESTE MES` en mayúsculas,
-  contradiciendo esta misma regla.
-- Sin signos de exclamación.
-- Sin texto de relleno. Un subtítulo que no aporta información es ruido.
+- **Todo token numérico lleva `font-variant-numeric: tabular-nums`**, y
+  también cualquier cifra que se compare en columna.
+- **Formato español:** `1.234,56 €`, con espacio irrompible antes del símbolo.
+  Se formatea con `Intl.NumberFormat` sobre la cadena que llega del API.
+- **Nunca se convierte un importe a número** para mostrarlo ni para calcular
+  (Principio III). El signo del balance se añade sobre la cadena.
+- Fechas con `Intl.DateTimeFormat`: «24 oct 2026» en las cabeceras de día.
+
+### 4.3 Texto
+
+- Los títulos llevan `text-wrap: balance`.
+- Los textos que pueden ser largos (descripciones, nombres de categoría, rutas)
+  se recortan con puntos suspensivos en una línea dentro de las filas, y se
+  muestran enteros en el detalle.
 
 ---
 
-## 5. Disposición y espaciado
+## 5. Disposición
 
-Arquitectura mobile-first sobre una retícula base de 4px.
+### 5.1 Vistas
 
-- **Margen de pantalla:** 20px (`margin`) a ambos lados.
-- **Ritmo entre secciones:** 32px (`space-xl`).
-- **Relleno interior de tarjeta:** 24px (`space-lg`) en tarjetas de indicador,
-  16px (`space-md`) en filas de lista.
-- **Altura mínima de fila de lista:** 56px.
-- **Objetivo táctil mínimo: 44×44px, sin excepciones.** Incluye el menú de
-  acciones de cada elemento de lista, que en la exportación original medía 40px.
-- **Áreas seguras:** se respetan `env(safe-area-inset-*)` arriba y abajo.
+| Vista | Anchura | Qué es |
+|---|---|---|
+| **Móvil** | < 1024 px | Una columna. Incluye la tableta en vertical |
+| **Escritorio** | ≥ 1024 px (`lg`) | Pantalla principal en dos columnas, sin desplazamiento de página. Incluye la tableta en horizontal |
 
-**Mobile-first literal:** las utilidades sin prefijo aplican al móvil, y
-`sm:`, `md:` y `lg:` añaden lo que cambia en pantallas mayores. Nunca al revés.
+**Mobile-first literal:** las utilidades sin prefijo son de la vista móvil y
+`lg:` añade lo que cambia en la de escritorio. La vista de escritorio solo
+reorganiza: no tiene funciones que no tenga la móvil, salvo la lista «Grupos
+con más gasto» (RF-134, RF-192).
+
+### 5.2 Retícula y espaciado
+
+- Retícula base de 4 px; espacios con los tokens `space-*`.
+- **Margen lateral:** 16 px en móvil (`margen-movil`) y 40 px en escritorio
+  (`margen-escritorio`), más `env(safe-area-inset-left/right)`.
+- **Entre bloques de la pantalla principal:** 14 px en móvil y 14-20 px en
+  escritorio.
+- **Relleno de tarjeta:** 16-18 px; 24 px en el bloque del año en escritorio.
+- **Altura mínima de fila de lista:** 56 px.
+- **Objetivo táctil mínimo: 44 × 44 px, sin excepciones.**
+- **Áreas seguras:** `env(safe-area-inset-*)` arriba y abajo en la cabecera, los
+  botones flotantes y el pie de las hojas.
+
+### 5.3 Anchura máxima
+
+En escritorio el contenido ocupa todo el ancho menos los márgenes, hasta
+1440 px; a partir de ahí se centra. Las ventanas tienen su propia anchura (§8.9).
 
 ---
 
 ## 6. Elevación
 
-La profundidad se consigue con **separación tonal y sombras muy tenues**. Sin
-sombras marcadas ni biselados.
+Profundidad con **bordes finos y separación tonal**; la sombra se reserva para
+lo que flota.
 
 | Capa | Tratamiento |
 |---|---|
-| Lienzo | `surface` `#fdf8f6` |
-| Tarjeta elevada | `#ffffff` + `0 2px 8px -2px rgba(28,27,26,.03), 0 1px 2px rgba(28,27,26,.02)` |
-| Flotante y modal | `#ffffff` + `0 8px 24px -4px rgba(28,27,26,.06), 0 2px 6px -1px rgba(28,27,26,.03)` |
-| Fondo de modal | `rgba(28,27,26,.35)` con desenfoque de 4px |
-
-**Las tarjetas no llevan borde.** La separación la hace la sombra.
-
-> **Limitación conocida.** El blanco de tarjeta sobre el lienzo da **1,05:1** de
-> contraste: la separación depende enteramente de la sombra. Con brillo bajo o a
-> plena luz, las tarjetas pueden desdibujarse. Es aceptable porque las tarjetas
-> son contenedores decorativos, no controles. **No aplicar este criterio a los
-> campos de formulario**, que sí necesitan un límite visible — ver §9.
+| Lienzo | `lienzo` |
+| Tarjeta | `tarjeta` + borde 1 px `divisor`. **Sin sombra** |
+| Botón flotante | `tinta` + `0 6px 16px rgba(14,63,74,.25)` |
+| Botón de volver arriba y píldoras del alta | `tarjeta` + borde 1 px `borde` + `0 4px 12px rgba(14,63,74,.15)` |
+| Menú desplegable | `tarjeta` + borde 1 px `divisor` + `0 10px 28px rgba(14,63,74,.18)` |
+| Ventana y diálogo | `tarjeta` + `0 24px 60px rgba(14,63,74,.28)` |
+| Hoja móvil | `tarjeta` + `0 -8px 30px rgba(14,63,74,.2)` |
+| Fondo de ventana | `velo`, sin desenfoque |
 
 ---
 
 ## 7. Formas
 
-Escala de radios del código real:
-
 | Elemento | Radio | Token |
 |---|---|---|
-| Tarjetas, hojas inferiores, diálogos | 12px | `rounded-xl` |
-| Botones, campos, selectores | 12px | `rounded-xl` |
-| Chips, píldoras, avatares | circular | `rounded-full` |
-| Casillas de verificación | 4px | `rounded` |
+| Tarjetas de la pantalla principal | 18 px | `rounded-xl` |
+| Grupos de un día, listas de categorías, bloques internos | 14 px | `rounded-lg` |
+| Campos, selectores, celdas de icono, acciones de perfil | 12 px | `rounded-md` |
+| Opciones de menú, insignia de posición | 8 px | `rounded-sm` |
+| Ventana y diálogo | 22 px | `rounded-ventana` |
+| Hoja móvil (solo esquinas superiores) | 24 px | `rounded-hoja` |
+| Botones, chips, pestañas, avatar, botones redondos | circular | `rounded-full` |
+| Fondo de icono de categoría | 11 px en filas de 38 px; 9 px en filas de 32 px | — |
+| Logotipo | el suyo: radio 60 sobre 256 | — |
 
-Trazo de líneas divisorias: 1px uniforme.
-
-> La exportación original declaraba una escala en la que `xl` valía 24px y las
-> tarjetas 16px, mientras su propio código usaba 12px. Se adopta **12px**, que es
-> lo que se ha visto y aprobado.
+Trazo de los divisores: 1 px.
 
 ---
 
 ## 8. Componentes
 
-### Botones
+Todos viven en `shared/` y se construyen antes que las pantallas (§14).
 
-| Variante | Fondo | Texto | Notas |
+### 8.1 Cabecera
+
+- **Móvil:** arriba, centrados, el logotipo de 26 px y «Punto Claro». Debajo, a
+  la izquierda «Hola, {nombre}» en `headline-sm` y a la derecha el avatar.
+- **Escritorio:** la misma disposición, con el logotipo de 30 px.
+- No hay navegación lateral ni barra inferior en ninguna vista.
+- **Avatar:** círculo de 40 px (36 px en móvil), fondo `melocoton`, inicial en
+  `label-md` peso 700 y `tinta`. Es un `<button>` con `aria-label` «Menú de la
+  cuenta» que abre el menú de siempre: **Mi perfil**, **Mis categorías** y
+  **Cerrar sesión**, con el estilo de menú desplegable (§8.15).
+
+### 8.2 Módulo de indicadores
+
+Una sola tarjeta (RF-030, RF-036), con dos partes separadas por un divisor
+horizontal.
+
+- **Año (arriba):** etiqueta «2026» en `label-sm` y `texto-2`.
+  - **Cifras:** «↙ Ingresos» y «↗ Gastos», cada una con su etiqueta en
+    `label-sm` y `texto-2` precedida de su flecha de color de 14 px, y su cifra
+    en `numeric-lg`.
+  - **Balance:** etiqueta «Balance» en `label-sm` y `texto-2`, cifra en
+    `display-lg` (escritorio) o `display-md` (móvil).
+- **Mes (abajo):** fondo `lienzo`. Etiqueta con el nombre del mes («Noviembre»).
+  Ingresos y gastos en `numeric-md`; balance en `numeric-lg`.
+- **Escritorio:** cada parte en fila: cifras | divisor vertical | balance. En
+  el año, a la derecha y separada por otro divisor vertical, la lista **Grupos
+  con más gasto** (§8.3). Entre el balance y la lista queda una columna libre:
+  es el sitio del minigráfico de la V5 y en la V4 no muestra nada.
+- **Móvil:** cifras a la izquierda y balance a la derecha, alineado a la
+  derecha. Sin ranking ni columna libre. En el mes, cada cifra en una línea con
+  la etiqueta a la izquierda y el importe a la derecha.
+- Ingresos y gastos sin signo; el balance con el suyo (§3.2).
+
+### 8.3 Grupos con más gasto
+
+Solo en escritorio (RF-192).
+
+- Título «Grupos con más gasto» en `label-sm` y `texto-2`.
+- Lista ordenada (`<ol>`) de cinco filas: insignia de posición de 22 px, radio
+  `rounded-sm`, fondo `melocoton-suave` (`melocoton` en la primera), número en
+  `caption` peso 700; y el nombre del grupo en `body-md` peso 500.
+- **Sin importes ni iconos.**
+- **V4:** contenido fijo e igual para todas las personas: Hogar, Alimentación,
+  Transporte, Ocio y cultura, Salud (RN-025). Se muestra también si la persona
+  no tiene movimientos.
+
+### 8.4 Selector Movimientos | Análisis
+
+Solo en móvil (RF-190).
+
+- Píldora de ancho completo con borde 1 px `divisor`, fondo `tarjeta` y dos
+  opciones de igual ancho, «Movimientos» y «Análisis», en `label-md`.
+- La elegida: fondo `tinta` y texto `sobre-tinta`. La otra: transparente y
+  texto `tinta`.
+- Patrón de pestañas accesible: `role="tablist"`, cada opción `role="tab"` con
+  `aria-selected` y `aria-controls`, y flechas izquierda y derecha para cambiar.
+- Al entrar en la pantalla está elegida «Movimientos». No se guarda en la
+  dirección.
+
+### 8.5 Lista de movimientos
+
+**Cabecera de la lista:**
+
+- Título «Últimos movimientos» en `headline-md`.
+- A la derecha, dos botones redondos de 40 px con borde 1 px `borde`, fondo
+  `tarjeta` e icono de 19 px en `tinta`: **Buscar** (lupa) y **Filtros**
+  (deslizadores). Cada uno con su `aria-label`.
+- Debajo, los **chips de tipo** (§8.11): «Todos», «↙ Ingresos» y «↗ Gastos».
+
+**Grupos por día** (RF-068, RF-069):
+
+- Cabecera fuera de la tarjeta: fecha en `label-sm` y `texto-2`, con el
+  formato «24 oct 2026» también para el día de hoy (RF-068). Es un encabezado
+  (`<h3>`). Sin totales.
+- Una tarjeta por día, radio `rounded-lg`, borde `divisor`; movimientos
+  separados por divisores de 1 px.
+- Si el bloque siguiente empieza por el último día pintado, sus movimientos se
+  añaden a esa misma tarjeta.
+
+**Elemento de movimiento:**
+
+- Alto mínimo 56 px, relleno 11 px vertical y 12 px horizontal.
+- **Izquierda:** icono de la categoría de nivel 1, de 20 px en `tinta`, dentro
+  de un cuadrado de 38 px con radio 11 px y fondo `melocoton-suave`.
+- **Centro:** descripción en `body-md` peso 600 y, debajo, la ruta de la
+  categoría en `body-sm` y `texto-2` («Alimentación · Supermercado»). Las dos
+  recortadas en una línea.
+- **Derecha:** importe en `numeric-md` y `tinta`, sin signo; debajo, la señal
+  de tipo: flecha de 14 px y palabra en `caption`, en `texto-2`, con la flecha
+  del color del tipo.
+- **Extremo derecho:** menú de acciones ⋮ de 44 × 44 px (§8.16).
+- Toda la fila es un `<button>` (o enlace) que abre el detalle (RF-061); el menú
+  es un botón aparte, no anidado.
+
+**Escritorio:** la lista vive en su tarjeta de la columna izquierda (RF-191).
+La cabecera de la lista queda fija arriba de la tarjeta y los grupos se
+desplazan por debajo, con `overscroll-behavior: contain`. Los botones
+flotantes (§8.7) van dentro de la tarjeta.
+
+### 8.6 Análisis de movimientos
+
+- Título «Análisis de movimientos» en `headline-md`.
+- **Dos huecos** (RF-189): en escritorio, uno al lado del otro y ocupando el
+  alto disponible de su tarjeta; en móvil, uno debajo del otro, de 220 px de
+  alto.
+- **Cada hueco:** borde discontinuo de 1,5 px en `borde`, radio `rounded-lg`,
+  fondo `lienzo`, contenido centrado: icono de gráfico de barras de 30 px en
+  `borde`, **«Aquí irá un gráfico»** en `label-md` y `tinta`, y debajo
+  **«Llegará en una próxima versión.»** en `body-sm` y `texto-2`.
+- Los huecos no son interactivos ni reciben el foco.
+
+### 8.7 Botones flotantes
+
+- **Botón de alta:** círculo de 56 px, `tinta`, icono `+` de 26 px en
+  `sobre-tinta`, sombra de flotante. Abre el menú de alta (RF-037): **encima**
+  de él, alineadas a la derecha y separadas 10 px, dos píldoras, **↙ Ingreso**
+  arriba y **↗ Gasto** abajo, de al menos 44 px de alto, fondo `tarjeta`,
+  texto `label-md` en `tinta` y flecha del color del tipo. Con el menú abierto,
+  el `+` pasa a `×`; se cierra al pulsarlo, al tocar fuera o con Escape.
+- **Botón de volver arriba** (RF-177, RF-178): círculo de 44 px, fondo
+  `tarjeta`, borde 1 px `borde`, flecha hacia arriba de 20 px en `tinta`.
+  Centrado sobre el botón de alta y 12 px por encima. Aparece con un fundido de
+  150 ms (sin animación con movimiento reducido) y se oculta mientras el menú
+  de alta está abierto. `aria-label` «Volver arriba».
+- **Móvil:** fijos abajo a la derecha de la pantalla, a 20 px del borde más el
+  área segura. Solo con «Movimientos» elegida.
+- **Escritorio:** dentro de la tarjeta de la lista, abajo a la derecha, a 18 px
+  de sus bordes. El de volver arriba lleva la lista a su principio.
+
+### 8.8 Botones
+
+| Variante | Fondo | Texto | Borde |
 |---|---|---|---|
-| Primario | `primary` | `on-primary` | Alto 48px, radio 12px. Pulsado: `primary-container` |
-| Secundario | `surface-container-lowest` | `on-surface` | Sombra tenue, sin borde |
-| Texto | transparente | `tertiary` | Activo: `on-surface` |
-| Destructivo | `error` | `on-error` | Solo eliminar gasto y eliminar cuenta |
+| Primario | `tinta` | `sobre-tinta` | — |
+| Secundario | `tarjeta` | `tinta` | 1 px `tinta` |
+| Texto | transparente | `tinta` | — |
+| Destructivo de contorno | `tarjeta` | `destructivo` | 1 px `destructivo` |
+| Destructivo relleno | `destructivo` | `sobre-tinta` | — |
 
-Todos a ancho completo en móvil. Todos con `active:scale-95`.
+- Píldora (`rounded-full`), alto mínimo 44 px (48 px en la autenticación),
+  relleno horizontal 22 px, texto `label-md`. Icono opcional de 17 px a la
+  izquierda, separado 6 px.
+- **Estados:** hover con el fondo un 8 % más oscuro (primario) o
+  `melocoton-suave` (secundario y texto); pulsado `scale(0.98)`; foco según
+  §10.2; deshabilitado según §3.2.
+- **El botón de enviar conserva su conducta actual:** solo se bloquea
+  mientras la petición está en curso, y entonces muestra «Guardando…» (o el
+  verbo que toque). Guardar el perfil solo se ofrece con cambios (RF-105).
+- **Destructivo de contorno** en el pie de la ventana de detalle («Eliminar
+  gasto», «Eliminar ingreso») y en «Eliminar mi cuenta». **Destructivo
+  relleno** solo en el botón que confirma la eliminación dentro de su diálogo.
+- En móvil, los botones del pie de una hoja se reparten el ancho.
 
-### Botón de acción flotante
+### 8.9 Ventana sobre la pantalla principal
 
-56px de diámetro, circular, `primary` con icono blanco de suma. Fijo abajo a la
-derecha, a 20px del borde, por encima de la lista. **Solo existe en el panel
-principal** y su única función es añadir un gasto.
+Alta, detalle y edición de un movimiento, «Mis categorías» y Mi perfil
+(RF-193, RF-197). Se abre sobre la pantalla principal, que queda detrás con el
+`velo`.
 
-### Campos y selectores
+**Estructura común:**
 
-- Alto 48px, fondo `surface-container-lowest`, radio 12px, relleno horizontal
-  16px.
-- **Borde `1px solid outline` (`#8c716c`).** Ver §9: el campo necesita un límite
-  visible y la sombra no basta.
-- **Foco:** borde `1.5px solid primary`, sin resplandor.
-- **Error de validación:** borde `1.5px solid error` y mensaje en `body-sm`
-  debajo del campo, en `on-error-container`.
-- **Deshabilitado:** opacidad 0,45 y cursor no permitido. **El elemento se
-  mantiene visible, nunca se oculta.**
-- **Entrada de importe:** tipografía `numeric-hero`, cifras tabulares, símbolo
-  `€` como sufijo integrado. Sin selector de moneda.
+- **Cabecera:** relleno 18 × 22 px y divisor inferior. A la izquierda, el botón
+  de volver si lo hay (§8.14); después, el título en `headline-md`; a la
+  derecha, el botón de cerrar: círculo de 38 px con borde 1 px `borde` e icono
+  `x` de 18 px, `aria-label` «Cerrar».
+- **Cuerpo:** relleno 20 × 22 px, con su propio desplazamiento
+  (`overscroll-behavior: contain`).
+- **Pie:** relleno 14 × 22 px y divisor superior, con los botones alineados a la
+  derecha. **Siempre visible**, aunque el cuerpo se desplace.
 
-### Selectores de categoría en cascada
+**Escritorio:** centrada, radio `rounded-ventana`, sombra de ventana, alto
+máximo el de la pantalla menos 64 px. Anchura: 760 px (movimiento y perfil) y
+860 px («Mis categorías»).
 
-Tres selectores apilados. El segundo está deshabilitado hasta que el primero
-tiene valor, y el tercero hasta que lo tiene el segundo. Cambiar un nivel
-descarta los inferiores. Los niveles 2 y 3 llevan la etiqueta `opcional`.
+**Móvil:** **hoja** desde abajo, de ancho completo, que deja ver la cabecera de
+la pantalla principal atenuada (empieza a 112 px del borde superior más el área
+segura). Radio `rounded-hoja` arriba. **Sin barrita de arrastre**: no se cierra
+deslizando. Pie con relleno inferior de 30 px más el área segura.
 
-**Excepción en la vista de detalle (modo consulta).** No se muestra la etiqueta
-`opcional`, porque solo tiene sentido al rellenar. Y solo se muestran los niveles
-con dato guardado: el primero siempre, el segundo y el tercero únicamente si el
-gasto los tiene. Es la excepción a «el elemento deshabilitado se mantiene visible»,
-que sigue valiendo en alta y edición, donde se ven siempre los tres niveles.
+**Comportamiento** (RF-194 a RF-196):
 
-### Tarjeta de indicador
+- Es un diálogo modal accesible: `role="dialog"`, `aria-modal="true"`,
+  `aria-labelledby` con su título; el foco entra en la ventana al abrirse (en
+  escritorio, en el primer campo del alta; en móvil y en el resto, en el
+  título, para no abrir el teclado sin pedirlo), no puede
+  salir de ella con el tabulador, y vuelve al elemento que la abrió al cerrarse.
+  La pantalla principal queda `inert` detrás.
+- **Se cierra solo** con el botón de cerrar, con Escape y con el botón Atrás.
+  **Pulsar en el velo no la cierra.**
+- Con cambios sin guardar, cualquier salida sin guardar pide la confirmación de
+  descartar (§8.10).
+- Apertura: aparece con un fundido de 150 ms y, en móvil, la hoja sube desde
+  abajo en 200 ms. Sin animación con movimiento reducido.
+- La página de detrás no se desplaza mientras la ventana está abierta.
 
-Fondo `surface-container-lowest`, radio 12px, relleno 24px, sombra de tarjeta.
-Contiene el acumulado del mes en `display-lg` y el del año en una fila
-secundaria separada por un divisor de 1px.
+### 8.10 Diálogos de confirmación
 
-### Elemento de lista de gasto
+Tarjeta centrada de 340 px de ancho (ancho de pantalla menos 32 px en móvil),
+radio `rounded-ventana`, relleno 22 px, sombra de ventana, sobre un `velo`.
 
-- Alto mínimo 56px, relleno 14px vertical y 16px horizontal.
-- **Izquierda:** círculo de 40px con fondo `surface-container` e icono en
-  `tertiary`.
-- **Centro:** descripción en `body-md` sobre `on-surface`, categoría debajo en
-  `body-sm` sobre `tertiary`.
-- **Derecha:** importe en `numeric-md`, alineado a la derecha, en `on-surface`.
-- **Extremo derecho:** menú de acciones ⋮, **44×44px**, que abre la opción de
-  eliminar. Accesible con cursor y con dedo.
-- Elementos separados por divisores de 1px en `surface-container`, dentro de una
-  tarjeta blanca con esquinas redondeadas.
+- Título en `headline-sm`, texto en `body-md` y `texto-2`.
+- **Dos botones, siempre en el mismo orden:** el que no hace nada primero
+  (izquierda o arriba) y la acción después (derecha o abajo). La acción
+  irreversible nunca ocupa la posición por defecto.
+- `role="alertdialog"`, foco inicial en el botón que no hace nada. Escape
+  equivale a ese botón.
+- **Descartar cambios** (RF-196, DP-87):
+  - Título: **«¿Descartar los cambios?»**
+  - Texto: **«Lo que has escrito no se guardará.»**
+  - Botones: **«Seguir editando»** (secundario) y **«Descartar»** (primario).
+- **Eliminar un movimiento y otros diálogos destructivos:** sus textos no
+  cambian; el botón de la acción es destructivo relleno.
+- **Eliminar la cuenta** lleva más peso: aviso en `destructivo-suave` con texto
+  en `destructivo` y el campo de contraseña obligatorio.
 
-### Chips y píldoras de filtro
+### 8.11 Chips
 
-Píldora completa, relleno 8px 16px, alto 36px.
+Píldora con borde 1 px `borde`, fondo `tarjeta`, relleno 6 × 14 px, alto
+mínimo 36 px (el área pulsable llega a 44 px), texto `label-md` peso 500. Con
+flecha de tipo de 14 px cuando corresponde.
 
-- **Normal:** fondo `surface-container-lowest`, texto `tertiary`, `label-sm`.
-- **Seleccionado:** fondo `primary-fixed`, texto `on-primary-fixed-variant`
-  (`#8a1c0e`), peso 600.
+- **Seleccionado:** fondo `tinta`, texto `sobre-tinta` y flecha en
+  `sobre-tinta`. `aria-pressed="true"`.
+- Se usan para el filtro de tipo de la lista (encima de la lista, fuera de la
+  hoja de filtros, RF-055), para el tipo en la edición de un movimiento
+  (RF-098) y para el tipo en el alta de categoría.
+- En el estado sin movimientos se muestran deshabilitados (RF-041).
 
-> El chip seleccionado usa `on-primary-fixed-variant` y no `primary`: el coral
-> sobre el fondo tintado da 3,15:1 y no llega al mínimo.
+### 8.12 Campos
 
-### Diálogo modal
+- **Campo de texto:** alto 44 px (48 px en la autenticación), fondo `tarjeta`,
+  borde 1 px `borde`, radio `rounded-md`, relleno horizontal 12 px, texto
+  `body-md`. Etiqueta encima en `label-sm` y `texto-2`, asociada al campo.
+- **Foco:** borde de 2 px en `tinta` (§10.2).
+- **Error:** borde en `destructivo` y mensaje bajo el campo en `body-sm` y
+  `destructivo`, enlazado con `aria-describedby`. Al enviar con errores, el foco
+  va al primer campo con error.
+- **Modo consulta** (detalle): sin borde, fondo `lienzo`; solo se muestran los
+  niveles de categoría con dato (RF-090).
+- **Entrada de importe:** bloque de fondo `melocoton-suave`, radio
+  `rounded-lg`, relleno 16 × 18 px; etiqueta «Importe del gasto» o «Importe del
+  ingreso» en `label-sm` y `texto-2`; cifra en `numeric-hero` con el símbolo de
+  la moneda como sufijo en 20 px y `texto-2`. Teclado decimal.
+- **Atributos:** `autocomplete` y `name` en todos los campos; `type="email"` y
+  sin corrector en el correo; nunca se bloquea pegar.
 
-Tarjeta blanca centrada, radio 12px, relleno 24px, sombra de modal, fondo
-oscurecido con desenfoque.
+### 8.13 Desplegables y calendario propios
 
-- Título en `headline-sm`, cuerpo en `body-md` sobre `tertiary`.
-- **Dos botones, siempre en el mismo orden: secundario primero (izquierda o
-  arriba), acción después (derecha o abajo).** Esto no es una preferencia
-  estética: en un diálogo destructivo, la acción irreversible **nunca** ocupa la
-  posición por defecto, que es donde el dedo va solo. El mismo orden se aplica en
-  los tres diálogos, sin excepción.
-- **El diálogo de eliminar cuenta lleva más peso visual que los demás**: más
-  espacio, aviso en `error-container` con texto en `on-error-container`, y campo
-  de contraseña obligatorio. Es irreversible y debe notarse.
+Sustituyen a los nativos (RF-199, DP-91). Cómo se construyen se decide en
+`research.md` (CA-V4-06).
 
-### Hoja inferior
+- **Campo cerrado:** como el campo de texto (§8.12), con un chevron de 18 px en
+  `texto-2` a la derecha. El marcador va en `texto-2`.
+- **Panel de opciones:** con el estilo de menú desplegable (§8.15), del ancho del
+  campo, alto máximo 280 px con desplazamiento. Opción en `body-md`, alto
+  mínimo 44 px; la activa con fondo `melocoton-suave`; la elegida con una marca
+  de verificación de 16 px en `tinta`. En móvil, si no cabe debajo, se abre
+  encima.
+- **Teclado:** se abre con Enter, Espacio o flecha abajo; flechas para moverse;
+  Enter para elegir; Escape para cerrar sin cambiar; escribir salta a la opción
+  que empieza por esas letras. Patrón *combobox* o *listbox* con sus atributos
+  ARIA.
+- **Calendario:** panel con el mes en `label-md`, flechas de mes anterior y
+  siguiente, semana de **lunes a domingo**, días en `body-md` en celdas de
+  40 px. Hoy con borde 1 px `tinta`; el día elegido con fondo `tinta` y texto
+  `sobre-tinta`; los días posteriores a hoy, deshabilitados (RF-077). Debajo,
+  «Hoy» como botón de texto. En castellano. Las fechas siguen viajando como
+  `'YYYY-MM-DD'`.
+- **Selectores en cascada** (Grupo, Categoría, Subcategoría): tres desplegables
+  apilados, 12 px entre ellos. El segundo, deshabilitado hasta que el primero
+  tiene valor, y el tercero, hasta que lo tiene el segundo; cambiar un nivel
+  vacía los inferiores. Textos en §11.1.
 
-Para filtros. Radio 12px solo en las esquinas superiores, asa de arrastre
-centrada, sombra de modal, fondo oscurecido.
+### 8.14 Mis categorías
 
-**En pantallas de 768px o más (`md`)** deja de ser una hoja pegada abajo y pasa a
-ser un diálogo centrado en la pantalla: radio de 12px en las cuatro esquinas, sin
-asa de arrastre (no hay gesto táctil), con el mismo ancho máximo, sombra de modal y
-fondo oscurecido. En móvil no cambia.
+**Lista** (RF-150, RF-151, RF-183 a RF-186):
 
-### Bloque de estado vacío
+- Dos secciones, **Gastos** e **Ingresos**, con cabecera en `label-sm` peso 700,
+  `texto-2` y **mayúsculas sostenidas con espaciado de 0,06 em** (la única
+  excepción a §2.3, para separar las dos columnas). En escritorio, en dos
+  columnas; en móvil, una debajo de la otra. Una sección sin categorías no se
+  muestra.
+- Cada sección es una lista con radio `rounded-lg` y borde `divisor`. **Cada
+  fila:** icono del nivel 1 de su rama en un cuadrado de 32 px (radio 9 px,
+  fondo `melocoton-suave`); encima del nombre, la ruta en `body-sm` y
+  `texto-2` si es de nivel 2 o 3; el nombre en `body-md` peso 600; la insignia
+  «Desactivada» si lo está (§8.17); el botón chevron si tiene hijas; y el menú ⋮.
+- **Botón chevron:** 44 × 44 px, chevron de 16 px en `texto-2`, hacia abajo con
+  la rama plegada y girado al desplegarla (150 ms, sin animación con
+  movimiento reducido). `aria-expanded` y `aria-label` «Mostrar lo que contiene
+  «Nombre»» u «Ocultar lo que contiene «Nombre»».
+- Sin sangrado. Todo plegado al entrar, salvo al volver tras crear o mover, que
+  despliega los superiores (RF-184).
+- **Pie de la ventana:** botón primario «Crear categoría personalizada» con
+  icono `+`.
+- **Estado vacío** (RF-152): mensaje y botón, sin listas vacías (§11.2).
 
-**Dos estados distintos que no deben confundirse:**
+**Alta dentro de la misma ventana** (RF-198):
 
-| Estado | Cuándo | Tono |
+- La cabecera cambia a **«Nueva categoría»** con el botón de volver a la
+  izquierda: círculo de 38 px con borde 1 px `borde`, flecha de 18 px y
+  `aria-label` «Volver a Mis categorías».
+- **Escritorio:** dos columnas. Izquierda: tipo, nombre, madre e icono. Derecha:
+  las hijas. **Móvil:** una columna en ese orden.
+- **Tipo:** chips «↗ Gasto» y «↙ Ingreso».
+- **Nombre:** campo de texto.
+- **Madre en dos pasos** (RF-187): textos en §11.1.
+- **Icono**, solo si queda como grupo: rejilla de 8 columnas en escritorio y 6
+  en móvil, en dos grupos con su cabecera, «Del sistema» y «Genéricos». Cada
+  celda es un `<button>` cuadrado de al menos 44 px, radio `rounded-md`, borde
+  1 px `divisor` e icono de 18 px en `tinta`; la elegida, fondo `melocoton` y
+  borde `tinta`, con `aria-pressed`. `aria-label` con el nombre del icono.
+- **Hijas:** cada una, un campo con botón de quitar de 36 px, junto a una línea
+  vertical de 2 px en `melocoton`; las nietas, 14 px más adentro. Botones de
+  texto para añadir. Textos en §11.1.
+- **Pie:** «Cancelar» (secundario) y «Crear» (primario).
+
+**Eliminar con movimientos en dos pasos** (RF-165 a RF-169): sin cambios de
+conducta ni de texto (§11.1); con el estilo de §8.10.
+
+### 8.15 Menú desplegable
+
+Del avatar, de acciones de un movimiento y de acciones de una categoría.
+Tarjeta con borde `divisor`, radio 12 px, sombra de menú, relleno 6 px, ancho
+mínimo 150 px. Cada opción, alto mínimo 44 px, radio `rounded-sm`, texto
+`body-md`, icono opcional de 18 px en `texto-2`; activa con fondo
+`melocoton-suave`. La opción destructiva, en `destructivo`. Patrón `menu` con
+flechas, Escape y foco devuelto al botón que lo abrió.
+
+### 8.16 Menú de acciones del movimiento
+
+Botón ⋮ de 44 × 44 px con `aria-label` «Acciones de {descripción}». Opciones,
+en este orden (RF-060): **Editar** (lápiz), **Duplicar** y **Eliminar** (en
+`destructivo`). Si la categoría está desactivada, «Duplicar» aparece
+deshabilitado con el motivo debajo en `body-sm` y `texto-2`: «Su categoría está
+desactivada» (RF-143). «Editar» siempre está habilitado (RF-180).
+
+### 8.17 Insignia «Desactivada»
+
+Píldora con fondo `divisor`, texto «Desactivada» en `caption` y `texto-2`. Se
+usa en el detalle, en los filtros y en «Mis categorías» (RF-099, RF-151). Se
+entiende sin depender del color.
+
+### 8.18 Estados vacíos
+
+| Estado | Cuándo | Contenido |
 |---|---|---|
-| **Sin gastos** | La persona acaba de registrarse | Bienvenida. Ilustración, mensaje cálido, botón de añadir destacado |
-| **Sin coincidencias** | Hay gastos pero el filtro o la búsqueda no devuelve ninguno | Callejón sin salida. Sin ilustración, mensaje breve, botón de texto "Limpiar filtros" |
+| **Sin movimientos** | No hay ni gastos ni ingresos (RF-040) | Bienvenida: icono de 40 px en `melocoton-suave`, título, mensaje y el botón de alta con sus dos opciones. Búsqueda, filtros y chips deshabilitados, no ocultos (RF-041) |
+| **Sin coincidencias** | La búsqueda o los filtros no devuelven nada (RF-059, RF-045) | Mensaje breve y botón de texto «Restablecer filtros». Sin ilustración |
 
-En el estado **sin gastos**, la búsqueda y los filtros se muestran
-**deshabilitados**, no ocultos: con opacidad reducida y sin respuesta al toque.
+### 8.19 Hoja de filtros
 
-### Cabecera
+- **Móvil:** hoja desde abajo, como la ventana (§8.9), con su título
+  «Filtros», el botón de cerrar y «Limpiar» como botón de texto.
+- **Escritorio:** diálogo centrado de 480 px, con el mismo contenido.
+- Contiene el rango de fechas (calendario propio, §8.13) y los tres niveles de
+  categoría en cascada. Se cierra con el botón, con Escape y tocando el velo:
+  no tiene datos que perder.
 
-**Un solo avatar.** La exportación original tenía dos, uno en la barra fija y
-otro en el saludo. Se conserva el del saludo: 44px, circular, fondo
-`primary-fixed`, inicial en `primary`. Es el que abre el menú de perfil.
+### 8.20 Notificación
+
+Mensaje breve abajo en el centro (por encima del área segura y de los botones
+flotantes en móvil; abajo a la derecha en escritorio): fondo `tinta`, texto
+`body-md` en `sobre-tinta`, radio `rounded-md`, sombra de menú. Anunciado con
+`aria-live="polite"`. Desaparece con los mismos tiempos que ahora. Sin color
+de éxito ni de error: lo dice el texto.
+
+### 8.21 Barras de desplazamiento
+
+En los contenedores que se desplazan por dentro (la lista de escritorio, el
+cuerpo de las ventanas, los paneles de opciones): **finas** (6 px), pulgar en
+`borde` con radio completo y **sin carril**. `scrollbar-width: thin` y
+`scrollbar-color: #7F8E92 transparent`, con las reglas equivalentes de WebKit.
+La página en móvil conserva la barra del sistema.
 
 ---
 
-## 9. Accesibilidad
+## 9. Pantallas
 
-**Mínimos obligatorios:**
+### 9.1 Pantalla principal
 
-- Texto normal: 4,5:1. Texto grande y elementos no textuales: 3:1.
-- Objetivo táctil: 44×44px.
-- Todo control interactivo lleva `aria-label` cuando su contenido es solo un
-  icono.
-- Todo elemento accionable es un `<button>` real, no un `<div>` con escucha de
-  clic.
+**Móvil (de arriba abajo):** cabecera (§8.1), módulo de indicadores (§8.2),
+selector Movimientos | Análisis (§8.4) y, debajo, la lista (§8.5) o el análisis
+(§8.6). La página entera se desplaza; los botones flotantes quedan fijos.
 
-**Decisión de contraste en campos de formulario.** Un campo cuyo único límite
-fuera una línea muy clara sobre el lienzo quedaría en 1,2:1 e incumpliría la
-norma de contraste de elementos no textuales. Por eso los campos usan `outline`
-`#8c716c`, que da 4,3:1. Es el único sitio donde se aparta del tratamiento sin
-borde del resto de superficies, y es deliberado.
+**Escritorio:** la pantalla ocupa exactamente el alto de la ventana del
+navegador y **no se desplaza**. De arriba abajo: cabecera, módulo de
+indicadores y, ocupando el resto, dos columnas con 20 px entre ellas:
 
-**Foco visible siempre.** El borde de foco en `primary` tiene que verse también
-al navegar con teclado, no solo al tocar.
+- **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
+  desplaza por dentro (RF-191), con los botones flotantes.
+- **Derecha:** tarjeta «Análisis de movimientos» con los dos huecos uno al lado
+  del otro.
+
+### 9.2 Alta, detalle y edición de un movimiento
+
+Ventana de §8.9. Conducta según RF-061, RF-070 a RF-099, RF-180 y RF-181.
+
+- **Título:** los de ahora: «Nuevo gasto» o «Nuevo ingreso» en el alta,
+  «Detalle de gasto» o «Detalle de ingreso» en el detalle, y «Editar gasto» o
+  «Editar ingreso» en la edición.
+  Junto al título, la **marca de tipo**: píldora de fondo `melocoton-suave` con
+  la flecha de color y la palabra en `caption` («↗ Gasto»).
+- **En el alta el tipo no se puede cambiar** (RF-081): solo se muestra en la
+  marca del título. **En la edición** aparecen los chips de tipo encima de la
+  descripción para cambiarlo (RF-098, §11.1).
+- **Escritorio, dos columnas** (260 px y el resto, 22 px entre ellas):
+  izquierda, la entrada de importe y la fecha (y los chips de tipo en la
+  edición); derecha, la descripción y los tres niveles de categoría.
+- **Móvil, una columna** en el orden actual: importe, tipo (solo en edición),
+  descripción, fecha y niveles.
+- **Pie:** alta y edición, «Guardar» (primario); detalle, «Eliminar gasto» o
+  «Eliminar ingreso» (destructivo de contorno, con papelera) y «Editar»
+  (primario, con lápiz).
+- Movimiento con categoría desactivada: insignia junto al nivel que lo está.
+
+### 9.3 Mis categorías
+
+Ventana de §8.9 con el contenido de §8.14.
+
+### 9.4 Mi perfil
+
+Ventana de §8.9. Conducta según RF-100 a RF-125.
+
+- **Escritorio, dos columnas** (230 px y el resto): izquierda, la persona y sus
+  acciones; derecha, sus datos.
+- **Móvil, una columna:** persona, datos y acciones.
+- **Persona:** avatar de 64 px con la inicial en 24 px, nombre en
+  `headline-md` y correo en `body-sm` y `texto-2`, centrados.
+- **Datos:** lista con fondo `lienzo`, borde `divisor` y radio `rounded-lg`;
+  cada fila con la etiqueta en `texto-2` a la izquierda y el valor en
+  `body-md` peso 600 a la derecha: Correo electrónico, Nombre, Apellidos, País,
+  Moneda y Miembro desde.
+- **Acciones:** filas de 44 px con borde `divisor`, radio `rounded-md`, icono de
+  18 px, texto `label-md` y chevron al final: «Editar mis datos», «Cambiar
+  contraseña» y «Eliminar mi cuenta» (en `destructivo`).
+- **Editar mis datos** cambia la misma ventana a formulario (nombre, apellidos y
+  país editables; correo y moneda no), con «Cancelar» y «Guardar cambios» en el
+  pie. Aquí aplica la confirmación de descartar.
+- Cambiar la contraseña y eliminar la cuenta abren sus diálogos de siempre,
+  sin confirmación de descartar (RF-197).
+
+### 9.5 Portada
+
+Mismos textos y botones que ahora (DP-90).
+
+- **Cabecera:** logotipo y «Punto Claro» a la izquierda.
+- **Escritorio:** dos columnas. Izquierda: titular «Sabes en qué se te va el
+  dinero» en `display-xl`, texto en `body-lg` y `texto-2`, botones «Crear
+  cuenta» (primario) e «Iniciar sesión» (secundario) de 50 px de alto, y «Tus
+  datos solo tuyos.» con un candado de 15 px, en `body-sm` y `texto-2`. Derecha:
+  la ilustración de ejemplo sobre una tarjeta `melocoton` de radio 28 px.
+- **Móvil:** la ilustración arriba, el titular en 34 px y los botones apilados.
+
+### 9.6 Inicio de sesión y alta de cuenta
+
+Mismos textos y campos que ahora (DP-90).
+
+- **Escritorio:** fondo `melocoton-suave` y una caja `tarjeta` centrada, radio
+  24 px, borde `divisor` y sombra de menú; 420 px de ancho en el inicio de
+  sesión y 620 px en el alta de cuenta, que coloca sus seis campos **de dos en
+  dos, en el mismo orden**: correo y contraseña, nombre y apellidos, país y
+  moneda.
+- **Móvil:** sin caja, sobre `lienzo`, una columna.
+- Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
+  ancho completo y el enlace para cambiar de pantalla debajo, centrado.
 
 ---
 
-## 10. Iconografía
+## 10. Accesibilidad
 
-**Un solo sistema: SVG en línea, estilo contorno.** Trazo uniforme de 1,75px,
-sin relleno, extremos redondeados, retícula de 24×24px.
+Se adoptan como requisitos de diseño las *Web Interface Guidelines*
+(web-design-guidelines, DP-92), adaptadas a este proyecto. La auditoría con esa
+herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 
-> La exportación original cargaba la tipografía de iconos de Material **y**
-> además usaba SVG en línea. Se elimina la primera: dos familias de iconos en el
-> mismo producto se notan, y una fuente externa es una petición de red evitable.
+### 10.1 Mínimos
 
-Cada icono de categoría va dentro de un círculo de 40px con fondo
-`surface-container`, con el icono en `tertiary`.
+- Contraste: texto normal 4,5:1; texto grande, iconos y bordes de control 3:1.
+  Los valores de §3.1 los cumplen.
+- Objetivo táctil: 44 × 44 px.
+- Todo lo accionable es un `<button>` o un enlace real, nunca un `<div>` con
+  escucha de clic. Los enlaces navegan; los botones actúan.
+- Los botones solo de icono llevan `aria-label`; los iconos decorativos,
+  `aria-hidden="true"`.
+- Encabezados en orden jerárquico, sin saltos.
+- Los mensajes que aparecen solos (notificaciones, errores de validación al
+  enviar) se anuncian con `aria-live="polite"`.
+- Todo campo tiene su etiqueta asociada.
 
-### Las once categorías
+### 10.2 Foco
 
-| Código | Categoría | Icono |
-|---|---|---|
-| `10000` | Hogar | Casa |
-| `20000` | Alimentación | Cesta de la compra |
-| `30000` | Transporte | Autobús |
-| `40000` | Cuidado personal | Tijeras |
-| `50000` | Salud | Corazón con pulso |
-| `60000` | Ocio y cultura | Entrada |
-| `70000` | Viajes y vacaciones | Avión |
-| `80000` | Compras y servicios digitales | Paquete |
-| `90000` | Educación y desarrollo | Birrete |
-| `100000` | Finanzas y seguros | Edificio con columnas |
-| `110000` | Otros | Círculo discontinuo |
-| — | **Por defecto** | **Recibo** |
+- **Siempre visible al navegar con teclado:** contorno de 2 px en `tinta` con
+  2 px de separación, con `:focus-visible` (no al tocar o hacer clic).
+- Nunca se quita el contorno sin un sustituto.
+- En los controles compuestos (chips en grupo, pestañas) se usa
+  `:focus-within` cuando corresponde.
+- Las cabeceras y pies fijos no tapan el elemento con foco.
 
-**El icono por defecto no es decorativo.** Cubre el caso de una categoría sin
-icono asignado, de modo que la lista nunca se rompe por eso. La constante vive en
-el frontend, no en la base de datos.
+### 10.3 Movimiento
 
-### Iconos de la V2 · pendientes de implementar
+- Se respeta `prefers-reduced-motion`: sin animaciones y con desplazamientos
+  instantáneos.
+- Solo se animan `transform` y `opacity`, nunca `transition: all`.
+- Las animaciones se pueden interrumpir.
 
-> Decididos el 2026-10-31 (`specs/002-gastos-V2/decisiones-previas.md`,
-> CA-V2-01). **Sustituyen a la tabla anterior cuando se implemente la V2**;
-> hasta entonces, el código sigue la de la V1. Los códigos son los del catálogo
-> de la V2, renumerado. Los iconos marcados como «cambia» o «nuevo» se
-> acordaron sobre bocetos originales y su SVG definitivo se pule al
-> implementarlos.
+### 10.4 Tacto e interacción
 
-En la V2 el icono deja de indexarse por código de categoría: cada categoría de
-nivel 1 guarda un `cod_icono` del catálogo `d_icono`, y la constante del
-frontend se indexa por ese código (D-23). Las categorías de nivel 2 y 3
-muestran el icono de su nivel 1.
+- `touch-action: manipulation` en los controles.
+- `overscroll-behavior: contain` en ventanas, hojas, menús y en la lista de
+  escritorio.
+- Ningún gesto es la única vía: no se cierra nada deslizando.
+- Nunca se desactiva el zoom (`user-scalable=no` ni `maximum-scale=1`).
+- Nada recibe el foco solo al cargar, salvo el primer campo al abrir un alta en
+  escritorio.
 
-**Gastos (14)**
+### 10.5 Reglas de las guías que no se adoptan
 
-| Código | Categoría | Icono | Estado |
-|---|---|---|---|
-| `10000` | Hogar | Casa | Se mantiene |
-| `20000` | Alimentación | Cesta de la compra | Se mantiene |
-| `30000` | Ocio y cultura | Máscaras de teatro | Cambia (antes, Entrada) |
-| `40000` | Compras y servicios digitales | Bolsa de compras | Cambia (antes, Paquete) |
-| `50000` | Finanzas y seguros | Calculadora | Cambia (antes, Edificio con columnas) |
-| `60000` | Transporte | Autobús | Se mantiene |
-| `70000` | Cuidado personal | Cabeza de perfil con un corazón dentro, cuello corto | Cambia (antes, Tijeras) |
-| `80000` | Salud | Corazón con pulso | Se mantiene |
-| `90000` | Educación y desarrollo | Birrete | Se mantiene |
-| `100000` | Hijos y familia | Familia: dos adultos y un niño | Nuevo |
-| `110000` | Viajes y vacaciones | Avión | Se mantiene |
-| `120000` | Mascotas | Huella | Nuevo |
-| `130000` | Donaciones y solidaridad | Mano con corazón | Nuevo |
-| `140000` | Otros gastos | Círculo discontinuo | Se mantiene |
-
-**Ingresos (9)**
-
-| Código | Categoría | Icono |
-|---|---|---|
-| `500000` | Trabajo | Maletín |
-| `510000` | Actividad profesional | Portátil |
-| `520000` | Inversiones y ahorro | Gráfico ascendente |
-| `530000` | Inmuebles | Llavero: anilla y dos llaves separadas que cuelgan de ella |
-| `540000` | Prestaciones y ayudas | Mano con moneda |
-| `550000` | Devoluciones y reembolsos | Flecha de retorno |
-| `560000` | Familia, regalos y herencias | Regalo |
-| `570000` | Ventas | Etiqueta de precio, sin símbolo de moneda |
-| `580000` | Otros ingresos | Círculo discontinuo, el mismo que «Otros gastos» |
-
-El icono por defecto sigue siendo **Recibo** y no forma parte de la lista que
-pueden elegir las categorías propias.
-
-**Excepción al trazo uniforme.** La anilla del llavero de Inmuebles va a
-**1,1 px**, para que se lea más ligera que las llaves. Es la única excepción a
-los 1,75 px de este apartado.
-
-**Iconos con corazón.** Tres categorías llevan corazón: Cuidado personal, Salud
-y Donaciones. Se asume conscientemente: en cada una el corazón va acompañado de
-un elemento distinto (la cabeza, el pulso, la mano), y es ese elemento el que
-las diferencia.
-
-**Etiqueta sin moneda.** La de Ventas no lleva `€`: la aplicación admite varias
-monedas y un símbolo fijo sería falso para quien use otra.
-
-**Genéricos (12)**, solo para las categorías propias de nivel 1. Además de
-estos, una categoría propia puede elegir cualquiera de los iconos de nivel 1 de
-las tablas anteriores (RN-018).
-
-| Icono | Para qué |
+| Regla | Por qué no |
 |---|---|
-| Estrella | Lo favorito, lo importante |
-| Bandera | Objetivos, proyectos |
-| Marcador | Algo que seguir |
-| Cartera | Dinero de bolsillo |
-| Hucha | Ahorro con un fin |
-| Calendario | Pagos de fecha fija |
-| Llave inglesa | Arreglos, bricolaje |
-| Hoja | Jardín, plantas |
-| Nota musical | Música, instrumentos |
-| Balón | Deporte de equipo |
-| Taza de café | Caprichos diarios |
-| Bombilla | Ideas, proyectos propios |
-
-Se eligieron para no parecerse a ningún icono del sistema. Los códigos de
-`d_icono` están en `specs/002-gastos-V2/data-model.md` §4.2.
+| Títulos y botones en estilo de título inglés | En castellano solo va mayúscula al principio (§2.3) |
+| Reflejar filtros y pestañas en la dirección | La búsqueda, los filtros y la pestaña Movimientos o Análisis no se guardan en la dirección por decisión de producto (RF-066, RF-190) |
+| Aviso del navegador al salir con cambios (`beforeunload`) | Fuera de alcance: solo se confirma dentro de la aplicación (RF-196) |
+| Virtualizar listas largas | La lista carga bloques de 20 (RF-052) y el volumen por persona es bajo (S-03) |
+| Marcadores de campo terminados en `…` | Los marcadores de este proyecto son ejemplos o instrucciones («tu@correo.com», «Selecciona un grupo») |
 
 ---
 
-## 11. Correspondencia con el código
+## 11. Textos de la interfaz
 
-- Los tokens de color, tipografía, radio y espaciado se declaran en la
-  configuración de Tailwind y **se usan siempre por nombre**. Prohibido un valor
-  arbitrario tipo `text-[13.5px]` o `bg-[#a83221]` sin justificación escrita.
-- Los componentes de §8 viven en `shared/` y se construyen **antes** que las
-  pantallas. Si tres pantallas usan el mismo botón, es un componente, no tres
-  bloques de clases repetidas.
-- Los diseños exportados en `design/screens/` son **referencia visual**, no
-  código fuente. No se copian ni se pegan: se implementan como componentes
-  Angular siguiendo `CONVENTIONS.md`.
+Los textos que este documento no recoge **no cambian** respecto a la V3. Aquí
+están los que nombra un nivel de categoría (de la V3, vigentes) y los nuevos de
+la V4.
 
----
+### 11.1 Categorías y formularios
 
-## 12. Cambios de la V2 · pendientes de implementar
+**Denominación de los niveles** (RN-023, RF-182): nivel 1 **Grupo**
+(masculino), nivel 2 **Categoría** y nivel 3 **Subcategoría**. «Categoría» es
+también la palabra genérica: «Mis categorías», «Nueva categoría», «Crear
+categoría personalizada», «Renombrar categoría», «Mover categoría», «Reactivar
+categoría», «Eliminar «…»», «Pasar a otra categoría».
 
-> Decididos el 2026-10-31 con la responsable del proyecto, sobre maquetas
-> (DP-31 de `specs/002-gastos-V2/decisiones-previas.md`). **Prevalecen sobre
-> los apartados 1 a 10 cuando se implemente la V2**; hasta entonces, el código
-> sigue lo anterior. Los requisitos citados son los de `specs/002-gastos-V2/spec.md`.
+*Formulario y detalle de movimiento:*
 
-### 12.1 · Qué cambia en «Qué NO es este producto»
-
-**Los ingresos pasan a existir.** Sale de la lista del §1 la línea de ingresos.
-Todo lo demás sigue fuera: presupuestos, metas de ahorro, selectores de periodo,
-recurrentes, gráficas, conexión con bancos, notificaciones, barra de pestañas y
-modo oscuro.
-
-### 12.2 · Color del tipo de movimiento
-
-| Papel | Token | Valor | Contraste |
-|---|---|---|---|
-| Señal de **ingreso** | `secondary` | `#29695c` | 6,4:1 AA |
-| Señal de **gasto** | `primary` | `#a83221` | 6,7:1 AA |
-
-**Reglas:**
-
-- **El color marca el tipo, nunca el importe.** Solo lo llevan las flechas y
-  los textos de tipo: la señal de la lista, los chips del filtro, las píldoras
-  del botón de alta y las etiquetas de los indicadores. Todos los importes van
-  en `on-surface`, también los de los indicadores.
-- **El balance no lleva color** (RF-039): `on-surface`, con signo `+` o `−`
-  (U+2212), y sin signo si es cero. Un balance negativo no es un error.
-- **`error` sigue siendo exclusivamente destructivo.** No se usa para gastos.
-- **El color nunca va solo.** Siempre lo acompañan la flecha (↙ hacia dentro
-  para ingreso, ↗ hacia fuera para gasto) y, donde hay sitio, la palabra.
-- Sustituye a la regla del §3 «No existe color de éxito para importes»: sigue
-  sin existir para los importes, pero sí para el tipo.
-
-### 12.3 · Elemento de lista de movimiento
-
-Igual que el elemento de lista del §8, con un cambio en la columna derecha:
-
-- **Importe** en `numeric-md` y `on-surface`, sin signo, igual para gastos e
-  ingresos.
-- **Debajo del importe**, alineada a la derecha, la señal de tipo: flecha de
-  13px y palabra en `caption` (11px, peso 500), las dos del color del tipo:
-  **↗ Gasto** en `primary` y **↙ Ingreso** en `secondary` (RF-051).
-- Las flechas son SVG del mismo estilo que el resto de iconos (§10).
-
-### 12.4 · Lista agrupada por día
-
-- **Una tarjeta por día** (RF-068). La cabecera va **fuera** de la tarjeta,
-  encima: fecha completa en `label-md`, `tertiary`, con el formato
-  `24 oct 2026`, a 4px del margen de la tarjeta.
-- **Separación:** 8px entre la cabecera y su tarjeta, y 20px entre una tarjeta
-  y la cabecera del día siguiente.
-- La cabecera es un encabezado real (`<h3>`) (RF-069). Sin totales por día.
-- Dentro de cada tarjeta, los movimientos se separan con divisores de 1px en
-  `surface-container`, como en el §8.
-- Al cargar el bloque siguiente, si su primer día coincide con el último ya
-  pintado, sus movimientos se añaden a esa misma tarjeta.
-
-### 12.5 · Tarjeta de indicadores
-
-Sustituye a la «Tarjeta de indicador» del §8. Fondo, radio, relleno y sombra no
-cambian.
-
-- **Etiqueta del periodo** arriba, en `body-sm` y `tertiary`: «Octubre».
-- **Dos columnas:**
-  - **Izquierda**, separada de la derecha por un divisor vertical de 1px en
-    `surface-container`: **Ingresos** arriba y **Gastos** debajo. Cada uno con
-    su etiqueta en `label-sm` y `tertiary`, precedida de la flecha de su color,
-    y la cifra en `numeric-lg` y `on-surface`.
-  - **Derecha**, alineada a la derecha: **Balance**, con su etiqueta en
-    `label-sm` y la cifra en `display-lg` y `on-surface`. Es la cifra
-    protagonista (RF-030, RF-039).
-- **Fila del año**, separada por un divisor horizontal de 1px, con la misma
-  estructura en pequeño. A la izquierda, «2026» y los ingresos y gastos del año
-  en `body-sm` y `tertiary`; a la derecha, el balance del año en `numeric-md` y
-  `on-surface` (RF-036).
-- Las cifras de ingresos y gastos no llevan signo; solo el balance.
-
-### 12.6 · Filtro de tipo
-
-Tres chips con el estilo del §8, **encima de la lista y fuera de la hoja de
-filtros**, porque es el filtro más usado: «Todos», «↙ Ingresos» y «↗ Gastos»
-(RF-055). La flecha va en el color del tipo; el chip seleccionado mantiene el
-tratamiento del §8. En el estado vacío se muestran deshabilitados, como el resto
-de filtros (RF-041).
-
-### 12.7 · Botón de alta con dos opciones
-
-El botón de acción flotante del §8 cambia de función: abre un menú en lugar de
-ir directamente al alta (RF-037).
-
-- Al pulsarlo, aparecen **encima de él**, alineadas a la derecha y separadas
-  10px, dos píldoras: **↙ Ingreso** arriba y **↗ Gasto** abajo, la más cercana
-  al pulgar.
-- Cada píldora es un `<button>` real de al menos 44px de alto, con fondo
-  `surface-container-lowest`, sombra de flotante, texto `label-md` en
-  `on-surface` y flecha del color del tipo.
-- Mientras el menú está abierto, el icono del botón pasa de `+` a `×`, y
-  pulsarlo lo cierra. También se cierra al tocar fuera o con Escape.
-- Sigue existiendo solo en el panel principal.
-
-### 12.8 · Formulario de movimiento
-
-- **El título dice el tipo:** «Nuevo gasto» o «Nuevo ingreso», precedido de su
-  flecha de color. En el alta el tipo no se puede cambiar (RF-081).
-- **En edición** (RF-098), encima de la descripción aparecen dos chips, «↗
-  Gasto» y «↙ Ingreso», para cambiar el tipo. Al cambiarlo, los selectores de
-  categoría se vacían y muestran el árbol del otro tipo.
-- **Categoría desactivada** (RF-099): en consulta y en edición, mientras no se
-  cambie, se muestra con la etiqueta «Desactivada» (§12.10).
-- La entrada de importe no cambia: `numeric-hero`, sin signo.
-
-### 12.9 · Menú de acciones del movimiento
-
-Añade **Duplicar** antes de **Eliminar** (RF-060). Si la categoría está
-desactivada, «Duplicar» aparece deshabilitado según el §8 y debajo, en
-`body-sm` y `tertiary`, el motivo: «Su categoría está desactivada» (RF-143).
-
-### 12.10 · Categoría desactivada
-
-En el detalle, en los filtros y en «Mis categorías»: el nombre en `tertiary` y,
-junto a él, una píldora **«Desactivada»** en `caption`, con fondo
-`surface-container` y texto `on-tertiary-fixed-variant` (`#4f4441`). Se entiende
-sin depender del color.
-
-### 12.11 · Mis categorías
-
-**Pantalla** (RF-150, RF-151), accesible desde el menú de perfil:
-
-- Dos secciones, **↗ Gastos** y **↙ Ingresos**, cada una con su cabecera en
-  `label-md`, `tertiary` y la flecha de su color, y una tarjeta con sus
-  categorías propias. Una sección sin categorías no se muestra.
-- **Cada fila:** el icono que le corresponde (el suyo si es de nivel 1; si no,
-  el de su nivel 1), el nombre en `body-md` y el menú de acciones ⋮ de
-  44×44px: Renombrar, Mover, Eliminar y, si está desactivada, Reactivar.
-- **Una categoría que cuelga de otra del sistema** lleva su ruta encima, en
-  `body-sm` y `tertiary`: «Hogar › Vivienda».
-- **Las hijas de una categoría propia** van debajo de su madre, sangradas 46px
-  y sin icono.
-- Al final, el botón primario **«Crear categoría personalizada»**.
-
-**Estado vacío** (RF-152): bloque de bienvenida como el del §8, con un mensaje
-que explica para qué sirven las categorías propias y el botón «Crear categoría
-personalizada». Sin listas vacías.
-
-**Formulario de alta** (RF-155 a RF-158):
-
-1. **Tipo:** dos chips, «↗ Gasto» y «↙ Ingreso».
-2. **Nombre:** campo de texto del §8.
-3. **Categoría madre**, con la etiqueta `opcional`. Si no se elige, la
-   categoría queda en nivel 1.
-4. **Icono**, solo si queda en nivel 1: **rejilla completa** de los 34 iconos,
-   en dos grupos con su cabecera, «Del sistema» y «Genéricos». Seis columnas en
-   móvil; cada celda es un `<button>` de 44px, radio 12px, fondo
-   `surface-container-lowest` e icono en `tertiary`. La seleccionada lleva fondo
-   `primary-fixed`, borde de 1,5px en `primary` e icono en
-   `on-primary-fixed-variant`. Cada celda tiene `aria-label` con el nombre del
-   icono.
-5. **Subcategorías:** cada una es un campo con un botón de quitar, sangrado con
-   una línea vertical de 2px en `surface-container`. Debajo va el botón de texto
-   «+ Añadir subcategoría», y bajo cada subcategoría, si cabe un nivel más,
-   «+ Añadir subcategoría a «…»». Solo se ofrecen los niveles que caben
-   (RF-157).
-6. Botón primario **«Crear»**. Si un nombre falla, el error aparece bajo ese
-   campo (RF-158).
-
-**Eliminar una categoría con movimientos, en dos pasos** (RF-165 a RF-169). Se
-mantiene la regla del §8 de dos botones por diálogo; el cierre con × de la
-cabecera hace de cancelar.
-
-1. **Primer diálogo**, «Eliminar «Tiendas»»: explica que la rama tiene
-   movimientos, sin dar la cifra (el contrato solo expone
-   `tieneMovimientosEnRama`), y las dos salidas. Botones: **«Desactivar y conservar»**
-   (secundario, primero) y **«Pasar a otra categoría»** (primario, después).
-2. **Segundo diálogo**, si elige pasar: el selector «Pasar los movimientos a»,
-   que solo ofrece categorías válidas, y los botones **«Cancelar»**
-   (secundario) y **«Pasar y eliminar»** (destructivo, `error`), que no se
-   activa hasta elegir destino.
-
-Una categoría sin movimientos en su rama se elimina con el diálogo de
-confirmación normal del §8.
-
-### 12.12 · Estado vacío del panel
-
-El estado «Sin gastos» del §8 pasa a ser **«Sin movimientos»** (RF-040): solo
-aparece si no hay ni gastos ni ingresos, y su única acción es el botón de alta
-con sus dos opciones. «Sin coincidencias» no cambia y sirve también para el
-filtro de tipo (RF-045).
-
----
-
-## 13. Cambios de la V3 · implementados
-
-> Decididos el 2026-11-05 con la responsable del proyecto (DP-63 a DP-69 de
-> `specs/003-gastos-V3/decisiones-previas.md`), más el §13.10 (DP-71), añadido
-> el 2026-11-09. **Implementados en la V3** (fases 17 a 19 y sesión de
-> menores, cerrada el 2026-11-09) y **prevalecen sobre los apartados 1 a 12**.
-> Los requisitos citados son los de `specs/003-gastos-V3/spec.md`, o
-> los de la V2 cuando la V3 no los cambia. El §12 ya está implementado: su
-> título conserva «pendientes de implementar» solo como registro.
-
-### 13.1 · Denominación de los niveles
-
-Regla general para toda la interfaz (RN-023, RF-182):
-
-| Nivel | Denominación | Género |
-|---|---|---|
-| 1 | **Grupo** | masculino: «un grupo», «todos los grupos» |
-| 2 | **Categoría** | femenino |
-| 3 | **Subcategoría** | femenino |
-
-«Categoría» sigue siendo también la palabra genérica para cualquier elemento de
-la jerarquía cuando no importa su nivel: «Mis categorías», «Nueva categoría»,
-«Crear categoría personalizada», «Renombrar categoría», «Mover categoría»,
-«Reactivar categoría», «Eliminar «…»», «Pasar a otra categoría». **Lo que
-cambia es todo texto que nombra un nivel concreto**, y cualquier «subcategoría»
-usada para decir «lo que cuelga de ella», porque ahora significa nivel 3.
-
-**Textos que cambian.** La columna «Ahora» es el texto actual del código.
-
-*Formulario y detalle de movimiento (selectores en cascada del §8):*
-
-| Sitio | Ahora | Pasa a |
-|---|---|---|
-| Etiqueta nivel 1 | Categoría | **Grupo** |
-| Marcador nivel 1 | Selecciona una categoría | **Selecciona un grupo** |
-| Etiqueta nivel 2 | Subcategoría | **Categoría** |
-| Marcador nivel 2 | Selecciona una subcategoría (opcional) | **Selecciona una categoría (opcional)** |
-| Marcador nivel 2 sin opciones | Sin subcategorías | **Sin categorías** |
-| Etiqueta nivel 3 | Detalle | **Subcategoría** |
-| Marcador nivel 3 | Selecciona un detalle (opcional) | **Selecciona una subcategoría (opcional)** |
-| Marcador nivel 3 sin opciones | Sin más detalle | **Sin subcategorías** |
-| Error sin nivel 1 | Debes seleccionar al menos una categoría principal. | **Debes seleccionar al menos un grupo.** |
+| Sitio | Texto |
+|---|---|
+| Etiqueta nivel 1 | Grupo |
+| Marcador nivel 1 | Selecciona un grupo |
+| Etiqueta nivel 2 | Categoría |
+| Marcador nivel 2 | Selecciona una categoría (opcional) |
+| Marcador nivel 2 sin opciones | Sin categorías |
+| Etiqueta nivel 3 | Subcategoría |
+| Marcador nivel 3 | Selecciona una subcategoría (opcional) |
+| Marcador nivel 3 sin opciones | Sin subcategorías |
+| Error sin nivel 1 | Debes seleccionar al menos un grupo. |
+| Chips de tipo en la edición | ↗ Gasto · ↙ Ingreso |
 
 *Filtros de la lista:*
 
-| Sitio | Ahora | Pasa a |
-|---|---|---|
-| Etiqueta nivel 1 | Categoría | **Grupo** |
-| Marcador nivel 1 | Todas las categorías | **Todos los grupos** |
-| Etiqueta nivel 2 | Subcategoría | **Categoría** |
-| Marcador nivel 2 sin nivel 1 | Selecciona primero una categoría | **Selecciona primero un grupo** |
-| Marcador nivel 2 sin opciones | Sin subcategorías | **Sin categorías** |
-| Marcador nivel 2 | Todas las subcategorías | **Todas las categorías** |
-| Etiqueta nivel 3 | Detalle | **Subcategoría** |
-| Marcador nivel 3 sin nivel 2 | Selecciona primero una subcategoría | **Selecciona primero una categoría** |
-| Marcador nivel 3 sin opciones | Sin más detalle | **Sin subcategorías** |
-| Marcador nivel 3 | Todo el detalle | **Todas las subcategorías** |
+| Sitio | Texto |
+|---|---|
+| Etiqueta nivel 1 | Grupo |
+| Marcador nivel 1 | Todos los grupos |
+| Etiqueta nivel 2 | Categoría |
+| Marcador nivel 2 sin nivel 1 | Selecciona primero un grupo |
+| Marcador nivel 2 sin opciones | Sin categorías |
+| Marcador nivel 2 | Todas las categorías |
+| Etiqueta nivel 3 | Subcategoría |
+| Marcador nivel 3 sin nivel 2 | Selecciona primero una categoría |
+| Marcador nivel 3 sin opciones | Sin subcategorías |
+| Marcador nivel 3 | Todas las subcategorías |
+
+*Madre en dos pasos (alta de categoría y «Mover»):*
+
+| Sitio | Texto |
+|---|---|
+| Primer selector | Grupo padre (opcional). Primera opción: «Ninguno (será un grupo)» |
+| Segundo selector | Categoría padre (opcional), que **aparece al elegir un grupo** (no se muestra deshabilitado). Primera opción: «Ninguna (será una categoría de «Grupo»)» |
+| Ayuda sin elección | La nueva categoría será un **grupo**. |
+| Ayuda con grupo | La nueva categoría será una **categoría** dentro de «Grupo». |
+| Ayuda con grupo y categoría | La nueva categoría será una **subcategoría** dentro de «Grupo › Categoría». |
+| En «Mover» | Las mismas ayudas, empezando por «La categoría pasará a ser…» |
+
+Una categoría de nivel 2 en la que no cabría la rama no aparece en el segundo
+selector; si un grupo se queda sin categorías elegibles, el segundo selector
+aparece con solo su primera opción.
+
+*Hijas en el alta de categoría:*
+
+| La raíz queda como | Sección | Botón | Marcador | Hijas de cada hija |
+|---|---|---|---|---|
+| Grupo | Categorías | + Añadir categoría | Nombre de la categoría | «+ Añadir subcategoría a «…»», marcador «Nombre de la subcategoría» |
+| Categoría | Subcategorías | + Añadir subcategoría | Nombre de la subcategoría | — |
+| Subcategoría | Sin sección; aviso: «Una subcategoría no admite más niveles.» | — | — | — |
+
+Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría».
 
 *«Mis categorías»:*
 
-| Sitio | Ahora | Pasa a |
-|---|---|---|
-| Texto del estado vacío | … Puedes crear categorías principales o añadir subcategorías a las ya existentes. | … **Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.** |
-| Eliminar, sin movimientos | ¿Seguro que quieres eliminar esta categoría y sus subcategorías? … | ¿Seguro que quieres eliminar esta categoría **y todo lo que contiene**? … |
-| Eliminar, con movimientos | Esta categoría o sus subcategorías tienen movimientos registrados. … | Esta categoría **o alguna de las que contiene** tiene movimientos registrados. … |
-| Mover, texto al dejar el nivel 1 | Al dejar de ser una categoría principal, su icono se descartará… | Al dejar de ser **un grupo**, su icono se descartará… |
-| Mover, petición de icono | Elige un icono (obligatorio para nivel 1) | Elige un icono (**obligatorio para un grupo**) |
-| Mover, `aria-label` de la rejilla | Seleccionar icono para nivel 1 | Seleccionar icono **del grupo** |
-
-El selector de madre del formulario de alta y del modal «Mover» se rehace
-entero (§13.6), y sus textos están allí. La sección de hijas del formulario de
-alta, también (§13.7).
-
-**Implementación.** Los nombres de los niveles salen de la constante de
-`shared/` (`research.md` D-36). Los textos con frase propia se escriben
-completos, como en estas tablas.
-
-### 13.2 · Menú de acciones del movimiento
-
-Sustituye al §12.9. Tres opciones, en este orden (RF-060):
-
-1. **Editar**, con icono de lápiz.
-2. **Duplicar**, sin cambios respecto al §12.9, deshabilitado con su motivo si
-   la categoría está desactivada.
-3. **Eliminar**, en `error`, sin cambios.
-
-«Editar» tiene el mismo aspecto que «Duplicar»: icono de contorno de 18px en
-`tertiary` y texto `body-md` en `on-surface`, con al menos 44px de alto.
-**Siempre está habilitado**, también con la categoría desactivada (RF-180).
-
-El botón «Editar» de la vista de detalle no cambia de aspecto: solo pasa a
-llevar a la ruta de edición.
-
-### 13.3 · Botón de volver arriba
-
-Excepción al §8, que dice que el botón de acción flotante es el único del
-panel (RF-177, RF-178).
-
-- **Forma:** circular de **44px**, fondo `surface-container-lowest`, sombra de
-  flotante (la de las píldoras del §12.7) y flecha hacia arriba de contorno de
-  20px en `primary`.
-  Es deliberadamente más discreto que el botón de alta, que sigue siendo la
-  acción principal.
-- **Posición:** fija, en la misma columna que el botón de alta, centrado sobre
-  él y **12px por encima**. Respeta el área segura inferior igual que el de
-  alta.
-- **Cuándo se ve:** cuando el bloque de título, búsqueda, filtros y chips de
-  tipo de la lista sale de la pantalla. Desaparece al volver a verlo.
-- **Se oculta mientras el menú de alta está abierto**, porque las píldoras
-  «↙ Ingreso» y «↗ Gasto» ocupan ese sitio.
-- **Aparición:** fundido de 150ms. Sin animación si la persona ha pedido
-  reducir el movimiento, y en ese caso el desplazamiento hacia arriba también
-  es instantáneo.
-- **Accesibilidad:** `<button>` con `aria-label` «Volver arriba».
-
-### 13.4 · Buscador de la lista
-
-Una sola ×, la de la aplicación (gris, `tertiary`), que ya existe (RF-179). La
-que dibuja el navegador en los campos de búsqueda se oculta. El campo sigue
-siendo de búsqueda, para que el teclado del móvil muestre la tecla «Buscar».
-
-### 13.5 · Cabecera del formulario «Nueva categoría»
-
-Igual que la de «Mis categorías» (§12.11), en lugar de la blanca con borde
-actual:
-
-- fija arriba, de 56px de alto;
-- fondo `surface` translúcido con desenfoque y la misma sombra suave;
-- flecha de volver a la izquierda y título «Nueva categoría» **centrado**, en
-  `headline-sm`.
-
-El contenido empieza por debajo de la cabecera, como en «Mis categorías».
-
-### 13.6 · Elegir la madre en dos pasos
-
-Sustituye al punto 3 del formulario de alta del §12.11 y al selector «Nueva
-categoría madre» del modal «Mover» (RF-187, RF-155, RF-161).
-
-**Dos selectores apilados**, con el aspecto de los campos y selectores del §8 y
-16px entre ellos:
-
-1. **«Grupo padre»**, con la etiqueta `opcional`. Solo ofrece categorías de
-   nivel 1. Primera opción: **«Ninguno (será un grupo)»**.
-2. **«Categoría padre»**, con la etiqueta `opcional`. **Aparece al elegir un
-   grupo** y desaparece al quitarlo. Solo ofrece las categorías de nivel 2 de
-   ese grupo. Primera opción: **«Ninguna (será una categoría de «Grupo»)»**,
-   con el nombre del grupo elegido.
-
-**Excepción expresa al §8.** «El elemento deshabilitado se mantiene visible,
-nunca se oculta» no se aplica al segundo selector, que no se muestra
-deshabilitado: aparece cuando tiene sentido (DP-66). Al aparecer no hay
-animación que desplace el resto del formulario de forma brusca: entra en su
-sitio sin más.
-
-**Texto de ayuda** bajo los selectores, en `body-sm` y `tertiary`, según lo
-elegido:
-
-| Elección | Ayuda |
+| Sitio | Texto |
 |---|---|
-| Nada | La nueva categoría será un **grupo**. |
-| Solo grupo | La nueva categoría será una **categoría** dentro de «Grupo». |
-| Grupo y categoría | La nueva categoría será una **subcategoría** dentro de «Grupo › Categoría». |
+| Estado vacío | Título «Crea tus propias categorías». Texto: «Organiza tus gastos e ingresos a tu manera. Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.» Botón «Crear categoría personalizada» |
+| Eliminar, sin movimientos | ¿Seguro que quieres eliminar esta categoría y todo lo que contiene? … |
+| Eliminar, con movimientos (paso 1) | Título «Eliminar «Nombre»»: esta categoría o alguna de las que contiene tiene movimientos registrados. Botones «Desactivar y conservar» (secundario) y «Pasar a otra categoría» (primario) |
+| Eliminar, con movimientos (paso 2) | Selector «Pasar los movimientos a», botones «Cancelar» y «Pasar y eliminar» (destructivo relleno, activo al elegir destino) |
+| Mover, al dejar el nivel 1 | Al dejar de ser un grupo, su icono se descartará… |
+| Mover, petición de icono | Elige un icono (obligatorio para un grupo) |
+| Mover, rejilla | `aria-label` «Seleccionar icono del grupo» |
 
-En el modal «Mover», el mismo texto empieza por «La categoría pasará a ser…».
-Sustituye a «Al no elegir madre, se creará en el nivel principal (nivel 1)».
+### 11.2 Nuevos en la V4
 
-**Si una categoría de nivel 2 no admite hijas**, por ejemplo porque la rama que
-se crea o se mueve no cabría, no aparece en el segundo selector. Si un grupo se
-queda sin categorías elegibles, el segundo selector aparece igualmente con solo
-su primera opción.
+| Sitio | Texto |
+|---|---|
+| Título del navegador | Punto Claro |
+| Cabecera | Punto Claro · Hola, {nombre} |
+| Avatar | `aria-label` «Menú de la cuenta» |
+| Selector de la pantalla principal (móvil) | Movimientos · Análisis |
+| Título de la lista | Últimos movimientos |
+| Sección de análisis | Análisis de movimientos |
+| Hueco de gráfico | Aquí irá un gráfico · Llegará en una próxima versión. |
+| Ranking (escritorio) | Grupos con más gasto |
+| Cerrar una ventana | `aria-label` «Cerrar» |
+| Volver en el alta de categoría | `aria-label` «Volver a Mis categorías» |
+| Confirmación de descartar | ¿Descartar los cambios? · Lo que has escrito no se guardará. · Seguir editando · Descartar |
 
-### 13.7 · Hijas en el formulario de alta
+---
 
-Sustituye a los textos del punto 5 del formulario de alta del §12.11. La
-estructura visual no cambia, pero los textos dicen el nivel que tendrá cada una
-según dónde quede la raíz:
+## 12. Iconografía
 
-| La raíz queda como | Sección | Botón | Marcador del campo | Hijas de cada hija |
-|---|---|---|---|---|
-| Grupo | **Categorías** | **+ Añadir categoría** | Nombre de la categoría | Botón **+ Añadir subcategoría a «…»**, marcador **Nombre de la subcategoría** |
-| Categoría | **Subcategorías** | **+ Añadir subcategoría** | Nombre de la subcategoría | — (no caben) |
-| Subcategoría | No hay sección. En su lugar, el aviso: **Una subcategoría no admite más niveles.** | — | — | — |
+**Phosphor, peso regular** (DP-79, `research.md` D-37). Los SVG se copian en la
+constante de iconos del frontend, que asocia cada `codIcono` a su dibujo; **no
+se instala ninguna dependencia**. Licencia MIT, con su aviso en el repositorio.
+Los `codIcono` no cambian.
 
-Los botones de quitar llevan `aria-label` «Quitar categoría» o «Quitar
-subcategoría», según el nivel.
+- Dibujo sobre lienzo de 256 × 256 con relleno (`fill="currentColor"`), no
+  trazo: el color sale del texto que lo rodea.
+- Tamaños: 14 px en señales de tipo, 16-20 px en filas y botones, 30-40 px en
+  huecos y estados vacíos.
+- Siempre `aria-hidden="true"` salvo que el icono sea el único contenido de un
+  botón, y entonces el botón lleva `aria-label`.
 
-### 13.8 · Árbol de «Mis categorías»
+### 12.1 Iconos de categoría
 
-Sustituye a los puntos «Cada fila», «Una categoría que cuelga de otra del
-sistema» y «Las hijas de una categoría propia» del §12.11 (RF-183 a RF-186).
+| `codIcono` | Para | Icono Phosphor |
+|---|---|---|
+| Por defecto | Categoría sin icono | `receipt` |
+| 1 | Hogar | `house` |
+| 2 | Alimentación | `basket` |
+| 3 | Ocio y cultura | `mask-happy` |
+| 4 | Compras y servicios digitales | `shopping-bag` |
+| 5 | Finanzas y seguros | `calculator` |
+| 6 | Transporte | `bus` |
+| 7 | Cuidado personal | `brain` |
+| 8 | Salud | `heartbeat` |
+| 9 | Educación y desarrollo | `graduation-cap` |
+| 10 | Hijos y familia | `users-three` |
+| 11 | Viajes y vacaciones | `airplane` |
+| 12 | Mascotas | `paw-print` |
+| 13 | Donaciones y solidaridad | `hand-heart` |
+| 14 | Otros gastos y Otros ingresos | `circle-dashed` |
+| 21 | Trabajo | `briefcase` |
+| 22 | Actividad profesional | `laptop` |
+| 23 | Inversiones y ahorro | `trend-up` |
+| 24 | Inmuebles | `key` |
+| 25 | Prestaciones y ayudas | `hand-coins` |
+| 26 | Devoluciones y reembolsos | `arrow-u-up-left` |
+| 27 | Familia, regalos y herencias | `gift` |
+| 28 | Ventas | `tag` |
+| 41 | Genérico: estrella | `star` |
+| 42 | Genérico: bandera | `flag` |
+| 43 | Genérico: marcador | `bookmark` |
+| 44 | Genérico: cartera | `wallet` |
+| 45 | Genérico: hucha | `piggy-bank` |
+| 46 | Genérico: calendario | `calendar` |
+| 47 | Genérico: llave inglesa | `wrench` |
+| 48 | Genérico: hoja | `leaf` |
+| 49 | Genérico: nota musical | `music-note` |
+| 50 | Genérico: balón | `soccer-ball` |
+| 51 | Genérico: taza de café | `coffee` |
+| 52 | Genérico: bombilla | `lightbulb` |
 
-- **Cada fila:**
-  - A la izquierda, el círculo de 40px con el icono **del nivel 1 de su rama**,
-    sea del sistema o propio. Lo llevan todas las filas.
-  - A continuación, el nombre en `body-md`.
-  - Si tiene hijas, un **botón chevron**.
-  - A la derecha, el menú ⋮ de 44×44px, sin cambios.
-- **La ruta** va encima del nombre, en `body-sm` y `tertiary`, en toda fila de
-  nivel 2 o 3: la cadena completa de sus superiores, sean del sistema o
-  propios. Por ejemplo, «Ocio y cultura › Aficiones» o «Subs. Developer › IAs».
-  Las filas de nivel 1 no llevan ruta.
-- **Sin sangrado.** Todas las filas quedan alineadas a la izquierda, sea cual
-  sea su nivel. Se retira el sangrado de 46px.
-- **Botón chevron:**
-  - De 44×44px, justo a la izquierda del menú ⋮, con un chevron de contorno de
-    20px en `tertiary`.
-  - Apunta hacia abajo con la rama plegada y gira 180° al desplegarla, en
-    150ms, sin animación si se ha pedido reducir el movimiento.
-  - Lleva `aria-expanded`, y `aria-label` «Mostrar lo que contiene «Nombre»» u
-    «Ocultar lo que contiene «Nombre»».
-  - Las filas sin hijas no llevan chevron, y su nombre ocupa ese hueco.
-- **Desplegar:** las hijas directas aparecen justo debajo de su madre, con el
-  mismo aspecto que cualquier otra fila y separadas por el mismo divisor.
-  Plegar una fila oculta también todo lo que hubiera desplegado debajo.
-- **Estado inicial:** todo plegado. La excepción es la vuelta tras crear o
-  mover una categoría, en la que se despliegan sus superiores (RF-184).
+Los códigos y a qué categoría corresponden por defecto son los del catálogo
+(`specs/002-gastos-V2/data-model.md` §4.2); esta tabla solo cambia el dibujo.
+El icono por defecto no lo pueden elegir las categorías propias.
 
-### 13.9 · Lista agrupada por día
+### 12.2 Iconos de interfaz
 
-Sin cambio visual. Se retira `role="feed"` del contenedor (`research.md` D-34),
-y cada día sigue siendo una sección con su encabezado (§12.4).
+| Para | Icono Phosphor |
+|---|---|
+| Ingreso | `arrow-down-left` |
+| Gasto | `arrow-up-right` |
+| Añadir | `plus` |
+| Cerrar | `x` |
+| Volver | `arrow-left` |
+| Volver arriba | `arrow-up` |
+| Buscar | `magnifying-glass` |
+| Filtros | `sliders-horizontal` |
+| Editar | `pencil-simple` |
+| Eliminar | `trash` |
+| Más acciones | `dots-three-vertical` |
+| Desplegar, abrir selector | `caret-down` |
+| Ir a | `caret-right` |
+| Opción elegida | `check` |
+| Fecha | `calendar` |
+| Cambiar contraseña | `key` |
+| Mi perfil | `user` |
+| Cerrar sesión | `sign-out` |
+| Mis categorías | `tree-structure` |
+| Hueco de gráfico | `chart-bar` |
+| Datos privados (portada) | `lock-simple` |
 
-### 13.10 · Cambio de tipo en la edición
+---
 
-Completa el punto «En edición» del §12.8 (RF-098, DP-71). Al pasar al otro tipo,
-los selectores de categoría se siguen vaciando y muestran el árbol de ese tipo.
-Si, sin guardar, se vuelve al tipo con el que estaba guardado el movimiento, los
-selectores vuelven a mostrar **la categoría guardada**, con sus niveles, como al
-abrir la edición, y con la etiqueta «Desactivada» si lo está (§12.10). No hay
-aviso ni animación: los selectores aparecen rellenos sin más.
+## 13. Comportamiento responsive
+
+### 13.1 Puntos de corte
+
+| Nombre | Anchura | Cambios |
+|---|---|---|
+| Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja |
+| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento, dos columnas, ranking, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
+
+Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
+
+### 13.2 Qué se reorganiza
+
+| Elemento | Móvil | Escritorio |
+|---|---|---|
+| Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; ranking a la derecha del año |
+| Movimientos y análisis | Uno u otro, con el selector | Los dos a la vez |
+| Botones flotantes | Fijos a la pantalla | Dentro de la tarjeta de la lista |
+| Ventanas | Hoja desde abajo | Centradas |
+| Formulario de movimiento | Una columna | Dos columnas |
+| Mis categorías | Secciones apiladas | Gastos e Ingresos en dos columnas |
+| Mi perfil | Una columna | Dos columnas |
+| Alta de cuenta | Una columna | Campos de dos en dos |
+| Portada | Ilustración arriba, botones apilados | Dos columnas |
+
+### 13.3 Al cruzar los 1024 px
+
+Con una ventana abierta, sigue abierta con lo escrito y cambia de forma (hoja o
+centrada). Con «Análisis» elegido en móvil, al pasar a escritorio se ven los
+dos. Al volver a móvil se muestra «Movimientos».
+
+---
+
+## 14. Correspondencia con el código
+
+- Los tokens de la cabecera se declaran en la configuración de Tailwind y **se
+  usan por nombre**. Prohibido un valor arbitrario (`text-[13.5px]`,
+  `bg-[#0E3F4A]`) sin justificación escrita. Cómo se pasa de los tokens de la
+  2.2.1 a estos se decide en `plan.md`.
+- Los componentes de §8 viven en `shared/` y se construyen **antes** que las
+  pantallas.
+- Las maquetas de `specs/004-gastos-V4/maquetas/` son **referencia visual**, no
+  código fuente. No se copian.
+
+---
+
+## 15. Guía para agentes
+
+1. Antes de maquetar una pantalla, lee su apartado de §9 y los componentes de
+   §8 que usa. No inventes colores, tamaños, radios ni textos: están aquí.
+2. Usa los tokens por nombre: `tinta`, `texto-2`, `melocoton-suave`,
+   `rounded-xl`, `label-md`…
+3. Empieza por la vista móvil y añade con `lg:` lo que cambia en escritorio.
+4. El color de tipo solo en flechas y palabras de tipo; los importes, en
+   `tinta`.
+5. Una pantalla nueva con un desplegable o una fecha usa los controles de §8.13,
+   nunca los nativos.
+6. Toda ventana sigue §8.9 entera: foco, Escape, Atrás, velo que no cierra y
+   confirmación de descartar.
+7. Comprueba a 360, 1024 y 1280 px, con teclado y con movimiento reducido.
+8. Si algo no está aquí, para y pregúntalo (`AGENTS.md`, Principio VIII).
+
+---
+
+## 16. Huecos conocidos
+
+- **Gráficos:** el aspecto de los gráficos de «Análisis» y de los minigráficos
+  se define en la V5. La columna libre del bloque del año y los dos huecos son
+  su sitio.
+- **Construcción de los controles propios:** depende de la prueba de
+  `@spartan-ng/brain` (CA-V4-06). Si la biblioteca impone alguna limitación
+  visual, se ajusta §8.13.
+- **Animaciones:** solo se fijan las de §8.7, §8.9 y §8.14. Cualquier otra,
+  150-200 ms con `ease-out`, o ninguna.
+- **Hover en escritorio:** fijado para botones, opciones y filas de lista
+  (fondo `melocoton-suave`); el resto de elementos no lo necesita.
