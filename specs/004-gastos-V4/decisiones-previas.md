@@ -271,6 +271,14 @@ versión publicada) queda fuera por DP-72 y DP-73.
     valores nulos y numéricos en el selector, y que no exige Tailwind 4.
   - **Si no encaja, CDK de Angular para el desplegable y `flatpickr` para el
     calendario.**
+  - **Revisión del 2026-11-16.** Al preparar `research.md` se comprobó que
+    todas las versiones 1.x de `@spartan-ng/brain` exigen Tailwind 4, así que
+    no cumplía la condición. Se valoraron CDK + `flatpickr` (`flatpickr` no se
+    actualiza desde 2022 y su accesibilidad es floja) y Angular ARIA (en vista
+    previa en Angular 21). **La responsable decidió migrar a Tailwind 4 y usar
+    Spartan.** La prueba en la rama `spike/controles` salió bien: con Tailwind 4
+    compila y pasan todas las pruebas, y el desplegable y el calendario cumplen
+    lo pedido. Detalle en `research.md` D-39 y D-40.
   - La dependencia elegida se propone y se espera confirmación antes de
     añadirla (`AGENTS.md`), y la decisión va a `research.md`.
   - Los dos controles van a `shared/`, con `ControlValueAccessor`, y las fechas
@@ -325,9 +333,9 @@ quedan para `research.md`, con el código delante.
 | CA-V4-01 | Cómo se carga Plus Jakarta Sans | **Resuelta:** la sirve la aplicación (DP-78). Pesos y formato, en `research.md` |
 | CA-V4-02 | Distinguir el rojo del gasto del rojo destructivo | **Resuelta:** destructivo `#8E1B1B` (DP-77) |
 | CA-V4-03 | Logotipo de la cabecera | **Resuelta:** versión pequeña a 26-30 px (DP-76) |
-| CA-V4-04 | Cómo se implementan las ventanas conservando las direcciones (rutas hijas del panel, salidas con nombre u otra) | Abierta, `research.md` |
-| CA-V4-05 | Cómo se detecta el cambio de vista a 1024 px sin duplicar componentes | Abierta, `research.md` |
-| CA-V4-06 | Resultado de la prueba de `@spartan-ng/brain` y dependencia elegida | Abierta, `research.md`; depende de la prueba |
+| CA-V4-04 | Cómo se implementan las ventanas conservando las direcciones | **Resuelta** el 2026-11-16: rutas hijas de una ruta de diseño (`research.md` D-41) |
+| CA-V4-05 | Cómo se detecta el cambio de vista a 1024 px sin duplicar componentes | **Resuelta** el 2026-11-16: CSS con `lg:` y una señal para la conducta (`research.md` D-43) |
+| CA-V4-06 | Resultado de la prueba de `@spartan-ng/brain` y dependencia elegida | **Resuelta** el 2026-11-16: Tailwind 4 y Spartan, prueba superada (`research.md` D-39, D-40; revisión de DP-91) |
 | CA-V4-07 | Textos del hueco de Análisis | **Resuelta:** texto neutro (DP-83) |
 
 ---

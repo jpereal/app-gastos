@@ -649,8 +649,8 @@ flecha de tipo de 14 px cuando corresponde.
 
 ### 8.13 Desplegables y calendario propios
 
-Sustituyen a los nativos (RF-199, DP-91). Cómo se construyen se decide en
-`research.md` (CA-V4-06).
+Sustituyen a los nativos (RF-199, DP-91). Se construyen sobre
+`@spartan-ng/brain`, sin sus estilos (`research.md` D-40).
 
 - **Campo cerrado:** como el campo de texto (§8.12), con un chevron de 18 px en
   `texto-2` a la derecha. El marcador va en `texto-2`.
@@ -1182,9 +1182,8 @@ dos. Al volver a móvil se muestra «Movimientos».
 - **Gráficos:** el aspecto de los gráficos de «Análisis» y de los minigráficos
   se define en la V5. La columna libre del bloque del año y los dos huecos son
   su sitio.
-- **Construcción de los controles propios:** depende de la prueba de
-  `@spartan-ng/brain` (CA-V4-06). Si la biblioteca impone alguna limitación
-  visual, se ajusta §8.13.
+- **Controles propios:** se construyen sobre `@spartan-ng/brain` (D-40). Si
+  al implementarlos aparece alguna limitación visual, se ajusta §8.13.
 - **Animaciones:** solo se fijan las de §8.7, §8.9 y §8.14. Cualquier otra,
   150-200 ms con `ease-out`, o ninguna.
 - **Hover en escritorio:** fijado para botones, opciones y filas de lista

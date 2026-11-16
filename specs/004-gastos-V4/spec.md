@@ -284,9 +284,8 @@ dónde se vuelve), y **RF-150** a **RF-152** («Mis categorías»).
 
 **Abiertas en este documento:** ninguna.
 
-**Para `research.md`:** CA-V4-04 (cómo se implementan las ventanas
-conservando las direcciones), CA-V4-05 (cómo se detecta el cambio de vista) y
-CA-V4-06 (prueba de `@spartan-ng/brain`). No cambian lo que se especifica aquí.
+**Resueltas en `research.md`** el 2026-11-16: CA-V4-04 (D-41), CA-V4-05
+(D-43) y CA-V4-06 (D-39, D-40). No cambian lo que se especifica aquí.
 
 **Resueltas:** CA-V4-01, CA-V4-02, CA-V4-03 y CA-V4-07, el 2026-11-11, en
 `decisiones-previas.md` de esta carpeta.
