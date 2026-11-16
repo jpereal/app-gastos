@@ -103,6 +103,8 @@ quede aprobada sigues con la tarea siguiente.
 
 1. Autocomprobación: ejecuta, uno a uno, todos los comandos de
    `proyecto.autocomprobacion`, y repasa la lista de tu fase en `REVIEW.md`.
+   Si después lanzas al revisor, el script la vuelve a pasar antes de
+   lanzarlo y se detiene si algo falla (apartado 5, código 3).
    **Es lo único de `REVIEW.md` que lees** (`AGENTS.md`, «Qué leer y cuándo»):
    el resto son instrucciones del revisor.
    Corrige lo que encuentres antes de pasar a la revisión, cada arreglo en el
@@ -122,6 +124,11 @@ tanto, y espera al aviso de que ha terminado sin consultar su estado (apartado
 ```
 node flujo-desarrollo/revisar.mjs <tipo> <objetivo>
 ```
+
+**Si el entorno del proyecto pide comprobaciones en navegador** (apartado
+«Navegador y capturas» de `proyecto.entorno`), antes de lanzar al revisor deja
+la aplicación en marcha como dice ahí y la sesión de revisión guardada. El
+revisor no puede arrancarla. No la pares hasta que termine la revisión.
 
 Los informes quedan en la carpeta de `version.informes`.
 
@@ -143,6 +150,11 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
 - Código de salida **0** (`APROBADO`): no hay nada bloqueante ni para antes de
   la siguiente fase.
 - Código **2** (`CORREGIR`): lee el informe y aplica el apartado 6.
+- Código **3** (`AUTOCOMPROBACION`): antes de lanzar al revisor, el script
+  pasa él mismo la autocomprobación, y algún comando ha fallado. **El revisor no
+  se ha lanzado.** Lee el fichero de `INFORME=` (dice qué comando ha fallado y
+  sus últimas líneas), arregla el fallo en el commit de la tarea afectada y
+  vuelve a lanzar la misma orden. **No cuenta como ronda** del apartado 6.
 - Código **1** (`ERROR`): el revisor no ha podido terminar. **Para** y díselo a
   la persona con el mensaje de error. No lo relances más de una vez.
 

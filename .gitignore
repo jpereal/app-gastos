@@ -33,14 +33,20 @@ comandos_docker.md
 specs/004-gastos-V4/rendimiento-flujo-V3.md
 
 # Claude Code: solo se versionan las skills del flujo de revisión.
-# El resto de .claude es local, y también estas dos skills:
-# explain-flow es de uso personal y logo-design trae ~1.400 logotipos de terceros.
+# El resto de .claude es local, y también estas skills:
+# explain-flow es de uso personal, logo-design trae ~1.400 logotipos de terceros
+# y playwright-cli la genera la herramienta (playwright-cli install --skills).
 .claude/*
 !.claude/skills/
 .claude/skills/explain-flow/
 .claude/skills/logo-design/
+.claude/skills/playwright-cli/
 
 # Informes del revisor: se quedan en local. El registro de menores sí se versiona
 specs/*/revisiones-v*/*
 !specs/*/revisiones-v*/menores-V*.md
 
+# Salida de playwright-cli: registros, estado de sesión del revisor (puede
+# llevar credenciales). Lo añadió la propia herramienta.
+.playwright-cli/
+.playwright/

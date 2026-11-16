@@ -18,10 +18,21 @@ como se indican aquí y en el entorno del proyecto.
 
 ## Autocomprobación
 
-Pasa **todos** los comandos de `proyecto.autocomprobacion`, uno a uno, en ese
-orden y desde la raíz del repositorio. Si alguno falla, es un hallazgo. Antes de
-informar un fallo, mira si ya está en el registro de menores: lo que ya está
-registrado no se repite.
+**Ya está hecha.** El script pasa todos los comandos de
+`proyecto.autocomprobacion` antes de lanzarte y solo te lanza si pasan. Te da
+la ruta del resultado como último argumento del encargo: un fichero `.txt` en
+la carpeta de informes con, para cada comando, su código de salida, su
+duración y las últimas líneas de su salida, y el `git log` del rango revisado.
+
+- **Léelo; no relances las suites ni el lint enteros.** Es lo que más turnos
+  costaba en cada revisión.
+- Si necesitas ver algo con detalle (un fichero de pruebas, un `typecheck`
+  concreto), lanza **solo ese** comando, en la forma de «Cómo lanzar los
+  comandos».
+- Si una revisión te llega sin ese fichero (lanzada a mano), pasa tú los
+  comandos uno a uno, en orden y desde la raíz. Si alguno falla, es un hallazgo.
+- Antes de informar un fallo, mira si ya está en el registro de menores: lo que
+  ya está registrado no se repite.
 
 ## Cómo lanzar los comandos
 
@@ -46,6 +57,9 @@ todos por las formas de esta lista:
   de la lista. No puedes levantar la composición ni hacer peticiones HTTP
   (`curl`): lo que dependa de ella va a «Lo que no he podido comprobar» y lo
   comprueba la persona.
+- **El navegador, solo con `playwright-cli`**, si está en `proyecto.comandosRevisor`
+  y como diga el entorno del proyecto. Un subcomando por llamada, sin variables
+  en las rutas.
 - Si un comando se deniega, no insistas con variantes: anótalo en «Lo que no he
   podido comprobar» con el comando exacto.
 

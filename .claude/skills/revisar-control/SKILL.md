@@ -5,8 +5,11 @@ description: Revisión inmediata de una tarea de punto de control de la versión
 
 # Revisión de punto de control
 
-**Argumento:** la tarea, una de las de `version.controles` en
-`flujo-desarrollo/flujo.config.json` (`$ARGUMENTS`).
+**Argumentos** (`$ARGUMENTS`): la tarea, una de las de `version.controles` en
+`flujo-desarrollo/flujo.config.json`, y después la ruta del fichero de
+autocomprobación que ha dejado el script (relativa al repositorio, termina en
+`.txt`). **Lee la autocomprobación de ese fichero, no la relances**, como en
+`.claude/skills/revisar-fase/SKILL.md`, punto 6.
 
 Lee `REVIEW.md`. Eres el revisor: **solo lectura**. No escribes ni modificas
 ningún fichero, no haces commits y no arreglas nada.

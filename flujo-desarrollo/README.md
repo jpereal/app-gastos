@@ -1,7 +1,7 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.11.0
-**Fecha:** 2026-11-09
+**Versión:** 0.12.0
+**Fecha:** 2026-11-16
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
 dos constructores, y en la V3 entera, con su medición (15.5). Versionado en git desde el cierre de la V2, salvo los
 informes del revisor, que se quedan en local. El registro de menores sí se
@@ -414,7 +414,20 @@ cada sesión (10.3).
 VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=0 MENORES=2 INFORME=<ruta>
 ```
 
-Su código de salida es **0** si está aprobado, **2** si hay que corregir y **1**
+**Autocomprobación antes de lanzar al revisor** (desde la 0.12.0, etapa 2 de
+15.2). El script pasa los comandos de `proyecto.autocomprobacion` y deja el
+resultado en `autocomprobacion-<informe>.txt`, en la carpeta de informes: el
+código de salida, la duración y las últimas líneas de cada comando, y el
+`git log` del rango revisado. Al revisor le pasa esa ruta, relativa al
+repositorio, al final del encargo (`/revisar-fase 20 <ruta>`), y el revisor la
+lee en lugar de relanzar los comandos. **Si algún comando falla, no lanza al
+revisor**: escribe `VEREDICTO=AUTOCOMPROBACION … INFORME=<ruta del .txt>`, anota
+el corte en `consumo.jsonl` y sale con el código 3. Con
+`--solo-autocomprobacion` pasa la autocomprobación y sale, sin lanzar al
+revisor.
+
+Su código de salida es **0** si está aprobado, **2** si hay que corregir, **3**
+si la autocomprobación no pasa (sin revisión) y **1**
 si ha habido un error: argumentos, CLI no encontrado, sesión de Claude caducada
 o respuesta sin cabecera válida. En `verificacion menores`, el script exige
 además que `menores` sea cero para dar `APROBADO`.
@@ -734,6 +747,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.8.0 | 2026-11-03 | Cerrada la V2, el utillaje se versiona en git (`2bb7d78`), salvo los informes del revisor, y se separa en tres capas. Lo genérico (script, skills, `revisor/`, este README) no nombra proyecto ni versión y lee `flujo.config.json`. Lo del proyecto va en su apartado `proyecto` y en `proyecto/entorno.md`. Lo de la versión va en su apartado `version` y en `versiones/V2/` (`sesiones.md`, `fases.md`, `controles.md`, `guia.md`). La autocomprobación tiene una sola fuente para constructor, revisor y permisos. El script gana `--ensayo`, y `registrar` deja de anotar los menores de una verificación de menores. El constructor no cambia documentos de la versión sin preguntar. El registro de menores se versiona y lo sube la persona al cerrar cada sesión. Resuelve el pendiente de V3 §2 |
 | 0.10.0 | 2026-11-09 | Medición de la V3 entera, que quedó toda en la etapa 0 (15.5). Medida inmediata contra las denegaciones: el script prohíbe la herramienta PowerShell al revisor, `revisor/entorno.md` detalla las formas de comando que se deniegan y se permiten `docker ps` y el `ps` de la composición completa. `REVIEW.md` gana dos comprobaciones (método de cada constancia e imágenes reconstruidas). Nuevo calendario de etapas para la V4 (15.2) |
 | 0.11.0 | 2026-11-09 | Medición del constructor en la V3 a partir de las trazas de Antigravity (15.6). `construir-sesion` gana el apartado «Comandos, lecturas y esperas» (`curl.exe` en PowerShell, corte de comandos que no terminan, esperar avisos sin sondear, lecturas enteras o en tramos amplios) y las pruebas durante la tarea (ficheros afectados en la API, la web una vez por tarea); la duración del revisor pasa a la medida, de uno a seis minutos |
+| 0.12.0 | 2026-11-16 | Etapa 2 de la medición (15.2, 15.3), aplicada antes de la V4: `revisar.mjs` pasa la autocomprobación antes de lanzar al revisor, le da el resultado en un fichero y corta con el código 3 si algo falla; opción `--solo-autocomprobacion`. Las skills del revisor y `revisor/entorno.md` leen ese fichero en lugar de relanzar los comandos; `construir-sesion` §5 trata el código 3 sin contar ronda. La V4 activa en `flujo.config.json`, con `versiones/V4/`. **playwright-cli** para las comprobaciones en navegador: permitido al revisor en `comandosRevisor`, con la aplicación en modo desarrollo y una sesión de revisión guardada que deja el constructor (`proyecto/entorno.md`, «Navegador y capturas»); su skill no se versiona |
 | 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
 
 ---
@@ -820,7 +834,9 @@ siguiente.
   críticos; Sonnet con esfuerzo medio en los demás controles; Sonnet con
   esfuerzo bajo en verificaciones y en `menores`.
 
-**2 · El script pasa la autocomprobación.**
+**2 · El script pasa la autocomprobación.** **Aplicada en la 0.12.0**
+(2026-11-16), antes de empezar la V4. La ruta va relativa al repositorio,
+porque la absoluta lleva espacios y en una verificación iría junto a otra ruta.
 - `revisar.mjs`: antes de lanzar al revisor ejecuta `proyecto.autocomprobacion`
   y guarda, de cada comando, el código de salida y el resumen final en
   `autocomprobacion-<objetivo>.txt`, junto al informe; en una fase añade el

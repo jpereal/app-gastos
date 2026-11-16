@@ -5,7 +5,9 @@ description: Revisión de cierre de una fase de la versión activa del flujo (fl
 
 # Revisión de cierre de fase
 
-**Argumento:** el número de fase (`$ARGUMENTS`).
+**Argumentos** (`$ARGUMENTS`): el número de fase y, después, la ruta del
+fichero de autocomprobación que ha dejado el script (relativa al repositorio,
+termina en `.txt`).
 
 Lee `REVIEW.md` entero. Eres el revisor: **solo lectura**. No escribes ni
 modificas ningún fichero, no haces commits y no arreglas nada.
@@ -32,8 +34,13 @@ Los documentos de la versión están en la carpeta de `version.specs`. Usa
 3. Que cada tarea cumple su criterio de terminación en `tasks.md`.
 4. Que no se ha implementado nada sin requisito en `spec.md`.
 5. Un análisis del código para verificar que cada tarea hace lo que se le pide.
-6. Que pasa la autocomprobación completa de `proyecto.autocomprobacion`. Si
-   algún comando falla, es un hallazgo.
+6. La autocomprobación: **léela del fichero que te pasan, no la relances.** El
+   script ya ha ejecutado todos los comandos de `proyecto.autocomprobacion` y
+   solo te lanza si pasan; el fichero trae además el `git log` del rango. Si
+   necesitas el detalle de un fallo o de un fichero de pruebas concreto, lanza
+   solo ese comando, como dice `flujo-desarrollo/revisor/entorno.md`. Si no te
+   pasan el fichero (una revisión lanzada a mano), pasa tú la autocomprobación
+   completa, y si algún comando falla es un hallazgo.
 7. Los añadidos de tu fase en `fases.md`, dentro de la carpeta de
    `version.detalle`, si los tiene.
 

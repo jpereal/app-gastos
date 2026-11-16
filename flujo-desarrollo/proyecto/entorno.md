@@ -42,3 +42,44 @@ compilar la API: es **Bloqueante**. En un fichero de prueba es **Menor**.
 Las pruebas de la web no deben depender de que la API esté arrancada: un
 rechazo no manejado por una petición real hace fallar el comando aunque pasen
 todas las pruebas, y es un hallazgo.
+
+## Navegador y capturas (desde la V4)
+
+Las comprobaciones en navegador real (360, 1024 y 1280 px, teclado,
+movimiento reducido) se hacen con **playwright-cli**, instalado de forma global
+y permitido al revisor. Usa **siempre el Chrome del equipo** (`--browser=chrome`).
+
+**La aplicación tiene que estar en marcha en modo desarrollo** antes de lanzar
+la revisión: la base de `docker-compose.yml`, `pnpm --filter api start:dev` y
+`pnpm --filter web start`, en `http://localhost:4200`. **No la composición
+completa**: su base no publica el puerto y la autocomprobación no pasaría. La
+deja levantada el constructor; el revisor no puede arrancarla.
+
+**Sesión de revisión.** El constructor deja guardada una sesión iniciada con una
+cuenta de revisión que tiene algunos movimientos, en
+`.playwright-cli/estado-revisor.json` (ignorado por Git: lleva la sesión). Las
+credenciales no se escriben en ningún fichero del repositorio.
+
+**Cómo lo usa el revisor**, un comando cada vez:
+
+```
+playwright-cli open http://localhost:4200 --browser=chrome
+playwright-cli state-load .playwright-cli/estado-revisor.json
+playwright-cli goto http://localhost:4200/movimientos
+playwright-cli resize 360 800
+playwright-cli screenshot --filename=<carpeta de version.informes>/captura-<objetivo>-<pantalla>-360.png
+playwright-cli press Tab
+playwright-cli set-reduced-motion reduce
+playwright-cli snapshot
+playwright-cli close
+```
+
+- Las capturas van a la carpeta de `version.informes`, que Git ignora, con el
+  objetivo, la pantalla y el ancho en el nombre. Léelas con la herramienta Read.
+- `snapshot` da la estructura de la página sin imagen: úsalo para comprobar
+  textos, roles y foco, y la captura solo para lo visual.
+- **No guardes ni borres datos:** puedes abrir ventanas, escribir y cancelar,
+  pero no pulses Guardar, Eliminar ni Crear.
+- Cierra siempre el navegador al terminar (`playwright-cli close`).
+- Si la aplicación no responde o no está el fichero de sesión, no es un
+  hallazgo: anótalo en «Lo que no he podido comprobar».

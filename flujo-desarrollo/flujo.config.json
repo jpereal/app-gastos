@@ -16,7 +16,8 @@
       "docker ps",
       "pnpm --filter api exec prisma validate",
       "pnpm --filter api exec prisma migrate status",
-      "pnpm --filter api exec prisma migrate diff"
+      "pnpm --filter api exec prisma migrate diff",
+      "playwright-cli"
     ],
     "conexionBaseDatos": "DATABASE_URL_UNPOOLED",
     "variablesEntorno": {
@@ -24,20 +25,22 @@
     }
   },
   "version": {
-    "id": "V3",
-    "specs": "specs/003-gastos-V3",
-    "informes": "specs/003-gastos-V3/revisiones-v3",
-    "registroMenores": "menores-V3.md",
-    "detalle": "flujo-desarrollo/versiones/V3",
+    "id": "V4",
+    "specs": "specs/004-gastos-V4",
+    "informes": "specs/004-gastos-V4/revisiones-v4",
+    "registroMenores": "menores-V4.md",
+    "detalle": "flujo-desarrollo/versiones/V4",
     "fases": {
-      "15": "T192-T197",
-      "16": "T198-T203",
-      "17": "T204-T209",
-      "18": "T210-T218",
-      "19": "T219-T225"
+      "20": "T226-T233",
+      "21": "T234-T241",
+      "22": "T242-T245",
+      "23": "T246-T253",
+      "24": "T254-T258",
+      "25": "T259-T262",
+      "26": "T263-T269"
     },
-    "controles": ["T196", "T201", "T204", "T212"],
-    "sesionMenores": 7
+    "controles": ["T226", "T239", "T243", "T249"],
+    "sesionMenores": 8
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",

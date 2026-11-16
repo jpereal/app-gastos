@@ -5,9 +5,12 @@ description: Verificación de que el constructor ha corregido los hallazgos de u
 
 # Verificación de arreglos
 
-**Argumentos:** el objetivo (`F<número>`, `T<NNN>` o `menores`) y la ruta del
-informe anterior o, si el objetivo es `menores`, del registro de menores
-(`$ARGUMENTS`).
+**Argumentos** (`$ARGUMENTS`), en este orden: el objetivo (`F<número>`,
+`T<NNN>` o `menores`); la ruta del informe anterior o, si el objetivo es
+`menores`, del registro de menores (absoluta, puede llevar espacios); y al
+final la ruta del fichero de autocomprobación que ha dejado el script (relativa
+al repositorio, empieza por la carpeta de `version.informes` y termina en
+`.txt`).
 
 Lee `REVIEW.md`. Eres el revisor: **solo lectura**. No escribes ni modificas
 ningún fichero, no haces commits y no arreglas nada.
@@ -28,8 +31,10 @@ contradigan a `REVIEW.md` en cómo lanzar un comando, mandan ellos.
    cuentes como pendientes ni los vuelvas a listar, salvo que una corrección los
    haya empeorado.
 4. Comprueba que las correcciones no han roto nada: la autocomprobación
-   completa de `proyecto.autocomprobacion` y todas las comprobaciones de
-   constitución de `REVIEW.md` sobre el código cambiado.
+   de `proyecto.autocomprobacion`, **leída del fichero que te pasan, sin
+   relanzarla** (como en `.claude/skills/revisar-fase/SKILL.md`, punto 6), y
+   todas las comprobaciones de constitución de `REVIEW.md` sobre el código
+   cambiado.
 5. Comprueba que cada corrección es un commit propio con el identificador de
    la tarea afectada, como pide `AGENTS.md`.
 
@@ -53,9 +58,10 @@ de menores (`version.registroMenores`, en la carpeta de `version.informes`).
    falso, es un hallazgo de gravedad Menor en tu informe, con su `M-NN` en el
    título.
 5. Comprueba que las correcciones no han roto nada: la autocomprobación
-   completa de `proyecto.autocomprobacion` y todas las comprobaciones de
-   constitución de `REVIEW.md` sobre el código cambiado. Lo que se haya roto
-   lleva la gravedad que le corresponda.
+   de `proyecto.autocomprobacion`, **leída del fichero que te pasan, sin
+   relanzarla** (como en `.claude/skills/revisar-fase/SKILL.md`, punto 6), y
+   todas las comprobaciones de constitución de `REVIEW.md` sobre el código
+   cambiado. Lo que se haya roto lleva la gravedad que le corresponda.
 
 ## Entrega
 

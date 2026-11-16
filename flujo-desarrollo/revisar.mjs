@@ -8,6 +8,13 @@
 //   node flujo-desarrollo/revisar.mjs verificacion <F<número>|T<NNN>|menores>
 //   node flujo-desarrollo/revisar.mjs registrar <ruta de un informe>
 // Con --ensayo, al final, muestra lo que lanzaría sin lanzar al revisor.
+// Con --solo-autocomprobacion, pasa la autocomprobación y sale sin lanzarlo.
+//
+// Antes de lanzar al revisor, el script pasa él mismo la autocomprobación
+// (proyecto.autocomprobacion) y deja el resultado en
+// autocomprobacion-<informe>.txt, en la carpeta de informes; el revisor lo lee
+// en lugar de relanzar los comandos. Si algún comando falla, no lanza al
+// revisor: no tiene sentido gastar una revisión en algo que ya se sabe roto.
 //
 // El revisor no escribe ningún fichero: su respuesta final es el informe, y es
 // este script quien lo guarda en la carpeta de informes de la versión.
@@ -21,7 +28,10 @@
 //
 // Salida por consola, en la última línea:
 //   VEREDICTO=<APROBADO|CORREGIR|ERROR> BLOQUEANTES=n ANTES=n MENORES=n INFORME=<ruta>
-// Código de salida: 0 aprobado, 2 hay que corregir, 1 error.
+// Si la autocomprobación falla, en su lugar:
+//   VEREDICTO=AUTOCOMPROBACION BLOQUEANTES=? ANTES=? MENORES=? INFORME=<ruta del .txt>
+// Código de salida: 0 aprobado, 2 hay que corregir, 3 autocomprobación
+// fallida (el revisor no se ha lanzado), 1 error.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -222,7 +232,8 @@ function registrarMenores(rutaInforme, objetivo, texto) {
 }
 
 const ENSAYO = process.argv.includes('--ensayo');
-const [tipo, argumento] = process.argv.slice(2).filter((a) => a !== '--ensayo');
+const SOLO_AUTOCOMPROBACION = process.argv.includes('--solo-autocomprobacion');
+const [tipo, argumento] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const OBJETIVOS_FASE = FASES.map((f) => `F${f}`);
 
 if (tipo === 'registrar') {
@@ -266,6 +277,17 @@ if (tipo === 'fase') {
 
 const destino = join(INFORMES, fichero);
 const CONSUMO = join(INFORMES, 'consumo.jsonl');
+const AUTOCOMPROBACION = join(INFORMES, `autocomprobacion-${fichero.replace(/\.md$/, '')}.txt`);
+
+// Rango de commits que se revisa, para el git log del fichero de
+// autocomprobación: el de la fase, o la propia tarea en un punto de control.
+function rangoRevisado() {
+  if (tipo === 'fase') return VERSION.fases[argumento];
+  if (tipo === 'control') return `${argumento}-${argumento}`;
+  if (tipo === 'verificacion' && OBJETIVOS_FASE.includes(argumento)) return VERSION.fases[argumento.slice(1)];
+  if (tipo === 'verificacion' && CONTROLES.includes(argumento)) return `${argumento}-${argumento}`;
+  return null;
+}
 
 // Tamaño de lo revisado, para comparar consumos entre revisiones de distinto
 // tamaño. Sale del rango de la cabecera: «T145-T151» (los commits cuyo mensaje
@@ -340,6 +362,7 @@ function anotarConsumo(respuesta, cabecera) {
       : null,
     rango: cabecera?.rango ?? null,
     tamano: tamanoRevisado(cabecera?.rango),
+    duracionAutocomprobacionS: typeof segundos === 'number' ? segundos : null,
   };
   appendFileSync(CONSUMO, `${JSON.stringify(linea)}\n`, 'utf8');
   console.error(
@@ -348,6 +371,71 @@ function anotarConsumo(respuesta, cabecera) {
       `${linea.costeUsd ?? '?'} USD equivalentes (${CONSUMO})`,
   );
 }
+
+// Quita los códigos de color de la salida de las herramientas.
+function sinColor(texto) {
+  return texto.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '');
+}
+
+// Pasa la autocomprobación, uno a uno y desde la raíz, con el mismo entorno que
+// tendrá el revisor. Escribe el resultado en AUTOCOMPROBACION y devuelve los
+// comandos que han fallado. De cada comando guarda el código de salida, la
+// duración y las últimas líneas, que es donde las herramientas dan su resumen.
+function autocomprobar() {
+  mkdirSync(INFORMES, { recursive: true });
+  const entorno = entornoRevisor();
+  const lineas = [
+    `# Autocomprobación · ${VERSION.id} · ${tipo} ${argumento}`,
+    `# ${new Date().toISOString()} · la ha pasado flujo-desarrollo/revisar.mjs`,
+    `# Cada comando, con su código de salida y las últimas líneas de su salida.`,
+    '',
+  ];
+  const fallidos = [];
+  const inicio = Date.now();
+  for (const comando of PROYECTO.autocomprobacion) {
+    console.error(`Autocomprobación: ${comando}`);
+    const desde = Date.now();
+    const r = spawnSync(comando, {
+      cwd: REPOSITORIO,
+      env: entorno,
+      shell: true,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      timeout: 20 * 60 * 1000,
+    });
+    const codigo = r.status ?? (r.error ? 'error' : 'interrumpido');
+    const segundos = Math.round((Date.now() - desde) / 1000);
+    // La salida normal y la de errores, por separado: las pruebas dan su resumen
+    // al final de la normal, y los fallos van a la de errores.
+    const cola = (texto, n) => sinColor(texto ?? '').split(/\r?\n/).filter((l) => l.trim()).slice(-n);
+    const normal = cola(r.stdout, 20);
+    const errores = cola(`${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`, codigo === 0 ? 5 : 30);
+    if (codigo !== 0) fallidos.push({ comando, codigo });
+    lineas.push(`## ${comando}`, `codigo: ${codigo} · ${segundos} s`, '');
+    if (normal.length) lineas.push('### Salida (final)', ...normal, '');
+    if (errores.length) lineas.push('### Errores (final)', ...errores, '');
+  }
+  const rango = rangoRevisado();
+  if (rango) {
+    const [desde, hasta] = rango.split('-').map((t) => Number(t.slice(1)));
+    const log = spawnSync('git', ['log', '--format=%h %s'], { cwd: REPOSITORIO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const commits = (log.stdout ?? '').split('\n').filter((l) => {
+      const t = l.match(/^\S+ T(\d+)\b/);
+      return t && Number(t[1]) >= desde && Number(t[1]) <= hasta;
+    });
+    lineas.push(`## git log del rango ${rango}`, '', ...(commits.length ? commits : ['(ningún commit)']), '');
+  }
+  const total = Math.round((Date.now() - inicio) / 1000);
+  lineas.splice(3, 1, `resultado: ${fallidos.length ? `FALLA (${fallidos.map((f) => f.comando).join(', ')})` : 'PASA'} · ${total} s`, '');
+  writeFileSync(AUTOCOMPROBACION, `${lineas.join('\n')}\n`, 'utf8');
+  return { fallidos, segundos: total };
+}
+
+// El revisor recibe la ruta del fichero de autocomprobación como último
+// argumento del encargo, relativa al repositorio y con barras normales: la
+// absoluta lleva espacios y, en una verificación, iría junto a otra ruta.
+const AUTOCOMPROBACION_RELATIVA = AUTOCOMPROBACION.slice(REPOSITORIO.length + 1).replace(/\\/g, '/');
+prompt = `${prompt} ${AUTOCOMPROBACION_RELATIVA}`;
 
 const argumentos = [
   '-p', prompt,
@@ -374,13 +462,36 @@ if (ENSAYO) {
   for (const nombre of Object.keys(PROYECTO.variablesEntorno ?? {})) console.log(`${nombre}=${entorno[nombre]}`);
   const rango = tipo === 'fase' ? VERSION.fases[argumento] : tipo === 'control' ? `${argumento}-${argumento}` : null;
   console.log(`CONSUMO=${CONSUMO}`);
+  console.log(`AUTOCOMPROBACION=${AUTOCOMPROBACION}`);
+  console.log(`COMANDOS=${JSON.stringify(PROYECTO.autocomprobacion)}`);
   if (rango) console.log(`TAMANO=${rango} ${JSON.stringify(tamanoRevisado(rango))}`);
   console.log(`ARGUMENTOS=${JSON.stringify(argumentos.slice(2))}`);
   process.exit(0);
 }
 
-if (!existsSync(CLAUDE)) fallar(`No se encuentra Claude Code en ${CLAUDE}`);
+if (!SOLO_AUTOCOMPROBACION && !existsSync(CLAUDE)) fallar(`No se encuentra Claude Code en ${CLAUDE}`);
 mkdirSync(INFORMES, { recursive: true });
+
+// Corte: con la autocomprobación fallando no se lanza al revisor. El corte se
+// anota en consumo.jsonl, para contar cuántas revisiones evita.
+const { fallidos, segundos } = autocomprobar();
+if (fallidos.length || SOLO_AUTOCOMPROBACION) {
+  if (fallidos.length) {
+    appendFileSync(
+      CONSUMO,
+      `${JSON.stringify({ fecha: new Date().toISOString(), version: VERSION.id, tipo, objetivo: argumento, corte: true, fallidos, duracionAutocomprobacionS: segundos })}\n`,
+      'utf8',
+    );
+    for (const f of fallidos) console.error(`Falla: ${f.comando} (código ${f.codigo})`);
+    console.error(`La autocomprobación no pasa: el revisor no se ha lanzado. Detalle en ${AUTOCOMPROBACION}`);
+    console.log(`VEREDICTO=AUTOCOMPROBACION BLOQUEANTES=? ANTES=? MENORES=? INFORME=${AUTOCOMPROBACION}`);
+    process.exit(3);
+  }
+  console.error(`La autocomprobación pasa (${segundos} s). Resultado en ${AUTOCOMPROBACION}`);
+  console.log(`AUTOCOMPROBACION=PASA INFORME=${AUTOCOMPROBACION}`);
+  process.exit(0);
+}
+console.error(`Autocomprobación superada en ${segundos} s. Resultado en ${AUTOCOMPROBACION}`);
 
 console.error(`Revisor en marcha: ${prompt}`);
 console.error(`El informe se guardará en ${destino}`);
