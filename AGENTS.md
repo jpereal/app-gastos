@@ -12,20 +12,24 @@ móvil. Monorepo con tres paquetes: una API en NestJS, un frontend en Angular y
 un paquete de tipos compartidos. PostgreSQL alojado en Neon. El proyecto se ha
 planificado siguiendo *spec-driven development*.
 
-**Se está construyendo la V3.** Su documentación está en `specs/003-gastos-V3/`
-y **es vinculante**, no orientativa. La V3 es pequeña: correcciones y mejoras
-detectadas por los usuarios de prueba, sin cambios de base de datos ni de
-contrato.
+**Se está construyendo la V4.** Su documentación está en `specs/004-gastos-V4/`
+y **es vinculante**, no orientativa. La V4 es un **rediseño integral de la
+interfaz**: marca nueva (**Punto Claro**), paleta, tipografía e iconos nuevos,
+una vista de escritorio y ventanas sobre la pantalla principal. **Solo toca el
+frontend**: sin cambios de base de datos, de contrato ni de backend.
 
-**Los documentos de la V3 solo recogen lo que cambia** (DP-70). Cada uno declara
-como base el de la V2, en `specs/002-gastos-V2/`:
+**Los documentos de la V4 solo recogen lo que cambia** (DP-70, DP-75). Cada uno
+declara como base el de la V3 (`specs/003-gastos-V3/`), que a su vez se apoya
+en el de la V2 (`specs/002-gastos-V2/`):
 
-- **Lo que la V3 no menciona sigue vigente tal como está en la V2**, y es
-  igual de vinculante.
-- **Donde la V3 dice algo, manda sobre la V2.** Un requisito modificado está
-  entero en la V3.
+- **Lo que la V4 no menciona sigue vigente tal como está en la V3** o, si la V3
+  tampoco lo toca, en la V2. Es igual de vinculante.
+- **Donde la V4 dice algo, manda sobre la V3 y la V2.** Un requisito modificado
+  está entero en la versión más reciente que lo tocó.
+- **Excepción: `DESIGN.md` se reescribió entero** para la V4 (versión 3.0.0).
+  No es un documento de cambios: todo el diseño está en él.
 - `data-model.md`, `contracts/openapi.yaml` y los catálogos JSON no tienen
-  versión V3: los vigentes son los de la V2.
+  versión V3 ni V4: los vigentes son los de la V2.
 
 La de `specs/001-gastos-v1/` queda como histórico, salvo el diagrama de flujo de
 tokens, que sigue vigente. La constitución, común a todas las versiones, está en
@@ -49,7 +53,10 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Frontend | **Angular 21**, componentes independientes, **zoneless** | 21 |
 | Estado del frontend | **Signals y servicios**, sin biblioteca de estado | — |
 | Formularios | **Formularios reactivos**, no Signal Forms | — |
-| Estilos | **Tailwind CSS**, mobile-first | — |
+| Estilos | **Tailwind CSS**, mobile-first, tokens de `DESIGN.md` | 4 |
+| Desplegable y calendario | **`@spartan-ng/brain`** (sin estilo) sobre `@angular/cdk`, con componentes propios | 1.9.0 / 21 |
+| Iconos | **Phosphor**, peso regular, **copiados** como SVG a una constante | — |
+| Tipografía | **Plus Jakarta Sans**, servida por la aplicación | — |
 | Pruebas | **Vitest** en ambos lados, más Supertest | — |
 | Hasheado | **argon2id** | — |
 | Empaquetado | Docker, multietapa | — |
@@ -66,7 +73,10 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Angular Material | Tailwind con componentes propios (D-13) |
 | Express, TypeORM, bcrypt, npm, Jest | NestJS, Prisma, argon2id, pnpm, Vitest |
 | Angular 22 | La 21 es deliberada y está razonada (D-11) |
-| Una biblioteca de iconos | SVG en una constante del frontend (D-17, D-23) |
+| Instalar una biblioteca de iconos | SVG de Phosphor **copiados** a la constante del frontend (D-23, D-37) |
+| La capa de estilos de Spartan (`helm`) o su CLI | Solo `@spartan-ng/brain`, con los estilos de `DESIGN.md` (D-40) |
+| `<select>` o `<input type="date">` nativos | `Selector` y `CampoFecha` de `shared/` (D-40, RF-199) |
+| Google Fonts u otra fuente externa | Plus Jakarta Sans servida desde `public/fuentes/` (D-38) |
 | Paginación por desplazamiento | Cursor sobre tres criterios (D-20, que sustituye a D-14) |
 
 ---
@@ -95,29 +105,31 @@ hace.
 
 ## Qué leer y cuándo
 
-«V3» es `specs/003-gastos-V3/` y «V2» es `specs/002-gastos-V2/`.
+«V4» es `specs/004-gastos-V4/`, «V3» es `specs/003-gastos-V3/` y «V2» es
+`specs/002-gastos-V2/`.
 
 | Documento | Dónde | Cuándo lo necesitas |
 |---|---|---|
-| `specs/constitution.md` | Común | **Siempre.** 9 principios no negociables, comunes a todas las versiones |
-| `tasks.md` | V3 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
-| `spec.md` | V3, sobre la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V3; para lo que no cambia, la V2 |
-| `plan.md` | V3, sobre la V2 | Para saber dónde va cada cosa y con qué tecnología |
-| `research.md` | V2 (D-01 a D-28) y V3 (D-29 a D-36) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
-| `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. La V3 no la cambia |
-| `contracts/openapi.yaml` | V2 | Para cualquier endpoint. Es el contrato, no una sugerencia. La V3 no lo cambia |
+| `specs/constitution.md` | Común | **Siempre.** 9 principios no negociables, comunes a todas las versiones (1.2.0: el Principio VI se comprueba también a 1024 px) |
+| `tasks.md` | V4 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
+| `spec.md` | V4, sobre la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V4; para lo que no cambia, la V3 y, si tampoco, la V2 |
+| `plan.md` | V4, sobre la V3 y la V2 | Para saber dónde va cada cosa y con qué tecnología |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36) y V4 (D-37 a D-43) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
+| `decisiones-previas.md` | V4 (DP-72 a DP-92), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. Ni la V3 ni la V4 la cambian |
+| `contracts/openapi.yaml` | V2 | Para cualquier endpoint. Es el contrato, no una sugerencia. Ni la V3 ni la V4 lo cambian |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
-| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios en la V2 ni en la V3 |
+| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios desde la V1 |
 | `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
-| `DESIGN.md` | Raíz | Valores de diseño. Vinculante para el frontend. **Los cambios de la V3 están en su §13**, incluidos los textos exactos de la interfaz; los de la V2, en su §12; los iconos, en su §10 |
+| `DESIGN.md` | Raíz | **Versión 3.0.0, vinculante para el frontend y completo.** Tokens, componentes (§8), pantallas (§9), accesibilidad (§10), **textos exactos de la interfaz (§11)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
+| `maquetas/`, `logotipo/` | V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código |
 | `REVIEW.md` | Raíz | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
-36 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
-en el de la V2 y D-29 a D-36 en el de la V3. D-14 y D-17 están sustituidas por
-D-20 y D-23. Proponer la alternativa que ya se descartó, sin argumento nuevo, es
-ruido.
+43 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
+en el de la V2, D-29 a D-36 en el de la V3 y D-37 a D-43 en el de la V4. D-14 y
+D-17 están sustituidas por D-20 y D-23; D-13 y D-23 tienen revisión en la V4.
+Proponer la alternativa que ya se descartó, sin argumento nuevo, es ruido.
 
 ---
 
@@ -148,9 +160,9 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Prohibido | En su lugar |
 |---|---|
 | Modificar el esquema desde la consola de Neon o con SQL suelto | Siempre una migración versionada |
-| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. La V3 no prevé ninguno |
-| Crear una migración en la V3 | La V3 no cambia el esquema (S-08). Si una tarea parece necesitarla, para y señálalo |
-| Tocar la rama de desarrollo de Neon | La V3 se desarrolla en local y no se despliega (DP-53); el reset de Neon queda para la primera versión que se despliegue |
+| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. La V4 no prevé ninguno |
+| Crear una migración o tocar la API en la V4 | La V4 solo toca el frontend (S-08). Si una tarea parece necesitarlo, para y señálalo |
+| Tocar la rama de desarrollo de Neon | La V4 se desarrolla en local y no se despliega (DP-73); el reset de Neon queda para la primera versión que se despliegue |
 | Editar una migración ya aplicada | Una migración nueva |
 | Renumerar códigos de categoría | Son permanentes. La V2 los renumeró **una vez**, en la migración 19, sobre una base sin movimientos. El orden lo da la columna `orden` |
 | Actualizar `created_at` en una edición | Es inmutable. Para eso está `updated_at` |
@@ -167,6 +179,20 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Actualizar Angular a la versión 22 | Se usa la 21 deliberadamente. Está en `research.md` D-11 |
 | Mover o renombrar ficheros copiándolos | `git mv`, para conservar el historial (`gastos/` pasa a `movimientos/`) |
 | Renombrar y reescribir un fichero en el mismo commit | El `git mv` va en un commit propio, sin tocar el contenido; la adaptación, en el siguiente commit de la misma tarea. Si no, Git no lo reconoce como renombrado y `git log --follow` pierde el historial |
+| Actualizar Spartan, el CDK o Tailwind de pasada | Versiones exactas (D-39, D-40). Una actualización es una decisión propia, que se propone |
+
+### Diseño (V4)
+
+| Prohibido | En su lugar |
+|---|---|
+| Usar un token heredado (`surface`, `primary`, `tertiary`, `on-surface`…) en código nuevo o tocado | Los tokens de `DESIGN.md` 3.0.0 (`lienzo`, `tinta`, `texto-2`…). Conviven hasta T261 solo para no romper lo que aún no se ha migrado |
+| Valores arbitrarios (`text-[13.5px]`, `bg-[#0E3F4A]`) | Los tokens, por nombre (`DESIGN.md` §14) |
+| Copiar HTML o CSS de `maquetas/` | Implementar según `DESIGN.md` con los componentes de `shared/` |
+| Cambiar las direcciones de las pantallas al convertirlas en ventanas | Rutas hijas de la ruta de diseño, con las mismas direcciones (D-41, RF-194) |
+| Cerrar una ventana al pulsar en el velo | Solo con cerrar, Escape o Atrás (RF-195) |
+| Convertir fechas con `toISOString()` | La conversión local de `shared/fechas.ts`, sin pasar por UTC (D-40) |
+| Mostrar «Cuentas claras» en cualquier sitio | «Punto Claro» (RF-188) |
+| Calcular el ranking «Grupos con más gasto» o pedirlo a la API | Es estático en la V4 (RF-192, RN-025); la lógica es de la V5 |
 
 ---
 
@@ -234,23 +260,23 @@ Antes de escribir código, lee en este orden:
 
 1. Este fichero, entero.
 2. `specs/constitution.md`. Son nueve principios: cabe.
-3. La tarea concreta en `specs/003-gastos-V3/tasks.md`, con su criterio de
+3. La tarea concreta en `specs/004-gastos-V4/tasks.md`, con su criterio de
    terminación.
-4. Los requisitos que esa tarea referencia: primero en el `spec.md` de la V3 y,
-   si no están ahí, en el de la V2.
-5. El documento específico que toque: contrato si es un endpoint, modelo de datos
-   si toca la base de datos, `DESIGN.md` si es una pantalla, el diagrama de
-   flujo de tokens si toca la sesión.
+4. Los requisitos que esa tarea referencia: primero en el `spec.md` de la V4 y,
+   si no están ahí, en el de la V3 y después en el de la V2.
+5. El documento específico que toque: en la V4 casi siempre **`DESIGN.md`**,
+   el apartado de la pantalla (§9) y los componentes que usa (§8); el diagrama
+   de flujo de tokens si toca la sesión.
 
 **No leas todos los documentos enteros cada vez.** El mapa de arriba está para
 que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` de la V3 tiene 34 tareas, de **T192 a T225**, con sus dependencias. La
-numeración continúa la de la V1 (T001–T109) y la V2 (T110–T191), y las fases
-también: la V3 va de la 15 a la 19. Trabaja en la que se te indique, no en la
-siguiente que te parezca lógica.
+`tasks.md` de la V4 tiene 44 tareas, de **T226 a T269**, con sus dependencias.
+La numeración continúa la de la V1 (T001–T109), la V2 (T110–T191) y la V3
+(T192–T225), y las fases también: la V4 va de la 20 a la 26. Trabaja en la que
+se te indique, no en la siguiente que te parezca lógica.
 
 Para cada tarea:
 
@@ -293,7 +319,8 @@ Si la especificación, el contrato y el modelo de datos se contradicen entre sí
 constitution.md  >  spec.md  >  contracts/  >  data-model.md  >  plan.md
 ```
 
-Dentro de cada documento, la V3 manda sobre la V2 en lo que cambia.
+Dentro de cada documento, la V4 manda sobre la V3, y la V3 sobre la V2, en lo
+que cambia. Para la interfaz, `DESIGN.md` 3.0.0 manda sobre las maquetas.
 
 Si algo es ambiguo, pregunta. Una suposición tuya que resulte equivocada cuesta
 más que una pregunta.
@@ -382,7 +409,8 @@ bloque está en vuelo, su respuesta se descarta (contador de generación, EM-031
 
 **Inventar el diseño visual.** Hay una dirección de diseño definida. No improvises
 paleta, tipografía ni espaciado, y no uses emojis como iconos. El color marca el
-tipo de movimiento, nunca el importe (`DESIGN.md` §12.2).
+tipo de movimiento, nunca el importe (`DESIGN.md` §3.2): los importes van en
+`tinta`.
 
 **Confundir el nombre de un nivel con el nivel.** Desde la V3, la interfaz llama
 a los niveles 1, 2 y 3 **Grupo**, **Categoría** y **Subcategoría** (RN-023). Es
@@ -390,19 +418,34 @@ solo presentación: el código, el API, la base de datos y la documentación
 técnica siguen hablando de «categoría» y de «nivel N». No renombres `nivel1` a
 `grupo` en el código ni en `packages/shared`. Los nombres salen de la constante
 del frontend (D-36), y los textos exactos de cada sitio están en `DESIGN.md`
-§13.1: no los improvises.
+§11.1: no los improvises.
 
-**Leer solo la V3.** Los documentos de la V3 son de cambios. Si un requisito,
-una decisión o una regla no aparece en ellos, no es que no exista: búscalo en la
-V2 antes de suponer nada.
+**Leer solo la V4.** Los documentos de la V4 son de cambios (salvo `DESIGN.md`).
+Si un requisito, una decisión o una regla no aparece en ellos, no es que no
+exista: búscalo en la V3 y en la V2 antes de suponer nada.
+
+**Resolver dos veces lo que ya resuelve un componente compartido.** El foco de
+una ventana, su Escape, el velo y la confirmación de descartar viven en
+`Ventana` y en el guardián de descarte (D-41, D-42). Una pantalla que vuelve a
+escuchar Escape o a preguntar por su cuenta duplica la conducta y acaba
+contradiciéndola.
+
+**Olvidar la otra vista.** Toda pantalla tiene vista móvil y de escritorio. Lo
+que cambia de colocación va con `lg:`; lo que cambia de conducta, con
+`esEscritorio` (D-43). Compruébala a 360, 1024 y 1280 px.
+
+**Destruir la pantalla principal al abrir una ventana.** Las ventanas son rutas
+hijas: la pantalla principal tiene que seguir viva debajo, con su lista, sus
+filtros y su desplazamiento (RF-193).
 
 ---
 
 ## Hay un revisor independiente
 
-Otro agente revisa este código en los cinco cierres de fase de la V3 y en cuatro
-tareas de control: **T196, T201, T204 y T212**. **No escribe código: solo
-reporta hallazgos.**
+Otro agente revisa este código en los siete cierres de fase de la V4 (20 a 26)
+y en cuatro tareas de control: **T226, T239, T243 y T249**. Al cerrar cada fase
+de frontend pasa además la auditoría de web-design-guidelines sobre la
+aplicación real. **No escribe código: solo reporta hallazgos.**
 
 Eso significa dos cosas para ti:
 
@@ -426,6 +469,7 @@ mensaje sin identificador, le deja sin referencia.
 - [ ] No he implementado nada que no esté en el requisito
 - [ ] Ninguna línea roja de este documento se ha cruzado
 - [ ] Los tipos compartidos están en `packages/shared`, no duplicados
+- [ ] Lo que he tocado usa los tokens nuevos y sigue `DESIGN.md`, comprobado a 360, 1024 y 1280 px
 - [ ] `pnpm lint` pasa
 - [ ] Las pruebas existentes siguen pasando
 - [ ] He dicho con claridad qué he hecho, qué no y qué he supuesto

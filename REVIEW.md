@@ -50,57 +50,72 @@ decide cómo resolverlo. Si la causa no es evidente, dilo en lugar de adivinar.
 
 ## Qué leer
 
-**Se está construyendo la V3.** Su documentación está en `specs/003-gastos-V3/`.
-La V3 es pequeña: correcciones y mejoras detectadas por los usuarios de prueba,
-**sin cambios de base de datos ni de contrato**. La constitución, común a todas
-las versiones, está en `specs/constitution.md`.
+**Se está construyendo la V4.** Su documentación está en `specs/004-gastos-V4/`.
+La V4 es un **rediseño integral de la interfaz** (marca Punto Claro, paleta,
+tipografía, iconos, vista de escritorio y ventanas sobre la pantalla
+principal) y **solo toca el frontend**: sin cambios de base de datos, de
+contrato ni de backend. La constitución, común a todas las versiones, está en
+`specs/constitution.md` (1.2.0).
 
-**Los documentos de la V3 solo recogen lo que cambia** (DP-70). Cada uno declara
-como base el de la V2, en `specs/002-gastos-V2/`:
+**Los documentos de la V4 solo recogen lo que cambia** (DP-70, DP-75). Cada uno
+declara como base el de la V3, que se apoya en el de la V2:
 
-- **Lo que la V3 no menciona sigue vigente tal como está en la V2.** Antes de
-  reportar algo como «sin requisito», búscalo también en el `spec.md` de la V2.
-- **Donde la V3 dice algo, manda sobre la V2.**
+- **Lo que la V4 no menciona sigue vigente tal como está en la V3** o, si la V3
+  no lo toca, en la V2. Antes de reportar algo como «sin requisito», búscalo en
+  los tres `spec.md`.
+- **Donde la V4 dice algo, manda sobre la V3 y la V2.**
+- **`DESIGN.md` 3.0.0 se reescribió entero**: es completo, no de cambios.
 - `data-model.md`, `contracts/openapi.yaml` y los catálogos JSON no tienen
-  versión V3: los vigentes son los de la V2.
+  versión V3 ni V4: los vigentes son los de la V2.
 
 La de `specs/001-gastos-v1/` es histórico.
 
 | Documento | Dónde | Para qué |
 |---|---|---|
 | `specs/constitution.md` | Común | **Siempre.** Nueve principios no negociables, comunes a todas las versiones |
-| `tasks.md` | V3 | Qué debía hacer cada commit y su criterio de terminación (T192–T225) |
-| `spec.md` | V3, sobre la V2 | Los requisitos que cada tarea referencia. Primero la V3; para lo que no cambia, la V2 |
-| `plan.md` | V3, sobre la V2 | Dónde va cada cambio |
-| `contracts/openapi.yaml` | V2 | El contrato de cada endpoint. La V3 no lo cambia |
-| `data-model.md` | V2 | Para cualquier cosa que toque la base de datos. La V3 no la cambia |
-| `decisiones-previas.md` | V3 (DP-52 a DP-70) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `tasks.md` | V4 | Qué debía hacer cada commit y su criterio de terminación (T226–T269) |
+| `spec.md` | V4, sobre la V3 y la V2 | Los requisitos que cada tarea referencia. Primero la V4; para lo que no cambia, la V3 y la V2 |
+| `plan.md` | V4, sobre la V3 y la V2 | Dónde va cada cambio, dependencias y árbol de rutas |
+| `DESIGN.md` | Raíz | **Versión 3.0.0, completo.** Tokens, componentes (§8), pantallas (§9), accesibilidad (§10), textos exactos (§11), iconos (§12) y responsive (§13) |
+| `contracts/openapi.yaml` | V2 | El contrato de cada endpoint. La V4 no lo cambia |
+| `data-model.md` | V2 | La base de datos. La V4 no la cambia |
+| `decisiones-previas.md` | V4 (DP-72 a DP-92), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
-| `DESIGN.md` | Raíz | Valores de diseño, para el frontend. **Los de la V3, en §13**, con los textos exactos de la interfaz; los de la V2, en §10 y §12 |
-| `research.md` | V2 (D-01 a D-28) y V3 (D-29 a D-36) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36) y V4 (D-37 a D-43) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+| `maquetas/`, `logotipo/` | V4 | **Referencia, no vinculante.** Si discrepan de `DESIGN.md`, manda `DESIGN.md`: no lo reportes como hallazgo salvo que el código siga a la maqueta contra `DESIGN.md` |
 
-**Ese último importa.** Las 36 decisiones de `research.md` llevan su
+**Ese penúltimo importa.** Las 43 decisiones de `research.md` llevan su
 alternativa descartada y su motivo. Señalar que «sería mejor usar X» cuando X
 está documentado como descartado es ruido. Si tienes un argumento **nuevo**,
 dilo explícitamente como tal.
 
-**Decisiones de la V3 que parecen errores y no lo son:**
+**Decisiones de la V4 que parecen errores y no lo son:**
 
-- **CORS sigue configurado** con origen exacto, aunque con el proxy el
-  navegador ya no lo aplica (revisión de D-10). Se revisará al desplegar.
-- **`TRUST_PROXY` vale `1` solo en la composición completa** (D-29, D-30). En
-  desarrollo sigue en `0`, y el proxy de `ng serve` no añade `X-Forwarded-For`:
-  allí todo es `127.0.0.1` y no cambia nada.
-- **La imagen de la API no migra ni siembra**, y la composición completa usa la
-  base de desarrollo ya migrada (D-30). Resolverlo es EM-024, fuera de la V3.
-- **El segundo selector de madre aparece al elegir grupo**, en lugar de
-  mostrarse deshabilitado (DP-66). Es una excepción expresa a `DESIGN.md` §8.
-- **«Categoría» sigue en los títulos genéricos** («Renombrar categoría», «Mover
-  categoría»…), aunque la categoría sea un grupo (RF-182, `DESIGN.md` §13.1).
-- **La nomenclatura Grupo / Categoría / Subcategoría no llega al código**
-  (RN-023, D-36): `nivel1`, `codCategoria` y los tipos compartidos no cambian.
-- **El origen de la edición viaja en el estado de la navegación**, no en la URL
-  (D-35). Que se pierda al recargar es lo que pide RF-181.
+- **Tailwind 4 con `@config` y tokens heredados conviviendo** hasta T261 (D-39).
+  No es un hallazgo que existan; sí lo es que una tarea a partir de T234 **añada**
+  usos de tokens heredados en lo que toca.
+- **`@spartan-ng/brain`, `@angular/cdk`, `clsx` y `tw-animate-css`** son
+  dependencias aprobadas (D-40, `plan.md` §1). `clsx` y `tw-animate-css` las
+  exige Spartan aunque el código no las importe. Cualquier otra dependencia
+  nueva sí es un hallazgo.
+- **No se usa la capa de estilos de Spartan (`helm`)** ni su CLI (D-40).
+- **Pulsar en el velo no cierra una ventana** (RF-195), aunque la hoja de
+  filtros sí se cierra así (`DESIGN.md` §8.19): no tiene datos que perder.
+- **La lista «Grupos con más gasto» es fija e igual para todas las personas**
+  (RF-192, RN-025). Es deliberado en la V4; un cálculo o una petición a la API
+  para obtenerla sí es un hallazgo.
+- **Los huecos de «Análisis» no tienen datos** (RF-189).
+- **Simulaciones de `ResizeObserver`, `scrollIntoView` y `matchMedia`** en la
+  configuración de pruebas (D-40, D-43).
+- **El guardián de descarte deja pasar la navegación a la autenticación** sin
+  preguntar (D-42, RF-028).
+
+**Decisiones de la V3 que siguen vigentes:** CORS configurado aunque el proxy lo
+haga innecesario (revisión de D-10); `TRUST_PROXY=1` solo en la composición
+completa; la imagen de la API no migra ni siembra (EM-024); el segundo selector
+de madre aparece al elegir grupo (DP-66); «Categoría» en los títulos genéricos
+(RF-182); la nomenclatura Grupo / Categoría / Subcategoría no llega al código
+(D-36); el origen de la edición viaja en el estado de la navegación (D-35).
 
 **Decisiones de la V2 que parecen errores y no lo son, y siguen vigentes:**
 
@@ -118,15 +133,31 @@ dilo explícitamente como tal.
 
 ## Cuándo revisar
 
-**En los cinco cierres de fase de la V3** (fases 15 a 19), y además de inmediato
+**En los siete cierres de fase de la V4** (fases 20 a 26), y además de inmediato
 en estas cuatro tareas, porque concentran el riesgo de la versión:
 
 | Tarea | Por qué es punto de control |
 |---|---|
-| **T196** | La sesión con la configuración inyectada (EM-006). Toca token, refresco y cookies: un valor mal leído rompe el inicio de sesión o la caducidad |
-| **T201** | La composición completa. Primera vez que la sesión pasa por un proxy: cookies, origen y `TRUST_PROXY` |
-| **T204** | La ruta de edición. Una dirección nueva que muestra datos de un movimiento: tiene que responder igual que el detalle ante uno ajeno |
-| **T212** | El componente de madre en dos pasos. Decide en qué nivel queda una categoría, en el alta y al mover |
+| **T226** | Tailwind 4 en todo el frontend. Tiene que demostrar que no cambia nada (mismas pruebas, sin diferencias visuales) antes de construir encima |
+| **T239** | Cierra el `Selector` y el `CampoFecha`, que justificaron la migración (D-40). Fechas sin desfase de UTC, teclado y accesibilidad |
+| **T243** | El guardián de descarte. Toca todas las salidas de las ventanas, incluido el botón Atrás: un error pierde datos o atrapa a la persona |
+| **T249** | La vista de escritorio de la pantalla principal, con la lista que se desplaza por dentro. La pieza nueva más grande |
+
+**Al cerrar cada fase de frontend (21 a 25) y en T266**, además de tu lista,
+pasa la auditoría de **web-design-guidelines** sobre la aplicación real (DP-92):
+descarga las reglas vigentes de
+`https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`
+y aplícalas a lo que la fase ha tocado. Descarta las reglas que `DESIGN.md`
+§10.5 no adopta. Lo que encuentres va a tu informe con la gravedad que
+corresponda.
+
+**Capturas por punto de corte.** Las comprobaciones a 360, 1024 y 1280 px, con
+teclado y con movimiento reducido, se hacen con **playwright-cli** (DP-92),
+contra la aplicación en modo desarrollo que deja en marcha el constructor y con
+la sesión de revisión guardada. Cómo usarlo está en el apartado «Navegador y
+capturas» de `flujo-desarrollo/proyecto/entorno.md`. No guardes ni borres datos
+desde el navegador. Si la aplicación no responde, anótalo en «Lo que no he
+podido comprobar»: no es un hallazgo.
 
 Una sesión por revisión, con contexto limpio. No encadenes la revisión de dos
 fases en la misma sesión.
@@ -204,18 +235,22 @@ cuando un total no cuadra.
 - [ ] Las utilidades sin prefijo aplican al móvil; `sm:`, `md:`, `lg:` añaden
 - [ ] Toda acción es ejecutable con cursor y con dedo
 - [ ] Objetivos táctiles de 44×44 px como mínimo
+- [ ] **Comprobado a 360, 1024 y 1280 px** (constitución 1.2.0): sin desbordamiento
+      horizontal, y a 1024 px ya se ve la vista de escritorio
+- [ ] Ninguna acción depende de un gesto: nada se cierra solo deslizando
 
 ### Migraciones versionadas — Principio VII
 
 - [ ] Todo cambio de esquema está en una migración del repositorio
 - [ ] No hay señales de cambios aplicados a mano
 - [ ] Las migraciones aplicadas no se han editado después
-- [ ] **La V3 no tiene migraciones** (S-08): siguen siendo las 21 de la V2, y
+- [ ] **La V4 no tiene migraciones** (S-08): siguen siendo las 21 de la V2, y
       `git diff` de `apps/api/prisma/migrations/` y de `schema.prisma` desde el
-      inicio de la V3 debe salir vacío. Una migración nueva es un hallazgo
+      inicio de la V4 debe salir vacío. Una migración nueva es un hallazgo
       bloqueante
-- [ ] **La V3 no cambia el contrato**: `specs/002-gastos-V2/contracts/` y las
-      rutas de la API no cambian
+- [ ] **La V4 no toca el backend ni el contrato**: `git diff` de `apps/api/`,
+      `packages/shared/` y `specs/002-gastos-V2/contracts/` desde el inicio de
+      la V4 debe salir vacío
 
 ### La especificación precede al código — Principio VIII
 
@@ -226,7 +261,7 @@ cuando un total no cuadra.
       `DESIGN.md`, `REVIEW.md`, `flujo-desarrollo/` y las skills solo puede
       mostrar evidencias anotadas debajo de su tarea en `tasks.md` o el
       documento que una tarea nombra como su fichero, en lo que pide su
-      criterio (T222, T224, T225). Cualquier
+      criterio (T268, T269). Cualquier
       otro cambio es un hallazgo `Corregir antes de la siguiente fase`, aunque
       el texto nuevo sea correcto: los documentos los cambia la persona
       responsable
@@ -237,7 +272,8 @@ cuando un total no cuadra.
       y, si no casan, es `Corregir antes de la siguiente fase`. En la V3, T221
       se dio por buena con peticiones a la API mientras la web de la
       composición seguía siendo la de la sesión 2, y no lo detectó ninguna
-      revisión
+      revisión. En la V4 pesa más: casi todos los criterios de pantalla piden
+      comprobación en navegador real a 360, 1024 y 1280 px
 - [ ] **Una comprobación sobre la composición completa se hizo con imágenes
       reconstruidas** (`--build`) después del último commit que toca código.
       Si la constancia no lo dice, pregúntalo en el informe: sin `--build`,
@@ -256,7 +292,7 @@ No necesitas ninguna herramienta adicional: `psql` con la cadena de conexión
 directa basta. **Desde la V2 la base de desarrollo es la local** de
 `docker-compose`.
 
-**En la V3 el esquema no cambia**, así que estas consultas sirven para
+**Ni en la V3 ni en la V4 cambia el esquema**, así que estas consultas sirven para
 confirmar que sigue como lo dejó la V2, no para revisar migraciones nuevas. Lo
 primero, que siguen siendo 21:
 
@@ -342,136 +378,155 @@ lectura.
 
 ## Qué revisar en cada fase
 
-Las listas de las fases 0 a 7 de la V1 y de las fases 8 a 14 de la V2 están en
-el historial de este fichero. Lo que de ellas sigue valiendo para todo el
-código está en las comprobaciones que no se negocian.
+Las listas de las fases 0 a 7 de la V1, de las fases 8 a 14 de la V2 y de las
+fases 15 a 19 de la V3 están en el historial de este fichero. Lo que de ellas
+sigue valiendo para todo el código está en las comprobaciones que no se
+negocian.
 
-**En todas las fases de la V3:** ninguna migración nueva, ningún cambio en el
-contrato y ninguna dependencia nueva (`plan.md` de la V3, §1).
+**En todas las fases de la V4:**
 
-### Fase 15 · Fiabilidad de la base (T192–T197)
+- Ningún cambio en `apps/api/`, `packages/shared/`, las migraciones ni el
+  contrato.
+- Ninguna dependencia fuera de las de `plan.md` §1, y esas con **versión
+  exacta**.
+- **Lo tocado usa los tokens de `DESIGN.md` 3.0.0**, sin valores arbitrarios ni
+  usos nuevos de tokens heredados. Ejecuta el script de tokens (T228) y compara
+  el total con el de la revisión anterior: solo puede bajar.
+- Textos que coinciden con `DESIGN.md` §11, o con los de la V3 si §11 no los
+  recoge. Nada de «Cuentas claras» en lo tocado.
+- Ninguna prueba borrada sin sustituto; el número de pruebas de la web no baja.
 
-- T192 **solo mide**: no cambia código, y las cifras están anotadas en
-  `tasks.md`
-- `esquema.spec.ts` se ejecuta en su propio proyecto de Vitest, **después** del
-  resto y sin otros ficheros a la vez; `pnpm --filter api test` sigue lanzando
-  las dos partes
-- El total de pruebas de la API no baja respecto a T192. Ejecuta la suite **al
-  menos tres veces seguidas**: un solo fallo intermitente es un hallazgo
-- El límite de 90 s solo ha cambiado si la medición lo justifica, con la cifra
-  anotada
-- `apps/web/vitest.config.ts` ya no existe y la web ejecuta el mismo número de
-  pruebas
-- **`process.env` no aparece en `apps/api/src` fuera de `config/` y `main.ts`**
-- `validarEntorno()` se llama una sola vez y lo que se inyecta es ese mismo
-  objeto; no se ha añadido `@nestjs/config`
-- Las cookies siguen saliendo con `HttpOnly`, `Secure`, `SameSite=Lax` y ruta
-  `/`, con las mismas duraciones; las pruebas de env, cookies, token, refresco
-  y sesión no bajan en número
+### Fase 20 · Base (T226–T233)
 
-### Fase 16 · Infraestructura local (T198–T203)
+- **T226 no cambia ninguna clase ni ninguna plantilla**: su diff solo toca
+  dependencias, `.postcssrc.json` y la cabecera de `styles.css`. Mismo número de
+  pruebas, todas pasan, y la constancia visual está anotada
+- Versiones exactas: `tailwindcss` y `@tailwindcss/postcss` 4.3.5,
+  `@spartan-ng/brain` 1.9.0, `@angular/cdk` 21.2.14; `clsx` y `tw-animate-css`
+  fijadas; `tailwindcss` 3 retirado
+- Los tokens de la cabecera de `DESIGN.md` están en `@theme` con sus valores
+  exactos; el script de tokens existe, cuenta y tiene modo estricto
+- Ninguna petición a Google Fonts; la fuente y su licencia están en
+  `public/fuentes/`
+- Los dibujos de iconos son los de `DESIGN.md` §12 y **los `codIcono` no han
+  cambiado**; la prueba contra `d_icono` pasa; el aviso de licencia de Phosphor
+  está
+- `index.html`: título «Punto Claro», favicon, `apple-touch-icon` y
+  `theme-color`; **ningún manifiesto** (H-3)
+- Foco visible con `:focus-visible` en todo; ningún `outline: none` sin
+  sustituto; movimiento reducido respetado
 
-- **Ninguna dirección absoluta de la API** queda en `apps/web/src`; el frontend
-  llama a `/api`
-- `proxy.conf.json` reenvía `/api` a `localhost:3000` **sin** `xfwd`, y está
-  enlazado desde `angular.json`
-- **T199 es un commit de solo renombrado**, y `git log --follow` sobre
-  `nginx.conf.template` conserva el historial
-- La plantilla de nginx reenvía `/api/` a `${API_UPSTREAM}` con `Host`,
-  `X-Forwarded-For` y `X-Forwarded-Proto`, y conserva las reglas de caché y de
-  SPA
-- `docker-compose.yml` no ha cambiado; la composición completa reutiliza su
-  servicio y su volumen de base
-- `TRUST_PROXY=1` aparece **solo** en la composición completa; el `.env`
-  de desarrollo y `.env.example` no han cambiado; no hay un segundo `.env`
-- Ningún secreto escrito en la composición: las variables vienen del `.env`
-- El script de comprobación de la imagen existe, y `tasks.md` anota que se le
-  ha visto fallar con la poda desactivada
-- **No hay cambios funcionales** en esta fase
+### Fase 21 · Componentes compartidos (T234–T241)
 
-### Fase 17 · Movimientos (T204–T209)
+- Cada componente sigue su apartado de `DESIGN.md` §8 y tiene sus pruebas
+- **`Selector`**: `ControlValueAccessor`, admite `null` y números, teclado
+  completo (§8.13), `aria-expanded` y `role="listbox"`; sin estilos de Spartan
+- **`CampoFecha`**: entra y sale `'YYYY-MM-DD'`; **ningún `toISOString()`** en la
+  conversión, con pruebas en límites de mes y de año; castellano; lunes; días
+  futuros deshabilitados con un máximo
+- **`Ventana`**: foco atrapado y devuelto, Escape, **el velo no cierra**, `inert`
+  sobre lo de detrás, desplazamiento bloqueado, hoja en móvil y centrada en
+  escritorio
+- Diálogo de confirmación: orden de botones fijo, `role="alertdialog"`, foco
+  inicial en el botón que no hace nada
+- Auditoría de web-design-guidelines sobre los componentes
 
-- `/movimientos/:codPublico/editar` carga el movimiento **con la misma llamada
-  que el detalle**; un movimiento inexistente, ajeno o con identificador mal
-  formado da exactamente el mismo resultado en las dos rutas
-- El origen de la edición viaja en el estado de la navegación, no en la URL
-- Guardar vuelve siempre a `/movimientos`; Cancelar vuelve al detalle solo si
-  el origen es `detalle`, y a `/movimientos` en cualquier otro caso, incluida
-  la recarga (RF-181)
-- El botón «Editar» del detalle navega a la ruta de edición
-- El menú es **Editar · Duplicar · Eliminar**; «Editar» está habilitado
-  también con la categoría desactivada
-- El botón de volver arriba **no toca el store ni lanza peticiones**, se oculta
-  con el menú de alta abierto, respeta `prefers-reduced-motion` y lleva
-  `aria-label`
-- Se oculta la × **del navegador**, no la de la aplicación; el campo sigue
-  siendo `type="search"`
-- El contenedor de la lista ya no tiene `role="feed"` ni `aria-busy`; los días
-  siguen siendo secciones con `<h3>`
+### Fase 22 · Navegación (T242–T245)
 
-### Fase 18 · Categorías (T210–T218)
+- **Las direcciones no han cambiado** (compara con el árbol de `plan.md` §2.3) y
+  abrir cada una directamente muestra la pantalla principal con su ventana
+- **La pantalla principal no se destruye** al abrir o cerrar una ventana: hay una
+  prueba que lo demuestra
+- Un movimiento ajeno o inexistente responde igual que en la V3 (RF-097)
+- `canceledNavigationResolution: 'computed'` está configurado; tras «Seguir
+  editando» con Atrás, la dirección es la de la ventana
+- **CE-012:** hay una prueba por cada vía de salida en cada ventana con
+  formulario; los casos de RN-024 (fecha por defecto, campo devuelto) están
+  probados; guardar y la sesión caducada no preguntan
+- Ninguna pantalla escucha Escape ni pregunta por su cuenta: lo hacen `Ventana` y
+  el guardián
+- La recarga de la lista tras guardar sigue funcionando (RF-066)
 
-- **Ningún renombrado hacia «grupo» fuera de los textos de la interfaz**: ni
-  en variables, tipos, `packages/shared`, rutas ni API
-- Los nombres de los niveles salen de la constante de `shared/`, y los textos
-  visibles coinciden con las tablas de `DESIGN.md` §13.1, §13.6 y §13.7. No
-  queda «Detalle» como nombre de nivel
-- El componente de madre emite un único `codPadre` (o `null`) y el backend no
-  ha cambiado
-- «Categoría padre» solo aparece con un grupo elegido y solo ofrece las de
-  nivel 2 de ese grupo; cambiar o quitar el grupo lo vacía
-- Ninguna opción de madre es una categoría propia de otra persona, de otro tipo
-  o desactivada, ni deja la rama por encima del nivel 3
-- En «Mover» se conserva la petición de icono al pasar a grupo y su descarte al
-  dejar de serlo
-- Todas las filas de «Mis categorías» llevan el icono del nivel 1 de su rama y,
-  las de nivel 2 y 3, su ruta completa; ninguna lleva sangrado
-- El estado de plegado vive en el componente: **ni servicio, ni
-  `localStorage`, ni `sessionStorage`**
-- Tras crear o mover, la categoría afectada queda a la vista
-- El chevron tiene 44×44 px, `aria-expanded` y `aria-label`
+### Fase 23 · Pantalla principal (T246–T253)
 
-### Fase 19 · Cierre (T219–T225)
+- Módulo de indicadores con el año encima; **importes en `tinta`**, color solo en
+  flechas y palabras de tipo; ceros sin datos
+- El ranking **solo en escritorio**, fijo, sin importes y **sin ninguna petición**
+  para obtenerlo; su constante está marcada como temporal
+- Móvil: pestañas accesibles, «Movimientos» al entrar, alta solo con
+  «Movimientos». Escritorio: sin desplazamiento de página y la lista con el
+  suyo, búsqueda y filtros siempre visibles
+- Volver arriba en las dos vistas, sin tocar el almacén ni lanzar peticiones
+- Los filtros **sin ningún control nativo**
+- Comprobado en navegador real a 360, 1024 y 1280 px, con teclado
+- Auditoría de web-design-guidelines
 
-- Cada escenario nuevo de la V3 (HU-3 8 a 10, HU-4 8 y HU-6 9 a 11) tiene al
-  menos una prueba automatizada que pasa, con la correspondencia anotada
-- La revisión responsive de lo nuevo está medida en navegador real, a 360 y a
-  1280 px, con su constancia
-- **T223 la ha hecho una persona**: la plantilla de la observación de CE-001
-  está rellena y no se ha sustituido por una medición automatizada
+### Fase 24 · Ventanas (T254–T258)
+
+- Formulario de movimiento: en el alta **el tipo no se puede cambiar** (RF-081);
+  en la edición, chips de tipo; dos columnas en escritorio
+- «Mis categorías» y su alta dentro de la misma ventana; la flecha de volver
+  pasa por el guardián
+- Mi perfil: los diálogos de contraseña y baja **no** piden confirmación de
+  descartar (RF-197)
+- Ningún control nativo; textos de `DESIGN.md` §11.1
+- Las pruebas existentes de formulario, categorías y perfil siguen pasando
+- Auditoría de web-design-guidelines
+
+### Fase 25 · Páginas públicas y retirada (T259–T262)
+
+- Portada, inicio de sesión y registro con los textos y campos de siempre; el
+  registro de dos en dos en escritorio, en el mismo orden
+- **El script de tokens en modo estricto pasa**; `tailwind.config.js` y
+  `@config` ya no existen
+- Ninguna aparición de «Cuentas claras» ni de `<select>` o
+  `<input type="date">` nativos en `apps/web/src`
+- La imagen de la web se construye y sirve la fuente y los iconos sin
+  peticiones externas
+- Auditoría de web-design-guidelines
+
+### Fase 26 · Cierre (T263–T269)
+
+- Cada escenario nuevo de la V4 (HU-2 8 a 10, HU-3 12 y 13, HU-4 9, HU-5 8 y
+  HU-6 12) tiene al menos una prueba automatizada que pasa, con la
+  correspondencia anotada
+- CE-005 medido **en navegador real** a 360, 1024 y 1280 px, con teclado y con
+  movimiento reducido; CE-011 comprobado en todas las pantallas con
+  desplegables o fechas
+- La auditoría final de web-design-guidelines (T266) tiene cada hallazgo
+  corregido o anotado con su motivo
+- La composición completa se probó con imágenes reconstruidas
 - `plan.md` §8 se apoya en evidencias reales, principio por principio
-- El inventario de pendientes solo ha retirado los seis puntos que la V3 ha
-  cerrado; la observación de CE-001 sigue en él, actualizada como hecha en
-  emulación y pendiente en un teléfono físico (T225)
+- El inventario solo ha retirado BU-001 y los iconos, y añade el ranking
+  estático como deuda que impide publicar
 - Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
   pendiente ni desactivada
-- Las imágenes siguen construyendo
 
 ---
 
 ## Errores que vas a encontrar
 
-Por frecuencia esperada en la V3:
+Por frecuencia esperada en la V4:
 
-1. **Funcionalidad que nadie pidió.** Un campo de más, un endpoint preventivo,
-   un botón extra. Compruébalo contra el `spec.md` de la V3 **y** el de la V2:
-   lo que no está en ninguno de los dos es alcance no acordado
-2. **La nomenclatura de interfaz filtrada al código**: variables, tipos o rutas
-   renombrados a «grupo» (RN-023)
-3. **Textos improvisados**: una etiqueta, marcador o aviso que no coincide con
-   `DESIGN.md` §13, o un «Detalle» o una «categoría principal» que sobrevive
-4. **Una migración o un cambio en el API** que la V3 no prevé
-5. **Una dirección absoluta de la API** que sobrevive en el frontend
-6. **Estado que se guarda donde no toca**: el plegado de «Mis categorías» en un
-   servicio o en el almacenamiento del navegador, o el origen de la edición en
-   la URL
-7. **Un `process.env` que sobrevive** fuera de `config/` y `main.ts`
-8. **Mezcla de inglés y castellano** en los nombres. El dominio va en
-   castellano; los sufijos de patrón del framework, en inglés
-9. **Un importe convertido a `number`** en algún punto del recorrido, o un
-   balance calculado en el frontend
-10. **Una categoría ajena o de otro tipo** ofrecida en un selector
-11. **Un segundo `.env`**, o `TRUST_PROXY=1` fuera de la composición completa
+1. **Tokens heredados o valores arbitrarios** en lo que se ha tocado, o un color
+   o un tamaño que no está en `DESIGN.md`
+2. **Diseño copiado de la maqueta en lugar de `DESIGN.md`** cuando discrepan (por
+   ejemplo, un selector de tipo en el alta, que la maqueta tuvo y RF-081 prohíbe)
+3. **Conducta de ventana repetida en una pantalla**: un Escape propio, un cierre
+   al pulsar el velo, una pregunta de descarte fuera del guardián
+4. **La vista de escritorio olvidada**, o una diferencia de conducta resuelta
+   con CSS que no la resuelve (foco, contenedor que se desplaza)
+5. **Fechas convertidas con `toISOString()`** o con `new Date('YYYY-MM-DD')`,
+   que interpreta UTC y puede cambiar el día
+6. **Un control nativo que sobrevive** en alguna pantalla
+7. **Funcionalidad que nadie pidió**: un gráfico con datos, un ranking calculado,
+   un botón «Instalar». Compruébalo contra los tres `spec.md`
+8. **Un cambio en la API o en `packages/shared`**, que la V4 no prevé
+9. **Una dependencia nueva o una versión sin fijar**
+10. **Textos improvisados** que no coinciden con `DESIGN.md` §11 ni con la V3
+11. **Mezcla de inglés y castellano** en los nombres. El dominio va en
+    castellano; los sufijos de patrón del framework, en inglés
+12. **Un importe convertido a `number`** o un balance calculado en el frontend
 
 ---
 
