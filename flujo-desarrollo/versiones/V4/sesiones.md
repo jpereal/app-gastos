@@ -65,6 +65,10 @@ V4, D-37 a D-40 y D-43.
 - `CampoFecha`: entra y sale `'YYYY-MM-DD'`. **Nunca** `toISOString()` ni
   `new Date('YYYY-MM-DD')`: pasan por UTC. Pruebas en límites de mes y de año.
 - `Ventana`: **el velo no cierra**. Solo cerrar, Escape y Atrás.
+- La prueba de `research.md` D-40 está en la rama `spike/controles`, que no se
+  fusiona. Su componente sirve de referencia para T238 y T239:
+  `git show spike/controles:apps/web/src/app/spike/spike-controles.component.ts`
+  (y su `.spec.ts`). No se copia tal cual.
 - Lo que ya usa `Boton`, `FormField` o el diálogo sigue funcionando.
 
 ## Sesión 3 · Fase 22, navegación (T242–T245)

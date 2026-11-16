@@ -71,7 +71,12 @@ Además de lo común del README (10.3):
   - que `apps/web/package.json` tiene las versiones exactas, sin `^`.
 - **Sesión 2:**
   - que manejas el desplegable y el calendario solo con el teclado;
-  - que el calendario empieza en lunes y no deja elegir días futuros.
+  - que el calendario empieza en lunes y no deja elegir días futuros;
+  - **cuando T239 quede aprobada en su punto de control, borra la rama de la
+    prueba de D-39 y D-40**, que ya no aporta nada:
+    `git branch -D spike/controles`. Hasta entonces el constructor puede
+    consultar su código como referencia, por ejemplo con
+    `git show spike/controles:apps/web/src/app/spike/spike-controles.component.ts`.
 - **Sesión 3:**
   - que `/movimientos/nuevo`, `/perfil` y `/categorias/nueva` abiertos
     directamente muestran la pantalla principal con la ventana;
