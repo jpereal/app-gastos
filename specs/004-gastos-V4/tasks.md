@@ -91,13 +91,20 @@ Después, lo que usan todas las pantallas.
   ✓ Los colores, tipografías, radios y espacios de la cabecera de `DESIGN.md` se declaran con `@theme` y generan sus utilidades (`bg-lienzo`, `text-tinta`, `rounded-xl`, `text-label-md`…), comprobado en el CSS generado; los tokens heredados siguen funcionando; el script de comprobación lista los usos de tokens heredados en `apps/web/src` y su total, y con la opción estricta termina con error si hay alguno; el total de partida queda anotado debajo de esta tarea
   - *Evidencia T228:*
     - Tokens declarados con `@theme` en `apps/web/src/styles.css`: colores (`lienzo`, `tarjeta`, `tinta`, `sobre-tinta`, `texto-2`, `borde`, `divisor`, `melocoton`, `melocoton-suave`, `ingreso`, `gasto`, `destructivo`, `destructivo-suave`, `velo`), tipografías (`display-xl` a `display-md`, `headline-md`, `headline-sm`, `body-lg` a `body-sm`, `label-md`, `label-sm`, `caption`, `numeric-hero`, `numeric-lg`, `numeric-md`), radios (`sm`, `md`, `lg`, `xl`, `ventana`, `hoja`, `full`), espacios (`space-xs` a `space-xl`, `margen-movil`, `margen-escritorio`) y sombras (`flotante`, `flotante-suave`, `menu`, `ventana`, `hoja`).
-    - Convivencia y colisión de nombres: los tokens heredados que no colisionan en nombre siguen activos vía `@config "../tailwind.config.js"`. En los nombres compartidos, `@theme` prevalece según la precedencia de Tailwind 4, adoptando los valores de `DESIGN.md` 3.0.0:
-      - `rounded-xl` pasa de 12 px (0.75rem) a 18 px (`--radius-xl`) y `rounded-lg` de 8 px (0.5rem) a 14 px (`--radius-lg`).
-      - `text-body-lg` pasa de 17 px a 16 px (`--text-body-lg`).
-      - `text-display-lg` pasa de 34/42/600 a 34/40/700 (`--text-display-lg`).
-      - `text-numeric-hero` pasa de 32 px a 34 px (`--text-numeric-hero`).
-      - `text-label-md` y `text-caption` pasan de peso 500 a 600 (`--text-label-md`, `--text-caption`).
-      Estas diferencias en las pantallas no migradas se aceptan formalmente por diseño para alinear la escala visual con `DESIGN.md` desde la base, hasta la migración integral de cada pantalla en las fases 21 a 25.
+    - Convivencia y colisión de nombres: los tokens heredados que no colisionan en nombre o que no tienen homónimo en `@theme` siguen activos vía `@config "../tailwind.config.js"` (`text-headline-lg` de 26 px/32 px/peso 600 con 3 usos, `rounded-DEFAULT` de 0.25rem = 4 px). Los tokens homónimos con valores idénticos se mantienen sin variación (`text-headline-sm` de 17 px/22 px/peso 600 con 24 usos, `text-body-md` de 15 px/22 px/peso 400 con 56 usos, `rounded-full` de 9999px con 69 usos). En los nombres compartidos con diferencias, `@theme` prevalece según la precedencia de Tailwind 4, adoptando los valores de `DESIGN.md` 3.0.0. Comparación exhaustiva de todas las colisiones de `fontSize` y `borderRadius` de `tailwind.config.js` frente a `@theme`:
+      - `rounded-xl`: radio de 12 px (0.75rem) a 18 px (`--radius-xl`, 62 usos en `apps/web/src`).
+      - `rounded-lg`: radio de 8 px (0.5rem) a 14 px (`--radius-lg`, 11 usos).
+      - `text-display-lg`: interlineado de 42 px a 40 px y peso de 600 a 700 (`--text-display-lg`, 1 uso).
+      - `text-headline-md`: tamaño de 20 px a 19 px y peso de 600 a 700 (`--text-headline-md`, 3 usos).
+      - `text-body-lg`: tamaño de 17 px a 16 px (`--text-body-lg`, 0 usos en código actual).
+      - `text-body-sm`: espaciado entre letras de 0.01em a 0em (`--text-body-sm`, 32 usos).
+      - `text-numeric-hero`: tamaño de 32 px a 34 px, interlineado de 38 px a 40 px y peso de 600 a 700 (`--text-numeric-hero`, 3 usos).
+      - `text-numeric-lg`: tamaño de 20 px a 19 px (`--text-numeric-lg`, 2 usos).
+      - `text-numeric-md`: espaciado de 0em a −0.01em y peso de 500 a 600 (`--text-numeric-md`, 2 usos).
+      - `text-label-md`: espaciado de 0.01em a 0em y peso de 500 a 600 (`--text-label-md`, 44 usos).
+      - `text-label-sm`: espaciado de 0.02em a 0.01em y peso de 500 a 600 (`--text-label-sm`, 24 usos).
+      - `text-caption`: espaciado de 0.03em a 0.02em y peso de 500 a 600 (`--text-caption`, 22 usos).
+      Por decisión de la persona responsable, estas diferencias de renderizado en las pantallas no migradas se aceptan formalmente para alinear la escala visual y tipográfica con `DESIGN.md` desde la base, asumiendo su convivencia temporal hasta la migración integral de cada pantalla en las fases 21 a 25.
     - Script de comprobación implementado en `scripts/comprobar-tokens.mjs` y `scripts/comprobar-tokens.sh`.
     - Total de partida de usos heredados en `apps/web/src`: 1047 usos en 38 ficheros (incluye prefijos de contorno como `outline-primary`, familias por token `font-*`, `border-outline`, `p-margin`/`px-margin`, opacidades y sombras heredadas; con `--estricto` finaliza con código 1).
 
