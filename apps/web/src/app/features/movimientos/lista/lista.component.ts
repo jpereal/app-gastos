@@ -178,6 +178,7 @@ export interface GrupoMovimientosDia {
       <!-- Contenedor con scroll interno en escritorio (RF-191, DESIGN.md §8.5, §9.1, §8.21) -->
       <div
         #contenedorScroll
+        (scroll)="alHacerScrollInterno()"
         class="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-20"
         data-testid="contenedor-scroll-lista"
       >
@@ -568,6 +569,29 @@ export class ListaComponent {
 
   reintentar(): void {
     void this.movimientosStore.reintentarPrimerBloque();
+  }
+
+  /** Desplaza el contenedor interno de la lista al principio en escritorio (T252, RF-178, RF-191). */
+  desplazarAlPrincipio(): void {
+    const el = this.contenedorScroll()?.nativeElement;
+    if (el) {
+      const reducirMovimiento =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      el.scrollTo({
+        top: 0,
+        behavior: reducirMovimiento ? 'auto' : 'smooth',
+      });
+    }
+  }
+
+  /** Detecta cuando los primeros movimientos salen o vuelven a la vista en escritorio (T252, RF-177). */
+  alHacerScrollInterno(): void {
+    const el = this.contenedorScroll()?.nativeElement;
+    if (el) {
+      const visible = el.scrollTop <= 30;
+      this.cabeceraVisible.emit(visible);
+    }
   }
 
   reintentarSiguienteBloque(): void {

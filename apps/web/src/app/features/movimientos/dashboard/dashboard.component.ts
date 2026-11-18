@@ -71,7 +71,7 @@ function esRutaVentana(url: string): boolean {
     VentanaComponent,
   ],
   template: `
-    <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-lienzo font-body-md text-tinta antialiased flex flex-col relative">
+    <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-lienzo text-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
       <header class="w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
         <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
@@ -321,6 +321,85 @@ function esRutaVentana(url: string): boolean {
               class="flex-1 flex flex-col min-h-0 lg:h-full"
               (cabeceraVisible)="alCambiarVisibilidadCabecera($event)"
             />
+
+            <!-- Capa de fondo invisible para cerrar menú de alta al tocar fuera (DESIGN.md §8.7, §12.7) -->
+            @if (menuAltaAbierto()) {
+              <div
+                class="fixed inset-0 z-40 bg-transparent"
+                (click)="cerrarMenuAlta()"
+                data-testid="backdrop-menu-alta"
+              ></div>
+            }
+
+            <!-- Botones flotantes: fijos a la pantalla en móvil (a 20 px) y dentro de la tarjeta de la lista en escritorio (a 18 px) (DESIGN.md §8.7, RF-037, RF-177, RF-178, RF-190, RF-191) -->
+            @if (vistaService.esEscritorio() || pestanaMovil() === 'movimientos') {
+              <aside
+                class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-[18px] lg:bottom-[18px] z-40 flex flex-col items-end"
+              >
+                <!-- Botón de volver arriba (DESIGN.md §8.7, RF-177, RF-178) -->
+                @if (mostrarBotonVolverArriba()) {
+                  <button
+                    type="button"
+                    (click)="volverArriba()"
+                    aria-label="Volver arriba"
+                    class="w-11 h-11 size-11 rounded-full bg-tarjeta border border-borde shadow-flotante flex items-center justify-center text-tinta mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta z-50 active:scale-95 transition-transform"
+                    data-testid="btn-volver-arriba"
+                  >
+                    <app-icono nombre="volver-arriba" clase="size-5 text-tinta" />
+                  </button>
+                }
+
+                @if (menuAltaAbierto()) {
+                  <div
+                    class="flex flex-col items-end gap-2.5 mb-2.5 z-50"
+                    role="menu"
+                    aria-label="Opciones de alta"
+                    data-testid="menu-opciones-alta"
+                  >
+                    <!-- Píldora 1: Ingreso arriba (DESIGN.md §8.7) -->
+                    <button
+                      type="button"
+                      (click)="irAAlta('ingreso')"
+                      role="menuitem"
+                      class="min-h-[44px] h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      data-testid="btn-alta-ingreso"
+                    >
+                      <app-icono nombre="ingreso" clase="size-4 text-ingreso shrink-0" class="text-ingreso" />
+                      Ingreso
+                    </button>
+
+                    <!-- Píldora 2: Gasto abajo (DESIGN.md §8.7) -->
+                    <button
+                      type="button"
+                      (click)="irAAlta('gasto')"
+                      role="menuitem"
+                      class="min-h-[44px] h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      data-testid="btn-alta-gasto"
+                    >
+                      <app-icono nombre="gasto" clase="size-4 text-gasto shrink-0" class="text-gasto" />
+                      Gasto
+                    </button>
+                  </div>
+                }
+
+                <!-- Botón de acción flotante (FAB) (DESIGN.md §8.7, RF-037) -->
+                <button
+                  type="button"
+                  (click)="alternarMenuAlta()"
+                  [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
+                  [attr.aria-expanded]="menuAltaAbierto()"
+                  aria-haspopup="menu"
+                  class="w-14 h-14 size-14 rounded-full bg-tinta text-sobre-tinta shadow-flotante flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta z-50"
+                  data-testid="btn-fab-alta"
+                >
+                  @if (menuAltaAbierto()) {
+                    <app-icono nombre="cerrar" clase="size-[26px] text-sobre-tinta" />
+                  } @else {
+                    <app-icono nombre="anadir" clase="size-[26px] text-sobre-tinta" />
+                  }
+                </button>
+              </aside>
+            }
           </section>
 
           <!-- Columna derecha / Panel de análisis (RF-189, DESIGN.md §8.6) -->
@@ -355,122 +434,6 @@ function esRutaVentana(url: string): boolean {
           </section>
         </div>
       </main>
-
-      <!-- Botón de alta y menú de opciones: solo con Movimientos elegida en móvil, siempre en escritorio (RF-190) -->
-      @if (vistaService.esEscritorio() || pestanaMovil() === 'movimientos') {
-        <!-- Capa de fondo invisible para cerrar menú de alta al tocar fuera (DESIGN.md §12.7) -->
-        @if (menuAltaAbierto()) {
-          <div
-            class="fixed inset-0 z-40 bg-transparent"
-            (click)="cerrarMenuAlta()"
-            data-testid="backdrop-menu-alta"
-          ></div>
-        }
-
-        <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, §13.3, RF-037, RF-177) -->
-        <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
-          <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207, H-03) -->
-          @if (mostrarBotonVolverArriba()) {
-            <button
-              type="button"
-              (click)="volverArriba()"
-              aria-label="Volver arriba"
-              class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
-              data-testid="btn-volver-arriba"
-            >
-              <svg
-                class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-                viewBox="0 0 24 24"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="12" y1="19" x2="12" y2="5"></line>
-                <polyline points="5 12 12 5 19 12"></polyline>
-              </svg>
-            </button>
-          }
-
-          @if (menuAltaAbierto()) {
-            <div
-              class="flex flex-col items-end gap-[10px] mb-[10px] z-50"
-              role="menu"
-              aria-label="Opciones de alta"
-              data-testid="menu-opciones-alta"
-            >
-              <!-- Píldora 1: Ingreso arriba (DESIGN.md §12.7) -->
-              <button
-                type="button"
-                (click)="irAAlta('ingreso')"
-                role="menuitem"
-                class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
-                data-testid="btn-alta-ingreso"
-              >
-                <svg
-                  class="w-4 h-4 text-secondary stroke-current fill-none stroke-[1.75]"
-                  viewBox="0 0 24 24"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="17" y1="7" x2="7" y2="17" />
-                  <polyline points="17 17 7 17 7 7" />
-                </svg>
-                Ingreso
-              </button>
-
-              <!-- Píldora 2: Gasto abajo, más cercana al pulgar (DESIGN.md §12.7) -->
-              <button
-                type="button"
-                (click)="irAAlta('gasto')"
-                role="menuitem"
-                class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
-                data-testid="btn-alta-gasto"
-              >
-                <svg
-                  class="w-4 h-4 text-primary stroke-current fill-none stroke-[1.75]"
-                  viewBox="0 0 24 24"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="7" y1="17" x2="17" y2="7" />
-                  <polyline points="7 7 17 7 17 17" />
-                </svg>
-                Gasto
-              </button>
-            </div>
-          }
-
-          <!-- Botón de acción flotante (FAB) (DESIGN.md §5, §12.7, RF-037) -->
-          <button
-            type="button"
-            (click)="alternarMenuAlta()"
-            [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
-            [attr.aria-expanded]="menuAltaAbierto()"
-            aria-haspopup="menu"
-            class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 z-50"
-            data-testid="btn-fab-alta"
-          >
-            <svg
-              class="w-7 h-7 stroke-current fill-none stroke-[1.75] transition-transform duration-200"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              @if (menuAltaAbierto()) {
-                <!-- Icono × al abrir (DESIGN.md §12.7) -->
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              } @else {
-                <!-- Icono + al estar cerrado (DESIGN.md §12.7) -->
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              }
-            </svg>
-          </button>
-        </aside>
-      }
 
       <!-- Salida de ventanas sobre la pantalla principal (RF-193, RF-194, RF-197, RF-198, D-41, T242) -->
       @if (rutaVentana()) {
@@ -577,6 +540,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly vistaService = inject(VistaService);
   readonly menuCuenta = viewChild(MenuComponent);
+  readonly listaComponent = viewChild(ListaComponent);
   readonly menuPerfilAbierto = computed<boolean>(
     () => this.menuCuenta()?.abierto() ?? false,
   );
@@ -753,7 +717,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const reducirMovimiento =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (typeof window !== 'undefined') {
+    if (this.vistaService.esEscritorio()) {
+      this.listaComponent()?.desplazarAlPrincipio();
+    } else if (typeof window !== 'undefined') {
       window.scrollTo({
         top: 0,
         behavior: reducirMovimiento ? 'auto' : 'smooth',

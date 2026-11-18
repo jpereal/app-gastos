@@ -561,13 +561,13 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(btnIngreso.tagName).toBe('BUTTON');
       expect(btnIngreso.classList.contains('min-h-[44px]')).toBe(true);
       expect(btnIngreso.textContent?.trim()).toContain('Ingreso');
-      expect(btnIngreso.querySelector('svg')?.classList.contains('text-secondary')).toBe(true);
+      expect(btnIngreso.querySelector('app-icono, svg')?.classList.contains('text-ingreso')).toBe(true);
 
       expect(btnGasto).toBeTruthy();
       expect(btnGasto.tagName).toBe('BUTTON');
       expect(btnGasto.classList.contains('min-h-[44px]')).toBe(true);
       expect(btnGasto.textContent?.trim()).toContain('Gasto');
-      expect(btnGasto.querySelector('svg')?.classList.contains('text-primary')).toBe(true);
+      expect(btnGasto.querySelector('app-icono, svg')?.classList.contains('text-gasto')).toBe(true);
 
       // Ingreso va arriba y Gasto abajo
       const botones = Array.from(menu?.querySelectorAll('button') ?? []);
@@ -756,6 +756,55 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
       scrollToSpy.mockRestore();
       window.matchMedia = originalMatchMedia;
+    });
+
+    it('en vista de escritorio, pulsar el botón desplaza el contenedor interno de la lista al principio sin llamar a window.scrollTo (T252, RF-178, RF-191)', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      const listaComp = component.listaComponent();
+      expect(listaComp).toBeTruthy();
+      const desplazarSpy = vi.spyOn(listaComp!, 'desplazarAlPrincipio').mockImplementation(() => {});
+
+      component.alCambiarVisibilidadCabecera(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnVolverArriba = el.querySelector(
+        '[data-testid="btn-volver-arriba"]',
+      ) as HTMLButtonElement;
+      expect(btnVolverArriba).toBeTruthy();
+      btnVolverArriba.click();
+      fixture.detectChanges();
+
+      expect(desplazarSpy).toHaveBeenCalled();
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      expect(mockCargarPrimerBloque).toHaveBeenCalledTimes(1); // solo en ngOnInit
+      expect(mockCargarResumen).toHaveBeenCalledTimes(1); // solo en ngOnInit
+
+      scrollToSpy.mockRestore();
+      mockEsEscritorio.set(false);
+    });
+
+    it('en vista de escritorio los botones flotantes van ubicados dentro de la tarjeta de la lista (T252, DESIGN.md §8.7)', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
+      expect(panelMov).toBeTruthy();
+
+      const fabBtn = panelMov?.querySelector('[data-testid="btn-fab-alta"]');
+      expect(fabBtn).toBeTruthy();
+
+      const aside = fabBtn?.closest('aside');
+      expect(aside).toBeTruthy();
+      expect(aside?.classList.contains('lg:absolute')).toBe(true);
+      expect(aside?.classList.contains('lg:right-[18px]')).toBe(true);
+      expect(aside?.classList.contains('lg:bottom-[18px]')).toBe(true);
+
+      mockEsEscritorio.set(false);
     });
   });
 });
