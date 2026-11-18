@@ -57,9 +57,7 @@ export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
   readonly perfil = signal<UsuarioPerfil | null>(this.authService.usuarioActual());
   readonly modoEdicion = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
-  readonly guardadoConExito = signal<boolean>(false);
 
-  guardadoExitoso = (): boolean => this.guardadoConExito();
   /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
   readonly intentoEnvio = signal<boolean>(false);
   readonly errorCarga = signal<string | null>(null);
@@ -217,7 +215,6 @@ export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
         this.perfil.set(perfilActualizado);
         this.guardando.set(false);
         this.modoEdicion.set(false);
-        this.guardadoConExito.set(true);
         this.notificacionService.mostrarExito('Perfil actualizado correctamente');
       },
       error: (err: unknown) => {
@@ -250,9 +247,6 @@ export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
    * En modo consulta siempre es false; en modo edición delega en hayCambiosPendientes.
    */
   tieneCambiosSinGuardar(): boolean {
-    if (this.guardadoConExito()) {
-      return false;
-    }
     return this.hayCambiosPendientes();
   }
 }

@@ -540,6 +540,52 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
       await retrocederAtras();
       expect(router.url).toBe('/movimientos');
     });
+
+    it('tras guardar una primera edición, si vuelve a editar y cambia datos, cerrar pide confirmación (H-01, RF-196)', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(PerfilComponent));
+      const perfilComp = debugComp.componentInstance as PerfilComponent;
+
+      // 1. Primera edición y guardado
+      perfilComp.iniciarEdicion();
+      fixture.detectChanges();
+      perfilComp.form.controls.nombre.setValue('Ana Guardada');
+      fixture.detectChanges();
+
+      perfilComp.guardarEdicion();
+      // Responder a la petición PATCH /api/usuarios/me
+      const req = httpMock.expectOne((r) => r.method === 'PATCH' && r.url === '/api/usuarios/me');
+      req.flush({
+        codUsuario: '11111111-1111-1111-1111-111111111111',
+        email: 'test@example.com',
+        nombre: 'Ana Guardada',
+        apellidos: 'García',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        fechaRegistro: '2026-01-01T00:00:00Z',
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(perfilComp.modoEdicion()).toBe(false);
+      expect(perfilComp.tieneCambiosSinGuardar()).toBe(false);
+
+      // 2. Segunda edición con cambio de campo
+      perfilComp.iniciarEdicion();
+      fixture.detectChanges();
+      perfilComp.form.controls.nombre.setValue('Ana Otra Vez');
+      fixture.detectChanges();
+      expect(perfilComp.tieneCambiosSinGuardar()).toBe(true);
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      // Intentar salir vía cerrar: debe pedir confirmación (H-01, RF-196)
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonCerrar();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/perfil');
+      expect(perfilComp.modoEdicion()).toBe(true);
+    });
   });
 
   describe('5. Modales secundarios que NO preguntan confirmación de descarte (RF-197)', () => {

@@ -390,15 +390,22 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
       expect(component.tieneCambiosSinGuardar()).toBe(false);
     });
 
-    it('tras guardar con éxito marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', () => {
+    it('tras guardar con éxito no hay cambios pendientes; si se vuelve a editar y se cambia un campo pide confirmación', () => {
       component.iniciarEdicion();
       component.form.controls.nombre.setValue('Marta Actualizada');
       expect(component.tieneCambiosSinGuardar()).toBe(true);
 
       component.guardarEdicion();
 
-      expect(component.guardadoExitoso()).toBe(true);
+      expect(component.modoEdicion()).toBe(false);
       expect(component.tieneCambiosSinGuardar()).toBe(false);
+
+      // Segunda edición: al empezar no hay cambios, pero si se altera un campo vuelve a haberlos
+      component.iniciarEdicion();
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+
+      component.form.controls.nombre.setValue('Marta Segunda');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
     });
   });
 });
