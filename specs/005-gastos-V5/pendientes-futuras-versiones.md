@@ -10,13 +10,23 @@ apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
 de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 `plan.md` §5, apartado 4; alcance de la V3; el fichero pasa de
-`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2); 2026-11-18 (el fichero pasa de `specs/004-gastos-V4/` a `specs/005-gastos-V5/`)
+`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2); 2026-11-18 (el fichero pasa de `specs/004-gastos-V4/` a `specs/005-gastos-V5/`); 2026-11-18 (alcance de la V5 en `specs/005-gastos-V5/decisiones-previas.md`: entran informes gráficos, minigráficos, ranking de grupos, recurrentes, limpieza de `refresh_token` y búsqueda de marcas; el despliegue pasa a la V6); 2026-11-18 (revisor de reserva para cuando el principal se queda sin uso, antes de la V5, apartado 2)
 
 > **Ubicación.** Hasta el 2026-11-05 este inventario estuvo en
 > `specs/003-gastos-V3/`, y los documentos de la V1 y la V2 lo citan con esa
 > ruta; del 2026-11-05 al 2026-11-18, en `specs/004-gastos-V4/`, y los de la V3
 > lo citan con esa ruta. Vive en la carpeta de la versión siguiente a la que se
 > construye.
+
+> **Alcance de la V5 (2026-11-18).** Entran seis puntos: informes gráficos,
+> minigráficos del módulo de indicadores y cinco grupos con más gasto
+> (apartado 1), gastos e ingresos recurrentes (apartado 1), limpieza periódica
+> de `refresh_token` y búsqueda de marcas (apartado 2). **La V5 no se
+> despliega: la primera versión publicada pasa a ser la V6**, que llevará EM-024,
+> el reset de Neon, la estrategia de despliegue y las sondas, la instalación
+> como aplicación, el principio de conservación de datos, la revisión de
+> Angular 22 y la observación de CE-001 en un teléfono físico. Detalle en
+> `specs/005-gastos-V5/decisiones-previas.md` (DP-93, DP-94).
 
 > **Cierre de la V3 (2026-11-09, T225).** Salen del inventario, con fecha y
 > tarea, los seis puntos cerrados por la V3:
@@ -97,6 +107,7 @@ Procedente de `plan.md` §13 y de `research.md`.
 | Estrategia de despliegue en Kubernetes | Las decisiones ya lo contemplan: sesión sin estado, configuración por entorno, nada en disco | Cuando haya necesidad real de desplegar | `plan.md` §11, `research.md` decisiones aplazadas |
 | Limpieza periódica de `refresh_token` | Los tokens caducados, usados o revocados no se borran nunca y la tabla crece despacio, sin efecto en el rendimiento con el volumen de la V1. Decidido el 2026-10-27 tratarlo como deuda técnica, no como funcionalidad: `data-model.md` §5.4 pasa a describirla en futuro y queda anotada en el anexo A.5 de `plan.md`. Implementarla exige un proceso programado (`@nestjs/schedule` u otro mecanismo, dependencia nueva) que se coordine entre réplicas | Antes de abrir el sistema al público, o junto con el primer proceso programado del proyecto (por ejemplo, el de los recurrentes) | `errores_&_mejorasV1.md` EM-022, `soluciones-EM-bloque-5.md` |
 | Búsqueda de marcas del logotipo y del nombre | El logotipo «Cuenta que cuadra» y el nombre «Punto Claro» se diseñaron en la exploración de la V4 (DP-76) sin ninguna búsqueda de marcas registradas: ni en registros de marcas (OEPM, EUIPO) ni de imagen inversa. La skill de diseño solo los comparó con su biblioteca de referencia. Las láminas de presentación usan además un dominio de ejemplo (`puntoclaro.com`) que no se ha comprobado | **En la V5**, y en todo caso antes de cualquier versión publicada | `specs/004-gastos-V4/logotipo/guia-logotipo.md` §6, `specs/004-gastos-V4/decisiones-previas.md` DP-76 |
+| Revisor de reserva cuando el principal se queda sin uso | En la sesión 3 de la V4 (2026-11-18) la cuenta del revisor llegó a su límite de uso durante la verificación F22 y el flujo quedó parado casi dos horas, hasta que se reanudó. Desde el flujo 0.13.0, `revisar.mjs` reconoce el aviso (código 4, `LIMITE`) y el constructor para y avisa, pero la revisión no sigue. Hay que modificar el script y las skills del revisor (`revisar-fase`, `revisar-control`, `verificar-arreglos`) para que, si el agente principal se queda sin tokens, un agente secundario continúe la revisión con los mismos permisos de solo lectura y el mismo formato de informe, sin dejar el flujo parado. Queda por decidir qué agente o cuenta hace de reserva y si su revisión vale igual o se anota como hecha por la reserva en `consumo.jsonl` | **Antes de empezar a desarrollar la V5** | `flujo-desarrollo/README.md` §7 y §14 (0.13.0), `specs/004-gastos-V4/revisiones-v4/consumo.jsonl` |
 
 > La migración y siembra en entornos desplegados (EM-024) figuraba en esta tabla.
 > Su descripción completa está ahora en el apartado 5.
