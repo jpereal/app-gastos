@@ -129,6 +129,46 @@
     cursor: pointer;
   }
 
+  /* Tacto: touch-action manipulation en los controles (DESIGN.md §10.4, T233) */
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Foco accesible visible solo al navegar con teclado (DESIGN.md §10.2, T233) */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-tinta, #0E3F4A);
+    outline-offset: 2px;
+  }
+
+  /* Barras de desplazamiento finas en contenedores interiores (DESIGN.md §8.21, §10.4, T233) */
+  :not(html):not(body) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-borde, #7F8E92) transparent;
+  }
+
+  :not(html):not(body)::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  :not(html):not(body)::-webkit-scrollbar-thumb {
+    background-color: var(--color-borde, #7F8E92);
+    border-radius: var(--radius-full, 9999px);
+  }
+
+  :not(html):not(body)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
   html,
   body {
     width: 100%;
@@ -176,12 +216,62 @@
   }
 }
 
+/* Reducción de movimiento: sin animaciones ni desplazamiento suave (DESIGN.md §10.3, T233) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer utilities {
   /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste (H-01) */
   .outline-none,
   .focus\:outline-none:focus {
     outline: 2px solid transparent;
     outline-offset: 2px;
+  }
+
+  /* En navegación por teclado, no se quita el contorno sin sustituto (DESIGN.md §10.2, T233) */
+  .outline-none:focus-visible,
+  .focus\:outline-none:focus-visible {
+    outline: 2px solid var(--color-tinta, #0E3F4A);
+    outline-offset: 2px;
+  }
+
+  .desplazamiento-fino,
+  .scroll-fino,
+  .scroll,
+  .v-cuerpo {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-borde, #7F8E92) transparent;
+  }
+
+  .desplazamiento-fino::-webkit-scrollbar,
+  .scroll-fino::-webkit-scrollbar,
+  .scroll::-webkit-scrollbar,
+  .v-cuerpo::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .desplazamiento-fino::-webkit-scrollbar-thumb,
+  .scroll-fino::-webkit-scrollbar-thumb,
+  .scroll::-webkit-scrollbar-thumb,
+  .v-cuerpo::-webkit-scrollbar-thumb {
+    background-color: var(--color-borde, #7F8E92);
+    border-radius: var(--radius-full, 9999px);
+  }
+
+  .desplazamiento-fino::-webkit-scrollbar-track,
+  .scroll-fino::-webkit-scrollbar-track,
+  .scroll::-webkit-scrollbar-track,
+  .v-cuerpo::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   @media (prefers-reduced-motion: no-preference) {
