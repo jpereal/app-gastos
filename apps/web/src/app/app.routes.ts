@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { sesionGuard } from './core/auth/sesion.guard';
+import { descarteGuard } from './core/ui/descarte.guard';
 
 /**
  * Definición de rutas de la aplicación con ruta de diseño para ventanas (T051, T057, T129, T242, RF-193, RF-194, RF-197, RF-198, D-41).
@@ -37,6 +38,7 @@ export const routes: Routes = [
       },
       {
         path: 'movimientos/nuevo',
+        canDeactivate: [descarteGuard],
         data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/movimientos/formulario/formulario.component').then(
@@ -45,6 +47,7 @@ export const routes: Routes = [
       },
       {
         path: 'movimientos/:codPublico/editar',
+        canDeactivate: [descarteGuard],
         data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/movimientos/formulario/formulario.component').then(
@@ -61,6 +64,7 @@ export const routes: Routes = [
       },
       {
         path: 'perfil',
+        canDeactivate: [descarteGuard],
         data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
@@ -75,6 +79,7 @@ export const routes: Routes = [
       },
       {
         path: 'categorias/nueva',
+        canDeactivate: [descarteGuard],
         data: {
           ventana: true,
           ancho: 'ancho',

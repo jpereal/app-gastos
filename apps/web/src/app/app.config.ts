@@ -5,7 +5,7 @@ import {
   provideAppInitializer,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -16,7 +16,12 @@ import { CatalogosService } from './core/catalogos.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withRouterConfig({
+        canceledNavigationResolution: 'computed',
+      }),
+    ),
     provideHttpClient(withInterceptors([credencialesInterceptor, refrescoInterceptor])),
     provideAppInitializer(() => inject(AuthService).cargarSesionInicial()),
     provideAppInitializer(() => inject(CatalogosService).cargarCatalogos()),
