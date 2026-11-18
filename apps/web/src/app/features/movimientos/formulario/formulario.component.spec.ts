@@ -118,6 +118,27 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     mockCodMonedaStore.set('EUR');
     mockCategorias.set(CATEGORIAS_PRUEBA);
     vi.clearAllMocks();
+    mockCrearMovimiento.mockResolvedValue({
+      codPublico: '11111111-1111-4111-8111-111111111111',
+      tipoMovimiento: 'gasto',
+      dscMovimiento: 'Panadería',
+      valueMovimiento: '3.50',
+      codMoneda: 'EUR',
+      fechaMovimiento: obtenerFechaHoy(),
+      codCategoria: 20000,
+      categoria: {
+        codN1: 20000,
+        dscN1: 'Alimentación',
+        codN2: null,
+        dscN2: null,
+        codN3: null,
+        dscN3: null,
+        codIcono: 1,
+        activa: true,
+      },
+      createdAt: '2026-10-01T10:00:00.000Z',
+      updatedAt: '2026-10-01T10:00:00.000Z',
+    });
 
     await TestBed.configureTestingModule({
       imports: [FormularioComponent],
@@ -1853,6 +1874,130 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
           codCategoria: 20100,
         }),
       );
+    });
+
+    describe('tieneCambiosSinGuardar y RN-024 (T244, RF-196)', () => {
+      it('en alta: recién abierto sin tocar devuelve false (fecha por defecto no cuenta)', () => {
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en alta: detecta cambios en descripción y los descarta si se devuelve al valor inicial', () => {
+        component.form.patchValue({ dscMovimiento: 'Mercadona' });
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        component.form.patchValue({ dscMovimiento: '' });
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+
+        component.form.patchValue({ dscMovimiento: '   ' });
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en alta: detecta cambios en importe y los descarta si se devuelve a vacío', () => {
+        component.form.patchValue({ importe: '25,50' });
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        component.form.patchValue({ importe: '' });
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en alta: detecta cambios en fecha si difiere de la fecha por defecto de hoy', () => {
+        component.form.patchValue({ fechaMovimiento: '2020-01-01' });
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        component.form.patchValue({ fechaMovimiento: obtenerFechaHoy() });
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en alta: detecta selección de categoría y la descarta si vuelve a null', () => {
+        component.form.patchValue({ codCategoria: 20100 });
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        component.form.patchValue({ codCategoria: null });
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en edición: recién cargado devuelve false (valores guardados no cuentan)', async () => {
+        await configurarEdicion();
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en edición: detecta cambios en descripción y los descarta al restaurar el valor original', async () => {
+        await configurarEdicion();
+        const original = MOVIMIENTO_PRUEBA.dscMovimiento;
+
+        componentEdicion.form.patchValue({ dscMovimiento: 'Descripción modificada' });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(true);
+
+        componentEdicion.form.patchValue({ dscMovimiento: original });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en edición: detecta cambios en importe y los descarta al restaurar el valor original', async () => {
+        await configurarEdicion();
+
+        componentEdicion.form.patchValue({ importe: '999,99' });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(true);
+
+        componentEdicion.form.patchValue({ importe: '45,50' });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en edición: detecta cambios en fecha y los descarta al restaurar la original', async () => {
+        await configurarEdicion();
+
+        componentEdicion.form.patchValue({ fechaMovimiento: '2026-01-01' });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(true);
+
+        componentEdicion.form.patchValue({ fechaMovimiento: MOVIMIENTO_PRUEBA.fechaMovimiento });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('en edición: detecta cambio de tipo y lo descarta al volver al original', async () => {
+        await configurarEdicion();
+
+        componentEdicion.cambiarTipo('ingreso');
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(true);
+
+        componentEdicion.cambiarTipo('gasto');
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('tras guardar con éxito en alta marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', async () => {
+        component.form.patchValue({
+          importe: '12,50',
+          dscMovimiento: 'Panadería',
+          fechaMovimiento: obtenerFechaHoy(),
+          codCategoria: 20100,
+        });
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        await component.guardar();
+
+        expect(component.guardadoExitoso()).toBe(true);
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('tras guardar con éxito en edición marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', async () => {
+        await configurarEdicion();
+        componentEdicion.form.patchValue({ dscMovimiento: 'Cambio guardado' });
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(true);
+
+        await componentEdicion.guardar();
+
+        expect(componentEdicion.guardadoExitoso()).toBe(true);
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('tras eliminar con éxito marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', async () => {
+        await configurarEdicion();
+        const confirmService = TestBed.inject(ConfirmService);
+        vi.spyOn(confirmService, 'confirmar').mockResolvedValue(true);
+
+        await componentEdicion.confirmarYEliminar();
+
+        expect(componentEdicion.guardadoExitoso()).toBe(true);
+        expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
     });
   });
 });

@@ -345,4 +345,60 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
       fixture.nativeElement.querySelector('[data-testid="btn-mis-categorias-perfil"]'),
     ).toBeNull();
   });
+
+  describe('tieneCambiosSinGuardar y RN-024 (T244, RF-196)', () => {
+    it('en modo consulta devuelve false', () => {
+      expect(component.modoEdicion()).toBe(false);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('al iniciar edición sin modificar campos devuelve false', () => {
+      component.iniciarEdicion();
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambios en nombre y los descarta si se devuelve al original', () => {
+      component.iniciarEdicion();
+      const original = component.perfil()?.nombre ?? '';
+
+      component.form.controls.nombre.setValue('Otro');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.form.controls.nombre.setValue(original);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambios en apellidos y los descarta si se devuelve al original', () => {
+      component.iniciarEdicion();
+      const original = component.perfil()?.apellidos ?? '';
+
+      component.form.controls.apellidos.setValue('Nuevos apellidos');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.form.controls.apellidos.setValue(original);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambios en país y los descarta si se devuelve al original', () => {
+      component.iniciarEdicion();
+      const original = component.perfil()?.codPais ?? '';
+
+      component.form.controls.codPais.setValue('FR');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.form.controls.codPais.setValue(original);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('tras guardar con éxito marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', () => {
+      component.iniciarEdicion();
+      component.form.controls.nombre.setValue('Marta Actualizada');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.guardarEdicion();
+
+      expect(component.guardadoExitoso()).toBe(true);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+  });
 });

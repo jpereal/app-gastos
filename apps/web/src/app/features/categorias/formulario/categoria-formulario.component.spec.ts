@@ -581,4 +581,77 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(main?.classList.contains('pt-16')).toBe(true);
     });
   });
+
+  describe('tieneCambiosSinGuardar y RN-024 (T244, RF-196)', () => {
+    it('recién abierto sin tocar devuelve false', () => {
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambios en nombre y los descarta si se devuelve a vacío', () => {
+      component.form.controls.dscCategoria.setValue('Restaurantes');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.form.controls.dscCategoria.setValue('');
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+
+      component.form.controls.dscCategoria.setValue('   ');
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambio de tipo y lo descarta al volver a gasto', () => {
+      component.seleccionarTipo('ingreso');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.seleccionarTipo('gasto');
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta cambio de icono y lo descarta al volver al icono 1', () => {
+      component.seleccionarIcono(7);
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.seleccionarIcono(1);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta selección de madre y la descarta al deseleccionar', () => {
+      component.seleccionarMadre(20000);
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.seleccionarMadre(null);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('detecta adición de subcategorías y la descarta al eliminarlas', () => {
+      component.anadirSubcategoria();
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      component.eliminarSubcategoria(0);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    it('tras guardar con éxito marca guardadoExitoso y tieneCambiosSinGuardar devuelve false', async () => {
+      mockCategoriasService.crear.mockResolvedValueOnce([
+        {
+          codCategoria: 99,
+          codPadre: null,
+          tipoMovimiento: 'gasto',
+          nivel: 1,
+          dscCategoria: 'Prueba',
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+          tieneMovimientosEnRama: false,
+        },
+      ]);
+
+      component.form.controls.dscCategoria.setValue('Prueba');
+      expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+      await component.guardar();
+
+      expect(component.guardadoExitoso()).toBe(true);
+      expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+  });
 });

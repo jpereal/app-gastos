@@ -16,6 +16,7 @@ import type { Movimiento, MovimientoActualizacion, MovimientoEntrada, TipoMovimi
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
+import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
@@ -498,7 +499,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     </div>
   `,
 })
-export class FormularioComponent implements OnInit {
+export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -525,6 +526,19 @@ export class FormularioComponent implements OnInit {
   readonly avisoImporte = signal<string | null>(null);
   readonly cargandoDetalle = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
+  readonly guardadoConExito = signal<boolean>(false);
+
+  private tipoInicialAlta: TipoMovimiento = 'gasto';
+  private readonly fechaInicialAlta = obtenerFechaHoy();
+  private estadoInicialEdicion: {
+    tipoMovimiento: TipoMovimiento;
+    importe: string;
+    dscMovimiento: string;
+    fechaMovimiento: string;
+    codCategoria: number | null;
+  } | null = null;
+
+  guardadoExitoso = (): boolean => this.guardadoConExito();
 
   readonly tituloVista = computed<string>(() => {
     switch (this.modo()) {
@@ -576,6 +590,9 @@ export class FormularioComponent implements OnInit {
     const tipoParam = this.route.snapshot.queryParamMap?.get('tipo');
     if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
       this.tipoMovimiento.set(tipoParam);
+      this.tipoInicialAlta = tipoParam;
+    } else {
+      this.tipoInicialAlta = 'gasto';
     }
 
     const esRutaEdicion =
@@ -640,16 +657,25 @@ export class FormularioComponent implements OnInit {
       if (movimiento.tipoMovimiento) {
         this.tipoMovimiento.set(movimiento.tipoMovimiento);
       }
+      const importeFormateado = ImportePipe.formatearCifra(movimiento.valueMovimiento);
       this.form.patchValue({
-        importe: ImportePipe.formatearCifra(movimiento.valueMovimiento),
+        importe: importeFormateado,
         dscMovimiento: movimiento.dscMovimiento,
         fechaMovimiento: movimiento.fechaMovimiento,
         codCategoria: movimiento.codCategoria,
       });
       if (enEdicion) {
         this.form.enable();
+        this.estadoInicialEdicion = {
+          tipoMovimiento: movimiento.tipoMovimiento ?? 'gasto',
+          importe: importeFormateado,
+          dscMovimiento: movimiento.dscMovimiento,
+          fechaMovimiento: movimiento.fechaMovimiento,
+          codCategoria: movimiento.codCategoria,
+        };
       } else {
         this.form.disable();
+        this.estadoInicialEdicion = null;
       }
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
@@ -670,6 +696,16 @@ export class FormularioComponent implements OnInit {
   activarEdicion(): void {
     const codPublico = this.codPublico();
     if (codPublico) {
+      const mov = this.movimientoActual();
+      if (mov) {
+        this.estadoInicialEdicion = {
+          tipoMovimiento: mov.tipoMovimiento ?? this.tipoMovimiento(),
+          importe: ImportePipe.formatearCifra(mov.valueMovimiento),
+          dscMovimiento: mov.dscMovimiento,
+          fechaMovimiento: mov.fechaMovimiento,
+          codCategoria: mov.codCategoria,
+        };
+      }
       void this.router.navigate(['/movimientos', codPublico, 'editar'], {
         state: { origen: 'detalle' },
       });
@@ -730,6 +766,7 @@ export class FormularioComponent implements OnInit {
       this.notificacionService.mostrarExito(
         esIngreso ? 'Ingreso eliminado correctamente' : 'Gasto eliminado correctamente',
       );
+      this.guardadoConExito.set(true);
       void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
@@ -905,6 +942,7 @@ export class FormularioComponent implements OnInit {
             ? 'Ingreso modificado correctamente'
             : 'Gasto modificado correctamente',
         );
+        this.guardadoConExito.set(true);
         void this.router.navigate(['/movimientos']);
       } catch (error) {
         this.notificacionService.mostrarError(
@@ -936,6 +974,7 @@ export class FormularioComponent implements OnInit {
           ? 'Ingreso guardado correctamente'
           : 'Gasto guardado correctamente',
       );
+      this.guardadoConExito.set(true);
       void this.router.navigate(['/movimientos']);
     } catch (error) {
       this.notificacionService.mostrarError(
@@ -949,5 +988,72 @@ export class FormularioComponent implements OnInit {
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  /**
+   * Comprueba si el formulario tiene cambios sin guardar conforme a RN-024 (RF-196, D-42).
+   * - En alta: la fecha por defecto no cuenta; un campo modificado y devuelto al valor inicial no cuenta.
+   * - En edición: compara contra el estado inicial guardado cargado del movimiento.
+   */
+  tieneCambiosSinGuardar(): boolean {
+    if (this.guardadoConExito()) {
+      return false;
+    }
+    if (this.modo() === 'consulta') {
+      return false;
+    }
+
+    if (this.modo() === 'alta') {
+      if (this.tipoMovimiento() !== this.tipoInicialAlta) {
+        return true;
+      }
+      const importe = this.form.controls['importe'].value?.trim() ?? '';
+      if (importe !== '') {
+        return true;
+      }
+      const dsc = this.form.controls['dscMovimiento'].value?.trim() ?? '';
+      if (dsc !== '') {
+        return true;
+      }
+      const fecha = this.form.controls['fechaMovimiento'].value;
+      if (fecha && fecha !== this.fechaInicialAlta) {
+        return true;
+      }
+      const codCat = this.form.controls['codCategoria'].value;
+      if (codCat !== null && codCat !== undefined) {
+        return true;
+      }
+      return false;
+    }
+
+    if (this.modo() === 'edicion') {
+      if (!this.estadoInicialEdicion) {
+        return false;
+      }
+      if (this.tipoMovimiento() !== this.estadoInicialEdicion.tipoMovimiento) {
+        return true;
+      }
+      const importeActual = limpiarImporteAlSalir(this.form.controls['importe'].value ?? '').trim();
+      const importeInicial = limpiarImporteAlSalir(this.estadoInicialEdicion.importe).trim();
+      if (importeActual !== importeInicial) {
+        return true;
+      }
+      const dscActual = (this.form.controls['dscMovimiento'].value ?? '').trim();
+      const dscInicial = this.estadoInicialEdicion.dscMovimiento.trim();
+      if (dscActual !== dscInicial) {
+        return true;
+      }
+      const fechaActual = this.form.controls['fechaMovimiento'].value ?? '';
+      if (fechaActual !== this.estadoInicialEdicion.fechaMovimiento) {
+        return true;
+      }
+      const catActual = this.form.controls['codCategoria'].value ?? null;
+      if (catActual !== this.estadoInicialEdicion.codCategoria) {
+        return true;
+      }
+      return false;
+    }
+
+    return false;
   }
 }

@@ -12,6 +12,7 @@ import { type PerfilActualizacion, type UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
+import { TieneCambiosSinGuardar } from '../../core/ui/descarte.guard';
 import { NotificacionService } from '../../core/ui/notificacion.service';
 import { mensajeDeError } from '../../shared/errores';
 import { BotonComponent } from '../../shared/boton/boton.component';
@@ -45,7 +46,7 @@ import { PerfilService } from './perfil.service';
   ],
   templateUrl: './perfil.component.html',
 })
-export class PerfilComponent implements OnInit {
+export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly catalogosService = inject(CatalogosService);
@@ -56,6 +57,9 @@ export class PerfilComponent implements OnInit {
   readonly perfil = signal<UsuarioPerfil | null>(this.authService.usuarioActual());
   readonly modoEdicion = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
+  readonly guardadoConExito = signal<boolean>(false);
+
+  guardadoExitoso = (): boolean => this.guardadoConExito();
   /** Se ha pulsado «Guardar»: desde entonces se muestran los errores aunque el campo esté vacío (BU-010). */
   readonly intentoEnvio = signal<boolean>(false);
   readonly errorCarga = signal<string | null>(null);
@@ -213,6 +217,7 @@ export class PerfilComponent implements OnInit {
         this.perfil.set(perfilActualizado);
         this.guardando.set(false);
         this.modoEdicion.set(false);
+        this.guardadoConExito.set(true);
         this.notificacionService.mostrarExito('Perfil actualizado correctamente');
       },
       error: (err: unknown) => {
@@ -240,4 +245,14 @@ export class PerfilComponent implements OnInit {
     this.mostrarModalBaja.set(false);
   }
 
+  /**
+   * Comprueba si el formulario de perfil tiene cambios sin guardar conforme a RN-024 (RF-196, D-42).
+   * En modo consulta siempre es false; en modo edición delega en hayCambiosPendientes.
+   */
+  tieneCambiosSinGuardar(): boolean {
+    if (this.guardadoConExito()) {
+      return false;
+    }
+    return this.hayCambiosPendientes();
+  }
 }

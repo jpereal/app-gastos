@@ -29,6 +29,7 @@ import {
   CategoriaElemento,
   CategoriasService,
 } from '../../../core/categorias.service';
+import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import {
   ICONOS_DEL_SISTEMA,
@@ -67,7 +68,7 @@ export interface FormCategoria {
   templateUrl: './categoria-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CategoriaFormularioComponent implements OnInit {
+export class CategoriaFormularioComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly fb = inject(FormBuilder);
   readonly categoriasService = inject(CategoriasService);
   private readonly notificacionService = inject(NotificacionService);
@@ -81,7 +82,10 @@ export class CategoriaFormularioComponent implements OnInit {
 
   /** Estado reactivo del formulario */
   readonly guardando = signal<boolean>(false);
+  readonly guardadoConExito = signal<boolean>(false);
   readonly tipoSeleccionado = signal<TipoMovimiento>('gasto');
+
+  guardadoExitoso = (): boolean => this.guardadoConExito();
   readonly codPadreSeleccionado = signal<number | null>(null);
   readonly codIconoSeleccionado = signal<number>(1);
   readonly versionSubcategorias = signal<number>(0);
@@ -356,6 +360,7 @@ export class CategoriaFormularioComponent implements OnInit {
       const creadas = await this.categoriasService.crear(payload);
       const raizCreada = creadas?.[0];
       this.notificacionService.mostrarExito('Categoría creada correctamente');
+      this.guardadoConExito.set(true);
       await this.router.navigate(['/categorias'], {
         state: { codCategoriaCreada: raizCreada?.codCategoria },
       });
@@ -476,5 +481,32 @@ export class CategoriaFormularioComponent implements OnInit {
    */
   obtenerRutaCategoria(c: CategoriaElemento): string {
     return this.categoriasService.obtenerRutaCategoria(c.codCategoria);
+  }
+
+  /**
+   * Comprueba si el alta de categoría tiene cambios sin guardar conforme a RN-024 (RF-196, D-42).
+   * Si los valores vuelven a los iniciales, no cuenta como cambio.
+   */
+  tieneCambiosSinGuardar(): boolean {
+    if (this.guardadoConExito()) {
+      return false;
+    }
+    if (this.tipoSeleccionado() !== 'gasto') {
+      return true;
+    }
+    const dsc = this.form.controls.dscCategoria.value?.trim() ?? '';
+    if (dsc !== '') {
+      return true;
+    }
+    if (this.codPadreSeleccionado() !== null) {
+      return true;
+    }
+    if (this.codIconoSeleccionado() !== 1) {
+      return true;
+    }
+    if (this.subcategorias.length > 0) {
+      return true;
+    }
+    return false;
   }
 }
