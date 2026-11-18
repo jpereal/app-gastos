@@ -89,6 +89,11 @@ Después, lo que usan todas las pantallas.
 - [ ] **T228** · Tokens nuevos conviviendo con los heredados
   `apps/web/src/styles.css`, `scripts/comprobar-tokens.*` · Req: — (D-39, paso 2; `DESIGN.md` cabecera, §3, §4, §7) · Dep: T226
   ✓ Los colores, tipografías, radios y espacios de la cabecera de `DESIGN.md` se declaran con `@theme` y generan sus utilidades (`bg-lienzo`, `text-tinta`, `rounded-xl`, `text-label-md`…), comprobado en el CSS generado; los tokens heredados siguen funcionando; el script de comprobación lista los usos de tokens heredados en `apps/web/src` y su total, y con la opción estricta termina con error si hay alguno; el total de partida queda anotado debajo de esta tarea
+  - *Evidencia T228:*
+    - Tokens declarados con `@theme` en `apps/web/src/styles.css`: colores (`lienzo`, `tarjeta`, `tinta`, `sobre-tinta`, `texto-2`, `borde`, `divisor`, `melocoton`, `melocoton-suave`, `ingreso`, `gasto`, `destructivo`, `destructivo-suave`, `velo`), tipografías (`display-xl` a `display-md`, `headline-md`, `headline-sm`, `body-lg` a `body-sm`, `label-md`, `label-sm`, `caption`, `numeric-hero`, `numeric-lg`, `numeric-md`), radios (`sm`, `md`, `lg`, `xl`, `ventana`, `hoja`, `full`), espacios (`space-xs` a `space-xl`, `margen-movil`, `margen-escritorio`) y sombras (`flotante`, `flotante-suave`, `menu`, `ventana`, `hoja`).
+    - Convivencia: los tokens heredados siguen activos vía `@config "../tailwind.config.js"`.
+    - Script de comprobación implementado en `scripts/comprobar-tokens.mjs` y `scripts/comprobar-tokens.sh`.
+    - Total de partida de usos heredados en `apps/web/src`: 764 usos en 37 ficheros (con `--estricto` finaliza con código 1).
 
 - [ ] **T229** [P] · Plus Jakarta Sans servida por la aplicación
   `apps/web/public/fuentes/`, `apps/web/src/styles.css`, `apps/web/src/index.html` · Req: — (D-38, DP-78) · Dep: T228
