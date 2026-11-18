@@ -79,14 +79,14 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     expect(span?.className).toContain('text-texto-2');
   });
 
-  it('presenta el aspecto de campo cerrado según DESIGN.md §8.13 e icono calendar', () => {
+  it('presenta el aspecto de campo cerrado según DESIGN.md §8.13 e icono fecha', () => {
     const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
     expect(trigger.className).toContain('h-11');
     expect(trigger.className).toContain('rounded-md');
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
 
-    const icono = trigger.querySelector('app-icono[nombre="calendar"]');
+    const icono = trigger.querySelector('app-icono[nombre="fecha"]');
     expect(icono).not.toBeNull();
   });
 

@@ -98,7 +98,7 @@ export interface OpcionSelector<T = number | string | null> {
           <span brnSelectValue class="truncate text-body-md text-tinta font-normal"></span>
           <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal">{{ marcador() }}</span>
         </div>
-        <app-icono nombre="caret-down" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
+        <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
       </button>
 
       <!-- Ancho sincronizado con el disparador mediante variable CSS de Spartan Brain -->
@@ -125,7 +125,7 @@ export interface OpcionSelector<T = number | string | null> {
                 }
               </div>
               @if (esValorSeleccionado(opcion.valor)) {
-                <app-icono nombre="check" clase="w-4 h-4 text-tinta shrink-0" />
+                <app-icono nombre="opcion-elegida" clase="w-4 h-4 text-tinta shrink-0" />
               }
             </div>
           }

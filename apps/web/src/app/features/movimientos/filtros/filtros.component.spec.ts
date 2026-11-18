@@ -437,4 +437,52 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
       expect(component.marcadorN3()).not.toContain('Sin más detalle');
     });
   });
+
+  describe('H-01 / H-02 · Gestión de foco y coordinación de Escape (DESIGN.md §8.9, §8.19, §10.1, §10.2)', () => {
+    it('sitúa el foco inicial en el título del diálogo (sheet-title) con tabindex="-1"', async () => {
+      await new Promise((r) => setTimeout(r, 10));
+      const el = fixture.nativeElement as HTMLElement;
+      const titulo = el.querySelector<HTMLElement>('#sheet-title');
+      expect(titulo).not.toBeNull();
+      expect(titulo?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(titulo);
+    });
+
+    it('pulsar Escape cierra la hoja si no hay capas superiores abiertas', () => {
+      const cerrarSpy = vi.fn();
+      component.alCerrar.subscribe(cerrarSpy);
+
+      const eventoEscape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+      document.dispatchEvent(eventoEscape);
+
+      expect(cerrarSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('pulsar Escape NO cierra la hoja si un listbox o selector está abierto (H-01)', () => {
+      const cerrarSpy = vi.fn();
+      component.alCerrar.subscribe(cerrarSpy);
+
+      // Simular listbox abierto en el DOM
+      const listbox = document.createElement('div');
+      listbox.setAttribute('role', 'listbox');
+      document.body.appendChild(listbox);
+
+      try {
+        const eventoEscape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        document.dispatchEvent(eventoEscape);
+
+        expect(cerrarSpy).not.toHaveBeenCalled();
+      } finally {
+        listbox.remove();
+      }
+    });
+
+    it('atrapa el foco con cdkTrapFocus y declara el diálogo accesible (H-02)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const aside = el.querySelector('aside');
+      expect(aside?.hasAttribute('cdktrapfocus')).toBe(true);
+      expect(aside?.getAttribute('role')).toBe('dialog');
+      expect(aside?.getAttribute('aria-modal')).toBe('true');
+    });
+  });
 });

@@ -115,7 +115,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
           {{ textoMostrar() }}
         </span>
         <app-icono
-          nombre="calendar"
+          nombre="fecha"
           clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none"
         />
       </button>
@@ -139,7 +139,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
               type="button"
               class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <app-icono nombre="caret-left" clase="w-4 h-4 pointer-events-none" />
+              <app-icono nombre="anterior" clase="w-4 h-4 pointer-events-none" />
             </button>
             <div brnCalendarHeader class="text-label-md font-medium text-tinta">
               {{ cabeceraMes(calendar.focusedDate()) }}
@@ -149,7 +149,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
               type="button"
               class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <app-icono nombre="caret-right" clase="w-4 h-4 pointer-events-none" />
+              <app-icono nombre="ir-a" clase="w-4 h-4 pointer-events-none" />
             </button>
           </div>
 

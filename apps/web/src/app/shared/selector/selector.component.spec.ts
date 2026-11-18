@@ -69,7 +69,7 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
 
-    const chevron = trigger.querySelector('app-icono[nombre="caret-down"]');
+    const chevron = trigger.querySelector('app-icono[nombre="desplegar"]');
     expect(chevron).not.toBeNull();
   });
 

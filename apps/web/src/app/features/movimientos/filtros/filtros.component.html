@@ -8,10 +8,13 @@
 ></button>
 
 <aside
+  #panelFiltros
   aria-labelledby="sheet-title"
   aria-modal="true"
   role="dialog"
-  class="fixed bottom-0 inset-x-0 z-50 flex flex-col bg-tarjeta rounded-t-hoja shadow-hoja max-w-lg mx-auto w-full transition-transform ease-out duration-300 transform translate-y-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:max-w-[480px] lg:rounded-ventana lg:shadow-ventana"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="false"
+  class="fixed bottom-0 inset-x-0 z-50 flex flex-col bg-tarjeta rounded-t-hoja shadow-hoja max-w-lg mx-auto w-full transition-transform ease-out duration-300 transform translate-y-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:max-w-120 lg:rounded-ventana lg:shadow-ventana"
   data-testid="panel-filtros-sheet"
 >
   <!-- Cabecera de la hoja con título, botón accesible de cerrar y acción de limpiar (DESIGN.md §8.19) -->
@@ -26,14 +29,14 @@
       >
         <app-icono nombre="cerrar" clase="w-4.5 h-4.5 pointer-events-none" />
       </button>
-      <h2 id="sheet-title" class="text-headline-md font-bold text-tinta">
+      <h2 #tituloRef id="sheet-title" tabindex="-1" class="text-headline-md font-bold text-tinta outline-none">
         Filtros
       </h2>
     </div>
     <button
       type="button"
       (click)="limpiar()"
-      class="min-h-[44px] px-3 flex items-center justify-end text-label-md font-medium text-tinta hover:bg-melocoton-suave rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer transition-colors"
+      class="min-h-11 px-3 flex items-center justify-end text-label-md font-medium text-tinta hover:bg-melocoton-suave rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer transition-colors"
       data-testid="btn-limpiar-filtros-panel"
     >
       Limpiar
@@ -197,7 +200,7 @@
       <button
         type="submit"
         [disabled]="errorRangoFechas()"
-        class="w-full min-h-[48px] rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-tinta/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        class="w-full min-h-12 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-tinta/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         data-testid="btn-aplicar-filtros"
       >
         Aplicar filtros

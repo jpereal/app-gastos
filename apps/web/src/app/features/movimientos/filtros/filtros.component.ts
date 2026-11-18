@@ -1,13 +1,18 @@
 import {
+  AfterViewInit,
   Component,
   computed,
   effect,
+  ElementRef,
   HostListener,
   inject,
+  OnDestroy,
   OnInit,
   output,
   signal,
+  ViewChild,
 } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
@@ -37,14 +42,22 @@ import { MovimientosStore } from '../movimientos.store';
     CampoFechaComponent,
     SelectorComponent,
     IconoComponent,
+    CdkTrapFocus,
   ],
   templateUrl: './filtros.component.html',
 })
-export class FiltrosComponent implements OnInit {
+export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly movimientosStore = inject(MovimientosStore);
+
+  @ViewChild('tituloRef') private readonly tituloRef?: ElementRef<HTMLElement>;
+
+  private elementoPrevio: HTMLElement | null = null;
+  private readonly elementosInert = new Set<HTMLElement>();
+  private overflowOriginal = '';
 
   readonly alCerrar = output<void>();
 
@@ -293,6 +306,10 @@ export class FiltrosComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.capturarFocoPrevio();
+    this.bloquearDesplazamientoDetras();
+    this.aplicarInertDetras();
+
     void this.categoriasService?.cargarPropias?.();
     void this.categoriasService?.cargarSistema?.();
     // Inicializar controles con los filtros vigentes en el store
@@ -321,9 +338,16 @@ export class FiltrosComponent implements OnInit {
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.cerrar();
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.tituloRef?.nativeElement.focus();
+    }, 0);
+  }
+
+  ngOnDestroy(): void {
+    this.restaurarInertDetras();
+    this.restaurarDesplazamientoDetras();
+    this.restaurarFocoPrevio();
   }
 
   alCambiarNivel1(valor: number | null): void {
@@ -336,6 +360,113 @@ export class FiltrosComponent implements OnInit {
 
   alCambiarNivel3(valor: number | null): void {
     this.controlN3.setValue(valor);
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event?: KeyboardEvent | Event): void {
+    // Si Escape ya lo ha tratado otra capa (Selector, CampoFecha o diálogo), no cerrar la hoja entera (H-01)
+    if (
+      event?.defaultPrevented ||
+      (event as unknown as { _escapeTratado?: boolean })?._escapeTratado ||
+      this.hayCapaSuperiorAbierta()
+    ) {
+      return;
+    }
+    event?.preventDefault();
+    this.cerrar();
+  }
+
+  private hayCapaSuperiorAbierta(): boolean {
+    if (typeof document === 'undefined') {
+      return false;
+    }
+    const hayListboxAbierto = document.querySelector('[role="listbox"]') !== null;
+    const haySelectAbierto = document.querySelector('[brnselectcontent]') !== null;
+    const hayPopoverAbierto = document.querySelector('[brnpopovercontent]') !== null;
+    const hayMenuAbierto = document.querySelector('[role="menu"]') !== null;
+    const hayOverlayAbierto =
+      document.querySelector('.cdk-overlay-container .cdk-overlay-pane:not(:empty)') !== null;
+    return (
+      hayListboxAbierto ||
+      haySelectAbierto ||
+      hayPopoverAbierto ||
+      hayMenuAbierto ||
+      hayOverlayAbierto
+    );
+  }
+
+  private capturarFocoPrevio(): void {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      this.elementoPrevio = document.activeElement;
+    }
+  }
+
+  private restaurarFocoPrevio(): void {
+    if (this.elementoPrevio && typeof this.elementoPrevio.focus === 'function') {
+      this.elementoPrevio.focus();
+    }
+  }
+
+  private bloquearDesplazamientoDetras(): void {
+    if (typeof document !== 'undefined' && document.body) {
+      this.overflowOriginal = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  private restaurarDesplazamientoDetras(): void {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.style.overflow = this.overflowOriginal;
+    }
+  }
+
+  private aplicarInertDetras(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const elementoActual = this.elementRef.nativeElement;
+
+    let actual: HTMLElement | null = elementoActual;
+    while (actual && actual !== document.body) {
+      const padre: HTMLElement | null = actual.parentElement;
+      if (padre) {
+        for (const hijo of Array.from(padre.children)) {
+          if (
+            hijo instanceof HTMLElement &&
+            hijo !== actual &&
+            !hijo.contains(elementoActual) &&
+            !this.esExcluidoDeInert(hijo) &&
+            !hijo.hasAttribute('inert')
+          ) {
+            hijo.setAttribute('inert', '');
+            this.elementosInert.add(hijo);
+          }
+        }
+      }
+      actual = padre;
+    }
+
+    const main = document.querySelector('main');
+    if (main && !main.contains(elementoActual) && !main.hasAttribute('inert')) {
+      main.setAttribute('inert', '');
+      this.elementosInert.add(main);
+    }
+  }
+
+  private esExcluidoDeInert(elemento: HTMLElement): boolean {
+    return (
+      elemento.classList.contains('cdk-overlay-container') ||
+      elemento.id === 'cdk-overlay-container' ||
+      elemento.querySelector('.cdk-overlay-container') !== null
+    );
+  }
+
+  private restaurarInertDetras(): void {
+    for (const elemento of this.elementosInert) {
+      elemento.removeAttribute('inert');
+    }
+    this.elementosInert.clear();
   }
 
   limpiar(): void {
