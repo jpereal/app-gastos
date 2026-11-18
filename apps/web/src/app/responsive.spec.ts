@@ -358,7 +358,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const compiled = fixture.nativeElement as HTMLElement;
       const btnEliminar = compiled.querySelector('button[data-testid^="btn-eliminar-accion-"]');
       expect(btnEliminar).not.toBeNull();
-      expect(btnEliminar?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnEliminar?.classList.contains('min-h-11')).toBe(true);
       expect(btnEliminar?.textContent).toContain('Eliminar');
     });
 
@@ -445,19 +445,19 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(sheet?.classList.contains('bottom-0')).toBe(true);
       expect(sheet?.classList.contains('rounded-t-hoja')).toBe(true);
 
-      // Desde lg: centrada en vertical y horizontal con radio de ventana y max-w-[480px]
+      // Desde lg: centrada en vertical y horizontal con radio de ventana y max-w-120 (480px)
       expect(sheet?.classList.contains('lg:bottom-auto')).toBe(true);
       expect(sheet?.classList.contains('lg:top-1/2')).toBe(true);
       expect(sheet?.classList.contains('lg:-translate-y-1/2')).toBe(true);
       expect(sheet?.classList.contains('lg:rounded-ventana')).toBe(true);
-      expect(sheet?.classList.contains('lg:max-w-[480px]')).toBe(true);
+      expect(sheet?.classList.contains('lg:max-w-120')).toBe(true);
 
       // Sin asa de arrastre según DESIGN.md §8.9
       const asa = compiled.querySelector('[data-testid="asa-filtros"]');
       expect(asa).toBeNull();
     });
 
-    it('RF-135, T253: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-[48px] y campos de fecha usan CampoFechaComponent', () => {
+    it('RF-135, T253: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-12 y campos de fecha usan CampoFechaComponent', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-filtros"]');
       expect(btnCerrar?.classList.contains('w-11')).toBe(true);
@@ -470,7 +470,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(campoHasta).not.toBeNull();
 
       const btnAplicar = compiled.querySelector('button[data-testid="btn-aplicar-filtros"]');
-      expect(btnAplicar?.classList.contains('min-h-[48px]')).toBe(true);
+      expect(btnAplicar?.classList.contains('min-h-12')).toBe(true);
     });
   });
 
@@ -643,8 +643,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
       const btnEditar = compiled.querySelector(`[data-testid="btn-editar-accion-${movimientosMock[0].codPublico}"]`);
       expect(btnEditar).not.toBeNull();
-      expect(btnEditar.classList.contains('min-h-[44px]')).toBe(true);
-      expect(btnEditar.classList.contains('w-full')).toBe(true);
+      expect(btnEditar?.classList.contains('min-h-11')).toBe(true);
+      expect(btnEditar?.classList.contains('w-full')).toBe(true);
     });
 
     it('Botón de volver arriba: táctil de 44x44px, fijado en aside sin desbordamiento horizontal', async () => {
