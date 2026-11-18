@@ -43,7 +43,7 @@
     </button>
   </div>
 
-  <!-- Cuerpo del formulario de filtros con desplazamiento y reserva de área segura (DESIGN.md §8.19, §8.21) -->
+  <!-- Cuerpo del formulario de filtros con desplazamiento y reserva de área segura (DESIGN.md §8.19, §8.21). max-h-[72vh]: altura máxima de la hoja modal para preservar visibilidad del fondo en viewport móvil -->
   <form
     [formGroup]="form"
     (ngSubmit)="aplicar()"
