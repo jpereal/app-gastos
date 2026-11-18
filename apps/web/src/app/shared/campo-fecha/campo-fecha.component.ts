@@ -102,6 +102,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         [attr.data-valor]="valor()"
         [disabled]="deshabilitado()"
         [class]="clasesTrigger()"
+        (blur)="marcarTocado()"
         (keydown.arrowDown)="$event.preventDefault(); popover.open()"
         (keydown.space)="$event.preventDefault(); popover.toggle()"
         (keydown.enter)="$event.preventDefault(); popover.toggle()"
@@ -115,7 +116,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         </span>
         <app-icono
           nombre="calendar"
-          clase="w-[18px] h-[18px] text-texto-2 shrink-0 ml-2 pointer-events-none"
+          clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none"
         />
       </button>
 
@@ -136,7 +137,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
             <button
               brnCalendarPreviousButton
               type="button"
-              class="flex items-center justify-center w-8 h-8 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <app-icono nombre="caret-left" clase="w-4 h-4 pointer-events-none" />
             </button>
@@ -146,7 +147,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
             <button
               brnCalendarNextButton
               type="button"
-              class="flex items-center justify-center w-8 h-8 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <app-icono nombre="caret-right" clase="w-4 h-4 pointer-events-none" />
             </button>
@@ -171,7 +172,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
                     <button
                       brnCalendarCellButton
                       [date]="dia"
-                      class="w-10 h-10 min-w-[40px] min-h-[40px] rounded-md text-body-md text-tinta flex items-center justify-center transition-colors cursor-pointer
+                      class="size-10 rounded-md text-body-md text-tinta flex items-center justify-center transition-colors cursor-pointer
                              hover:bg-melocoton-suave focus:outline-none focus:ring-2 focus:ring-tinta
                              data-[today]:border data-[today]:border-tinta data-[today]:font-semibold
                              data-[selected-single]:bg-tinta data-[selected-single]:text-sobre-tinta data-[selected-single]:font-semibold
@@ -191,7 +192,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
               type="button"
               [disabled]="hoyDeshabilitado()"
               (click)="seleccionarHoy(popover)"
-              class="text-label-md text-tinta font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta px-3 py-1 rounded-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none"
+              class="text-label-md text-tinta font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta px-4 min-h-11 flex items-center justify-center rounded-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none"
             >
               Hoy
             </button>
@@ -243,7 +244,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
 
   readonly clasesTrigger = computed(() => {
     const base = [
-      'flex items-center justify-between w-full h-11 min-h-[44px] px-3 rounded-md',
+      'flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
@@ -256,6 +257,10 @@ export class CampoFechaComponent implements ControlValueAccessor {
     const extra = this.clase().trim();
     return extra ? `${base} ${borde} ${extra}` : `${base} ${borde}`;
   });
+
+  protected marcarTocado(): void {
+    this.onTouched();
+  }
 
   protected cabeceraMes(fecha: Date): string {
     return this.i18n.config().formatHeader(fecha.getMonth(), fecha.getFullYear());

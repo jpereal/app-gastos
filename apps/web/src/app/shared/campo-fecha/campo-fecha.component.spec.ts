@@ -82,7 +82,6 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
   it('presenta el aspecto de campo cerrado según DESIGN.md §8.13 e icono calendar', () => {
     const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
     expect(trigger.className).toContain('h-11');
-    expect(trigger.className).toContain('min-h-[44px]');
     expect(trigger.className).toContain('rounded-md');
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
@@ -266,5 +265,39 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
     expect(trigger.disabled).toBe(true);
     expect(trigger.className).toContain('disabled:cursor-not-allowed');
+  });
+
+  it('los botones del panel del calendario cumplen con objetivo táctil de 44x44 px (H-01)', async () => {
+    fixture.componentInstance.control.setValue('2026-11-18');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    trigger.click();
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const botonAnterior = document.querySelector<HTMLButtonElement>('button[brnCalendarPreviousButton]')!;
+    const botonSiguiente = document.querySelector<HTMLButtonElement>('button[brnCalendarNextButton]')!;
+    expect(botonAnterior.className).toContain('size-11');
+    expect(botonSiguiente.className).toContain('size-11');
+
+    const botonHoy = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.textContent!.trim() === 'Hoy',
+    )!;
+    expect(botonHoy.className).toContain('min-h-11');
+  });
+
+  it('marca el control como tocado (touched) al perder el foco (blur) (H-06)', async () => {
+    expect(fixture.componentInstance.control.touched).toBe(false);
+
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    trigger.focus();
+    trigger.blur();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.control.touched).toBe(true);
   });
 });
