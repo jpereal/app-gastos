@@ -266,10 +266,8 @@ export interface GrupoMovimientosDia {
                         aria-hidden="true"
                       >
                         <svg
-                          class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-                          viewBox="0 0 24 24"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
+                          class="w-5 h-5 fill-current"
+                          viewBox="0 0 256 256"
                           [innerHTML]="sanitizarSvg(movimiento.categoria.codIcono)"
                         ></svg>
                       </div>

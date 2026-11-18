@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { CODIGOS_ICONO } from '@gastos/shared';
 
 import {
@@ -7,11 +8,14 @@ import {
   ICONOS_CATEGORIA,
   ICONOS_DEL_SISTEMA,
   ICONOS_GENERICOS,
+  ICONOS_INTERFAZ,
+  IconoComponent,
   obtenerIcono,
   obtenerIconoCategoria,
+  obtenerIconoInterfaz,
 } from './iconos';
 
-describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => {
+describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-37)', () => {
   it('las claves de la constante ICONOS coinciden exactamente con CODIGOS_ICONO de icono.ts (34 iconos)', () => {
     const clavesNumericas = Object.keys(ICONOS)
       .map(Number)
@@ -21,22 +25,25 @@ describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => 
     expect(clavesNumericas).toEqual([...CODIGOS_ICONO]);
   });
 
-  it('cada uno de los 34 iconos contiene SVG de contorno válido y nombre descriptivo', () => {
+  it('cada uno de los 34 iconos contiene SVG de Phosphor válido, viewBox 256x256 y nombre descriptivo', () => {
     for (const cod of CODIGOS_ICONO) {
       const icono = ICONOS[cod];
       expect(icono).toBeDefined();
       expect(icono.nombre).toBeTruthy();
+      expect(icono.viewBox).toBe('0 0 256 256');
       expect(icono.paths).toMatch(/<(path|circle|line|polyline|polygon|rect)/);
     }
   });
 
-  it('la anilla del llavero (código 24) tiene trazo de 1.1 px como excepción al trazo uniforme (DESIGN.md §10)', () => {
-    const iconoLlavero = ICONOS[24];
-    expect(iconoLlavero).toBeDefined();
-    expect(iconoLlavero.paths).toContain('stroke-width="1.1"');
+  it('el icono de Inmuebles (código 24) corresponde a key de Phosphor sobre lienzo 256x256 (DESIGN.md §12.1, D-37)', () => {
+    const iconoInmuebles = ICONOS[24];
+    expect(iconoInmuebles).toBeDefined();
+    expect(iconoInmuebles.nombre).toBe('Inmuebles');
+    expect(iconoInmuebles.viewBox).toBe('0 0 256 256');
+    expect(iconoInmuebles.paths).toContain('<path');
   });
 
-  it('la etiqueta de Ventas (código 28) no contiene ningún símbolo de moneda (€, $, etc.) (DESIGN.md §10)', () => {
+  it('la etiqueta de Ventas (código 28) no contiene ningún símbolo de moneda (€, $, etc.) (DESIGN.md §12.1)', () => {
     const iconoVentas = ICONOS[28];
     expect(iconoVentas).toBeDefined();
     expect(iconoVentas.paths).not.toMatch(/[€$£¥]/);
@@ -48,6 +55,7 @@ describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => 
     expect(obtenerIcono(undefined)).toBe(ICONO_POR_DEFECTO);
     expect(obtenerIcono(999999)).toBe(ICONO_POR_DEFECTO);
     expect(ICONO_POR_DEFECTO.nombre).toBe('Recibo');
+    expect(ICONO_POR_DEFECTO.viewBox).toBe('0 0 256 256');
   });
 
   it('los alias de retrocompatibilidad funcionan idénticamente', () => {
@@ -55,14 +63,14 @@ describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => 
     expect(obtenerIconoCategoria).toBe(obtenerIcono);
   });
 
-  it('ICONOS_DEL_SISTEMA contiene exactamente los 22 iconos del sistema y ICONOS_GENERICOS los 12 genéricos (DESIGN.md §10, §12.11)', () => {
+  it('ICONOS_DEL_SISTEMA contiene exactamente los 22 iconos del sistema y ICONOS_GENERICOS los 12 genéricos (DESIGN.md §12.1)', () => {
     expect(ICONOS_DEL_SISTEMA).toHaveLength(22);
     expect(ICONOS_GENERICOS).toHaveLength(12);
     expect(ICONOS_DEL_SISTEMA.length + ICONOS_GENERICOS.length).toBe(34);
-    // Cada elemento tiene codIcono, nombre y paths
     for (const item of [...ICONOS_DEL_SISTEMA, ...ICONOS_GENERICOS]) {
       expect(item.codIcono).toBeGreaterThan(0);
       expect(item.nombre).toBeTruthy();
+      expect(item.viewBox).toBe('0 0 256 256');
       expect(item.paths).toContain('<');
     }
   });
@@ -71,11 +79,44 @@ describe('iconos (T136, RF-051, RN-018, DESIGN.md §10, plan.md §10.8)', () => 
     const todosLosIconos = [
       ICONO_POR_DEFECTO,
       ...Object.values(ICONOS),
+      ...Object.values(ICONOS_INTERFAZ),
     ];
 
     for (const icono of todosLosIconos) {
       expect(icono.paths).toMatch(/<(path|circle|line|polyline|polygon|rect)/);
       expect(icono.paths).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
     }
+  });
+
+  it('los iconos de interfaz de DESIGN.md §12.2 están presentes en ICONOS_INTERFAZ', () => {
+    const requeridos = [
+      'ingreso', 'gasto', 'anadir', 'cerrar', 'volver', 'volver-arriba',
+      'buscar', 'filtros', 'editar', 'eliminar', 'mas-acciones', 'desplegar',
+      'ir-a', 'check', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
+      'mis-categorias', 'grafico', 'datos-privados'
+    ];
+
+    for (const clave of requeridos) {
+      const icono = obtenerIconoInterfaz(clave);
+      expect(icono).not.toBeNull();
+      expect(icono?.paths).toContain('<path');
+      expect(icono?.viewBox).toBe('0 0 256 256');
+    }
+  });
+
+  it('IconoComponent pinta iconos con relleno (fill="currentColor") y viewBox 256x256 (D-37)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [IconoComponent],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(IconoComponent);
+    fixture.componentRef.setInput('codIcono', 1);
+    await fixture.whenStable();
+
+    const svg = (fixture.nativeElement as HTMLElement).querySelector('svg');
+    expect(svg).not.toBeNull();
+    expect(svg?.getAttribute('fill')).toBe('currentColor');
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 256 256');
+    expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 });

@@ -71,10 +71,8 @@ import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
             aria-hidden="true"
           >
             <svg
-              class="w-4 h-4 stroke-current fill-none stroke-[1.75]"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              class="w-4 h-4 fill-current"
+              viewBox="0 0 256 256"
               [innerHTML]="sanitizarSvg(codIconoN1())"
             ></svg>
           </div>
