@@ -696,16 +696,6 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
   activarEdicion(): void {
     const codPublico = this.codPublico();
     if (codPublico) {
-      const mov = this.movimientoActual();
-      if (mov) {
-        this.estadoInicialEdicion = {
-          tipoMovimiento: mov.tipoMovimiento ?? this.tipoMovimiento(),
-          importe: ImportePipe.formatearCifra(mov.valueMovimiento),
-          dscMovimiento: mov.dscMovimiento,
-          fechaMovimiento: mov.fechaMovimiento,
-          codCategoria: mov.codCategoria,
-        };
-      }
       void this.router.navigate(['/movimientos', codPublico, 'editar'], {
         state: { origen: 'detalle' },
       });
