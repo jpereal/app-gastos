@@ -188,7 +188,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(botones.length).toBeGreaterThanOrEqual(2);
 
       botones.forEach((boton) => {
-        expect(boton.classList.contains('min-h-[44px]') || boton.classList.contains('h-12')).toBe(
+        expect(boton.classList.contains('min-h-[44px]') || boton.classList.contains('min-h-11') || boton.classList.contains('h-12')).toBe(
           true,
         );
         expect(boton.getAttribute('type')).toBe('button');
@@ -221,7 +221,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const btnSubmit = compiled.querySelector('app-boton button[type="submit"]');
       expect(btnSubmit).not.toBeNull();
       expect(
-        btnSubmit?.classList.contains('h-12') || btnSubmit?.classList.contains('min-h-[44px]'),
+        btnSubmit?.classList.contains('h-12') || btnSubmit?.classList.contains('min-h-11') || btnSubmit?.classList.contains('min-h-[44px]'),
       ).toBe(true);
     });
 
@@ -262,7 +262,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const btnCrear = compiled.querySelector('app-boton button[type="submit"]');
       expect(btnCrear).not.toBeNull();
       expect(
-        btnCrear?.classList.contains('h-12') || btnCrear?.classList.contains('min-h-[44px]'),
+        btnCrear?.classList.contains('h-12') || btnCrear?.classList.contains('min-h-11') || btnCrear?.classList.contains('min-h-[44px]'),
       ).toBe(true);
     });
 
@@ -546,7 +546,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const botones = compiled.querySelectorAll('app-boton button');
       expect(botones.length).toBe(2);
       botones.forEach((btn) => {
-        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('min-h-11') || btn.classList.contains('h-12')).toBe(true);
       });
     });
 
@@ -565,7 +565,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const botones = compiled.querySelectorAll('app-boton button');
       expect(botones.length).toBe(2);
       botones.forEach((btn) => {
-        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('min-h-11') || btn.classList.contains('h-12')).toBe(true);
       });
     });
 
@@ -580,7 +580,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const botones = compiled.querySelectorAll('app-boton button');
       expect(botones.length).toBe(2);
       botones.forEach((btn) => {
-        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('h-12')).toBe(true);
+        expect(btn.classList.contains('min-h-[44px]') || btn.classList.contains('min-h-11') || btn.classList.contains('h-12')).toBe(true);
       });
     });
   });
@@ -731,7 +731,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(selectorMadre).not.toBeNull();
 
       const btnCancelar = compiled.querySelector('[data-testid="btn-cancelar-mover"] button') as HTMLButtonElement | null;
-      expect(btnCancelar?.classList.contains('min-h-[44px]') || btnCancelar?.classList.contains('h-12')).toBe(true);
+      expect(btnCancelar?.classList.contains('min-h-[44px]') || btnCancelar?.classList.contains('min-h-11') || btnCancelar?.classList.contains('h-12')).toBe(true);
     });
 
     it('Árbol de «Mis categorías»: chevron y botón ⋮ de 44x44px en estado plegado y desplegado, sin sangrado', async () => {
