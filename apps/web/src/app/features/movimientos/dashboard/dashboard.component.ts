@@ -34,6 +34,15 @@ import { ListaComponent } from '../lista/lista.component';
  * - Fila del año con ingresos, gastos y balance del año.
  * - Si no hay movimientos en el periodo, muestra cero, nunca un hueco ni error (RF-032).
  */
+function esRutaVentana(url: string): boolean {
+  const rutaBase = (url || '').split('?')[0];
+  return (
+    rutaBase.startsWith('/movimientos/') ||
+    rutaBase.startsWith('/perfil') ||
+    rutaBase.startsWith('/categorias')
+  );
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -383,6 +392,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly movimientosStore = inject(MovimientosStore);
   private readonly router = inject(Router);
 
+  private readonly ventanaAbierta = signal<boolean>(esRutaVentana(this.router.url));
+
+  private readonly subscripcionEnrutador = this.router.events.subscribe((e) => {
+    if (e instanceof RoutesRecognized) {
+      if (esRutaVentana(e.url)) {
+        this.ventanaAbierta.set(true);
+      }
+    } else if (e instanceof NavigationEnd) {
+      this.ventanaAbierta.set(esRutaVentana(e.urlAfterRedirects || e.url));
+    } else if (e instanceof NavigationCancel) {
+      this.ventanaAbierta.set(esRutaVentana(this.router.url));
+    }
+  });
+
   private readonly urlActual = toSignal(
     this.router.events.pipe(
       filter(
@@ -393,8 +416,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       ),
       map((e) => {
         if (e instanceof NavigationCancel) return this.router.url;
-        if (e instanceof RoutesRecognized) return e.url;
-        return e.urlAfterRedirects;
+        if (e instanceof RoutesRecognized) {
+          if (esRutaVentana(e.url)) return e.url;
+          return this.router.url;
+        }
+        return e.urlAfterRedirects || e.url;
       }),
     ),
     { initialValue: this.router.url },
@@ -402,14 +428,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly componenteActivo = signal<unknown>(null);
 
-  readonly rutaVentana = computed<boolean>(() => {
-    const url = (this.urlActual() || this.router.url || '').split('?')[0];
-    return (
-      url.startsWith('/movimientos/') ||
-      url.startsWith('/perfil') ||
-      url.startsWith('/categorias')
-    );
-  });
+  readonly rutaVentana = computed<boolean>(() => this.ventanaAbierta());
 
   readonly tituloVentana = computed<string>(() => {
     const comp = this.componenteActivo() as {
@@ -523,7 +542,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     void this.movimientosStore.cargarPrimerBloque();
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    this.subscripcionEnrutador.unsubscribe();
+  }
 
   alternarMenuPerfil(): void {
     this.cerrarMenuAlta();

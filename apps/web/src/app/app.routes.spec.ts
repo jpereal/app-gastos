@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 
@@ -9,6 +10,7 @@ import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 import { App } from './app.component';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
+import { ConfirmService } from './core/ui/confirm.service';
 import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
@@ -294,24 +296,33 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     expect(router.url).toBe('/categorias');
   });
 
-  it('la ventana de movimiento muestra el título exacto según DESIGN.md §9.2 (alta, detalle y edición de gasto e ingreso)', async () => {
+  it('la ventana de movimiento muestra el título exacto según DESIGN.md §9.2 en su cabecera (H-04, H-08)', async () => {
     const fixture = TestBed.createComponent(App);
+
+    const tituloCabecera = (): string | undefined => {
+      const ventana = fixture.nativeElement.querySelector('app-ventana');
+      return ventana?.querySelector('header h2')?.textContent?.trim();
+    };
 
     // 1. Alta de gasto (DESIGN.md §9.2: «Nuevo gasto»)
     await router.navigateByUrl('/movimientos/nuevo');
     await fixture.whenStable();
     responderPeticionesPendientes();
     await fixture.whenStable();
-    let ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Nuevo gasto');
+    expect(tituloCabecera()).toBe('Nuevo gasto');
+
+    // Cierra hacia /movimientos
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
 
     // 2. Alta de ingreso (DESIGN.md §9.2: «Nuevo ingreso»)
     await router.navigateByUrl('/movimientos/nuevo?tipo=ingreso');
     await fixture.whenStable();
     responderPeticionesPendientes();
     await fixture.whenStable();
-    ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Nuevo ingreso');
+    expect(tituloCabecera()).toBe('Nuevo ingreso');
 
     // 3. Detalle de gasto (DESIGN.md §9.2: «Detalle de gasto»)
     await router.navigateByUrl('/movimientos/11111111-1111-1111-1111-111111111111');
@@ -319,8 +330,7 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
     await new Promise((r) => setTimeout(r, 50));
     await fixture.whenStable();
-    ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Detalle de gasto');
+    expect(tituloCabecera()).toBe('Detalle de gasto');
 
     // 4. Edición de gasto (DESIGN.md §9.2: «Editar gasto»)
     await router.navigateByUrl('/movimientos/11111111-1111-1111-1111-111111111111/editar');
@@ -328,8 +338,7 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
     await new Promise((r) => setTimeout(r, 50));
     await fixture.whenStable();
-    ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Editar gasto');
+    expect(tituloCabecera()).toBe('Editar gasto');
 
     // 5. Detalle de ingreso (DESIGN.md §9.2: «Detalle de ingreso»)
     await router.navigateByUrl('/movimientos/22222222-2222-2222-2222-222222222222');
@@ -337,8 +346,7 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
     await new Promise((r) => setTimeout(r, 50));
     await fixture.whenStable();
-    ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Detalle de ingreso');
+    expect(tituloCabecera()).toBe('Detalle de ingreso');
 
     // 6. Edición de ingreso (DESIGN.md §9.2: «Editar ingreso»)
     await router.navigateByUrl('/movimientos/22222222-2222-2222-2222-222222222222/editar');
@@ -346,7 +354,61 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
     await new Promise((r) => setTimeout(r, 50));
     await fixture.whenStable();
-    ventana = fixture.nativeElement.querySelector('app-ventana');
-    expect(ventana?.textContent).toContain('Editar ingreso');
+    expect(tituloCabecera()).toBe('Editar ingreso');
+  });
+
+  it('al intentar salir con cambios sin guardar y elegir «Seguir editando», la ventana y el formulario siguen vivos con sus datos (H-07, RF-193, RF-196, CE-012)', async () => {
+    const fixture = TestBed.createComponent(App);
+    const confirmService = TestBed.inject(ConfirmService);
+
+    await router.navigateByUrl('/movimientos/nuevo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    const ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana).toBeTruthy();
+
+    const dashboardEl = fixture.debugElement.query(By.directive(DashboardComponent));
+    const dashboardInstancia = dashboardEl.componentInstance as DashboardComponent;
+    const compActivo = dashboardInstancia.componenteActivo() as {
+      tieneCambiosSinGuardar?: () => boolean;
+      form?: { patchValue: (v: unknown) => void; getRawValue: () => { dscMovimiento: string } };
+    };
+    expect(compActivo).toBeTruthy();
+
+    // Simula cambios sin guardar en el componente activo
+    compActivo.tieneCambiosSinGuardar = () => true;
+    compActivo.form?.patchValue({ dscMovimiento: 'Cena con amigos' });
+
+    // El usuario elige «Seguir editando» (confirmar resuelve false)
+    const spyConfirmar = vi.spyOn(confirmService, 'confirmar').mockResolvedValue(false);
+
+    // Intenta salir hacia /movimientos mediante el botón de cerrar
+    const btnCerrar = ventana.querySelector('button[aria-label="Cerrar"]') as HTMLButtonElement;
+    expect(btnCerrar).toBeTruthy();
+    btnCerrar.click();
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    // Se preguntó la confirmación
+    expect(spyConfirmar).toHaveBeenCalledWith({
+      titulo: '¿Descartar los cambios?',
+      mensaje: 'Lo que has escrito no se guardará.',
+      textoConfirmar: 'Descartar',
+      textoCancelar: 'Seguir editando',
+      tipo: 'normal',
+    });
+
+    // La URL y la ventana siguen intactas
+    expect(router.url).toBe('/movimientos/nuevo');
+    const ventanaDespues = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventanaDespues).toBeTruthy();
+
+    // La instancia del componente es exactamente la misma y no fue recreada
+    const compDespues = dashboardInstancia.componenteActivo();
+    expect(compDespues).toBe(compActivo);
+    expect(compActivo.form?.getRawValue().dscMovimiento).toBe('Cena con amigos');
   });
 });

@@ -573,18 +573,9 @@ export class FormularioComponent implements OnInit {
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
 
-    const tipoSnapshot = this.route.snapshot.queryParamMap?.get('tipo');
-    if (tipoSnapshot === 'ingreso' || tipoSnapshot === 'gasto') {
-      this.tipoMovimiento.set(tipoSnapshot);
-    }
-
-    if (this.route.queryParamMap && typeof this.route.queryParamMap.subscribe === 'function') {
-      this.route.queryParamMap.subscribe((params) => {
-        const tipoParam = params?.get?.('tipo');
-        if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
-          this.tipoMovimiento.set(tipoParam);
-        }
-      });
+    const tipoParam = this.route.snapshot.queryParamMap?.get('tipo');
+    if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
+      this.tipoMovimiento.set(tipoParam);
     }
 
     const esRutaEdicion =
