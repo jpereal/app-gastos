@@ -50,10 +50,11 @@ export class ChipComponent {
 
   readonly clases = computed(() => {
     const base = [
-      'inline-flex items-center justify-center gap-1.5',
-      'min-h-[36px] px-3.5 py-1.5 rounded-full',
-      'text-label-md font-medium transition-all select-none cursor-pointer',
-      'active:scale-[0.98]',
+      'relative inline-flex items-center justify-center gap-1.5',
+      'min-h-9 px-3.5 py-1.5 rounded-full',
+      'after:absolute after:-inset-1',
+      'text-label-md font-medium transition-colors select-none cursor-pointer',
+      'active:scale-98',
       'focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100',
     ].join(' ');
