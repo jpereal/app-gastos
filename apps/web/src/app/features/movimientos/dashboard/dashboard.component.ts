@@ -90,7 +90,7 @@ function esRutaVentana(url: string): boolean {
               trigger
               type="button"
               aria-label="Menú de la cuenta"
-              class="size-9 lg:size-10 rounded-full bg-melocoton flex items-center justify-center text-label-md font-bold text-tinta transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+              class="w-11 h-11 min-w-11 min-h-11 rounded-full bg-melocoton flex items-center justify-center text-label-md font-bold text-tinta transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
             >
               {{ inicial() }}
             </button>
@@ -549,19 +549,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
     {
       id: 'perfil',
       etiqueta: 'Mi perfil',
-      icono: 'user',
+      icono: 'perfil',
       accion: () => this.irAPerfil(),
     },
     {
       id: 'categorias',
       etiqueta: 'Mis categorías',
-      icono: 'tree-structure',
+      icono: 'mis-categorias',
       accion: () => this.irAMisCategorias(),
     },
     {
       id: 'cerrar-sesion',
       etiqueta: 'Cerrar sesión',
-      icono: 'sign-out',
+      icono: 'cerrar-sesion',
       accion: () => this.cerrarSesion(),
     },
   ];

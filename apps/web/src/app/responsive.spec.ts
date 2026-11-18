@@ -297,7 +297,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
       const avatar = compiled.querySelector('button[aria-label="Menú de la cuenta"]');
       expect(avatar).not.toBeNull();
-      expect(avatar?.classList.contains('size-9')).toBe(true);
+      expect(avatar?.classList.contains('w-11')).toBe(true);
+      expect(avatar?.classList.contains('h-11')).toBe(true);
 
       const fab = compiled.querySelector('[data-testid="fab-alta"]') ?? compiled.querySelector('button[aria-label="Añadir movimiento"]');
       expect(fab).not.toBeNull();
