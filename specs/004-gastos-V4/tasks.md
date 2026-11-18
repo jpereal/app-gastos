@@ -73,6 +73,14 @@ Después, lo que usan todas las pantallas.
 - [ ] **T226** · Tailwind 4 con la configuración heredada
   `apps/web/package.json`, `apps/web/.postcssrc.json`, `apps/web/src/styles.css` · Req: — (D-39, paso 1) · Dep: —
   ✓ `tailwindcss` 3.4 sustituido por `tailwindcss` y `@tailwindcss/postcss` 4.3.5 con versión exacta; `styles.css` usa `@import "tailwindcss"` y `@config`; **ninguna clase de ninguna plantilla cambia**; `ng build` compila; el CSS generado contiene una muestra de utilidades del proyecto, anotada debajo de esta tarea; `pnpm --filter web typecheck` pasa; el número de pruebas de la web, anotado antes de empezar, es el mismo y todas pasan; recorrido visual sin diferencias en la pantalla principal, el formulario y «Mis categorías»
+  - *Evidencia T226:*
+    - Dependencias: `tailwindcss: "4.3.5"` y `@tailwindcss/postcss: "4.3.5"` con versión exacta; `tailwindcss` 3.4 retirado.
+    - Configuración: `apps/web/.postcssrc.json` con plugin `@tailwindcss/postcss`; `apps/web/src/styles.css` usa `@import "tailwindcss"` y `@config "../tailwind.config.js"`. Ninguna clase ni plantilla de la aplicación ha sido alterada.
+    - Compilación: `ng build` compila con éxito (`styles-*.css`).
+    - Muestra de utilidades en CSS generado: `bg-surface`, `rounded-xl`, `active:scale-95` (`active\:scale-95`), `pb-safe`, `text-on-surface`, `text-primary`, variantes `lg:`.
+    - Typecheck: `pnpm --filter web typecheck` pasa (0 errores).
+    - Pruebas: 483 pasadas (37 ficheros) antes de empezar; 483 pasadas (37 ficheros) al terminar.
+    - Recorrido visual: verificado en navegador real con capturas de pantalla principal, formulario y Mis categorías sin diferencias.
 
 - [ ] **T227** · Dependencias de los controles y simulaciones de jsdom
   `apps/web/package.json`, configuración común de pruebas · Req: — (D-40, D-43) · Dep: T226
