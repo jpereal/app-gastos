@@ -33,6 +33,7 @@ const COLORES_HEREDADOS = [
   'on-surface-variant',
   'inverse-surface',
   'inverse-on-surface',
+  'outline',
   'outline-variant',
   'surface-tint',
   'primary',
@@ -65,15 +66,36 @@ const COLORES_HEREDADOS = [
   'on-tertiary-fixed',
   'on-tertiary-fixed-variant',
   'surface-variant',
+  'background',
+  'on-background',
 ];
 
-const PREFIJOS_UTILIDAD = '(?:bg|text|border|ring(?:-offset)?|divide|placeholder|fill|stroke|from|to|via)';
+const FAMILIAS_HEREDADAS = [
+  'display-lg',
+  'headline-lg',
+  'headline-md',
+  'headline-sm',
+  'body-lg',
+  'body-md',
+  'body-sm',
+  'numeric-hero',
+  'numeric-lg',
+  'numeric-md',
+  'label-md',
+  'label-sm',
+  'caption',
+];
+
+const PREFIJOS_UTILIDAD = '(?:bg|text|border|ring(?:-offset)?|divide|placeholder|fill|stroke|from|to|via|caret|accent|decoration)';
 const PREFIJOS_VARIANTE = '(?:[a-z0-9-]+:)*';
 
 const PATRONES = [
-  new RegExp(`\\b${PREFIJOS_VARIANTE}${PREFIJOS_UTILIDAD}-(?:${COLORES_HEREDADOS.join('|')})\\b`, 'g'),
+  new RegExp(`\\b${PREFIJOS_VARIANTE}${PREFIJOS_UTILIDAD}-(?:${COLORES_HEREDADOS.join('|')})(?:\\/\\d+)?\\b`, 'g'),
+  new RegExp(`\\b${PREFIJOS_VARIANTE}font-(?:${FAMILIAS_HEREDADAS.join('|')})\\b`, 'g'),
+  new RegExp(`\\b${PREFIJOS_VARIANTE}text-headline-lg\\b`, 'g'),
+  new RegExp(`\\b${PREFIJOS_VARIANTE}(?:p[xytbrl]?|m[xytbrl]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy]|-[tblr])?)-(?:margin|gutter)\\b`, 'g'),
   new RegExp(`\\b${PREFIJOS_VARIANTE}shadow-(?:card|modal)\\b`, 'g'),
-  new RegExp(`\\b${PREFIJOS_VARIANTE}(?:text|font)-headline-lg\\b`, 'g'),
+  new RegExp(`\\b${PREFIJOS_VARIANTE}opacity-45\\b`, 'g'),
 ];
 
 function buscarFicheros(dir) {
