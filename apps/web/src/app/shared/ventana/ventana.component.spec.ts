@@ -165,6 +165,24 @@ describe('VentanaComponent', () => {
     expect(mainDetras?.hasAttribute('inert')).toBe(false);
   });
 
+  it('no marca como inert el contenedor de capas del CDK (.cdk-overlay-container) (H-02)', () => {
+    // Simulamos un contenedor de overlay CDK preexistente en document.body
+    const cdkOverlayContainer = document.createElement('div');
+    cdkOverlayContainer.className = 'cdk-overlay-container';
+    document.body.appendChild(cdkOverlayContainer);
+
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    host.mostrar.set(true);
+    fixture.detectChanges();
+
+    expect(cdkOverlayContainer.hasAttribute('inert')).toBe(false);
+
+    // Limpieza
+    cdkOverlayContainer.remove();
+  });
+
   it('en móvil sitúa el foco inicial en el título para no abrir el teclado virtual', async () => {
     esEscritorioSignal.set(false);
     host.focoEnPrimerCampo.set(true);

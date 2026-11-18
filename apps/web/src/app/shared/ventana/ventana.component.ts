@@ -202,6 +202,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
     const elementoActual = this.elementRef.nativeElement;
 
     // Recorre los ancestros hacia document.body y marca a sus hermanos como inert
+    // Excluyendo explícitamente el contenedor de overlays del CDK (.cdk-overlay-container) (H-02)
     let actual: HTMLElement | null = elementoActual;
     while (actual && actual !== document.body) {
       const padre: HTMLElement | null = actual.parentElement;
@@ -211,6 +212,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
             hijo instanceof HTMLElement &&
             hijo !== actual &&
             !hijo.contains(elementoActual) &&
+            !this.esExcluidoDeInert(hijo) &&
             !hijo.hasAttribute('inert')
           ) {
             hijo.setAttribute('inert', '');
@@ -227,6 +229,14 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
       main.setAttribute('inert', '');
       this.elementosInert.add(main);
     }
+  }
+
+  private esExcluidoDeInert(elemento: HTMLElement): boolean {
+    return (
+      elemento.classList.contains('cdk-overlay-container') ||
+      elemento.id === 'cdk-overlay-container' ||
+      elemento.querySelector('.cdk-overlay-container') !== null
+    );
   }
 
   private restaurarInertDetras(): void {
