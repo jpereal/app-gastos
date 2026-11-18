@@ -35,6 +35,19 @@ import { ListaComponent } from '../lista/lista.component';
  * Pantalla principal y panel con indicadores de movimientos (T070, T129, T139, T246, RF-030 a RF-036, RF-039, RF-188).
  * Cabecera según DESIGN.md §8.1 con logotipo de Punto Claro, saludo y avatar con menú de la cuenta (§8.15).
  */
+/**
+ * Lista estática de grupos con más gasto para la V4 (RF-192, RN-025, DP-85).
+ * TEMPORAL V4: Fija e igual para todas las personas en la V4; no refleja movimientos reales.
+ * La V5 la sustituye por el cálculo real de los cinco grupos de gasto con mayor importe del año.
+ */
+export const GRUPOS_MAS_GASTO_V4: readonly { posicion: number; nombre: string }[] = [
+  { posicion: 1, nombre: 'Hogar' },
+  { posicion: 2, nombre: 'Alimentación' },
+  { posicion: 3, nombre: 'Transporte' },
+  { posicion: 4, nombre: 'Ocio y cultura' },
+  { posicion: 5, nombre: 'Salud' },
+];
+
 function esRutaVentana(url: string): boolean {
   const rutaBase = (url || '').split('?')[0];
   return (
@@ -157,6 +170,31 @@ function esRutaVentana(url: string): boolean {
 
                 <!-- Columna libre en el año en escritorio, sin contenido (sitio del minigráfico en V5) -->
                 <div class="hidden lg:block flex-1 min-w-0" data-testid="columna-libre-anio"></div>
+
+                <!-- Divisor vertical en escritorio para el ranking (DESIGN.md §8.2, §8.3) -->
+                <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
+
+                <!-- Grupos con más gasto (solo en escritorio, RF-192, RN-025, DESIGN.md §8.3) -->
+                <div
+                  class="hidden lg:flex flex-col gap-2 justify-center pl-2"
+                  data-testid="ranking-grupos-gasto"
+                >
+                  <h3 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h3>
+                  <ol class="flex flex-col gap-1.5">
+                    @for (grupo of gruposMasGasto; track grupo.posicion) {
+                      <li class="flex items-center gap-2.5">
+                        <span
+                          class="size-5.5 rounded-sm flex items-center justify-center text-caption font-bold text-tinta"
+                          [class.bg-melocoton]="grupo.posicion === 1"
+                          [class.bg-melocoton-suave]="grupo.posicion > 1"
+                        >
+                          {{ grupo.posicion }}
+                        </span>
+                        <span class="text-body-md font-medium text-tinta">{{ grupo.nombre }}</span>
+                      </li>
+                    }
+                  </ol>
+                </div>
               </div>
             </div>
 
@@ -497,6 +535,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly nombreMes = signal(obtenerNombreMes());
   readonly anioActual = signal(obtenerAnio());
+  readonly gruposMasGasto = GRUPOS_MAS_GASTO_V4;
 
   @HostListener('document:keydown.escape')
   onEscape(): void {

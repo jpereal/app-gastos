@@ -174,6 +174,33 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(iconoGasto?.classList.contains('text-gasto')).toBe(true);
   });
 
+  it('muestra la lista Grupos con más gasto solo en escritorio según DESIGN.md §8.3 (T248, RF-192, RN-025)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const rankingEl = el.querySelector('[data-testid="ranking-grupos-gasto"]');
+    expect(rankingEl).not.toBeNull();
+    // Oculto por debajo de 1024px (hidden) y visible en escritorio (lg:flex)
+    expect(rankingEl?.classList.contains('hidden')).toBe(true);
+    expect(rankingEl?.classList.contains('lg:flex')).toBe(true);
+
+    const items = rankingEl?.querySelectorAll('li');
+    expect(items?.length).toBe(5);
+
+    const nombresEsperados = ['Hogar', 'Alimentación', 'Transporte', 'Ocio y cultura', 'Salud'];
+    items?.forEach((item, index) => {
+      expect(item.textContent).toContain(String(index + 1));
+      expect(item.textContent).toContain(nombresEsperados[index]);
+      // Sin importes (€) ni iconos
+      expect(item.textContent).not.toContain('€');
+      expect(item.querySelector('svg')).toBeNull();
+    });
+
+    // Primera posición con fondo melocoton, siguientes con melocoton-suave
+    const primeraInsignia = items?.[0].querySelector('span');
+    expect(primeraInsignia?.classList.contains('bg-melocoton')).toBe(true);
+    const segundaInsignia = items?.[1].querySelector('span');
+    expect(segundaInsignia?.classList.contains('bg-melocoton-suave')).toBe(true);
+  });
+
   it('muestra etiqueta de periodo del mes y año actual (DESIGN.md §12.5)', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain(obtenerNombreMes());
