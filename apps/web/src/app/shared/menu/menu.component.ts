@@ -1,0 +1,232 @@
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { IconoComponent } from '../iconos';
+
+export interface OpcionMenu {
+  id: string;
+  etiqueta: string;
+  icono?: string;
+  destructivo?: boolean;
+  deshabilitado?: boolean;
+  subtexto?: string;
+  accion?: () => void;
+}
+
+/**
+ * Menú desplegable accesible según DESIGN.md §8.15 (T236, RF-135).
+ * - Tarjeta con borde divisor, radio 12 px (rounded-md), sombra de menú (shadow-menu),
+ *   relleno 6 px (p-1.5), ancho mínimo 150 px.
+ * - Cada opción: alto mínimo 44 px, radio rounded-sm (8 px), texto body-md,
+ *   icono opcional de 18 px en texto-2; activa con fondo melocoton-suave.
+ * - Opción destructiva en destructivo y hover/focus en destructivo-suave.
+ * - Patrón ARIA menu con navegación por flechas, Escape y foco devuelto al disparador.
+ */
+@Component({
+  selector: 'app-menu',
+  standalone: true,
+  imports: [IconoComponent],
+  template: `
+    <div class="relative inline-block text-left">
+      <!-- Disparador -->
+      <div (click)="alternar($event)">
+        <ng-content select="[trigger]">
+          <button
+            type="button"
+            #triggerPorDefecto
+            [attr.aria-label]="ariaLabelTrigger()"
+            [attr.aria-expanded]="abierto()"
+            [attr.aria-haspopup]="'menu'"
+            class="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-full text-texto-2 hover:text-tinta hover:bg-melocoton-suave transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta"
+          >
+            <app-icono [nombre]="iconoTrigger()" clase="w-5 h-5" />
+          </button>
+        </ng-content>
+      </div>
+
+      <!-- Panel desplegable -->
+      @if (abierto()) {
+        <div
+          #panelMenu
+          role="menu"
+          aria-orientation="vertical"
+          tabindex="-1"
+          (keydown)="alPulsarTecla($event)"
+          [class]="clasesPanel()"
+        >
+          @for (opcion of opciones(); track opcion.id; let i = $index) {
+            <button
+              type="button"
+              role="menuitem"
+              [id]="'menu-item-' + opcion.id"
+              [disabled]="opcion.deshabilitado"
+              [attr.aria-disabled]="opcion.deshabilitado ? 'true' : null"
+              [tabindex]="indiceActivo() === i ? 0 : -1"
+              (click)="ejecutarOpcion(opcion, $event)"
+              (mouseenter)="indiceActivo.set(i)"
+              [class]="clasesOpcion(opcion, i)"
+            >
+              @if (opcion.icono) {
+                <app-icono
+                  [nombre]="opcion.icono"
+                  [clase]="'w-[18px] h-[18px] shrink-0 ' + (opcion.destructivo ? 'text-destructivo' : 'text-texto-2')"
+                />
+              }
+              <div class="flex flex-col text-left">
+                <span class="font-normal leading-tight">{{ opcion.etiqueta }}</span>
+                @if (opcion.subtexto) {
+                  <span class="text-body-sm text-texto-2 mt-0.5 leading-tight">{{ opcion.subtexto }}</span>
+                }
+              </div>
+            </button>
+          }
+          <ng-content />
+        </div>
+      }
+    </div>
+  `,
+})
+export class MenuComponent {
+  private readonly el = inject(ElementRef<HTMLElement>);
+
+  readonly opciones = input<readonly OpcionMenu[]>([]);
+  readonly iconoTrigger = input<string>('dots-three-vertical');
+  readonly ariaLabelTrigger = input<string>('Acciones');
+  readonly alineacion = input<'izquierda' | 'derecha'>('derecha');
+
+  readonly seleccionado = output<string>();
+
+  readonly abierto = signal<boolean>(false);
+  readonly indiceActivo = signal<number>(0);
+
+  private elementoDisparador: HTMLElement | null = null;
+
+  alternar(evento?: MouseEvent): void {
+    if (evento) {
+      evento.stopPropagation();
+      this.elementoDisparador = (evento.target as HTMLElement).closest('button, [role="button"]') || (evento.target as HTMLElement);
+    }
+    if (this.abierto()) {
+      this.cerrar(true);
+    } else {
+      this.abrir();
+    }
+  }
+
+  abrir(): void {
+    this.abierto.set(true);
+    this.indiceActivo.set(0);
+    setTimeout(() => {
+      this.enfocarOpcion(0);
+    }, 0);
+  }
+
+  cerrar(devolverFoco = true): void {
+    this.abierto.set(false);
+    if (devolverFoco && this.elementoDisparador) {
+      this.elementoDisparador.focus();
+    }
+  }
+
+  ejecutarOpcion(opcion: OpcionMenu, evento?: MouseEvent): void {
+    if (evento) {
+      evento.stopPropagation();
+    }
+    if (opcion.deshabilitado) return;
+
+    if (opcion.accion) {
+      opcion.accion();
+    }
+    this.seleccionado.emit(opcion.id);
+    this.cerrar(true);
+  }
+
+  alPulsarTecla(evento: KeyboardEvent): void {
+    const total = this.opciones().length;
+    if (total === 0) return;
+
+    switch (evento.key) {
+      case 'ArrowDown':
+        evento.preventDefault();
+        this.moverIndice((this.indiceActivo() + 1) % total);
+        break;
+      case 'ArrowUp':
+        evento.preventDefault();
+        this.moverIndice((this.indiceActivo() - 1 + total) % total);
+        break;
+      case 'Home':
+        evento.preventDefault();
+        this.moverIndice(0);
+        break;
+      case 'End':
+        evento.preventDefault();
+        this.moverIndice(total - 1);
+        break;
+      case 'Escape':
+        evento.preventDefault();
+        this.cerrar(true);
+        break;
+      case 'Tab':
+        this.cerrar(false);
+        break;
+      case 'Enter':
+      case ' ': {
+        evento.preventDefault();
+        const actual = this.opciones()[this.indiceActivo()];
+        if (actual && !actual.deshabilitado) {
+          this.ejecutarOpcion(actual);
+        }
+        break;
+      }
+    }
+  }
+
+  private moverIndice(nuevoIndice: number): void {
+    this.indiceActivo.set(nuevoIndice);
+    this.enfocarOpcion(nuevoIndice);
+  }
+
+  private enfocarOpcion(indice: number): void {
+    const items = this.el.nativeElement.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLButtonElement>;
+    if (items.length > indice && indice >= 0) {
+      items[indice].focus();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  alHacerClickFuera(evento: MouseEvent): void {
+    if (!this.abierto()) return;
+    const target = evento.target as Node;
+    if (!this.el.nativeElement.contains(target)) {
+      this.cerrar(false);
+    }
+  }
+
+  clasesPanel(): string {
+    const posicion = this.alineacion() === 'derecha' ? 'right-0' : 'left-0';
+    return `absolute ${posicion} top-full mt-1 z-50 min-w-[150px] p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
+  }
+
+  clasesOpcion(opcion: OpcionMenu, indice: number): string {
+    const base =
+      'min-h-[44px] px-3 py-2 rounded-sm flex items-center gap-2.5 w-full text-left text-body-md transition-colors cursor-pointer select-none';
+
+    if (opcion.deshabilitado) {
+      return `${base} opacity-50 cursor-not-allowed text-texto-2 pointer-events-none`;
+    }
+
+    if (opcion.destructivo) {
+      const activo = this.indiceActivo() === indice ? 'bg-destructivo-suave' : '';
+      return `${base} text-destructivo hover:bg-destructivo-suave focus:bg-destructivo-suave focus:outline-none ${activo}`;
+    }
+
+    const activo = this.indiceActivo() === indice ? 'bg-melocoton-suave' : '';
+    return `${base} text-tinta hover:bg-melocoton-suave focus:bg-melocoton-suave focus:outline-none ${activo}`;
+  }
+}
