@@ -222,7 +222,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const senalGasto = primerItem.querySelector('[data-testid="senal-tipo-gasto"]');
     expect(senalGasto).toBeDefined();
     expect(senalGasto?.textContent?.trim()).toContain('Gasto');
-    expect(senalGasto?.classList.contains('text-primary')).toBe(true);
+    expect(senalGasto?.querySelector('app-icono')?.classList.contains('text-gasto')).toBe(true);
 
     const segundoItem = items[1];
     expect(segundoItem.textContent).toContain('Nómina mensual');
@@ -234,7 +234,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const senalIngreso = segundoItem.querySelector('[data-testid="senal-tipo-ingreso"]');
     expect(senalIngreso).toBeDefined();
     expect(senalIngreso?.textContent?.trim()).toContain('Ingreso');
-    expect(senalIngreso?.classList.contains('text-secondary')).toBe(true);
+    expect(senalIngreso?.querySelector('app-icono')?.classList.contains('text-ingreso')).toBe(true);
   });
 
   it('navega al detalle del movimiento por codPublico al seleccionar un elemento (RF-061, RF-136)', () => {
@@ -488,20 +488,20 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(chipIngresos).toBeTruthy();
       expect(chipGastos).toBeTruthy();
 
-      // Por defecto 'Todos' está seleccionado
-      expect(chipTodos.classList.contains('bg-primary-fixed')).toBe(true);
-      expect(chipTodos.classList.contains('text-on-primary-fixed-variant')).toBe(true);
-      expect(chipIngresos.classList.contains('bg-surface-container-lowest')).toBe(true);
-      expect(chipGastos.classList.contains('bg-surface-container-lowest')).toBe(true);
+      // Por defecto 'Todos' está seleccionado (DESIGN.md §8.11)
+      expect(chipTodos.classList.contains('bg-tinta')).toBe(true);
+      expect(chipTodos.classList.contains('text-sobre-tinta')).toBe(true);
+      expect(chipIngresos.classList.contains('bg-tarjeta')).toBe(true);
+      expect(chipGastos.classList.contains('bg-tarjeta')).toBe(true);
 
-      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §6)
+      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11)
       expect(chipTodos.classList.contains('min-h-[44px]')).toBe(true);
       expect(chipIngresos.classList.contains('min-h-[44px]')).toBe(true);
       expect(chipGastos.classList.contains('min-h-[44px]')).toBe(true);
 
-      // Flechas con colores respectivos
-      expect(chipIngresos.querySelector('svg')?.classList.contains('text-secondary')).toBe(true);
-      expect(chipGastos.querySelector('svg')?.classList.contains('text-primary')).toBe(true);
+      // Flechas con colores respectivos (DESIGN.md §8.11)
+      expect(chipIngresos.querySelector('app-icono')?.classList.contains('text-ingreso')).toBe(true);
+      expect(chipGastos.querySelector('app-icono')?.classList.contains('text-gasto')).toBe(true);
     });
 
     it('pulsar chip Ingresos llama a establecerFiltros con tipo ingreso (RF-055, RF-057)', async () => {
@@ -552,7 +552,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
       const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
-      expect(menu?.classList.contains('shadow-modal')).toBe(true);
+      expect(menu?.classList.contains('shadow-menu')).toBe(true);
 
       const btnEliminar = el.querySelector(
         '[data-testid="btn-eliminar-accion-11111111-1111-4111-8111-111111111111"]',
@@ -828,13 +828,13 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       ) as HTMLButtonElement;
       expect(btnEditar).toBeTruthy();
       expect(btnEditar.classList.contains('min-h-[44px]')).toBe(true);
-      expect(btnEditar.classList.contains('font-body-md')).toBe(true);
+      expect(btnEditar.classList.contains('text-body-md')).toBe(true);
 
       const svgEditar = btnEditar.querySelector('svg');
       expect(svgEditar).toBeTruthy();
       expect(svgEditar?.classList.contains('w-[18px]')).toBe(true);
       expect(svgEditar?.classList.contains('h-[18px]')).toBe(true);
-      expect(svgEditar?.classList.contains('text-tertiary')).toBe(true);
+      expect(svgEditar?.classList.contains('text-texto-2')).toBe(true);
     });
 
     it('«Editar» navega a la ruta de edición con origen lista y cierra el menú (RF-180)', () => {

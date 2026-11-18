@@ -1,68 +1,34 @@
 import { Component } from '@angular/core';
+import { IconoComponent } from '../../../shared/iconos';
 
 /**
  * Componente de estado vacío cuando el usuario no tiene ningún movimiento registrado (T072, T129, T144, RF-040 a RF-044).
- * Muestra mensaje de bienvenida cálido e ilustración geométrica escandinava (DESIGN.md §8, §12.12).
+ * Presenta mensaje de bienvenida según DESIGN.md §8.18 (T251).
+ * Icono de 40 px en melocoton-suave, título «Sin movimientos» y mensaje de inicio.
  * Visualmente diferenciado del estado 'sin coincidencias' de filtros (RF-043).
- * En estado vacío, la única acción disponible es el botón de alta del panel con sus dos opciones (RF-037, RF-042).
  */
 @Component({
   selector: 'app-movimientos-vacio',
   standalone: true,
+  imports: [IconoComponent],
   template: `
     <div
-      class="bg-surface-container-lowest rounded-xl shadow-sm px-6 py-12 flex flex-col items-center justify-center text-center"
+      class="bg-tarjeta rounded-xl border border-divisor px-6 py-12 flex flex-col items-center justify-center text-center"
       data-testid="estado-vacio-bienvenida"
     >
-      <!-- Ilustración geométrica escandinava limpia y serena (DESIGN.md §8, 05-panel-vacio.html) -->
-      <div class="w-32 h-32 mb-6 relative flex items-center justify-center" aria-hidden="true">
-        <div
-          class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-xl transform scale-90"
-        ></div>
-        <svg
-          class="w-28 h-28 relative z-10"
-          fill="none"
-          viewBox="0 0 120 120"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect class="fill-surface-container" height="74" rx="8" width="68" x="22" y="28"></rect>
-          <rect
-            class="fill-surface-container-lowest shadow-sm"
-            height="74"
-            rx="8"
-            width="68"
-            x="28"
-            y="20"
-          ></rect>
-          <rect
-            class="fill-surface-container-highest"
-            height="4"
-            rx="2"
-            width="28"
-            x="36"
-            y="32"
-          ></rect>
-          <rect class="fill-surface-container" height="4" rx="2" width="46" x="36" y="42"></rect>
-          <rect class="fill-surface-container" height="4" rx="2" width="38" x="36" y="52"></rect>
-          <circle cx="82" cy="74" class="fill-primary-fixed" r="18"></circle>
-          <circle cx="82" cy="74" class="fill-primary" r="13"></circle>
-          <path
-            d="M82 69V79M77 74H87"
-            class="stroke-on-primary stroke-[1.75]"
-            stroke-linecap="round"
-          ></path>
-          <path
-            d="M42 74C42 67 47 62 54 62C54 69 49 74 42 74Z"
-            class="fill-secondary opacity-80"
-          ></path>
-        </svg>
+      <!-- Icono de 40px en melocoton-suave (DESIGN.md §8.18) -->
+      <div
+        class="size-10 rounded-full bg-melocoton-suave flex items-center justify-center text-tinta mb-4"
+        aria-hidden="true"
+      >
+        <app-icono nombre="anadir" clase="size-5 text-tinta" />
       </div>
 
-      <!-- Texto descriptivo en castellano sin texto de relleno (DESIGN.md §2, §4, §12.12, RF-040) -->
-      <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">
+      <!-- Texto descriptivo en castellano sin texto de relleno (DESIGN.md §8.18, RF-040) -->
+      <h4 class="text-headline-sm text-tinta font-semibold mb-2">
         Sin movimientos
       </h4>
-      <p class="font-body-md text-body-md text-tertiary max-w-xs leading-relaxed">
+      <p class="text-body-md text-texto-2 max-w-xs leading-relaxed">
         Aún no has apuntado nada. Empieza a registrar tus movimientos con el botón de alta para ver aquí el resumen detallado.
       </p>
     </div>

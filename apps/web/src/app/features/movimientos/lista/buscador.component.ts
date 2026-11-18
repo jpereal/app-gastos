@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
+import { IconoComponent } from '../../../shared/iconos';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
@@ -23,7 +24,7 @@ import { MovimientosStore } from '../movimientos.store';
 @Component({
   selector: 'app-buscador',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IconoComponent],
   templateUrl: './buscador.component.html',
 })
 export class BuscadorComponent implements OnInit {
