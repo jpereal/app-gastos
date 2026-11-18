@@ -8,6 +8,7 @@ import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
+import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { MovimientosStore } from '../movimientos.store';
 import { DashboardComponent } from './dashboard.component';
@@ -28,6 +29,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
   const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
   const mockCerrarSesion = vi.fn().mockReturnValue(of(undefined));
+  const mockEsEscritorio = signal<boolean>(false);
 
   const mockIngresosMes = signal<string>('1200.00');
   const mockGastosMes = signal<string>('412.80');
@@ -59,6 +61,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
   const mockEstablecerBusqueda = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
+    mockEsEscritorio.set(false);
     mockUsuarioActual.set(PERFIL_PRUEBA);
     mockIngresosMes.set('1200.00');
     mockGastosMes.set('412.80');
@@ -92,6 +95,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
           useValue: {
             usuarioActual: mockUsuarioActual,
             cerrarSesion: mockCerrarSesion,
+          },
+        },
+        {
+          provide: VistaService,
+          useValue: {
+            esEscritorio: mockEsEscritorio,
           },
         },
         {
@@ -376,6 +385,111 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     reintentarBtn?.click();
 
     expect(mockReintentarResumen).toHaveBeenCalled();
+  });
+
+  describe('T249 · Las dos vistas de la pantalla principal (RF-134, RF-190, RF-191, DESIGN.md §8.4, §9.1, §13.3)', () => {
+    it('en vista móvil (<1024px) muestra el selector Movimientos · Análisis con Movimientos activo por defecto', () => {
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const selector = el.querySelector('[data-testid="selector-pestanas-movil"]');
+      expect(selector).not.toBeNull();
+      expect(selector?.getAttribute('role')).toBe('tablist');
+
+      const tabMov = el.querySelector('#tab-movimientos') as HTMLButtonElement;
+      const tabAna = el.querySelector('#tab-analisis') as HTMLButtonElement;
+      expect(tabMov).not.toBeNull();
+      expect(tabAna).not.toBeNull();
+      expect(tabMov.getAttribute('aria-selected')).toBe('true');
+      expect(tabAna.getAttribute('aria-selected')).toBe('false');
+
+      // Botón de alta presente
+      expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();
+
+      // Paneles
+      const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
+      const panelAna = el.querySelector('[data-testid="panel-analisis"]');
+      expect(panelMov?.classList.contains('hidden')).toBe(false);
+      expect(panelAna?.classList.contains('hidden')).toBe(true);
+    });
+
+    it('en vista móvil al seleccionar Análisis se oculta la lista y el botón de alta y se muestra análisis', () => {
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const tabAna = el.querySelector('#tab-analisis') as HTMLButtonElement;
+      tabAna.click();
+      fixture.detectChanges();
+
+      expect(component.pestanaMovil()).toBe('analisis');
+      expect(tabAna.getAttribute('aria-selected')).toBe('true');
+
+      // Botón de alta NO debe ofrecerse (RF-190)
+      expect(el.querySelector('[data-testid="btn-fab-alta"]')).toBeNull();
+
+      // Paneles
+      const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
+      const panelAna = el.querySelector('[data-testid="panel-analisis"]');
+      expect(panelMov?.classList.contains('hidden')).toBe(true);
+      expect(panelAna?.classList.contains('hidden')).toBe(false);
+    });
+
+    it('en vista móvil permite navegar entre pestañas con flechas de teclado (DESIGN.md §8.4)', () => {
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const selector = el.querySelector('[data-testid="selector-pestanas-movil"]') as HTMLElement;
+
+      selector.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      fixture.detectChanges();
+      expect(component.pestanaMovil()).toBe('analisis');
+
+      selector.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      fixture.detectChanges();
+      expect(component.pestanaMovil()).toBe('movimientos');
+    });
+
+    it('en vista de escritorio (>=1024px) no hay selector y muestra ambas columnas a la vez (RF-191)', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      // Sin selector en escritorio
+      expect(el.querySelector('[data-testid="selector-pestanas-movil"]')).toBeNull();
+
+      // Ambos paneles visibles a la vez
+      const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
+      const panelAna = el.querySelector('[data-testid="panel-analisis"]');
+      expect(panelMov?.classList.contains('hidden')).toBe(false);
+      expect(panelAna?.classList.contains('hidden')).toBe(false);
+
+      // Botón de alta presente
+      expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();
+    });
+
+    it('al cruzar de escritorio a móvil tras tener Análisis seleccionado, vuelve a Movimientos (DESIGN.md §13.3)', () => {
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      // En móvil el usuario elige análisis
+      component.seleccionarPestana('analisis');
+      fixture.detectChanges();
+      expect(component.pestanaMovil()).toBe('analisis');
+
+      // Pasa a escritorio (>=1024px)
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      // Vuelve a móvil (<1024px)
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      // Debe resetearse a 'movimientos' según DESIGN.md §13.3
+      expect(component.pestanaMovil()).toBe('movimientos');
+    });
   });
 
   describe('T142 · Botón de alta con dos opciones (DESIGN.md §12.7, RF-034, RF-037, CE-002)', () => {

@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   HostListener,
   inject,
   OnDestroy,
@@ -70,9 +71,9 @@ function esRutaVentana(url: string): boolean {
     VentanaComponent,
   ],
   template: `
-    <div class="min-h-screen bg-lienzo font-body-md text-tinta antialiased flex flex-col relative">
+    <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-lienzo font-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
-      <header class="w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-safe pt-2">
+      <header class="w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
         <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
         <div class="flex items-center justify-center py-2 lg:py-3">
           <app-logo [tamano]="vistaService.esEscritorio() ? 30 : 26" />
@@ -97,12 +98,12 @@ function esRutaVentana(url: string): boolean {
         </div>
       </header>
 
-      <!-- Contenido principal centrado con margen mobile-first -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-2 pb-safe">
+      <!-- Contenido principal: centrado en móvil, 7xl en escritorio -->
+      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-2 pb-safe lg:min-h-0 lg:overflow-hidden">
         <!-- Tarjeta de indicadores de movimientos (RF-030, RF-031, RF-032, RF-036, RF-038, RF-039, T247, DESIGN.md §8.2) -->
         <section
           aria-label="Indicadores de movimientos"
-          class="bg-tarjeta rounded-xl border border-divisor overflow-hidden flex flex-col"
+          class="bg-tarjeta rounded-xl border border-divisor overflow-hidden flex flex-col flex-none"
         >
           @if (errorResumen()) {
             <div class="flex flex-col items-center justify-center py-6 px-4 text-center gap-2">
@@ -260,124 +261,213 @@ function esRutaVentana(url: string): boolean {
           }
         </section>
 
-        <!-- Contenedor para lista de movimientos y estados (RF-034, desarrollado en T071 y T072) -->
-        <section aria-label="Lista de movimientos" class="mt-space-xl flex-1 flex flex-col pb-28">
-          <app-lista-movimientos (cabeceraVisible)="alCambiarVisibilidadCabecera($event)" />
-        </section>
-      </main>
-
-      <!-- Capa de fondo invisible para cerrar menú de alta al tocar fuera (DESIGN.md §12.7) -->
-      @if (menuAltaAbierto()) {
-        <div
-          class="fixed inset-0 z-40 bg-transparent"
-          (click)="cerrarMenuAlta()"
-          data-testid="backdrop-menu-alta"
-        ></div>
-      }
-
-      <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, §13.3, RF-037, RF-177) -->
-      <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
-        <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207, H-03) -->
-        @if (mostrarBotonVolverArriba()) {
-          <button
-            type="button"
-            (click)="volverArriba()"
-            aria-label="Volver arriba"
-            class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
-            data-testid="btn-volver-arriba"
-          >
-            <svg
-              class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="12" y1="19" x2="12" y2="5"></line>
-              <polyline points="5 12 12 5 19 12"></polyline>
-            </svg>
-          </button>
-        }
-
-        @if (menuAltaAbierto()) {
+        <!-- Selector Movimientos | Análisis: solo en móvil (RF-190, DESIGN.md §8.4, T249) -->
+        @if (!vistaService.esEscritorio()) {
           <div
-            class="flex flex-col items-end gap-[10px] mb-[10px] z-50"
-            role="menu"
-            aria-label="Opciones de alta"
-            data-testid="menu-opciones-alta"
+            class="w-full p-1 bg-tarjeta border border-divisor rounded-full flex my-3 shrink-0"
+            role="tablist"
+            aria-label="Vistas principales"
+            (keydown)="alPulsarTeclaPestanas($event)"
+            data-testid="selector-pestanas-movil"
           >
-            <!-- Píldora 1: Ingreso arriba (DESIGN.md §12.7) -->
             <button
               type="button"
-              (click)="irAAlta('ingreso')"
-              role="menuitem"
-              class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
-              data-testid="btn-alta-ingreso"
+              role="tab"
+              id="tab-movimientos"
+              aria-controls="panel-movimientos"
+              [attr.aria-selected]="pestanaMovil() === 'movimientos'"
+              [tabindex]="pestanaMovil() === 'movimientos' ? 0 : -1"
+              (click)="seleccionarPestana('movimientos')"
+              class="flex-1 min-h-11 py-2 rounded-full text-label-md font-semibold transition-colors cursor-pointer select-none text-center"
+              [class.bg-tinta]="pestanaMovil() === 'movimientos'"
+              [class.text-sobre-tinta]="pestanaMovil() === 'movimientos'"
+              [class.text-tinta]="pestanaMovil() !== 'movimientos'"
+              [class.bg-transparent]="pestanaMovil() !== 'movimientos'"
             >
-              <svg
-                class="w-4 h-4 text-secondary stroke-current fill-none stroke-[1.75]"
-                viewBox="0 0 24 24"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="17" y1="7" x2="7" y2="17" />
-                <polyline points="17 17 7 17 7 7" />
-              </svg>
-              Ingreso
+              Movimientos
             </button>
-
-            <!-- Píldora 2: Gasto abajo, más cercana al pulgar (DESIGN.md §12.7) -->
             <button
               type="button"
-              (click)="irAAlta('gasto')"
-              role="menuitem"
-              class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
-              data-testid="btn-alta-gasto"
+              role="tab"
+              id="tab-analisis"
+              aria-controls="panel-analisis"
+              [attr.aria-selected]="pestanaMovil() === 'analisis'"
+              [tabindex]="pestanaMovil() === 'analisis' ? 0 : -1"
+              (click)="seleccionarPestana('analisis')"
+              class="flex-1 min-h-11 py-2 rounded-full text-label-md font-semibold transition-colors cursor-pointer select-none text-center"
+              [class.bg-tinta]="pestanaMovil() === 'analisis'"
+              [class.text-sobre-tinta]="pestanaMovil() === 'analisis'"
+              [class.text-tinta]="pestanaMovil() !== 'analisis'"
+              [class.bg-transparent]="pestanaMovil() !== 'analisis'"
             >
-              <svg
-                class="w-4 h-4 text-primary stroke-current fill-none stroke-[1.75]"
-                viewBox="0 0 24 24"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
-              Gasto
+              Análisis
             </button>
           </div>
         }
 
-        <!-- Botón de acción flotante (FAB) (DESIGN.md §5, §12.7, RF-037) -->
-        <button
-          type="button"
-          (click)="alternarMenuAlta()"
-          [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
-          [attr.aria-expanded]="menuAltaAbierto()"
-          aria-haspopup="menu"
-          class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 z-50"
-          data-testid="btn-fab-alta"
-        >
-          <svg
-            class="w-7 h-7 stroke-current fill-none stroke-[1.75] transition-transform duration-200"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+        <!-- Paneles principales: en móvil uno u otro según selector; en escritorio ambos en 2 columnas (1,15 : 1) -->
+        <div class="flex-1 flex flex-col lg:min-h-0 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden">
+          <!-- Columna izquierda / Panel de movimientos (RF-191) -->
+          <section
+            id="panel-movimientos"
+            role="tabpanel"
+            aria-labelledby="tab-movimientos"
+            aria-label="Lista de movimientos"
+            class="flex-1 flex flex-col pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:relative"
+            [class.hidden]="!vistaService.esEscritorio() && pestanaMovil() !== 'movimientos'"
+            data-testid="panel-movimientos"
           >
-            @if (menuAltaAbierto()) {
-              <!-- Icono × al abrir (DESIGN.md §12.7) -->
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            } @else {
-              <!-- Icono + al estar cerrado (DESIGN.md §12.7) -->
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            }
-          </svg>
-        </button>
-      </aside>
+            <app-lista-movimientos (cabeceraVisible)="alCambiarVisibilidadCabecera($event)" />
+          </section>
+
+          <!-- Columna derecha / Panel de análisis (RF-189, DESIGN.md §8.6) -->
+          <section
+            id="panel-analisis"
+            role="tabpanel"
+            aria-labelledby="tab-analisis"
+            aria-label="Análisis de movimientos"
+            class="flex flex-col gap-4 pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:p-6"
+            [class.hidden]="!vistaService.esEscritorio() && pestanaMovil() !== 'analisis'"
+            data-testid="panel-analisis"
+          >
+            <h2 class="text-headline-md font-bold text-tinta">Análisis de movimientos</h2>
+            <div class="flex flex-col lg:flex-row gap-3 lg:gap-4 flex-1">
+              <div
+                class="h-[220px] lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
+                tabindex="-1"
+              >
+                <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
+                <p class="text-label-md font-semibold text-tinta">Aquí irá un gráfico</p>
+                <p class="text-body-sm text-texto-2 mt-1">Llegará en una próxima versión.</p>
+              </div>
+              <div
+                class="h-[220px] lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
+                tabindex="-1"
+              >
+                <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
+                <p class="text-label-md font-semibold text-tinta">Aquí irá un gráfico</p>
+                <p class="text-body-sm text-texto-2 mt-1">Llegará en una próxima versión.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Botón de alta y menú de opciones: solo con Movimientos elegida en móvil, siempre en escritorio (RF-190) -->
+      @if (vistaService.esEscritorio() || pestanaMovil() === 'movimientos') {
+        <!-- Capa de fondo invisible para cerrar menú de alta al tocar fuera (DESIGN.md §12.7) -->
+        @if (menuAltaAbierto()) {
+          <div
+            class="fixed inset-0 z-40 bg-transparent"
+            (click)="cerrarMenuAlta()"
+            data-testid="backdrop-menu-alta"
+          ></div>
+        }
+
+        <!-- Contenedor del botón flotante y menú de opciones de alta (DESIGN.md §12.7, §13.3, RF-037, RF-177) -->
+        <aside class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
+          <!-- Botón de volver arriba (DESIGN.md §13.3, RF-177, RF-178, T207, H-03) -->
+          @if (mostrarBotonVolverArriba()) {
+            <button
+              type="button"
+              (click)="volverArriba()"
+              aria-label="Volver arriba"
+              class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-center text-primary mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus:ring-2 focus:ring-primary z-50 active:scale-95"
+              data-testid="btn-volver-arriba"
+            >
+              <svg
+                class="w-5 h-5 stroke-current fill-none stroke-[1.75]"
+                viewBox="0 0 24 24"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          }
+
+          @if (menuAltaAbierto()) {
+            <div
+              class="flex flex-col items-end gap-[10px] mb-[10px] z-50"
+              role="menu"
+              aria-label="Opciones de alta"
+              data-testid="menu-opciones-alta"
+            >
+              <!-- Píldora 1: Ingreso arriba (DESIGN.md §12.7) -->
+              <button
+                type="button"
+                (click)="irAAlta('ingreso')"
+                role="menuitem"
+                class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
+                data-testid="btn-alta-ingreso"
+              >
+                <svg
+                  class="w-4 h-4 text-secondary stroke-current fill-none stroke-[1.75]"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="17" y1="7" x2="7" y2="17" />
+                  <polyline points="17 17 7 17 7 7" />
+                </svg>
+                Ingreso
+              </button>
+
+              <!-- Píldora 2: Gasto abajo, más cercana al pulgar (DESIGN.md §12.7) -->
+              <button
+                type="button"
+                (click)="irAAlta('gasto')"
+                role="menuitem"
+                class="min-h-[44px] h-11 px-5 rounded-full bg-surface-container-lowest shadow-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary"
+                data-testid="btn-alta-gasto"
+              >
+                <svg
+                  class="w-4 h-4 text-primary stroke-current fill-none stroke-[1.75]"
+                  viewBox="0 0 24 24"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="7 7 17 7 17 17" />
+                </svg>
+                Gasto
+              </button>
+            </div>
+          }
+
+          <!-- Botón de acción flotante (FAB) (DESIGN.md §5, §12.7, RF-037) -->
+          <button
+            type="button"
+            (click)="alternarMenuAlta()"
+            [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
+            [attr.aria-expanded]="menuAltaAbierto()"
+            aria-haspopup="menu"
+            class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 z-50"
+            data-testid="btn-fab-alta"
+          >
+            <svg
+              class="w-7 h-7 stroke-current fill-none stroke-[1.75] transition-transform duration-200"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              @if (menuAltaAbierto()) {
+                <!-- Icono × al abrir (DESIGN.md §12.7) -->
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              } @else {
+                <!-- Icono + al estar cerrado (DESIGN.md §12.7) -->
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              }
+            </svg>
+          </button>
+        </aside>
+      }
 
       <!-- Salida de ventanas sobre la pantalla principal (RF-193, RF-194, RF-197, RF-198, D-41, T242) -->
       @if (rutaVentana()) {
@@ -536,6 +626,41 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly nombreMes = signal(obtenerNombreMes());
   readonly anioActual = signal(obtenerAnio());
   readonly gruposMasGasto = GRUPOS_MAS_GASTO_V4;
+  readonly pestanaMovil = signal<'movimientos' | 'analisis'>('movimientos');
+
+  constructor() {
+    let anteriorEscritorio = this.vistaService.esEscritorio();
+    effect(() => {
+      const actualEscritorio = this.vistaService.esEscritorio();
+      if (anteriorEscritorio && !actualEscritorio) {
+        // Al volver a móvil se muestra «Movimientos» (DESIGN.md §13.3)
+        this.pestanaMovil.set('movimientos');
+      }
+      anteriorEscritorio = actualEscritorio;
+    });
+  }
+
+  seleccionarPestana(pestana: 'movimientos' | 'analisis'): void {
+    this.pestanaMovil.set(pestana);
+  }
+
+  alPulsarTeclaPestanas(evento: KeyboardEvent): void {
+    if (evento.key === 'ArrowRight' || evento.key === 'ArrowDown') {
+      evento.preventDefault();
+      this.seleccionarPestana('analisis');
+      if (typeof document !== 'undefined') {
+        const tabAnalisis = document.getElementById('tab-analisis');
+        tabAnalisis?.focus();
+      }
+    } else if (evento.key === 'ArrowLeft' || evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      this.seleccionarPestana('movimientos');
+      if (typeof document !== 'undefined') {
+        const tabMovimientos = document.getElementById('tab-movimientos');
+        tabMovimientos?.focus();
+      }
+    }
+  }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
