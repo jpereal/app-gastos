@@ -9,7 +9,7 @@ import { MensajeComponent } from './mensaje/mensaje.component';
 
 describe('Componentes base de interfaz (T052)', () => {
   describe('BotonComponent', () => {
-    it('renderiza un botón primario a ancho completo con altura de 48px', async () => {
+    it('renderiza un botón primario a ancho completo con altura mínima de 44px', async () => {
       await TestBed.configureTestingModule({
         imports: [BotonComponent],
       }).compileComponents();
@@ -19,12 +19,12 @@ describe('Componentes base de interfaz (T052)', () => {
 
       const button = (fixture.nativeElement as HTMLElement).querySelector('button');
       expect(button).not.toBeNull();
-      expect(button?.className).toContain('bg-primary');
-      expect(button?.className).toContain('text-on-primary');
+      expect(button?.className).toContain('bg-tinta');
+      expect(button?.className).toContain('text-sobre-tinta');
       expect(button?.className).toContain('w-full');
-      expect(button?.className).toContain('h-12');
-      expect(button?.className).toContain('rounded-xl');
-      expect(button?.className).toContain('active:scale-95');
+      expect(button?.className).toContain('min-h-[44px]');
+      expect(button?.className).toContain('rounded-full');
+      expect(button?.className).toContain('active:scale-[0.98]');
     });
 
     it('aplica variante destructiva y estado deshabilitado correctamente', async () => {
@@ -38,7 +38,7 @@ describe('Componentes base de interfaz (T052)', () => {
       await fixture.whenStable();
 
       const button = (fixture.nativeElement as HTMLElement).querySelector('button');
-      expect(button?.className).toContain('bg-error');
+      expect(button?.className).toContain('bg-destructivo');
       expect(button?.disabled).toBe(true);
     });
   });

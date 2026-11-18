@@ -1,23 +1,43 @@
 import { Component, computed, input, output } from '@angular/core';
+import { IconoComponent } from '../iconos';
 
-export type VarianteBoton = 'primario' | 'secundario' | 'texto' | 'destructivo';
+export type VarianteBoton =
+  | 'primario'
+  | 'secundario'
+  | 'texto'
+  | 'destructivo-contorno'
+  | 'destructivo-relleno'
+  | 'destructivo';
+
 export type TipoBoton = 'button' | 'submit' | 'reset';
 
 /**
- * Botón reutilizable según DESIGN.md §8 (T052, RF-134, RF-135).
- * Ancho completo en móvil, alto 48px (objetivo táctil >= 44px), active:scale-95.
+ * Botón reutilizable según DESIGN.md §8.8 (T234, RF-135).
+ * Cinco variantes, píldora (rounded-full), alto mínimo 44 px,
+ * relleno horizontal 22 px, tipografía label-md y estados de interacción.
  */
 @Component({
   selector: 'app-boton',
+  standalone: true,
+  imports: [IconoComponent],
   template: `
     <button
       [type]="tipo()"
-      [disabled]="estaDeshabilitado()"
+      [disabled]="estaDeshabilitado() || enCurso()"
       [attr.aria-label]="ariaLabel()"
+      [attr.aria-busy]="enCurso() ? 'true' : null"
       [class]="clasesBoton()"
       (click)="alPulsar($event)"
     >
-      <ng-content />
+      @if (icono() && !enCurso()) {
+        <app-icono [nombre]="icono()!" clase="w-[17px] h-[17px] shrink-0" />
+      }
+      <ng-content select="[icono]" />
+      @if (enCurso() && textoEnCurso()) {
+        <span>{{ textoEnCurso() }}</span>
+      } @else {
+        <ng-content />
+      }
     </button>
   `,
 })
@@ -26,27 +46,51 @@ export class BotonComponent {
   readonly tipo = input<TipoBoton>('button');
   readonly estaDeshabilitado = input<boolean>(false);
   readonly ariaLabel = input<string | null>(null);
+  readonly enCurso = input<boolean>(false);
+  readonly textoEnCurso = input<string | null>(null);
+  readonly icono = input<string | null>(null);
+  readonly anchoCompleto = input<boolean>(true);
+  readonly clase = input<string>('');
 
   readonly pulsado = output<MouseEvent>();
 
   readonly clasesBoton = computed(() => {
-    const base =
-      'flex items-center justify-center gap-space-sm w-full min-h-[44px] h-12 px-space-md rounded-xl font-label-md text-label-md transition-all cursor-pointer active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100';
+    const base = [
+      'inline-flex items-center justify-center gap-1.5',
+      this.anchoCompleto() ? 'w-full' : 'w-auto',
+      'min-h-[44px] px-[22px] py-2.5 rounded-full',
+      'text-label-md font-semibold transition-all cursor-pointer select-none',
+      'active:scale-[0.98]',
+      'focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2',
+      'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100',
+    ].join(' ');
 
+    let estiloVariante = '';
     switch (this.variante()) {
       case 'primario':
-        return `${base} bg-primary text-on-primary active:bg-primary-container`;
+        estiloVariante = 'bg-tinta text-sobre-tinta border border-transparent hover:bg-tinta/90';
+        break;
       case 'secundario':
-        return `${base} bg-surface-container-lowest text-on-surface shadow-card active:bg-surface-container`;
+        estiloVariante = 'bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave';
+        break;
       case 'texto':
-        return `${base} bg-transparent text-tertiary active:text-on-surface`;
+        estiloVariante = 'bg-transparent text-tinta border border-transparent hover:bg-melocoton-suave';
+        break;
+      case 'destructivo-contorno':
+        estiloVariante = 'bg-tarjeta text-destructivo border border-destructivo hover:bg-destructivo-suave';
+        break;
+      case 'destructivo-relleno':
       case 'destructivo':
-        return `${base} bg-error text-on-error`;
+        estiloVariante = 'bg-destructivo text-sobre-tinta border border-transparent hover:bg-destructivo/90';
+        break;
     }
+
+    const claseAdicional = this.clase().trim();
+    return claseAdicional ? `${base} ${estiloVariante} ${claseAdicional}` : `${base} ${estiloVariante}`;
   });
 
   alPulsar(evento: MouseEvent): void {
-    if (!this.estaDeshabilitado()) {
+    if (!this.estaDeshabilitado() && !this.enCurso()) {
       this.pulsado.emit(evento);
     }
   }
