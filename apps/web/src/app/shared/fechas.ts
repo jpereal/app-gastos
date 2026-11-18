@@ -75,3 +75,35 @@ export function obtenerNombreMes(fechaIso: string = obtenerFechaHoy()): string {
 export function obtenerAnio(fechaIso: string = obtenerFechaHoy()): string {
   return fechaIso.split('-')[0] || '2026';
 }
+
+/**
+ * Convierte una fecha ISO 'YYYY-MM-DD' a un objeto Date local sin desfase UTC (T239, D-40).
+ * No utiliza Date(string) para no verse afectado por el huso horario ni toISOString.
+ * Si la fecha no es válida, devuelve null.
+ */
+export function isoAFechaLocal(fechaIso: string | null | undefined): Date | null {
+  if (!fechaIso) return null;
+  const partes = fechaIso.split('-');
+  if (partes.length < 3) return null;
+  const anio = parseInt(partes[0], 10);
+  const mes = parseInt(partes[1], 10) - 1;
+  const dia = parseInt(partes[2], 10);
+  if (isNaN(anio) || isNaN(mes) || isNaN(dia)) return null;
+  const d = new Date(anio, mes, dia);
+  if (d.getFullYear() !== anio || d.getMonth() !== mes || d.getDate() !== dia) {
+    return null;
+  }
+  return d;
+}
+
+/**
+ * Convierte un objeto Date local a cadena ISO 'YYYY-MM-DD' sin desfase UTC (T239, D-40).
+ * No utiliza toISOString() para no alterar el día por la diferencia horaria.
+ */
+export function fechaLocalAIso(fecha: Date | null | undefined): string {
+  if (!fecha || !(fecha instanceof Date) || isNaN(fecha.getTime())) return '';
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}

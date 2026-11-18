@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatearCabeceraDia, obtenerAnio, obtenerFechaHoy, obtenerNombreMes } from './fechas';
+import {
+  fechaLocalAIso,
+  formatearCabeceraDia,
+  isoAFechaLocal,
+  obtenerAnio,
+  obtenerFechaHoy,
+  obtenerNombreMes,
+} from './fechas';
 
 describe('fechas (EM-033, DESIGN.md §12.5)', () => {
   it('obtiene la fecha local en formato ISO YYYY-MM-DD sin depender de la zona horaria', () => {
@@ -54,6 +61,63 @@ describe('fechas (EM-033, DESIGN.md §12.5)', () => {
       // Incluso en extremos de mes y año se preserva exactamente la fecha
       expect(formatearCabeceraDia('2026-12-31')).toBe('31 dic 2026');
       expect(formatearCabeceraDia('2027-01-01')).toBe('1 ene 2027');
+    });
+  });
+
+  describe('isoAFechaLocal y fechaLocalAIso (T239, D-40)', () => {
+    it('convierte entre ISO y Date local sin desfase UTC en límites de mes', () => {
+      // Fin de febrero en año no bisiesto (2026)
+      const feb28 = isoAFechaLocal('2026-02-28');
+      expect(feb28).not.toBeNull();
+      expect(feb28!.getFullYear()).toBe(2026);
+      expect(feb28!.getMonth()).toBe(1);
+      expect(feb28!.getDate()).toBe(28);
+      expect(fechaLocalAIso(feb28)).toBe('2026-02-28');
+
+      // Fin de febrero en año bisiesto (2024)
+      const feb29 = isoAFechaLocal('2024-02-29');
+      expect(feb29).not.toBeNull();
+      expect(feb29!.getFullYear()).toBe(2024);
+      expect(feb29!.getMonth()).toBe(1);
+      expect(feb29!.getDate()).toBe(29);
+      expect(fechaLocalAIso(feb29)).toBe('2024-02-29');
+
+      // Mes de 30 días (abril)
+      const abr30 = isoAFechaLocal('2026-04-30');
+      expect(abr30).not.toBeNull();
+      expect(abr30!.getDate()).toBe(30);
+      expect(fechaLocalAIso(abr30)).toBe('2026-04-30');
+
+      // Mes de 31 días (enero, marzo, mayo, julio, agosto, octubre)
+      const oct31 = isoAFechaLocal('2026-10-31');
+      expect(oct31).not.toBeNull();
+      expect(oct31!.getDate()).toBe(31);
+      expect(fechaLocalAIso(oct31)).toBe('2026-10-31');
+    });
+
+    it('convierte entre ISO y Date local en límites de año (31 dic <-> 1 ene)', () => {
+      const nochevieja = isoAFechaLocal('2026-12-31');
+      expect(nochevieja).not.toBeNull();
+      expect(nochevieja!.getFullYear()).toBe(2026);
+      expect(nochevieja!.getMonth()).toBe(11);
+      expect(nochevieja!.getDate()).toBe(31);
+      expect(fechaLocalAIso(nochevieja)).toBe('2026-12-31');
+
+      const anioNuevo = isoAFechaLocal('2027-01-01');
+      expect(anioNuevo).not.toBeNull();
+      expect(anioNuevo!.getFullYear()).toBe(2027);
+      expect(anioNuevo!.getMonth()).toBe(0);
+      expect(anioNuevo!.getDate()).toBe(1);
+      expect(fechaLocalAIso(anioNuevo)).toBe('2027-01-01');
+    });
+
+    it('devuelve null o cadena vacía con entradas inválidas o nulas', () => {
+      expect(isoAFechaLocal(null)).toBeNull();
+      expect(isoAFechaLocal('')).toBeNull();
+      expect(isoAFechaLocal('invalida')).toBeNull();
+      expect(isoAFechaLocal('2026-02-30')).toBeNull(); // día no existente en febrero
+      expect(fechaLocalAIso(null)).toBe('');
+      expect(fechaLocalAIso(new Date(NaN))).toBe('');
     });
   });
 });
