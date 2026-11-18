@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface text-on-surface flex flex-col">
   @if (notificacionService.notificacionActual(); as notificacion) {
     <div
-      class="fixed z-50 bottom-24 inset-x-4 flex justify-center lg:bottom-6 lg:right-6 lg:left-auto lg:inset-x-auto lg:justify-end pointer-events-none"
+      class="fixed z-notificacion bottom-24 inset-x-4 flex justify-center lg:bottom-6 lg:right-6 lg:left-auto lg:inset-x-auto lg:justify-end pointer-events-none"
     >
       <app-mensaje
         [tipo]="notificacion.tipo"

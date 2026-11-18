@@ -38,11 +38,11 @@ let secuenciaIdVentana = 0;
   imports: [CdkTrapFocus, IconoComponent],
   template: `
     <!-- Velo de fondo (DESIGN.md §3.1, §8.9: el velo NO cierra la ventana) -->
-    <div class="fixed inset-0 z-40 bg-velo animate-fundido-150" aria-hidden="true"></div>
+    <div class="fixed inset-0 z-ventana-velo bg-velo animate-fundido-150" aria-hidden="true"></div>
 
     <!-- Contenedor de posicionamiento: hoja desde abajo en móvil, centrado en escritorio -->
     <div
-      class="fixed inset-0 z-50 flex flex-col justify-end lg:items-center lg:justify-center lg:p-8 pointer-events-none"
+      class="fixed inset-0 z-ventana flex flex-col justify-end lg:items-center lg:justify-center lg:p-8 pointer-events-none"
     >
       <!-- Marco de la ventana / hoja -->
       <div

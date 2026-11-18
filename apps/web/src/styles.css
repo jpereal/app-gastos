@@ -268,6 +268,27 @@
     padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Capas de apilamiento z-index del sistema modal (DESIGN.md §8.9, §8.10, §8.20, H-03) */
+  .z-ventana-velo {
+    z-index: 40;
+  }
+
+  .z-ventana {
+    z-index: 50;
+  }
+
+  .z-dialogo-velo {
+    z-index: 60;
+  }
+
+  .z-dialogo {
+    z-index: 70;
+  }
+
+  .z-notificacion {
+    z-index: 80;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .animate-fundido-150 {
       animation: fundido-entrada 150ms ease-out;
