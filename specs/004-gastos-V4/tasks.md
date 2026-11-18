@@ -80,7 +80,7 @@ Después, lo que usan todas las pantallas.
     - Muestra de utilidades en CSS generado: `bg-surface`, `rounded-xl`, `active:scale-95` (`active\:scale-95`), `pb-safe`, `text-on-surface`, `text-primary`, variantes `lg:`.
     - Typecheck: `pnpm --filter web typecheck` pasa (0 errores).
     - Pruebas: 483 pasadas (37 ficheros) antes de empezar; 483 pasadas (37 ficheros) al terminar.
-    - Recorrido visual: verificado en navegador real con capturas de pantalla principal, formulario y Mis categorías sin diferencias.
+    - Recorrido visual: verificado en navegador real (playwright-cli con Chrome) en pantalla principal, formulario y Mis categorías. Para garantizar la fidelidad visual frente a los valores por defecto de Tailwind 4 (H-01), se restituyeron en `styles.css`: cursor pointer en botones no deshabilitados (`button:not(:disabled), [role="button"]:not(:disabled)`), valor de `shadow-sm` idéntico a Tailwind 3 (`--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05)`) y contorno transparente en `.outline-none`. Comprobado con `getComputedStyle` en navegador real: `cursor: pointer` en botones y sombra `rgba(0, 0, 0, 0.05) 0px 1px 2px 0px` en tarjetas `.shadow-sm`. Capturas registradas en `specs/004-gastos-V4/revisiones-v4/`: `captura-T226-movimientos.png`, `captura-T226-formulario.png`, `captura-T226-categorias.png` y `captura-T226-principal-1280.png`.
 
 - [ ] **T227** · Dependencias de los controles y simulaciones de jsdom
   `apps/web/package.json`, configuración común de pruebas · Req: — (D-40, D-43) · Dep: T226

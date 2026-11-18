@@ -1,7 +1,16 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+@theme {
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
 @layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   html,
   body {
     width: 100%;
@@ -50,6 +59,12 @@
 }
 
 @layer utilities {
+  /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste (H-01) */
+  .outline-none {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .animate-fundido-150 {
       animation: fundido-entrada 150ms ease-out;
