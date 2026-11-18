@@ -88,13 +88,16 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
     }
   });
 
-  it('los iconos de interfaz de DESIGN.md §12.2 están presentes en ICONOS_INTERFAZ', () => {
+  it('los iconos de interfaz de DESIGN.md §12.2 están presentes en ICONOS_INTERFAZ con exactamente 21 claves en castellano', () => {
     const requeridos = [
       'ingreso', 'gasto', 'anadir', 'cerrar', 'volver', 'volver-arriba',
       'buscar', 'filtros', 'editar', 'eliminar', 'mas-acciones', 'desplegar',
-      'ir-a', 'check', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
+      'ir-a', 'opcion-elegida', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
       'mis-categorias', 'grafico', 'datos-privados'
     ];
+
+    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(21);
+    expect(Object.keys(ICONOS_INTERFAZ).sort()).toEqual([...requeridos].sort());
 
     for (const clave of requeridos) {
       const icono = obtenerIconoInterfaz(clave);
