@@ -26,7 +26,7 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
   { codCategoria: 501000, dscCategoria: 'Nómina fija', tipoMovimiento: 'ingreso', nivel: 2, codPadre: 500000, orden: 1, codIcono: null },
 ];
 
-describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
+describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
   let fixture: ComponentFixture<FiltrosComponent>;
   let component: FiltrosComponent;
 
@@ -79,18 +79,24 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     fixture.detectChanges();
   });
 
-  it('con tipo Todos (null), muestra ambos árboles distinguibles en optgroups (RF-063, T141)', () => {
+  it('no contiene ningún <select> ni <input type="date"> nativo en el DOM (T253, RF-199, D-40)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const optgroupGastos = el.querySelector('[data-testid="optgroup-gastos"]') as HTMLOptGroupElement;
-    const optgroupIngresos = el.querySelector('[data-testid="optgroup-ingresos"]') as HTMLOptGroupElement;
+    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelector('input[type="date"]')).toBeNull();
+    expect(el.querySelectorAll('app-campo-fecha').length).toBe(2);
+    expect(el.querySelectorAll('app-selector').length).toBe(3);
+  });
 
-    expect(optgroupGastos).toBeTruthy();
-    expect(optgroupGastos.label).toBe('Gastos');
-    expect(optgroupGastos.querySelectorAll('option')).toHaveLength(2); // Alimentación, Transporte
+  it('con tipo Todos (null), muestra ambos árboles distinguibles en las opciones de N1 (RF-063, T141)', () => {
+    const opciones = component.opcionesN1();
+    const gastos = opciones.filter((o) => o.subtexto === 'Gasto');
+    const ingresos = opciones.filter((o) => o.subtexto === 'Ingreso');
 
-    expect(optgroupIngresos).toBeTruthy();
-    expect(optgroupIngresos.label).toBe('Ingresos');
-    expect(optgroupIngresos.querySelectorAll('option')).toHaveLength(2); // Trabajo, Actividad profesional
+    expect(gastos).toHaveLength(2); // Alimentación, Transporte
+    expect(gastos.map((g) => g.etiqueta)).toEqual(['Alimentación', 'Transporte']);
+
+    expect(ingresos).toHaveLength(2); // Trabajo, Actividad profesional
+    expect(ingresos.map((i) => i.etiqueta)).toEqual(['Trabajo', 'Actividad profesional']);
   });
 
   it('con tipo gasto, el selector N1 ofrece solo categorías de gasto (RF-063, T141)', () => {
@@ -99,16 +105,11 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-testid="optgroup-gastos"]')).toBeNull();
-    expect(el.querySelector('[data-testid="optgroup-ingresos"]')).toBeNull();
-
-    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-    const options = Array.from(selectN1.options).map((o) => o.text);
-    expect(options).toContain('Alimentación');
-    expect(options).toContain('Transporte');
-    expect(options).not.toContain('Trabajo');
-    expect(options).not.toContain('Actividad profesional');
+    const etiquetas = component.opcionesN1().map((o) => o.etiqueta);
+    expect(etiquetas).toContain('Alimentación');
+    expect(etiquetas).toContain('Transporte');
+    expect(etiquetas).not.toContain('Trabajo');
+    expect(etiquetas).not.toContain('Actividad profesional');
   });
 
   it('con tipo ingreso, el selector N1 ofrece solo categorías de ingreso (RF-063, T141)', () => {
@@ -117,13 +118,11 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-    const options = Array.from(selectN1.options).map((o) => o.text);
-    expect(options).toContain('Trabajo');
-    expect(options).toContain('Actividad profesional');
-    expect(options).not.toContain('Alimentación');
-    expect(options).not.toContain('Transporte');
+    const etiquetas = component.opcionesN1().map((o) => o.etiqueta);
+    expect(etiquetas).toContain('Trabajo');
+    expect(etiquetas).toContain('Actividad profesional');
+    expect(etiquetas).not.toContain('Alimentación');
+    expect(etiquetas).not.toContain('Transporte');
   });
 
   it('resuelve los tres niveles de categoría en cascada enteramente en memoria (T088 criterio ✓, RF-055, RF-063)', () => {
@@ -132,18 +131,9 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
-    const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
-
-    expect(selectN1).toBeTruthy();
-    expect(selectN2).toBeTruthy();
-    expect(selectN3).toBeTruthy();
-
-    // Inicialmente N2 y N3 están deshabilitados porque no hay N1 seleccionado
-    expect(selectN2.disabled).toBe(true);
-    expect(selectN3.disabled).toBe(true);
+    // Inicialmente N2 y N3 están vacíos/deshabilitados porque no hay N1 seleccionado
+    expect(component.opcionesN2()).toHaveLength(0);
+    expect(component.opcionesN3()).toHaveLength(0);
 
     // Opciones en N1 corresponden a las categorías nivel 1 de gastos
     expect(component.categoriasN1()).toHaveLength(2);
@@ -151,37 +141,32 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     expect(component.categoriasN1()[1].dscCategoria).toBe('Transporte');
 
     // Seleccionamos Alimentación (20000) en N1
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(20000);
     expect(component.codN2()).toBeNull();
     expect(component.codN3()).toBeNull();
 
-    // N2 ahora está habilitado y contiene las subcategorías de Alimentación
-    expect(selectN2.disabled).toBe(false);
+    // N2 ahora contiene las subcategorías de Alimentación (más la opción "Todas las categorías")
     expect(component.categoriasN2()).toHaveLength(2);
     expect(component.categoriasN2()[0].dscCategoria).toBe('Supermercado');
     expect(component.categoriasN2()[1].dscCategoria).toBe('Restauración');
 
     // Seleccionamos Supermercado (20100) en N2
-    selectN2.value = '20100';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20100);
     fixture.detectChanges();
 
     expect(component.codN2()).toBe(20100);
     expect(component.codN3()).toBeNull();
 
-    // N3 ahora está habilitado y contiene el detalle de Supermercado
-    expect(selectN3.disabled).toBe(false);
+    // N3 ahora contiene el detalle de Supermercado
     expect(component.categoriasN3()).toHaveLength(2);
     expect(component.categoriasN3()[0].dscCategoria).toBe('Fruta y verdura');
     expect(component.categoriasN3()[1].dscCategoria).toBe('Panadería');
 
     // Seleccionamos Fruta y verdura (20101) en N3
-    selectN3.value = '20101';
-    selectN3.dispatchEvent(new Event('change'));
+    component.alCambiarNivel3(20101);
     fixture.detectChanges();
 
     expect(component.codN3()).toBe(20101);
@@ -193,22 +178,14 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
-    const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
-
     // Seleccionamos N1 -> N2 -> N3
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
     fixture.detectChanges();
 
-    selectN2.value = '20100';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20100);
     fixture.detectChanges();
 
-    selectN3.value = '20101';
-    selectN3.dispatchEvent(new Event('change'));
+    component.alCambiarNivel3(20101);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(20000);
@@ -216,16 +193,14 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     expect(component.codN3()).toBe(20101);
 
     // Cambiar N2 descarta N3
-    selectN2.value = '20200'; // Restauración
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20200); // Restauración
     fixture.detectChanges();
 
     expect(component.codN2()).toBe(20200);
     expect(component.codN3()).toBeNull();
 
     // Cambiar N1 descarta N2 y N3
-    selectN1.value = '30000'; // Transporte
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(30000); // Transporte
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(30000);
@@ -234,15 +209,10 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
   });
 
   it('permite filtrar por rango de fechas desde y hasta (RF-055)', async () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const inputDesde = el.querySelector('[data-testid="input-filtro-desde"]') as HTMLInputElement;
-    const inputHasta = el.querySelector('[data-testid="input-filtro-hasta"]') as HTMLInputElement;
-
-    inputDesde.value = '2026-10-01';
-    inputDesde.dispatchEvent(new Event('input'));
-
-    inputHasta.value = '2026-10-15';
-    inputHasta.dispatchEvent(new Event('input'));
+    component.form.patchValue({
+      desde: '2026-10-01',
+      hasta: '2026-10-15',
+    });
     fixture.detectChanges();
 
     expect(component.form.value.desde).toBe('2026-10-01');
@@ -262,19 +232,15 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
   });
 
   it('muestra error y bloquea el botón si fecha desde es posterior a fecha hasta', () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const inputDesde = el.querySelector('[data-testid="input-filtro-desde"]') as HTMLInputElement;
-    const inputHasta = el.querySelector('[data-testid="input-filtro-hasta"]') as HTMLInputElement;
-
-    inputDesde.value = '2026-10-20';
-    inputDesde.dispatchEvent(new Event('input'));
-
-    inputHasta.value = '2026-10-10';
-    inputHasta.dispatchEvent(new Event('input'));
+    component.form.patchValue({
+      desde: '2026-10-20',
+      hasta: '2026-10-10',
+    });
     fixture.detectChanges();
 
     expect(component.errorRangoFechas()).toBe(true);
 
+    const el = fixture.nativeElement as HTMLElement;
     const errorMsg = el.querySelector('[data-testid="error-rango-fechas"]');
     expect(errorMsg).toBeTruthy();
     expect(errorMsg?.textContent).toContain('La fecha desde no puede ser posterior a la fecha hasta');
@@ -285,9 +251,9 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
 
   it('la acción de limpiar resetea fechas y categorías a valores vacíos', () => {
     component.form.patchValue({ desde: '2026-10-01', hasta: '2026-10-15' });
-    component.codN1.set(20000);
-    component.codN2.set(20100);
-    component.codN3.set(20101);
+    component.alCambiarNivel1(20000);
+    component.alCambiarNivel2(20100);
+    component.alCambiarNivel3(20101);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -329,19 +295,14 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
     const otro = TestBed.createComponent(FiltrosComponent);
     otro.detectChanges();
 
-    const el = otro.nativeElement as HTMLElement;
-    const textoElegido = (nivel: number) => {
-      const select = el.querySelector(`[data-testid="select-filtro-n${nivel}"]`) as HTMLSelectElement;
-      return select.selectedOptions[0]?.text.trim();
-    };
-
-    expect(textoElegido(1)).toBe('Alimentación');
-    expect(textoElegido(2)).toBe('Supermercado');
-    expect(textoElegido(3)).toBe('Fruta y verdura');
+    const c = otro.componentInstance;
+    expect(c.controlN1.value).toBe(20000);
+    expect(c.controlN2.value).toBe(20100);
+    expect(c.controlN3.value).toBe(20101);
   });
 
-  describe('Categorías propias y desactivadas en filtros (T165, RF-172, RF-175, DESIGN.md §12.10)', () => {
-    it('ofrece categorías desactivadas con movimientos marcadas como (Desactivada) y muestra la píldora al seleccionarlas', async () => {
+  describe('Categorías propias y desactivadas en filtros (T165, RF-172, RF-175, DESIGN.md §8.17, §8.19)', () => {
+    it('ofrece categorías desactivadas con movimientos marcadas como (Desactivada) y muestra la insignia al seleccionarlas', async () => {
       const categoriasFiltrosMock = [
         ...CATEGORIAS_PRUEBA.map((c) => ({
           ...c,
@@ -406,27 +367,26 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
       const f = TestBed.createComponent(FiltrosComponent);
       f.detectChanges();
 
-      const el = f.nativeElement as HTMLElement;
-      const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-      const textos = Array.from(selectN1.options).map((o) => o.text.trim());
+      const comp = f.componentInstance;
+      const textos = comp.opcionesN1().map((o) => o.etiqueta);
 
       // Debe contener la activa
       expect(textos).toContain('Gimnasio propio');
       // Debe contener la desactivada con su marca textual
       expect(textos).toContain('Hobbies desactivada (Desactivada)');
 
-      // Al seleccionarla, debe mostrarse la píldora «Desactivada» (DESIGN.md §12.10)
-      selectN1.value = '10000002';
-      selectN1.dispatchEvent(new Event('change'));
+      // Al seleccionarla, debe mostrarse la insignia «Desactivada» (DESIGN.md §8.17)
+      comp.alCambiarNivel1(10000002);
       f.detectChanges();
 
+      const el = f.nativeElement as HTMLElement;
       const pildora = el.querySelector('[data-testid="pildora-desactivada-n1"]');
       expect(pildora).toBeTruthy();
       expect(pildora?.textContent?.trim()).toBe('Desactivada');
     });
   });
 
-  describe('T210 · Denominaciones de los niveles en filtros (RN-023, RF-182, DESIGN.md §13.1)', () => {
+  describe('T210 / T253 · Denominaciones de los niveles en filtros (RN-023, RF-182, DESIGN.md §11.1)', () => {
     it('muestra las etiquetas Grupo, Categoría y Subcategoría y no conserva Detalle', () => {
       const el = fixture.nativeElement as HTMLElement;
       const labels = Array.from(el.querySelectorAll('label')).map((l) => l.textContent?.trim());
@@ -436,55 +396,45 @@ describe('FiltrosComponent (T088, T141, RF-055, RF-063)', () => {
       expect(labels).not.toContain('Detalle');
     });
 
-    it('muestra los marcadores de las tablas de DESIGN.md §13.1 en los tres niveles', () => {
-      const el = fixture.nativeElement as HTMLElement;
-      const selectN1 = el.querySelector('[data-testid="select-filtro-n1"]') as HTMLSelectElement;
-      const selectN2 = el.querySelector('[data-testid="select-filtro-n2"]') as HTMLSelectElement;
-      const selectN3 = el.querySelector('[data-testid="select-filtro-n3"]') as HTMLSelectElement;
-
+    it('muestra los marcadores de las tablas de DESIGN.md §11.1 en los tres niveles', () => {
       // Nivel 1 inicial: Todos los grupos
-      expect(selectN1.options[0].text).toBe('Todos los grupos');
-      expect(selectN1.options[0].text).not.toContain('Todas las categorías');
+      expect(component.marcadorN1()).toBe('Todos los grupos');
+      expect(component.marcadorN1()).not.toContain('Todas las categorías');
 
       // Nivel 2 inicial (sin N1): Selecciona primero un grupo
-      expect(selectN2.options[0].text).toBe('Selecciona primero un grupo');
+      expect(component.marcadorN2()).toBe('Selecciona primero un grupo');
 
       // Nivel 3 inicial (sin N2): Selecciona primero una categoría
-      expect(selectN3.options[0].text).toBe('Selecciona primero una categoría');
+      expect(component.marcadorN3()).toBe('Selecciona primero una categoría');
 
       // Seleccionamos Alimentación (20000, con hijas N2)
-      selectN1.value = '20000';
-      selectN1.dispatchEvent(new Event('change'));
+      component.alCambiarNivel1(20000);
       fixture.detectChanges();
 
-      expect(selectN2.options[0].text).toBe('Todas las categorías');
+      expect(component.marcadorN2()).toBe('Todas las categorías');
 
       // Seleccionamos Transporte (30000, sin hijas N2)
-      selectN1.value = '30000';
-      selectN1.dispatchEvent(new Event('change'));
+      component.alCambiarNivel1(30000);
       fixture.detectChanges();
 
-      expect(selectN2.options[0].text).toBe('Sin categorías');
+      expect(component.marcadorN2()).toBe('Sin categorías');
 
       // Volvemos a Alimentación y seleccionamos Supermercado (20100, con hijas N3)
-      selectN1.value = '20000';
-      selectN1.dispatchEvent(new Event('change'));
+      component.alCambiarNivel1(20000);
       fixture.detectChanges();
 
-      selectN2.value = '20100';
-      selectN2.dispatchEvent(new Event('change'));
+      component.alCambiarNivel2(20100);
       fixture.detectChanges();
 
-      expect(selectN3.options[0].text).toBe('Todas las subcategorías');
-      expect(selectN3.options[0].text).not.toContain('Todo el detalle');
+      expect(component.marcadorN3()).toBe('Todas las subcategorías');
+      expect(component.marcadorN3()).not.toContain('Todo el detalle');
 
       // Seleccionamos Restauración (20200, sin hijas N3)
-      selectN2.value = '20200';
-      selectN2.dispatchEvent(new Event('change'));
+      component.alCambiarNivel2(20200);
       fixture.detectChanges();
 
-      expect(selectN3.options[0].text).toBe('Sin subcategorías');
-      expect(selectN3.options[0].text).not.toContain('Sin más detalle');
+      expect(component.marcadorN3()).toBe('Sin subcategorías');
+      expect(component.marcadorN3()).not.toContain('Sin más detalle');
     });
   });
 });

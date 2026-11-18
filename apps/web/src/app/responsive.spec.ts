@@ -419,7 +419,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
   });
 
-  describe('8. Panel de Filtros en Hoja Inferior (FiltrosComponent, RF-055, RF-063)', () => {
+  describe('8. Panel de Filtros en Hoja Inferior (FiltrosComponent, RF-055, RF-063, T253)', () => {
     let fixture: ComponentFixture<FiltrosComponent>;
 
     beforeEach(async () => {
@@ -436,36 +436,37 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(sheet?.classList.contains('w-full')).toBe(true);
     });
 
-    it('BU-008: en móvil es una hoja inferior y desde md (768px) un diálogo centrado de cuatro esquinas redondeadas sin asa', () => {
+    it('BU-008, DESIGN.md §8.19: en móvil es una hoja inferior (rounded-t-hoja) y desde lg (1024px) un diálogo centrado (rounded-ventana) de 480px sin asa', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const sheet = compiled.querySelector('aside[data-testid="panel-filtros-sheet"]');
 
-      // Móvil (sin prefijo): pegada abajo, solo esquinas superiores redondeadas
+      // Móvil (sin prefijo): pegada abajo, radio de hoja superior
       expect(sheet?.classList.contains('bottom-0')).toBe(true);
-      expect(sheet?.classList.contains('rounded-t-xl')).toBe(true);
+      expect(sheet?.classList.contains('rounded-t-hoja')).toBe(true);
 
-      // Desde md: centrada en vertical y con las cuatro esquinas redondeadas
-      expect(sheet?.classList.contains('md:bottom-auto')).toBe(true);
-      expect(sheet?.classList.contains('md:top-1/2')).toBe(true);
-      expect(sheet?.classList.contains('md:-translate-y-1/2')).toBe(true);
-      expect(sheet?.classList.contains('md:rounded-xl')).toBe(true);
+      // Desde lg: centrada en vertical y horizontal con radio de ventana y max-w-[480px]
+      expect(sheet?.classList.contains('lg:bottom-auto')).toBe(true);
+      expect(sheet?.classList.contains('lg:top-1/2')).toBe(true);
+      expect(sheet?.classList.contains('lg:-translate-y-1/2')).toBe(true);
+      expect(sheet?.classList.contains('lg:rounded-ventana')).toBe(true);
+      expect(sheet?.classList.contains('lg:max-w-[480px]')).toBe(true);
 
-      // El asa de arrastre solo se ve en móvil
+      // Sin asa de arrastre según DESIGN.md §8.9
       const asa = compiled.querySelector('[data-testid="asa-filtros"]');
-      expect(asa?.classList.contains('md:hidden')).toBe(true);
+      expect(asa).toBeNull();
     });
 
-    it('RF-135: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-[48px] e inputs de fecha tienen h-full', () => {
+    it('RF-135, T253: botón de cerrar filtros tiene 44×44px, botón de aplicar filtros tiene min-h-[48px] y campos de fecha usan CampoFechaComponent', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-filtros"]');
       expect(btnCerrar?.classList.contains('w-11')).toBe(true);
       expect(btnCerrar?.classList.contains('h-11')).toBe(true);
 
-      const inputDesde = compiled.querySelector('input[data-testid="input-filtro-desde"]');
-      expect(inputDesde?.classList.contains('h-full')).toBe(true);
+      const campoDesde = compiled.querySelector('app-campo-fecha[data-testid="input-filtro-desde"]');
+      expect(campoDesde).not.toBeNull();
 
-      const inputHasta = compiled.querySelector('input[data-testid="input-filtro-hasta"]');
-      expect(inputHasta?.classList.contains('h-full')).toBe(true);
+      const campoHasta = compiled.querySelector('app-campo-fecha[data-testid="input-filtro-hasta"]');
+      expect(campoHasta).not.toBeNull();
 
       const btnAplicar = compiled.querySelector('button[data-testid="btn-aplicar-filtros"]');
       expect(btnAplicar?.classList.contains('min-h-[48px]')).toBe(true);

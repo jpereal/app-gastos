@@ -2,7 +2,7 @@
   type="button"
   tabindex="-1"
   aria-label="Cerrar panel de filtros"
-  class="fixed inset-0 bg-on-surface/35 backdrop-blur-[4px] z-40 transition-opacity duration-300 w-full h-full border-none cursor-default"
+  class="fixed inset-0 bg-velo z-40 transition-opacity duration-300 w-full h-full border-none cursor-default"
   (click)="cerrar()"
   data-testid="backdrop-filtros"
 ></button>
@@ -11,99 +11,76 @@
   aria-labelledby="sheet-title"
   aria-modal="true"
   role="dialog"
-  class="fixed bottom-0 inset-x-0 z-50 flex flex-col bg-surface-container-lowest rounded-t-xl shadow-modal max-w-lg mx-auto w-full transition-transform ease-out duration-300 transform translate-y-0 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:rounded-xl"
+  class="fixed bottom-0 inset-x-0 z-50 flex flex-col bg-tarjeta rounded-t-hoja shadow-hoja max-w-lg mx-auto w-full transition-transform ease-out duration-300 transform translate-y-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:max-w-[480px] lg:rounded-ventana lg:shadow-ventana"
   data-testid="panel-filtros-sheet"
 >
-  <!-- Asa táctil superior (tactile drag handle, DESIGN.md §8) -->
-  <div class="w-full flex items-center justify-center pt-3 pb-1 md:hidden" data-testid="asa-filtros">
-    <div aria-hidden="true" class="w-10 h-1 rounded-full bg-surface-container-high"></div>
-  </div>
-
-  <!-- Cabecera de la hoja con título, botón accesible de cerrar y acción de limpiar (DESIGN.md §8, §9) -->
-  <div class="flex items-center justify-between px-margin py-3 border-b border-surface-container">
+  <!-- Cabecera de la hoja con título, botón accesible de cerrar y acción de limpiar (DESIGN.md §8.19) -->
+  <div class="flex items-center justify-between px-5 py-3 border-b border-divisor">
     <div class="flex items-center gap-2">
       <button
         type="button"
         (click)="cerrar()"
-        aria-label="Cerrar panel de filtros"
-        class="w-11 h-11 -ml-2 flex items-center justify-center text-tertiary hover:text-on-surface rounded-full focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+        aria-label="Cerrar"
+        class="w-11 h-11 -ml-2 rounded-full border border-borde flex items-center justify-center text-tinta hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer transition-colors"
         data-testid="btn-cerrar-filtros"
       >
-        <svg
-          class="w-5 h-5 stroke-current fill-none stroke-2"
-          viewBox="0 0 24 24"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+        <app-icono nombre="cerrar" clase="w-4.5 h-4.5 pointer-events-none" />
       </button>
-      <h2 id="sheet-title" class="font-headline-md text-headline-md text-on-surface font-semibold">
-        Filtrar movimientos
+      <h2 id="sheet-title" class="text-headline-md font-bold text-tinta">
+        Filtros
       </h2>
     </div>
     <button
       type="button"
       (click)="limpiar()"
-      class="min-w-[44px] min-h-[44px] px-2 flex items-center justify-end font-body-md text-body-md font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
+      class="min-h-[44px] px-3 flex items-center justify-end text-label-md font-medium text-tinta hover:bg-melocoton-suave rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer transition-colors"
       data-testid="btn-limpiar-filtros-panel"
     >
       Limpiar
     </button>
   </div>
 
-  <!-- Cuerpo del formulario de filtros con desplazamiento y reserva de área segura (DESIGN.md §5, §8) -->
+  <!-- Cuerpo del formulario de filtros con desplazamiento y reserva de área segura (DESIGN.md §8.19, §8.21) -->
   <form
     [formGroup]="form"
     (ngSubmit)="aplicar()"
-    class="px-margin pt-4 pb-6 pb-safe flex flex-col gap-space-lg overflow-y-auto max-h-[72vh]"
+    class="px-5 pt-4 pb-6 pb-safe flex flex-col gap-5 overflow-y-auto max-h-[72vh]"
     data-testid="form-filtros"
   >
-    <!-- Sección 1: Rango de fechas (RF-055) -->
+    <!-- Sección 1: Rango de fechas (RF-055, §8.13, §8.19) -->
     <section class="flex flex-col gap-2">
-      <span class="font-label-md text-label-md font-medium text-tertiary"> Fechas </span>
+      <span class="text-label-sm font-semibold text-texto-2">Fechas</span>
       <div class="grid grid-cols-2 gap-3">
         <!-- Campo Desde -->
         <div class="flex flex-col gap-1">
-          <label for="filtro-desde" class="font-caption text-caption text-tertiary font-medium">
+          <label for="filtro-desde" class="text-caption font-medium text-texto-2">
             Desde
           </label>
-          <div
-            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          >
-            <input
-              id="filtro-desde"
-              type="date"
-              formControlName="desde"
-              class="w-full h-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
-              data-testid="input-filtro-desde"
-            />
-          </div>
+          <app-campo-fecha
+            idCampo="filtro-desde"
+            formControlName="desde"
+            marcador="Desde"
+            data-testid="input-filtro-desde"
+          />
         </div>
 
         <!-- Campo Hasta -->
         <div class="flex flex-col gap-1">
-          <label for="filtro-hasta" class="font-caption text-caption text-tertiary font-medium">
+          <label for="filtro-hasta" class="text-caption font-medium text-texto-2">
             Hasta
           </label>
-          <div
-            class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-3 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          >
-            <input
-              id="filtro-hasta"
-              type="date"
-              formControlName="hasta"
-              class="w-full h-full bg-transparent text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer"
-              data-testid="input-filtro-hasta"
-            />
-          </div>
+          <app-campo-fecha
+            idCampo="filtro-hasta"
+            formControlName="hasta"
+            marcador="Hasta"
+            data-testid="input-filtro-hasta"
+          />
         </div>
       </div>
 
       @if (errorRangoFechas()) {
         <p
-          class="font-caption text-caption text-error font-medium mt-1"
+          class="text-body-sm text-destructivo font-medium mt-1"
           data-testid="error-rango-fechas"
         >
           La fecha desde no puede ser posterior a la fecha hasta
@@ -111,198 +88,107 @@
       }
     </section>
 
-    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, RF-172, T141, T165) -->
-    <section class="flex flex-col gap-4">
+    <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, RF-172, RF-199, §8.13, §11.1) -->
+    <section class="flex flex-col gap-3">
       <!-- Selector Nivel 1: Grupo (RF-055, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n1"
-            class="font-label-md text-label-md font-medium text-on-surface"
+            class="text-label-sm font-semibold text-texto-2"
           >
             {{ DENOMINACIONES[1].nombre }}
           </label>
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption"
           >
             opcional
           </span>
           @if (esDesactivada(catSeleccionadaN1())) {
             <span
-              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption font-medium"
               data-testid="pildora-desactivada-n1"
             >
               Desactivada
             </span>
           }
         </div>
-        <div
-          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-        >
-          <select
-            id="filtro-categoria-n1"
-            [value]="codN1() ?? ''"
-            (change)="alCambiarNivel1($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8"
-            data-testid="select-filtro-n1"
-          >
-            <option value="" [selected]="codN1() === null">{{ DENOMINACIONES[1].todos }}</option>
-            @if (tipo() === null) {
-              <optgroup label="Gastos" data-testid="optgroup-gastos">
-                @for (cat of categoriasN1Gastos(); track cat.codCategoria) {
-                  <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                    {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
-                  </option>
-                }
-              </optgroup>
-              <optgroup label="Ingresos" data-testid="optgroup-ingresos">
-                @for (cat of categoriasN1Ingresos(); track cat.codCategoria) {
-                  <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                    {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
-                  </option>
-                }
-              </optgroup>
-            } @else {
-              @for (cat of categoriasN1(); track cat.codCategoria) {
-                <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN1()">
-                  {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
-                </option>
-              }
-            }
-          </select>
-          <svg
-            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
+        <app-selector
+          idCampo="filtro-categoria-n1"
+          [opciones]="opcionesN1()"
+          [formControl]="controlN1"
+          [marcador]="marcadorN1()"
+          ariaLabel="Grupo"
+          data-testid="select-filtro-n1"
+        />
       </div>
 
-      <!-- Selector Nivel 2: Categoría (RF-063, RF-172, T165, RN-023) -->
+      <!-- Selector Nivel 2: Categoría (RF-063, RF-172, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n2"
-            class="font-label-md text-label-md font-medium text-on-surface"
+            class="text-label-sm font-semibold text-texto-2"
           >
             {{ DENOMINACIONES[2].nombre }}
           </label>
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption"
           >
             opcional
           </span>
           @if (esDesactivada(catSeleccionadaN2())) {
             <span
-              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption font-medium"
               data-testid="pildora-desactivada-n2"
             >
               Desactivada
             </span>
           }
         </div>
-        <div
-          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="!codN1() || categoriasN2().length === 0"
-          [class.pointer-events-none]="!codN1() || categoriasN2().length === 0"
-        >
-          <select
-            id="filtro-categoria-n2"
-            [disabled]="!codN1() || categoriasN2().length === 0"
-            [value]="codN2() ?? ''"
-            (change)="alCambiarNivel2($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-            data-testid="select-filtro-n2"
-          >
-            <option value="" [selected]="codN2() === null">
-              {{
-                !codN1()
-                  ? ('Selecciona primero un ' + DENOMINACIONES[1].nombre.toLowerCase())
-                  : categoriasN2().length === 0
-                    ? ('Sin ' + DENOMINACIONES[2].plural.toLowerCase())
-                    : DENOMINACIONES[2].todos
-              }}
-            </option>
-            @for (cat of categoriasN2(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN2()">
-                {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
-              </option>
-            }
-          </select>
-          <svg
-            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
+        <app-selector
+          idCampo="filtro-categoria-n2"
+          [opciones]="opcionesN2()"
+          [formControl]="controlN2"
+          [marcador]="marcadorN2()"
+          [estaDeshabilitado]="!codN1() || categoriasN2().length === 0"
+          ariaLabel="Categoría"
+          data-testid="select-filtro-n2"
+        />
       </div>
 
-      <!-- Selector Nivel 3: Subcategoría (RF-063, RF-172, T165, RN-023) -->
+      <!-- Selector Nivel 3: Subcategoría (RF-063, RF-172, RN-023) -->
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center gap-2">
           <label
             for="filtro-categoria-n3"
-            class="font-label-md text-label-md font-medium text-on-surface"
+            class="text-label-sm font-semibold text-texto-2"
           >
             {{ DENOMINACIONES[3].nombre }}
           </label>
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-tertiary-fixed-variant font-caption text-caption"
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption"
           >
             opcional
           </span>
           @if (esDesactivada(catSeleccionadaN3())) {
             <span
-              class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-tertiary-fixed-variant font-caption text-caption font-medium"
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-divisor text-texto-2 text-caption font-medium"
               data-testid="pildora-desactivada-n3"
             >
               Desactivada
             </span>
           }
         </div>
-        <div
-          class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border border-outline focus-within:border-[1.5px] focus-within:border-primary transition-all"
-          [class.opacity-45]="!codN2() || categoriasN3().length === 0"
-          [class.pointer-events-none]="!codN2() || categoriasN3().length === 0"
-        >
-          <select
-            id="filtro-categoria-n3"
-            [disabled]="!codN2() || categoriasN3().length === 0"
-            [value]="codN3() ?? ''"
-            (change)="alCambiarNivel3($event)"
-            class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface appearance-none focus:ring-0 cursor-pointer pr-8 disabled:cursor-not-allowed"
-            data-testid="select-filtro-n3"
-          >
-            <option value="" [selected]="codN3() === null">
-              {{
-                !codN2()
-                  ? ('Selecciona primero una ' + DENOMINACIONES[2].nombre.toLowerCase())
-                  : categoriasN3().length === 0
-                    ? ('Sin ' + DENOMINACIONES[3].plural.toLowerCase())
-                    : DENOMINACIONES[3].todos
-              }}
-            </option>
-            @for (cat of categoriasN3(); track cat.codCategoria) {
-              <option [value]="cat.codCategoria" [selected]="cat.codCategoria === codN3()">
-                {{ cat.dscCategoria }}{{ esDesactivada(cat) ? ' (Desactivada)' : '' }}
-              </option>
-            }
-          </select>
-          <svg
-            class="w-5 h-5 stroke-current fill-none stroke-[1.75] text-tertiary pointer-events-none absolute right-3"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
+        <app-selector
+          idCampo="filtro-categoria-n3"
+          [opciones]="opcionesN3()"
+          [formControl]="controlN3"
+          [marcador]="marcadorN3()"
+          [estaDeshabilitado]="!codN2() || categoriasN3().length === 0"
+          ariaLabel="Subcategoría"
+          data-testid="select-filtro-n3"
+        />
       </div>
     </section>
 
@@ -311,7 +197,7 @@
       <button
         type="submit"
         [disabled]="errorRangoFechas()"
-        class="w-full min-h-[48px] rounded-xl bg-primary text-on-primary font-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45 disabled:cursor-not-allowed"
+        class="w-full min-h-[48px] rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-tinta/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         data-testid="btn-aplicar-filtros"
       >
         Aplicar filtros

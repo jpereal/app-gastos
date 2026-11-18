@@ -222,7 +222,7 @@ dentro.
   `features/movimientos/dashboard/` · Req: RF-037, RF-177, RF-178 · Dep: T249, T251
   ✓ Botón de alta con su menú de dos píldoras y botón de volver arriba según §8.7; **móvil:** fijos a la pantalla y volver arriba lleva al inicio de la página; **escritorio:** dentro de la tarjeta de la lista, volver arriba aparece al dejar de ver los primeros movimientos y lleva la lista a su principio; en las dos, sin recargar ni alterar búsqueda, filtros o bloques; pruebas en las dos vistas
 
-- [ ] **T253** [P] · Filtros con los controles propios
+- [x] **T253** [P] · Filtros con los controles propios
   `features/movimientos/filtros/` · Req: RF-055, RF-063, RF-199 · Dep: T238, T239, T249
   ✓ Hoja en móvil y diálogo centrado en escritorio (§8.19); rango de fechas con `CampoFecha` y niveles de categoría con `Selector`; **ningún `<select>` ni `<input type="date">` nativo**; textos de §11.1; las pruebas de filtros existentes pasan
 
