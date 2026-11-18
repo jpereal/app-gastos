@@ -289,6 +289,20 @@
     z-index: 80;
   }
 
+  /* Oculta la cabecera fija heredada de las pantallas cuando se abren dentro de app-ventana (D-41, T242) */
+  app-ventana header.fixed {
+    display: none !important;
+  }
+
+  app-ventana main {
+    padding-top: 0 !important;
+    min-height: auto !important;
+  }
+
+  app-ventana .min-h-screen {
+    min-height: auto !important;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .animate-fundido-150 {
       animation: fundido-entrada 150ms ease-out;

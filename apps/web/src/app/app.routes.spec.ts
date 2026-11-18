@@ -1,10 +1,24 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
+
+import type { UsuarioPerfil } from '@gastos/shared';
 
 import { App } from './app.component';
 import { routes } from './app.routes';
+import { AuthService } from './core/auth/auth.service';
+import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
+
+const PERFIL_PRUEBA: UsuarioPerfil = {
+  email: 'ana@ejemplo.es',
+  nombre: 'Ana',
+  apellidos: 'García',
+  codPais: 'ESP',
+  codMoneda: 'EUR',
+  fechaRegistro: '2026-03-01',
+};
 
 describe('Rutas de acceso (T051)', () => {
   beforeEach(async () => {
@@ -54,24 +68,181 @@ describe('Rutas de acceso (T051)', () => {
     expect(router.url).toBe('/');
   });
 
-  it('declara la ruta movimientos/:codPublico protegida por sesionGuard (C2, T080, RF-136)', () => {
-    const rutaDetalle = routes.find((r) => r.path === 'movimientos/:codPublico');
+  it('declara la ruta movimientos/:codPublico como hija protegida por sesionGuard (C2, T080, T242, RF-136, RF-194)', () => {
+    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    expect(rutaDiseno).toBeDefined();
+    expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);
+
+    const rutaDetalle = rutaDiseno?.children?.find((r) => r.path === 'movimientos/:codPublico');
     expect(rutaDetalle).toBeDefined();
-    expect(rutaDetalle?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaDetalle?.loadComponent).toBe('function');
   });
 
-  it('declara la ruta movimientos/:codPublico/editar protegida por sesionGuard (T204, RF-180)', () => {
-    const rutaEdicion = routes.find((r) => r.path === 'movimientos/:codPublico/editar');
+  it('declara la ruta movimientos/:codPublico/editar como hija protegida por sesionGuard (T204, T242, RF-180, RF-194)', () => {
+    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaEdicion = rutaDiseno?.children?.find((r) => r.path === 'movimientos/:codPublico/editar');
     expect(rutaEdicion).toBeDefined();
-    expect(rutaEdicion?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaEdicion?.loadComponent).toBe('function');
   });
 
-  it('declara la ruta categorias con carga perezosa y protegida por sesionGuard (T166, RF-035)', () => {
-    const rutaCategorias = routes.find((r) => r.path === 'categorias');
+  it('declara la ruta categorias con carga perezosa como hija protegida por sesionGuard (T166, T242, RF-035, RF-197)', () => {
+    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaCategorias = rutaDiseno?.children?.find((r) => r.path === 'categorias');
     expect(rutaCategorias).toBeDefined();
-    expect(rutaCategorias?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaCategorias?.loadComponent).toBe('function');
+  });
+});
+
+describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-41)', () => {
+  let router: Router;
+  let authService: AuthService;
+  let httpMock: HttpTestingController;
+
+  function responderPeticionesPendientes(): void {
+    const peticiones = httpMock.match(() => true);
+    for (const req of peticiones) {
+      if (req.request.url.includes('/resumen')) {
+        req.flush({ codMoneda: 'EUR', periodos: [] });
+      } else if (req.request.url.includes('/paises')) {
+        req.flush([]);
+      } else if (req.request.url.includes('/monedas')) {
+        req.flush([]);
+      } else if (req.request.url.includes('/categorias')) {
+        req.flush([]);
+      } else if (req.request.url.includes('/usuarios/me') || req.request.url.includes('/perfil')) {
+        req.flush(PERFIL_PRUEBA);
+      } else if (req.request.url.includes('/movimientos')) {
+        req.flush({ datos: [], siguienteCursor: null });
+      } else {
+        req.flush({});
+      }
+    }
+  }
+
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    authService = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+    authService.establecerUsuario(PERFIL_PRUEBA);
+  });
+
+  afterEach(() => {
+    responderPeticionesPendientes();
+    httpMock.verify();
+  });
+
+  it('cumple el árbol de rutas de plan.md §2.3 con todas las ventanas hijas', () => {
+    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    expect(rutaDiseno).toBeDefined();
+    expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);
+    expect(typeof rutaDiseno?.loadComponent).toBe('function');
+
+    const pathsHijos = (rutaDiseno?.children ?? []).map((c) => c.path);
+    expect(pathsHijos).toContain('movimientos');
+    expect(pathsHijos).toContain('movimientos/nuevo');
+    expect(pathsHijos).toContain('movimientos/:codPublico/editar');
+    expect(pathsHijos).toContain('movimientos/:codPublico');
+    expect(pathsHijos).toContain('perfil');
+    expect(pathsHijos).toContain('categorias');
+    expect(pathsHijos).toContain('categorias/nueva');
+  });
+
+  it('la pantalla principal no se destruye al abrir o cerrar una ventana (RF-193, RF-194)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+
+    expect(router.url).toBe('/movimientos');
+    expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
+
+    const spyDestroy = vi.spyOn(DashboardComponent.prototype, 'ngOnDestroy');
+
+    // Abre la ventana de alta
+    await router.navigateByUrl('/movimientos/nuevo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+
+    expect(router.url).toBe('/movimientos/nuevo');
+    expect(spyDestroy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-ventana')).toBeTruthy();
+
+    // Cierra la ventana volviendo a /movimientos
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+
+    expect(router.url).toBe('/movimientos');
+    expect(spyDestroy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
+  });
+
+  it('abrir directamente una dirección muestra la pantalla principal con la ventana encima (RF-194, RF-197)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/perfil');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/perfil');
+    // La pantalla principal sigue detrás
+    expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    // La ventana modal está encima
+    const ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana).toBeTruthy();
+    expect(ventana.textContent).toContain('Mi perfil');
+  });
+
+  it('el control de cerrar de la ventana navega a /movimientos (RF-194)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/categorias');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/categorias');
+    const ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana).toBeTruthy();
+
+    const btnCerrar = ventana.querySelector('button[aria-label="Cerrar"]') as HTMLButtonElement;
+    expect(btnCerrar).toBeTruthy();
+
+    btnCerrar.click();
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/movimientos');
+    expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
+  });
+
+  it('en categorias/nueva el control de volver navega a /categorias (RF-198)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/categorias/nueva');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/categorias/nueva');
+    const ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana).toBeTruthy();
+
+    const btnVolver = ventana.querySelector(
+      'button[aria-label="Volver a Mis categorías"]',
+    ) as HTMLButtonElement;
+    expect(btnVolver).toBeTruthy();
+
+    btnVolver.click();
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/categorias');
   });
 });

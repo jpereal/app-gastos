@@ -3,7 +3,9 @@ import { Routes } from '@angular/router';
 import { sesionGuard } from './core/auth/sesion.guard';
 
 /**
- * Definición de rutas de la aplicación con carga perezosa por feature (T051, T057, T129, RF-001 a RF-004, RF-136).
+ * Definición de rutas de la aplicación con ruta de diseño para ventanas (T051, T057, T129, T242, RF-193, RF-194, RF-197, RF-198, D-41).
+ * La pantalla principal (DashboardComponent) actúa como ruta de diseño sin path propio bajo sesionGuard,
+ * y hospeda como ventanas modales sus rutas hijas (alta, detalle, edición, perfil, categorías).
  */
 export const routes: Routes = [
   {
@@ -22,54 +24,69 @@ export const routes: Routes = [
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
   },
   {
-    path: 'movimientos',
+    path: '',
     canActivate: [sesionGuard],
     loadComponent: () =>
-      import('./features/movimientos/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-  },
-  {
-    path: 'movimientos/nuevo',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/movimientos/formulario/formulario.component').then(
-        (m) => m.FormularioComponent,
+      import('./features/movimientos/dashboard/dashboard.component').then(
+        (m) => m.DashboardComponent,
       ),
-  },
-  {
-    path: 'movimientos/:codPublico/editar',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/movimientos/formulario/formulario.component').then(
-        (m) => m.FormularioComponent,
-      ),
-  },
-  {
-    path: 'movimientos/:codPublico',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/movimientos/formulario/formulario.component').then(
-        (m) => m.FormularioComponent,
-      ),
-  },
-  {
-    path: 'perfil',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
-  },
-  {
-    path: 'categorias',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import('./features/categorias/categorias.component').then((m) => m.CategoriasComponent),
-  },
-  {
-    path: 'categorias/nueva',
-    canActivate: [sesionGuard],
-    loadComponent: () =>
-      import(
-        './features/categorias/formulario/categoria-formulario.component'
-      ).then((m) => m.CategoriaFormularioComponent),
+    children: [
+      {
+        path: 'movimientos',
+        children: [],
+      },
+      {
+        path: 'movimientos/nuevo',
+        data: { ventana: true, ancho: 'normal' },
+        loadComponent: () =>
+          import('./features/movimientos/formulario/formulario.component').then(
+            (m) => m.FormularioComponent,
+          ),
+      },
+      {
+        path: 'movimientos/:codPublico/editar',
+        data: { ventana: true, ancho: 'normal' },
+        loadComponent: () =>
+          import('./features/movimientos/formulario/formulario.component').then(
+            (m) => m.FormularioComponent,
+          ),
+      },
+      {
+        path: 'movimientos/:codPublico',
+        data: { ventana: true, ancho: 'normal' },
+        loadComponent: () =>
+          import('./features/movimientos/formulario/formulario.component').then(
+            (m) => m.FormularioComponent,
+          ),
+      },
+      {
+        path: 'perfil',
+        data: { ventana: true, ancho: 'normal' },
+        loadComponent: () =>
+          import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
+      },
+      {
+        path: 'categorias',
+        data: { ventana: true, ancho: 'ancho' },
+        loadComponent: () =>
+          import('./features/categorias/categorias.component').then(
+            (m) => m.CategoriasComponent,
+          ),
+      },
+      {
+        path: 'categorias/nueva',
+        data: {
+          ventana: true,
+          ancho: 'ancho',
+          mostrarVolver: true,
+          textoVolver: 'Volver a Mis categorías',
+        },
+        loadComponent: () =>
+          import(
+            './features/categorias/formulario/categoria-formulario.component'
+          ).then((m) => m.CategoriaFormularioComponent),
+      },
+    ],
   },
   {
     path: '**',

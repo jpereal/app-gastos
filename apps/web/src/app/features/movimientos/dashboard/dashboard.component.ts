@@ -3,16 +3,20 @@ import {
   computed,
   HostListener,
   inject,
+  OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import type { TipoMovimiento } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
+import { VentanaComponent } from '../../../shared/ventana/ventana.component';
 import { MovimientosStore } from '../movimientos.store';
 import { ListaComponent } from '../lista/lista.component';
 
@@ -27,7 +31,7 @@ import { ListaComponent } from '../lista/lista.component';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ImportePipe, ListaComponent],
+  imports: [ImportePipe, ListaComponent, RouterOutlet, VentanaComponent],
   template: `
     <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
       <!-- Cabecera fija minimalista sin segundo avatar redundante (DESIGN.md §8) -->
@@ -349,13 +353,101 @@ import { ListaComponent } from '../lista/lista.component';
           </svg>
         </button>
       </aside>
+
+      <!-- Salida de ventanas sobre la pantalla principal (RF-193, RF-194, RF-197, RF-198, D-41, T242) -->
+      @if (rutaVentana()) {
+        <app-ventana
+          [titulo]="tituloVentana()"
+          [ancho]="anchoVentana()"
+          [mostrarVolver]="mostrarVolverVentana()"
+          [textoVolver]="textoVolverVentana()"
+          [focoEnPrimerCampo]="focoEnPrimerCampoVentana()"
+          (cerrar)="cerrarVentana()"
+          (volver)="volverVentana()"
+          data-testid="ventana-modal"
+        >
+          <router-outlet (activate)="alActivarVentana($event)" (deactivate)="alDesactivarVentana()" />
+        </app-ventana>
+      } @else {
+        <router-outlet (activate)="alActivarVentana($event)" (deactivate)="alDesactivarVentana()" />
+      }
     </div>
   `,
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly movimientosStore = inject(MovimientosStore);
   private readonly router = inject(Router);
+
+  private readonly urlActual = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly componenteActivo = signal<any>(null);
+
+  readonly rutaVentana = computed<boolean>(() => {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return (
+      url.startsWith('/movimientos/') ||
+      url.startsWith('/perfil') ||
+      url.startsWith('/categorias')
+    );
+  });
+
+  readonly tituloVentana = computed<string>(() => {
+    const comp = this.componenteActivo();
+    if (comp && typeof comp.titulo === 'function') {
+      const t = comp.titulo();
+      if (t) return t;
+    }
+    const fullUrl = this.urlActual() || this.router.url || '';
+    const url = fullUrl.split('?')[0];
+    const params = fullUrl.split('?')[1] ?? '';
+
+    if (url === '/categorias/nueva') {
+      return 'Nueva categoría';
+    }
+    if (url.startsWith('/categorias')) {
+      return 'Mis categorías';
+    }
+    if (url.startsWith('/perfil')) {
+      return 'Mi perfil';
+    }
+    if (url === '/movimientos/nuevo') {
+      const esIngreso = params.includes('tipo=ingreso');
+      return esIngreso ? 'Nuevo ingreso' : 'Nuevo gasto';
+    }
+    if (url.endsWith('/editar')) {
+      return 'Editar movimiento';
+    }
+    if (url.startsWith('/movimientos/')) {
+      return 'Detalle de movimiento';
+    }
+    return '';
+  });
+
+  readonly anchoVentana = computed<'normal' | 'ancho'>(() => {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return url.startsWith('/categorias') ? 'ancho' : 'normal';
+  });
+
+  readonly mostrarVolverVentana = computed<boolean>(() => {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return url === '/categorias/nueva';
+  });
+
+  readonly textoVolverVentana = computed<string>(() => {
+    return 'Volver a Mis categorías';
+  });
+
+  readonly focoEnPrimerCampoVentana = computed<boolean>(() => {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return url === '/movimientos/nuevo' || url === '/categorias/nueva';
+  });
 
   readonly menuPerfilAbierto = signal<boolean>(false);
   readonly menuAltaAbierto = signal<boolean>(false);
@@ -387,14 +479,35 @@ export class DashboardComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.rutaVentana()) {
+      return;
+    }
     this.cerrarMenuAlta();
     this.cerrarMenuPerfil();
+  }
+
+  alActivarVentana(componente: unknown): void {
+    this.componenteActivo.set(componente);
+  }
+
+  alDesactivarVentana(): void {
+    this.componenteActivo.set(null);
+  }
+
+  cerrarVentana(): void {
+    void this.router.navigate(['/movimientos']);
+  }
+
+  volverVentana(): void {
+    void this.router.navigate(['/categorias']);
   }
 
   ngOnInit(): void {
     void this.movimientosStore.cargarResumen();
     void this.movimientosStore.cargarPrimerBloque();
   }
+
+  ngOnDestroy(): void {}
 
   alternarMenuPerfil(): void {
     this.cerrarMenuAlta();
