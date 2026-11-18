@@ -305,7 +305,8 @@ function esRutaVentana(url: string): boolean {
           </div>
         }
 
-        <!-- Paneles principales: en móvil uno u otro según selector; en escritorio ambos en 2 columnas (1,15 : 1) -->
+        <!-- Paneles principales: en móvil uno u otro según selector; en escritorio ambos en 2 columnas (1,15 : 1 según DESIGN.md §5.3) -->
+        <!-- Proporción 1,15 : 1 entre columnas de lista y análisis según especificación DESIGN.md §5.3 -->
         <div class="flex-1 flex flex-col lg:min-h-0 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden">
           <!-- Columna izquierda / Panel de movimientos (RF-191) -->
           <section
@@ -334,7 +335,7 @@ function esRutaVentana(url: string): boolean {
             <!-- Botones flotantes: fijos a la pantalla en móvil (a 20 px) y dentro de la tarjeta de la lista en escritorio (a 18 px) (DESIGN.md §8.7, RF-037, RF-177, RF-178, RF-190, RF-191) -->
             @if (vistaService.esEscritorio() || pestanaMovil() === 'movimientos') {
               <aside
-                class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-[18px] lg:bottom-[18px] z-40 flex flex-col items-end"
+                class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-4.5 lg:bottom-4.5 z-40 flex flex-col items-end"
               >
                 <!-- Botón de volver arriba (DESIGN.md §8.7, RF-177, RF-178) -->
                 @if (mostrarBotonVolverArriba()) {
@@ -361,7 +362,7 @@ function esRutaVentana(url: string): boolean {
                       type="button"
                       (click)="irAAlta('ingreso')"
                       role="menuitem"
-                      class="min-h-[44px] h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                       data-testid="btn-alta-ingreso"
                     >
                       <app-icono nombre="ingreso" clase="size-4 text-ingreso shrink-0" class="text-ingreso" />
@@ -373,7 +374,7 @@ function esRutaVentana(url: string): boolean {
                       type="button"
                       (click)="irAAlta('gasto')"
                       role="menuitem"
-                      class="min-h-[44px] h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                       data-testid="btn-alta-gasto"
                     >
                       <app-icono nombre="gasto" clase="size-4 text-gasto shrink-0" class="text-gasto" />
@@ -393,9 +394,9 @@ function esRutaVentana(url: string): boolean {
                   data-testid="btn-fab-alta"
                 >
                   @if (menuAltaAbierto()) {
-                    <app-icono nombre="cerrar" clase="size-[26px] text-sobre-tinta" />
+                    <app-icono nombre="cerrar" clase="size-6.5 text-sobre-tinta" />
                   } @else {
-                    <app-icono nombre="anadir" clase="size-[26px] text-sobre-tinta" />
+                    <app-icono nombre="anadir" clase="size-6.5 text-sobre-tinta" />
                   }
                 </button>
               </aside>

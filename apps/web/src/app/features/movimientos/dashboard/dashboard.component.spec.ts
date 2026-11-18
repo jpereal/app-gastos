@@ -559,13 +559,13 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
       expect(btnIngreso).toBeTruthy();
       expect(btnIngreso.tagName).toBe('BUTTON');
-      expect(btnIngreso.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnIngreso.classList.contains('min-h-11')).toBe(true);
       expect(btnIngreso.textContent?.trim()).toContain('Ingreso');
       expect(btnIngreso.querySelector('app-icono, svg')?.classList.contains('text-ingreso')).toBe(true);
 
       expect(btnGasto).toBeTruthy();
       expect(btnGasto.tagName).toBe('BUTTON');
-      expect(btnGasto.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnGasto.classList.contains('min-h-11')).toBe(true);
       expect(btnGasto.textContent?.trim()).toContain('Gasto');
       expect(btnGasto.querySelector('app-icono, svg')?.classList.contains('text-gasto')).toBe(true);
 
@@ -801,8 +801,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const aside = fabBtn?.closest('aside');
       expect(aside).toBeTruthy();
       expect(aside?.classList.contains('lg:absolute')).toBe(true);
-      expect(aside?.classList.contains('lg:right-[18px]')).toBe(true);
-      expect(aside?.classList.contains('lg:bottom-[18px]')).toBe(true);
+      expect(aside?.classList.contains('lg:right-4.5')).toBe(true);
+      expect(aside?.classList.contains('lg:bottom-4.5')).toBe(true);
 
       mockEsEscritorio.set(false);
     });
