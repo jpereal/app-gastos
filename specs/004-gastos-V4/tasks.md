@@ -91,9 +91,15 @@ Después, lo que usan todas las pantallas.
   ✓ Los colores, tipografías, radios y espacios de la cabecera de `DESIGN.md` se declaran con `@theme` y generan sus utilidades (`bg-lienzo`, `text-tinta`, `rounded-xl`, `text-label-md`…), comprobado en el CSS generado; los tokens heredados siguen funcionando; el script de comprobación lista los usos de tokens heredados en `apps/web/src` y su total, y con la opción estricta termina con error si hay alguno; el total de partida queda anotado debajo de esta tarea
   - *Evidencia T228:*
     - Tokens declarados con `@theme` en `apps/web/src/styles.css`: colores (`lienzo`, `tarjeta`, `tinta`, `sobre-tinta`, `texto-2`, `borde`, `divisor`, `melocoton`, `melocoton-suave`, `ingreso`, `gasto`, `destructivo`, `destructivo-suave`, `velo`), tipografías (`display-xl` a `display-md`, `headline-md`, `headline-sm`, `body-lg` a `body-sm`, `label-md`, `label-sm`, `caption`, `numeric-hero`, `numeric-lg`, `numeric-md`), radios (`sm`, `md`, `lg`, `xl`, `ventana`, `hoja`, `full`), espacios (`space-xs` a `space-xl`, `margen-movil`, `margen-escritorio`) y sombras (`flotante`, `flotante-suave`, `menu`, `ventana`, `hoja`).
-    - Convivencia: los tokens heredados siguen activos vía `@config "../tailwind.config.js"`.
+    - Convivencia y colisión de nombres: los tokens heredados que no colisionan en nombre siguen activos vía `@config "../tailwind.config.js"`. En los nombres compartidos, `@theme` prevalece según la precedencia de Tailwind 4, adoptando los valores de `DESIGN.md` 3.0.0:
+      - `rounded-xl` pasa de 12 px (0.75rem) a 18 px (`--radius-xl`) y `rounded-lg` de 8 px (0.5rem) a 14 px (`--radius-lg`).
+      - `text-body-lg` pasa de 17 px a 16 px (`--text-body-lg`).
+      - `text-display-lg` pasa de 34/42/600 a 34/40/700 (`--text-display-lg`).
+      - `text-numeric-hero` pasa de 32 px a 34 px (`--text-numeric-hero`).
+      - `text-label-md` y `text-caption` pasan de peso 500 a 600 (`--text-label-md`, `--text-caption`).
+      Estas diferencias en las pantallas no migradas se aceptan formalmente por diseño para alinear la escala visual con `DESIGN.md` desde la base, hasta la migración integral de cada pantalla en las fases 21 a 25.
     - Script de comprobación implementado en `scripts/comprobar-tokens.mjs` y `scripts/comprobar-tokens.sh`.
-    - Total de partida de usos heredados en `apps/web/src`: 764 usos en 37 ficheros (con `--estricto` finaliza con código 1).
+    - Total de partida de usos heredados en `apps/web/src`: 1046 usos en 38 ficheros (incluye familias por token `font-*`, `border-outline`, `p-margin`/`px-margin`, opacidades y sombras heredadas; con `--estricto` finaliza con código 1).
 
 - [ ] **T229** [P] · Plus Jakarta Sans servida por la aplicación
   `apps/web/public/fuentes/`, `apps/web/src/styles.css`, `apps/web/src/index.html` · Req: — (D-38, DP-78) · Dep: T228
