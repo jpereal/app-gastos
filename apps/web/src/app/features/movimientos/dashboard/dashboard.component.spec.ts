@@ -492,6 +492,43 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     });
   });
 
+  describe('T250 · Análisis de movimientos (RF-189, DESIGN.md §8.6)', () => {
+    it('muestra la sección Análisis de movimientos con dos huecos para gráficos no enfocables', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const panelAnalisis = el.querySelector('[data-testid="panel-analisis"]');
+      expect(panelAnalisis).not.toBeNull();
+
+      const titulo = panelAnalisis?.querySelector('h2');
+      expect(titulo?.textContent?.trim()).toBe('Análisis de movimientos');
+
+      const hueco1 = panelAnalisis?.querySelector('[data-testid="hueco-grafico-1"]');
+      const hueco2 = panelAnalisis?.querySelector('[data-testid="hueco-grafico-2"]');
+      expect(hueco1).not.toBeNull();
+      expect(hueco2).not.toBeNull();
+
+      // Textos de los huecos según DESIGN.md §8.6
+      expect(hueco1?.textContent).toContain('Aquí irá un gráfico');
+      expect(hueco1?.textContent).toContain('Llegará en una próxima versión.');
+      expect(hueco2?.textContent).toContain('Aquí irá un gráfico');
+      expect(hueco2?.textContent).toContain('Llegará en una próxima versión.');
+
+      // Iconos de gráfico de barras presentes
+      expect(hueco1?.querySelector('app-icono svg')).not.toBeNull();
+      expect(hueco2?.querySelector('app-icono svg')).not.toBeNull();
+
+      // No reciben el foco ni son interactivos (DESIGN.md §8.6)
+      expect(hueco1?.getAttribute('tabindex')).toBeNull();
+      expect(hueco2?.getAttribute('tabindex')).toBeNull();
+
+      // Sin datos de la persona ni inventados (RF-189)
+      expect(hueco1?.textContent).not.toMatch(/[0-9]+([.,][0-9]{2})?\s*€/);
+      expect(hueco2?.textContent).not.toMatch(/[0-9]+([.,][0-9]{2})?\s*€/);
+    });
+  });
+
   describe('T142 · Botón de alta con dos opciones (DESIGN.md §12.7, RF-034, RF-037, CE-002)', () => {
     it('el FAB inicialmente cerrado muestra icono + y no muestra el menú desplegado', () => {
       const el = fixture.nativeElement as HTMLElement;
