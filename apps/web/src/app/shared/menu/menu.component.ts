@@ -171,7 +171,7 @@ export class MenuComponent {
       case 'Escape':
         evento.preventDefault();
         evento.stopPropagation();
-        (evento as any)._escapeTratado = true;
+        (evento as unknown as { _escapeTratado?: boolean })._escapeTratado = true;
         this.cerrar(true);
         break;
       case 'Tab':
