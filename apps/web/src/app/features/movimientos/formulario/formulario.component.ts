@@ -536,6 +536,7 @@ export class FormularioComponent implements OnInit {
         return this.tipoMovimiento() === 'ingreso' ? 'Editar ingreso' : 'Editar gasto';
     }
   });
+  readonly titulo = this.tituloVista;
 
   readonly form: FormGroup = this.fb.group({
     importe: new FormControl<string>('', {
@@ -572,10 +573,12 @@ export class FormularioComponent implements OnInit {
   ngOnInit(): void {
     void this.catalogosService.cargarCatalogos();
 
-    const tipoParam = this.route.snapshot.queryParamMap?.get('tipo');
-    if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
-      this.tipoMovimiento.set(tipoParam);
-    }
+    this.route.queryParamMap.subscribe((params) => {
+      const tipoParam = params.get('tipo');
+      if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
+        this.tipoMovimiento.set(tipoParam);
+      }
+    });
 
     const esRutaEdicion =
       this.route.snapshot.routeConfig?.path?.endsWith('/editar') === true ||

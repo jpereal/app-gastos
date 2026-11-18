@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 
-import type { UsuarioPerfil } from '@gastos/shared';
+import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 import { App } from './app.component';
 import { routes } from './app.routes';
@@ -18,6 +18,50 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   codPais: 'ESP',
   codMoneda: 'EUR',
   fechaRegistro: '2026-03-01',
+};
+
+const MOVIMIENTO_GASTO_PRUEBA: Movimiento = {
+  codPublico: '11111111-1111-1111-1111-111111111111',
+  tipoMovimiento: 'gasto',
+  valueMovimiento: '45.50',
+  codMoneda: 'EUR',
+  dscMovimiento: 'Compra supermercado',
+  fechaMovimiento: '2026-03-10',
+  codCategoria: 101,
+  categoria: {
+    codN1: 1,
+    dscN1: 'Hogar',
+    codN2: 101,
+    dscN2: 'Alimentación',
+    codN3: null,
+    dscN3: null,
+    codIcono: 1,
+    activa: true,
+  },
+  createdAt: '2026-03-10T10:00:00.000Z',
+  updatedAt: '2026-03-10T10:00:00.000Z',
+};
+
+const MOVIMIENTO_INGRESO_PRUEBA: Movimiento = {
+  codPublico: '22222222-2222-2222-2222-222222222222',
+  tipoMovimiento: 'ingreso',
+  valueMovimiento: '1200.00',
+  codMoneda: 'EUR',
+  dscMovimiento: 'Nómina marzo',
+  fechaMovimiento: '2026-03-01',
+  codCategoria: 201,
+  categoria: {
+    codN1: 2,
+    dscN1: 'Ingresos del trabajo',
+    codN2: 201,
+    dscN2: 'Nómina',
+    codN3: null,
+    dscN3: null,
+    codIcono: 2,
+    activa: true,
+  },
+  createdAt: '2026-03-01T10:00:00.000Z',
+  updatedAt: '2026-03-01T10:00:00.000Z',
 };
 
 describe('Rutas de acceso (T051)', () => {
@@ -111,6 +155,10 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
         req.flush([]);
       } else if (req.request.url.includes('/usuarios/me') || req.request.url.includes('/perfil')) {
         req.flush(PERFIL_PRUEBA);
+      } else if (req.request.url.includes('11111111')) {
+        req.flush(MOVIMIENTO_GASTO_PRUEBA);
+      } else if (req.request.url.includes('22222222')) {
+        req.flush(MOVIMIENTO_INGRESO_PRUEBA);
       } else if (req.request.url.includes('/movimientos')) {
         req.flush({ datos: [], siguienteCursor: null });
       } else {
@@ -244,5 +292,61 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     await fixture.whenStable();
 
     expect(router.url).toBe('/categorias');
+  });
+
+  it('la ventana de movimiento muestra el título exacto según DESIGN.md §9.2 (alta, detalle y edición de gasto e ingreso)', async () => {
+    const fixture = TestBed.createComponent(App);
+
+    // 1. Alta de gasto (DESIGN.md §9.2: «Nuevo gasto»)
+    await router.navigateByUrl('/movimientos/nuevo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    let ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Nuevo gasto');
+
+    // 2. Alta de ingreso (DESIGN.md §9.2: «Nuevo ingreso»)
+    await router.navigateByUrl('/movimientos/nuevo?tipo=ingreso');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Nuevo ingreso');
+
+    // 3. Detalle de gasto (DESIGN.md §9.2: «Detalle de gasto»)
+    await router.navigateByUrl('/movimientos/11111111-1111-1111-1111-111111111111');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await new Promise((r) => setTimeout(r, 50));
+    await fixture.whenStable();
+    ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Detalle de gasto');
+
+    // 4. Edición de gasto (DESIGN.md §9.2: «Editar gasto»)
+    await router.navigateByUrl('/movimientos/11111111-1111-1111-1111-111111111111/editar');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await new Promise((r) => setTimeout(r, 50));
+    await fixture.whenStable();
+    ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Editar gasto');
+
+    // 5. Detalle de ingreso (DESIGN.md §9.2: «Detalle de ingreso»)
+    await router.navigateByUrl('/movimientos/22222222-2222-2222-2222-222222222222');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await new Promise((r) => setTimeout(r, 50));
+    await fixture.whenStable();
+    ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Detalle de ingreso');
+
+    // 6. Edición de ingreso (DESIGN.md §9.2: «Editar ingreso»)
+    await router.navigateByUrl('/movimientos/22222222-2222-2222-2222-222222222222/editar');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await new Promise((r) => setTimeout(r, 50));
+    await fixture.whenStable();
+    ventana = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventana?.textContent).toContain('Editar ingreso');
   });
 });

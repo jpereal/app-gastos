@@ -8,7 +8,13 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+  RoutesRecognized,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import type { TipoMovimiento } from '@gastos/shared';
@@ -368,8 +374,6 @@ import { ListaComponent } from '../lista/lista.component';
         >
           <router-outlet (activate)="alActivarVentana($event)" (deactivate)="alDesactivarVentana()" />
         </app-ventana>
-      } @else {
-        <router-outlet (activate)="alActivarVentana($event)" (deactivate)="alDesactivarVentana()" />
       }
     </div>
   `,
@@ -381,8 +385,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private readonly urlActual = toSignal(
     this.router.events.pipe(
-      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects),
+      filter(
+        (e): e is NavigationEnd | RoutesRecognized | NavigationCancel =>
+          e instanceof NavigationEnd ||
+          e instanceof RoutesRecognized ||
+          e instanceof NavigationCancel,
+      ),
+      map((e) => {
+        if (e instanceof NavigationCancel) return this.router.url;
+        if (e instanceof RoutesRecognized) return e.url;
+        return e.urlAfterRedirects;
+      }),
     ),
     { initialValue: this.router.url },
   );
@@ -399,10 +412,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly tituloVentana = computed<string>(() => {
-    const comp = this.componenteActivo() as { titulo?: () => string } | null;
-    if (comp && typeof comp.titulo === 'function') {
-      const t = comp.titulo();
-      if (t) return t;
+    const comp = this.componenteActivo() as {
+      titulo?: () => string;
+      tituloVista?: () => string;
+    } | null;
+    if (comp) {
+      if (typeof comp.titulo === 'function') {
+        const t = comp.titulo();
+        if (t) return t;
+      }
+      if (typeof comp.tituloVista === 'function') {
+        const t = comp.tituloVista();
+        if (t) return t;
+      }
     }
     const fullUrl = this.urlActual() || this.router.url || '';
     const url = fullUrl.split('?')[0];
@@ -420,12 +442,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (url === '/movimientos/nuevo') {
       const esIngreso = params.includes('tipo=ingreso');
       return esIngreso ? 'Nuevo ingreso' : 'Nuevo gasto';
-    }
-    if (url.endsWith('/editar')) {
-      return 'Editar movimiento';
-    }
-    if (url.startsWith('/movimientos/')) {
-      return 'Detalle de movimiento';
     }
     return '';
   });
