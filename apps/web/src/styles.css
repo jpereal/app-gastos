@@ -243,37 +243,6 @@
     outline-offset: 2px;
   }
 
-  .desplazamiento-fino,
-  .scroll-fino,
-  .scroll,
-  .v-cuerpo {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-borde, #7F8E92) transparent;
-  }
-
-  .desplazamiento-fino::-webkit-scrollbar,
-  .scroll-fino::-webkit-scrollbar,
-  .scroll::-webkit-scrollbar,
-  .v-cuerpo::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  .desplazamiento-fino::-webkit-scrollbar-thumb,
-  .scroll-fino::-webkit-scrollbar-thumb,
-  .scroll::-webkit-scrollbar-thumb,
-  .v-cuerpo::-webkit-scrollbar-thumb {
-    background-color: var(--color-borde, #7F8E92);
-    border-radius: var(--radius-full, 9999px);
-  }
-
-  .desplazamiento-fino::-webkit-scrollbar-track,
-  .scroll-fino::-webkit-scrollbar-track,
-  .scroll::-webkit-scrollbar-track,
-  .v-cuerpo::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .animate-fundido-150 {
       animation: fundido-entrada 150ms ease-out;
