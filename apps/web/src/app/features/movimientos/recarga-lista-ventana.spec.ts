@@ -138,8 +138,12 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
   });
 
   describe('Caso A: Cerrar sin guardar mantiene la lista, los filtros y la pantalla principal intactos (RF-193)', () => {
-    it('tras cerrar la ventana de alta sin guardar, los filtros aplicados y los movimientos cargados permanecen inalterados', async () => {
-      // 1. Aplicar filtros en la lista de la pantalla principal
+    it('tras cerrar la ventana de alta sin guardar, los filtros aplicados, los movimientos cargados y el desplazamiento permanecen inalterados', async () => {
+      // 1. Aplicar filtros en la lista de la pantalla principal y fijar desplazamiento inicial
+      Object.defineProperty(window, 'scrollY', { value: 900, writable: true, configurable: true });
+      const scrollAntes = window.scrollY;
+      const overflowAntes = document.body.style.overflow;
+
       const promesaFiltros = store.establecerFiltros({
         tipo: 'gasto',
         busqueda: 'amigos',
@@ -165,6 +169,7 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
 
       expect(fixture.nativeElement.querySelector('app-ventana')).toBeTruthy();
       expect(spyDashboardDestroy).not.toHaveBeenCalled();
+      expect(document.body.style.overflow).toBe('hidden');
 
       // 3. Cerrar la ventana sin guardar
       const btnCerrar = fixture.nativeElement.querySelector(
@@ -175,7 +180,7 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
       responderPeticionesPendientes();
       await fixture.whenStable();
 
-      // 4. Verificaciones: la pantalla principal sigue viva, sin recarga innecesaria, con filtros y lista intactos
+      // 4. Verificaciones: la pantalla principal sigue viva, sin recarga innecesaria, con filtros, lista y desplazamiento intactos
       expect(router.url).toBe('/movimientos');
       expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
       expect(spyDashboardDestroy).not.toHaveBeenCalled();
@@ -188,10 +193,18 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
       expect(store.busqueda()).toBe('amigos');
       expect(store.tieneFiltrosActivos()).toBe(true);
       expect(store.movimientos()).toEqual(movimientosAntes);
+
+      // Desplazamiento se conserva y el bloqueo de body se restaura (H-04, RF-193)
+      expect(window.scrollY).toBe(scrollAntes);
+      expect(document.body.style.overflow).toBe(overflowAntes);
     });
 
-    it('tras cerrar la ventana de edición sin guardar, los filtros y la pantalla principal se conservan', async () => {
-      // 1. Establecer filtro de tipo
+    it('tras cerrar la ventana de edición sin guardar, los filtros, el desplazamiento y la pantalla principal se conservan', async () => {
+      // 1. Establecer filtro de tipo y desplazamiento
+      Object.defineProperty(window, 'scrollY', { value: 750, writable: true, configurable: true });
+      const scrollAntes = window.scrollY;
+      const overflowAntes = document.body.style.overflow;
+
       const promesaTipo = store.establecerTipo('gasto');
       responderPeticionesPendientes();
       await promesaTipo;
@@ -208,6 +221,8 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
       await new Promise((r) => setTimeout(r, 50));
       await fixture.whenStable();
 
+      expect(document.body.style.overflow).toBe('hidden');
+
       // 3. Cerrar sin guardar
       const btnCerrar = fixture.nativeElement.querySelector(
         'app-ventana button[aria-label="Cerrar"]',
@@ -222,6 +237,10 @@ describe('Recarga de la lista con la pantalla principal viva (T245, RF-066, RF-1
       expect(spyPrimerBloque).not.toHaveBeenCalled();
       expect(store.tipo()).toBe('gasto');
       expect(store.tieneFiltrosActivos()).toBe(true);
+
+      // Desplazamiento se conserva y el bloqueo se restaura (H-04, RF-193)
+      expect(window.scrollY).toBe(scrollAntes);
+      expect(document.body.style.overflow).toBe(overflowAntes);
     });
   });
 
