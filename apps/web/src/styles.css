@@ -60,7 +60,8 @@
 
 @layer utilities {
   /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste (H-01) */
-  .outline-none {
+  .outline-none,
+  .focus\:outline-none:focus {
     outline: 2px solid transparent;
     outline-offset: 2px;
   }
