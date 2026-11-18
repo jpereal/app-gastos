@@ -46,6 +46,7 @@ export class ConfirmDialogComponent implements AfterViewInit {
   @HostListener('window:keydown.escape', ['$event'])
   alPulsarEscape(event: Event): void {
     event.preventDefault();
+    (event as unknown as { _escapeTratado?: boolean })._escapeTratado = true;
     this.alCancelar();
   }
 

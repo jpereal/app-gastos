@@ -13,6 +13,7 @@ import {
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
 import { VistaService } from '../../core/ui/vista.service';
+import { ConfirmService } from '../../core/ui/confirm.service';
 import { IconoComponent } from '../iconos';
 
 let secuenciaIdVentana = 0;
@@ -105,6 +106,7 @@ let secuenciaIdVentana = 0;
 })
 export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly vistaService = inject(VistaService);
+  private readonly confirmService = inject(ConfirmService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly titulo = input.required<string>();
@@ -125,8 +127,27 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:keydown.escape', ['$event'])
   alPulsarEscape(event: Event): void {
+    // Si Escape ya lo ha tratado otra capa (por ejemplo un menú o diálogo), o hay una capa superior activa, no cerrar (H-01)
+    if (
+      event.defaultPrevented ||
+      (event as unknown as { _escapeTratado?: boolean })._escapeTratado ||
+      this.confirmService.estadoActual() !== null ||
+      this.hayCapaSuperiorAbierta()
+    ) {
+      return;
+    }
     event.preventDefault();
     this.alCerrar();
+  }
+
+  private hayCapaSuperiorAbierta(): boolean {
+    if (typeof document === 'undefined') {
+      return false;
+    }
+    const hayMenuAbierto = this.elementRef.nativeElement.querySelector('[role="menu"]') !== null;
+    const hayOverlayAbierto =
+      document.querySelector('.cdk-overlay-container .cdk-overlay-pane') !== null;
+    return hayMenuAbierto || hayOverlayAbierto;
   }
 
   ngOnInit(): void {

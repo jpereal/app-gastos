@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { VistaService } from '../../core/ui/vista.service';
+import { ConfirmService } from '../../core/ui/confirm.service';
 import { VentanaComponent } from './ventana.component';
 
 @Component({
@@ -125,6 +126,44 @@ describe('VentanaComponent', () => {
     const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
     window.dispatchEvent(escapeEvent);
     expect(host.cerradoEmitido).toBe(true);
+  });
+
+  it('NO emite cerrar ante Escape si hay un diálogo de confirmación abierto (H-01)', () => {
+    const confirmService = TestBed.inject(ConfirmService);
+    confirmService.confirmar({ titulo: '¿Descartar?', mensaje: 'Prueba' });
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    window.dispatchEvent(escapeEvent);
+
+    expect(host.cerradoEmitido).toBe(false);
+    confirmService.cerrar(false);
+  });
+
+  it('NO emite cerrar ante Escape si hay un menú abierto dentro de la ventana (H-01)', () => {
+    const menuEl = document.createElement('div');
+    menuEl.setAttribute('role', 'menu');
+    fixture.debugElement.query(By.css('.cuerpo-prueba')).nativeElement.appendChild(menuEl);
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    window.dispatchEvent(escapeEvent);
+
+    expect(host.cerradoEmitido).toBe(false);
+    menuEl.remove();
+  });
+
+  it('NO emite cerrar ante Escape si hay un overlay del CDK abierto (H-01)', () => {
+    const overlayContainer = document.createElement('div');
+    overlayContainer.className = 'cdk-overlay-container';
+    const pane = document.createElement('div');
+    pane.className = 'cdk-overlay-pane';
+    overlayContainer.appendChild(pane);
+    document.body.appendChild(overlayContainer);
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    window.dispatchEvent(escapeEvent);
+
+    expect(host.cerradoEmitido).toBe(false);
+    overlayContainer.remove();
   });
 
   it('NO emite cerrar al pulsar en el velo de fondo (RF-195)', () => {
