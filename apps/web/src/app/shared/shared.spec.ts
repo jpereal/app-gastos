@@ -72,7 +72,7 @@ describe('Componentes base de interfaz (T052)', () => {
   });
 
   describe('MensajeComponent', () => {
-    it('renderiza mensaje de error con icono SVG en línea y colores de DESIGN.md', async () => {
+    it('renderiza notificación según DESIGN.md §8.20 con fondo tinta y aria-live polite', async () => {
       await TestBed.configureTestingModule({
         imports: [MensajeComponent],
       }).compileComponents();
@@ -82,11 +82,34 @@ describe('Componentes base de interfaz (T052)', () => {
       fixture.componentRef.setInput('texto', 'El correo o la contraseña no son correctos');
       await fixture.whenStable();
 
-      const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
-      expect(alert).not.toBeNull();
-      expect(alert?.className).toContain('bg-error-container');
-      expect(alert?.textContent).toContain('El correo o la contraseña no son correctos');
-      expect(alert?.querySelector('svg')).not.toBeNull();
+      const el = fixture.nativeElement as HTMLElement;
+      const alerta = el.querySelector('[role="alert"]');
+      expect(alerta).not.toBeNull();
+      expect(alerta?.getAttribute('aria-live')).toBe('polite');
+      expect(alerta?.className).toContain('bg-tinta');
+      expect(alerta?.className).toContain('text-sobre-tinta');
+      expect(alerta?.className).toContain('rounded-md');
+      expect(alerta?.className).toContain('shadow-menu');
+      expect(alerta?.textContent).toContain('El correo o la contraseña no son correctos');
+    });
+
+    it('renderiza notificación de éxito con role status y fondo tinta', async () => {
+      await TestBed.configureTestingModule({
+        imports: [MensajeComponent],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(MensajeComponent);
+      fixture.componentRef.setInput('tipo', 'exito');
+      fixture.componentRef.setInput('texto', 'Gasto guardado correctamente');
+      await fixture.whenStable();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const status = el.querySelector('[role="status"]');
+      expect(status).not.toBeNull();
+      expect(status?.getAttribute('aria-live')).toBe('polite');
+      expect(status?.className).toContain('bg-tinta');
+      expect(status?.className).toContain('text-sobre-tinta');
+      expect(status?.textContent).toContain('Gasto guardado correctamente');
     });
   });
 });

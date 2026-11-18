@@ -538,7 +538,9 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
       const compiled = fixtureConfirm.nativeElement as HTMLElement;
       const dialog = compiled.querySelector('div[role="alertdialog"]');
-      expect(dialog?.classList.contains('max-w-[350px]')).toBe(true);
+      expect(
+        dialog?.classList.contains('max-w-85') || dialog?.classList.contains('max-w-[350px]'),
+      ).toBe(true);
       expect(dialog?.classList.contains('w-full')).toBe(true);
 
       const botones = compiled.querySelectorAll('app-boton button');

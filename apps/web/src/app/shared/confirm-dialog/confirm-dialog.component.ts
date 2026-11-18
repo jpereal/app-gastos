@@ -1,18 +1,37 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  input,
+  output,
+  ViewChild,
+} from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 
 import { BotonComponent } from '../boton/boton.component';
 
 /**
- * Componente modal de confirmación visual según DESIGN.md §8 y design/screens/10-2-dialogos-delete-expense.html
- * (T079, RF-095, RF-134, RF-135).
- * Accesible con teclado (Escape cierra), cursor y dedo.
+ * Componente modal de confirmación visual según DESIGN.md §8.10 (RF-095, RF-130, RF-196, DP-87).
+ *
+ * Características:
+ * - Tarjeta centrada de 340 px de ancho (ancho de pantalla menos 32 px en móvil), radio rounded-ventana,
+ *   relleno 22 px, sombra shadow-ventana, sobre un velo (bg-velo).
+ * - Título en headline-sm, texto en body-md y texto-2.
+ * - Dos botones, siempre en el mismo orden: el que no hace nada primero (izquierda o arriba)
+ *   y la acción después (derecha o abajo). La acción irreversible nunca ocupa la posición por defecto.
+ * - role="alertdialog", aria-modal="true", aria-labelledby, aria-describedby, foco atrapado con CDK.
+ * - Foco inicial en el botón que no hace nada y Escape equivalente a él.
+ * - Acción destructiva utiliza la variante 'destructivo-relleno'.
+ * - Acción normal utiliza 'primario' (por ejemplo para «Descartar los cambios»).
  */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [BotonComponent],
+  standalone: true,
+  imports: [BotonComponent, CdkTrapFocus],
   templateUrl: './confirm-dialog.component.html',
 })
-export class ConfirmDialogComponent {
+export class ConfirmDialogComponent implements AfterViewInit {
   readonly titulo = input.required<string>();
   readonly mensaje = input.required<string>();
   readonly textoConfirmar = input<string | undefined>('Eliminar');
@@ -22,9 +41,19 @@ export class ConfirmDialogComponent {
   readonly confirmar = output<void>();
   readonly cancelar = output<void>();
 
-  @HostListener('window:keydown.escape')
-  alPulsarEscape(): void {
+  @ViewChild('botonCancelar', { read: ElementRef }) botonCancelarRef?: ElementRef<HTMLElement>;
+
+  @HostListener('window:keydown.escape', ['$event'])
+  alPulsarEscape(event: Event): void {
+    event.preventDefault();
     this.alCancelar();
+  }
+
+  ngAfterViewInit(): void {
+    const boton =
+      this.botonCancelarRef?.nativeElement?.querySelector('button') ??
+      this.botonCancelarRef?.nativeElement;
+    boton?.focus();
   }
 
   alConfirmar(): void {

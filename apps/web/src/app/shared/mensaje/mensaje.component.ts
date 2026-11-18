@@ -1,55 +1,31 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+
+import { IconoComponent } from '../iconos';
 
 export type TipoMensaje = 'error' | 'exito';
 
 /**
- * Componente reutilizable de mensaje / aviso con iconografía SVG en línea de contorno
- * de 1.75px según DESIGN.md §3, §8 y §10 (T052, RF-130, RF-134).
+ * Componente reutilizable de notificación según DESIGN.md §8.20 (T241, RF-130).
+ *
+ * Características:
+ * - Mensaje breve abajo en el centro (móvil) o abajo a la derecha (escritorio).
+ * - Fondo tinta, texto body-md en sobre-tinta, radio rounded-md, sombra shadow-menu.
+ * - Anunciado con aria-live="polite".
+ * - Desaparece con los mismos tiempos que ahora (gestionado por NotificacionService).
+ * - Sin color de éxito ni de error: lo dice el texto.
  */
 @Component({
   selector: 'app-mensaje',
+  standalone: true,
+  imports: [IconoComponent],
   template: `
     @if (texto()) {
       <div
         [attr.role]="tipo() === 'error' ? 'alert' : 'status'"
-        [class]="clasesContenedor()"
+        aria-live="polite"
+        class="pointer-events-auto inline-flex items-center gap-3 px-4.5 py-3 rounded-md bg-tinta text-sobre-tinta text-body-md shadow-menu max-w-md animate-fundido-150"
       >
-        <span class="shrink-0" [class]="clasesIcono()" aria-hidden="true">
-          @if (tipo() === 'error') {
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          } @else {
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          }
-        </span>
-
-        <p class="flex-1 font-body-sm text-body-sm leading-snug">
+        <p class="leading-normal">
           {{ texto() }}
         </p>
 
@@ -57,23 +33,10 @@ export type TipoMensaje = 'error' | 'exito';
           <button
             type="button"
             aria-label="Cerrar mensaje"
-            class="flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 -mr-2 rounded-full transition-colors cursor-pointer"
+            class="relative size-7 rounded-full flex items-center justify-center text-sobre-tinta/80 hover:text-sobre-tinta transition-colors cursor-pointer shrink-0 after:absolute after:-inset-2"
             (click)="cerrado.emit()"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <app-icono nombre="cerrar" clase="size-4" />
           </button>
         }
       </div>
@@ -86,17 +49,4 @@ export class MensajeComponent {
   readonly esCerrable = input<boolean>(false);
 
   readonly cerrado = output<void>();
-
-  readonly clasesContenedor = computed(() => {
-    const base =
-      'flex items-center gap-space-sm w-full p-space-md rounded-xl shadow-card';
-    if (this.tipo() === 'error') {
-      return `${base} bg-error-container text-on-error-container`;
-    }
-    return `${base} bg-secondary-container text-on-secondary-container`;
-  });
-
-  readonly clasesIcono = computed(() =>
-    this.tipo() === 'error' ? 'text-error' : 'text-secondary',
-  );
 }
