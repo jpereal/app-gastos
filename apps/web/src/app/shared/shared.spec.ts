@@ -64,10 +64,10 @@ describe('Componentes base de interfaz (T052)', () => {
       );
     });
 
-    it('genera clases de control con borde outline y borde error según estado', () => {
-      expect(obtenerClasesControlFormulario(false)).toContain('border-outline');
-      expect(obtenerClasesControlFormulario(false)).toContain('focus:border-primary');
-      expect(obtenerClasesControlFormulario(true)).toContain('border-error');
+    it('genera clases de control con borde según estado (DESIGN.md §8.12)', () => {
+      expect(obtenerClasesControlFormulario(false)).toContain('border-borde');
+      expect(obtenerClasesControlFormulario(false)).toContain('focus:border-tinta');
+      expect(obtenerClasesControlFormulario(true)).toContain('border-destructivo');
     });
   });
 
