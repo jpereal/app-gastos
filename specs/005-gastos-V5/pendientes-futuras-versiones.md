@@ -10,11 +10,13 @@ apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
 de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 `plan.md` §5, apartado 4; alcance de la V3; el fichero pasa de
-`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2)
+`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2); 2026-11-18 (el fichero pasa de `specs/004-gastos-V4/` a `specs/005-gastos-V5/`)
 
 > **Ubicación.** Hasta el 2026-11-05 este inventario estuvo en
 > `specs/003-gastos-V3/`, y los documentos de la V1 y la V2 lo citan con esa
-> ruta. Vive en la carpeta de la versión siguiente a la que se construye.
+> ruta; del 2026-11-05 al 2026-11-18, en `specs/004-gastos-V4/`, y los de la V3
+> lo citan con esa ruta. Vive en la carpeta de la versión siguiente a la que se
+> construye.
 
 > **Cierre de la V3 (2026-11-09, T225).** Salen del inventario, con fecha y
 > tarea, los seis puntos cerrados por la V3:

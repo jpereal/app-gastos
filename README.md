@@ -98,7 +98,7 @@ con `prisma migrate reset` al empezar (T110). Ese reset borra todos los datos y
 **La rama `dev` de Neon no se usa en la V2.** Conserva el esquema de la V1, que
 fue donde se desarrolló, y necesitará el mismo reset antes de recibir las
 migraciones de la V2. Queda pendiente para la primera versión que se despliegue
-(`specs/004-gastos-V4/pendientes-futuras-versiones.md`).
+(`specs/005-gastos-V5/pendientes-futuras-versiones.md`).
 
 ### 4. Aplicar migraciones y sembrar
 
@@ -262,7 +262,7 @@ vinculante, no orientativa.** La de `specs/001-gastos-v1/` queda como histórico
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos. Sin cambios en la V2 |
 
 Lo que se ha pospuesto a versiones futuras, con su motivo, está en
-`specs/004-gastos-V4/pendientes-futuras-versiones.md`.
+`specs/005-gastos-V5/pendientes-futuras-versiones.md`.
 
 En la raíz, además:
 

@@ -299,7 +299,7 @@ dentro.
   ✓ `plan.md` §8 se rehace con evidencias posteriores a la implementación, principio por principio, como en la V3; las suites completas y `pnpm lint` pasan
 
 - [ ] **T269** · Inventario de pendientes actualizado
-  `specs/004-gastos-V4/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T268
+  `specs/005-gastos-V5/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T268
   ✓ Salen del inventario, con fecha y tarea, BU-001 y «Copiar los iconos de una biblioteca libre»; se añade como deuda el ranking estático (RN-025), que impide publicar hasta la V5; la nota de alcance de la V4 queda actualizada
 
 ---

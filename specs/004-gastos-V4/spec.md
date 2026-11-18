@@ -223,7 +223,7 @@ mantienen.
 
 Conforme al **Principio IX**, la tabla completa de exclusiones es la de los
 `spec.md` de la V3 y la V2, con estos cambios. El inventario detallado está en
-`pendientes-futuras-versiones.md` de esta carpeta.
+`specs/005-gastos-V5/pendientes-futuras-versiones.md`.
 
 **Cambian de versión prevista**
 

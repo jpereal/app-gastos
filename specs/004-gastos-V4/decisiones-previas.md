@@ -6,7 +6,7 @@ volcar en `spec.md`, `DESIGN.md` y los documentos técnicos de la V4
 **Fecha:** 2026-11-11
 **Documentos de referencia:** `specs/constitution.md`, `specs/002-gastos-V2/`
 y `specs/003-gastos-V3/` (`spec.md`, `research.md`, `plan.md`), `DESIGN.md`,
-`specs/004-gastos-V4/pendientes-futuras-versiones.md`,
+`specs/005-gastos-V5/pendientes-futuras-versiones.md`,
 `specs/004-gastos-V4/maquetas/` y `specs/004-gastos-V4/logotipo/`
 
 > **Qué es este documento.** Recoge las decisiones de producto tomadas por la
