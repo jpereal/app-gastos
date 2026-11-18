@@ -408,20 +408,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private readonly urlActual = toSignal(
     this.router.events.pipe(
-      filter(
-        (e): e is NavigationEnd | RoutesRecognized | NavigationCancel =>
-          e instanceof NavigationEnd ||
-          e instanceof RoutesRecognized ||
-          e instanceof NavigationCancel,
-      ),
-      map((e) => {
-        if (e instanceof NavigationCancel) return this.router.url;
-        if (e instanceof RoutesRecognized) {
-          if (esRutaVentana(e.url)) return e.url;
-          return this.router.url;
-        }
-        return e.urlAfterRedirects || e.url;
-      }),
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects || e.url),
     ),
     { initialValue: this.router.url },
   );

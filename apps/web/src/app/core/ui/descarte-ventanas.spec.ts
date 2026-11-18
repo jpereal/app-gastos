@@ -376,8 +376,17 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
 
       const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
 
-      // Caso 1: Seguir editando
-      spyConfirmar.mockResolvedValueOnce(false);
+      // Caso 1: Seguir editando (comprueba H-02: la cabecera no cambia al destino mientras se pregunta)
+      spyConfirmar.mockImplementationOnce(async () => {
+        fixture.detectChanges();
+        const tituloEl = fixture.nativeElement.querySelector('app-ventana h2') as HTMLElement | null;
+        const btnVolver = fixture.nativeElement.querySelector(
+          'app-ventana button[aria-label="Volver a Mis categorías"]',
+        ) as HTMLElement | null;
+        expect(tituloEl?.textContent?.trim()).toBe('Nueva categoría');
+        expect(btnVolver).not.toBeNull();
+        return false;
+      });
       await pulsarBotonVolver();
 
       expect(spyConfirmar).toHaveBeenCalled();
