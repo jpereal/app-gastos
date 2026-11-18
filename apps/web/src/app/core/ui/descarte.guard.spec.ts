@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -52,6 +53,7 @@ class DestinoPruebaComponent {}
 describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
   let confirmService: ConfirmService;
   let router: Router;
+  let location: Location;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -82,6 +84,7 @@ describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
 
     confirmService = TestBed.inject(ConfirmService);
     router = TestBed.inject(Router);
+    location = TestBed.inject(Location);
   });
 
   describe('Unidad: función descarteGuard', () => {
@@ -189,31 +192,46 @@ describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
   });
 
   describe('Integración con el enrutador y canceledNavigationResolution: computed', () => {
-    it('tras «Seguir editando» con Atrás la dirección y el historial siguen en la ventana', async () => {
+    it('tras «Seguir editando» con Atrás (popstate de historial) la dirección de Location y del Router siguen en la ventana', async () => {
       const fixture = TestBed.createComponent(AppPruebaComponent);
+      router.initialNavigation();
+      await fixture.whenStable();
+
       await router.navigateByUrl('/movimientos');
       await fixture.whenStable();
+      expect(location.path()).toBe('/movimientos');
 
       await router.navigateByUrl('/ventana');
       await fixture.whenStable();
       expect(router.url).toBe('/ventana');
+      expect(location.path()).toBe('/ventana');
 
       // Marca cambios sin guardar en el componente
       FormularioPruebaComponent.instanciaActual?.cambios.set(true);
 
       // El usuario elige «Seguir editando» (confirmar resuelve false)
-      vi.spyOn(confirmService, 'confirmar').mockResolvedValue(false);
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar').mockResolvedValue(false);
 
-      // Intenta salir hacia /movimientos
-      const navigationSuccess = await router.navigateByUrl('/movimientos');
+      // Simula pulsar el botón Atrás del navegador (navegación de historial / popstate)
+      location.back();
+      await new Promise((r) => setTimeout(r, 100));
       await fixture.whenStable();
 
-      expect(navigationSuccess).toBe(false);
-      // Con canceledNavigationResolution: 'computed', la URL sigue siendo la de la ventana
+      expect(spyConfirmar).toHaveBeenCalled();
       expect(router.url).toBe('/ventana');
+      expect(location.path()).toBe('/ventana');
+
+      // Un Atrás posterior eligiendo «Descartar» debe permitir la salida hacia /movimientos
+      spyConfirmar.mockResolvedValue(true);
+      location.back();
+      await new Promise((r) => setTimeout(r, 100));
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/movimientos');
+      expect(location.path()).toBe('/movimientos');
     });
 
-    it('tras «Descartar» la navegación continúa hacia el destino', async () => {
+    it('tras «Descartar» con navegación imperativa la salida continúa hacia el destino', async () => {
       const fixture = TestBed.createComponent(AppPruebaComponent);
       await router.navigateByUrl('/movimientos');
       await fixture.whenStable();
@@ -230,6 +248,7 @@ describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
 
       expect(navigationSuccess).toBe(true);
       expect(router.url).toBe('/movimientos');
+      expect(location.path()).toBe('/movimientos');
     });
   });
 });
