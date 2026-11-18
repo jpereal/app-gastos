@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -154,5 +155,58 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
 
     expect(spy).not.toHaveBeenCalled();
     expect(component.abierto()).toBe(true);
+  });
+
+  it('sincroniza aria-haspopup="menu" y aria-expanded en disparadores proyectados (H-04, T251)', async () => {
+    @Component({
+      standalone: true,
+      imports: [MenuComponent],
+      template: `
+        <app-menu [opciones]="opciones">
+          <button trigger type="button" id="boton-proyectado">Opciones</button>
+        </app-menu>
+      `,
+    })
+    class TestHostComponent {
+      readonly opciones = opcionesMock;
+    }
+
+    const hostFixture = TestBed.createComponent(TestHostComponent);
+    hostFixture.detectChanges();
+    await hostFixture.whenStable();
+
+    const hostEl = hostFixture.nativeElement as HTMLElement;
+    const botonProyectado = hostEl.querySelector('#boton-proyectado') as HTMLButtonElement;
+    expect(botonProyectado.getAttribute('aria-haspopup')).toBe('menu');
+    expect(botonProyectado.getAttribute('aria-expanded')).toBe('false');
+
+    botonProyectado.click();
+    hostFixture.detectChanges();
+    await hostFixture.whenStable();
+
+    expect(botonProyectado.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('abre hacia arriba (bottom-full) si el espacio inferior es insuficiente (H-04, T251)', async () => {
+    const trigger = element.querySelector('button')!;
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      top: 696,
+      bottom: 740,
+      left: 100,
+      right: 144,
+      width: 44,
+      height: 44,
+      x: 100,
+      y: 696,
+      toJSON: () => {},
+    });
+
+    component.abrir();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.abrirHaciaArriba()).toBe(true);
+    const menu = element.querySelector('[role="menu"]')!;
+    expect(menu.className).toContain('bottom-full');
   });
 });

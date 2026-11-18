@@ -1,7 +1,9 @@
 import {
+  AfterViewInit,
   Component,
   ElementRef,
   HostListener,
+  effect,
   inject,
   input,
   model,
@@ -101,7 +103,7 @@ export interface OpcionMenu {
     </div>
   `,
 })
-export class MenuComponent {
+export class MenuComponent implements AfterViewInit {
   private readonly el = inject(ElementRef<HTMLElement>);
 
   readonly opciones = input<readonly OpcionMenu[]>([]);
@@ -114,8 +116,20 @@ export class MenuComponent {
 
   readonly abierto = model<boolean>(false);
   readonly indiceActivo = signal<number>(0);
+  readonly abrirHaciaArriba = signal<boolean>(false);
 
   private elementoDisparador: HTMLElement | null = null;
+
+  constructor() {
+    effect(() => {
+      const estaAbierto = this.abierto();
+      this.sincronizarAtributosTrigger(estaAbierto);
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.sincronizarAtributosTrigger(this.abierto());
+  }
 
   alternar(evento?: MouseEvent): void {
     if (evento) {
@@ -130,7 +144,22 @@ export class MenuComponent {
   }
 
   abrir(): void {
+    const triggerEl = this.elementoDisparador || this.obtenerElementoTrigger();
+    if (triggerEl) {
+      const { espacioAbajo, espacioArriba } = this.calcularEspacioVertical(triggerEl);
+      // El panel desplegable ocupa aproximadamente 150-160 px de alto.
+      // Si hay menos de 170 px abajo y hay más espacio arriba, abrir hacia arriba para evitar recorte y solape con FAB.
+      if (espacioAbajo < 170 && espacioArriba > espacioAbajo) {
+        this.abrirHaciaArriba.set(true);
+      } else {
+        this.abrirHaciaArriba.set(false);
+      }
+    } else {
+      this.abrirHaciaArriba.set(false);
+    }
+
     this.abierto.set(true);
+    this.sincronizarAtributosTrigger(true);
     this.indiceActivo.set(0);
     setTimeout(() => {
       this.enfocarOpcion(0);
@@ -139,9 +168,48 @@ export class MenuComponent {
 
   cerrar(devolverFoco = true): void {
     this.abierto.set(false);
+    this.sincronizarAtributosTrigger(false);
     if (devolverFoco && this.elementoDisparador) {
       this.elementoDisparador.focus();
     }
+  }
+
+  private sincronizarAtributosTrigger(estaAbierto: boolean): void {
+    const triggerEl = this.obtenerElementoTrigger();
+    if (triggerEl) {
+      triggerEl.setAttribute('aria-haspopup', 'menu');
+      triggerEl.setAttribute('aria-expanded', String(estaAbierto));
+    }
+  }
+
+  private obtenerElementoTrigger(): HTMLElement | null {
+    return (
+      this.el.nativeElement.querySelector('[trigger]') ||
+      this.el.nativeElement.querySelector('button')
+    );
+  }
+
+  private calcularEspacioVertical(triggerEl: HTMLElement): { espacioAbajo: number; espacioArriba: number } {
+    const rect = triggerEl.getBoundingClientRect();
+    let limiteInferior = window.innerHeight;
+    let limiteSuperior = 0;
+
+    let parent = triggerEl.parentElement;
+    while (parent && parent !== document.body) {
+      const style = window.getComputedStyle(parent);
+      const overflowY = style.overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'hidden') {
+        const parentRect = parent.getBoundingClientRect();
+        limiteInferior = Math.min(limiteInferior, parentRect.bottom);
+        limiteSuperior = Math.max(limiteSuperior, parentRect.top);
+        break;
+      }
+      parent = parent.parentElement;
+    }
+
+    const espacioAbajo = limiteInferior - rect.bottom;
+    const espacioArriba = rect.top - limiteSuperior;
+    return { espacioAbajo, espacioArriba };
   }
 
   ejecutarOpcion(opcion: OpcionMenu, evento?: MouseEvent): void {
@@ -221,8 +289,9 @@ export class MenuComponent {
   }
 
   clasesPanel(): string {
-    const posicion = this.alineacion() === 'derecha' ? 'right-0' : 'left-0';
-    return `absolute ${posicion} top-full mt-1 z-50 min-w-37.5 p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
+    const posicionHorizontal = this.alineacion() === 'derecha' ? 'right-0' : 'left-0';
+    const posicionVertical = this.abrirHaciaArriba() ? 'bottom-full mb-1' : 'top-full mt-1';
+    return `absolute ${posicionHorizontal} ${posicionVertical} z-50 min-w-37.5 p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
   }
 
   clasesOpcion(opcion: OpcionMenu, indice: number): string {

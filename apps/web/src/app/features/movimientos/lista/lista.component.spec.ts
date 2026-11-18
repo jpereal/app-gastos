@@ -552,9 +552,13 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
         '[data-testid="btn-acciones-11111111-1111-4111-8111-111111111111"]',
       ) as HTMLButtonElement;
       expect(btnAcciones).toBeTruthy();
+      expect(btnAcciones.getAttribute('aria-haspopup')).toBe('menu');
+      expect(btnAcciones.getAttribute('aria-expanded')).toBe('false');
 
       btnAcciones.click();
       fixture.detectChanges();
+
+      expect(btnAcciones.getAttribute('aria-expanded')).toBe('true');
 
       const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
