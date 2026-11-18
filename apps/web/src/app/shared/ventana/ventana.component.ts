@@ -1,0 +1,238 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  output,
+  ViewChild,
+} from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+
+import { VistaService } from '../../core/ui/vista.service';
+import { IconoComponent } from '../iconos';
+
+let secuenciaIdVentana = 0;
+
+/**
+ * Componente marco de ventana modal según DESIGN.md §8.9 (RF-193, RF-195, D-41, D-43).
+ *
+ * Características:
+ * - Estructura común: cabecera con título (y volver opcional), cuerpo con desplazamiento propio
+ *   (`overscroll-behavior: contain`) y pie fijo con botones alineados a la derecha.
+ * - Accesibilidad: role="dialog", aria-modal="true", aria-labelledby, foco atrapado con CDK FocusTrap.
+ * - Foco inicial: en escritorio y con focoEnPrimerCampo activado (alta), en el primer campo;
+ *   en móvil o por defecto, en el título con tabindex="-1" para no abrir el teclado virtual.
+ * - Foco devuelto al elemento previo al cerrarse.
+ * - Salidas: Escape emite cerrar; botón visible de cerrar emite cerrar; pulsar en el velo NO cierra.
+ * - El contenido de detrás queda marcado como inert y sin desplazamiento en body.
+ * - Responsive: centrada en escritorio (≥1024 px) y hoja desde abajo en móvil (<1024 px).
+ */
+@Component({
+  selector: 'app-ventana',
+  standalone: true,
+  imports: [CdkTrapFocus, IconoComponent],
+  template: `
+    <!-- Velo de fondo (DESIGN.md §3.1, §8.9: el velo NO cierra la ventana) -->
+    <div class="fixed inset-0 z-40 bg-velo animate-fundido-150" aria-hidden="true"></div>
+
+    <!-- Contenedor de posicionamiento: hoja desde abajo en móvil, centrado en escritorio -->
+    <div
+      class="fixed inset-0 z-50 flex flex-col justify-end lg:items-center lg:justify-center lg:p-8 pointer-events-none"
+    >
+      <!-- Marco de la ventana / hoja -->
+      <div
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="idTitulo()"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="false"
+        class="pointer-events-auto flex flex-col w-full bg-tarjeta overflow-hidden rounded-t-hoja lg:rounded-ventana shadow-hoja lg:shadow-ventana max-h-hoja-movil lg:max-h-ventana animate-hoja-200 lg:animate-fundido-150"
+        [class.lg:max-w-190]="ancho() === 'normal'"
+        [class.lg:max-w-215]="ancho() === 'ancho'"
+      >
+        <!-- Cabecera fija (DESIGN.md §8.9: 18x22 px, divisor inferior) -->
+        <header
+          class="flex-none flex items-center justify-between px-5.5 py-4.5 border-b border-divisor"
+        >
+          @if (mostrarVolver()) {
+            <button
+              type="button"
+              [attr.aria-label]="textoVolver()"
+              (click)="alVolver()"
+              class="relative size-9.5 rounded-full border border-borde flex items-center justify-center text-tinta hover:bg-melocoton-suave transition-colors flex-none mr-3 after:absolute after:-inset-1"
+            >
+              <app-icono nombre="volver" clase="size-4.5" />
+            </button>
+          }
+
+          <h2
+            #tituloRef
+            [id]="idTitulo()"
+            tabindex="-1"
+            class="text-headline-md text-tinta outline-none flex-1 truncate"
+          >
+            {{ titulo() }}
+          </h2>
+
+          <button
+            type="button"
+            aria-label="Cerrar"
+            (click)="alCerrar()"
+            class="relative size-9.5 rounded-full border border-borde flex items-center justify-center text-tinta hover:bg-melocoton-suave transition-colors flex-none ml-3 after:absolute after:-inset-1"
+          >
+            <app-icono nombre="cerrar" clase="size-4.5" />
+          </button>
+        </header>
+
+        <!-- Cuerpo con desplazamiento propio (DESIGN.md §8.9: 20x22 px, overscroll contain) -->
+        <div class="flex-1 overflow-y-auto overscroll-contain px-5.5 py-5">
+          <ng-content />
+        </div>
+
+        <!-- Pie fijo siempre visible (DESIGN.md §8.9: 14x22 px, divisor superior, botones a la derecha) -->
+        <footer
+          class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3"
+        >
+          <ng-content select="[pie]" />
+        </footer>
+      </div>
+    </div>
+  `,
+})
+export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly vistaService = inject(VistaService);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
+  readonly titulo = input.required<string>();
+  readonly mostrarVolver = input<boolean>(false);
+  readonly textoVolver = input<string>('Volver');
+  readonly ancho = input<'normal' | 'ancho'>('normal');
+  readonly focoEnPrimerCampo = input<boolean>(false);
+  readonly idTitulo = input<string>(`ventana-titulo-${++secuenciaIdVentana}`);
+
+  readonly cerrar = output<void>();
+  readonly volver = output<void>();
+
+  @ViewChild('tituloRef') tituloRef?: ElementRef<HTMLElement>;
+
+  private elementoPrevio: HTMLElement | null = null;
+  private overflowOriginal = '';
+  private readonly elementosInert = new Set<HTMLElement>();
+
+  @HostListener('window:keydown.escape', ['$event'])
+  alPulsarEscape(event: Event): void {
+    event.preventDefault();
+    this.alCerrar();
+  }
+
+  ngOnInit(): void {
+    this.bloquearDesplazamientoDetras();
+    this.aplicarInertDetras();
+  }
+
+  ngAfterViewInit(): void {
+    this.capturarFocoPrevio();
+    this.establecerFocoInicial();
+  }
+
+  ngOnDestroy(): void {
+    this.restaurarInertDetras();
+    this.restaurarDesplazamientoDetras();
+    this.restaurarFocoPrevio();
+  }
+
+  alCerrar(): void {
+    this.cerrar.emit();
+  }
+
+  alVolver(): void {
+    this.volver.emit();
+  }
+
+  private capturarFocoPrevio(): void {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      this.elementoPrevio = document.activeElement;
+    }
+  }
+
+  private establecerFocoInicial(): void {
+    // Si estamos en escritorio y la ventana es un alta con focoEnPrimerCampo, busca el primer campo editable
+    if (this.focoEnPrimerCampo() && this.vistaService.esEscritorio()) {
+      const campo = this.elementRef.nativeElement.querySelector(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      ) as HTMLElement | null;
+      if (campo) {
+        campo.focus();
+        return;
+      }
+    }
+
+    // En móvil o en cualquier otra ventana, el foco entra en el título para no abrir el teclado (DESIGN.md §8.9)
+    this.tituloRef?.nativeElement.focus();
+  }
+
+  private restaurarFocoPrevio(): void {
+    if (this.elementoPrevio && typeof this.elementoPrevio.focus === 'function') {
+      this.elementoPrevio.focus();
+    }
+  }
+
+  private bloquearDesplazamientoDetras(): void {
+    if (typeof document !== 'undefined' && document.body) {
+      this.overflowOriginal = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  private restaurarDesplazamientoDetras(): void {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.style.overflow = this.overflowOriginal;
+    }
+  }
+
+  private aplicarInertDetras(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const elementoActual = this.elementRef.nativeElement;
+
+    // Recorre los ancestros hacia document.body y marca a sus hermanos como inert
+    let actual: HTMLElement | null = elementoActual;
+    while (actual && actual !== document.body) {
+      const padre: HTMLElement | null = actual.parentElement;
+      if (padre) {
+        for (const hijo of Array.from(padre.children)) {
+          if (
+            hijo instanceof HTMLElement &&
+            hijo !== actual &&
+            !hijo.contains(elementoActual) &&
+            !hijo.hasAttribute('inert')
+          ) {
+            hijo.setAttribute('inert', '');
+            this.elementosInert.add(hijo);
+          }
+        }
+      }
+      actual = padre;
+    }
+
+    // Si existe un contenedor <main> o similar fuera de la ventana, asegurar que queda inert
+    const main = document.querySelector('main');
+    if (main && !main.contains(elementoActual) && !main.hasAttribute('inert')) {
+      main.setAttribute('inert', '');
+      this.elementosInert.add(main);
+    }
+  }
+
+  private restaurarInertDetras(): void {
+    for (const elemento of this.elementosInert) {
+      elemento.removeAttribute('inert');
+    }
+    this.elementosInert.clear();
+  }
+}

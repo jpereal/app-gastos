@@ -1,0 +1,229 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+
+import { VistaService } from '../../core/ui/vista.service';
+import { VentanaComponent } from './ventana.component';
+
+@Component({
+  standalone: true,
+  imports: [VentanaComponent],
+  template: `
+    <main id="contenido-fondo">Contenido principal detrás</main>
+    <button id="boton-activador" type="button">Abrir ventana</button>
+
+    @if (mostrar()) {
+      <app-ventana
+        [titulo]="titulo()"
+        [mostrarVolver]="mostrarVolver()"
+        [textoVolver]="textoVolver()"
+        [ancho]="ancho()"
+        [focoEnPrimerCampo]="focoEnPrimerCampo()"
+        (cerrar)="alCerrar()"
+        (volver)="alVolver()"
+      >
+        <div class="cuerpo-prueba">
+          <label for="campo-prueba">Nombre</label>
+          <input id="campo-prueba" type="text" />
+        </div>
+
+        <div pie class="pie-prueba">
+          <button id="boton-guardar" type="button">Guardar</button>
+        </div>
+      </app-ventana>
+    }
+  `,
+})
+class TestHostComponent {
+  readonly mostrar = signal(true);
+  readonly titulo = signal('Nueva categoría');
+  readonly mostrarVolver = signal(false);
+  readonly textoVolver = signal('Volver');
+  readonly ancho = signal<'normal' | 'ancho'>('normal');
+  readonly focoEnPrimerCampo = signal(false);
+
+  cerradoEmitido = false;
+  volverEmitido = false;
+
+  alCerrar(): void {
+    this.cerradoEmitido = true;
+  }
+
+  alVolver(): void {
+    this.volverEmitido = true;
+  }
+}
+
+describe('VentanaComponent', () => {
+  let fixture: ComponentFixture<TestHostComponent>;
+  let host: TestHostComponent;
+  let esEscritorioSignal: ReturnType<typeof signal<boolean>>;
+
+  beforeEach(async () => {
+    esEscritorioSignal = signal<boolean>(false);
+
+    await TestBed.configureTestingModule({
+      imports: [TestHostComponent],
+      providers: [
+        {
+          provide: VistaService,
+          useValue: {
+            esEscritorio: esEscritorioSignal.asReadonly(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TestHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    document.body.style.overflow = '';
+  });
+
+  it('cumple el rol de diálogo modal accesible con aria-labelledby y foco atrapado', () => {
+    const dialogo = fixture.debugElement.query(By.css('[role="dialog"]'));
+    expect(dialogo).toBeTruthy();
+    expect(dialogo.attributes['aria-modal']).toBe('true');
+
+    const idTitulo = dialogo.attributes['aria-labelledby'];
+    expect(idTitulo).toBeTruthy();
+
+    const tituloEl = fixture.debugElement.query(By.css(`#${idTitulo}`));
+    expect(tituloEl).toBeTruthy();
+    expect(tituloEl.nativeElement.textContent.trim()).toBe('Nueva categoría');
+    expect(tituloEl.nativeElement.getAttribute('tabindex')).toBe('-1');
+
+    // Comprueba foco atrapado con CDK (CdkTrapFocus presente en el diálogo)
+    expect(dialogo.injector.get(CdkTrapFocus, null)).toBeTruthy();
+  });
+
+  it('proyecta el cuerpo con desplazamiento propio y el pie con los botones', () => {
+    const cuerpoEl = fixture.debugElement.query(By.css('.cuerpo-prueba'));
+    expect(cuerpoEl).toBeTruthy();
+
+    const contenedorCuerpo = cuerpoEl.nativeElement.parentElement;
+    expect(contenedorCuerpo.className).toContain('overflow-y-auto');
+    expect(contenedorCuerpo.className).toContain('overscroll-contain');
+
+    const pieEl = fixture.debugElement.query(By.css('.pie-prueba'));
+    expect(pieEl).toBeTruthy();
+  });
+
+  it('emite cerrar al pulsar el botón de cerrar', () => {
+    const botonCerrar = fixture.debugElement.query(By.css('button[aria-label="Cerrar"]'));
+    expect(botonCerrar).toBeTruthy();
+
+    botonCerrar.nativeElement.click();
+    expect(host.cerradoEmitido).toBe(true);
+  });
+
+  it('emite cerrar al pulsar la tecla Escape', () => {
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    window.dispatchEvent(escapeEvent);
+    expect(host.cerradoEmitido).toBe(true);
+  });
+
+  it('NO emite cerrar al pulsar en el velo de fondo (RF-195)', () => {
+    const velo = fixture.debugElement.query(By.css('.bg-velo'));
+    expect(velo).toBeTruthy();
+
+    velo.nativeElement.click();
+    expect(host.cerradoEmitido).toBe(false);
+  });
+
+  it('muestra el botón de volver solo si mostrarVolver es true y emite volver al pulsar', () => {
+    expect(fixture.debugElement.query(By.css('button[aria-label="Volver"]'))).toBeNull();
+
+    host.mostrarVolver.set(true);
+    host.textoVolver.set('Volver a Mis categorías');
+    fixture.detectChanges();
+
+    const botonVolver = fixture.debugElement.query(
+      By.css('button[aria-label="Volver a Mis categorías"]'),
+    );
+    expect(botonVolver).toBeTruthy();
+
+    botonVolver.nativeElement.click();
+    expect(host.volverEmitido).toBe(true);
+  });
+
+  it('bloquea el desplazamiento del body y marca el contenido de detrás como inert', () => {
+    expect(document.body.style.overflow).toBe('hidden');
+
+    const mainDetras = document.getElementById('contenido-fondo');
+    expect(mainDetras?.hasAttribute('inert')).toBe(true);
+
+    // Al desmontar la ventana, se restaura el overflow y se retira inert
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    expect(document.body.style.overflow).toBe('');
+    expect(mainDetras?.hasAttribute('inert')).toBe(false);
+  });
+
+  it('en móvil sitúa el foco inicial en el título para no abrir el teclado virtual', async () => {
+    esEscritorioSignal.set(false);
+    host.focoEnPrimerCampo.set(true);
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    host.mostrar.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const tituloEl = fixture.debugElement.query(By.css('h2'));
+    expect(document.activeElement).toBe(tituloEl.nativeElement);
+  });
+
+  it('en escritorio con focoEnPrimerCampo sitúa el foco inicial en el primer campo editable', async () => {
+    esEscritorioSignal.set(true);
+    host.focoEnPrimerCampo.set(true);
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    host.mostrar.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const inputEl = fixture.debugElement.query(By.css('#campo-prueba'));
+    expect(document.activeElement).toBe(inputEl.nativeElement);
+  });
+
+  it('restaura el foco al elemento activo previo al cerrarse la ventana', async () => {
+    const botonActivador = document.getElementById('boton-activador') as HTMLElement;
+    botonActivador.focus();
+    expect(document.activeElement).toBe(botonActivador);
+
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    // Reabrimos guardando el foco previo
+    botonActivador.focus();
+    host.mostrar.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Desmontamos la ventana
+    host.mostrar.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(botonActivador);
+  });
+
+  it('aplica las clases de ancho normal (max-w-190) y ancho extendido (max-w-215)', () => {
+    const marco = fixture.debugElement.query(By.css('[role="dialog"]'));
+    expect(marco.nativeElement.className).toContain('lg:max-w-190');
+    expect(marco.nativeElement.className).not.toContain('lg:max-w-215');
+
+    host.ancho.set('ancho');
+    fixture.detectChanges();
+
+    expect(marco.nativeElement.className).toContain('lg:max-w-215');
+    expect(marco.nativeElement.className).not.toContain('lg:max-w-190');
+  });
+});

@@ -216,6 +216,16 @@
   }
 }
 
+/* Animación de subida de la hoja en móvil en 200ms (DESIGN.md §8.9, T240) */
+@keyframes hoja-subir {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 /* Reducción de movimiento: sin animaciones ni desplazamiento suave (DESIGN.md §10.3, T233) */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -245,9 +255,26 @@
     outline-offset: 2px;
   }
 
+  /* Utilidades para ventanas modales y hojas (DESIGN.md §8.9, T240) */
+  .max-h-ventana {
+    max-height: calc(100dvh - 64px);
+  }
+
+  .max-h-hoja-movil {
+    max-height: calc(100dvh - 112px - env(safe-area-inset-top, 0px));
+  }
+
+  .pb-pie-ventana {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .animate-fundido-150 {
       animation: fundido-entrada 150ms ease-out;
+    }
+
+    .animate-hoja-200 {
+      animation: hoja-subir 200ms ease-out;
     }
   }
 }
