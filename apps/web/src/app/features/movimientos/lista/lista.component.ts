@@ -43,9 +43,12 @@ export interface GrupoMovimientosDia {
   selector: 'app-lista-movimientos',
   standalone: true,
   imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent],
+  host: {
+    class: 'flex-1 flex flex-col min-h-0 lg:h-full',
+  },
   template: `
-    <section aria-label="Últimos movimientos" class="flex flex-col w-full">
-      <div #bloqueCabecera class="flex flex-col w-full">
+    <section aria-label="Últimos movimientos" class="flex flex-col w-full lg:h-full lg:min-h-0">
+      <div #bloqueCabecera class="flex flex-col w-full lg:shrink-0 lg:px-6 lg:pt-6 lg:pb-2">
         <!-- Cabecera de la sección con acciones de búsqueda y filtros -->
       <div class="flex items-center justify-between mb-space-sm">
         <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
@@ -175,7 +178,13 @@ export interface GrupoMovimientosDia {
       }
       </div>
 
-      <!-- Estados de lista: error, vacía sin movimientos, sin coincidencias o con elementos -->
+      <!-- Contenedor con scroll interno en escritorio (RF-191, DESIGN.md §8.5, §9.1, §8.21) -->
+      <div
+        #contenedorScroll
+        class="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-20"
+        data-testid="contenedor-scroll-lista"
+      >
+        <!-- Estados de lista: error, vacía sin movimientos, sin coincidencias o con elementos -->
       @if (error()) {
         <!-- Estado de error al cargar la lista con acción de reintento (C1, DESIGN.md §8) -->
         <div
@@ -461,6 +470,7 @@ export interface GrupoMovimientosDia {
           </div>
         }
       }
+      </div>
 
       <!-- Hoja inferior de filtros (T088, RF-055, RF-063) -->
       @if (mostrarFiltros()) {
@@ -481,6 +491,7 @@ export class ListaComponent {
 
   readonly centinelaRef = viewChild<ElementRef<HTMLElement>>('centinela');
   readonly bloqueCabecera = viewChild<ElementRef<HTMLElement>>('bloqueCabecera');
+  readonly contenedorScroll = viewChild<ElementRef<HTMLElement>>('contenedorScroll');
   readonly cabeceraVisible = output<boolean>();
   private observer: IntersectionObserver | null = null;
   private observerCabecera: IntersectionObserver | null = null;

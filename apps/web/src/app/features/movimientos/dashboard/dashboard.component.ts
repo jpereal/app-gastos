@@ -313,11 +313,14 @@ function esRutaVentana(url: string): boolean {
             role="tabpanel"
             aria-labelledby="tab-movimientos"
             aria-label="Lista de movimientos"
-            class="flex-1 flex flex-col pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:relative"
+            class="flex-1 flex flex-col min-h-0 pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:relative"
             [class.hidden]="!vistaService.esEscritorio() && pestanaMovil() !== 'movimientos'"
             data-testid="panel-movimientos"
           >
-            <app-lista-movimientos (cabeceraVisible)="alCambiarVisibilidadCabecera($event)" />
+            <app-lista-movimientos
+              class="flex-1 flex flex-col min-h-0 lg:h-full"
+              (cabeceraVisible)="alCambiarVisibilidadCabecera($event)"
+            />
           </section>
 
           <!-- Columna derecha / Panel de análisis (RF-189, DESIGN.md §8.6) -->

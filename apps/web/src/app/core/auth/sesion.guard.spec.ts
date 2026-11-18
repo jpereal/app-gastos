@@ -81,7 +81,7 @@ describe('sesionGuard (T057)', () => {
     await fixture.whenStable();
 
     expect(router.url).toBe('/movimientos');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cuentas claras');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Punto Claro');
 
     // Drenar peticiones de inicialización de MovimientosStore lanzadas al montar DashboardComponent
     const peticionesGastos = httpMock.match((req) => req.url.includes('/movimientos'));
