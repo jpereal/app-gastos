@@ -86,7 +86,7 @@ const FAMILIAS_HEREDADAS = [
   'caption',
 ];
 
-const PREFIJOS_UTILIDAD = '(?:bg|text|border|ring(?:-offset)?|divide|placeholder|fill|stroke|from|to|via|caret|accent|decoration)';
+const PREFIJOS_UTILIDAD = '(?:bg|text|border|outline|ring(?:-offset)?|divide|placeholder|fill|stroke|from|to|via|caret|accent|decoration)';
 const PREFIJOS_VARIANTE = '(?:[a-z0-9-]+:)*';
 
 const PATRONES = [

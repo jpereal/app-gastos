@@ -99,7 +99,7 @@ Después, lo que usan todas las pantallas.
       - `text-label-md` y `text-caption` pasan de peso 500 a 600 (`--text-label-md`, `--text-caption`).
       Estas diferencias en las pantallas no migradas se aceptan formalmente por diseño para alinear la escala visual con `DESIGN.md` desde la base, hasta la migración integral de cada pantalla en las fases 21 a 25.
     - Script de comprobación implementado en `scripts/comprobar-tokens.mjs` y `scripts/comprobar-tokens.sh`.
-    - Total de partida de usos heredados en `apps/web/src`: 1046 usos en 38 ficheros (incluye familias por token `font-*`, `border-outline`, `p-margin`/`px-margin`, opacidades y sombras heredadas; con `--estricto` finaliza con código 1).
+    - Total de partida de usos heredados en `apps/web/src`: 1047 usos en 38 ficheros (incluye prefijos de contorno como `outline-primary`, familias por token `font-*`, `border-outline`, `p-margin`/`px-margin`, opacidades y sombras heredadas; con `--estricto` finaliza con código 1).
 
 - [ ] **T229** [P] · Plus Jakarta Sans servida por la aplicación
   `apps/web/public/fuentes/`, `apps/web/src/styles.css`, `apps/web/src/index.html` · Req: — (D-38, DP-78) · Dep: T228
