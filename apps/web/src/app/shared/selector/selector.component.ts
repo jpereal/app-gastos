@@ -8,6 +8,7 @@ import {
   inject,
   input,
   OnInit,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -88,20 +89,23 @@ export interface OpcionSelector<T = number | string | null> {
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="ariaDescribedby()"
         [attr.aria-invalid]="tieneError() ? 'true' : null"
+        [disabled]="deshabilitado()"
         [class]="clasesTrigger()"
-        (keydown.space)="$event.preventDefault(); triggerRef.click()"
+        (blur)="marcarTocado()"
+        (keydown.space)="alPulsarEspacio($event)"
       >
         <div class="flex items-center gap-2 truncate text-left flex-1 min-w-0">
           <span brnSelectValue class="truncate text-body-md text-tinta font-normal"></span>
           <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal">{{ marcador() }}</span>
         </div>
-        <app-icono nombre="caret-down" clase="w-[18px] h-[18px] text-texto-2 shrink-0 ml-2 pointer-events-none" />
+        <app-icono nombre="caret-down" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
       </button>
 
+      <!-- Ancho sincronizado con el disparador mediante variable CSS de Spartan Brain -->
       <div
         *brnPopoverContent
         brnSelectContent
-        class="z-50 min-w-[var(--brn-select-trigger-width)] max-h-[280px] overflow-y-auto rounded-md border border-divisor bg-tarjeta p-1.5 shadow-menu"
+        class="z-50 min-w-[var(--brn-select-trigger-width)] max-h-70 overflow-y-auto rounded-md border border-divisor bg-tarjeta p-1.5 shadow-menu"
       >
         <div brnSelectList class="flex flex-col gap-0.5">
           @for (opcion of opciones(); track opcion.valor) {
@@ -109,11 +113,11 @@ export interface OpcionSelector<T = number | string | null> {
               brnSelectItem
               [value]="opcion.valor"
               [disabled]="opcion.deshabilitada"
-              class="min-h-[44px] px-3 py-2.5 rounded-sm flex items-center justify-between gap-2 text-body-md text-tinta hover:bg-melocoton-suave focus:bg-melocoton-suave focus:outline-none cursor-pointer select-none transition-colors data-[highlighted]:bg-melocoton-suave data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed"
+              class="h-11 px-3 py-2.5 rounded-sm flex items-center justify-between gap-2 text-body-md text-tinta hover:bg-melocoton-suave focus:bg-melocoton-suave focus:outline-none cursor-pointer select-none transition-colors data-[highlighted]:bg-melocoton-suave data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed"
             >
               <div class="flex items-center gap-2 truncate flex-1 min-w-0">
                 @if (opcion.icono) {
-                  <app-icono [nombre]="opcion.icono" clase="w-[18px] h-[18px] text-texto-2 shrink-0" />
+                  <app-icono [nombre]="opcion.icono" clase="w-4.5 h-4.5 text-texto-2 shrink-0" />
                 }
                 <span class="truncate">{{ opcion.etiqueta }}</span>
                 @if (opcion.subtexto) {
@@ -145,6 +149,11 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   readonly clase = input<string>('');
 
   protected readonly controlInterno = new FormControl<T | null>(null);
+  private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
+
+  protected readonly deshabilitado = computed(
+    () => this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
+  );
 
   private onChange: (valor: T | null) => void = () => {};
   private onTouched: () => void = () => {};
@@ -157,8 +166,8 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
 
   constructor() {
     effect(() => {
-      const deshabilitado = this.estaDeshabilitado();
-      if (deshabilitado) {
+      const deshabilitar = this.deshabilitado();
+      if (deshabilitar) {
         this.controlInterno.disable({ emitEvent: false });
       } else {
         this.controlInterno.enable({ emitEvent: false });
@@ -168,7 +177,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
 
   readonly clasesTrigger = computed(() => {
     const base = [
-      'flex items-center justify-between w-full h-11 min-h-[44px] px-3 rounded-md',
+      'flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
@@ -181,6 +190,19 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
     const extra = this.clase().trim();
     return extra ? `${base} ${borde} ${extra}` : `${base} ${borde}`;
   });
+
+  protected alPulsarEspacio(event: Event): void {
+    const trigger = event.currentTarget as HTMLButtonElement | null;
+    const estaAbierto = trigger?.getAttribute('aria-expanded') === 'true';
+    if (!estaAbierto) {
+      event.preventDefault();
+      trigger?.click();
+    }
+  }
+
+  protected marcarTocado(): void {
+    this.onTouched();
+  }
 
   ngOnInit(): void {
     this.controlInterno.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((valor) => {
@@ -206,10 +228,6 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   }
 
   setDisabledState(estaDeshabilitado: boolean): void {
-    if (estaDeshabilitado) {
-      this.controlInterno.disable({ emitEvent: false });
-    } else {
-      this.controlInterno.enable({ emitEvent: false });
-    }
+    this.estadoDeshabilitadoFormulario.set(estaDeshabilitado);
   }
 }

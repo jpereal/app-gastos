@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { OpcionSelector, SelectorComponent } from './selector.component';
 
 const espera = () => new Promise((r) => setTimeout(r, 0));
+const tecla = (key: string, keyCode: number) =>
+  new KeyboardEvent('keydown', { key, keyCode, bubbles: true });
 
 @Component({
   standalone: true,
@@ -63,7 +65,6 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
   it('presenta el aspecto de DESIGN.md §8.13 (h-11, rounded-md, bg-tarjeta, border-borde, chevron caret-down)', () => {
     const trigger = element.querySelector('button[brnSelectTrigger]')!;
     expect(trigger.className).toContain('h-11');
-    expect(trigger.className).toContain('min-h-[44px]');
     expect(trigger.className).toContain('rounded-md');
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
@@ -111,21 +112,43 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     await espera();
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    // Con el panel abierto, pulsar Espacio elige la opción activa y cierra sin reabrir (H-03)
+    trigger.dispatchEvent(tecla(' ', 32));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('se recorre con flechas, elige con Enter y guarda el código numérico', async () => {
     const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
     trigger.focus();
-    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    trigger.dispatchEvent(tecla('ArrowDown', 40));
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
 
-    const opciones = Array.from(document.querySelectorAll<HTMLElement>('[brnSelectItem]'));
-    expect(opciones.length).toBe(4);
-    expect(opciones[1].textContent).toContain('Alimentación');
+    // Con el panel abierto, ArrowDown pasa de la primera (Hogar) a la segunda (Alimentación)
+    trigger.dispatchEvent(tecla('ArrowDown', 40));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
 
-    opciones[1].click();
+    // ArrowDown pasa a Transporte
+    trigger.dispatchEvent(tecla('ArrowDown', 40));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    // ArrowUp vuelve a Alimentación
+    trigger.dispatchEvent(tecla('ArrowUp', 38));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    // Enter elige la opción activa (Alimentación) y cierra el panel
+    trigger.dispatchEvent(tecla('Enter', 13));
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -133,6 +156,7 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(fixture.componentInstance.control.value).toBe(20000);
     const valueSpan = trigger.querySelector('[brnSelectValue]');
     expect(valueSpan?.textContent).toContain('Alimentación');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('cierra con Escape sin alterar el valor', async () => {
@@ -159,14 +183,45 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(fixture.componentInstance.control.value).toBe(10000);
   });
 
-  it('aplica estado deshabilitado en el trigger cuando se deshabilita', async () => {
+  it('aplica estado deshabilitado tanto desde la entrada como desde FormControl (H-02)', async () => {
+    // 1. Desde la entrada
     fixture.componentInstance.deshabilitado.set(true);
     fixture.detectChanges();
     await fixture.whenStable();
 
     const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
     expect(trigger.disabled).toBe(true);
+
+    // Restaurar entrada
+    fixture.componentInstance.deshabilitado.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(trigger.disabled).toBe(false);
+
+    // 2. Desde FormControl.disable()
+    fixture.componentInstance.control.disable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(trigger.disabled).toBe(true);
     expect(trigger.className).toContain('disabled:cursor-not-allowed');
+
+    // 3. Desde FormControl.enable()
+    fixture.componentInstance.control.enable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(trigger.disabled).toBe(false);
+  });
+
+  it('marca el control como tocado (touched) al perder el foco (blur) (H-06)', async () => {
+    expect(fixture.componentInstance.control.touched).toBe(false);
+
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    trigger.focus();
+    trigger.blur();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.control.touched).toBe(true);
   });
 
   it('salta a la opción por letra inicial (typeahead)', async () => {
