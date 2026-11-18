@@ -43,7 +43,7 @@ export interface OpcionMenu {
             [attr.aria-label]="ariaLabelTrigger()"
             [attr.aria-expanded]="abierto()"
             [attr.aria-haspopup]="'menu'"
-            class="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-full text-texto-2 hover:text-tinta hover:bg-melocoton-suave transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta"
+            class="min-w-11 min-h-11 p-2 flex items-center justify-center rounded-full text-texto-2 hover:text-tinta hover:bg-melocoton-suave transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta"
           >
             <app-icono [nombre]="iconoTrigger()" clase="w-5 h-5" />
           </button>
@@ -75,7 +75,7 @@ export interface OpcionMenu {
               @if (opcion.icono) {
                 <app-icono
                   [nombre]="opcion.icono"
-                  [clase]="'w-[18px] h-[18px] shrink-0 ' + (opcion.destructivo ? 'text-destructivo' : 'text-texto-2')"
+                  [clase]="'size-4.5 shrink-0 ' + (opcion.destructivo ? 'text-destructivo' : 'text-texto-2')"
                 />
               }
               <div class="flex flex-col text-left">
@@ -212,12 +212,12 @@ export class MenuComponent {
 
   clasesPanel(): string {
     const posicion = this.alineacion() === 'derecha' ? 'right-0' : 'left-0';
-    return `absolute ${posicion} top-full mt-1 z-50 min-w-[150px] p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
+    return `absolute ${posicion} top-full mt-1 z-50 min-w-37.5 p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
   }
 
   clasesOpcion(opcion: OpcionMenu, indice: number): string {
     const base =
-      'min-h-[44px] px-3 py-2 rounded-sm flex items-center gap-2.5 w-full text-left text-body-md transition-colors cursor-pointer select-none';
+      'min-h-11 px-3 py-2 rounded-sm flex items-center gap-2.5 w-full text-left text-body-md transition-colors cursor-pointer select-none';
 
     if (opcion.deshabilitado) {
       return `${base} opacity-50 cursor-not-allowed text-texto-2 pointer-events-none`;

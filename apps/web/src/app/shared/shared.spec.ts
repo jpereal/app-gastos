@@ -22,9 +22,9 @@ describe('Componentes base de interfaz (T052)', () => {
       expect(button?.className).toContain('bg-tinta');
       expect(button?.className).toContain('text-sobre-tinta');
       expect(button?.className).toContain('w-full');
-      expect(button?.className).toContain('min-h-[44px]');
+      expect(button?.className).toContain('min-h-11');
       expect(button?.className).toContain('rounded-full');
-      expect(button?.className).toContain('active:scale-[0.98]');
+      expect(button?.className).toContain('active:scale-98');
     });
 
     it('aplica variante destructiva y estado deshabilitado correctamente', async () => {

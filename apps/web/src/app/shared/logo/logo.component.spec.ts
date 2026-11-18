@@ -41,8 +41,7 @@ describe('LogoComponent (T237, RF-188, DESIGN.md §2.2)', () => {
     const svg = element.querySelector('svg')!;
     expect(svg.getAttribute('width')).toBe('26');
     expect(svg.getAttribute('height')).toBe('26');
-    expect(svg.getAttribute('class')).toContain('w-[26px]');
-    expect(svg.getAttribute('class')).toContain('h-[26px]');
+    expect(svg.getAttribute('class')).toContain('size-6.5');
   });
 
   it('soporta tamaño de 30 px para escritorio', async () => {
@@ -53,7 +52,6 @@ describe('LogoComponent (T237, RF-188, DESIGN.md §2.2)', () => {
     const svg = element.querySelector('svg')!;
     expect(svg.getAttribute('width')).toBe('30');
     expect(svg.getAttribute('height')).toBe('30');
-    expect(svg.getAttribute('class')).toContain('w-[30px]');
-    expect(svg.getAttribute('class')).toContain('h-[30px]');
+    expect(svg.getAttribute('class')).toContain('size-7.5');
   });
 });

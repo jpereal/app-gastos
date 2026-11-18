@@ -28,7 +28,7 @@ export function obtenerClasesControlFormulario(
     return 'w-full h-11 px-3 rounded-md bg-lienzo text-body-md text-tinta border border-transparent transition-colors focus:outline-none';
   }
 
-  const altura = opciones?.autenticacion ? 'h-12' : 'h-11 min-h-[44px]';
+  const altura = opciones?.autenticacion ? 'h-12' : 'h-11 min-h-11';
   const base =
     `w-full ${altura} px-3 rounded-md bg-tarjeta text-body-md text-tinta placeholder:text-texto-2 transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`;
 

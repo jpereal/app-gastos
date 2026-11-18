@@ -39,6 +39,6 @@ export class LogoComponent {
   readonly tamano = input<26 | 30 | number>(26);
 
   readonly claseSvg = computed(() => {
-    return this.tamano() === 30 ? 'w-[30px] h-[30px] shrink-0' : 'w-[26px] h-[26px] shrink-0';
+    return this.tamano() === 30 ? 'size-7.5 shrink-0' : 'size-6.5 shrink-0';
   });
 }

@@ -207,7 +207,7 @@ describe('Campos de formulario (T235, DESIGN.md §8.12)', () => {
       expect(bloque.className).toContain('bg-melocoton-suave');
       expect(bloque.className).toContain('rounded-lg');
       expect(bloque.className).toContain('py-4');
-      expect(bloque.className).toContain('px-[18px]');
+      expect(bloque.className).toContain('px-4.5');
     });
 
     it('muestra etiqueta «Importe del gasto» por defecto y «Importe del ingreso» cuando el tipo es ingreso', async () => {

@@ -38,8 +38,8 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
     expect(button.className).toContain('bg-tinta');
     expect(button.className).toContain('text-sobre-tinta');
     expect(button.className).toContain('rounded-full');
-    expect(button.className).toContain('min-h-[44px]');
-    expect(button.className).toContain('px-[22px]');
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('px-5.5');
     expect(button.className).toContain('text-label-md');
   });
 
@@ -86,7 +86,7 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
   it('aplica las clases de interacción: escala al pulsar y foco visible accesible', async () => {
     await crearBoton();
     const button = element.querySelector('button')!;
-    expect(button.className).toContain('active:scale-[0.98]');
+    expect(button.className).toContain('active:scale-98');
     expect(button.className).toContain('focus-visible:outline-2');
     expect(button.className).toContain('focus-visible:outline-tinta');
   });

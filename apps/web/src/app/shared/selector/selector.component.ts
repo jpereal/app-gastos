@@ -43,7 +43,7 @@ export interface OpcionSelector<T = number | string | null> {
  * - Campo cerrado: alto 44 px, fondo tarjeta, borde 1 px borde, radio rounded-md (12 px),
  *   relleno horizontal 12 px (px-3), texto body-md tinta, marcador texto-2, chevron de 18 px a la derecha.
  * - Panel de opciones: fondo tarjeta, borde 1 px divisor, radio 12 px, sombra shadow-menu,
- *   relleno 6 px (p-1.5), alto máximo 280 px con scroll. Opción min-h-[44px], activa en melocoton-suave,
+ *   relleno 6 px (p-1.5), alto máximo 280 px con scroll. Opción h-11 / min-h-11, activa en melocoton-suave,
  *   elegida con verificación check de 16 px en tinta.
  * - Teclado accesible: Enter, Espacio, flecha abajo abren; flechas recorren; Enter elige; Escape cierra sin cambiar;
  *   salto por letras (typeahead); atributos ARIA role="listbox", aria-expanded.

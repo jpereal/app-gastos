@@ -22,7 +22,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
   template: `
     <div
-      class="rounded-lg py-4 px-[18px] flex flex-col items-center justify-center transition-all w-full"
+      class="rounded-lg py-4 px-4.5 flex flex-col items-center justify-center transition-all w-full"
       [class.bg-melocoton-suave]="!modoConsulta()"
       [class.bg-lienzo]="modoConsulta()"
       [class.border]="tieneError()"
@@ -48,6 +48,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           (blur)="alPerderFoco()"
           class="w-full text-center bg-transparent border-0 outline-none text-tinta text-numeric-hero font-bold tabular-nums placeholder:text-texto-2/40 p-0 focus:ring-0 focus:outline-none"
         />
+        <!-- Símbolo de moneda de 20px según DESIGN.md §8.12 (no existe token tipográfico de 20px) -->
         <span class="text-[20px] leading-none text-texto-2 font-semibold select-none shrink-0 pointer-events-none">
           {{ simboloMoneda() }}
         </span>

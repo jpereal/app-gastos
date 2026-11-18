@@ -48,7 +48,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
     expect(menu?.className).toContain('rounded-md');
     expect(menu?.className).toContain('border-divisor');
     expect(menu?.className).toContain('shadow-menu');
-    expect(menu?.className).toContain('min-w-[150px]');
+    expect(menu?.className).toContain('min-w-37.5');
   });
 
   it('renderiza opciones con role="menuitem" y estilo destructivo cuando corresponde', async () => {

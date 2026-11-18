@@ -30,6 +30,7 @@ export type TipoBoton = 'button' | 'submit' | 'reset';
       (click)="alPulsar($event)"
     >
       @if (icono() && !enCurso()) {
+        <!-- Icono de 17px según DESIGN.md §8.8 (sin equivalente en escala estándar de 4px) -->
         <app-icono [nombre]="icono()!" clase="w-[17px] h-[17px] shrink-0" />
       }
       <ng-content select="[icono]" />
@@ -58,9 +59,9 @@ export class BotonComponent {
     const base = [
       'inline-flex items-center justify-center gap-1.5',
       this.anchoCompleto() ? 'w-full' : 'w-auto',
-      'min-h-[44px] px-[22px] py-2.5 rounded-full',
+      'min-h-11 px-5.5 py-2.5 rounded-full',
       'text-label-md font-semibold transition-all cursor-pointer select-none',
-      'active:scale-[0.98]',
+      'active:scale-98',
       'focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100',
     ].join(' ');
