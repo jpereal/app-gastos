@@ -387,7 +387,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     { initialValue: this.router.url },
   );
 
-  readonly componenteActivo = signal<any>(null);
+  readonly componenteActivo = signal<unknown>(null);
 
   readonly rutaVentana = computed<boolean>(() => {
     const url = (this.urlActual() || this.router.url || '').split('?')[0];
@@ -399,7 +399,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly tituloVentana = computed<string>(() => {
-    const comp = this.componenteActivo();
+    const comp = this.componenteActivo() as { titulo?: () => string } | null;
     if (comp && typeof comp.titulo === 'function') {
       const t = comp.titulo();
       if (t) return t;
