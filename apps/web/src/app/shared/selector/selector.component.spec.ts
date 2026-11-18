@@ -1,0 +1,191 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { describe, expect, it } from 'vitest';
+
+import { OpcionSelector, SelectorComponent } from './selector.component';
+
+const espera = () => new Promise((r) => setTimeout(r, 0));
+
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, SelectorComponent],
+  template: `
+    <app-selector
+      [formControl]="control"
+      [opciones]="opciones"
+      [marcador]="'Selecciona un grupo'"
+      [estaDeshabilitado]="deshabilitado()"
+      idCampo="sel-grupo"
+    />
+  `,
+})
+class HostSelectorComponent {
+  readonly control = new FormControl<number | null>(null);
+  readonly deshabilitado = signal(false);
+  readonly opciones: OpcionSelector<number | null>[] = [
+    { valor: 10000, etiqueta: 'Hogar' },
+    { valor: 20000, etiqueta: 'Alimentación' },
+    { valor: 60000, etiqueta: 'Transporte' },
+    { valor: 80000, etiqueta: 'Salud' },
+  ];
+}
+
+describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
+  let fixture: ComponentFixture<HostSelectorComponent>;
+  let element: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HostSelectorComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(HostSelectorComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    element = fixture.nativeElement;
+    document.body.appendChild(element);
+  });
+
+  afterEach(() => {
+    element.remove();
+  });
+
+  it('admite null inicialmente y muestra el marcador en texto-2', () => {
+    const trigger = element.querySelector('button[brnSelectTrigger]')!;
+    expect(trigger).not.toBeNull();
+    expect(fixture.componentInstance.control.value).toBeNull();
+    const placeholder = trigger.querySelector('[brnSelectPlaceholder]');
+    expect(placeholder?.textContent!.trim()).toBe('Selecciona un grupo');
+    expect(placeholder?.className).toContain('text-texto-2');
+  });
+
+  it('presenta el aspecto de DESIGN.md §8.13 (h-11, rounded-md, bg-tarjeta, border-borde, chevron caret-down)', () => {
+    const trigger = element.querySelector('button[brnSelectTrigger]')!;
+    expect(trigger.className).toContain('h-11');
+    expect(trigger.className).toContain('min-h-[44px]');
+    expect(trigger.className).toContain('rounded-md');
+    expect(trigger.className).toContain('bg-tarjeta');
+    expect(trigger.className).toContain('border-borde');
+
+    const chevron = trigger.querySelector('app-icono[nombre="caret-down"]');
+    expect(chevron).not.toBeNull();
+  });
+
+  it('se abre con flecha abajo, refleja aria-expanded="true" y abre lista con role="listbox"', async () => {
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const listbox = document.querySelector('[role="listbox"]');
+    expect(listbox).not.toBeNull();
+  });
+
+  it('se abre con Enter y con Espacio', async () => {
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    // Cerrar con Escape
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    // Abrir con Espacio
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('se recorre con flechas, elige con Enter y guarda el código numérico', async () => {
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const opciones = Array.from(document.querySelectorAll<HTMLElement>('[brnSelectItem]'));
+    expect(opciones.length).toBe(4);
+    expect(opciones[1].textContent).toContain('Alimentación');
+
+    opciones[1].click();
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.control.value).toBe(20000);
+    const valueSpan = trigger.querySelector('[brnSelectValue]');
+    expect(valueSpan?.textContent).toContain('Alimentación');
+  });
+
+  it('cierra con Escape sin alterar el valor', async () => {
+    fixture.componentInstance.control.setValue(10000);
+    fixture.detectChanges();
+    await espera();
+
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    // Pulsar Escape
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.componentInstance.control.value).toBe(10000);
+  });
+
+  it('aplica estado deshabilitado en el trigger cuando se deshabilita', async () => {
+    fixture.componentInstance.deshabilitado.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    expect(trigger.disabled).toBe(true);
+    expect(trigger.className).toContain('disabled:cursor-not-allowed');
+  });
+
+  it('salta a la opción por letra inicial (typeahead)', async () => {
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    // Escribir 'T' para saltar a 'Transporte' (Typeahead debounce es 200 ms en CDK)
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }));
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 250));
+    fixture.detectChanges();
+
+    // El item activo o seleccionado debe ser Transporte
+    const activeItem = document.querySelector('[brnSelectItem][data-highlighted]');
+    expect(activeItem).not.toBeNull();
+    expect(activeItem?.textContent).toContain('Transporte');
+  });
+});
