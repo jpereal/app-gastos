@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -20,19 +21,18 @@ import { filter, map } from 'rxjs';
 import type { TipoMovimiento } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { ImportePipe } from '../../../shared/importe.pipe';
+import { LogoComponent } from '../../../shared/logo/logo.component';
+import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
 import { VentanaComponent } from '../../../shared/ventana/ventana.component';
 import { MovimientosStore } from '../movimientos.store';
 import { ListaComponent } from '../lista/lista.component';
 
 /**
- * Pantalla principal y panel con indicadores de movimientos (T070, T129, T139, RF-030 a RF-036, RF-039).
- * Según DESIGN.md §12.5:
- * - Ingresos y gastos del mes sin signo en on-surface, precedidos de su flecha de color.
- * - Balance del mes como cifra protagonista con signo en on-surface.
- * - Fila del año con ingresos, gastos y balance del año.
- * - Si no hay movimientos en el periodo, muestra cero, nunca un hueco ni error (RF-032).
+ * Pantalla principal y panel con indicadores de movimientos (T070, T129, T139, T246, RF-030 a RF-036, RF-039, RF-188).
+ * Cabecera según DESIGN.md §8.1 con logotipo de Punto Claro, saludo y avatar con menú de la cuenta (§8.15).
  */
 function esRutaVentana(url: string): boolean {
   const rutaBase = (url || '').split('?')[0];
@@ -46,74 +46,44 @@ function esRutaVentana(url: string): boolean {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ImportePipe, ListaComponent, RouterOutlet, VentanaComponent],
+  imports: [
+    ImportePipe,
+    ListaComponent,
+    LogoComponent,
+    MenuComponent,
+    RouterOutlet,
+    VentanaComponent,
+  ],
   template: `
-    <div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative">
-      <!-- Cabecera fija minimalista sin segundo avatar redundante (DESIGN.md §8) -->
-      <header
-        class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe"
-      >
-        <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
-          <h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Cuentas claras</h1>
+    <div class="min-h-screen bg-lienzo font-body-md text-tinta antialiased flex flex-col relative">
+      <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
+      <header class="w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-safe pt-2">
+        <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
+        <div class="flex items-center justify-center py-2 lg:py-3">
+          <app-logo [tamano]="vistaService.esEscritorio() ? 30 : 26" />
+        </div>
+
+        <!-- Debajo: a la izquierda «Hola, {nombre}» en headline-sm y a la derecha el avatar -->
+        <div class="flex items-center justify-between py-1 lg:py-2">
+          <h1 class="text-headline-sm font-semibold text-tinta">Hola, {{ nombre() }}</h1>
+          <app-menu
+            [opciones]="opcionesMenuCuenta"
+            alineacion="derecha"
+          >
+            <button
+              trigger
+              type="button"
+              aria-label="Menú de la cuenta"
+              class="size-9 lg:size-10 rounded-full bg-melocoton flex items-center justify-center text-label-md font-bold text-tinta transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+            >
+              {{ inicial() }}
+            </button>
+          </app-menu>
         </div>
       </header>
 
       <!-- Contenido principal centrado con margen mobile-first -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-20 pb-safe">
-        <!-- Saludo y acceso al menú de perfil (RF-034, RF-035, DESIGN.md §8) -->
-        <section class="flex items-center justify-between py-space-sm mb-space-md relative">
-          <div>
-            <h2 class="font-headline-md text-headline-md text-on-surface">Hola, {{ nombre() }}</h2>
-          </div>
-          <div class="relative">
-            <button
-              type="button"
-              aria-label="Menú de perfil"
-              [attr.aria-expanded]="menuPerfilAbierto()"
-              (click)="alternarMenuPerfil()"
-              class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm transition-transform active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              {{ inicial() }}
-            </button>
-
-            @if (menuPerfilAbierto()) {
-              <div
-                class="absolute right-0 mt-2 w-48 rounded-xl bg-surface-container-lowest shadow-lg py-1 z-50 border border-surface-container"
-                role="menu"
-              >
-                <!-- Acceso a los datos personales del perfil (RF-034, RF-035, T100) -->
-                <button
-                  type="button"
-                  (click)="irAPerfil()"
-                  role="menuitem"
-                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                >
-                  Mi perfil
-                </button>
-                <!-- Acceso a Mis categorías (RF-035, T166) -->
-                <button
-                  type="button"
-                  (click)="irAMisCategorias()"
-                  role="menuitem"
-                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                  data-testid="btn-mis-categorias"
-                >
-                  Mis categorías
-                </button>
-                <!-- Cerrar sesión: acción no destructiva (M2), tamaño táctil mínimo 44px (C6), navega a la landing (C4) -->
-                <button
-                  type="button"
-                  (click)="cerrarSesion()"
-                  role="menuitem"
-                  class="w-full text-left px-4 py-3 min-h-[44px] flex items-center text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
-                >
-                  Cerrar sesión
-                </button>
-              </div>
-            }
-          </div>
-        </section>
-
+      <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-2 pb-safe">
         <!-- Tarjeta de indicadores de ingresos, gastos y balance (RF-030 a RF-033, RF-036, RF-039, DESIGN.md §12.5) -->
         <section
           aria-label="Indicadores de movimientos"
@@ -472,7 +442,33 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return url === '/movimientos/nuevo' || url === '/categorias/nueva';
   });
 
-  readonly menuPerfilAbierto = signal<boolean>(false);
+  readonly vistaService = inject(VistaService);
+  readonly menuCuenta = viewChild(MenuComponent);
+  readonly menuPerfilAbierto = computed<boolean>(
+    () => this.menuCuenta()?.abierto() ?? false,
+  );
+
+  readonly opcionesMenuCuenta: readonly OpcionMenu[] = [
+    {
+      id: 'perfil',
+      etiqueta: 'Mi perfil',
+      icono: 'user',
+      accion: () => this.irAPerfil(),
+    },
+    {
+      id: 'categorias',
+      etiqueta: 'Mis categorías',
+      icono: 'tree-structure',
+      accion: () => this.irAMisCategorias(),
+    },
+    {
+      id: 'cerrar-sesion',
+      etiqueta: 'Cerrar sesión',
+      icono: 'sign-out',
+      accion: () => this.cerrarSesion(),
+    },
+  ];
+
   readonly menuAltaAbierto = signal<boolean>(false);
   readonly cabeceraListaVisible = signal<boolean>(true);
   readonly mostrarBotonVolverArriba = computed<boolean>(
@@ -536,11 +532,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   alternarMenuPerfil(): void {
     this.cerrarMenuAlta();
-    this.menuPerfilAbierto.update((abierto) => !abierto);
+    this.menuCuenta()?.alternar();
   }
 
   cerrarMenuPerfil(): void {
-    this.menuPerfilAbierto.set(false);
+    this.menuCuenta()?.cerrar();
   }
 
   alternarMenuAlta(): void {

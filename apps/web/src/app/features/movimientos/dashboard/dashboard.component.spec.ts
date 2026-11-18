@@ -223,18 +223,22 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(balanceAnioEl?.textContent?.trim()).toBe('0,00\u00A0€');
   });
 
-  it('muestra el saludo personalizado con la inicial en el avatar de perfil', () => {
+  it('muestra la cabecera de DESIGN.md §8.1 con logotipo Punto Claro, saludo y avatar (RF-188, RF-035, T246)', () => {
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Punto Claro');
     expect(el.textContent).toContain('Hola, Marta');
 
-    const avatarBtn = el.querySelector('button[aria-label="Menú de perfil"]');
+    const avatarBtn = el.querySelector('button[aria-label="Menú de la cuenta"]');
+    expect(avatarBtn).not.toBeNull();
     expect(avatarBtn?.textContent?.trim()).toBe('M');
+    expect(avatarBtn?.classList.contains('bg-melocoton')).toBe(true);
+    expect(avatarBtn?.classList.contains('text-tinta')).toBe(true);
   });
 
-  it('despliega el menú de perfil y permite cerrar sesión navegando a la landing / (RF-026, RF-035, C4)', () => {
+  it('despliega el menú de la cuenta y permite cerrar sesión navegando a la landing / (RF-026, RF-035, C4)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const avatarBtn = fixture.nativeElement.querySelector(
-      'button[aria-label="Menú de perfil"]',
+      'button[aria-label="Menú de la cuenta"]',
     ) as HTMLButtonElement;
 
     avatarBtn.click();
@@ -244,7 +248,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
     const logoutBtn = Array.from(
       fixture.nativeElement.querySelectorAll(
-        'button',
+        'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
     ).find((b) => b.textContent?.includes('Cerrar sesión'));
 
@@ -255,10 +259,10 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 
-  it('despliega el menú de perfil y navega a /perfil al pulsar Mi perfil (RF-034, RF-035, T100)', () => {
+  it('despliega el menú de la cuenta y navega a /perfil al pulsar Mi perfil (RF-034, RF-035, T100)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const avatarBtn = fixture.nativeElement.querySelector(
-      'button[aria-label="Menú de perfil"]',
+      'button[aria-label="Menú de la cuenta"]',
     ) as HTMLButtonElement;
 
     avatarBtn.click();
@@ -268,9 +272,9 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
     const perfilBtn = Array.from(
       fixture.nativeElement.querySelectorAll(
-        'button',
+        'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
-    ).find((b) => b.textContent?.trim() === 'Mi perfil');
+    ).find((b) => b.textContent?.includes('Mi perfil'));
 
     expect(perfilBtn).toBeDefined();
     expect(perfilBtn?.disabled).toBe(false);
@@ -282,10 +286,10 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(navigateSpy).toHaveBeenCalledWith(['/perfil']);
   });
 
-  it('despliega el menú de perfil y navega a /categorias al pulsar Mis categorías (RF-035, T166)', () => {
+  it('despliega el menú de la cuenta y navega a /categorias al pulsar Mis categorías (RF-035, T166)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const avatarBtn = fixture.nativeElement.querySelector(
-      'button[aria-label="Menú de perfil"]',
+      'button[aria-label="Menú de la cuenta"]',
     ) as HTMLButtonElement;
 
     avatarBtn.click();
@@ -295,9 +299,9 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
     const misCategoriasBtn = Array.from(
       fixture.nativeElement.querySelectorAll(
-        'button',
+        'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
-    ).find((b) => b.textContent?.trim() === 'Mis categorías');
+    ).find((b) => b.textContent?.includes('Mis categorías'));
 
     expect(misCategoriasBtn).toBeDefined();
     expect(misCategoriasBtn?.disabled).toBe(false);

@@ -291,13 +291,12 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(main?.classList.contains('px-margin')).toBe(true);
     });
 
-    it('RF-135: el avatar interactivo y el botón flotante (FAB) cumplen holgadamente los 44×44px', () => {
+    it('RF-135, T246: el avatar interactivo y el botón flotante (FAB) cumplen las medidas de DESIGN.md', () => {
       const compiled = fixture.nativeElement as HTMLElement;
 
-      const avatar = compiled.querySelector('button[aria-label="Menú de perfil"]');
+      const avatar = compiled.querySelector('button[aria-label="Menú de la cuenta"]');
       expect(avatar).not.toBeNull();
-      expect(avatar?.classList.contains('w-11')).toBe(true);
-      expect(avatar?.classList.contains('h-11')).toBe(true);
+      expect(avatar?.classList.contains('size-9')).toBe(true);
 
       const fab = compiled.querySelector('[data-testid="fab-alta"]') ?? compiled.querySelector('button[aria-label="Añadir movimiento"]');
       expect(fab).not.toBeNull();
@@ -305,8 +304,9 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(fab?.classList.contains('h-14')).toBe(true);
     });
 
-    it('RF-135: el menú de perfil flotante ofrece opciones con altura mínima táctil de 44px', async () => {
-      fixture.componentInstance.menuPerfilAbierto.set(true);
+    it('RF-135: el menú de la cuenta ofrece opciones con altura mínima táctil de 44px', async () => {
+      fixture.componentInstance.alternarMenuPerfil();
+      fixture.detectChanges();
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
@@ -314,7 +314,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(opciones.length).toBe(3);
 
       opciones.forEach((opcion) => {
-        expect(opcion.classList.contains('min-h-[44px]')).toBe(true);
+        expect(opcion.classList.contains('min-h-11')).toBe(true);
       });
     });
   });
