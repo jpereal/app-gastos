@@ -97,6 +97,9 @@ const HERRAMIENTAS_PERMITIDAS = [
   'Bash(uniq:*)',
   'Bash(grep:*)',
   ...[...PROYECTO.autocomprobacion, ...PROYECTO.comandosRevisor].map((c) => `Bash(${c}:*)`),
+  // Dominios que el revisor puede leer con WebFetch (en la V4, las reglas de
+  // web-design-guidelines; en la fase 21 se le denegó la descarga).
+  ...(PROYECTO.dominiosRevisor ?? []).map((d) => `WebFetch(domain:${d})`),
 ];
 // PowerShell se prohíbe aunque no esté permitida: si el revisor la ve, la usa y
 // todo lo que lanza por ella se deniega (medición de la V3: 6 de 19 denegaciones,

@@ -30,14 +30,16 @@ fase sigue en la etapa anterior** y se anota aquí.
 | Fase | Etapa prevista | Estado | Fecha | Nota |
 |---|---|---|---|---|
 | 20 | 2 · Autocomprobación en el script | **Aplicada** (flujo 0.12.0) | 2026-11-16 | Aplicada antes de la sesión 1. Mirar en `consumo.jsonl` turnos, tiempo y cortes |
-| 21 | 5 · Leer menos | Pendiente | — | — |
+| 21 | 5 · Leer menos | **No aplicada**: la fase 21 siguió en la etapa 2 | 2026-11-18 | Se valora con las fases 20 y 21 antes de la 22 |
 | 22 | 1 · Modelo por tipo (Sonnet en verificaciones de control y de fase) | Pendiente | — | Va sola: es la única que puede empeorar la calidad |
 | 23 a 26 | La que quede tras valorar las anteriores | Pendiente | — | — |
 
 ## Herramientas de diseño
 
 - **web-design-guidelines:** el revisor descarga las reglas en cada cierre de
-  las fases 21 a 25 y en T266. No hay nada que instalar.
+  las fases 21 a 25 y en T266. No hay nada que instalar, pero necesita
+  permiso de WebFetch sobre `raw.githubusercontent.com` (`dominiosRevisor`
+  en la configuración), que le faltó en la fase 21.
 - **playwright-cli:** **instalado** el 2026-11-16 (`pnpm add -g
   @playwright/cli@0.1.24`), con su skill en `.claude/skills/playwright-cli/`
   (ignorada por Git) y permitido al revisor. Usa el Chrome del equipo. Cómo lo

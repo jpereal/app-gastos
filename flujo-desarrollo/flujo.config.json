@@ -20,6 +20,7 @@
       "pnpm --filter api exec prisma migrate diff",
       "playwright-cli"
     ],
+    "dominiosRevisor": ["raw.githubusercontent.com"],
     "conexionBaseDatos": "DATABASE_URL_UNPOOLED",
     "variablesEntorno": {
       "SWC_NATIVE_BINDING_CACHE": "~/.swc-cache"
