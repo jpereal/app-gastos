@@ -7,7 +7,8 @@
       "pnpm --filter api typecheck",
       "pnpm --filter web typecheck",
       "pnpm --filter api test",
-      "pnpm --filter web test"
+      "pnpm --filter web test",
+      "node scripts/comprobar-tokens.mjs"
     ],
     "comandosRevisor": [
       "psql",

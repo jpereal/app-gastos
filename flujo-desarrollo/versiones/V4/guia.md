@@ -42,6 +42,10 @@ fase sigue en la etapa anterior** y se anota aquí.
   @playwright/cli@0.1.24`), con su skill en `.claude/skills/playwright-cli/`
   (ignorada por Git) y permitido al revisor. Usa el Chrome del equipo. Cómo lo
   usa el revisor: «Navegador y capturas» en `flujo-desarrollo/proyecto/entorno.md`.
+- **Script de tokens heredados:** desde el 2026-11-18 forma parte de la
+  autocomprobación (`node scripts/comprobar-tokens.mjs`), así que el revisor
+  recibe el total ya calculado y puede lanzarlo él mismo, también con
+  `--estricto` en T261. En la revisión de la fase 20 se le denegó.
 
 ## Antes de cada revisión
 
