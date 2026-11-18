@@ -64,6 +64,16 @@ aplicación **en modo desarrollo**:
    playwright-cli y guardada con `playwright-cli state-save`. Lo prepara el
    constructor la primera vez; si caduca (7 días sin uso), se rehace.
 
+Desde el 2026-11-18 **el script lo comprueba** (`version.aplicacion`): si la
+web o la API no responden, o falta la sesión guardada, no lanza al revisor y
+sale con `VEREDICTO=APLICACION`. En la sesión 3 el control T243 se revisó sin
+navegador por no estar la aplicación en marcha.
+
+La autocomprobación de la V4 (`version.autocomprobacion`) no pasa las pruebas
+de la API: comprueba con `git diff` que `apps/api/` y `packages/shared/` no han
+cambiado desde `fe6c45e`. Si la cuenta llega a su límite de uso, el script sale
+con `VEREDICTO=LIMITE` y la hora a la que se reanuda.
+
 La composición completa queda solo para T262 y T267.
 
 ## Al terminar cada sesión, comprueba tú

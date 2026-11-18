@@ -32,7 +32,10 @@ están permitidos.
 
 Son los de `proyecto.autocomprobacion` en `flujo-desarrollo/flujo.config.json`:
 `pnpm lint`, los typecheck de la API y de la web, y las pruebas de la API y de
-la web.
+la web. **Una versión puede sustituirlos** con `version.autocomprobacion`: la V4,
+que no toca el backend, cambia las pruebas de la API por la comprobación de que
+`apps/api/` y `packages/shared/` no han cambiado desde el inicio de la versión,
+y añade el script de tokens heredados.
 
 **Pasa siempre los dos typecheck.** Vitest no comprueba tipos al ejecutar, así
 que un error de tipos pasa lint y pruebas. El de la API incluye `test/` y los

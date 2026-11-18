@@ -11,10 +11,16 @@
 // Con --solo-autocomprobacion, pasa la autocomprobación y sale sin lanzarlo.
 //
 // Antes de lanzar al revisor, el script pasa él mismo la autocomprobación
-// (proyecto.autocomprobacion) y deja el resultado en
+// (version.autocomprobacion si la versión la define; si no,
+// proyecto.autocomprobacion) y deja el resultado en
 // autocomprobacion-<informe>.txt, en la carpeta de informes; el revisor lo lee
 // en lugar de relanzar los comandos. Si algún comando falla, no lanza al
 // revisor: no tiene sentido gastar una revisión en algo que ya se sabe roto.
+//
+// Si la versión define version.aplicacion (la URL de la aplicación en modo
+// desarrollo y la sesión de revisión guardada), antes de todo comprueba que la
+// aplicación responde y que la sesión existe. Si no, tampoco lanza al revisor:
+// sin ellas no puede comprobar nada en el navegador.
 //
 // El revisor no escribe ningún fichero: su respuesta final es el informe, y es
 // este script quien lo guarda en la carpeta de informes de la versión.
@@ -30,8 +36,13 @@
 //   VEREDICTO=<APROBADO|CORREGIR|ERROR> BLOQUEANTES=n ANTES=n MENORES=n INFORME=<ruta>
 // Si la autocomprobación falla, en su lugar:
 //   VEREDICTO=AUTOCOMPROBACION BLOQUEANTES=? ANTES=? MENORES=? INFORME=<ruta del .txt>
+// Si la aplicación no responde o falta la sesión de revisión:
+//   VEREDICTO=APLICACION BLOQUEANTES=? ANTES=? MENORES=? INFORME=-
+// Si la cuenta ha llegado a su límite de uso:
+//   VEREDICTO=LIMITE BLOQUEANTES=? ANTES=? MENORES=? INFORME=-
 // Código de salida: 0 aprobado, 2 hay que corregir, 3 autocomprobación
-// fallida (el revisor no se ha lanzado), 1 error.
+// fallida o aplicación sin arrancar (el revisor no se ha lanzado), 4 límite de
+// uso alcanzado, 1 error.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -72,6 +83,11 @@ const ESFUERZO = REVISOR.esfuerzo;
 const FASES = Object.keys(VERSION.fases);
 const CONTROLES = VERSION.controles;
 
+// La versión puede sustituir la autocomprobación del proyecto. En la V4, que
+// no toca el backend, las pruebas de la API se cambian por la comprobación de
+// que la API y los tipos compartidos no han cambiado.
+const COMANDOS_AUTOCOMPROBACION = VERSION.autocomprobacion ?? PROYECTO.autocomprobacion;
+
 // Solo lectura: leer código y consultar git son comunes a cualquier proyecto;
 // la autocomprobación y los comandos propios del revisor salen de la
 // configuración, para que el constructor y el revisor usen los mismos.
@@ -96,7 +112,7 @@ const HERRAMIENTAS_PERMITIDAS = [
   'Bash(sort:*)',
   'Bash(uniq:*)',
   'Bash(grep:*)',
-  ...[...PROYECTO.autocomprobacion, ...PROYECTO.comandosRevisor].map((c) => `Bash(${c}:*)`),
+  ...[...COMANDOS_AUTOCOMPROBACION, ...PROYECTO.comandosRevisor].map((c) => `Bash(${c}:*)`),
   // Dominios que el revisor puede leer con WebFetch (en la V4, las reglas de
   // web-design-guidelines; en la fase 21 se le denegó la descarga).
   ...(PROYECTO.dominiosRevisor ?? []).map((d) => `WebFetch(domain:${d})`),
@@ -395,7 +411,7 @@ function autocomprobar() {
   ];
   const fallidos = [];
   const inicio = Date.now();
-  for (const comando of PROYECTO.autocomprobacion) {
+  for (const comando of COMANDOS_AUTOCOMPROBACION) {
     console.error(`Autocomprobación: ${comando}`);
     const desde = Date.now();
     const r = spawnSync(comando, {
@@ -466,7 +482,11 @@ if (ENSAYO) {
   const rango = tipo === 'fase' ? VERSION.fases[argumento] : tipo === 'control' ? `${argumento}-${argumento}` : null;
   console.log(`CONSUMO=${CONSUMO}`);
   console.log(`AUTOCOMPROBACION=${AUTOCOMPROBACION}`);
-  console.log(`COMANDOS=${JSON.stringify(PROYECTO.autocomprobacion)}`);
+  console.log(`COMANDOS=${JSON.stringify(COMANDOS_AUTOCOMPROBACION)}`);
+  if (VERSION.aplicacion) {
+    const problemas = await comprobarAplicacion();
+    console.log(`APLICACION=${problemas.length ? `NO LISTA: ${problemas.join('; ')}` : 'LISTA'}`);
+  }
   if (rango) console.log(`TAMANO=${rango} ${JSON.stringify(tamanoRevisado(rango))}`);
   console.log(`ARGUMENTOS=${JSON.stringify(argumentos.slice(2))}`);
   process.exit(0);
@@ -474,6 +494,49 @@ if (ENSAYO) {
 
 if (!SOLO_AUTOCOMPROBACION && !existsSync(CLAUDE)) fallar(`No se encuentra Claude Code en ${CLAUDE}`);
 mkdirSync(INFORMES, { recursive: true });
+
+// Comprueba que la aplicación de desarrollo responde, que su API contesta a
+// través del proxy y que existe la sesión de revisión guardada. Devuelve la
+// lista de problemas, vacía si todo está en marcha.
+async function comprobarAplicacion() {
+  const { url, sesion } = VERSION.aplicacion;
+  const problemas = [];
+  const pedir = async (direccion) => {
+    try {
+      return (await fetch(direccion, { signal: AbortSignal.timeout(10000) })).status;
+    } catch {
+      return null;
+    }
+  };
+  const web = await pedir(url);
+  if (web === null) problemas.push(`la web no responde en ${url} (pnpm --filter web start)`);
+  else {
+    // Una ruta inexistente de la API da 404 si la API está en marcha; si no,
+    // el proxy de desarrollo contesta con un error 5xx.
+    const api = await pedir(`${url.replace(/\/$/, '')}/api/`);
+    if (api === null || api >= 500) problemas.push(`la API no responde a través de ${url}/api (pnpm --filter api start:dev)`);
+  }
+  if (sesion && !existsSync(join(REPOSITORIO, sesion))) problemas.push(`no existe la sesión de revisión ${sesion}`);
+  return problemas;
+}
+
+// Corte por la aplicación: sin ella en marcha el revisor no puede comprobar
+// nada en el navegador (pasó en el control T243 de la V4). No se aplica con
+// --solo-autocomprobacion, que no lanza al revisor.
+if (VERSION.aplicacion && !SOLO_AUTOCOMPROBACION) {
+  const problemas = await comprobarAplicacion();
+  if (problemas.length) {
+    appendFileSync(
+      CONSUMO,
+      `${JSON.stringify({ fecha: new Date().toISOString(), version: VERSION.id, tipo, objetivo: argumento, corte: true, aplicacion: problemas })}\n`,
+      'utf8',
+    );
+    for (const p of problemas) console.error(`Aplicación: ${p}`);
+    console.error('La aplicación de desarrollo no está lista: el revisor no se ha lanzado. Arráncala como dice «Navegador y capturas» del entorno del proyecto y vuelve a lanzar la misma orden.');
+    console.log('VEREDICTO=APLICACION BLOQUEANTES=? ANTES=? MENORES=? INFORME=-');
+    process.exit(3);
+  }
+}
 
 // Corte: con la autocomprobación fallando no se lanza al revisor. El corte se
 // anota en consumo.jsonl, para contar cuántas revisiones evita.
@@ -522,6 +585,17 @@ proceso.on('close', (codigo) => {
   const texto = recortarInforme(String(respuesta?.result ?? salida).trim());
   const cabecera = respuesta?.is_error ? null : leerCabecera(texto);
   anotarConsumo(respuesta, cabecera);
+
+  // Límite de uso de la cuenta: no es un fallo del revisor ni del código, y
+  // relanzar no sirve hasta la hora que da el propio mensaje (pasó en la
+  // verificación F22 de la V4). No se guarda informe.
+  const limite = !cabecera && /hit your .*limit|usage limit|limit reached|rate limit/i.test(`${texto}\n${errores}`);
+  if (limite) {
+    const reanuda = `${texto}\n${errores}`.match(/resets?\s+([^\n·]+)/i)?.[1]?.trim();
+    console.error(`La cuenta ha llegado a su límite de uso${reanuda ? `; se reanuda: ${reanuda}` : ''}. El revisor no ha terminado y no hay informe. Mensaje: ${texto.slice(0, 200)}`);
+    console.log('VEREDICTO=LIMITE BLOQUEANTES=? ANTES=? MENORES=? INFORME=-');
+    process.exit(4);
+  }
 
   if (codigo !== 0 || !cabecera) {
     const invalido = destino.replace(/\.md$/, '.invalido.md');

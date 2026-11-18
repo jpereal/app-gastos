@@ -19,8 +19,13 @@ versión activa (`version.id`) y dónde está todo lo suyo:
 - `version.fases` y `version.controles`: las fases con sus rangos y los puntos
   de control;
 - `version.sesionMenores`: el número de la sesión final de menores;
-- `proyecto.autocomprobacion`: los comandos que tienen que pasar, los mismos que
-  pasa el revisor;
+- `version.autocomprobacion` (o, si la versión no la define,
+  `proyecto.autocomprobacion`): los comandos que tienen que pasar, los mismos
+  que pasa el revisor. En la V4 no incluye las pruebas de la API, sino la
+  comprobación de que la API y `packages/shared` no han cambiado;
+- `version.aplicacion`, si existe: la dirección de la aplicación en modo
+  desarrollo y la sesión de revisión que el script exige antes de lanzar al
+  revisor;
 - `proyecto.entorno`: cómo usar en este proyecto la base de datos y las pruebas.
 
 **La sesión de menores es distinta:** no tiene tareas de `tasks.md`, sino el
@@ -102,7 +107,7 @@ quede aprobada sigues con la tarea siguiente.
 ## 4 · Al terminar el rango
 
 1. Autocomprobación: ejecuta, uno a uno, todos los comandos de
-   `proyecto.autocomprobacion`, y repasa la lista de tu fase en `REVIEW.md`.
+   la autocomprobación (apartado 1), y repasa la lista de tu fase en `REVIEW.md`.
    Si después lanzas al revisor, el script la vuelve a pasar antes de
    lanzarlo y se detiene si algo falla (apartado 5, código 3).
    **Es lo único de `REVIEW.md` que lees** (`AGENTS.md`, «Qué leer y cuándo»):
@@ -156,6 +161,15 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
   se ha lanzado.** Lee el fichero de `INFORME=` (dice qué comando ha fallado y
   sus últimas líneas), arregla el fallo en el commit de la tarea afectada y
   vuelve a lanzar la misma orden. **No cuenta como ronda** del apartado 6.
+- Código **3** con `VEREDICTO=APLICACION`: la aplicación de desarrollo no
+  responde (la web o la API) o falta la sesión de revisión guardada. **El
+  revisor no se ha lanzado.** Arráncala como dice «Navegador y capturas» de
+  `proyecto.entorno` y vuelve a lanzar la misma orden. Tampoco cuenta como
+  ronda.
+- Código **4** (`LIMITE`): la cuenta ha llegado a su límite de uso y el
+  revisor no ha terminado. **No lo relances:** para y dile a la persona la hora
+  a la que se reanuda, que da el propio mensaje. Cuando te lo diga, lanza la
+  misma orden; no cuenta como ronda.
 - Código **1** (`ERROR`): el revisor no ha podido terminar. **Para** y díselo a
   la persona con el mensaje de error. No lo relances más de una vez.
 
@@ -223,7 +237,7 @@ el paso 3 con el resumen del apartado 7.
    En el registro solo cambias la columna Estado. **El registro no va en tus
    commits:** un commit no puede llevar su propio hash. Lo sube la persona al
    cerrar la sesión.
-3. Autocomprobación: todos los comandos de `proyecto.autocomprobacion`. Tienen
+3. Autocomprobación: todos los comandos de la autocomprobación (apartado 1). Tienen
    que salir **sin ningún error**, salvo las excepciones conocidas que anote
    `sesiones.md` para tu bloque.
 4. Lanza `verificacion menores` y aplica el ciclo del apartado 6, con el mismo

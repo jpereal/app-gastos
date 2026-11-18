@@ -42,6 +42,18 @@
       "26": "T263-T269"
     },
     "controles": ["T226", "T239", "T243", "T249"],
+    "autocomprobacion": [
+      "pnpm lint",
+      "pnpm --filter api typecheck",
+      "pnpm --filter web typecheck",
+      "git diff --exit-code --stat fe6c45e HEAD -- apps/api packages/shared",
+      "pnpm --filter web test",
+      "node scripts/comprobar-tokens.mjs"
+    ],
+    "aplicacion": {
+      "url": "http://localhost:4200",
+      "sesion": ".playwright-cli/estado-revisor.json"
+    },
     "sesionMenores": 8
   },
   "revisor": {

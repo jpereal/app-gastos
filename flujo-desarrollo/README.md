@@ -1,7 +1,7 @@
 # Flujo de desarrollo con agentes
 
-**Versión:** 0.12.0
-**Fecha:** 2026-11-16
+**Versión:** 0.13.0
+**Fecha:** 2026-11-18
 **Estado:** probado en la V2 entera, de la fase 8 a la sesión de menores, con
 dos constructores, y en la V3 entera, con su medición (15.5). Versionado en git desde el cierre de la V2, salvo los
 informes del revisor, que se quedan en local. El registro de menores sí se
@@ -426,8 +426,20 @@ el corte en `consumo.jsonl` y sale con el código 3. Con
 `--solo-autocomprobacion` pasa la autocomprobación y sale, sin lanzar al
 revisor.
 
+**Aplicación en marcha** (desde la 0.13.0). Si la versión define
+`version.aplicacion` (dirección y sesión de revisión), antes de la
+autocomprobación el script comprueba que la web responde, que la API contesta a
+través del proxy y que existe la sesión guardada. Si no, no lanza al revisor:
+escribe `VEREDICTO=APLICACION`, anota el corte en `consumo.jsonl` y sale con el
+código 3. No se aplica con `--solo-autocomprobacion`. **Límite de uso:** si la
+respuesta del revisor es el aviso de límite de la cuenta, no guarda informe,
+escribe `VEREDICTO=LIMITE` con la hora de reanudación y sale con el código 4.
+**Autocomprobación por versión:** `version.autocomprobacion`, si existe,
+sustituye a `proyecto.autocomprobacion`.
+
 Su código de salida es **0** si está aprobado, **2** si hay que corregir, **3**
-si la autocomprobación no pasa (sin revisión) y **1**
+si la autocomprobación no pasa o la aplicación no está en marcha (sin
+revisión), **4** si la cuenta ha llegado a su límite de uso y **1**
 si ha habido un error: argumentos, CLI no encontrado, sesión de Claude caducada
 o respuesta sin cabecera válida. En `verificacion menores`, el script exige
 además que `menores` sea cero para dar `APROBADO`.
@@ -748,6 +760,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.10.0 | 2026-11-09 | Medición de la V3 entera, que quedó toda en la etapa 0 (15.5). Medida inmediata contra las denegaciones: el script prohíbe la herramienta PowerShell al revisor, `revisor/entorno.md` detalla las formas de comando que se deniegan y se permiten `docker ps` y el `ps` de la composición completa. `REVIEW.md` gana dos comprobaciones (método de cada constancia e imágenes reconstruidas). Nuevo calendario de etapas para la V4 (15.2) |
 | 0.11.0 | 2026-11-09 | Medición del constructor en la V3 a partir de las trazas de Antigravity (15.6). `construir-sesion` gana el apartado «Comandos, lecturas y esperas» (`curl.exe` en PowerShell, corte de comandos que no terminan, esperar avisos sin sondear, lecturas enteras o en tramos amplios) y las pruebas durante la tarea (ficheros afectados en la API, la web una vez por tarea); la duración del revisor pasa a la medida, de uno a seis minutos |
 | 0.12.0 | 2026-11-16 | Etapa 2 de la medición (15.2, 15.3), aplicada antes de la V4: `revisar.mjs` pasa la autocomprobación antes de lanzar al revisor, le da el resultado en un fichero y corta con el código 3 si algo falla; opción `--solo-autocomprobacion`. Las skills del revisor y `revisor/entorno.md` leen ese fichero en lugar de relanzar los comandos; `construir-sesion` §5 trata el código 3 sin contar ronda. La V4 activa en `flujo.config.json`, con `versiones/V4/`. **playwright-cli** para las comprobaciones en navegador: permitido al revisor en `comandosRevisor`, con la aplicación en modo desarrollo y una sesión de revisión guardada que deja el constructor (`proyecto/entorno.md`, «Navegador y capturas»); su skill no se versiona |
+| 0.13.0 | 2026-11-18 | Tras la sesión 3 de la V4. `revisar.mjs` corta con el código 3 (`APLICACION`) si la aplicación de desarrollo o la sesión de revisión no están listas (`version.aplicacion`): el control T243 se revisó sin navegador. Reconoce el límite de uso de la cuenta (código 4, `LIMITE`) en lugar de dejar un informe inválido: la verificación F22 se perdió por eso. `version.autocomprobacion` sustituye a la del proyecto; en la V4, sin las pruebas de la API y con `git diff` de la API y `packages/shared` (de 110–250 s a 77 s). `dominiosRevisor` da WebFetch al revisor (web-design-guidelines). `construir-sesion` trata los códigos nuevos y para la aplicación al terminar |
 | 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
 
 ---
