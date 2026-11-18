@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
@@ -156,6 +156,11 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    const overlays = document.querySelectorAll('.cdk-overlay-container');
+    overlays.forEach((o) => (o.innerHTML = ''));
+  });
+
   it('inicializa llamando a cargarResumen y cargarPrimerBloque en MovimientosStore (RF-030)', () => {
     expect(mockCargarResumen).toHaveBeenCalled();
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
@@ -305,7 +310,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(component.menuPerfilAbierto()).toBe(true);
 
     const logoutBtn = Array.from(
-      fixture.nativeElement.querySelectorAll(
+      document.querySelectorAll(
         'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
     ).find((b) => b.textContent?.includes('Cerrar sesión'));
@@ -329,7 +334,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(component.menuPerfilAbierto()).toBe(true);
 
     const perfilBtn = Array.from(
-      fixture.nativeElement.querySelectorAll(
+      document.querySelectorAll(
         'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
     ).find((b) => b.textContent?.includes('Mi perfil'));
@@ -356,7 +361,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(component.menuPerfilAbierto()).toBe(true);
 
     const misCategoriasBtn = Array.from(
-      fixture.nativeElement.querySelectorAll(
+      document.querySelectorAll(
         'button[role="menuitem"]',
       ) as NodeListOf<HTMLButtonElement>,
     ).find((b) => b.textContent?.includes('Mis categorías'));

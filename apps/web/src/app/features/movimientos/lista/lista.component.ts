@@ -45,8 +45,7 @@ export interface GrupoMovimientosDia {
   standalone: true,
   imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent, IconoComponent, MenuComponent],
   host: {
-    class: 'flex-1 flex flex-col min-h-0 lg:h-full relative',
-    '[class.z-50]': 'menuAbiertoCodPublico() !== null',
+    class: 'flex-1 flex flex-col min-h-0 lg:h-full',
   },
   template: `
     <section aria-label="Últimos movimientos" class="flex flex-col w-full lg:h-full lg:min-h-0">
@@ -314,7 +313,7 @@ export interface GrupoMovimientosDia {
                         dataTestIdPanel="menu-acciones-desplegable"
                         [abierto]="menuAbiertoCodPublico() === movimiento.codPublico"
                         (abiertoChange)="$event ? menuAbiertoCodPublico.set(movimiento.codPublico) : (menuAbiertoCodPublico() === movimiento.codPublico && menuAbiertoCodPublico.set(null))"
-                        class="shrink-0 z-20"
+                        class="shrink-0"
                       >
                         <button
                           trigger
@@ -531,9 +530,6 @@ export class ListaComponent {
 
   /** Detecta cuando los primeros movimientos salen o vuelven a la vista en escritorio (T252, RF-177). */
   alHacerScrollInterno(): void {
-    if (this.menuAbiertoCodPublico()) {
-      this.menuAbiertoCodPublico.set(null);
-    }
     const el = this.contenedorScroll()?.nativeElement;
     if (el) {
       const visible = el.scrollTop <= 30;

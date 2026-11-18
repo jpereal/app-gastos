@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 
 import { MenuComponent, OpcionMenu } from './menu.component';
 
-describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
+describe('MenuComponent (T236, T251, DESIGN.md §8.15)', () => {
   let fixture: ComponentFixture<MenuComponent>;
   let component: MenuComponent;
   let element: HTMLElement;
@@ -32,19 +32,21 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
 
   afterEach(() => {
     element.remove();
+    const overlays = document.querySelectorAll('.cdk-overlay-container');
+    overlays.forEach((o) => (o.innerHTML = ''));
   });
 
   it('empieza cerrado y se abre al pulsar el disparador con aria-expanded', async () => {
     const trigger = element.querySelector('button')!;
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(element.querySelector('[role="menu"]')).toBeNull();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
 
     trigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    const menu = element.querySelector('[role="menu"]');
+    const menu = document.querySelector('[role="menu"]');
     expect(menu).not.toBeNull();
     expect(menu?.className).toContain('rounded-md');
     expect(menu?.className).toContain('border-divisor');
@@ -57,7 +59,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const items = element.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+    const items = document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
     expect(items.length).toBe(4);
     expect(items[0].textContent).toContain('Editar');
     expect(items[3].textContent).toContain('Eliminar');
@@ -71,7 +73,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const menu = element.querySelector<HTMLElement>('[role="menu"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
 
     // Flecha abajo avanza del 0 al 1
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -113,7 +115,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
 
     expect(component.abierto()).toBe(true);
 
-    const menu = element.querySelector<HTMLElement>('[role="menu"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -130,7 +132,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const menu = element.querySelector<HTMLElement>('[role="menu"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -149,7 +151,7 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
 
     // Mover al índice 2 (deshabilitado)
     component.indiceActivo.set(2);
-    const menu = element.querySelector<HTMLElement>('[role="menu"]')!;
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
 
@@ -187,26 +189,16 @@ describe('MenuComponent (T236, DESIGN.md §8.15)', () => {
     expect(botonProyectado.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('abre hacia arriba (bottom-full) si el espacio inferior es insuficiente (H-04, T251)', async () => {
-    const trigger = element.querySelector('button')!;
-    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
-      top: 696,
-      bottom: 740,
-      left: 100,
-      right: 144,
-      width: 44,
-      height: 44,
-      x: 100,
-      y: 696,
-      toJSON: () => {},
-    });
-
-    component.abrir();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(component.abrirHaciaArriba()).toBe(true);
-    const menu = element.querySelector('[role="menu"]')!;
-    expect(menu.className).toContain('bottom-full');
+  it('define posiciones hacia abajo y hacia arriba según el espacio disponible (H-04, T251)', () => {
+    const posiciones = component.posicionesOverlay();
+    expect(posiciones.length).toBe(2);
+    // Posición 1: abajo
+    expect(posiciones[0].originY).toBe('bottom');
+    expect(posiciones[0].overlayY).toBe('top');
+    expect(posiciones[0].offsetY).toBe(4);
+    // Posición 2: arriba
+    expect(posiciones[1].originY).toBe('top');
+    expect(posiciones[1].overlayY).toBe('bottom');
+    expect(posiciones[1].offsetY).toBe(-4);
   });
 });

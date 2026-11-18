@@ -205,6 +205,8 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     MockIntersectionObserver.instances = [];
     MockIntersectionObserver.instance = null;
     delete (globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver;
+    const overlays = document.querySelectorAll('.cdk-overlay-container');
+    overlays.forEach((o) => (o.innerHTML = ''));
   });
 
   it('muestra cada elemento con icono, descripción, categoría, importe sin signo y señal de tipo (RF-050, RF-051, DESIGN.md §12.3)', () => {
@@ -560,11 +562,11 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
       expect(btnAcciones.getAttribute('aria-expanded')).toBe('true');
 
-      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
       expect(menu?.classList.contains('shadow-menu')).toBe(true);
 
-      const btnEliminar = el.querySelector(
+      const btnEliminar = document.querySelector(
         '[data-testid="btn-eliminar-accion-11111111-1111-4111-8111-111111111111"]',
       ) as HTMLButtonElement;
       expect(btnEliminar).toBeTruthy();
@@ -701,11 +703,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
   describe('T180 · Duplicar desde el menú de acciones (RF-060, RF-140, RF-142, RF-144, CE-009)', () => {
     it('muestra «Duplicar» antes de «Eliminar» en el menú de acciones con al menos 44px de alto (RF-060, DESIGN.md §12.9)', () => {
-      const el = fixture.nativeElement as HTMLElement;
       component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
       fixture.detectChanges();
 
-      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
 
       const botones = menu?.querySelectorAll('button');
@@ -715,7 +716,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(botones?.[2].textContent?.trim()).toContain('Eliminar');
 
       // Botón duplicar tiene identificador accesible y min-h 44px
-      const btnDuplicar = el.querySelector(
+      const btnDuplicar = document.querySelector(
         `[data-testid="btn-duplicar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnDuplicar).toBeTruthy();
@@ -723,11 +724,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     });
 
     it('duplica con la fecha de hoy del dispositivo y muestra mensaje de éxito (RF-140, RF-141)', async () => {
-      const el = fixture.nativeElement as HTMLElement;
       component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
       fixture.detectChanges();
 
-      const btnDuplicar = el.querySelector(
+      const btnDuplicar = document.querySelector(
         `[data-testid="btn-duplicar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
       ) as HTMLButtonElement;
 
@@ -788,15 +788,14 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       component.alternarMenuAcciones(movimientoConCategoriaDesactivada.codPublico, new MouseEvent('click'));
       fixture.detectChanges();
 
-      const el = fixture.nativeElement as HTMLElement;
-      const btnDuplicar = el.querySelector(
+      const btnDuplicar = document.querySelector(
         `[data-testid="btn-duplicar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnDuplicar).toBeTruthy();
       expect(btnDuplicar.disabled).toBe(true);
       expect(btnDuplicar.getAttribute('aria-disabled')).toBe('true');
 
-      const motivo = el.querySelector('[data-testid="motivo-duplicar-deshabilitado"]');
+      const motivo = document.querySelector('[data-testid="motivo-duplicar-deshabilitado"]');
       expect(motivo).toBeTruthy();
       expect(motivo?.textContent?.trim()).toBe('Su categoría está desactivada');
     });
@@ -819,11 +818,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
   describe('T206 · «Editar» en el menú de acciones de la lista (RF-060, RF-180)', () => {
     it('el menú ofrece Editar · Duplicar · Eliminar en ese orden con el aspecto de DESIGN.md §13.2', () => {
-      const el = fixture.nativeElement as HTMLElement;
       component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
       fixture.detectChanges();
 
-      const menu = el.querySelector('[data-testid="menu-acciones-desplegable"]');
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
       expect(menu).toBeTruthy();
 
       const botones = Array.from(menu?.querySelectorAll('button') ?? []);
@@ -833,7 +831,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(botones[2].textContent?.trim()).toContain('Eliminar');
 
       // Aspecto del botón Editar (DESIGN.md §8.15): min-h 44px (min-h-11), icono de 18px (size-4.5) en texto-2, texto body-md en tinta
-      const btnEditar = el.querySelector(
+      const btnEditar = document.querySelector(
         `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnEditar).toBeTruthy();
@@ -847,11 +845,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     });
 
     it('«Editar» navega a la ruta de edición con origen lista y cierra el menú (RF-180)', () => {
-      const el = fixture.nativeElement as HTMLElement;
       component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
       fixture.detectChanges();
 
-      const btnEditar = el.querySelector(
+      const btnEditar = document.querySelector(
         `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnEditar).toBeTruthy();
@@ -886,11 +883,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       );
       fixture.detectChanges();
 
-      const el = fixture.nativeElement as HTMLElement;
-      const btnEditar = el.querySelector(
+      const btnEditar = document.querySelector(
         `[data-testid="btn-editar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
       ) as HTMLButtonElement;
-      const btnDuplicar = el.querySelector(
+      const btnDuplicar = document.querySelector(
         `[data-testid="btn-duplicar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
       ) as HTMLButtonElement;
 
@@ -949,6 +945,75 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
       const articulos = el.querySelectorAll('article[data-testid^="movimiento-item-"]');
       expect(articulos.length).toBe(2);
+    });
+  });
+
+  describe('T251 · Menú de acciones en superposición (H-04, H-19, RF-135, RF-180)', () => {
+    it('abre el menú en superposición de la primera fila en un contenedor bajo sin recortarse (H-04, T251)', async () => {
+      // Simular contenedor con altura reducida
+      const contenedor = fixture.nativeElement.querySelector(
+        '[data-testid="contenedor-scroll-lista"]',
+      ) as HTMLElement;
+      expect(contenedor).toBeTruthy();
+      contenedor.style.height = '170px';
+      contenedor.style.overflowY = 'auto';
+
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnAcciones).toBeTruthy();
+
+      btnAcciones.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // El menú se proyecta en .cdk-overlay-container, fuera del contenedor con scroll
+      const overlayPane = document.querySelector('.cdk-overlay-container .cdk-overlay-pane');
+      expect(overlayPane).toBeTruthy();
+
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
+      expect(menu).toBeTruthy();
+      // Las 3 opciones están presentes y accesibles
+      const botones = menu?.querySelectorAll('button');
+      expect(botones?.length).toBe(3);
+      expect(botones?.[0].textContent).toContain('Editar');
+      expect(botones?.[1].textContent).toContain('Duplicar');
+      expect(botones?.[2].textContent).toContain('Eliminar');
+    });
+
+    it('abre el menú de una fila de abajo con la lista desplazada y mantiene el foco en «Editar» (H-19, T251)', async () => {
+      const contenedor = fixture.nativeElement.querySelector(
+        '[data-testid="contenedor-scroll-lista"]',
+      ) as HTMLElement;
+      expect(contenedor).toBeTruthy();
+      // Desplazamos la lista 200px
+      contenedor.scrollTop = 200;
+      contenedor.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+
+      // Abrimos el menú de la segunda fila (fila inferior)
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[1].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnAcciones).toBeTruthy();
+
+      btnAcciones.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // El menú permanece abierto a pesar del desplazamiento
+      expect(component.menuAbiertoCodPublico()).toBe(MOVIMIENTOS_PRUEBA[1].codPublico);
+
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
+      expect(menu).toBeTruthy();
+
+      // El foco se transfiere a la primera opción («Editar») y el menú no se cierra
+      await new Promise((r) => setTimeout(r, 10));
+      const btnEditar = document.querySelector(
+        `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[1].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnEditar).toBeTruthy();
+      expect(document.activeElement).toBe(btnEditar);
     });
   });
 });

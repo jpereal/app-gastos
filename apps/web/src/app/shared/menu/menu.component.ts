@@ -2,14 +2,22 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  HostListener,
+  computed,
   effect,
   inject,
   input,
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import {
+  CdkConnectedOverlay,
+  CdkOverlayOrigin,
+  ConnectedPosition,
+  Overlay,
+  ScrollStrategy,
+} from '@angular/cdk/overlay';
 import { IconoComponent } from '../iconos';
 
 export interface OpcionMenu {
@@ -24,20 +32,27 @@ export interface OpcionMenu {
 }
 
 /**
- * Menú desplegable accesible según DESIGN.md §8.15 (T236, RF-135).
+ * Menú desplegable accesible según DESIGN.md §8.15 (T236, T251, RF-135).
+ * - Desplegado en superposición mediante @angular/cdk/overlay conectada al disparador.
  * - Tarjeta con borde divisor, radio 12 px (rounded-md), sombra de menú (shadow-menu),
  *   relleno 6 px (p-1.5), ancho mínimo 150 px.
  * - Cada opción: alto mínimo 44 px, radio rounded-sm (8 px), texto body-md,
  *   icono opcional de 18 px en texto-2; activa con fondo melocoton-suave.
  * - Opción destructiva en destructivo y hover/focus en destructivo-suave.
  * - Patrón ARIA menu con navegación por flechas, Escape y foco devuelto al disparador.
+ * - Sincroniza aria-haspopup="menu" y aria-expanded en el disparador (por defecto o proyectado).
+ * - Posicionamiento hacia abajo o hacia arriba según el espacio disponible en la ventana.
  */
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [IconoComponent],
+  imports: [IconoComponent, CdkOverlayOrigin, CdkConnectedOverlay],
   template: `
-    <div class="relative inline-block text-left">
+    <div
+      class="relative inline-block text-left"
+      cdkOverlayOrigin
+      #origen="cdkOverlayOrigin"
+    >
       <!-- Disparador -->
       <div (click)="alternar($event)">
         <ng-content select="[trigger]">
@@ -54,8 +69,17 @@ export interface OpcionMenu {
         </ng-content>
       </div>
 
-      <!-- Panel desplegable -->
-      @if (abierto()) {
+      <!-- Panel desplegable en superposición de CDK Overlay -->
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="origen"
+        [cdkConnectedOverlayOpen]="abierto()"
+        [cdkConnectedOverlayPositions]="posicionesOverlay()"
+        [cdkConnectedOverlayScrollStrategy]="estrategiaDesplazamiento"
+        [cdkConnectedOverlayPush]="true"
+        (overlayOutsideClick)="alHacerClickFuera($event)"
+        (detach)="alCerrarOverlay()"
+      >
         <div
           #panelMenu
           role="menu"
@@ -63,7 +87,7 @@ export interface OpcionMenu {
           tabindex="-1"
           [attr.data-testid]="dataTestIdPanel() || 'menu-desplegable'"
           (keydown)="alPulsarTecla($event)"
-          [class]="clasesPanel()"
+          class="min-w-37.5 p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none"
         >
           @for (opcion of opciones(); track opcion.id; let i = $index) {
             <button
@@ -99,12 +123,15 @@ export interface OpcionMenu {
           }
           <ng-content />
         </div>
-      }
+      </ng-template>
     </div>
   `,
 })
 export class MenuComponent implements AfterViewInit {
   private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly overlay = inject(Overlay);
+
+  readonly panelMenu = viewChild<ElementRef<HTMLElement>>('panelMenu');
 
   readonly opciones = input<readonly OpcionMenu[]>([]);
   readonly iconoTrigger = input<string>('mas-acciones');
@@ -116,7 +143,31 @@ export class MenuComponent implements AfterViewInit {
 
   readonly abierto = model<boolean>(false);
   readonly indiceActivo = signal<number>(0);
-  readonly abrirHaciaArriba = signal<boolean>(false);
+
+  readonly estrategiaDesplazamiento: ScrollStrategy = this.overlay.scrollStrategies.reposition();
+
+  readonly posicionesOverlay = computed<ConnectedPosition[]>(() => {
+    const esDerecha = this.alineacion() === 'derecha';
+    const x = esDerecha ? 'end' : 'start';
+    return [
+      // 1. Preferente: abajo con desplazamiento vertical de 4 px
+      {
+        originX: x,
+        originY: 'bottom',
+        overlayX: x,
+        overlayY: 'top',
+        offsetY: 4,
+      },
+      // 2. Si no cabe abajo: arriba con desplazamiento vertical de -4 px
+      {
+        originX: x,
+        originY: 'top',
+        overlayX: x,
+        overlayY: 'bottom',
+        offsetY: -4,
+      },
+    ];
+  });
 
   private elementoDisparador: HTMLElement | null = null;
 
@@ -143,19 +194,11 @@ export class MenuComponent implements AfterViewInit {
     }
   }
 
-  abrir(): void {
-    const triggerEl = this.elementoDisparador || this.obtenerElementoTrigger();
-    if (triggerEl) {
-      const { espacioAbajo, espacioArriba } = this.calcularEspacioVertical(triggerEl);
-      // El panel desplegable ocupa aproximadamente 150-160 px de alto.
-      // Si hay menos de 170 px abajo y hay más espacio arriba, abrir hacia arriba para evitar recorte y solape con FAB.
-      if (espacioAbajo < 170 && espacioArriba > espacioAbajo) {
-        this.abrirHaciaArriba.set(true);
-      } else {
-        this.abrirHaciaArriba.set(false);
-      }
-    } else {
-      this.abrirHaciaArriba.set(false);
+  abrir(elemento?: HTMLElement): void {
+    if (elemento) {
+      this.elementoDisparador = elemento;
+    } else if (!this.elementoDisparador) {
+      this.elementoDisparador = this.obtenerElementoTrigger();
     }
 
     this.abierto.set(true);
@@ -174,6 +217,21 @@ export class MenuComponent implements AfterViewInit {
     }
   }
 
+  alCerrarOverlay(): void {
+    if (this.abierto()) {
+      this.cerrar(true);
+    }
+  }
+
+  alHacerClickFuera(evento: MouseEvent): void {
+    if (!this.abierto()) return;
+    const target = evento.target as Node;
+    if (this.el.nativeElement.contains(target)) {
+      return;
+    }
+    this.cerrar(false);
+  }
+
   private sincronizarAtributosTrigger(estaAbierto: boolean): void {
     const triggerEl = this.obtenerElementoTrigger();
     if (triggerEl) {
@@ -187,29 +245,6 @@ export class MenuComponent implements AfterViewInit {
       this.el.nativeElement.querySelector('[trigger]') ||
       this.el.nativeElement.querySelector('button')
     );
-  }
-
-  private calcularEspacioVertical(triggerEl: HTMLElement): { espacioAbajo: number; espacioArriba: number } {
-    const rect = triggerEl.getBoundingClientRect();
-    let limiteInferior = window.innerHeight;
-    let limiteSuperior = 0;
-
-    let parent = triggerEl.parentElement;
-    while (parent && parent !== document.body) {
-      const style = window.getComputedStyle(parent);
-      const overflowY = style.overflowY;
-      if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'hidden') {
-        const parentRect = parent.getBoundingClientRect();
-        limiteInferior = Math.min(limiteInferior, parentRect.bottom);
-        limiteSuperior = Math.max(limiteSuperior, parentRect.top);
-        break;
-      }
-      parent = parent.parentElement;
-    }
-
-    const espacioAbajo = limiteInferior - rect.bottom;
-    const espacioArriba = rect.top - limiteSuperior;
-    return { espacioAbajo, espacioArriba };
   }
 
   ejecutarOpcion(opcion: OpcionMenu, evento?: MouseEvent): void {
@@ -273,25 +308,14 @@ export class MenuComponent implements AfterViewInit {
   }
 
   private enfocarOpcion(indice: number): void {
-    const items = this.el.nativeElement.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLButtonElement>;
+    const panel =
+      this.panelMenu()?.nativeElement ||
+      document.querySelector(`[data-testid="${this.dataTestIdPanel() || 'menu-desplegable'}"]`);
+    if (!panel) return;
+    const items = panel.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLButtonElement>;
     if (items.length > indice && indice >= 0) {
       items[indice].focus();
     }
-  }
-
-  @HostListener('document:click', ['$event'])
-  alHacerClickFuera(evento: MouseEvent): void {
-    if (!this.abierto()) return;
-    const target = evento.target as Node;
-    if (!this.el.nativeElement.contains(target)) {
-      this.cerrar(false);
-    }
-  }
-
-  clasesPanel(): string {
-    const posicionHorizontal = this.alineacion() === 'derecha' ? 'right-0' : 'left-0';
-    const posicionVertical = this.abrirHaciaArriba() ? 'bottom-full mb-1' : 'top-full mt-1';
-    return `absolute ${posicionHorizontal} ${posicionVertical} z-50 min-w-37.5 p-1.5 rounded-md bg-tarjeta border border-divisor shadow-menu flex flex-col focus:outline-none`;
   }
 
   clasesOpcion(opcion: OpcionMenu, indice: number): string {

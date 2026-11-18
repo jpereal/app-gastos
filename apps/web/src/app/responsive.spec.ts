@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { LandingComponent } from './features/landing/landing.component';
 import { LoginComponent } from './features/auth/login.component';
@@ -166,6 +166,11 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
   });
 
+  afterEach(() => {
+    const overlays = document.querySelectorAll('.cdk-overlay-container');
+    overlays.forEach((o) => (o.innerHTML = ''));
+  });
+
   describe('1. Vista Landing (/)', () => {
     let fixture: ComponentFixture<LandingComponent>;
 
@@ -311,8 +316,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       fixture.detectChanges();
       await fixture.whenStable();
 
-      const compiled = fixture.nativeElement as HTMLElement;
-      const opciones = compiled.querySelectorAll('button[role="menuitem"]');
+      const opciones = document.querySelectorAll('button[role="menuitem"]');
       expect(opciones.length).toBe(3);
 
       opciones.forEach((opcion) => {
@@ -355,8 +359,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       fixture.componentInstance.menuAbiertoCodPublico.set('11111111-1111-4111-8111-111111111111');
       await fixture.whenStable();
 
-      const compiled = fixture.nativeElement as HTMLElement;
-      const btnEliminar = compiled.querySelector('button[data-testid^="btn-eliminar-accion-"]');
+      const btnEliminar = document.querySelector('button[data-testid^="btn-eliminar-accion-"]');
       expect(btnEliminar).not.toBeNull();
       expect(btnEliminar?.classList.contains('min-h-11')).toBe(true);
       expect(btnEliminar?.textContent).toContain('Eliminar');
@@ -641,7 +644,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       fixtureLista.componentInstance.alternarMenuAcciones(movimientosMock[0].codPublico, new MouseEvent('click'));
       fixtureLista.detectChanges();
 
-      const btnEditar = compiled.querySelector(`[data-testid="btn-editar-accion-${movimientosMock[0].codPublico}"]`);
+      const btnEditar = document.querySelector(`[data-testid="btn-editar-accion-${movimientosMock[0].codPublico}"]`);
       expect(btnEditar).not.toBeNull();
       expect(btnEditar?.classList.contains('min-h-11')).toBe(true);
       expect(btnEditar?.classList.contains('w-full')).toBe(true);
