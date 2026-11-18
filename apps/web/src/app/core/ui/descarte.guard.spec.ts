@@ -189,6 +189,25 @@ describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
       expect(resultado).toBe(true);
       expect(spyConfirmar).not.toHaveBeenCalled();
     });
+
+    it('deja pasar sin preguntar la navegación hacia fuera de la sesión como la portada / tras baja o cierre (RF-197, D-42)', async () => {
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+      const componente: TieneCambiosSinGuardar = {
+        tieneCambiosSinGuardar: () => true,
+      };
+
+      const resultado = await TestBed.runInInjectionContext(() =>
+        descarteGuard(
+          componente,
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot,
+          { url: '/' } as RouterStateSnapshot,
+        ),
+      );
+
+      expect(resultado).toBe(true);
+      expect(spyConfirmar).not.toHaveBeenCalled();
+    });
   });
 
   describe('Integración con el enrutador y canceledNavigationResolution: computed', () => {

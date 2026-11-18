@@ -45,10 +45,16 @@ export const descarteGuard: CanDeactivateFn<TieneCambiosSinGuardar> = async (
     return true;
   }
 
-  // Regla 1: La navegación a la autenticación (ej. caducidad de sesión RF-028, RN-010) no pregunta
+  // Regla 1: La navegación hacia fuera de la sesión (ej. portada /, /login o /registro tras caducidad de sesión,
+  // cierre de sesión o baja de cuenta, RF-028, RN-010, RF-197, D-42) no pregunta
   const destinoUrl = nextState?.url ?? '';
   const destinoBase = destinoUrl.split('?')[0];
-  if (destinoBase === '/login' || destinoBase === '/registro') {
+  if (
+    destinoBase === '' ||
+    destinoBase === '/' ||
+    destinoBase === '/login' ||
+    destinoBase === '/registro'
+  ) {
     return true;
   }
 
