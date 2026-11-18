@@ -28,7 +28,7 @@ class FormularioPruebaComponent implements TieneCambiosSinGuardar {
   static instanciaActual: FormularioPruebaComponent | null = null;
 
   readonly cambios = signal<boolean>(false);
-  readonly guardando = signal<boolean>(false);
+  readonly guardadoConExito = signal<boolean>(false);
 
   constructor() {
     FormularioPruebaComponent.instanciaActual = this;
@@ -38,8 +38,8 @@ class FormularioPruebaComponent implements TieneCambiosSinGuardar {
     return this.cambios();
   }
 
-  guardadoEnCurso(): boolean {
-    return this.guardando();
+  guardadoExitoso(): boolean {
+    return this.guardadoConExito();
   }
 }
 
@@ -147,25 +147,6 @@ describe('descarteGuard (T243, RF-196, RN-024, RF-028, RN-010, D-42)', () => {
       expect(resultado).toBe(false);
     });
 
-    it('deja pasar sin preguntar si la navegación es tras un guardado en curso (D-42)', async () => {
-      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
-      const componente: TieneCambiosSinGuardar = {
-        tieneCambiosSinGuardar: () => true,
-        guardadoEnCurso: () => true,
-      };
-
-      const resultado = await TestBed.runInInjectionContext(() =>
-        descarteGuard(
-          componente,
-          {} as ActivatedRouteSnapshot,
-          {} as RouterStateSnapshot,
-          { url: '/movimientos' } as RouterStateSnapshot,
-        ),
-      );
-
-      expect(resultado).toBe(true);
-      expect(spyConfirmar).not.toHaveBeenCalled();
-    });
 
     it('deja pasar sin preguntar si la navegación es tras un guardado exitoso (D-42)', async () => {
       const spyConfirmar = vi.spyOn(confirmService, 'confirmar');

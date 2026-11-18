@@ -15,7 +15,6 @@ import { ConfirmService } from './confirm.service';
  */
 export interface TieneCambiosSinGuardar {
   tieneCambiosSinGuardar(): boolean;
-  guardadoEnCurso?: () => boolean;
   guardadoExitoso?: () => boolean;
 }
 
@@ -53,10 +52,10 @@ export const descarteGuard: CanDeactivateFn<TieneCambiosSinGuardar> = async (
     return true;
   }
 
-  // Regla 2: La navegación tras guardar con éxito no pregunta
+  // Regla 2: La navegación tras guardar con éxito no pregunta (D-42)
   if (
-    (typeof component.guardadoEnCurso === 'function' && component.guardadoEnCurso()) ||
-    (typeof component.guardadoExitoso === 'function' && component.guardadoExitoso())
+    typeof component.guardadoExitoso === 'function' &&
+    component.guardadoExitoso()
   ) {
     return true;
   }
