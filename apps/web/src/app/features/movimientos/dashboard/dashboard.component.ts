@@ -333,6 +333,7 @@ function esRutaVentana(url: string): boolean {
             }
 
             <!-- Botones flotantes: fijos a la pantalla en móvil (a 20 px) y dentro de la tarjeta de la lista en escritorio (a 18 px) (DESIGN.md §8.7, RF-037, RF-177, RF-178, RF-190, RF-191) -->
+            <!-- bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))]: separación inferior fija de 20 px respetando el área segura según DESIGN.md §5.3 -->
             @if (vistaService.esEscritorio() || pestanaMovil() === 'movimientos') {
               <aside
                 class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-4.5 lg:bottom-4.5 z-40 flex flex-col items-end"
