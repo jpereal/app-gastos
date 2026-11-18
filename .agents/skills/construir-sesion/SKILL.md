@@ -128,7 +128,8 @@ node flujo-desarrollo/revisar.mjs <tipo> <objetivo>
 **Si el entorno del proyecto pide comprobaciones en navegador** (apartado
 «Navegador y capturas» de `proyecto.entorno`), antes de lanzar al revisor deja
 la aplicación en marcha como dice ahí y la sesión de revisión guardada. El
-revisor no puede arrancarla. No la pares hasta que termine la revisión.
+revisor no puede arrancarla. No la pares hasta que termine la revisión, pero
+párala al terminar la sesión (apartado 7).
 
 Los informes quedan en la carpeta de `version.informes`.
 
@@ -180,6 +181,13 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
    pendiente. No sigas corrigiendo por tu cuenta.
 
 ## 7 · Al terminar la sesión
+
+**Antes del resumen, para todo lo que hayas dejado en marcha.** Esto incluye la
+API (`start:dev`), la web (`pnpm --filter web start`) y cualquier navegador de
+playwright-cli (`playwright-cli close`). Si queda algún proceso tuyo en marcha,
+la sesión no termina: en la sesión 1 de la V4 se quedó abierta por eso. **No
+pares la base de datos** (`docker compose`): la arranca la persona. Si no
+consigues parar alguno, dile a la persona cuál es.
 
 Dale a la persona un resumen breve:
 
