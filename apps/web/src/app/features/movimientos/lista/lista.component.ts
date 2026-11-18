@@ -21,6 +21,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { formatearCabeceraDia, obtenerFechaHoy } from '../../../shared/fechas';
 import { IconoComponent, obtenerIcono } from '../../../shared/iconos';
+import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
 import { FiltrosComponent } from '../filtros/filtros.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { MovimientosStore } from '../movimientos.store';
@@ -42,7 +43,7 @@ export interface GrupoMovimientosDia {
 @Component({
   selector: 'app-lista-movimientos',
   standalone: true,
-  imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent, IconoComponent],
+  imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent, IconoComponent, MenuComponent],
   host: {
     class: 'flex-1 flex flex-col min-h-0 lg:h-full',
   },
@@ -72,7 +73,7 @@ export interface GrupoMovimientosDia {
               [class.hover:bg-melocoton-suave]="!buscadorVisible() && !busquedaActiva() && !estaVacio()"
               data-testid="btn-buscar-gastos"
             >
-              <app-icono nombre="buscar" clase="size-[19px]" />
+              <app-icono nombre="buscar" clase="size-5" />
             </button>
             <!-- Filtros de lista (T088, RF-055, RF-063, DESIGN.md §8.5) -->
             <button
@@ -91,7 +92,7 @@ export interface GrupoMovimientosDia {
               [class.hover:bg-melocoton-suave]="!tieneFiltrosActivos() && !estaVacio()"
               data-testid="btn-filtrar-gastos"
             >
-              <app-icono nombre="filtros" clase="size-[19px]" />
+              <app-icono nombre="filtros" clase="size-5" />
             </button>
           </div>
         </div>
@@ -103,7 +104,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo(null)"
             [attr.aria-pressed]="tipo() === null ? 'true' : 'false'"
-            class="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-full text-label-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === null"
             [class.text-sobre-tinta]="tipo() === null"
             [class.border-transparent]="tipo() === null"
@@ -122,7 +123,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo('ingreso')"
             [attr.aria-pressed]="tipo() === 'ingreso' ? 'true' : 'false'"
-            class="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === 'ingreso'"
             [class.text-sobre-tinta]="tipo() === 'ingreso'"
             [class.border-transparent]="tipo() === 'ingreso'"
@@ -147,7 +148,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo('gasto')"
             [attr.aria-pressed]="tipo() === 'gasto' ? 'true' : 'false'"
-            class="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === 'gasto'"
             [class.text-sobre-tinta]="tipo() === 'gasto'"
             [class.border-transparent]="tipo() === 'gasto'"
@@ -195,7 +196,7 @@ export interface GrupoMovimientosDia {
             <button
               type="button"
               (click)="reintentar()"
-              class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 text-label-md text-tinta underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+              class="min-h-11 min-w-11 inline-flex items-center justify-center px-4 text-label-md text-tinta underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
               data-testid="btn-reintentar-lista"
             >
               Reintentar
@@ -219,7 +220,7 @@ export interface GrupoMovimientosDia {
             <button
               type="button"
               (click)="limpiarFiltros()"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-6 py-2 rounded-full bg-transparent text-tinta hover:bg-melocoton-suave transition-colors text-label-md font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+              class="inline-flex items-center justify-center min-h-11 min-w-11 px-6 py-2 rounded-full bg-transparent text-tinta hover:bg-melocoton-suave transition-colors text-label-md font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
               data-testid="btn-limpiar-filtros"
             >
               Restablecer filtros
@@ -236,10 +237,10 @@ export interface GrupoMovimientosDia {
                 >
                   {{ grupo.fechaFormateada }}
                 </h3>
-                <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor overflow-hidden">
+                <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor">
                   @for (movimiento of grupo.movimientos; track movimiento.codPublico) {
                     <article
-                      class="min-h-14 py-2.5 px-3 flex items-center justify-between hover:bg-melocoton-suave/30 transition-colors relative"
+                      class="min-h-14 py-2.5 px-3 flex items-center justify-between hover:bg-melocoton-suave/30 transition-colors"
                       [attr.data-testid]="'movimiento-item-' + movimiento.codPublico"
                     >
                       <!-- Zona pulsable para ver detalle de movimiento (RF-061, RF-136, DESIGN.md §8.5) -->
@@ -251,21 +252,21 @@ export interface GrupoMovimientosDia {
                           'Ver detalle de ' + movimiento.dscMovimiento + ', ' + (movimiento.valueMovimiento | importe: movimiento.codMoneda)
                         "
                       >
-                        <!-- Cuadrado de 38 px con radio 11 px y fondo melocoton-suave con icono de 20 px en tinta (DESIGN.md §8.5) -->
+                        <!-- Cuadrado de 38 px con radio 11 px según especificación DESIGN.md §8.5 -->
                         <div
-                          class="size-[38px] rounded-[11px] bg-melocoton-suave flex items-center justify-center text-tinta shrink-0"
+                          class="size-9.5 rounded-[11px] bg-melocoton-suave flex items-center justify-center text-tinta shrink-0"
                           aria-hidden="true"
                         >
                           <app-icono [codIcono]="movimiento.categoria.codIcono" clase="size-5 text-tinta" />
                         </div>
 
-                        <!-- Descripción y categoría jerárquica -->
+                        <!-- Descripción y ruta completa de categoría (DESIGN.md §8.5) -->
                         <div class="flex-1 min-w-0 mx-3">
                           <p class="text-body-md font-semibold text-tinta truncate">
                             {{ movimiento.dscMovimiento }}
                           </p>
                           <p class="text-body-sm text-texto-2 truncate">
-                            {{ descripcionCategoria(movimiento) }}
+                            {{ rutaCategoria(movimiento) }}
                           </p>
                         </div>
 
@@ -304,86 +305,26 @@ export interface GrupoMovimientosDia {
                         </div>
                       </button>
 
-                      <!-- Menú de acciones ⋮ de 44x44px (RF-060, T082, DESIGN.md §8.15, §8.16) -->
-                      <div class="relative shrink-0">
+                      <!-- Menú de acciones ⋮ de 44x44px según DESIGN.md §8.15, §8.16 (RF-060, RF-143, RF-180, T236, T251) -->
+                      <app-menu
+                        [opciones]="opcionesMenuMovimiento(movimiento)"
+                        [ariaLabelTrigger]="'Acciones de ' + movimiento.dscMovimiento"
+                        alineacion="derecha"
+                        dataTestIdPanel="menu-acciones-desplegable"
+                        [abierto]="menuAbiertoCodPublico() === movimiento.codPublico"
+                        (abiertoChange)="$event ? menuAbiertoCodPublico.set(movimiento.codPublico) : (menuAbiertoCodPublico() === movimiento.codPublico && menuAbiertoCodPublico.set(null))"
+                        class="shrink-0 z-20"
+                      >
                         <button
+                          trigger
                           type="button"
-                          (click)="alternarMenuAcciones(movimiento.codPublico, $event)"
                           [attr.aria-label]="'Acciones de ' + movimiento.dscMovimiento"
-                          [attr.aria-expanded]="menuAbiertoCodPublico() === movimiento.codPublico"
                           class="w-11 h-11 size-11 -mr-1.5 ml-1 flex items-center justify-center text-texto-2 hover:text-tinta hover:bg-melocoton-suave rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                           [attr.data-testid]="'btn-acciones-' + movimiento.codPublico"
                         >
-                          <app-icono nombre="mas-acciones" clase="size-[18px]" />
+                          <app-icono nombre="mas-acciones" clase="size-4.5" />
                         </button>
-
-                        @if (menuAbiertoCodPublico() === movimiento.codPublico) {
-                          <!-- Capa invisible para cerrar el menú con clic fuera (accesible con dedo y ratón) -->
-                          <div
-                            class="fixed inset-0 z-10"
-                            (click)="cerrarMenuAcciones()"
-                          ></div>
-
-                          <div
-                            class="absolute right-0 top-11 z-20 min-w-[150px] bg-tarjeta border border-divisor rounded-xl shadow-menu p-1.5 overflow-hidden"
-                            data-testid="menu-acciones-desplegable"
-                          >
-                            <!-- Opción Editar (RF-060, RF-180, DESIGN.md §8.15, §8.16) -->
-                            <button
-                              type="button"
-                              (click)="editar(movimiento, $event)"
-                              class="w-full min-h-[44px] px-3 py-2 flex items-center gap-2.5 text-tinta hover:bg-melocoton-suave rounded-sm text-left text-body-md transition-colors focus:outline-none focus:bg-melocoton-suave"
-                              [attr.data-testid]="'btn-editar-accion-' + movimiento.codPublico"
-                            >
-                              <app-icono nombre="editar" clase="size-[18px] w-[18px] h-[18px] text-texto-2 shrink-0" />
-                              <span>Editar</span>
-                            </button>
-
-                            <!-- Opción Duplicar (RF-060, RF-140, RF-143, DESIGN.md §8.15, §8.16) -->
-                            <div class="flex flex-col">
-                              <button
-                                type="button"
-                                [disabled]="!movimiento.categoria.activa || estaDuplicando(movimiento.codPublico)"
-                                (click)="duplicar(movimiento, $event)"
-                                class="w-full min-h-[44px] px-3 py-2 flex items-center gap-2.5 text-tinta hover:bg-melocoton-suave rounded-sm text-left text-body-md transition-colors focus:outline-none focus:bg-melocoton-suave disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                                [attr.aria-disabled]="!movimiento.categoria.activa ? 'true' : null"
-                                [attr.data-testid]="'btn-duplicar-accion-' + movimiento.codPublico"
-                              >
-                                <svg
-                                  class="size-[18px] w-[18px] h-[18px] text-texto-2 stroke-current fill-none stroke-[1.75] shrink-0"
-                                  viewBox="0 0 24 24"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  aria-hidden="true"
-                                >
-                                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                </svg>
-                                <span>Duplicar</span>
-                              </button>
-                              @if (!movimiento.categoria.activa) {
-                                <span
-                                  class="px-3 pb-1 text-body-sm text-texto-2"
-                                  data-testid="motivo-duplicar-deshabilitado"
-                                >
-                                  Su categoría está desactivada
-                                </span>
-                              }
-                            </div>
-
-                            <!-- Opción Eliminar (RF-060, DESIGN.md §8.15, §8.16) -->
-                            <button
-                              type="button"
-                              (click)="confirmarYEliminar(movimiento, $event)"
-                              class="w-full min-h-[44px] px-3 py-2 flex items-center gap-2.5 text-destructivo hover:bg-destructivo-suave rounded-sm text-left text-body-md transition-colors focus:outline-none focus:bg-destructivo-suave"
-                              [attr.data-testid]="'btn-eliminar-accion-' + movimiento.codPublico"
-                            >
-                              <app-icono nombre="eliminar" clase="size-[18px] w-[18px] h-[18px] text-destructivo shrink-0" />
-                              <span>Eliminar</span>
-                            </button>
-                          </div>
-                        }
-                      </div>
+                      </app-menu>
                     </article>
                   }
                 </div>
@@ -396,7 +337,7 @@ export interface GrupoMovimientosDia {
             <div
               #centinela
               data-testid="centinela-carga-continua"
-              class="min-h-[44px] flex items-center justify-center my-3"
+              class="min-h-11 flex items-center justify-center my-3"
             >
               @if (cargando()) {
                 <span class="text-body-sm text-texto-2">Cargando...</span>
@@ -408,7 +349,7 @@ export interface GrupoMovimientosDia {
                   <button
                     type="button"
                     (click)="reintentarSiguienteBloque()"
-                    class="min-h-[44px] min-w-[44px] px-2 text-label-md text-tinta underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                    class="min-h-11 min-w-11 px-2 text-label-md text-tinta underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                     data-testid="btn-reintentar-siguiente-bloque"
                   >
                     Reintentar
@@ -617,13 +558,45 @@ export class ListaComponent {
     void this.router.navigate(['/movimientos', codPublico]);
   }
 
+  rutaCategoria(movimiento: Movimiento): string {
+    const { dscN1, dscN2, dscN3 } = movimiento.categoria;
+    const niveles = [dscN1, dscN2, dscN3].filter(Boolean);
+    return niveles.length > 0 ? niveles.join(' · ') : 'Sin categoría';
+  }
+
   descripcionCategoria(movimiento: Movimiento): string {
-    return (
-      movimiento.categoria.dscN3 ??
-      movimiento.categoria.dscN2 ??
-      movimiento.categoria.dscN1 ??
-      'Sin categoría'
-    );
+    return this.rutaCategoria(movimiento);
+  }
+
+  opcionesMenuMovimiento(movimiento: Movimiento): OpcionMenu[] {
+    const categoriaActiva = movimiento.categoria.activa;
+    const duplicando = this.estaDuplicando(movimiento.codPublico);
+    return [
+      {
+        id: 'editar',
+        etiqueta: 'Editar',
+        icono: 'editar',
+        testId: `btn-editar-accion-${movimiento.codPublico}`,
+        accion: () => this.editar(movimiento),
+      },
+      {
+        id: 'duplicar',
+        etiqueta: 'Duplicar',
+        icono: 'duplicar',
+        testId: `btn-duplicar-accion-${movimiento.codPublico}`,
+        deshabilitado: !categoriaActiva || duplicando,
+        subtexto: !categoriaActiva ? 'Su categoría está desactivada' : undefined,
+        accion: () => void this.duplicar(movimiento),
+      },
+      {
+        id: 'eliminar',
+        etiqueta: 'Eliminar',
+        icono: 'eliminar',
+        testId: `btn-eliminar-accion-${movimiento.codPublico}`,
+        destructivo: true,
+        accion: () => void this.confirmarYEliminar(movimiento),
+      },
+    ];
   }
 
   sanitizarSvg(codIcono?: number | null): SafeHtml {
@@ -631,8 +604,8 @@ export class ListaComponent {
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 
-  alternarMenuAcciones(codPublico: string, event: MouseEvent): void {
-    event.stopPropagation();
+  alternarMenuAcciones(codPublico: string, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
     if (this.menuAbiertoCodPublico() === codPublico) {
       this.menuAbiertoCodPublico.set(null);
     } else {
@@ -644,8 +617,8 @@ export class ListaComponent {
     this.menuAbiertoCodPublico.set(null);
   }
 
-  editar(movimiento: Movimiento, event: MouseEvent): void {
-    event.stopPropagation();
+  editar(movimiento: Movimiento, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
     this.cerrarMenuAcciones();
     void this.router.navigate(['/movimientos', movimiento.codPublico, 'editar'], {
       state: { origen: 'lista' },
@@ -658,8 +631,8 @@ export class ListaComponent {
     return this.duplicando().has(codPublico);
   }
 
-  async duplicar(movimiento: Movimiento, event: MouseEvent): Promise<void> {
-    event.stopPropagation();
+  async duplicar(movimiento: Movimiento, event?: MouseEvent): Promise<void> {
+    if (event) event.stopPropagation();
     const codPublico = movimiento.codPublico;
     if (this.duplicando().has(codPublico)) {
       return; // RF-144: Ignorar segunda pulsación mientras la primera sigue en curso
@@ -698,8 +671,8 @@ export class ListaComponent {
     }
   }
 
-  async confirmarYEliminar(movimiento: Movimiento, event: MouseEvent): Promise<void> {
-    event.stopPropagation();
+  async confirmarYEliminar(movimiento: Movimiento, event?: MouseEvent): Promise<void> {
+    if (event) event.stopPropagation();
     this.menuAbiertoCodPublico.set(null);
 
     const esIngreso = movimiento.tipoMovimiento === 'ingreso';

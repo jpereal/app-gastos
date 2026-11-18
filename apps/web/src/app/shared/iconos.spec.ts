@@ -88,15 +88,15 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
     }
   });
 
-  it('los iconos de interfaz de DESIGN.md §12.2 están presentes en ICONOS_INTERFAZ con exactamente 21 claves en castellano', () => {
+  it('los iconos de interfaz de DESIGN.md §12.2 y extensiones están presentes en ICONOS_INTERFAZ con claves en castellano', () => {
     const requeridos = [
       'ingreso', 'gasto', 'anadir', 'cerrar', 'volver', 'volver-arriba',
-      'buscar', 'filtros', 'editar', 'eliminar', 'mas-acciones', 'desplegar',
-      'ir-a', 'opcion-elegida', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
+      'buscar', 'filtros', 'editar', 'duplicar', 'eliminar', 'mas-acciones', 'desplegar',
+      'anterior', 'ir-a', 'opcion-elegida', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
       'mis-categorias', 'grafico', 'datos-privados'
     ];
 
-    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(21);
+    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(23);
     expect(Object.keys(ICONOS_INTERFAZ).sort()).toEqual([...requeridos].sort());
 
     for (const clave of requeridos) {
@@ -105,6 +105,17 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
       expect(icono?.paths).toContain('<path');
       expect(icono?.viewBox).toBe('0 0 256 256');
     }
+  });
+
+  it('los alias en inglés de Phosphor resuelven correctamente al icono en castellano', () => {
+    expect(obtenerIconoInterfaz('copy')).toBe(ICONOS_INTERFAZ['duplicar']);
+    expect(obtenerIconoInterfaz('caret-down')).toBe(ICONOS_INTERFAZ['desplegar']);
+    expect(obtenerIconoInterfaz('caret-left')).toBe(ICONOS_INTERFAZ['anterior']);
+    expect(obtenerIconoInterfaz('caret-right')).toBe(ICONOS_INTERFAZ['ir-a']);
+    expect(obtenerIconoInterfaz('check')).toBe(ICONOS_INTERFAZ['opcion-elegida']);
+    expect(obtenerIconoInterfaz('calendar')).toBe(ICONOS_INTERFAZ['fecha']);
+    expect(obtenerIconoInterfaz('user')).toBe(ICONOS_INTERFAZ['perfil']);
+    expect(obtenerIconoInterfaz('dots-three-vertical')).toBe(ICONOS_INTERFAZ['mas-acciones']);
   });
 
   it('IconoComponent pinta iconos con relleno (fill="currentColor") y viewBox 256x256 (D-37)', async () => {

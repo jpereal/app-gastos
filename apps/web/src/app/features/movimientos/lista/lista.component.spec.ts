@@ -237,6 +237,12 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     expect(senalIngreso?.querySelector('app-icono')?.classList.contains('text-ingreso')).toBe(true);
   });
 
+  it('muestra la ruta completa de categorías separada por puntos («Alimentación · Supermercado · Fruta y verdura») (H-06, DESIGN.md §8.5)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const items = el.querySelectorAll('[data-testid^="movimiento-item-"]');
+    expect(items[0].textContent).toContain('Alimentación · Supermercado · Fruta y verdura');
+  });
+
   it('navega al detalle del movimiento por codPublico al seleccionar un elemento (RF-061, RF-136)', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
     const el = fixture.nativeElement as HTMLElement;
@@ -494,10 +500,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(chipIngresos.classList.contains('bg-tarjeta')).toBe(true);
       expect(chipGastos.classList.contains('bg-tarjeta')).toBe(true);
 
-      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11)
-      expect(chipTodos.classList.contains('min-h-[44px]')).toBe(true);
-      expect(chipIngresos.classList.contains('min-h-[44px]')).toBe(true);
-      expect(chipGastos.classList.contains('min-h-[44px]')).toBe(true);
+      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11, escala Tailwind min-h-11)
+      expect(chipTodos.classList.contains('min-h-11')).toBe(true);
+      expect(chipIngresos.classList.contains('min-h-11')).toBe(true);
+      expect(chipGastos.classList.contains('min-h-11')).toBe(true);
 
       // Flechas con colores respectivos (DESIGN.md §8.11)
       expect(chipIngresos.querySelector('app-icono')?.classList.contains('text-ingreso')).toBe(true);
@@ -822,18 +828,17 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(botones[1].textContent?.trim()).toContain('Duplicar');
       expect(botones[2].textContent?.trim()).toContain('Eliminar');
 
-      // Aspecto del botón Editar (DESIGN.md §13.2): min-h 44px, svg de 18px en tertiary, texto body-md en on-surface
+      // Aspecto del botón Editar (DESIGN.md §8.15): min-h 44px (min-h-11), icono de 18px (size-4.5) en texto-2, texto body-md en tinta
       const btnEditar = el.querySelector(
         `[data-testid="btn-editar-accion-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnEditar).toBeTruthy();
-      expect(btnEditar.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnEditar.classList.contains('min-h-11')).toBe(true);
       expect(btnEditar.classList.contains('text-body-md')).toBe(true);
 
       const svgEditar = btnEditar.querySelector('svg');
       expect(svgEditar).toBeTruthy();
-      expect(svgEditar?.classList.contains('w-[18px]')).toBe(true);
-      expect(svgEditar?.classList.contains('h-[18px]')).toBe(true);
+      expect(svgEditar?.classList.contains('size-4.5')).toBe(true);
       expect(svgEditar?.classList.contains('text-texto-2')).toBe(true);
     });
 

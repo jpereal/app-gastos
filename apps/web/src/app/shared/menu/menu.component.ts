@@ -4,6 +4,7 @@ import {
   HostListener,
   inject,
   input,
+  model,
   output,
   signal,
 } from '@angular/core';
@@ -16,6 +17,7 @@ export interface OpcionMenu {
   destructivo?: boolean;
   deshabilitado?: boolean;
   subtexto?: string;
+  testId?: string;
   accion?: () => void;
 }
 
@@ -57,6 +59,7 @@ export interface OpcionMenu {
           role="menu"
           aria-orientation="vertical"
           tabindex="-1"
+          [attr.data-testid]="dataTestIdPanel() || 'menu-desplegable'"
           (keydown)="alPulsarTecla($event)"
           [class]="clasesPanel()"
         >
@@ -65,6 +68,7 @@ export interface OpcionMenu {
               type="button"
               role="menuitem"
               [id]="'menu-item-' + opcion.id"
+              [attr.data-testid]="opcion.testId || ('menu-item-' + opcion.id)"
               [disabled]="opcion.deshabilitado"
               [attr.aria-disabled]="opcion.deshabilitado ? 'true' : null"
               [tabindex]="indiceActivo() === i ? 0 : -1"
@@ -81,7 +85,12 @@ export interface OpcionMenu {
               <div class="flex flex-col text-left">
                 <span class="font-normal leading-tight">{{ opcion.etiqueta }}</span>
                 @if (opcion.subtexto) {
-                  <span class="text-body-sm text-texto-2 mt-0.5 leading-tight">{{ opcion.subtexto }}</span>
+                  <span
+                    class="text-body-sm text-texto-2 mt-0.5 leading-tight"
+                    data-testid="motivo-duplicar-deshabilitado"
+                  >
+                    {{ opcion.subtexto }}
+                  </span>
                 }
               </div>
             </button>
@@ -96,13 +105,14 @@ export class MenuComponent {
   private readonly el = inject(ElementRef<HTMLElement>);
 
   readonly opciones = input<readonly OpcionMenu[]>([]);
-  readonly iconoTrigger = input<string>('dots-three-vertical');
+  readonly iconoTrigger = input<string>('mas-acciones');
   readonly ariaLabelTrigger = input<string>('Acciones');
   readonly alineacion = input<'izquierda' | 'derecha'>('derecha');
+  readonly dataTestIdPanel = input<string | undefined>(undefined);
 
   readonly seleccionado = output<string>();
 
-  readonly abierto = signal<boolean>(false);
+  readonly abierto = model<boolean>(false);
   readonly indiceActivo = signal<number>(0);
 
   private elementoDisparador: HTMLElement | null = null;

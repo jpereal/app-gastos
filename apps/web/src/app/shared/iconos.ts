@@ -295,6 +295,11 @@ export const ICONOS_INTERFAZ: Readonly<Record<string, IconoInterfaz>> = {
     paths: '<path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/>',
     viewBox: '0 0 256 256',
   },
+  'duplicar': {
+    nombre: 'Duplicar',
+    paths: '<path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>',
+    viewBox: '0 0 256 256',
+  },
   'eliminar': {
     nombre: 'Eliminar',
     paths: '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>',
@@ -308,6 +313,11 @@ export const ICONOS_INTERFAZ: Readonly<Record<string, IconoInterfaz>> = {
   'desplegar': {
     nombre: 'Desplegar, abrir selector',
     paths: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
+    viewBox: '0 0 256 256',
+  },
+  'anterior': {
+    nombre: 'Anterior',
+    paths: '<path d="M165.66,202.34a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128l74.35,74.34A8,8,0,0,1,165.66,202.34Z"/>',
     viewBox: '0 0 256 256',
   },
   'ir-a': {
@@ -375,10 +385,40 @@ export function obtenerIcono(codIcono?: number | null): IconoCategoria {
 export const obtenerIconoCategoria = obtenerIcono;
 
 /**
+ * Alias de nombres en inglés / nombres originales de Phosphor para compatibilidad robusta.
+ */
+export const ALIAS_ICONOS_INTERFAZ: Readonly<Record<string, string>> = {
+  'copy': 'duplicar',
+  'caret-down': 'desplegar',
+  'caret-right': 'ir-a',
+  'caret-left': 'anterior',
+  'check': 'opcion-elegida',
+  'calendar': 'fecha',
+  'user': 'perfil',
+  'tree-structure': 'mis-categorias',
+  'sign-out': 'cerrar-sesion',
+  'dots-three-vertical': 'mas-acciones',
+  'pencil-simple': 'editar',
+  'trash': 'eliminar',
+  'plus': 'anadir',
+  'x': 'cerrar',
+  'arrow-left': 'volver',
+  'arrow-up': 'volver-arriba',
+  'arrow-down-left': 'ingreso',
+  'arrow-up-right': 'gasto',
+  'sliders-horizontal': 'filtros',
+  'magnifying-glass': 'buscar',
+  'key': 'cambiar-password',
+  'chart-bar': 'grafico',
+  'lock-simple': 'datos-privados',
+};
+
+/**
  * Obtiene un icono de interfaz por su nombre semántico o nombre de Phosphor (DESIGN.md §12.2).
  */
 export function obtenerIconoInterfaz(nombre: string): IconoInterfaz | null {
-  return ICONOS_INTERFAZ[nombre] ?? null;
+  const clave = ALIAS_ICONOS_INTERFAZ[nombre] ?? nombre;
+  return ICONOS_INTERFAZ[clave] ?? null;
 }
 
 /**
@@ -430,8 +470,9 @@ export class IconoComponent {
       return obtenerIcono(cod);
     }
     const nom = this.nombre();
-    if (nom && nom in ICONOS_INTERFAZ) {
-      return ICONOS_INTERFAZ[nom];
+    if (nom) {
+      const icono = obtenerIconoInterfaz(nom);
+      if (icono) return icono;
     }
     return ICONO_POR_DEFECTO;
   });
