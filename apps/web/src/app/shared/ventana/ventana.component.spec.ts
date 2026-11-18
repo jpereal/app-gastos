@@ -215,6 +215,28 @@ describe('VentanaComponent', () => {
     expect(document.activeElement).toBe(botonActivador);
   });
 
+  it('captura el elemento con foco activo en ngOnInit antes de aplicar inert sobre el fondo (H-04)', () => {
+    const botonActivador = document.getElementById('boton-activador') as HTMLElement;
+    botonActivador.focus();
+    expect(document.activeElement).toBe(botonActivador);
+
+    // Al desmontar y volver a montar, comprobamos que el foco previo se captura antes de volver inerte
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    botonActivador.focus();
+    expect(document.activeElement).toBe(botonActivador);
+
+    host.mostrar.set(true);
+    fixture.detectChanges();
+
+    // Cuando se cierre la ventana debe devolverse a botonActivador
+    host.mostrar.set(false);
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(botonActivador);
+  });
+
   it('aplica las clases de ancho normal (max-w-190) y ancho extendido (max-w-215)', () => {
     const marco = fixture.debugElement.query(By.css('[role="dialog"]'));
     expect(marco.nativeElement.className).toContain('lg:max-w-190');

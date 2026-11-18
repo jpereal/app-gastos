@@ -130,12 +130,12 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.capturarFocoPrevio();
     this.bloquearDesplazamientoDetras();
     this.aplicarInertDetras();
   }
 
   ngAfterViewInit(): void {
-    this.capturarFocoPrevio();
     this.establecerFocoInicial();
   }
 
