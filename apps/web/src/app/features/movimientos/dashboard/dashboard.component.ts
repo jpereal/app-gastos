@@ -23,6 +23,7 @@ import type { TipoMovimiento } from '@gastos/shared';
 import { AuthService } from '../../../core/auth/auth.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
+import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { LogoComponent } from '../../../shared/logo/logo.component';
 import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
@@ -47,6 +48,7 @@ function esRutaVentana(url: string): boolean {
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    IconoComponent,
     ImportePipe,
     ListaComponent,
     LogoComponent,
@@ -84,137 +86,137 @@ function esRutaVentana(url: string): boolean {
 
       <!-- Contenido principal centrado con margen mobile-first -->
       <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-2 pb-safe">
-        <!-- Tarjeta de indicadores de ingresos, gastos y balance (RF-030 a RF-033, RF-036, RF-039, DESIGN.md §12.5) -->
+        <!-- Tarjeta de indicadores de movimientos (RF-030, RF-031, RF-032, RF-036, RF-038, RF-039, T247, DESIGN.md §8.2) -->
         <section
           aria-label="Indicadores de movimientos"
-          class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"
+          class="bg-tarjeta rounded-xl border border-divisor overflow-hidden flex flex-col"
         >
           @if (errorResumen()) {
-            <div class="flex flex-col items-center justify-center py-4 text-center gap-2">
-              <p class="font-body-sm text-body-sm text-error">{{ errorResumen() }}</p>
+            <div class="flex flex-col items-center justify-center py-6 px-4 text-center gap-2">
+              <p class="text-body-sm text-destructivo">{{ errorResumen() }}</p>
               <button
                 type="button"
                 (click)="reintentarResumen()"
-                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-4 font-label-md text-label-md text-primary underline focus:outline-none"
+                class="min-h-11 min-w-11 inline-flex items-center justify-center px-4 text-label-md text-tinta underline focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
               >
                 Reintentar
               </button>
             </div>
           } @else {
-            <!-- Etiqueta del periodo (DESIGN.md §12.5) -->
-            <span class="font-body-sm text-body-sm text-tertiary">
-              {{ nombreMes() }}
-            </span>
+            <!-- Parte superior: Año (con más peso visual que el mes) -->
+            <div class="p-4 lg:p-6 flex flex-col gap-2">
+              <span class="text-label-sm text-texto-2 font-semibold">{{ anioActual() }}</span>
 
-            <!-- Dos columnas separadas por divisor vertical (DESIGN.md §12.5) -->
-            <div class="flex items-center justify-between">
-              <!-- Columna izquierda: Ingresos arriba y Gastos debajo -->
-              <div class="flex-1 flex flex-col gap-space-sm pr-space-md">
-                <!-- Ingresos mes -->
-                <div class="flex flex-col">
-                  <span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary mb-space-xs">
-                    <svg
-                      class="w-3.5 h-3.5 text-secondary stroke-current fill-none stroke-[1.75]"
-                      viewBox="0 0 24 24"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+              <div class="flex items-center justify-between lg:justify-start lg:gap-6">
+                <!-- Cifras del año: Ingresos y Gastos -->
+                <div class="flex flex-col gap-2 lg:pr-6">
+                  <!-- Ingresos año -->
+                  <div class="flex flex-col">
+                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                      <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
+                      Ingresos
+                    </span>
+                    <span
+                      class="text-numeric-lg text-tinta tabular-nums font-semibold"
+                      data-testid="indicador-ingresos-anio"
                     >
-                      <line x1="17" y1="7" x2="7" y2="17" />
-                      <polyline points="17 17 7 17 7 7" />
-                    </svg>
-                    Ingresos
+                      {{ ingresosAnio() | importe: moneda() }}
+                    </span>
+                  </div>
+
+                  <!-- Gastos año -->
+                  <div class="flex flex-col">
+                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                      <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
+                      Gastos
+                    </span>
+                    <span
+                      class="text-numeric-lg text-tinta tabular-nums font-semibold"
+                      data-testid="indicador-gastos-anio"
+                    >
+                      {{ gastosAnio() | importe: moneda() }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Divisor vertical en escritorio -->
+                <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
+
+                <!-- Balance año -->
+                <div class="flex flex-col items-end lg:items-start pl-4 lg:pl-0">
+                  <span class="text-label-sm text-texto-2 font-semibold">
+                    Balance
                   </span>
                   <span
-                    class="font-numeric-lg text-numeric-lg text-on-surface tabular-nums font-semibold"
-                    data-testid="indicador-ingresos-mes"
+                    class="text-display-md lg:text-display-lg text-tinta tabular-nums font-bold text-right lg:text-left"
+                    data-testid="indicador-balance-anio"
                   >
-                    {{ ingresosMes() | importe: moneda() }}
+                    {{ balanceAnio() | importe: moneda() : true }}
                   </span>
                 </div>
 
-                <!-- Gastos mes -->
-                <div class="flex flex-col">
-                  <span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary mb-space-xs">
-                    <svg
-                      class="w-3.5 h-3.5 text-primary stroke-current fill-none stroke-[1.75]"
-                      viewBox="0 0 24 24"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <line x1="7" y1="17" x2="17" y2="7" />
-                      <polyline points="7 7 17 7 17 17" />
-                    </svg>
-                    Gastos
-                  </span>
-                  <span
-                    class="font-numeric-lg text-numeric-lg text-on-surface tabular-nums font-semibold"
-                    data-testid="indicador-gastos-mes"
-                  >
-                    {{ gastosMes() | importe: moneda() }}
-                  </span>
-                </div>
-              </div>
-
-              <!-- Divisor vertical de 1px en surface-container -->
-              <div class="w-[1px] bg-surface-container self-stretch"></div>
-
-              <!-- Columna derecha: Balance como cifra protagonista con signo en on-surface (RF-030, RF-039) -->
-              <div class="flex-1 flex flex-col items-end pl-space-md">
-                <span class="font-label-sm text-label-sm text-tertiary mb-space-xs">
-                  Balance
-                </span>
-                <span
-                  class="font-display-lg text-display-lg text-on-surface tabular-nums font-semibold text-right"
-                  data-testid="indicador-balance-mes"
-                >
-                  {{ balanceMes() | importe: moneda() : true }}
-                </span>
+                <!-- Columna libre en el año en escritorio, sin contenido (sitio del minigráfico en V5) -->
+                <div class="hidden lg:block flex-1 min-w-0" data-testid="columna-libre-anio"></div>
               </div>
             </div>
 
-            <!-- Divisor horizontal de 1px -->
-            <div class="h-[1px] w-full bg-surface-container"></div>
+            <!-- Divisor horizontal -->
+            <div class="h-px w-full bg-divisor"></div>
 
-            <!-- Fila del año (RF-036, DESIGN.md §12.5) -->
-            <div class="flex items-center justify-between pt-space-xs">
-              <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-tertiary flex-wrap">
-                <span class="font-medium text-tertiary">{{ anioActual() }}</span>
-                <span class="flex items-center gap-1 tabular-nums" data-testid="indicador-ingresos-anio">
-                  <svg
-                    class="w-3 h-3 text-secondary stroke-current fill-none stroke-[1.75]"
-                    viewBox="0 0 24 24"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+            <!-- Parte inferior: Mes (fondo lienzo) -->
+            <div class="p-4 lg:px-6 lg:py-3.5 bg-lienzo flex flex-col gap-2">
+              <span class="text-label-sm text-texto-2 font-semibold">{{ nombreMes() }}</span>
+
+              <div class="flex items-center justify-between lg:justify-start lg:gap-6">
+                <!-- Cifras mes: en móvil cada una con etiqueta a la izquierda e importe a la derecha; en escritorio en fila -->
+                <div class="flex flex-col lg:flex-row gap-2 lg:gap-6 lg:pr-6">
+                  <!-- Ingresos mes -->
+                  <div class="flex items-center justify-between lg:flex-col lg:items-start gap-4 lg:gap-0">
+                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                      <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
+                      Ingresos
+                    </span>
+                    <span
+                      class="text-numeric-md text-tinta tabular-nums font-semibold"
+                      data-testid="indicador-ingresos-mes"
+                    >
+                      {{ ingresosMes() | importe: moneda() }}
+                    </span>
+                  </div>
+
+                  <!-- Gastos mes -->
+                  <div class="flex items-center justify-between lg:flex-col lg:items-start gap-4 lg:gap-0">
+                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                      <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
+                      Gastos
+                    </span>
+                    <span
+                      class="text-numeric-md text-tinta tabular-nums font-semibold"
+                      data-testid="indicador-gastos-mes"
+                    >
+                      {{ gastosMes() | importe: moneda() }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Divisor vertical en escritorio -->
+                <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
+
+                <!-- Balance mes -->
+                <div class="flex flex-col items-end lg:items-start pl-4 lg:pl-0">
+                  <span class="text-label-sm text-texto-2 font-semibold">
+                    Balance
+                  </span>
+                  <span
+                    class="text-numeric-lg text-tinta tabular-nums font-semibold text-right lg:text-left"
+                    data-testid="indicador-balance-mes"
                   >
-                    <line x1="17" y1="7" x2="7" y2="17" />
-                    <polyline points="17 17 7 17 7 7" />
-                  </svg>
-                  {{ ingresosAnio() | importe: moneda() }}
-                </span>
-                <span class="flex items-center gap-1 tabular-nums" data-testid="indicador-gastos-anio">
-                  <svg
-                    class="w-3 h-3 text-primary stroke-current fill-none stroke-[1.75]"
-                    viewBox="0 0 24 24"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <line x1="7" y1="17" x2="17" y2="7" />
-                    <polyline points="7 7 17 7 17 17" />
-                  </svg>
-                  {{ gastosAnio() | importe: moneda() }}
-                </span>
-              </div>
-              <div class="text-right">
-                <span
-                  class="font-numeric-md text-numeric-md text-on-surface tabular-nums font-medium"
-                  data-testid="indicador-balance-anio"
-                >
-                  {{ balanceAnio() | importe: moneda() : true }}
-                </span>
+                    {{ balanceMes() | importe: moneda() : true }}
+                  </span>
+                </div>
+
+                <!-- Espacio complementario en escritorio -->
+                <div class="hidden lg:block flex-1 min-w-0"></div>
               </div>
             </div>
           }

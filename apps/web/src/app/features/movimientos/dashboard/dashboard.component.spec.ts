@@ -152,6 +152,28 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
   });
 
+  it('muestra el módulo de indicadores según DESIGN.md §8.2 con el año arriba y columna libre (T247, RF-036)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const modulo = el.querySelector('section[aria-label="Indicadores de movimientos"]');
+    expect(modulo).not.toBeNull();
+
+    // Columna libre para el minigráfico de la V5
+    const columnaLibre = el.querySelector('[data-testid="columna-libre-anio"]');
+    expect(columnaLibre).not.toBeNull();
+
+    // Importes en tinta
+    const balanceAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
+    const balanceMes = el.querySelector('[data-testid="indicador-balance-mes"]');
+    expect(balanceAnio?.classList.contains('text-tinta')).toBe(true);
+    expect(balanceMes?.classList.contains('text-tinta')).toBe(true);
+
+    // Flechas con su color respectivo
+    const iconoIngreso = modulo?.querySelector('app-icono[nombre="ingreso"] svg');
+    const iconoGasto = modulo?.querySelector('app-icono[nombre="gasto"] svg');
+    expect(iconoIngreso?.classList.contains('text-ingreso')).toBe(true);
+    expect(iconoGasto?.classList.contains('text-gasto')).toBe(true);
+  });
+
   it('muestra etiqueta de periodo del mes y año actual (DESIGN.md §12.5)', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain(obtenerNombreMes());
