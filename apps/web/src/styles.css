@@ -229,11 +229,13 @@
 }
 
 @layer utilities {
-  /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste (H-01) */
+  /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste sin animar outline-color (H-01, H-06) */
   .outline-none,
+  .focus\:outline-none,
   .focus\:outline-none:focus {
     outline: 2px solid transparent;
     outline-offset: 2px;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   }
 
   /* En navegación por teclado, no se quita el contorno sin sustituto (DESIGN.md §10.2, T233) */
