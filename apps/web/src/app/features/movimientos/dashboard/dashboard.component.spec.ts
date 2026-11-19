@@ -625,6 +625,16 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const botones = Array.from(menu?.querySelectorAll('button') ?? []);
       expect(botones[0]).toBe(btnIngreso);
       expect(botones[1]).toBe(btnGasto);
+
+      // Borde, sombra y transición según DESIGN.md §6, §10.3 (H-09)
+      expect(btnIngreso.className).toContain('border-borde');
+      expect(btnIngreso.className).toContain('shadow-flotante-suave');
+      expect(btnIngreso.className).toContain('transition-transform');
+      expect(btnIngreso.className).not.toContain('transition-all');
+      expect(btnGasto.className).toContain('border-borde');
+      expect(btnGasto.className).toContain('shadow-flotante-suave');
+      expect(btnGasto.className).toContain('transition-transform');
+      expect(btnGasto.className).not.toContain('transition-all');
     });
 
     it('pulsar nuevamente el FAB cierra el menú (DESIGN.md §12.7)', () => {
@@ -726,6 +736,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       ) as HTMLButtonElement;
       expect(btnVolverArriba).toBeTruthy();
       expect(btnVolverArriba.getAttribute('aria-label')).toBe('Volver arriba');
+      expect(btnVolverArriba.classList.contains('shadow-flotante-suave')).toBe(true);
+      expect(btnVolverArriba.classList.contains('border-borde')).toBe(true);
       expect(btnVolverArriba.classList.contains('animate-fundido-150')).toBe(true);
       expect(btnVolverArriba.classList.contains('motion-reduce:animate-none')).toBe(true);
       expect(component.mostrarBotonVolverArriba()).toBe(true);

@@ -344,7 +344,7 @@ function esRutaVentana(url: string): boolean {
                     type="button"
                     (click)="volverArriba()"
                     aria-label="Volver arriba"
-                    class="w-11 h-11 size-11 rounded-full bg-tarjeta border border-borde shadow-flotante flex items-center justify-center text-tinta mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta z-50 active:scale-95 transition-transform"
+                    class="w-11 h-11 size-11 rounded-full bg-tarjeta border border-borde shadow-flotante-suave flex items-center justify-center text-tinta mb-3 mr-1.5 animate-fundido-150 motion-reduce:animate-none focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta z-50 active:scale-95 transition-transform"
                     data-testid="btn-volver-arriba"
                   >
                     <app-icono nombre="volver-arriba" clase="size-5 text-tinta" />
@@ -363,7 +363,7 @@ function esRutaVentana(url: string): boolean {
                       type="button"
                       (click)="irAAlta('ingreso')"
                       role="menuitem"
-                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-borde shadow-flotante-suave flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                       data-testid="btn-alta-ingreso"
                     >
                       <app-icono nombre="ingreso" clase="size-4 text-ingreso shrink-0" class="text-ingreso" />
@@ -375,7 +375,7 @@ function esRutaVentana(url: string): boolean {
                       type="button"
                       (click)="irAAlta('gasto')"
                       role="menuitem"
-                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-divisor shadow-menu flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                      class="min-h-11 h-11 px-5 rounded-full bg-tarjeta border border-borde shadow-flotante-suave flex items-center gap-2 text-label-md font-medium text-tinta hover:bg-melocoton-suave transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                       data-testid="btn-alta-gasto"
                     >
                       <app-icono nombre="gasto" clase="size-4 text-gasto shrink-0" class="text-gasto" />
