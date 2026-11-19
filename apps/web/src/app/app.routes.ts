@@ -39,7 +39,6 @@ export const routes: Routes = [
       {
         path: 'movimientos/nuevo',
         canDeactivate: [descarteGuard],
-        data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/movimientos/formulario/formulario.component').then(
             (m) => m.FormularioComponent,
@@ -48,7 +47,6 @@ export const routes: Routes = [
       {
         path: 'movimientos/:codPublico/editar',
         canDeactivate: [descarteGuard],
-        data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/movimientos/formulario/formulario.component').then(
             (m) => m.FormularioComponent,
@@ -56,7 +54,6 @@ export const routes: Routes = [
       },
       {
         path: 'movimientos/:codPublico',
-        data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/movimientos/formulario/formulario.component').then(
             (m) => m.FormularioComponent,
@@ -65,13 +62,11 @@ export const routes: Routes = [
       {
         path: 'perfil',
         canDeactivate: [descarteGuard],
-        data: { ventana: true, ancho: 'normal' },
         loadComponent: () =>
           import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
       },
       {
         path: 'categorias',
-        data: { ventana: true, ancho: 'ancho' },
         loadComponent: () =>
           import('./features/categorias/categorias.component').then(
             (m) => m.CategoriasComponent,
@@ -80,12 +75,6 @@ export const routes: Routes = [
       {
         path: 'categorias/nueva',
         canDeactivate: [descarteGuard],
-        data: {
-          ventana: true,
-          ancho: 'ancho',
-          mostrarVolver: true,
-          textoVolver: 'Volver a Mis categorías',
-        },
         loadComponent: () =>
           import(
             './features/categorias/formulario/categoria-formulario.component'
