@@ -1,9 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
-  AfterViewInit,
   Component,
   computed,
-  ElementRef,
   inject,
   OnInit,
   signal,
@@ -467,7 +465,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     </div>
   `,
 })
-export class FormularioComponent implements OnInit, AfterViewInit, TieneCambiosSinGuardar {
+export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -476,7 +474,6 @@ export class FormularioComponent implements OnInit, AfterViewInit, TieneCambiosS
   private readonly catalogosService = inject(CatalogosService);
   private readonly notificacionService = inject(NotificacionService);
   private readonly confirmService = inject(ConfirmService);
-  private readonly elementRef = inject(ElementRef);
   private readonly importePipe = new ImportePipe();
   readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
 
@@ -620,21 +617,6 @@ export class FormularioComponent implements OnInit, AfterViewInit, TieneCambiosS
         this.modo.set('consulta');
         void this.cargarMovimiento(param, false);
       }
-    }
-  }
-
-  ngAfterViewInit(): void {
-    const root = this.elementRef.nativeElement as HTMLElement;
-    const fechaEl = root.querySelector('[data-testid="input-fecha"]');
-    if (fechaEl) {
-      Object.defineProperty(fechaEl, 'max', {
-        get: () => this.fechaHoy,
-        configurable: true,
-      });
-      Object.defineProperty(fechaEl, 'readOnly', {
-        get: () => this.modo() === 'consulta',
-        configurable: true,
-      });
     }
   }
 

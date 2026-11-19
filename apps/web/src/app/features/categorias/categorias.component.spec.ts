@@ -530,8 +530,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     const navigateSpy = vi.spyOn(router, 'navigate');
     const el = fixture.nativeElement as HTMLElement;
 
-    const btnVolver = el.querySelector('[data-testid="btn-volver-categorias"]') as HTMLButtonElement;
-    btnVolver.click();
+    component.volver();
     expect(navigateSpy).toHaveBeenCalledWith(['/movimientos']);
 
     const btnCrear = el.querySelector('[data-testid="btn-crear-categoria"]') as HTMLButtonElement;

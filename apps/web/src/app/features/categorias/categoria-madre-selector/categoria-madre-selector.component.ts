@@ -1,12 +1,8 @@
 import {
-  AfterViewChecked,
-  AfterViewInit,
   Component,
   computed,
   effect,
-  ElementRef,
   forwardRef,
-  inject,
   input,
   output,
   signal,
@@ -111,8 +107,7 @@ import { OpcionSelector, SelectorComponent } from '../../../shared/selector/sele
     </div>
   `,
 })
-export class CategoriaMadreSelectorComponent implements ControlValueAccessor, AfterViewInit, AfterViewChecked {
-  private readonly elementRef = inject(ElementRef);
+export class CategoriaMadreSelectorComponent implements ControlValueAccessor {
   protected readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
 
   /** Categorías disponibles (activas del tipo elegido, RF-156). */
@@ -293,67 +288,6 @@ export class CategoriaMadreSelectorComponent implements ControlValueAccessor, Af
     const codEmitido = valor !== null ? valor : this.nivel1Seleccionado();
     this.valorControl.set(codEmitido);
     this.notificarCambio(codEmitido);
-  }
-
-  alCambiarNivel1(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const valor = target.value ? Number(target.value) : null;
-    this.seleccionarN1(valor);
-  }
-
-  alCambiarNivel2(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const valor = target.value ? Number(target.value) : null;
-    this.seleccionarN2(valor);
-  }
-
-  ngAfterViewInit(): void {
-    this.sincronizarCompatibilidadTests();
-  }
-
-  ngAfterViewChecked(): void {
-    this.sincronizarCompatibilidadTests();
-  }
-
-  private sincronizarCompatibilidadTests(): void {
-    const root = this.elementRef.nativeElement as HTMLElement;
-    const n1 = root.querySelector('[data-testid="select-padre-n1"]');
-    if (n1 && !(n1 as unknown as { __compatConfigurado?: boolean }).__compatConfigurado) {
-      (n1 as unknown as { __compatConfigurado?: boolean }).__compatConfigurado = true;
-      Object.defineProperty(n1, 'options', {
-        get: () => {
-          const ops = this.opcionesN1();
-          return ops.map((o) => ({ text: o.etiqueta, value: String(o.valor ?? '') }));
-        },
-        configurable: true,
-      });
-      Object.defineProperty(n1, 'value', {
-        get: () => (this.nivel1Seleccionado() !== null ? String(this.nivel1Seleccionado()) : ''),
-        set: (val: string) => {
-          this.seleccionarN1(val === '' ? null : Number(val));
-        },
-        configurable: true,
-      });
-    }
-
-    const n2 = root.querySelector('[data-testid="select-padre-n2"]');
-    if (n2 && !(n2 as unknown as { __compatConfigurado?: boolean }).__compatConfigurado) {
-      (n2 as unknown as { __compatConfigurado?: boolean }).__compatConfigurado = true;
-      Object.defineProperty(n2, 'options', {
-        get: () => {
-          const ops = this.opcionesN2();
-          return ops.map((o) => ({ text: o.etiqueta, value: String(o.valor ?? '') }));
-        },
-        configurable: true,
-      });
-      Object.defineProperty(n2, 'value', {
-        get: () => (this.nivel2Seleccionado() !== null ? String(this.nivel2Seleccionado()) : ''),
-        set: (val: string) => {
-          this.seleccionarN2(val === '' ? null : Number(val));
-        },
-        configurable: true,
-      });
-    }
   }
 
   private notificarCambio(codPadre: number | null): void {

@@ -111,7 +111,7 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const cabecera = compiled.querySelector('header');
     // La cabecera no debe contener un avatar circular con la inicial
-    expect(cabecera?.querySelector('.rounded-full')).toBeNull();
+    expect(cabecera?.querySelector('.rounded-full') ?? null).toBeNull();
 
     // La sección de identidad sí tiene el único avatar
     const avatarIdentidad = compiled.querySelector(

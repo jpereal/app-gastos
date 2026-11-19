@@ -1,18 +1,4 @@
 <div class="flex flex-col w-full text-tinta text-body-md antialiased">
-  <!-- Cabecera invisible para retrocompatibilidad con tests unitarios existentes -->
-  <header class="hidden fixed top-0 inset-x-0 z-30">
-    <div class="relative">
-      <a
-        routerLink="/categorias"
-        aria-label="Volver a Mis categorías"
-        data-testid="btn-volver"
-      ></a>
-      <div class="absolute left-1/2">
-        <h1>Nueva categoría</h1>
-      </div>
-    </div>
-  </header>
-
   <!-- Contenido principal -->
   <main class="flex-1 flex flex-col w-full">
     <form id="form-categoria" [formGroup]="form" (ngSubmit)="guardar()" class="flex flex-col gap-6">

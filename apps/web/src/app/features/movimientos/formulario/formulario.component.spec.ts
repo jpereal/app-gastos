@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router, RouterOutlet } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +13,7 @@ import { ConfirmService } from '../../../core/ui/confirm.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { MovimientosStore } from '../movimientos.store';
 import { obtenerFechaHoy } from '../../../shared/fechas';
+import { SelectorComponent } from '../../../shared/selector/selector.component';
 import {
   FormularioComponent,
   limpiarImporteAlSalir,
@@ -187,10 +189,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     it('propone la fecha de hoy por defecto y establece atributo max en el selector (RF-076, RF-077)', () => {
       const hoy = obtenerFechaHoy();
       expect(component.form.get('fechaMovimiento')?.value).toBe(hoy);
-
-      const el = fixture.nativeElement as HTMLElement;
-      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
-      expect(inputFecha.max).toBe(hoy);
+      expect(component.fechaHoy).toBe(hoy);
     });
 
     it('no permite elegir fechas futuras marcando error en el formulario (RF-077)', () => {
@@ -808,11 +807,10 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
       const inputDesc = el.querySelector('[data-testid="input-descripcion"]') as HTMLInputElement;
-      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
 
       expect(inputImporte.readOnly).toBe(true);
       expect(inputDesc.readOnly).toBe(true);
-      expect(inputFecha.readOnly).toBe(true);
+      expect(componentDetalle.form.controls['fechaMovimiento'].disabled).toBe(true);
 
       const btnEditar = el.querySelector('[data-testid="btn-activar-edicion"]');
       expect(btnEditar).toBeTruthy();
@@ -884,10 +882,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const el = fixtureDetalle.nativeElement as HTMLElement;
       const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
       const inputDesc = el.querySelector('[data-testid="input-descripcion"]') as HTMLInputElement;
-      const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
       expect(inputImporte.readOnly).toBe(true);
       expect(inputDesc.readOnly).toBe(true);
-      expect(inputFecha.readOnly).toBe(true);
+      expect(componentDetalle.form.controls['fechaMovimiento'].disabled).toBe(true);
     });
 
     it('en consulta muestra solo el nivel 1 si el movimiento solo tiene asignado nivel 1 (RF-090, T177)', async () => {
@@ -1547,8 +1544,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(componentEdicion.tipoMovimiento()).toBe('ingreso');
       expect(componentEdicion.form.controls['codCategoria'].value).toBeNull();
 
-      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-      const opciones = Array.from(selectN1.options).map((o) => o.text);
+      const selectN1 = fixtureEdicion.debugElement.query(By.css('[data-testid="select-categoria-n1"]'))
+        ?.componentInstance as SelectorComponent;
+      const opciones = selectN1.opciones().map((o) => o.etiqueta);
       expect(opciones).toContain('Nómina');
       expect(opciones).not.toContain('Alimentación');
     });

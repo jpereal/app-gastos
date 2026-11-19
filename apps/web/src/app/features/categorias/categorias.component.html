@@ -2,15 +2,6 @@
   class="flex flex-col w-full text-tinta text-body-md antialiased"
   (click)="cerrarMenu()"
 >
-  <!-- Botón volver invisible para retrocompatibilidad con tests unitarios existentes -->
-  <button
-    type="button"
-    aria-label="Volver"
-    (click)="volver()"
-    class="hidden w-11 h-11"
-    data-testid="btn-volver-categorias"
-  ></button>
-
   @if (categoriasService.errorPropias()) {
     <div class="flex flex-col gap-3 mb-6" data-testid="error-carga-propias">
       <app-mensaje [texto]="categoriasService.errorPropias()" tipo="error" />

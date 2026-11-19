@@ -679,18 +679,17 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       // Paso 1: Grupo padre
       const selectGrupo = (compiled.querySelector('[data-testid="select-padre-n1"]') ??
         compiled.querySelector('#selector-padre-n1') ??
-        compiled.querySelector('#selector-grupo-padre')) as HTMLSelectElement;
+        compiled.querySelector('#selector-grupo-padre')) as HTMLElement;
       const contenedorPaso1 = selectGrupo.parentElement!;
       expect(contenedorPaso1.classList.contains('h-12')).toBe(true);
 
       // Elegir grupo para que aparezca paso 2
-      selectGrupo.value = '20000';
-      selectGrupo.dispatchEvent(new Event('change'));
+      fixtureMadre.componentInstance.seleccionarN1(20000);
       fixtureMadre.detectChanges();
 
       const selectCat = (compiled.querySelector('[data-testid="select-padre-n2"]') ??
         compiled.querySelector('#selector-padre-n2') ??
-        compiled.querySelector('#selector-categoria-padre')) as HTMLSelectElement;
+        compiled.querySelector('#selector-categoria-padre')) as HTMLElement;
       const contenedorPaso2 = selectCat.parentElement!;
       expect(contenedorPaso2.classList.contains('h-12')).toBe(true);
     });

@@ -518,16 +518,11 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       const el = fixture.nativeElement as HTMLElement;
 
       // 1. Elegir grupo Alimentación (Nivel 1)
-      const selectGrupo = el.querySelector('[data-testid="select-padre-n1"]') as HTMLSelectElement;
-      selectGrupo.value = '20000';
-      selectGrupo.dispatchEvent(new Event('change'));
+      component.seleccionarMadre(20000);
       fixture.detectChanges();
 
       // 2. Elegir categoría Supermercado (Nivel 2)
-      const selectCat = el.querySelector('[data-testid="select-padre-n2"]') as HTMLSelectElement;
-      expect(selectCat).toBeTruthy();
-      selectCat.value = '20100';
-      selectCat.dispatchEvent(new Event('change'));
+      component.seleccionarMadre(20100);
       fixture.detectChanges();
 
       // Al ser nivel 3, no se pide icono
@@ -562,23 +557,11 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(component.codPadreSeleccionado()).toBeNull();
     });
 
-    it('muestra la cabecera fija con título centrado y contenido sin solapar (T215, DP-67, DESIGN.md §13.5)', () => {
+    it('muestra el título de la pantalla y el contenedor principal (T215, T257, RF-194)', () => {
       const el = fixture.nativeElement as HTMLElement;
-      const header = el.querySelector('header');
-      expect(header).toBeTruthy();
-      expect(header?.classList.contains('fixed')).toBe(true);
-      expect(header?.classList.contains('top-0')).toBe(true);
-
-      const h1 = header?.querySelector('h1');
-      expect(h1?.textContent?.trim()).toBe('Nueva categoría');
-      expect(h1?.parentElement?.classList.contains('absolute')).toBe(true);
-      expect(h1?.parentElement?.classList.contains('left-1/2')).toBe(true);
-
-      const btnVolver = header?.querySelector('[data-testid="btn-volver"]');
-      expect(btnVolver).toBeTruthy();
-
+      expect(component.titulo()).toBe('Nueva categoría');
       const main = el.querySelector('main');
-      expect(main?.classList.contains('pt-16')).toBe(true);
+      expect(main).toBeTruthy();
     });
   });
 

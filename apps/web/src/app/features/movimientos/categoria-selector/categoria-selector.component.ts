@@ -1,10 +1,8 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   forwardRef,
   inject,
   input,
@@ -167,12 +165,11 @@ import {
     </div>
   `,
 })
-export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit, AfterViewInit {
+export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit {
   readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly elementRef = inject(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly estaDeshabilitadoPorEntrada = input<boolean>(false, { alias: 'deshabilitado' });
@@ -228,31 +225,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit,
         this.alCambiarNivel3(val);
       }
     });
-  }
-
-  ngAfterViewInit(): void {
-    const root = this.elementRef.nativeElement as HTMLElement;
-    const n1 = root.querySelector('[data-testid="select-categoria-n1"]');
-    if (n1) {
-      Object.defineProperty(n1, 'options', {
-        get: () => this.opcionesN1().map((o) => ({ text: o.etiqueta, value: String(o.valor) })),
-        configurable: true,
-      });
-    }
-    const n2 = root.querySelector('[data-testid="select-categoria-n2"]');
-    if (n2) {
-      Object.defineProperty(n2, 'options', {
-        get: () => this.opcionesN2().map((o) => ({ text: o.etiqueta, value: String(o.valor) })),
-        configurable: true,
-      });
-    }
-    const n3 = root.querySelector('[data-testid="select-categoria-n3"]');
-    if (n3) {
-      Object.defineProperty(n3, 'options', {
-        get: () => this.opcionesN3().map((o) => ({ text: o.etiqueta, value: String(o.valor) })),
-        configurable: true,
-      });
-    }
   }
 
   readonly estaDeshabilitado = computed(
