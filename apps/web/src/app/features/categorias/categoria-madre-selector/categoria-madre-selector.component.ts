@@ -59,16 +59,18 @@ import { OpcionSelector, SelectorComponent } from '../../../shared/selector/sele
             opcional
           </span>
         </div>
-        <app-selector
-          idCampo="selector-padre-n1"
-          [opciones]="opcionesN1()"
-          [valor]="nivel1Seleccionado()"
-          [estaDeshabilitado]="estaDeshabilitado()"
-          (valorCambiado)="seleccionarN1($event ? +$event : null)"
-          [marcador]="'Ninguno (será ' + DENOMINACIONES[1].articuloIndefinido + ' ' + DENOMINACIONES[1].nombre.toLowerCase() + ')'"
-          ariaLabel="Grupo padre"
-          data-testid="select-padre-n1"
-        />
+        <div class="relative w-full h-12">
+          <app-selector
+            idCampo="selector-padre-n1"
+            [opciones]="opcionesN1()"
+            [valor]="nivel1Seleccionado()"
+            [estaDeshabilitado]="estaDeshabilitado()"
+            (valorCambiado)="seleccionarN1($event ? +$event : null)"
+            [marcador]="'Ninguno (será ' + DENOMINACIONES[1].articuloIndefinido + ' ' + DENOMINACIONES[1].nombre.toLowerCase() + ')'"
+            ariaLabel="Grupo padre"
+            data-testid="select-padre-n1"
+          />
+        </div>
       </div>
 
       <!-- Paso 2: Categoría padre (Nivel 2, RF-187, DESIGN.md §8.14, §11.1) - Solo aparece si hay grupo elegido -->
@@ -87,16 +89,18 @@ import { OpcionSelector, SelectorComponent } from '../../../shared/selector/sele
               opcional
             </span>
           </div>
-          <app-selector
-            idCampo="selector-padre-n2"
-            [opciones]="opcionesN2()"
-            [valor]="nivel2Seleccionado()"
-            [estaDeshabilitado]="estaDeshabilitado()"
-            (valorCambiado)="seleccionarN2($event ? +$event : null)"
-            [marcador]="'Ninguna (será ' + DENOMINACIONES[2].articuloIndefinido + ' ' + DENOMINACIONES[2].nombre.toLowerCase() + ' de «' + (catSeleccionadaN1()?.dscCategoria ?? '') + '»)'"
-            ariaLabel="Categoría padre"
-            data-testid="select-padre-n2"
-          />
+          <div class="relative w-full h-12">
+            <app-selector
+              idCampo="selector-padre-n2"
+              [opciones]="opcionesN2()"
+              [valor]="nivel2Seleccionado()"
+              [estaDeshabilitado]="estaDeshabilitado()"
+              (valorCambiado)="seleccionarN2($event ? +$event : null)"
+              [marcador]="'Ninguna (será ' + DENOMINACIONES[2].articuloIndefinido + ' ' + DENOMINACIONES[2].nombre.toLowerCase() + ' de «' + (catSeleccionadaN1()?.dscCategoria ?? '') + '»)'"
+              ariaLabel="Categoría padre"
+              data-testid="select-padre-n2"
+            />
+          </div>
         </div>
       }
 
