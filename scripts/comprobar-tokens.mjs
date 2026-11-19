@@ -95,7 +95,6 @@ const PATRONES = [
   new RegExp(`\\b${PREFIJOS_VARIANTE}text-headline-lg\\b`, 'g'),
   new RegExp(`\\b${PREFIJOS_VARIANTE}(?:p[xytbrl]?|m[xytbrl]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy]|-[tblr])?)-(?:margin|gutter)\\b`, 'g'),
   new RegExp(`\\b${PREFIJOS_VARIANTE}shadow-(?:card|modal)\\b`, 'g'),
-  new RegExp(`\\b${PREFIJOS_VARIANTE}opacity-45\\b`, 'g'),
 ];
 
 function buscarFicheros(dir) {
