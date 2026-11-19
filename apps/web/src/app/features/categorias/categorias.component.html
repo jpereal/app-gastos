@@ -43,10 +43,11 @@
         Organiza tus gastos e ingresos a tu manera. Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.
       </p>
 
+      <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
       <button
         type="button"
         (click)="abrirAlta()"
-        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm mt-2"
+        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm mt-2"
         data-testid="btn-crear-categoria-vacio"
       >
         Crear categoría personalizada
@@ -393,10 +394,11 @@
   <!-- Botón primario en el pie fijo de la ventana (DESIGN.md §8.14, H-03) -->
   @if (!sinCategorias()) {
     <ng-template appVentanaPie>
+      <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
       <button
         type="button"
         (click)="abrirAlta()"
-        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
         data-testid="btn-crear-categoria"
       >
         <svg class="w-4 h-4 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">

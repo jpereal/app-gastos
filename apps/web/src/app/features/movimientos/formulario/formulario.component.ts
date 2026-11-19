@@ -391,19 +391,21 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
           <ng-template appVentanaPie>
             @if (modo() === 'consulta') {
               <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="button"
                   (click)="confirmarYEliminar()"
-                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
                   data-testid="btn-eliminar-gasto"
                 >
                   <app-icono nombre="eliminar" clase="w-4.5 h-4.5" />
                   <span>{{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}</span>
                 </button>
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="button"
                   (click)="activarEdicion()"
-                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                   data-testid="btn-activar-edicion"
                 >
                   <app-icono nombre="editar" clase="w-4.5 h-4.5" />
@@ -420,12 +422,13 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 >
                   Cancelar
                 </button>
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="submit"
                   form="form-movimiento"
                   [disabled]="guardando()"
                   [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   [class.opacity-50]="!puedeGuardar()"
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-edicion"
@@ -444,12 +447,13 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 >
                   Cancelar
                 </button>
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="submit"
                   form="form-movimiento"
                   [disabled]="guardando()"
                   [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   [class.opacity-50]="!puedeGuardar()"
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-gasto"
