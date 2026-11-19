@@ -23,7 +23,7 @@ COPY apps/web ./apps/web
 # Instalar dependencias para la aplicación web
 RUN pnpm install --offline --filter web...
 
-# Compilación de la librería compartida y la aplicación web Angular
+# Compilación de la librería compartida y la aplicación web Angular con Tailwind 4 (T262, plan.md §5)
 RUN pnpm --filter @gastos/shared build
 RUN pnpm --filter web build --configuration production
 
