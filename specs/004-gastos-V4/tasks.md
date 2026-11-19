@@ -342,6 +342,18 @@ dentro.
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T262
   ✓ En la composición completa funcionan registro, inicio de sesión, alta, detalle, edición con descarte, «Mis categorías» con su alta, Mi perfil y cierre de sesión; constancia anotada
 
+  **Constancia de recorrido en composición completa (2026-11-19):**
+  - **Entorno y método:** Composición completa de producción local levantada con `docker compose -f docker-compose.completo.yml up --build -d` (servicios `db`, `api` e imagen web con Nginx en puerto 8080). Automatizado mediante `playwright-cli` (Google Chrome) sobre `http://localhost:8080`.
+  - **Flujos verificados de extremo a extremo:**
+    1. *Registro:* Creación exitosa de nueva cuenta con nombre, apellidos, email, contraseña y selectores `app-selector` para país y moneda, navegando automáticamente a `/movimientos`.
+    2. *Cierre de sesión:* Despliegue del menú de cuenta desde el avatar y cierre de sesión con redirección a la portada `/`.
+    3. *Inicio de sesión:* Acceso en `/login` con las credenciales creadas y navegación a `/movimientos`.
+    4. *Alta de movimiento:* Apertura de ventana `/movimientos/nuevo`, ingreso de importe (25,50 €), descripción y selección de categoría con `app-selector`. Guardado exitoso y retorno a la pantalla principal.
+    5. *Detalle de movimiento:* Selección del movimiento en la lista, apertura de la ventana `/movimientos/:codPublico` con cabecera «Detalle de gasto», importes y datos correctos.
+    6. *Edición con descarte:* Navegación a edición, modificación de descripción, intento de cierre con aparición del diálogo «¿Descartar los cambios?», prueba de «Seguir editando» (permaneciendo en edición con datos intactos) y posterior «Descartar» (cerrando a `/movimientos`).
+    7. *«Mis categorías» con su alta:* Apertura de la ventana `/categorias`, navegación a `/categorias/nueva`, alta de categoría personalizada con selector de grupo padre, guardado y retorno a `/categorias` y `/movimientos`.
+    8. *Mi perfil:* Apertura de la ventana `/perfil` con datos de la persona y cierre correcto hacia `/movimientos`.
+
 - [ ] **T268** · Verificación contra la constitución
   `specs/004-gastos-V4/plan.md` §8 · Req: Principios I a IX · Dep: T263 a T267
   ✓ `plan.md` §8 se rehace con evidencias posteriores a la implementación, principio por principio, como en la V3; las suites completas y `pnpm lint` pasan
