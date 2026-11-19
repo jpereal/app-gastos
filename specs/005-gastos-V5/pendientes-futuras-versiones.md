@@ -112,7 +112,6 @@ Procedente de `plan.md` §13 y de `research.md`.
 | Reset de la rama de desarrollo de Neon | La V2 cambia el esquema y rehace el catálogo con migraciones escritas para una base sin movimientos (DP-48 de la V2). En local se limpia con un `prisma migrate reset`; la rama de desarrollo de Neon sigue con el esquema de la V1 y necesitará el mismo reset, con confirmación expresa, antes de aplicarle las migraciones de la V2. Borra también los usuarios de prueba | Antes de desplegar la V2 o posterior sobre Neon. Previsto para la V3, no entra porque la V3 no se despliega (DP-53 de la V3) | `specs/002-gastos-V2/decisiones-previas.md` DP-48 |
 | Principio de conservación de datos en las migraciones | La constitución exige migraciones versionadas (Principio VII), pero no que conserven los datos existentes. La V2 lo descarta a propósito: sus migraciones 13 y 16 fallan si hay movimientos y la base local se limpia con un reset (D-27), porque no hay usuarios reales. Revisada la constitución el 2026-10-31 (1.1.0), se decide no enmendarla todavía y plantear entonces un principio nuevo, del tipo «una migración nunca destruye ni reasigna datos de usuario sin una decisión expresa», que sería una versión MENOR | **Antes de la primera versión publicada**, junto con el reset de Neon y EM-024 | `specs/constitution.md` 1.1.0, `specs/002-gastos-V2/research.md` D-27 |
 | Separar lo genérico de lo específico en el flujo de agentes | El flujo constructor-revisor (`flujo-desarrollo/README.md`) lleva escritas dentro del script `revisar.mjs` y de las skills de `.agents/skills/` y `.claude/skills/` las fases, los rangos de tareas, los puntos de control y las rutas de la V2. Para reutilizarlo en otra versión o en otro proyecto hay que cambiarlos en varios sitios a la vez. Decidido el 2026-11-01: la V2 se desarrolla entera con el flujo tal como está y, si funciona, se extrae lo específico a un fichero de configuración que lean el script y las skills, para que lo genérico se reutilice sin tocarlo. Se hace después de probarlo, cuando se sepa qué cambia de verdad entre usos. Junto con esto, decidir si el utillaje del flujo pasa a versionarse en git, que hoy está ignorado. **Hecho el 2026-11-03:** el utillaje se versiona (`2bb7d78`), salvo los informes del revisor, que se quedan en local (el registro de menores sí se versiona), y se separa en tres capas, genérica, del proyecto y de la versión, con `flujo-desarrollo/flujo.config.json` y `flujo-desarrollo/versiones/V2/` (README del flujo 0.8.0). Para la V3 basta con crear `versiones/V3/` y cambiar la versión activa | **Hecho** antes de empezar la V3 | `flujo-desarrollo/README.md` §1, §12 y §14 |
-| Copiar los iconos de una biblioteca libre en lugar de dibujarlos | **Cerrada el 2026-11-19 (T230, D-37).** Adoptada la biblioteca Phosphor Icons (peso regular) con los 34 iconos copiados como constantes SVG a `iconos.ts`. | En una próxima versión, al revisar o ampliar la iconografía | Propuesta del 2026-10-31, resuelta en V4 |
 | Ranking estático «Grupos con más gasto» (RN-025) | Implementado en la V4 (T248, RN-025) como lista estática fija de cinco grupos en `dashboard.component.ts`. Es deuda técnica consciente: **impide publicar la aplicación hasta que la V5 lo sustituya** por agregación real en SQL (D-24). | **En la V5**, imprescindible antes de cualquier versión publicada (V6) | `specs/004-gastos-V4/spec.md` RN-025, T248 |
 | Observación humana de CE-001 | CE-001 pide que una persona sin cuenta previa registre su primer movimiento en menos de 2 minutos desde la presentación, sin ayuda externa. Hecha en emulación móvil el 2026-11-09 (T223), cumplida en 82 s; pendiente repetirla en un teléfono físico antes de la primera versión publicada | **Antes de la primera versión publicada**: repetir la observación en un teléfono físico | `specs/003-gastos-V3/observacion-ce-001.md`, `specs/003-gastos-V3/tasks.md` T223 |
 | Servicio `db` duplicado en la composición completa | `docker-compose.completo.yml` (V3, T201) no reutiliza el servicio `db` de `docker-compose.yml`: copia su definición, con el mismo `container_name` y el mismo volumen `postgres_data`. Los datos son los mismos, pero un cambio en la base de `docker-compose.yml` (imagen, variables, volumen) hay que repetirlo a mano en la otra. Además, como la copia no publica el puerto, las dos composiciones no pueden estar levantadas a la vez y hay que alternarlas (README). Considerada para la V4 y aplazada de nuevo el 2026-11-11: sin cambios en la base en la V4, se pospone. Solución propuesta: que la composición completa herede el servicio con `extends` (o `include`) en lugar de copiarlo | **En la V5**, o antes si cambia la definición de la base en `docker-compose.yml` | `docker-compose.completo.yml`, `specs/003-gastos-V3/research.md` D-30, `specs/003-gastos-V3/tasks.md` T201 |
@@ -183,7 +182,6 @@ del inventario al cerrarse en la V3 el 2026-11-07 (T195–T197 y T194). BU-001
 | ID | Tipo | Sev. | Hallazgo | Por qué no bloquea | Cuándo abordarlo |
 |---|---|---|---|---|---|
 | EM-024 | Doc | Media | No hay procedimiento para migrar y sembrar un entorno desplegado | La aplicación solo se ejecuta en local, donde el README cubre migración y siembra | **Antes del primer despliegue fuera del entorno local** |
-| BU-001 | Estilo | Media | Los desplegables y calendarios son nativos y no siguen `DESIGN.md` | **Cerrada el 2026-11-19 (T238, T239, T253, T254, T255, T257, T258, T260, T265, D-40, RF-199).** Sustituidos por `Selector` y `CampoFecha` sobre Spartan y CDK. | Resuelta en la V4 |
 
 ### EM-024 · No hay procedimiento para migrar y sembrar un entorno desplegado
 
@@ -212,57 +210,3 @@ del inventario al cerrarse en la V3 el 2026-11-07 (T195–T197 y T194). BU-001
   entorno desplegado queda migrada y sembrada con los catálogos vigentes
   (categorías de gasto e ingreso, iconos, países y monedas), y la API
   responde sin errores a las rutas de catálogo.
-
-### BU-001 · Desplegables y calendarios nativos sin el estilo de `DESIGN.md`
-
-> **Cerrado en la V4 el 2026-11-19 (T238, T239, T253, T254, T255, T257, T258, T260, T265, D-40, RF-199).**
-> Se implementaron los componentes propios `Selector` y `CampoFecha` en `shared/` utilizando
-> `@spartan-ng/brain` y `@angular/cdk`. Ningún control nativo `<select>` o `<input type="date">`
-> permanece en `apps/web/src`, verificado en navegador real y pruebas automatizadas (CE-011).
-
-- **Origen:** usuarios de prueba (`bug_mejoras_detectadas_por_usuarios.md`).
-- **Dónde:** los `<select>` de `categoria-selector.component.ts`,
-  `filtros.component.html`, `registro.component.ts` y `perfil.component.html`, y
-  los `<input type="date">` de `formulario.component.ts` y
-  `filtros.component.html`.
-- **Situación:** el campo cerrado respeta `DESIGN.md` §8, pero el panel que abre
-  el navegador no: la lista sale gris con la opción activa en azul y el
-  calendario tiene cabecera azul y enlaces «Borrar» / «Hoy» del sistema. El
-  navegador dibuja esos paneles fuera de la página y CSS no los alcanza.
-- **Qué se intentó:** un desplegable y un calendario propios
-  (`shared/selector`, `shared/campo-fecha`). Funcionaban y el aspecto gustó, pero
-  tocaban unos 20 ficheros y añadían dos componentes que mantener; se eliminaron
-  antes de publicarse.
-- **Por qué se aplaza:** es cosmético; los controles funcionan, son accesibles y
-  en móvil el panel nativo es cómodo.
-- **Riesgo:** la V2 añade pantallas con selectores y fechas (ingresos, «Mis
-  categorías», el alta de una rama de categorías), que repetirán el aspecto
-  nativo. Cuantas más haya, más caro será cambiarlo.
-- **Opciones evaluadas** (comprobación de solo lectura, 2026-10-29):
-
-  | Opción | Resultado |
-  |---|---|
-  | Spartan UI completa (`@spartan-ng/helm`) | Exige Tailwind v4; el proyecto usa 3.4. Migrar afecta a todo el frontend |
-  | Solo `@spartan-ng/brain` (sin estilos) | Admite Angular `>=21 <23` y no exige Tailwind v4. Sin comprobar con código que el calendario esté en esa capa y que no obligue a `Date` nativo ni al inglés |
-  | Angular CDK + `flatpickr` | Sin dependencia de Tailwind v4; madura y estable; más trabajo de estilos y dos piezas separadas |
-  | PrimeNG | Completa, pero pesada y con estilo propio |
-  | Angular Material | Descartada por D-13 |
-
-- **Dudas abiertas sobre Spartan:** el calendario usa `Date` nativos y el
-  proyecto cadenas `'YYYY-MM-DD'` (haría falta una capa de conversión); idioma
-  español y semana empezando en lunes; valores `null` y numéricos en el selector;
-  y su CLI arrastra Nx como dependencia de desarrollo.
-- **Qué hará falta:**
-  1. Decidir, con alcance acordado de antemano, entre las opciones anteriores.
-     Recomendado: un *spike* de `@spartan-ng/brain` en una rama aparte y, si
-     falla, CDK + `flatpickr`.
-  2. Si se añade una dependencia, proponerla y esperar confirmación
-     (`AGENTS.md`), y anotar la decisión en `research.md`.
-  3. Si se sustituyen controles, ampliar `DESIGN.md` §8 antes de implementar y
-     registrarlo en `spec.md` y `tasks.md` (Principio VIII).
-  4. Tratar los dos controles como componentes de `shared/`, con
-     `ControlValueAccessor` y fechas ISO.
-- **Criterio ✓ propuesto:** todos los desplegables y calendarios siguen
-  `DESIGN.md` §8 en móvil y escritorio; las fechas siguen viajando como
-  `'YYYY-MM-DD'`; se pueden usar con teclado y lector de pantalla; y las pruebas
-  de formularios y filtros siguen pasando.
