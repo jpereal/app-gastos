@@ -283,7 +283,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   [opciones]="opcionesMonedas()"
                   marcador="Selecciona una moneda"
                   ariaLabel="Moneda"
-                  [ariaDescribedby]="obtenerErrorMoneda() ? 'reg-moneda-error' : null"
+                  [ariaDescribedby]="obtenerErrorMoneda() ? 'reg-moneda-error' : 'reg-moneda-ayuda'"
                   [tieneError]="!!obtenerErrorMoneda()"
                   data-testid="select-moneda"
                 />

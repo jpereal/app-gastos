@@ -381,5 +381,12 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       const h1Login = (fixtureLogin.nativeElement as HTMLElement).querySelector('h1');
       expect(h1Login?.textContent?.trim()).toBe('Hola de nuevo');
     });
+
+    it('el selector de moneda tiene asociado aria-describedby hacia el texto de ayuda cuando no hay error (M-49)', () => {
+      const fixtureReg = TestBed.createComponent(RegistroComponent);
+      fixtureReg.detectChanges();
+      const triggerMoneda = (fixtureReg.nativeElement as HTMLElement).querySelector('#reg-moneda');
+      expect(triggerMoneda?.getAttribute('aria-describedby')).toBe('reg-moneda-ayuda');
+    });
   });
 });
