@@ -97,8 +97,8 @@ export interface OpcionSelector<T = number | string | null> {
         (keydown.space)="alPulsarEspacio($event)"
       >
         <div class="flex items-center gap-2 truncate text-left flex-1 min-w-0">
-          <span brnSelectValue class="truncate text-body-md text-tinta font-normal"></span>
-          <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal">{{ marcador() }}</span>
+          <span brnSelectValue class="truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
+          <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
         <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
       </button>
@@ -150,7 +150,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   readonly estaDeshabilitado = input<boolean>(false);
   readonly anchoCompleto = input<boolean>(true);
   readonly clase = input<string>('');
-  readonly valor = input<T | null>(null);
+  readonly valor = input<T | null | undefined>(undefined);
   readonly valorCambiado = output<T | null>();
 
   protected readonly controlInterno = new FormControl<T | null>(null);

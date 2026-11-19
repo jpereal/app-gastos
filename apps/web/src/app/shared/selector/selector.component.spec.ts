@@ -243,4 +243,40 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(activeItem).not.toBeNull();
     expect(activeItem?.textContent).toContain('Transporte');
   });
+
+  it('conserva el valor inicial asignado al FormControl sin pisarlo con el marcador (H-01)', async () => {
+    const fixtureInicial = TestBed.createComponent(HostSelectorConValorInicialComponent);
+    fixtureInicial.detectChanges();
+    await fixtureInicial.whenStable();
+    const el = fixtureInicial.nativeElement as HTMLElement;
+
+    expect(fixtureInicial.componentInstance.control.value).toBe(20000);
+    const trigger = el.querySelector('button[brnSelectTrigger]')!;
+    const valEl = trigger.querySelector('[brnSelectValue]');
+    const placeholderEl = trigger.querySelector('[brnSelectPlaceholder]');
+
+    expect(valEl?.textContent?.trim()).toBe('Alimentación');
+    expect(valEl?.hasAttribute('data-hidden')).toBe(false);
+    expect(placeholderEl?.hasAttribute('data-hidden')).toBe(true);
+  });
 });
+
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, SelectorComponent],
+  template: `
+    <app-selector
+      [formControl]="control"
+      [opciones]="opciones"
+      [marcador]="'Selecciona un grupo'"
+      idCampo="sel-grupo-inicial"
+    />
+  `,
+})
+class HostSelectorConValorInicialComponent {
+  readonly control = new FormControl<number | null>(20000);
+  readonly opciones: OpcionSelector<number | null>[] = [
+    { valor: 10000, etiqueta: 'Hogar' },
+    { valor: 20000, etiqueta: 'Alimentación' },
+  ];
+}
