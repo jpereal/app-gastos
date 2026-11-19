@@ -391,13 +391,27 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     compActivo.tieneCambiosSinGuardar = () => true;
     compActivo.form?.patchValue({ dscMovimiento: 'Cena con amigos' });
 
-    // El usuario elige «Seguir editando» (confirmar resuelve false)
-    const spyConfirmar = vi.spyOn(confirmService, 'confirmar').mockResolvedValue(false);
+    // El usuario tiene el diálogo de confirmación pendiente (H-10)
+    let resolverConfirmacion!: (valor: boolean) => void;
+    const promesaConfirmar = new Promise<boolean>((resolve) => {
+      resolverConfirmacion = resolve;
+    });
+    const spyConfirmar = vi.spyOn(confirmService, 'confirmar').mockReturnValue(promesaConfirmar);
 
     // Intenta salir hacia /movimientos mediante el botón de cerrar
     const btnCerrar = ventana.querySelector('button[aria-label="Cerrar"]') as HTMLButtonElement;
     expect(btnCerrar).toBeTruthy();
     btnCerrar.click();
+
+    // En zoneless, ejecuta un ciclo de detección de cambios mientras la confirmación sigue abierta
+    fixture.detectChanges();
+
+    // Mientras se pregunta, la ventana y el componente siguen vivos (H-07, H-10)
+    expect(fixture.nativeElement.querySelector('app-ventana')).toBeTruthy();
+    expect(dashboardInstancia.componenteActivo()).toBe(compActivo);
+
+    // Ahora el usuario elige «Seguir editando» (resuelve false)
+    resolverConfirmacion(false);
     await fixture.whenStable();
     responderPeticionesPendientes();
     await fixture.whenStable();
