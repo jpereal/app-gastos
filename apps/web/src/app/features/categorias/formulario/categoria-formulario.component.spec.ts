@@ -191,8 +191,8 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       // Cada botón tiene aria-label y tamaño táctil mínimo 44x44
       botonesIconos.forEach((btn) => {
         expect(btn.getAttribute('aria-label')).toBeTruthy();
-        expect(btn.classList.contains('min-w-[44px]')).toBe(true);
-        expect(btn.classList.contains('min-h-[44px]')).toBe(true);
+        expect(btn.classList.contains('min-w-11') || btn.classList.contains('min-w-[44px]')).toBe(true);
+        expect(btn.classList.contains('min-h-11') || btn.classList.contains('min-h-[44px]')).toBe(true);
       });
     });
 
@@ -665,8 +665,8 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       const el = fixture.nativeElement as HTMLElement;
       const btnEliminar = el.querySelector('[data-testid="btn-eliminar-subcategoria-0"]');
       expect(btnEliminar).toBeTruthy();
-      expect(btnEliminar?.classList.contains('min-w-[48px]')).toBe(true);
-      expect(btnEliminar?.classList.contains('min-h-[48px]')).toBe(true);
+      expect(btnEliminar?.classList.contains('min-w-12') || btnEliminar?.classList.contains('min-w-[48px]')).toBe(true);
+      expect(btnEliminar?.classList.contains('min-h-12') || btnEliminar?.classList.contains('min-h-[48px]')).toBe(true);
     });
 
     it('muestra los botones de pie Cancelar y Crear', () => {

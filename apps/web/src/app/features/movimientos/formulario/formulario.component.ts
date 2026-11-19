@@ -177,7 +177,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
           data-testid="indicador-cargando"
         >
           <svg
-            class="w-8 h-8 animate-spin stroke-current fill-none stroke-[2]"
+            class="w-8 h-8 animate-spin stroke-current fill-none stroke-2"
             viewBox="0 0 24 24"
           >
             <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
@@ -193,7 +193,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
           class="flex flex-col gap-6"
           novalidate
         >
-          <!-- Cuadrícula responsive: 1 col en móvil, 2 cols (260px y 1fr) en escritorio (§9.2) -->
+          <!-- Medidas de DESIGN.md §9.2: columna izquierda fija de 260px y separación de 22px entre columnas (sin token en escala estándar) -->
           <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-[22px]">
             <!-- 1. Importe: Col 1 en escritorio, primera posición en móvil -->
             <div class="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
@@ -226,7 +226,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                     data-testid="input-importe"
                   />
                   <span
-                    class="text-[20px] font-semibold text-texto-2 select-none pointer-events-none"
+                    class="text-xl font-semibold text-texto-2 select-none pointer-events-none"
                   >
                     {{ simboloMoneda() }}
                   </span>

@@ -4,9 +4,9 @@
   }
 
   @if (!modoEdicion()) {
-    <!-- Disposición responsive según DESIGN.md §9.4 y §13.2:
+    <!-- Medidas de DESIGN.md §9.4 y §13.2:
          - Móvil: una columna (Persona -> Datos -> Acciones)
-         - Escritorio (>=1024px): dos columnas (230px y el resto: Persona + Acciones a la izquierda, Datos a la derecha) -->
+         - Escritorio (>=1024px): dos columnas (columna izquierda fija de 230px sin token en escala estándar y el resto para datos) -->
     <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
       <!-- 1. Persona (móvil fila 1, escritorio col 1 fila 1) -->
       <section
@@ -14,7 +14,7 @@
         class="order-1 lg:col-start-1 lg:row-start-1 flex flex-col items-center justify-center text-center"
       >
         <div
-          class="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-melocoton flex items-center justify-center text-tinta text-[24px] font-bold select-none"
+          class="w-16 h-16 min-w-16 min-h-16 rounded-full bg-melocoton flex items-center justify-center text-tinta text-headline-lg font-bold select-none"
           data-testid="avatar-identidad"
         >
           {{ inicial() }}
@@ -36,7 +36,7 @@
         <button
           type="button"
           (click)="iniciarEdicion()"
-          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
+          class="w-full h-11 min-h-11 px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
           data-testid="btn-editar-datos"
         >
           <div class="flex items-center gap-2.5">
@@ -50,7 +50,7 @@
         <button
           type="button"
           (click)="abrirCambioPassword()"
-          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
+          class="w-full h-11 min-h-11 px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
           data-testid="btn-cambiar-password"
         >
           <div class="flex items-center gap-2.5">
@@ -64,7 +64,7 @@
         <button
           type="button"
           (click)="abrirBajaCuenta()"
-          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-destructivo-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer"
+          class="w-full h-11 min-h-11 px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-destructivo-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer"
           data-testid="btn-eliminar-cuenta"
         >
           <div class="flex items-center gap-2.5">
@@ -150,6 +150,7 @@
   } @else {
     <!-- Modo edición según DESIGN.md §9.4: la misma ventana cambia a formulario con Cancelar y Guardar cambios en el pie -->
     <form id="form-perfil" [formGroup]="form" (ngSubmit)="guardarEdicion()" class="w-full">
+      <!-- Medida de DESIGN.md §9.4: columna izquierda fija de 230px sin token en escala estándar -->
       <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
         <!-- Persona (columna izquierda en escritorio) -->
         <section
@@ -157,7 +158,7 @@
           class="order-1 flex flex-col items-center justify-center text-center"
         >
           <div
-            class="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-melocoton flex items-center justify-center text-tinta text-[24px] font-bold select-none"
+            class="w-16 h-16 min-w-16 min-h-16 rounded-full bg-melocoton flex items-center justify-center text-tinta text-headline-lg font-bold select-none"
             data-testid="avatar-identidad"
           >
             {{ inicial() }}

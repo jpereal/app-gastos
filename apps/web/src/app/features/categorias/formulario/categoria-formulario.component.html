@@ -111,6 +111,7 @@
 
               <!-- Grupo: Del sistema (22 iconos) -->
               <div class="flex flex-col gap-2">
+                <!-- Espaciado de 0,06 em según DESIGN.md §8.14 para mayúsculas sostenidas (sin token en escala estándar) -->
                 <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
                   Del sistema
                 </h2>
@@ -125,7 +126,7 @@
                       [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
                       [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
                       [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
-                      class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
+                      class="w-11 h-11 min-w-11 min-h-11 rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
                       [attr.data-testid]="'btn-icono-' + icono.codIcono"
                     >
                       <svg
@@ -140,6 +141,7 @@
 
               <!-- Grupo: Genéricos (12 iconos) -->
               <div class="flex flex-col gap-2 pt-2">
+                <!-- Espaciado de 0,06 em según DESIGN.md §8.14 para mayúsculas sostenidas (sin token en escala estándar) -->
                 <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
                   Genéricos
                 </h2>
@@ -154,7 +156,7 @@
                       [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
                       [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
                       [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
-                      class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
+                      class="w-11 h-11 min-w-11 min-h-11 rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
                       [attr.data-testid]="'btn-icono-' + icono.codIcono"
                     >
                       <svg
@@ -212,7 +214,7 @@
                       <button
                         type="button"
                         (click)="eliminarSubcategoria(i)"
-                        class="w-12 h-12 lg:w-9 lg:h-9 min-w-[48px] min-h-[48px] lg:min-w-[36px] lg:min-h-[36px] rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
+                        class="w-12 h-12 lg:w-9 lg:h-9 min-w-12 min-h-12 lg:min-w-9 lg:min-h-9 rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
                         [attr.aria-label]="ariaLabelQuitarHija()"
                         [attr.data-testid]="'btn-eliminar-subcategoria-' + i"
                       >
@@ -248,7 +250,7 @@
                               <button
                                 type="button"
                                 (click)="eliminarSubcategoriaNieta(i, j)"
-                                class="w-12 h-12 lg:w-9 lg:h-9 min-w-[48px] min-h-[48px] lg:min-w-[36px] lg:min-h-[36px] rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
+                                class="w-12 h-12 lg:w-9 lg:h-9 min-w-12 min-h-12 lg:min-w-9 lg:min-h-9 rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
                                 aria-label="Quitar subcategoría"
                                 [attr.data-testid]="'btn-eliminar-nieta-' + i + '-' + j"
                               >

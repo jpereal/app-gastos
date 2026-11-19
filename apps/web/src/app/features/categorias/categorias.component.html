@@ -61,13 +61,14 @@
       <section aria-label="Categorías propias de gastos" class="flex flex-col gap-2.5" data-testid="seccion-gastos">
         <div class="flex items-center gap-1.5 px-1">
           <svg
-            class="w-3.5 h-3.5 stroke-gasto stroke-[2] fill-none shrink-0"
+            class="w-3.5 h-3.5 stroke-gasto stroke-2 fill-none shrink-0"
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
             <line x1="7" y1="17" x2="17" y2="7"></line>
             <polyline points="7 7 17 7 17 17"></polyline>
           </svg>
+          <!-- Espaciado de 0,06 em según DESIGN.md §8.14 para mayúsculas sostenidas (sin token en escala estándar) -->
           <h2 class="text-label-sm text-texto-2 font-bold uppercase tracking-[0.06em]">
             Gastos
           </h2>
@@ -76,7 +77,7 @@
         <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor overflow-visible">
           @for (fila of filasGastos(); track fila.categoria.codCategoria) {
             <div
-              class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-melocoton-suave/40"
+              class="relative flex flex-col justify-center px-4 py-3 min-h-14 transition-colors hover:bg-melocoton-suave/40"
               [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
             >
               <!-- Ruta de superiores para nivel 2 o 3 (DESIGN.md §8.14, RF-185) -->
@@ -91,7 +92,7 @@
 
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <!-- Icono del nivel 1 de su rama en cuadrado de 32px (DESIGN.md §8.14, RF-186) -->
+                  <!-- Radio de 9px para fondo de icono de 32px según DESIGN.md §8.14 (sin token en escala estándar) -->
                   <div
                     class="w-8 h-8 rounded-[9px] bg-melocoton-suave flex items-center justify-center shrink-0 text-tinta"
                     aria-hidden="true"
@@ -137,7 +138,7 @@
                       data-testid="btn-chevron"
                     >
                       <svg
-                        class="w-4 h-4 stroke-current fill-none stroke-[2] transition-transform duration-150 motion-reduce:transition-none"
+                        class="w-4 h-4 stroke-current fill-none stroke-2 transition-transform duration-150 motion-reduce:transition-none"
                         [class.rotate-180]="estaDesplegada(fila.categoria.codCategoria)"
                         viewBox="0 0 24 24"
                         stroke-linecap="round"
@@ -228,13 +229,14 @@
       <section aria-label="Categorías propias de ingresos" class="flex flex-col gap-2.5" data-testid="seccion-ingresos">
         <div class="flex items-center gap-1.5 px-1">
           <svg
-            class="w-3.5 h-3.5 stroke-ingreso stroke-[2] fill-none shrink-0"
+            class="w-3.5 h-3.5 stroke-ingreso stroke-2 fill-none shrink-0"
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
             <line x1="17" y1="7" x2="7" y2="17"></line>
             <polyline points="17 17 7 17 7 7"></polyline>
           </svg>
+          <!-- Espaciado de 0,06 em según DESIGN.md §8.14 para mayúsculas sostenidas (sin token en escala estándar) -->
           <h2 class="text-label-sm text-texto-2 font-bold uppercase tracking-[0.06em]">
             Ingresos
           </h2>
@@ -243,7 +245,7 @@
         <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor overflow-visible">
           @for (fila of filasIngresos(); track fila.categoria.codCategoria) {
             <div
-              class="relative flex flex-col justify-center px-4 py-3 min-h-[56px] transition-colors hover:bg-melocoton-suave/40"
+              class="relative flex flex-col justify-center px-4 py-3 min-h-14 transition-colors hover:bg-melocoton-suave/40"
               [attr.data-testid]="'fila-categoria-' + fila.categoria.codCategoria"
             >
               <!-- Ruta de superiores para nivel 2 o 3 (DESIGN.md §8.14, RF-185) -->
@@ -258,7 +260,7 @@
 
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <!-- Icono del nivel 1 de su rama en cuadrado de 32px (DESIGN.md §8.14, RF-186) -->
+                  <!-- Radio de 9px para fondo de icono de 32px según DESIGN.md §8.14 (sin token en escala estándar) -->
                   <div
                     class="w-8 h-8 rounded-[9px] bg-melocoton-suave flex items-center justify-center shrink-0 text-tinta"
                     aria-hidden="true"
@@ -303,7 +305,7 @@
                       data-testid="btn-chevron"
                     >
                       <svg
-                        class="w-4 h-4 stroke-current fill-none stroke-[2] transition-transform duration-150 motion-reduce:transition-none"
+                        class="w-4 h-4 stroke-current fill-none stroke-2 transition-transform duration-150 motion-reduce:transition-none"
                         [class.rotate-180]="estaDesplegada(fila.categoria.codCategoria)"
                         viewBox="0 0 24 24"
                         stroke-linecap="round"
