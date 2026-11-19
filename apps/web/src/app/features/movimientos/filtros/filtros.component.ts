@@ -350,18 +350,6 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
     this.restaurarFocoPrevio();
   }
 
-  alCambiarNivel1(valor: number | null): void {
-    this.controlN1.setValue(valor);
-  }
-
-  alCambiarNivel2(valor: number | null): void {
-    this.controlN2.setValue(valor);
-  }
-
-  alCambiarNivel3(valor: number | null): void {
-    this.controlN3.setValue(valor);
-  }
-
   @HostListener('document:keydown.escape', ['$event'])
   onEscape(event?: KeyboardEvent | Event): void {
     // Si Escape ya lo ha tratado otra capa (Selector, CampoFecha o diálogo), no cerrar la hoja entera (H-01)

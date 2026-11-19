@@ -141,7 +141,7 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     expect(component.categoriasN1()[1].dscCategoria).toBe('Transporte');
 
     // Seleccionamos Alimentación (20000) en N1
-    component.alCambiarNivel1(20000);
+    component.controlN1.setValue(20000);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(20000);
@@ -154,7 +154,7 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     expect(component.categoriasN2()[1].dscCategoria).toBe('Restauración');
 
     // Seleccionamos Supermercado (20100) en N2
-    component.alCambiarNivel2(20100);
+    component.controlN2.setValue(20100);
     fixture.detectChanges();
 
     expect(component.codN2()).toBe(20100);
@@ -166,7 +166,7 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     expect(component.categoriasN3()[1].dscCategoria).toBe('Panadería');
 
     // Seleccionamos Fruta y verdura (20101) en N3
-    component.alCambiarNivel3(20101);
+    component.controlN3.setValue(20101);
     fixture.detectChanges();
 
     expect(component.codN3()).toBe(20101);
@@ -179,13 +179,13 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     fixture.detectChanges();
 
     // Seleccionamos N1 -> N2 -> N3
-    component.alCambiarNivel1(20000);
+    component.controlN1.setValue(20000);
     fixture.detectChanges();
 
-    component.alCambiarNivel2(20100);
+    component.controlN2.setValue(20100);
     fixture.detectChanges();
 
-    component.alCambiarNivel3(20101);
+    component.controlN3.setValue(20101);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(20000);
@@ -193,14 +193,14 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     expect(component.codN3()).toBe(20101);
 
     // Cambiar N2 descarta N3
-    component.alCambiarNivel2(20200); // Restauración
+    component.controlN2.setValue(20200); // Restauración
     fixture.detectChanges();
 
     expect(component.codN2()).toBe(20200);
     expect(component.codN3()).toBeNull();
 
     // Cambiar N1 descarta N2 y N3
-    component.alCambiarNivel1(30000); // Transporte
+    component.controlN1.setValue(30000); // Transporte
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(30000);
@@ -251,9 +251,9 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
 
   it('la acción de limpiar resetea fechas y categorías a valores vacíos', () => {
     component.form.patchValue({ desde: '2026-10-01', hasta: '2026-10-15' });
-    component.alCambiarNivel1(20000);
-    component.alCambiarNivel2(20100);
-    component.alCambiarNivel3(20101);
+    component.controlN1.setValue(20000);
+    component.controlN2.setValue(20100);
+    component.controlN3.setValue(20101);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -376,7 +376,7 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
       expect(textos).toContain('Hobbies desactivada (Desactivada)');
 
       // Al seleccionarla, debe mostrarse la insignia «Desactivada» (DESIGN.md §8.17)
-      comp.alCambiarNivel1(10000002);
+      comp.controlN1.setValue(10000002);
       f.detectChanges();
 
       const el = f.nativeElement as HTMLElement;
@@ -408,29 +408,29 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
       expect(component.marcadorN3()).toBe('Selecciona primero una categoría');
 
       // Seleccionamos Alimentación (20000, con hijas N2)
-      component.alCambiarNivel1(20000);
+      component.controlN1.setValue(20000);
       fixture.detectChanges();
 
       expect(component.marcadorN2()).toBe('Todas las categorías');
 
       // Seleccionamos Transporte (30000, sin hijas N2)
-      component.alCambiarNivel1(30000);
+      component.controlN1.setValue(30000);
       fixture.detectChanges();
 
       expect(component.marcadorN2()).toBe('Sin categorías');
 
       // Volvemos a Alimentación y seleccionamos Supermercado (20100, con hijas N3)
-      component.alCambiarNivel1(20000);
+      component.controlN1.setValue(20000);
       fixture.detectChanges();
 
-      component.alCambiarNivel2(20100);
+      component.controlN2.setValue(20100);
       fixture.detectChanges();
 
       expect(component.marcadorN3()).toBe('Todas las subcategorías');
       expect(component.marcadorN3()).not.toContain('Todo el detalle');
 
       // Seleccionamos Restauración (20200, sin hijas N3)
-      component.alCambiarNivel2(20200);
+      component.controlN2.setValue(20200);
       fixture.detectChanges();
 
       expect(component.marcadorN3()).toBe('Sin subcategorías');
