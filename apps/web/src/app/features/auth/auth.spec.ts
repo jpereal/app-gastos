@@ -369,5 +369,17 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       const pathOjo = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Mostrar u ocultar contraseña"] svg path');
       expect(pathOjo?.getAttribute('d')).toBe('M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
     });
+
+    it('incluye título principal h1 en la vista tanto móvil como de escritorio (M-48)', () => {
+      const fixtureReg = TestBed.createComponent(RegistroComponent);
+      fixtureReg.detectChanges();
+      const h1Reg = (fixtureReg.nativeElement as HTMLElement).querySelector('h1');
+      expect(h1Reg?.textContent?.trim()).toBe('Crea tu cuenta');
+
+      const fixtureLogin = TestBed.createComponent(LoginComponent);
+      fixtureLogin.detectChanges();
+      const h1Login = (fixtureLogin.nativeElement as HTMLElement).querySelector('h1');
+      expect(h1Login?.textContent?.trim()).toBe('Hola de nuevo');
+    });
   });
 });

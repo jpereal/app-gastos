@@ -104,7 +104,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
           <div class="hidden lg:block">
             <app-logo [tamano]="30" />
           </div>
-          <h1 class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Crear cuenta</h1>
+          <span class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Crear cuenta</span>
         </div>
       </header>
 
@@ -114,7 +114,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
           class="w-full max-w-md lg:max-w-[620px] lg:w-[620px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"
         >
           <div class="pt-2 pb-6 lg:pt-0">
-            <h2 class="text-display-md font-bold text-tinta tracking-tight">Crea tu cuenta</h2>
+            <h1 class="text-display-md font-bold text-tinta tracking-tight">Crea tu cuenta</h1>
           </div>
 
           @if (catalogosService.errorCarga()) {
