@@ -361,5 +361,13 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       const resultado = validarPasswordRn001(control);
       expect(resultado).toBeNull();
     });
+
+    it('el icono de mostrar contraseña en el alta tiene el trazado SVG completo sin coordenadas rotas (M-47)', () => {
+      const fixture = TestBed.createComponent(RegistroComponent);
+      fixture.detectChanges();
+
+      const pathOjo = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Mostrar u ocultar contraseña"] svg path');
+      expect(pathOjo?.getAttribute('d')).toBe('M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
+    });
   });
 });
