@@ -459,10 +459,6 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-gasto"
                 >
-                  [class.opacity-50]="!puedeGuardar()"
-                  [class.cursor-not-allowed]="!puedeGuardar()"
-                  data-testid="btn-guardar-gasto"
-                >
                   {{ guardando() ? 'Guardando…' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
                 </button>
               </div>

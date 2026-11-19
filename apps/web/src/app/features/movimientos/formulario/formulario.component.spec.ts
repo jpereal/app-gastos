@@ -273,7 +273,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(component.tipoMovimiento()).toBe('gasto');
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
-      expect(btnGuardar?.textContent).toContain('Guardar gasto');
+      expect(btnGuardar?.textContent?.trim()).toBe('Guardar gasto');
 
       // No hay opción de crear categorías (RF-082)
       expect(el.textContent).not.toContain('Crear categoría');
@@ -288,7 +288,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(component.tipoMovimiento()).toBe('ingreso');
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
-      expect(btnGuardar?.textContent).toContain('Guardar ingreso');
+      expect(btnGuardar?.textContent?.trim()).toBe('Guardar ingreso');
 
       component.form.setValue({
         importe: '1200,00',
