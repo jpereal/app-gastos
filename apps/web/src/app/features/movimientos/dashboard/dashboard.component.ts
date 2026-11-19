@@ -108,7 +108,7 @@ function esRutaVentana(url: string): boolean {
         >
           @if (errorResumen()) {
             <div class="flex flex-col items-center justify-center py-6 px-4 text-center gap-2">
-              <p class="text-body-sm text-destructivo">{{ errorResumen() }}</p>
+              <p class="text-body-sm text-texto-2">{{ errorResumen() }}</p>
               <button
                 type="button"
                 (click)="reintentarResumen()"

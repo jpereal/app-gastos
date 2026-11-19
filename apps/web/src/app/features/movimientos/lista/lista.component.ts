@@ -72,7 +72,7 @@ export interface GrupoMovimientosDia {
               [disabled]="estaVacio()"
               (click)="alternarBuscador()"
               [title]="estaVacio() ? 'Búsqueda no disponible en estado vacío' : 'Buscar movimientos'"
-              class="w-11 h-11 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+              class="w-11 h-11 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
               [class.bg-tinta]="buscadorVisible() || busquedaActiva()"
               [class.text-sobre-tinta]="buscadorVisible() || busquedaActiva()"
               [class.border-tinta]="buscadorVisible() || busquedaActiva()"
@@ -91,7 +91,7 @@ export interface GrupoMovimientosDia {
               [disabled]="estaVacio()"
               (click)="abrirFiltros()"
               [title]="estaVacio() ? 'Filtros no disponibles en estado vacío' : 'Filtrar lista'"
-              class="w-11 h-11 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+              class="w-11 h-11 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
               [class.bg-tinta]="tieneFiltrosActivos()"
               [class.text-sobre-tinta]="tieneFiltrosActivos()"
               [class.border-tinta]="tieneFiltrosActivos()"
@@ -113,7 +113,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo(null)"
             [attr.aria-pressed]="tipo() === null ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === null"
             [class.text-sobre-tinta]="tipo() === null"
             [class.border-transparent]="tipo() === null"
@@ -132,7 +132,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo('ingreso')"
             [attr.aria-pressed]="tipo() === 'ingreso' ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === 'ingreso'"
             [class.text-sobre-tinta]="tipo() === 'ingreso'"
             [class.border-transparent]="tipo() === 'ingreso'"
@@ -157,7 +157,7 @@ export interface GrupoMovimientosDia {
             [disabled]="estaVacio()"
             (click)="cambiarTipo('gasto')"
             [attr.aria-pressed]="tipo() === 'gasto' ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-40 disabled:cursor-not-allowed border"
+            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
             [class.bg-tinta]="tipo() === 'gasto'"
             [class.text-sobre-tinta]="tipo() === 'gasto'"
             [class.border-transparent]="tipo() === 'gasto'"
@@ -197,10 +197,10 @@ export interface GrupoMovimientosDia {
         @if (error()) {
           <!-- Estado de error al cargar la lista con acción de reintento (C1, DESIGN.md §8) -->
           <div
-            class="bg-tarjeta rounded-xl border border-destructivo/40 p-6 flex flex-col items-center justify-center text-center"
+            class="bg-tarjeta rounded-xl border border-divisor p-6 flex flex-col items-center justify-center text-center"
             data-testid="estado-error-lista"
           >
-            <p class="text-body-md text-destructivo max-w-xs leading-relaxed mb-4">
+            <p class="text-body-md text-texto-2 max-w-xs leading-relaxed mb-4">
               {{ error() }}
             </p>
             <button
@@ -283,7 +283,7 @@ export interface GrupoMovimientosDia {
                         <!-- Columna derecha: importe sin signo y, debajo, señal de tipo (DESIGN.md §8.5, §12.3, RF-051) -->
                         <div class="flex flex-col items-end shrink-0 ml-2">
                           <span
-                            class="text-numeric-md font-medium text-tinta tabular-nums"
+                            class="text-numeric-md text-tinta tabular-nums"
                           >
                             {{ movimiento.valueMovimiento | importe: movimiento.codMoneda }}
                           </span>
@@ -352,10 +352,10 @@ export interface GrupoMovimientosDia {
               class="min-h-11 flex items-center justify-center my-3"
             >
               @if (cargando()) {
-                <span class="text-body-sm text-texto-2">Cargando...</span>
+                <span class="text-body-sm text-texto-2">Cargando…</span>
               } @else if (errorSiguienteBloque()) {
                 <div class="flex items-center gap-2" data-testid="error-siguiente-bloque">
-                  <span class="text-body-sm text-destructivo">
+                  <span class="text-body-sm text-texto-2">
                     {{ errorSiguienteBloque() }}
                   </span>
                   <button
