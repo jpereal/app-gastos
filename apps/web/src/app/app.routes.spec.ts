@@ -212,7 +212,11 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     expect(router.url).toBe('/movimientos');
     expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
 
-    const spyDestroy = vi.spyOn(DashboardComponent.prototype, 'ngOnDestroy');
+    const elementoDashboardAntes = fixture.nativeElement.querySelector('app-dashboard');
+    expect(elementoDashboardAntes).toBeTruthy();
+    const instanciaDashboardAntes = fixture.debugElement.query(
+      By.directive(DashboardComponent),
+    ).componentInstance;
 
     // Abre la ventana de alta
     await router.navigateByUrl('/movimientos/nuevo');
@@ -220,7 +224,10 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
 
     expect(router.url).toBe('/movimientos/nuevo');
-    expect(spyDestroy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-dashboard')).toBe(elementoDashboardAntes);
+    expect(
+      fixture.debugElement.query(By.directive(DashboardComponent)).componentInstance,
+    ).toBe(instanciaDashboardAntes);
     expect(fixture.nativeElement.querySelector('app-ventana')).toBeTruthy();
 
     // Cierra la ventana volviendo a /movimientos
@@ -229,7 +236,10 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     responderPeticionesPendientes();
 
     expect(router.url).toBe('/movimientos');
-    expect(spyDestroy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-dashboard')).toBe(elementoDashboardAntes);
+    expect(
+      fixture.debugElement.query(By.directive(DashboardComponent)).componentInstance,
+    ).toBe(instanciaDashboardAntes);
     expect(fixture.nativeElement.querySelector('app-ventana')).toBeNull();
   });
 
