@@ -73,13 +73,13 @@ import { LogoComponent } from '../../shared/logo/logo.component';
             </div>
 
             <!-- Columna derecha en escritorio / arriba en móvil: ilustración de ejemplo (§9.5) -->
-            <!-- Medida exacta de DESIGN.md §9.5: tarjeta melocoton de radio 28 px (en móvil 22 px) -->
+            <!-- Medida exacta de DESIGN.md §9.5: tarjeta melocoton con lg:rounded-[28px]; en móvil rounded-ventana (22 px) e interior rounded-xl (18 px) según §14 -->
             <section
               class="order-1 lg:order-2 w-full"
               aria-label="Vista previa de acumulado mensual"
             >
-              <div class="bg-melocoton rounded-[22px] lg:rounded-[28px] p-4 lg:p-7 flex flex-col gap-3.5">
-                <div class="bg-tarjeta rounded-[18px] p-5 flex flex-col gap-2">
+              <div class="bg-melocoton rounded-ventana lg:rounded-[28px] p-4 lg:p-7 flex flex-col gap-3.5">
+                <div class="bg-tarjeta rounded-xl p-5 flex flex-col gap-2">
                   <div class="flex items-center justify-between">
                     <span class="text-label-sm font-semibold text-texto-2">Este mes</span>
                     <span class="size-2 rounded-full bg-tinta inline-block" aria-hidden="true"></span>

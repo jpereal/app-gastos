@@ -83,8 +83,11 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
 
     const tarjetaMelocoton = seccionDemo?.querySelector('.bg-melocoton');
     expect(tarjetaMelocoton).not.toBeNull();
-    expect(tarjetaMelocoton?.className).toContain('rounded-[22px]');
+    expect(tarjetaMelocoton?.className).toContain('rounded-ventana');
     expect(tarjetaMelocoton?.className).toContain('lg:rounded-[28px]');
+
+    const tarjetaInterior = seccionDemo?.querySelector('.bg-tarjeta');
+    expect(tarjetaInterior?.className).toContain('rounded-xl');
 
     expect(seccionDemo?.textContent).toContain('Este mes');
     expect(seccionDemo?.textContent).toContain('412,80 €');
