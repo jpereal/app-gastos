@@ -43,13 +43,13 @@ import { LogoComponent } from '../../shared/logo/logo.component';
                 </p>
               </section>
 
-              <!-- Botones: 50 px de alto (§9.5), apilados en móvil y en fila en escritorio -->
-              <div class="flex flex-col sm:flex-row gap-3 mt-7">
+              <!-- Botones: 50 px de alto (§9.5), apilados en móvil y en fila en escritorio lg -->
+              <div class="flex flex-col lg:flex-row gap-3 mt-7">
                 <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5 / min-h-[50px]) -->
                 <app-boton
                   variante="primario"
                   [anchoCompleto]="false"
-                  clase="w-full sm:w-auto sm:min-w-37.5 min-h-12.5 text-label-md"
+                  clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
                   (pulsado)="irARegistro()"
                 >
                   Crear cuenta
@@ -57,7 +57,7 @@ import { LogoComponent } from '../../shared/logo/logo.component';
                 <app-boton
                   variante="secundario"
                   [anchoCompleto]="false"
-                  clase="w-full sm:w-auto sm:min-w-37.5 min-h-12.5 text-label-md"
+                  clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
                   (pulsado)="irALogin()"
                 >
                   Iniciar sesión

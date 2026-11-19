@@ -61,6 +61,12 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
+  it('apila los botones en móvil y los pone en fila a partir de lg (§9.5, §13.2, M-50)', () => {
+    const contenedorBotones = element.querySelector('.flex.flex-col.lg\\:flex-row');
+    expect(contenedorBotones).not.toBeNull();
+    expect(contenedorBotones?.className).not.toContain('sm:flex-row');
+  });
+
   it('muestra «Tus datos solo tuyos.» con el candado de datos privados en el pie (§9.5)', () => {
     const footer = element.querySelector('footer');
     expect(footer?.textContent).toContain('Tus datos solo tuyos.');
