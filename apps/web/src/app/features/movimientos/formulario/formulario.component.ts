@@ -398,7 +398,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
                   data-testid="btn-eliminar-gasto"
                 >
-                  <app-icono nombre="papelera" clase="w-4.5 h-4.5" />
+                  <app-icono nombre="eliminar" clase="w-4.5 h-4.5" />
                   <span>{{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}</span>
                 </button>
                 <button
@@ -407,7 +407,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
                   data-testid="btn-activar-edicion"
                 >
-                  <app-icono nombre="lapiz" clase="w-4.5 h-4.5" />
+                  <app-icono nombre="editar" clase="w-4.5 h-4.5" />
                   <span>Editar</span>
                 </button>
               </div>

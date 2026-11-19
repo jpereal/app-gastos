@@ -817,10 +817,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const btnEditar = el.querySelector('[data-testid="btn-activar-edicion"]');
       expect(btnEditar).toBeTruthy();
       expect(btnEditar?.textContent).toContain('Editar');
+      expect(btnEditar?.querySelector('app-icono')?.getAttribute('nombre')).toBe('editar');
 
       const btnEliminar = el.querySelector('[data-testid="btn-eliminar-gasto"]');
       expect(btnEliminar).toBeTruthy();
       expect(btnEliminar?.textContent).toContain('Eliminar');
+      expect(btnEliminar?.querySelector('app-icono')?.getAttribute('nombre')).toBe('eliminar');
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar).toBeNull();
