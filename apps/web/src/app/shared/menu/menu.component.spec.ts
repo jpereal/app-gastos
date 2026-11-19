@@ -144,11 +144,10 @@ describe('MenuComponent (T236, T251, DESIGN.md §8.15)', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('cierra el menú cuando el disparador sale de la vista al desplazar el contenedor (H-22, T251)', async () => {
+  it('cierra el menú cuando el disparador sale de la vista al desplazar el contenedor (H-22 escritorio, T251)', async () => {
     const contenedor = document.createElement('div');
-    contenedor.setAttribute('cdkscrollable', '');
     contenedor.style.height = '200px';
-    contenedor.style.overflow = 'auto';
+    contenedor.style.overflowY = 'auto';
     document.body.appendChild(contenedor);
     contenedor.appendChild(element);
 
@@ -183,7 +182,34 @@ describe('MenuComponent (T236, T251, DESIGN.md §8.15)', () => {
     await fixture.whenStable();
 
     expect(component.abierto()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
     contenedor.remove();
+  });
+
+  it('cierra el menú cuando el disparador sale de la ventana del navegador al desplazar la página (H-22 móvil, T251)', async () => {
+    const trigger = element.querySelector('button')!;
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.abierto()).toBe(true);
+
+    // Simular que el disparador se desplaza fuera de la ventana por arriba (ej. scroll de página en móvil)
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      top: -89,
+      bottom: -45,
+      height: 44,
+      left: 300,
+      right: 344,
+      width: 44,
+    } as DOMRect);
+
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.abierto()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('Enter ejecuta la opción activa y emite seleccionado', async () => {

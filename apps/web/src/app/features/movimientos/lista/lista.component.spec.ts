@@ -1091,6 +1091,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
       expect(component.menuAbiertoCodPublico()).toBeNull();
       expect(document.querySelector('[data-testid="menu-acciones-desplegable"]')).toBeNull();
+      expect(document.activeElement).toBe(btnAcciones);
     });
   });
 });

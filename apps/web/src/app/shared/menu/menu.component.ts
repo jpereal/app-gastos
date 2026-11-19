@@ -201,8 +201,9 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.suscripcionScroll?.unsubscribe();
-    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
-    this.contenedorScrollActivo = null;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.alHacerScrollContenedor, { capture: true });
+    }
   }
 
   alternar(evento?: MouseEvent): void {
@@ -233,9 +234,9 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
       this.comprobarDisparadorVisible();
     });
 
-    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
-    this.contenedorScrollActivo = this.obtenerContenedorScroll();
-    this.contenedorScrollActivo?.addEventListener('scroll', this.alHacerScrollContenedor, { passive: true });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', this.alHacerScrollContenedor, { passive: true, capture: true });
+    }
 
     setTimeout(() => {
       this.enfocarOpcion(0);
@@ -245,12 +246,13 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
   cerrar(devolverFoco = true): void {
     this.suscripcionScroll?.unsubscribe();
     this.suscripcionScroll = null;
-    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
-    this.contenedorScrollActivo = null;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.alHacerScrollContenedor, { capture: true });
+    }
     this.abierto.set(false);
     this.sincronizarAtributosTrigger(false);
     if (devolverFoco && this.elementoDisparador) {
-      this.elementoDisparador.focus();
+      this.elementoDisparador.focus({ preventScroll: true });
     }
   }
 
@@ -274,7 +276,7 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
 
   alCambiarPosicion(cambio: ConnectedOverlayPositionChange): void {
     if (cambio.scrollableViewProperties?.isOriginOutsideView) {
-      this.cerrar(false);
+      this.cerrar(true);
       return;
     }
     this.comprobarDisparadorVisible();
@@ -282,46 +284,27 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
 
   private comprobarDisparadorVisible(): void {
     if (!this.abierto() || !this.elementoDisparador) return;
+    const trigRect = this.elementoDisparador.getBoundingClientRect();
     const contenedor = this.obtenerContenedorScroll();
+
     if (contenedor) {
       const contRect = contenedor.getBoundingClientRect();
-      const trigRect = this.elementoDisparador.getBoundingClientRect();
-      if (contRect.height > 0 && trigRect.height > 0) {
-        if (trigRect.bottom < contRect.top || trigRect.top > contRect.bottom) {
-          this.cerrar(false);
-          return;
-        }
-      } else {
-        const alturaCont = contenedor.clientHeight || parseInt(contenedor.style.height, 10) || 0;
-        if (alturaCont > 0) {
-          const offTop = this.elementoDisparador.offsetTop;
-          if (contenedor.scrollTop > offTop + 100 || offTop > contenedor.scrollTop + alturaCont) {
-            this.cerrar(false);
-            return;
-          }
-        }
+      if (trigRect.bottom < contRect.top || trigRect.top > contRect.bottom) {
+        this.cerrar(true);
       }
     } else if (typeof window !== 'undefined') {
-      const trigRect = this.elementoDisparador.getBoundingClientRect();
-      if (trigRect.height > 0 && (trigRect.bottom < 0 || trigRect.top > window.innerHeight)) {
-        this.cerrar(false);
+      if (trigRect.bottom < 0 || trigRect.top > window.innerHeight) {
+        this.cerrar(true);
       }
     }
   }
 
   private obtenerContenedorScroll(): HTMLElement | null {
-    if (!this.elementoDisparador) return null;
+    if (!this.elementoDisparador || typeof window === 'undefined') return null;
     let actual = this.elementoDisparador.parentElement;
     while (actual && actual !== document.body) {
-      if (
-        actual.hasAttribute('cdkscrollable') ||
-        actual.hasAttribute('cdk-scrollable') ||
-        actual.getAttribute('data-testid') === 'contenedor-scroll-lista'
-      ) {
-        return actual;
-      }
       const style = window.getComputedStyle(actual);
-      if (/(auto|scroll)/.test(style.overflowY + style.overflow)) {
+      if (/(auto|scroll)/.test(style.overflowY)) {
         return actual;
       }
       actual = actual.parentElement;
