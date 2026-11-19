@@ -559,13 +559,13 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       });
     });
 
-    it('CambioPasswordModalComponent: acotado a max-w-[360px] con controles táctiles >= 44px', async () => {
+    it('CambioPasswordModalComponent: acotado a max-w-90 con controles táctiles >= 44px', async () => {
       const fixturePass = TestBed.createComponent(CambioPasswordModalComponent);
       await fixturePass.whenStable();
 
       const compiled = fixturePass.nativeElement as HTMLElement;
       const modal = compiled.querySelector('div[role="dialog"] > div');
-      expect(modal?.classList.contains('max-w-[360px]')).toBe(true);
+      expect(modal?.classList.contains('max-w-90')).toBe(true);
 
       const btnCerrar = compiled.querySelector('button[data-testid="btn-cerrar-modal-password"]');
       expect(btnCerrar?.classList.contains('w-11')).toBe(true);
@@ -578,13 +578,13 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       });
     });
 
-    it('BajaCuentaModalComponent: acotado a max-w-[360px] con advertencia de irreversibilidad y botones >= 44px', async () => {
+    it('BajaCuentaModalComponent: acotado a max-w-90 con advertencia de irreversibilidad y botones >= 44px', async () => {
       const fixtureBaja = TestBed.createComponent(BajaCuentaModalComponent);
       await fixtureBaja.whenStable();
 
       const compiled = fixtureBaja.nativeElement as HTMLElement;
       const modal = compiled.querySelector('div[role="alertdialog"] > div');
-      expect(modal?.classList.contains('max-w-[360px]')).toBe(true);
+      expect(modal?.classList.contains('max-w-90')).toBe(true);
 
       const botones = compiled.querySelectorAll('app-boton button');
       expect(botones.length).toBe(2);
