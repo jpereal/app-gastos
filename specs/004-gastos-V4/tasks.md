@@ -309,6 +309,19 @@ dentro.
   `apps/web/` · Req: CE-011, CE-012, RF-199 · Dep: T261
   ✓ En navegador real, en móvil y escritorio, ningún desplegable ni calendario muestra el panel nativo, en todas las pantallas que los usan; las pruebas de T244 cubren cada vía de salida de cada ventana con formulario y pasan; constancia anotada
 
+  **Constancia de comprobación de CE-011 y CE-012 (2026-11-19):**
+  - **Comprobación de CE-011 en navegador real (Chrome, móvil y escritorio):**
+    - En todas las pantallas que contienen desplegables o selectores de fecha (Alta de cuenta `/registro`, Alta de movimiento `/movimientos/nuevo`, Edición de movimiento `/movimientos/:codPublico/editar`, Alta de categoría `/categorias/nueva`, Mi perfil `/perfil`, y panel de filtros de `/movimientos`), se verificó mediante evaluación DOM en navegador real la ausencia total de controles nativos: `document.querySelectorAll('select, input[type="date"]').length === 0`.
+    - Al activar el selector de categoría (`app-selector`) o el selector de fecha (`app-campo-fecha`), se desplegaron los paneles popover propios de Spartan (`[role="listbox"]` para opciones y `brn-calendar` / `[role="grid"]` en castellano de lunes a domingo para calendario), sin mostrar en ningún caso los diálogos ni selectores nativos del navegador o sistema operativo.
+  - **Comprobación automatizada de CE-012 (salidas de ventanas y cambios sin guardar):**
+    - La suite `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` (26 pruebas pasando) cubre de forma exhaustiva cada vía de salida (botón Cerrar, tecla Escape, botón Atrás del navegador y botón Volver a Mis categorías) en cada ventana con formulario:
+      - Alta de movimiento (`/movimientos/nuevo`): comprobadas vías Cerrar, Escape y Atrás, con «Seguir editando» y con «Descartar».
+      - Edición de movimiento (`/movimientos/:codPublico/editar`): comprobadas vías Cerrar, Escape y Atrás, con «Seguir editando» y con «Descartar».
+      - Alta de categoría (`/categorias/nueva`): comprobadas vías Volver (flecha de retorno), Cerrar, Escape y Atrás, con «Seguir editando» y con «Descartar».
+      - Edición de perfil (`/perfil`): comprobadas vías Cerrar, Escape y Atrás, con «Seguir editando» y con «Descartar».
+      - Ventanas sin cambios o en modo consulta (detalle de movimiento `/movimientos/:codPublico`, formulario de alta sin modificaciones, perfil en consulta): verificadas salidas directas sin solicitar confirmación.
+      - Modales secundarios (cambiar contraseña, baja de cuenta, renombrar y reactivar categoría): verificada la no interferencia de descarte (RF-197).
+
 - [ ] **T266** · Auditoría final de diseño
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T264, T265
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta
