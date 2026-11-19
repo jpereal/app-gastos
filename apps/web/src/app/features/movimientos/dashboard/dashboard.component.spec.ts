@@ -788,6 +788,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       fixture.detectChanges();
 
       expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+      const fabBtn = el.querySelector('[data-testid="btn-fab-alta"]') as HTMLButtonElement;
+      expect(document.activeElement).toBe(fabBtn);
       expect(mockCargarPrimerBloque).toHaveBeenCalledTimes(1); // solo en ngOnInit
       expect(mockCargarResumen).toHaveBeenCalledTimes(1); // solo en ngOnInit
       expect(mockReintentarResumen).not.toHaveBeenCalled();

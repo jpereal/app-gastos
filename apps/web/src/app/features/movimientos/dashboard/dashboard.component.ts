@@ -2,6 +2,7 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   HostListener,
   inject,
   OnDestroy,
@@ -386,6 +387,7 @@ function esRutaVentana(url: string): boolean {
 
                 <!-- Botón de acción flotante (FAB) (DESIGN.md §8.7, RF-037) -->
                 <button
+                  #btnFabAlta
                   type="button"
                   (click)="alternarMenuAlta()"
                   [attr.aria-label]="menuAltaAbierto() ? 'Cerrar opciones de alta' : 'Añadir movimiento'"
@@ -574,6 +576,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly menuCuenta = viewChild(MenuComponent);
   readonly listaComponent = viewChild(ListaComponent);
   readonly ventanaModal = viewChild(VentanaComponent);
+  readonly btnFabAlta = viewChild<ElementRef<HTMLButtonElement>>('btnFabAlta');
   readonly menuPerfilAbierto = computed<boolean>(
     () => this.menuCuenta()?.abierto() ?? false,
   );
@@ -763,5 +766,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         behavior: reducirMovimiento ? 'auto' : 'smooth',
       });
     }
+
+    // Lleva el foco al botón de alta para no perderlo al desaparecer volver arriba (H-11, DESIGN.md §10.2)
+    this.btnFabAlta()?.nativeElement.focus();
   }
 }
