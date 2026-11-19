@@ -148,3 +148,31 @@ el informe de su columna Informe.
 - Cada corrección lleva sus pruebas en el mismo commit.
 - Si el registro es largo, la persona puede partir la sesión en bloques; solo
   el último lanza `verificacion menores`.
+
+### Bloques
+
+El registro cerró la sesión 7 con 58 filas, 56 de ellas pendientes, así que la
+sesión va en **tres bloques**, cada uno con contexto limpio y en este orden. Se
+invoca con `/construir-sesion 8, bloque <N>`. Los bloques se reparten por zonas
+del código para que ninguno toque lo que corrige otro. Dentro de cada bloque,
+las filas van en orden de número.
+
+| Bloque | Zona | Menores |
+|---|---|---|
+| 1 | Componentes compartidos, iconos y estilos base (`shared/`, `styles.css`) | M-01 a M-10, M-33, M-34, M-42, M-43 |
+| 2 | Pantalla principal, ventanas y rutas, lista y filtros (`dashboard`, `app.routes`, `lista`, `filtros`) | M-11 a M-13, M-15 a M-17, M-19 a M-32 |
+| 3 | Formularios, categorías, Mi perfil, acceso, portada y documentación | M-14, M-18, M-37 a M-41, M-44 a M-58 |
+
+- **Bloques 1 y 2:** terminan tras la autocomprobación (paso 3 del apartado 8),
+  sin revisor. La persona sube el registro antes del bloque siguiente.
+- **Bloque 3:** lanza `verificacion menores`, que comprueba el registro entero,
+  los tres bloques.
+- **Si un menor de tu bloque exige tocar un fichero de otro bloque,** hazlo y
+  dilo en el resumen. No adelantes otros menores de ese fichero.
+- **Menores que solo señalan commits mezclados** (M-05, M-16, M-23, M-45, M-46
+  y M-58): el historial no se reescribe. Se marcan `No aplica · <motivo>`,
+  salvo lo que señalen fuera del historial: en M-45, comprobar que el cambio
+  de conducta escondido es correcto. En M-58, poner M-53 y M-54 como
+  `Corregido · 6927e83` si la corrección es buena, y corregir la cita de la
+  prueba de M-53 en un commit propio con T263.
+- M-35 y M-36 ya están corregidos (`617925a`).

@@ -16,7 +16,7 @@ orden. El detalle de cada una está en `sesiones.md`.
 | 5 | T254–T258 | 24 | — | Sí |
 | 6 | T259–T262 | 25 | — | Sí |
 | 7 | T263–T269 | 26 | — | Sí |
-| 8 | Registro de menores | — | — | Cierra la V4 |
+| 8 | Registro de menores, en tres bloques (`/construir-sesion 8, bloque <N>`) | — | — | Cierra la V4 |
 
 Las sesiones son de 4 a 8 tareas, más cortas que en la V3, por si el contexto
 del constructor vuelve a llegar al techo (README §15.6).
