@@ -35,6 +35,7 @@ import {
   ICONOS_DEL_SISTEMA,
   ICONOS_GENERICOS,
 } from '../../../shared/iconos';
+import { ChipComponent } from '../../../shared/chip/chip.component';
 import { CategoriaMadreSelectorComponent } from '../categoria-madre-selector/categoria-madre-selector.component';
 import { VentanaPieDirective } from '../../../shared/ventana';
 
@@ -70,6 +71,7 @@ export interface FormCategoria {
     RouterLink,
     CategoriaMadreSelectorComponent,
     VentanaPieDirective,
+    ChipComponent,
   ],
   templateUrl: './categoria-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

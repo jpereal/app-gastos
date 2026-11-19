@@ -679,13 +679,26 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(btnEliminar?.classList.contains('min-h-12') || btnEliminar?.classList.contains('min-h-[48px]')).toBe(true);
     });
 
-    it('muestra los botones de pie Cancelar y Crear', () => {
+    it('muestra los botones de pie Cancelar (secundario) y Crear (primario) según DESIGN.md §8.8 y §8.14 (M-37)', () => {
       const el = fixture.nativeElement as HTMLElement;
       const btnCancelar = el.querySelector('[data-testid="btn-cancelar"]');
       const btnCrear = el.querySelector('[data-testid="btn-crear"]');
 
       expect(btnCancelar?.textContent?.trim()).toBe('Cancelar');
+      expect(btnCancelar?.classList.contains('border-tinta')).toBe(true);
+      expect(btnCancelar?.classList.contains('bg-tarjeta')).toBe(true);
       expect(btnCrear?.textContent?.trim()).toBe('Crear');
+    });
+
+    it('los chips de tipo de movimiento usan el chip compartido según DESIGN.md §8.11 (M-37)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const chipGasto = el.querySelector('[data-testid="chip-tipo-gasto"]');
+      const chipIngreso = el.querySelector('[data-testid="chip-tipo-ingreso"]');
+      expect(chipGasto).toBeTruthy();
+      expect(chipIngreso).toBeTruthy();
+      const botonGasto = chipGasto?.querySelector('button');
+      expect(botonGasto?.getAttribute('aria-pressed')).toBe('true');
+      expect(botonGasto?.classList.contains('bg-tinta')).toBe(true);
     });
 
     it('pulsar el botón Crear envía el formulario e invoca crear una sola vez (H-17)', async () => {

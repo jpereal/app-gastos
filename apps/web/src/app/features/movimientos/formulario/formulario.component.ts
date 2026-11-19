@@ -416,7 +416,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 <button
                   type="button"
                   (click)="cancelar()"
-                  class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                  class="w-full sm:w-auto min-h-11 px-5.5 py-2.5 rounded-full bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave text-label-md font-semibold active:scale-[0.98] transition-colors cursor-pointer flex items-center justify-center select-none"
                   data-testid="btn-cancelar"
                 >
                   Cancelar
@@ -441,7 +441,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 <button
                   type="button"
                   (click)="cancelar()"
-                  class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                  class="w-full sm:w-auto min-h-11 px-5.5 py-2.5 rounded-full bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave text-label-md font-semibold active:scale-[0.98] transition-colors cursor-pointer flex items-center justify-center select-none"
                   data-testid="btn-cancelar"
                 >
                   Cancelar

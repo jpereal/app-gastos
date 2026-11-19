@@ -15,45 +15,24 @@
             </legend>
 
             <div class="flex gap-2">
-              <!-- Chip Gasto -->
-              <button
-                type="button"
-                (click)="seleccionarTipo('gasto')"
-                [attr.aria-pressed]="tipoSeleccionado() === 'gasto'"
-                class="flex-1 min-h-11 px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-all cursor-pointer border"
-                [class.bg-melocoton]="tipoSeleccionado() === 'gasto'"
-                [class.border-tinta]="tipoSeleccionado() === 'gasto'"
-                [class.text-tinta]="tipoSeleccionado() === 'gasto'"
-                [class.font-semibold]="tipoSeleccionado() === 'gasto'"
-                [class.bg-tarjeta]="tipoSeleccionado() !== 'gasto'"
-                [class.border-borde]="tipoSeleccionado() !== 'gasto'"
-                [class.text-texto-2]="tipoSeleccionado() !== 'gasto'"
-                [class.hover:bg-melocoton-suave]="tipoSeleccionado() !== 'gasto'"
+              <app-chip
+                tipo="gasto"
+                [seleccionado]="tipoSeleccionado() === 'gasto'"
+                (pulsado)="seleccionarTipo('gasto')"
+                class="flex-1 [&>button]:w-full"
                 data-testid="chip-tipo-gasto"
               >
-                <span class="text-gasto font-bold">↗</span>
-                <span>Gasto</span>
-              </button>
-
-              <!-- Chip Ingreso -->
-              <button
-                type="button"
-                (click)="seleccionarTipo('ingreso')"
-                [attr.aria-pressed]="tipoSeleccionado() === 'ingreso'"
-                class="flex-1 min-h-11 px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-all cursor-pointer border"
-                [class.bg-melocoton]="tipoSeleccionado() === 'ingreso'"
-                [class.border-tinta]="tipoSeleccionado() === 'ingreso'"
-                [class.text-tinta]="tipoSeleccionado() === 'ingreso'"
-                [class.font-semibold]="tipoSeleccionado() === 'ingreso'"
-                [class.bg-tarjeta]="tipoSeleccionado() !== 'ingreso'"
-                [class.border-borde]="tipoSeleccionado() !== 'ingreso'"
-                [class.text-texto-2]="tipoSeleccionado() !== 'ingreso'"
-                [class.hover:bg-melocoton-suave]="tipoSeleccionado() !== 'ingreso'"
+                Gasto
+              </app-chip>
+              <app-chip
+                tipo="ingreso"
+                [seleccionado]="tipoSeleccionado() === 'ingreso'"
+                (pulsado)="seleccionarTipo('ingreso')"
+                class="flex-1 [&>button]:w-full"
                 data-testid="chip-tipo-ingreso"
               >
-                <span class="text-ingreso font-bold">↙</span>
-                <span>Ingreso</span>
-              </button>
+                Ingreso
+              </app-chip>
             </div>
 
             <!-- Error de límite de categorías bajo el tipo (RF-159) -->
@@ -313,7 +292,7 @@
       <ng-template appVentanaPie>
         <a
           routerLink="/categorias"
-          class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+          class="w-full sm:w-auto min-h-11 px-5.5 py-2.5 rounded-full bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave text-label-md font-semibold active:scale-[0.98] transition-colors cursor-pointer flex items-center justify-center select-none"
           data-testid="btn-cancelar"
         >
           Cancelar
