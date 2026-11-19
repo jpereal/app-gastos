@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -15,13 +15,16 @@ import { type ErrorRespuesta, type RegistroPeticion } from '@gastos/shared';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
+import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
+import { IconoComponent } from '../../shared/iconos';
+import { LogoComponent } from '../../shared/logo/logo.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { SelectorComponent, type OpcionSelector } from '../../shared/selector/selector.component';
 import { debeMostrarError } from '../../shared/validacion';
-import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 
 /**
  * Validador de contraseña conforme a RN-001 y RF-014:
@@ -63,52 +66,63 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
 }
 
 /**
- * Vista de creación de cuenta con formulario reactivo y catálogos en memoria (T059, RF-003, RF-010 a RF-017).
+ * Vista de creación de cuenta según DESIGN.md §9.6 (T260, RF-003, RF-010 a RF-017, RF-188, RF-199).
+ * - Escritorio: fondo melocoton-suave, caja tarjeta centrada de 620 px, radio 24 px (rounded-hoja),
+ *   borde divisor y sombra de menú; seis campos de dos en dos, en el mismo orden:
+ *   correo y contraseña, nombre y apellidos, país y moneda.
+ * - Móvil: sin caja, sobre lienzo, una columna.
+ * - País y moneda con Selector (RF-199, sin controles nativos).
+ * - autocomplete, name y tipos correctos en todos los campos.
  */
 @Component({
   selector: 'app-registro',
-  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent, FocoCampoDirective],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    BotonComponent,
+    FormFieldComponent,
+    MensajeComponent,
+    FocoCampoDirective,
+    SelectorComponent,
+    IconoComponent,
+    LogoComponent,
+  ],
   template: `
-    <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
-      <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
-        <div class="h-16 px-margin max-w-md mx-auto flex items-center gap-space-xs">
+    <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
+      <!-- Cabecera con botón Volver accesible (RF-135) y logotipo en escritorio -->
+      <header class="w-full pt-safe">
+        <div class="h-16 px-margen-movil max-w-md lg:max-w-5xl mx-auto flex items-center justify-between">
           <button
             type="button"
             aria-label="Volver"
-            class="min-w-[44px] min-h-[44px] -ml-2.5 flex items-center justify-center rounded-full text-on-surface transition-colors cursor-pointer"
+            class="min-w-11 min-h-11 -ml-2.5 flex items-center justify-center rounded-full text-tinta hover:bg-melocoton cursor-pointer transition-colors"
             (click)="volver()"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
+            <app-icono nombre="volver" clase="w-5 h-5" />
           </button>
-          <h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Crear cuenta</h1>
+          <div class="hidden lg:block">
+            <app-logo [tamano]="30" />
+          </div>
+          <h1 class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Crear cuenta</h1>
         </div>
       </header>
 
-      <main class="flex-1 flex flex-col w-full px-margin pb-safe pb-space-xl">
-        <div class="flex flex-col w-full max-w-md mx-auto">
-          <div class="pt-space-lg pb-space-lg">
-            <h2 class="font-headline-lg text-headline-lg text-on-surface">Crea tu cuenta</h2>
+      <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-safe pb-8">
+        <!-- Medida exacta de DESIGN.md §9.6: caja de 620 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
+        <div
+          class="w-full max-w-md lg:max-w-[620px] lg:w-[620px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"
+        >
+          <div class="pt-2 pb-6 lg:pt-0">
+            <h2 class="text-display-md font-bold text-tinta tracking-tight">Crea tu cuenta</h2>
           </div>
 
           @if (catalogosService.errorCarga()) {
-            <div class="mb-space-md flex flex-col gap-space-xs">
+            <div class="mb-4 flex flex-col gap-1">
               <app-mensaje tipo="error" [texto]="catalogosService.errorCarga()" />
               <button
                 type="button"
-                class="text-secondary font-label-md text-label-md underline self-start min-h-[44px] min-w-[44px] inline-flex items-center cursor-pointer"
+                class="text-tinta font-semibold text-label-md underline self-start min-h-11 min-w-11 inline-flex items-center cursor-pointer"
                 (click)="reintentarCatalogos()"
               >
                 Reintentar carga de catálogos
@@ -117,201 +131,173 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
           }
 
           <form
-            class="flex flex-col gap-space-md w-full"
+            class="flex flex-col gap-4 w-full"
             novalidate
             [formGroup]="formulario"
             (ngSubmit)="enviar()"
           >
-            <app-form-field
-              etiqueta="Correo electrónico"
-              idCampo="reg-email"
-              [mensajeError]="obtenerErrorEmail()"
-            >
-              <input
-                id="reg-email"
-                type="email"
-                formControlName="email"
-                autocomplete="email"
-                placeholder="tu@correo.com"
-                [class]="clasesControl(!!obtenerErrorEmail())"
-              />
-            </app-form-field>
-
-            <app-form-field
-              etiqueta="Contraseña"
-              idCampo="reg-password"
-              ayuda="Mínimo 8 caracteres, con una letra, un número y un carácter especial"
-              [mensajeError]="obtenerErrorPassword()"
-            >
-              <div class="relative flex items-center">
+            <!-- Cuadrícula responsive: 1 columna en móvil, 2 columnas en escritorio con campos de dos en dos (§9.6) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Fila 1: Correo electrónico y Contraseña -->
+              <app-form-field
+                etiqueta="Correo electrónico"
+                idCampo="reg-email"
+                [mensajeError]="obtenerErrorEmail()"
+              >
                 <input
-                  id="reg-password"
-                  [type]="mostrarPassword() ? 'text' : 'password'"
-                  formControlName="password"
-                  placeholder="••••••••••••"
-                  autocomplete="new-password"
-                  [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
+                  id="reg-email"
+                  name="email"
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  placeholder="tu@correo.com"
+                  [class]="clasesControl(!!obtenerErrorEmail())"
                 />
-                <button
-                  type="button"
-                  aria-label="Mostrar u ocultar contraseña"
-                  class="absolute right-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-tertiary hover:text-on-surface transition-colors cursor-pointer"
-                  (click)="alternarVisibilidadPassword()"
-                >
-                  @if (mostrarPassword()) {
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
-                      />
-                      <path
-                        d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
-                      />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  } @else {
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  }
-                </button>
-              </div>
-            </app-form-field>
+              </app-form-field>
 
-            <app-form-field
-              etiqueta="Nombre"
-              idCampo="reg-nombre"
-              [mensajeError]="obtenerErrorNombre()"
-            >
-              <input
-                id="reg-nombre"
-                type="text"
-                formControlName="nombre"
-                autocomplete="given-name"
-                placeholder="Tu nombre de pila"
-                [class]="clasesControl(!!obtenerErrorNombre())"
-              />
-            </app-form-field>
+              <app-form-field
+                etiqueta="Contraseña"
+                idCampo="reg-password"
+                ayuda="Mínimo 8 caracteres, con una letra, un número y un carácter especial"
+                [mensajeError]="obtenerErrorPassword()"
+              >
+                <div class="relative flex items-center">
+                  <input
+                    id="reg-password"
+                    name="password"
+                    [type]="mostrarPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    placeholder="••••••••••••"
+                    autocomplete="new-password"
+                    [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Mostrar u ocultar contraseña"
+                    class="absolute right-1 min-w-11 min-h-11 flex items-center justify-center rounded-lg text-texto-2 hover:text-tinta transition-colors cursor-pointer"
+                    (click)="alternarVisibilidadPassword()"
+                  >
+                    @if (mostrarPassword()) {
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+                        />
+                        <path
+                          d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+                        />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    } @else {
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    }
+                  </button>
+                </div>
+              </app-form-field>
 
-            <app-form-field
-              etiqueta="Apellidos"
-              idCampo="reg-apellidos"
-              [esOpcional]="true"
-              [mensajeError]="obtenerErrorApellidos()"
-            >
-              <input
-                id="reg-apellidos"
-                type="text"
-                formControlName="apellidos"
-                autocomplete="family-name"
-                placeholder="Tus apellidos"
-                [class]="clasesControl(!!obtenerErrorApellidos())"
-              />
-            </app-form-field>
+              <!-- Fila 2: Nombre y Apellidos -->
+              <app-form-field
+                etiqueta="Nombre"
+                idCampo="reg-nombre"
+                [mensajeError]="obtenerErrorNombre()"
+              >
+                <input
+                  id="reg-nombre"
+                  name="nombre"
+                  type="text"
+                  formControlName="nombre"
+                  autocomplete="given-name"
+                  placeholder="Tu nombre de pila"
+                  [class]="clasesControl(!!obtenerErrorNombre())"
+                />
+              </app-form-field>
 
-            <app-form-field etiqueta="País" idCampo="reg-pais" [mensajeError]="obtenerErrorPais()">
-              <div class="relative flex items-center">
-                <select
-                  id="reg-pais"
+              <app-form-field
+                etiqueta="Apellidos"
+                idCampo="reg-apellidos"
+                [esOpcional]="true"
+                [mensajeError]="obtenerErrorApellidos()"
+              >
+                <input
+                  id="reg-apellidos"
+                  name="apellidos"
+                  type="text"
+                  formControlName="apellidos"
+                  autocomplete="family-name"
+                  placeholder="Tus apellidos"
+                  [class]="clasesControl(!!obtenerErrorApellidos())"
+                />
+              </app-form-field>
+
+              <!-- Fila 3: País y Moneda con Selector (RF-199) -->
+              <app-form-field
+                etiqueta="País"
+                idCampo="reg-pais"
+                [mensajeError]="obtenerErrorPais()"
+              >
+                <app-selector
+                  idCampo="reg-pais"
                   formControlName="codPais"
-                  [class]="
-                    clasesControl(!!obtenerErrorPais()) + ' appearance-none pr-11 cursor-pointer'
-                  "
-                >
-                  @for (pais of catalogosService.paises(); track pais.codPais) {
-                    <option [value]="pais.codPais">{{ pais.dscPais }}</option>
-                  }
-                </select>
-                <span
-                  class="absolute right-3.5 flex items-center pointer-events-none text-tertiary"
-                  aria-hidden="true"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </div>
-            </app-form-field>
+                  [opciones]="opcionesPaises()"
+                  marcador="Selecciona un país"
+                  ariaLabel="País"
+                  [ariaDescribedby]="obtenerErrorPais() ? 'reg-pais-error' : null"
+                  [tieneError]="!!obtenerErrorPais()"
+                  data-testid="select-pais"
+                />
+              </app-form-field>
 
-            <app-form-field
-              etiqueta="Moneda"
-              idCampo="reg-moneda"
-              ayuda="No podrás cambiarla más adelante"
-              [mensajeError]="obtenerErrorMoneda()"
-            >
-              <div class="relative flex items-center">
-                <select
-                  id="reg-moneda"
+              <app-form-field
+                etiqueta="Moneda"
+                idCampo="reg-moneda"
+                ayuda="No podrás cambiarla más adelante"
+                [mensajeError]="obtenerErrorMoneda()"
+              >
+                <app-selector
+                  idCampo="reg-moneda"
                   formControlName="codMoneda"
-                  [class]="
-                    clasesControl(!!obtenerErrorMoneda()) + ' appearance-none pr-11 cursor-pointer'
-                  "
-                >
-                  @for (moneda of catalogosService.monedas(); track moneda.codMoneda) {
-                    <option [value]="moneda.codMoneda">
-                      {{ moneda.dscMoneda }} ({{ moneda.simbolo }})
-                    </option>
-                  }
-                </select>
-                <span
-                  class="absolute right-3.5 flex items-center pointer-events-none text-tertiary"
-                  aria-hidden="true"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </div>
-            </app-form-field>
+                  [opciones]="opcionesMonedas()"
+                  marcador="Selecciona una moneda"
+                  ariaLabel="Moneda"
+                  [ariaDescribedby]="obtenerErrorMoneda() ? 'reg-moneda-error' : null"
+                  [tieneError]="!!obtenerErrorMoneda()"
+                  data-testid="select-moneda"
+                />
+              </app-form-field>
+            </div>
 
             <app-mensaje tipo="error" [texto]="errorServidor()" />
 
-            <div class="pt-space-sm">
+            <div class="pt-2">
               <app-boton
                 tipo="submit"
                 variante="primario"
+                [anchoCompleto]="true"
+                clase="min-h-12 text-label-md"
                 [estaDeshabilitado]="enviando() || !catalogosService.cargados()"
               >
                 Crear cuenta
@@ -319,12 +305,12 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
             </div>
           </form>
 
-          <div class="mt-space-lg flex justify-center">
-            <p class="font-body-md text-body-md text-tertiary flex items-center">
+          <div class="mt-6 flex justify-center">
+            <p class="text-body-md text-texto-2 flex items-center">
               ¿Ya tienes cuenta?
               <a
                 routerLink="/login"
-                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-space-xs font-label-md text-label-md text-secondary font-semibold ml-space-xs hover:underline"
+                class="min-h-11 min-w-11 inline-flex items-center justify-center px-1 text-label-md text-tinta font-semibold ml-1 hover:underline underline-offset-3"
               >
                 Entrar
               </a>
@@ -344,6 +330,20 @@ export class RegistroComponent {
   readonly enviando = signal(false);
   readonly errorServidor = signal<string | null>(null);
   private readonly intentoEnvio = signal(false);
+
+  readonly opcionesPaises = computed<readonly OpcionSelector<string>[]>(() =>
+    this.catalogosService.paises().map((p) => ({
+      valor: p.codPais,
+      etiqueta: p.dscPais,
+    })),
+  );
+
+  readonly opcionesMonedas = computed<readonly OpcionSelector<string>[]>(() =>
+    this.catalogosService.monedas().map((m) => ({
+      valor: m.codMoneda,
+      etiqueta: `${m.dscMoneda} (${m.simbolo})`,
+    })),
+  );
 
   reintentarCatalogos(): void {
     void this.catalogosService.cargarCatalogos();
@@ -373,7 +373,7 @@ export class RegistroComponent {
   });
 
   clasesControl(tieneError: boolean): string {
-    return obtenerClasesControlFormulario(tieneError);
+    return obtenerClasesControlFormulario(tieneError, { autenticacion: true });
   }
 
   alternarVisibilidadPassword(): void {
@@ -466,7 +466,7 @@ export class RegistroComponent {
     }
 
     const apellidosLimpios = valores.apellidos.trim();
-    
+
     const datos: RegistroPeticion = {
       email: valores.email.trim().toLowerCase(),
       password: valores.password.trim(),

@@ -14,60 +14,71 @@ import type { ErrorRespuesta } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
+import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
+import { IconoComponent } from '../../shared/iconos';
+import { LogoComponent } from '../../shared/logo/logo.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../shared/validacion';
-import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 
 /**
- * Vista de inicio de sesión con formulario reactivo y manejo de errores (T059, RF-003, RF-020, RF-021, RF-022).
+ * Vista de inicio de sesión según DESIGN.md §9.6 (T260, RF-003, RF-020, RF-021, RF-022, RF-188).
+ * - Escritorio: fondo melocoton-suave, caja tarjeta centrada de 420 px, radio 24 px (rounded-hoja),
+ *   borde divisor y sombra de menú.
+ * - Móvil: sin caja, sobre lienzo, una columna.
+ * - Título en display-md («Hola de nuevo»), subtítulo en body-md y texto-2 («Entra para seguir con tus cuentas»).
+ * - Botón primario de ancho completo y enlace hacia registro debajo, centrado.
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, BotonComponent, FormFieldComponent, MensajeComponent, FocoCampoDirective],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    BotonComponent,
+    FormFieldComponent,
+    MensajeComponent,
+    FocoCampoDirective,
+    IconoComponent,
+    LogoComponent,
+  ],
   template: `
-    <div class="min-h-dvh bg-surface text-on-surface flex flex-col">
-      <header class="w-full bg-surface/80 backdrop-blur-xl pt-safe">
-        <div class="h-16 px-margin max-w-md mx-auto flex items-center gap-space-xs">
+    <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
+      <!-- Cabecera con botón Volver accesible (RF-135) y logotipo en escritorio -->
+      <header class="w-full pt-safe">
+        <div class="h-16 px-margen-movil max-w-md lg:max-w-5xl mx-auto flex items-center justify-between">
           <button
             type="button"
             aria-label="Volver"
-            class="min-w-[44px] min-h-[44px] -ml-2.5 flex items-center justify-center rounded-full text-on-surface transition-colors cursor-pointer"
+            class="min-w-11 min-h-11 -ml-2.5 flex items-center justify-center rounded-full text-tinta hover:bg-melocoton cursor-pointer transition-colors"
             (click)="volver()"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
+            <app-icono nombre="volver" clase="w-5 h-5" />
           </button>
-          <h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Iniciar sesión</h1>
+          <div class="hidden lg:block">
+            <app-logo [tamano]="30" />
+          </div>
+          <h1 class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Iniciar sesión</h1>
         </div>
       </header>
 
-      <main class="flex-1 flex flex-col w-full px-margin pb-safe pb-space-xl">
-        <div class="flex flex-col w-full max-w-md mx-auto">
-          <div class="pt-space-lg pb-space-xl">
-            <h2 class="font-headline-lg text-headline-lg text-on-surface">Hola de nuevo</h2>
-            <p class="font-body-md text-body-md text-tertiary mt-space-sm">
+      <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-safe pb-8">
+        <!-- Medida exacta de DESIGN.md §9.6: caja de 420 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
+        <div
+          class="w-full max-w-md lg:max-w-[420px] lg:w-[420px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"
+        >
+          <div class="pt-2 pb-6 lg:pt-0">
+            <h2 class="text-display-md font-bold text-tinta tracking-tight">Hola de nuevo</h2>
+            <p class="text-body-md text-texto-2 mt-1.5">
               Entra para seguir con tus cuentas
             </p>
           </div>
 
           <form
-            class="flex flex-col gap-space-md w-full"
+            class="flex flex-col gap-4 w-full"
             novalidate
             [formGroup]="formulario"
             (ngSubmit)="enviar()"
@@ -79,6 +90,7 @@ import { FocoCampoDirective } from '../../shared/foco-campo.directive';
             >
               <input
                 id="login-email"
+                name="email"
                 type="email"
                 formControlName="email"
                 autocomplete="email"
@@ -95,6 +107,7 @@ import { FocoCampoDirective } from '../../shared/foco-campo.directive';
               <div class="relative flex items-center">
                 <input
                   id="login-password"
+                  name="password"
                   [type]="mostrarPassword() ? 'text' : 'password'"
                   formControlName="password"
                   placeholder="••••••••"
@@ -104,7 +117,7 @@ import { FocoCampoDirective } from '../../shared/foco-campo.directive';
                 <button
                   type="button"
                   aria-label="Mostrar u ocultar contraseña"
-                  class="absolute right-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-tertiary hover:text-on-surface transition-colors cursor-pointer"
+                  class="absolute right-1 min-w-11 min-h-11 flex items-center justify-center rounded-lg text-texto-2 hover:text-tinta transition-colors cursor-pointer"
                   (click)="alternarVisibilidadPassword()"
                 >
                   @if (mostrarPassword()) {
@@ -151,19 +164,25 @@ import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 
             <app-mensaje tipo="error" [texto]="errorServidor()" />
 
-            <div class="pt-space-sm">
-              <app-boton tipo="submit" variante="primario" [estaDeshabilitado]="enviando()">
+            <div class="pt-2">
+              <app-boton
+                tipo="submit"
+                variante="primario"
+                [anchoCompleto]="true"
+                clase="min-h-12 text-label-md"
+                [estaDeshabilitado]="enviando()"
+              >
                 Entrar
               </app-boton>
             </div>
           </form>
 
-          <div class="mt-space-xl flex justify-center">
-            <p class="font-body-md text-body-md text-tertiary flex items-center">
+          <div class="mt-6 flex justify-center">
+            <p class="text-body-md text-texto-2 flex items-center">
               ¿No tienes cuenta?
               <a
                 routerLink="/registro"
-                class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-space-xs font-label-md text-label-md text-secondary font-semibold ml-space-xs hover:underline"
+                class="min-h-11 min-w-11 inline-flex items-center justify-center px-1 text-label-md text-tinta font-semibold ml-1 hover:underline underline-offset-3"
               >
                 Crear una
               </a>
@@ -201,7 +220,7 @@ export class LoginComponent {
   });
 
   clasesControl(tieneError: boolean): string {
-    return obtenerClasesControlFormulario(tieneError);
+    return obtenerClasesControlFormulario(tieneError, { autenticacion: true });
   }
 
   alternarVisibilidadPassword(): void {

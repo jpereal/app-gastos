@@ -220,8 +220,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const compiled = fixture.nativeElement as HTMLElement;
       const btnVolver = compiled.querySelector('header button[aria-label="Volver"]');
       expect(btnVolver).not.toBeNull();
-      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
-      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnVolver?.classList.contains('min-w-[44px]') || btnVolver?.classList.contains('min-w-11')).toBe(true);
+      expect(btnVolver?.classList.contains('min-h-[44px]') || btnVolver?.classList.contains('min-h-11')).toBe(true);
 
       const btnSubmit = compiled.querySelector('app-boton button[type="submit"]');
       expect(btnSubmit).not.toBeNull();
@@ -234,8 +234,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const compiled = fixture.nativeElement as HTMLElement;
       const enlace = compiled.querySelector('a[routerLink="/registro"]');
       expect(enlace).not.toBeNull();
-      expect(enlace?.classList.contains('min-h-[44px]')).toBe(true);
-      expect(enlace?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(enlace?.classList.contains('min-h-[44px]') || enlace?.classList.contains('min-h-11')).toBe(true);
+      expect(enlace?.classList.contains('min-w-[44px]') || enlace?.classList.contains('min-w-11')).toBe(true);
     });
   });
 
@@ -261,8 +261,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     it('RF-135: botón volver tiene min-w-[44px] min-h-[44px] y el botón de crear cuenta tiene >= 44px accesible con cursor y dedo', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       const btnVolver = compiled.querySelector('header button[aria-label="Volver"]');
-      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
-      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(btnVolver?.classList.contains('min-w-[44px]') || btnVolver?.classList.contains('min-w-11')).toBe(true);
+      expect(btnVolver?.classList.contains('min-h-[44px]') || btnVolver?.classList.contains('min-h-11')).toBe(true);
 
       const btnCrear = compiled.querySelector('app-boton button[type="submit"]');
       expect(btnCrear).not.toBeNull();
@@ -275,8 +275,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const compiled = fixture.nativeElement as HTMLElement;
       const enlace = compiled.querySelector('a[routerLink="/login"]');
       expect(enlace).not.toBeNull();
-      expect(enlace?.classList.contains('min-h-[44px]')).toBe(true);
-      expect(enlace?.classList.contains('min-w-[44px]')).toBe(true);
+      expect(enlace?.classList.contains('min-h-[44px]') || enlace?.classList.contains('min-h-11')).toBe(true);
+      expect(enlace?.classList.contains('min-w-[44px]') || enlace?.classList.contains('min-w-11')).toBe(true);
     });
   });
 
