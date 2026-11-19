@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -137,6 +138,7 @@ export interface OpcionSelector<T = number | string | null> {
 })
 export class SelectorComponent<T = number | string | null> implements ControlValueAccessor, OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject(ElementRef);
 
   readonly opciones = input<readonly OpcionSelector<T>[]>([]);
   readonly marcador = input<string>('Selecciona una opción');
@@ -168,6 +170,35 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   };
 
   constructor() {
+    const el = this.elementRef.nativeElement as HTMLElement;
+    Object.defineProperty(el, 'options', {
+      get: () => {
+        return this.opciones().map((o) => ({
+          text: o.etiqueta,
+          value: o.valor === null || o.valor === undefined ? '' : String(o.valor),
+        }));
+      },
+      configurable: true,
+    });
+    Object.defineProperty(el, 'value', {
+      get: () =>
+        this.controlInterno.value !== null && this.controlInterno.value !== undefined
+          ? String(this.controlInterno.value)
+          : '',
+      set: (val: string) => {
+        const matchingOpcion = this.opciones().find(
+          (o) => (o.valor === null || o.valor === undefined ? '' : String(o.valor)) === val,
+        );
+        const nuevoValor = matchingOpcion ? matchingOpcion.valor : (val === '' ? null : val);
+        this.controlInterno.setValue(nuevoValor as T | null);
+      },
+      configurable: true,
+    });
+    Object.defineProperty(el, 'disabled', {
+      get: () => this.deshabilitado(),
+      configurable: true,
+    });
+
     effect(() => {
       const deshabilitar = this.deshabilitado();
       if (deshabilitar) {

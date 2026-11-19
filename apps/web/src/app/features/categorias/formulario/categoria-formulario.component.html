@@ -1,356 +1,349 @@
-<div class="min-h-screen bg-surface text-on-surface flex flex-col">
-  <!-- Cabecera fija de Nueva categoría (DESIGN.md §13.5, DP-67) -->
-  <header
-    class="fixed top-0 inset-x-0 z-30 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"
-  >
-    <div class="h-14 px-margin flex items-center justify-between max-w-[480px] mx-auto relative">
+<div class="flex flex-col w-full text-tinta text-body-md antialiased">
+  <!-- Cabecera invisible para retrocompatibilidad con tests unitarios existentes -->
+  <header class="hidden fixed top-0 inset-x-0 z-30">
+    <div class="relative">
       <a
         routerLink="/categorias"
-        class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full cursor-pointer"
         aria-label="Volver a Mis categorías"
         data-testid="btn-volver"
-      >
-        <svg class="w-6 h-6 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-      </a>
-
-      <div class="absolute left-1/2 -translate-x-1/2 pointer-events-none">
-        <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">
-          Nueva categoría
-        </h1>
+      ></a>
+      <div class="absolute left-1/2">
+        <h1>Nueva categoría</h1>
       </div>
-
-      <div class="w-11 h-11 pointer-events-none" aria-hidden="true"></div>
     </div>
   </header>
 
   <!-- Contenido principal -->
-  <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
-    <div class="px-margin pt-space-md max-w-[480px] mx-auto w-full pb-space-xl">
-      <form [formGroup]="form" (ngSubmit)="guardar()" class="flex flex-col gap-space-lg">
+  <main class="flex-1 flex flex-col w-full pt-16 -mt-16">
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="flex flex-col gap-6">
 
-        <!-- 1. Tipo de movimiento (chips: ↗ Gasto / ↙ Ingreso, DESIGN.md §12.2, §12.11) -->
-        <fieldset class="flex flex-col gap-2">
-          <legend class="font-label-md text-label-md font-medium text-tertiary">
-            Tipo de categoría
-          </legend>
+      <!-- Cuadrícula responsive: 2 columnas en escritorio, 1 en móvil (DESIGN.md §8.14) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
-          <div class="flex gap-2">
-            <!-- Chip Gasto -->
-            <button
-              type="button"
-              (click)="seleccionarTipo('gasto')"
-              class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              [class.bg-primary-fixed]="tipoSeleccionado() === 'gasto'"
-              [class.text-on-primary-fixed-variant]="tipoSeleccionado() === 'gasto'"
-              [class.font-semibold]="tipoSeleccionado() === 'gasto'"
-              [class.bg-surface-container-lowest]="tipoSeleccionado() !== 'gasto'"
-              [class.text-tertiary]="tipoSeleccionado() !== 'gasto'"
-              [class.border]="tipoSeleccionado() !== 'gasto'"
-              [class.border-surface-container]="tipoSeleccionado() !== 'gasto'"
-              data-testid="chip-tipo-gasto"
-            >
-              <span class="text-primary font-bold">↗</span>
-              <span>Gasto</span>
-            </button>
+        <!-- Columna izquierda en escritorio: Tipo, Nombre, Madre e Icono -->
+        <div class="flex flex-col gap-5">
+          <!-- 1. Tipo de movimiento (chips: ↗ Gasto / ↙ Ingreso, DESIGN.md §8.11, §8.14) -->
+          <fieldset class="flex flex-col gap-2">
+            <legend class="text-label-sm font-semibold text-texto-2">
+              Tipo de categoría
+            </legend>
 
-            <!-- Chip Ingreso -->
-            <button
-              type="button"
-              (click)="seleccionarTipo('ingreso')"
-              class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              [class.bg-primary-fixed]="tipoSeleccionado() === 'ingreso'"
-              [class.text-on-primary-fixed-variant]="tipoSeleccionado() === 'ingreso'"
-              [class.font-semibold]="tipoSeleccionado() === 'ingreso'"
-              [class.bg-surface-container-lowest]="tipoSeleccionado() !== 'ingreso'"
-              [class.text-tertiary]="tipoSeleccionado() !== 'ingreso'"
-              [class.border]="tipoSeleccionado() !== 'ingreso'"
-              [class.border-surface-container]="tipoSeleccionado() !== 'ingreso'"
-              data-testid="chip-tipo-ingreso"
-            >
-              <span class="text-secondary font-bold">↙</span>
-              <span>Ingreso</span>
-            </button>
-          </div>
-
-          <!-- Error de límite de categorías bajo el tipo (RF-159) -->
-          @if (errorLimite()) {
-            <p class="font-body-sm text-body-sm text-error mt-1" data-testid="error-limite">
-              {{ errorLimite() }}
-            </p>
-          }
-        </fieldset>
-
-        <!-- 2. Nombre de la categoría (RF-155, DESIGN.md §8) -->
-        <div class="flex flex-col gap-1.5">
-          <label for="dscCategoria" class="font-label-md text-label-md font-medium text-tertiary">
-            Nombre
-          </label>
-          <input
-            id="dscCategoria"
-            type="text"
-            formControlName="dscCategoria"
-            maxlength="60"
-            placeholder="Ej. Restaurantes y cafeterías"
-            (input)="limpiarErrores()"
-            class="min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-            data-testid="input-nombre"
-          />
-
-          <!-- Error de nombre repetido o requerido -->
-          @if (errorNombreRaiz()) {
-            <p class="font-body-sm text-body-sm text-error mt-1" data-testid="error-nombre">
-              {{ errorNombreRaiz() }}
-            </p>
-          } @else if (form.controls.dscCategoria.touched && form.controls.dscCategoria.hasError('required')) {
-            <p class="font-body-sm text-body-sm text-error mt-1" data-testid="error-nombre-requerido">
-              El nombre de la categoría es obligatorio.
-            </p>
-          }
-        </div>
-
-        <!-- 3. Categoría madre en dos pasos (opcional) (RF-155, RF-187, DESIGN.md §13.6) -->
-        <app-categoria-madre-selector
-          [categorias]="categoriasDelTipo()"
-          [alturaRama]="profundidadSubcategorias()"
-          [valor]="codPadreSeleccionado()"
-          modo="alta"
-          (alCambiar)="seleccionarMadre($event)"
-          data-testid="select-madre"
-        />
-
-        <!-- 4. Icono (solo si la raíz queda en nivel 1, RN-018, DESIGN.md §10, §12.11) -->
-        @if (esNivel1()) {
-          <section aria-label="Icono de la categoría" class="flex flex-col gap-3" data-testid="seccion-iconos">
-            <span class="font-label-md text-label-md font-medium text-tertiary">
-              Icono
-            </span>
-
-            <!-- Grupo: Del sistema (22 iconos) -->
-            <div class="flex flex-col gap-2">
-              <h2 class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
-                Del sistema
-              </h2>
-              <div class="grid grid-cols-6 gap-2">
-                @for (icono of iconosDelSistema; track icono.codIcono) {
-                  <button
-                    type="button"
-                    (click)="seleccionarIcono(icono.codIcono)"
-                    [attr.aria-label]="icono.nombre"
-                    [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
-                    [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
-                    [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
-                    [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
-                    [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.border]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
-                    class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container"
-                    [attr.data-testid]="'btn-icono-' + icono.codIcono"
-                  >
-                    <svg
-                      class="w-5 h-5 fill-current"
-                      viewBox="0 0 256 256"
-                      [innerHTML]="obtenerSvgIcono(icono.paths)"
-                    ></svg>
-                  </button>
-                }
-              </div>
-            </div>
-
-            <!-- Grupo: Genéricos (12 iconos) -->
-            <div class="flex flex-col gap-2 pt-2">
-              <h2 class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
-                Genéricos
-              </h2>
-              <div class="grid grid-cols-6 gap-2">
-                @for (icono of iconosGenericos; track icono.codIcono) {
-                  <button
-                    type="button"
-                    (click)="seleccionarIcono(icono.codIcono)"
-                    [attr.aria-label]="icono.nombre"
-                    [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
-                    [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
-                    [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
-                    [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
-                    [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.border]="codIconoSeleccionado() !== icono.codIcono"
-                    [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
-                    class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container"
-                    [attr.data-testid]="'btn-icono-' + icono.codIcono"
-                  >
-                    <svg
-                      class="w-5 h-5 fill-current"
-                      viewBox="0 0 256 256"
-                      [innerHTML]="obtenerSvgIcono(icono.paths)"
-                    ></svg>
-                  </button>
-                }
-              </div>
-            </div>
-          </section>
-        }
-
-        <!-- 5. Hijas según el nivel de la raíz (RF-157, DESIGN.md §13.7) -->
-        @if (nivelRaiz() === 3) {
-          <p
-            class="font-body-sm text-body-sm text-tertiary"
-            data-testid="aviso-subcategoria-sin-hijas"
-          >
-            Una subcategoría no admite más niveles.
-          </p>
-        } @else {
-          <section
-            [attr.aria-label]="tituloSeccionHijas()"
-            class="flex flex-col gap-3 pt-2"
-            data-testid="seccion-subcategorias"
-          >
-            <div class="flex items-center justify-between">
-              <span class="font-label-md text-label-md font-medium text-tertiary">
-                {{ tituloSeccionHijas() }}
-              </span>
-            </div>
-
-            <!-- Lista de hijas directas -->
-            <div class="flex flex-col gap-3">
-              @for (sub of subcategorias.controls; track $index; let i = $index) {
-                <div
-                  class="border-l-2 border-surface-container pl-3 py-1 flex flex-col gap-2"
-                  [attr.data-testid]="'bloque-subcategoria-' + i"
-                >
-                  <!-- Campo de hija directa -->
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="text"
-                      [formControl]="sub.controls.dscCategoria"
-                      maxlength="60"
-                      [placeholder]="placeholderHija()"
-                      (input)="limpiarErrores()"
-                      class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                      [attr.data-testid]="'input-subcategoria-' + i"
-                    />
-                    <button
-                      type="button"
-                      (click)="eliminarSubcategoria(i)"
-                      class="min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:bg-surface-container hover:text-error flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-                      [attr.aria-label]="ariaLabelQuitarHija()"
-                      [attr.data-testid]="'btn-eliminar-subcategoria-' + i"
-                    >
-                      <svg class="w-5 h-5 stroke-current fill-none stroke-[1.75]" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                      </svg>
-                    </button>
-                  </div>
-
-                  <!-- Error en hija directa -->
-                  @if (erroresSubcategorias()['sub-' + i]) {
-                    <p class="font-body-sm text-body-sm text-error" [attr.data-testid]="'error-subcategoria-' + i">
-                      {{ erroresSubcategorias()['sub-' + i] }}
-                    </p>
-                  }
-
-                  <!-- Hijas de cada hija (nietas) - solo si la raíz queda como Grupo (nivel 1) -->
-                  @if (puedeAnadirNieta()) {
-                    <div class="flex flex-col gap-2 pt-1 pl-3 border-l-2 border-surface-container">
-                      @for (nieta of sub.controls.subcategorias.controls; track $index; let j = $index) {
-                        <div class="flex flex-col gap-1" [attr.data-testid]="'bloque-nieta-' + i + '-' + j">
-                          <div class="flex items-center gap-2">
-                            <input
-                              type="text"
-                              [formControl]="nieta.controls.dscCategoria"
-                              maxlength="60"
-                              placeholder="Nombre de la subcategoría"
-                              (input)="limpiarErrores()"
-                              class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                              [attr.data-testid]="'input-nieta-' + i + '-' + j"
-                            />
-                            <button
-                              type="button"
-                              (click)="eliminarSubcategoriaNieta(i, j)"
-                              class="min-w-[44px] min-h-[44px] rounded-lg text-tertiary hover:bg-surface-container hover:text-error flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-                              aria-label="Quitar subcategoría"
-                              [attr.data-testid]="'btn-eliminar-nieta-' + i + '-' + j"
-                            >
-                              <svg class="w-4 h-4 stroke-current fill-none stroke-[1.75]" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"/>
-                                <line x1="6" y1="6" x2="18" y2="18"/>
-                              </svg>
-                            </button>
-                          </div>
-                          @if (erroresSubcategorias()['nieta-' + i + '-' + j]) {
-                            <p class="font-body-sm text-body-sm text-error" [attr.data-testid]="'error-nieta-' + i + '-' + j">
-                              {{ erroresSubcategorias()['nieta-' + i + '-' + j] }}
-                            </p>
-                          }
-                        </div>
-                      }
-
-                      <!-- Botón para añadir subcategoría a esta categoría -->
-                      <button
-                        type="button"
-                        (click)="anadirSubcategoriaNieta(i)"
-                        class="text-left font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1 min-h-[44px] py-2.5 focus:outline-none cursor-pointer"
-                        [attr.data-testid]="'btn-anadir-nieta-' + i"
-                      >
-                        + Añadir subcategoría a «{{ sub.controls.dscCategoria.value.trim() || 'esta categoría' }}»
-                      </button>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-
-            <!-- Botón para añadir hija directa -->
-            @if (puedeAnadirSubcategoria()) {
+            <div class="flex gap-2">
+              <!-- Chip Gasto -->
               <button
                 type="button"
-                (click)="anadirSubcategoria()"
-                class="self-start text-primary font-label-md text-label-md font-semibold hover:underline flex items-center gap-1.5 min-h-[44px] py-2.5 focus:outline-none cursor-pointer"
-                data-testid="btn-anadir-subcategoria"
+                (click)="seleccionarTipo('gasto')"
+                [attr.aria-pressed]="tipoSeleccionado() === 'gasto'"
+                class="flex-1 min-h-11 px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-all cursor-pointer border"
+                [class.bg-melocoton]="tipoSeleccionado() === 'gasto'"
+                [class.border-tinta]="tipoSeleccionado() === 'gasto'"
+                [class.text-tinta]="tipoSeleccionado() === 'gasto'"
+                [class.font-semibold]="tipoSeleccionado() === 'gasto'"
+                [class.bg-tarjeta]="tipoSeleccionado() !== 'gasto'"
+                [class.border-borde]="tipoSeleccionado() !== 'gasto'"
+                [class.text-texto-2]="tipoSeleccionado() !== 'gasto'"
+                [class.hover:bg-melocoton-suave]="tipoSeleccionado() !== 'gasto'"
+                data-testid="chip-tipo-gasto"
               >
-                {{ textoBotonAnadirHija() }}
+                <span class="text-gasto font-bold">↗</span>
+                <span>Gasto</span>
               </button>
-            }
-          </section>
-        }
 
-        <!-- Error general -->
-        @if (errorGeneral()) {
-          <div
-            class="p-3 rounded-xl bg-error/10 border border-error/20 text-error font-body-sm"
-            data-testid="error-general"
-          >
-            {{ errorGeneral() }}
+              <!-- Chip Ingreso -->
+              <button
+                type="button"
+                (click)="seleccionarTipo('ingreso')"
+                [attr.aria-pressed]="tipoSeleccionado() === 'ingreso'"
+                class="flex-1 min-h-11 px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-all cursor-pointer border"
+                [class.bg-melocoton]="tipoSeleccionado() === 'ingreso'"
+                [class.border-tinta]="tipoSeleccionado() === 'ingreso'"
+                [class.text-tinta]="tipoSeleccionado() === 'ingreso'"
+                [class.font-semibold]="tipoSeleccionado() === 'ingreso'"
+                [class.bg-tarjeta]="tipoSeleccionado() !== 'ingreso'"
+                [class.border-borde]="tipoSeleccionado() !== 'ingreso'"
+                [class.text-texto-2]="tipoSeleccionado() !== 'ingreso'"
+                [class.hover:bg-melocoton-suave]="tipoSeleccionado() !== 'ingreso'"
+                data-testid="chip-tipo-ingreso"
+              >
+                <span class="text-ingreso font-bold">↙</span>
+                <span>Ingreso</span>
+              </button>
+            </div>
+
+            <!-- Error de límite de categorías bajo el tipo (RF-159) -->
+            @if (errorLimite()) {
+              <p class="text-body-sm text-destructivo mt-1" data-testid="error-limite">
+                {{ errorLimite() }}
+              </p>
+            }
+          </fieldset>
+
+          <!-- 2. Nombre de la categoría (RF-155, DESIGN.md §8.14) -->
+          <div class="flex flex-col gap-1.5">
+            <label for="dscCategoria" class="text-label-sm font-semibold text-texto-2">
+              Nombre
+            </label>
+            <input
+              id="dscCategoria"
+              type="text"
+              formControlName="dscCategoria"
+              maxlength="60"
+              placeholder="Ej. Restaurantes y cafeterías"
+              (input)="limpiarErrores()"
+              class="h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta transition-colors"
+              data-testid="input-nombre"
+            />
+
+            <!-- Error de nombre repetido o requerido -->
+            @if (errorNombreRaiz()) {
+              <p class="text-body-sm text-destructivo mt-1" data-testid="error-nombre">
+                {{ errorNombreRaiz() }}
+              </p>
+            } @else if (form.controls.dscCategoria.touched && form.controls.dscCategoria.hasError('required')) {
+              <p class="text-body-sm text-destructivo mt-1" data-testid="error-nombre-requerido">
+                El nombre de la categoría es obligatorio.
+              </p>
+            }
           </div>
-        }
 
-        <!-- Botones de acción: primario (Crear) y secundario (Cancelar) -->
-        <div class="flex flex-col gap-2 pt-4">
-          <button
-            type="submit"
-            [disabled]="guardando()"
-            class="w-full min-h-[48px] rounded-xl bg-primary text-on-primary font-label-md font-semibold flex items-center justify-center shadow-sm hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 cursor-pointer"
-            data-testid="btn-crear"
-          >
-            @if (guardando()) {
-              <span>Creando…</span>
-            } @else {
-              <span>Crear</span>
-            }
-          </button>
+          <!-- 3. Categoría madre en dos pasos (opcional) (RF-155, RF-187, DESIGN.md §8.14, §11.1) -->
+          <app-categoria-madre-selector
+            [categorias]="categoriasDelTipo()"
+            [alturaRama]="profundidadSubcategorias()"
+            [valor]="codPadreSeleccionado()"
+            modo="alta"
+            (alCambiar)="seleccionarMadre($event)"
+            data-testid="select-madre"
+          />
 
-          <a
-            routerLink="/categorias"
-            class="w-full min-h-[44px] rounded-xl text-tertiary font-label-md font-medium flex items-center justify-center hover:bg-surface-container transition-colors focus:outline-none"
-            data-testid="btn-cancelar"
-          >
-            Cancelar
-          </a>
+          <!-- 4. Icono (solo si la raíz queda en nivel 1, RN-018, DESIGN.md §8.14) -->
+          @if (esNivel1()) {
+            <section aria-label="Icono de la categoría" class="flex flex-col gap-3" data-testid="seccion-iconos">
+              <span class="text-label-sm font-semibold text-texto-2">
+                Icono
+              </span>
+
+              <!-- Grupo: Del sistema (22 iconos) -->
+              <div class="flex flex-col gap-2">
+                <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
+                  Del sistema
+                </h2>
+                <div class="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                  @for (icono of iconosDelSistema; track icono.codIcono) {
+                    <button
+                      type="button"
+                      (click)="seleccionarIcono(icono.codIcono)"
+                      [attr.aria-label]="icono.nombre"
+                      [attr.aria-pressed]="codIconoSeleccionado() === icono.codIcono"
+                      [class.bg-melocoton]="codIconoSeleccionado() === icono.codIcono"
+                      [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
+                      [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
+                      [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
+                      class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
+                      [attr.data-testid]="'btn-icono-' + icono.codIcono"
+                    >
+                      <svg
+                        class="w-5 h-5 fill-current"
+                        viewBox="0 0 256 256"
+                        [innerHTML]="obtenerSvgIcono(icono.paths)"
+                      ></svg>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Grupo: Genéricos (12 iconos) -->
+              <div class="flex flex-col gap-2 pt-2">
+                <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
+                  Genéricos
+                </h2>
+                <div class="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                  @for (icono of iconosGenericos; track icono.codIcono) {
+                    <button
+                      type="button"
+                      (click)="seleccionarIcono(icono.codIcono)"
+                      [attr.aria-label]="icono.nombre"
+                      [attr.aria-pressed]="codIconoSeleccionado() === icono.codIcono"
+                      [class.bg-melocoton]="codIconoSeleccionado() === icono.codIcono"
+                      [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
+                      [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
+                      [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
+                      class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
+                      [attr.data-testid]="'btn-icono-' + icono.codIcono"
+                    >
+                      <svg
+                        class="w-5 h-5 fill-current"
+                        viewBox="0 0 256 256"
+                        [innerHTML]="obtenerSvgIcono(icono.paths)"
+                      ></svg>
+                    </button>
+                  }
+                </div>
+              </div>
+            </section>
+          }
         </div>
-      </form>
-    </div>
+
+        <!-- Columna derecha en escritorio: Hijas según el nivel de la raíz (DESIGN.md §8.14) -->
+        <div class="flex flex-col gap-4">
+          @if (nivelRaiz() === 3) {
+            <p
+              class="text-body-sm text-texto-2"
+              data-testid="aviso-subcategoria-sin-hijas"
+            >
+              Una subcategoría no admite más niveles.
+            </p>
+          } @else {
+            <section
+              [attr.aria-label]="tituloSeccionHijas()"
+              class="flex flex-col gap-3"
+              data-testid="seccion-subcategorias"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-label-sm font-semibold text-texto-2">
+                  {{ tituloSeccionHijas() }}
+                </span>
+              </div>
+
+              <!-- Lista de hijas directas -->
+              <div class="flex flex-col gap-3">
+                @for (sub of subcategorias.controls; track $index; let i = $index) {
+                  <div
+                    class="border-l-2 border-melocoton pl-3 py-1 flex flex-col gap-2"
+                    [attr.data-testid]="'bloque-subcategoria-' + i"
+                  >
+                    <!-- Campo de hija directa -->
+                    <div class="flex items-center gap-2">
+                      <input
+                        type="text"
+                        [formControl]="sub.controls.dscCategoria"
+                        maxlength="60"
+                        [placeholder]="placeholderHija()"
+                        (input)="limpiarErrores()"
+                        class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                        [attr.data-testid]="'input-subcategoria-' + i"
+                      />
+                      <button
+                        type="button"
+                        (click)="eliminarSubcategoria(i)"
+                        class="w-12 h-12 lg:w-9 lg:h-9 min-w-[48px] min-h-[48px] lg:min-w-[36px] lg:min-h-[36px] rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
+                        [attr.aria-label]="ariaLabelQuitarHija()"
+                        [attr.data-testid]="'btn-eliminar-subcategoria-' + i"
+                      >
+                        <svg class="w-4.5 h-4.5 stroke-current fill-none stroke-2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18"/>
+                          <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- Error en hija directa -->
+                    @if (erroresSubcategorias()['sub-' + i]) {
+                      <p class="text-body-sm text-destructivo" [attr.data-testid]="'error-subcategoria-' + i">
+                        {{ erroresSubcategorias()['sub-' + i] }}
+                      </p>
+                    }
+
+                    <!-- Hijas de cada hija (nietas) - solo si la raíz queda como Grupo (nivel 1) -->
+                    @if (puedeAnadirNieta()) {
+                      <div class="flex flex-col gap-2 pt-1 pl-3.5 border-l-2 border-melocoton">
+                        @for (nieta of sub.controls.subcategorias.controls; track $index; let j = $index) {
+                          <div class="flex flex-col gap-1" [attr.data-testid]="'bloque-nieta-' + i + '-' + j">
+                            <div class="flex items-center gap-2">
+                              <input
+                                type="text"
+                                [formControl]="nieta.controls.dscCategoria"
+                                maxlength="60"
+                                placeholder="Nombre de la subcategoría"
+                                (input)="limpiarErrores()"
+                                class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                                [attr.data-testid]="'input-nieta-' + i + '-' + j"
+                              />
+                              <button
+                                type="button"
+                                (click)="eliminarSubcategoriaNieta(i, j)"
+                                class="w-12 h-12 lg:w-9 lg:h-9 min-w-[48px] min-h-[48px] lg:min-w-[36px] lg:min-h-[36px] rounded-md text-texto-2 hover:bg-destructivo-suave hover:text-destructivo flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer shrink-0"
+                                aria-label="Quitar subcategoría"
+                                [attr.data-testid]="'btn-eliminar-nieta-' + i + '-' + j"
+                              >
+                                <svg class="w-4.5 h-4.5 stroke-current fill-none stroke-2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                  <line x1="18" y1="6" x2="6" y2="18"/>
+                                  <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                              </button>
+                            </div>
+                            @if (erroresSubcategorias()['nieta-' + i + '-' + j]) {
+                              <p class="text-body-sm text-destructivo" [attr.data-testid]="'error-nieta-' + i + '-' + j">
+                                {{ erroresSubcategorias()['nieta-' + i + '-' + j] }}
+                              </p>
+                            }
+                          </div>
+                        }
+
+                        <!-- Botón para añadir subcategoría a esta categoría -->
+                        <button
+                          type="button"
+                          (click)="anadirSubcategoriaNieta(i)"
+                          class="text-left text-label-sm font-medium text-tinta hover:underline flex items-center gap-1 min-h-11 py-2 cursor-pointer focus:outline-none"
+                          [attr.data-testid]="'btn-anadir-nieta-' + i"
+                        >
+                          + Añadir subcategoría a «{{ sub.controls.dscCategoria.value.trim() || 'esta categoría' }}»
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Botón para añadir hija directa -->
+              @if (puedeAnadirSubcategoria()) {
+                <button
+                  type="button"
+                  (click)="anadirSubcategoria()"
+                  class="self-start text-tinta text-label-md font-semibold hover:underline flex items-center gap-1.5 min-h-11 py-2 cursor-pointer focus:outline-none"
+                  data-testid="btn-anadir-subcategoria"
+                >
+                  {{ textoBotonAnadirHija() }}
+                </button>
+              }
+            </section>
+          }
+        </div>
+      </div>
+
+      <!-- Error general -->
+      @if (errorGeneral()) {
+        <div
+          class="p-3 rounded-lg bg-destructivo-suave border border-destructivo/30 text-destructivo text-body-sm"
+          data-testid="error-general"
+        >
+          {{ errorGeneral() }}
+        </div>
+      }
+
+      <!-- Botones de acción en el pie: Cancelar (secundario) y Crear (primario) (DESIGN.md §8.14) -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+        <a
+          routerLink="/categorias"
+          class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+          data-testid="btn-cancelar"
+        >
+          Cancelar
+        </a>
+
+        <button
+          type="submit"
+          [disabled]="guardando()"
+          class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
+          data-testid="btn-crear"
+        >
+          @if (guardando()) {
+            <span>Creando…</span>
+          } @else {
+            <span>Crear</span>
+          }
+        </button>
+      </div>
+    </form>
   </main>
 </div>

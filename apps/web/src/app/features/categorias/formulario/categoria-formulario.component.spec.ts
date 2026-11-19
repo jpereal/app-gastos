@@ -215,7 +215,7 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
 
       const el = fixture.nativeElement as HTMLElement;
       const btnAutobus = el.querySelector('[data-testid="btn-icono-6"]');
-      expect(btnAutobus?.classList.contains('border-primary')).toBe(true);
+      expect(btnAutobus?.classList.contains('border-tinta')).toBe(true);
     });
   });
 
@@ -652,6 +652,47 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
 
       expect(component.guardadoExitoso()).toBe(true);
       expect(component.tieneCambiosSinGuardar()).toBe(false);
+    });
+  });
+
+  describe('T257: ventana de formulario de categoría (DESIGN.md §8.14)', () => {
+    it('dispone el formulario en rejilla responsive con 2 columnas en escritorio', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const rejilla = el.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
+      expect(rejilla).toBeTruthy();
+    });
+
+    it('los iconos tienen aria-pressed dinámico y borde de selección', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const icono1 = el.querySelector('[data-testid="btn-icono-1"]');
+      expect(icono1?.getAttribute('aria-pressed')).toBe('true');
+      expect(icono1?.classList.contains('border-tinta')).toBe(true);
+
+      component.seleccionarIcono(2);
+      fixture.detectChanges();
+      const icono2 = el.querySelector('[data-testid="btn-icono-2"]');
+      expect(icono2?.getAttribute('aria-pressed')).toBe('true');
+      expect(icono1?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('en móvil el botón de eliminar subcategoría dispone de zona táctil de 48px', () => {
+      component.anadirSubcategoria();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-subcategoria-0"]');
+      expect(btnEliminar).toBeTruthy();
+      expect(btnEliminar?.classList.contains('min-w-[48px]')).toBe(true);
+      expect(btnEliminar?.classList.contains('min-h-[48px]')).toBe(true);
+    });
+
+    it('muestra los botones de pie Cancelar y Crear', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnCancelar = el.querySelector('[data-testid="btn-cancelar"]');
+      const btnCrear = el.querySelector('[data-testid="btn-crear"]');
+
+      expect(btnCancelar?.textContent?.trim()).toBe('Cancelar');
+      expect(btnCrear?.textContent?.trim()).toBe('Crear');
     });
   });
 });

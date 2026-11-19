@@ -69,6 +69,7 @@ export interface FormCategoria {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoriaFormularioComponent implements OnInit, TieneCambiosSinGuardar {
+  readonly titulo = signal('Nueva categoría');
   private readonly fb = inject(FormBuilder);
   readonly categoriasService = inject(CategoriasService);
   private readonly notificacionService = inject(NotificacionService);
