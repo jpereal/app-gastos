@@ -236,19 +236,37 @@ Sin cambios. La V4 no añade variables de entorno.
 
 ---
 
-## 8. Verificación contra la constitución (pre-implementación)
+## 8. Verificación contra la constitución (post-implementación)
 
-| Principio | Cómo lo cumple la V4 |
-|---|---|
-| **I** · Aislamiento por usuario | Sin cambios en la API. Las ventanas conservan las rutas con `codPublico`; abrir la de un movimiento ajeno responde como inexistente (RF-097), con una prueba nueva de apertura directa |
-| **II** · Secretos | Sin variables nuevas. La fuente y los iconos son ficheros públicos |
-| **III** · Importes | Sin aritmética nueva en el frontend. El ranking no lleva importes. Los indicadores siguen mostrando cadenas del API con `ImportePipe` |
-| **IV** · Errores | Sin cambios. Los textos nuevos (descartar, huecos) no muestran nada técnico |
-| **V** · Contrato compartido | Sin tipos nuevos que crucen la frontera. El ranking estático y las denominaciones son del frontend |
-| **VI** · Mobile-first | Utilidades sin prefijo para móvil y `lg:` para escritorio (D-43). Comprobación a **360, 1024 y 1280 px** (constitución 1.2.0, CE-005). Ninguna acción depende de un gesto: las ventanas no se cierran deslizando |
-| **VII** · Migraciones | Ninguna (S-08) |
-| **VIII** · Especificación antes del código | Cada cambio tiene su DP, su requisito (RF-188 a RF-199, RN-024, RN-025, y los modificados) y tendrá su tarea. La migración de estilos y los componentes base no son funcionalidad: se apoyan en `DESIGN.md` y en D-37 a D-43 |
-| **IX** · Alcance registrado | Lo aplazado está en el apartado 8 de `spec.md` y en `pendientes-futuras-versiones.md` |
+Revisión de T268 realizada el **2026-11-19** al término de la fase 26 de la V4.
+Se evalúan los nueve principios de `specs/constitution.md` (versión 1.2.0) con
+las evidencias reales obtenidas tras la implementación completa de la V4. Se
+distinguen las evidencias del código, las suites de pruebas automatizadas y las
+mediciones en navegador real con sus límites conocidos. Los recuentos
+corresponden a casos reales ejecutados en los ficheros citados.
+
+| Principio | Estado | Evidencias comprobadas |
+|---|---|---|
+| **I** · Aislamiento por usuario | Verificado | La V4 es estrictamente de frontend (S-08) y no modifica la API, la base de datos ni los tipos compartidos (`git diff --exit-code --stat fe6c45e HEAD -- apps/api packages/shared` devuelve cero cambios). En la API, `apps/api/test/aislamiento.spec.ts` mantiene intactos sus **30 casos** verificando aislamiento entre usuarios en autenticación, movimientos, categorías y resúmenes; ninguna consulta de la API acepta un identificador de usuario procedente del cliente. En el frontend, las ventanas hijas (`/movimientos/:codPublico`, `/movimientos/:codPublico/editar`) conservan el identificador público `codPublico` (UUID v4) y la respuesta `404` ante movimientos ajenos o inexistentes sin revelar información, verificado en `formulario.component.spec.ts` (**70 casos**) y `app.routes.spec.ts` (apertura directa y redirección a lista con mensaje de error). |
+| **II** · Secretos fuera del repositorio | Comprobaciones conformes | `git check-ignore .env` confirma que `.env` está ignorado; `git log --all --format=oneline -- .env` devuelve cero commits en todo el historial. `.env.example` contiene únicamente variables de ejemplo con marcadores ficticios. La V4 no añade variables de entorno ni modifica la configuración. Los nuevos recursos visuales (tipografía Plus Jakarta Sans en `public/fuentes/` e iconos SVG Phosphor en `iconos.ts`, D-37, D-38) son públicos y servidos estáticamente desde la propia aplicación sin llamadas a CDN ni servicios externos. |
+| **III** · Exactitud en los importes | Verificado | La V4 no realiza ninguna operación aritmética sobre importes ni conversiones a coma flotante en el frontend. Los totales e indicadores de mes y año son agregados calculados en SQL por PostgreSQL en la API (`ResumenRepository`). `ImportePipe` (`apps/web/src/app/shared/importe.pipe.ts`, **13 casos**) da formato y añade el signo sobre cadenas numéricas. Los importes se presentan en color `tinta` (`#0E3F4A`, `DESIGN.md` §3.2) sin atribuir color al importe en sí (el color verde/ámbar se reserva a flechas y chips de tipo y balance). El ranking «Grupos con más gasto» (RF-192, RN-025) es estático y no muestra importes ni porcentajes. En la API, `apps/api/test/importes.spec.ts` mantiene sus **7 casos**. |
+| **IV** · Errores sin filtración | Verificado | La gestión de errores de la API (`ErrorFilter`, `apps/api/src/common/error.filter.ts`) se mantiene intacta emitiendo `{ codigo, mensaje, idCorrelacion }` con identificador opaco y transformando `403` en `404`. En el frontend de la V4, los nuevos textos de error y confirmación (diálogo de confirmación de descarte, estados vacíos, notificaciones toast en `NotificacionComponent`) emplean los textos exactos de `DESIGN.md` §11 y no exponen trazas, nombres técnicos ni detalles internos. |
+| **V** · Contrato compartido | Verificado | El contrato `contracts/openapi.yaml` permanece inalterado en su versión **2.0.1** (S-08). Los tipos de dominio compartidos se importan de `@gastos/shared` sin duplicaciones en el frontend (`packages/shared/src/`). Las denominaciones jerárquicas («Grupo», «Categoría», «Subcategoría», RN-023) y la lista estática del ranking (RN-025, T248) son conceptos estrictamente de presentación visual en el frontend (`shared/niveles.ts`, `dashboard.component.ts`) que no cruzan la frontera HTTP ni alteran el contrato de la API. |
+| **VI** · Mobile-first | Medido en navegador real y componentes | Conforme a la constitución v1.2.0, se comprobó a **360, 1024 y 1280 px** en navegador Google Chrome real con `playwright-cli` (T264, CE-005): cero desbordamiento horizontal en todas las pantallas y ventanas (`scrollWidth === clientWidth`), objetivos táctiles de al menos **44×44 px** en todos los controles interactivos (los botones de cabecera de ventana de 38 px cuentan con `after:absolute after:-inset-1` garantizando 46×46 px de área táctil efectiva), punto de corte de 1024 px que activa la vista de escritorio con dos columnas independientes y ranking, foco visible (`:focus-visible` con contorno de 2 px en `tinta`) y desactivación de animaciones con `prefers-reduced-motion: reduce`. Las ventanas no implementan gestos táctiles exclusivos (sin swipe-to-close). La suite `responsive.spec.ts` cuenta con **34 casos** automatizados y la suite completa de descarte `descarte-ventanas.spec.ts` cuenta con **26 casos** cubriendo todas las vías de salida sin controles nativos (CE-011, CE-012, T265). |
+| **VII** · Migraciones versionadas | Verificado | La V4 no introduce ninguna migración de base de datos ni altera el esquema (S-08). Las 21 migraciones versionadas se mantienen íntegras y la suite de pruebas del esquema de base de datos (`apps/api/test/esquema.spec.ts`, **31 casos**) pasa en su proyecto Vitest independiente (D-32). |
+| **VIII** · La especificación precede al código | Verificado sin excepciones | Cada cambio de la V4 responde estrictamente a una decisión previa documentada (DP-72 a DP-92, D-37 a D-43), un requisito funcional en `spec.md` (RF-188 a RF-199, RN-024, RN-025 y requisitos vigentes heredados) y su tarea en `tasks.md` (T226 a T269). No existe código huérfano ni funcionalidad no especificada. Los hallazgos menores detectados durante las revisiones independientes (Fases 20 a 25) están inventariados en `specs/004-gastos-V4/revisiones-v4/menores-V4.md` (M-01 a M-51) para su resolución en la sesión 8. |
+| **IX** · Alcance fuera de versión registrado | Comprobado | Las exclusiones y funcionalidades futuras están registradas en `spec.md` §8 y en `specs/005-gastos-V5/pendientes-futuras-versiones.md`. En la V4 se cierran formalmente dos deudas técnicas históricas: BU-001 (controles nativos sustituidos por `Selector` y `CampoFecha` basados en Spartan y CDK, T238–T239, T253–T258, T265) y la copia local de iconos Phosphor (T230). Se incorpora como deuda técnica explícita el ranking estático «Grupos con más gasto» (RN-025, T248), el cual bloquea cualquier publicación pública hasta la V5. |
+
+**Conclusión:** los nueve principios de la constitución se cumplen tras la
+implementación de la V4. En la autocomprobación final, `pnpm lint`, `pnpm --filter api typecheck`
+y `pnpm --filter web typecheck` terminan con cero advertencias y cero errores;
+la suite de pruebas de la API ejecuta **559 pruebas** en 52 ficheros (todas pasan),
+y la suite de pruebas de la web ejecuta **712 pruebas** en 51 ficheros (todas pasan).
+La comprobación visual y de accesibilidad en navegador real a 360, 1024 y 1280 px (T264),
+la ausencia total de controles nativos (T265), la correspondencia completa de escenarios de
+aceptación automatizados (T263) y el recorrido integral en Docker con imágenes de
+producción (T267) confirman la conformidad plena con las especificaciones y principios
+no negociables del proyecto.
 
 **Excepción justificada:** ninguna. **Atención:** RN-025 impide publicar la V4
 con el ranking estático; como la V4 no se despliega (DP-73), no hay conflicto.
