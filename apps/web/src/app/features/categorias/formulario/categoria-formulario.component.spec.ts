@@ -677,5 +677,35 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(btnCancelar?.textContent?.trim()).toBe('Cancelar');
       expect(btnCrear?.textContent?.trim()).toBe('Crear');
     });
+
+    it('pulsar el botón Crear envía el formulario e invoca crear una sola vez (H-17)', async () => {
+      mockCategoriasService.crear.mockClear();
+      mockCategoriasService.crear.mockResolvedValueOnce([
+        {
+          codCategoria: 99,
+          tipoMovimiento: 'gasto',
+          codPadre: null,
+          nivel: 1,
+          dscCategoria: 'Categoría Única',
+          icono: null,
+          color: null,
+          orden: 1,
+          activo: true,
+          esPropia: true,
+        },
+      ]);
+
+      component.form.controls.dscCategoria.setValue('Categoría Única');
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const btnCrear = el.querySelector('[data-testid="btn-crear"]') as HTMLButtonElement;
+      expect(btnCrear).toBeTruthy();
+
+      btnCrear.click();
+      await fixture.whenStable();
+
+      expect(mockCategoriasService.crear).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -328,6 +328,10 @@ export class CategoriaFormularioComponent implements OnInit, TieneCambiosSinGuar
    * Envía el formulario para crear la rama de categorías (RF-155 a RF-159).
    */
   async guardar(): Promise<void> {
+    if (this.guardando()) {
+      return;
+    }
+
     this.limpiarErrores();
 
     if (this.form.invalid) {
