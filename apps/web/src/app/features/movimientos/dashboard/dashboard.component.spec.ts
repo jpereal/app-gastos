@@ -475,6 +475,41 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();
     });
 
+    it('en vista de escritorio tiene a la vista a la vez los indicadores del año y del mes, los movimientos y el análisis (HU-2 Escenario 8, RF-030, RF-036, RF-189, RF-191)', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      // Indicadores de año y mes visibles
+      expect(el.querySelector('[data-testid="indicador-balance-anio"]')).not.toBeNull();
+      expect(el.querySelector('[data-testid="indicador-balance-mes"]')).not.toBeNull();
+
+      // Paneles de movimientos y análisis visibles simultáneamente sin selector
+      expect(el.querySelector('[data-testid="selector-pestanas-movil"]')).toBeNull();
+      const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
+      const panelAna = el.querySelector('[data-testid="panel-analisis"]');
+      expect(panelMov?.classList.contains('hidden')).toBe(false);
+      expect(panelAna?.classList.contains('hidden')).toBe(false);
+    });
+
+    it('en vista móvil muestra los indicadores del año encima de los del mes y selector para elegir entre movimientos o análisis (HU-2 Escenario 9, RF-036, RF-190)', () => {
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      // Indicadores año encima de mes
+      const indAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
+      const indMes = el.querySelector('[data-testid="indicador-balance-mes"]');
+      expect(indAnio).not.toBeNull();
+      expect(indMes).not.toBeNull();
+      expect(indAnio!.compareDocumentPosition(indMes!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+      // Selector de pestañas para elegir entre movimientos o análisis
+      const selector = el.querySelector('[data-testid="selector-pestanas-movil"]');
+      expect(selector).not.toBeNull();
+      expect(component.pestanaMovil()).toBe('movimientos');
+    });
+
     it('al cruzar de escritorio a móvil tras tener Análisis seleccionado, vuelve a Movimientos (DESIGN.md §13.3)', () => {
       mockEsEscritorio.set(false);
       fixture.detectChanges();

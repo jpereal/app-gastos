@@ -707,4 +707,37 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
       expect(spyCerrar).toHaveBeenCalled();
     });
   });
+
+  describe('6. Ventana de detalle de movimiento (/movimientos/:codPublico)', () => {
+    beforeEach(async () => {
+      await router.navigateByUrl('/movimientos/33333333-3333-3333-3333-333333333333');
+      await fixture.whenStable();
+      responderPeticionesPendientes();
+      await new Promise((r) => setTimeout(r, 50));
+      await fixture.whenStable();
+    });
+
+    it('vía Cerrar: la pantalla principal sigue detrás y al cerrarlo vuelve a ella tal como la dejó (HU-3 Escenario 12, RF-193, RF-194)', async () => {
+      expect(obtenerVentana()).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+
+      await pulsarBotonCerrar();
+
+      expect(router.url).toBe('/movimientos');
+      expect(obtenerVentana()).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    });
+
+    it('vía Atrás: el botón Atrás del navegador cierra el detalle y vuelve a la pantalla principal sin confirmación (HU-3 Escenario 13, RF-194)', async () => {
+      expect(obtenerVentana()).toBeTruthy();
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      await retrocederAtras();
+
+      expect(spyConfirmar).not.toHaveBeenCalled();
+      expect(router.url).toBe('/movimientos');
+      expect(obtenerVentana()).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    });
+  });
 });
