@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
@@ -11,10 +11,20 @@ import {
   CategoriasService,
 } from '../../../core/categorias.service';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { VentanaComponent } from '../../../shared/ventana';
 import { CategoriaFormularioComponent } from './categoria-formulario.component';
 
+@Component({
+  standalone: true,
+  imports: [CategoriaFormularioComponent, VentanaComponent],
+  template: '<app-ventana titulo="Nueva categoría"><app-categoria-formulario /></app-ventana>',
+})
+class HostCategoriaFormularioTestComponent {
+  readonly formulario = viewChild.required(CategoriaFormularioComponent);
+}
+
 describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, §12.11)', () => {
-  let fixture: ComponentFixture<CategoriaFormularioComponent>;
+  let fixture: ComponentFixture<HostCategoriaFormularioTestComponent>;
   let component: CategoriaFormularioComponent;
   let router: Router;
 
@@ -129,7 +139,7 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
-      imports: [CategoriaFormularioComponent],
+      imports: [HostCategoriaFormularioTestComponent, CategoriaFormularioComponent, VentanaComponent],
       providers: [
         provideRouter([]),
         { provide: CategoriasService, useValue: mockCategoriasService },
@@ -138,9 +148,9 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(CategoriaFormularioComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(HostCategoriaFormularioTestComponent);
     fixture.detectChanges();
+    component = fixture.componentInstance.formulario();
   });
 
   afterEach(() => {

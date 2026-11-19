@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -9,8 +9,18 @@ import type { Categoria, CategoriaPropia } from '@gastos/shared';
 
 import { CategoriasService } from '../../core/categorias.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { VentanaComponent } from '../../shared/ventana';
 import { CategoriasComponent } from './categorias.component';
 import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
+
+@Component({
+  standalone: true,
+  imports: [CategoriasComponent, VentanaComponent],
+  template: '<app-ventana titulo="Mis categorías"><app-categorias /></app-ventana>',
+})
+class HostCategoriasTestComponent {
+  readonly categorias = viewChild.required(CategoriasComponent);
+}
 
 const CATEGORIAS_SISTEMA_MOCK: Categoria[] = [
   {
@@ -106,7 +116,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
 ];
 
 describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)', () => {
-  let fixture: ComponentFixture<CategoriasComponent>;
+  let fixture: ComponentFixture<HostCategoriasTestComponent>;
   let component: CategoriasComponent;
   let router: Router;
 
@@ -168,7 +178,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
-      imports: [CategoriasComponent],
+      imports: [HostCategoriasTestComponent, CategoriasComponent, VentanaComponent],
       providers: [
         provideRouter([]),
         { provide: CategoriasService, useValue: mockCategoriasService },
@@ -176,8 +186,9 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CategoriasComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(HostCategoriasTestComponent);
+    fixture.detectChanges();
+    component = fixture.componentInstance.categorias();
     router = TestBed.inject(Router);
     fixture.detectChanges();
   });

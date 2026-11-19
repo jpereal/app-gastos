@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -9,12 +9,22 @@ import type { Moneda, Pais, UsuarioPerfil } from '@gastos/shared';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogosService } from '../../core/catalogos.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
+import { VentanaComponent } from '../../shared/ventana';
 import { PerfilComponent } from './perfil.component';
 import { PerfilService } from './perfil.service';
 
+@Component({
+  standalone: true,
+  imports: [PerfilComponent, VentanaComponent],
+  template: '<app-ventana titulo="Mi perfil"><app-perfil /></app-ventana>',
+})
+class HostPerfilTestComponent {
+  readonly perfil = viewChild.required(PerfilComponent);
+}
+
 describe('PerfilComponent (T096, T097, T098, T099)', () => {
   let component: PerfilComponent;
-  let fixture: ComponentFixture<PerfilComponent>;
+  let fixture: ComponentFixture<HostPerfilTestComponent>;
   let router: Router;
   let perfilServiceMock: {
     obtenerPerfil: ReturnType<typeof vi.fn>;
@@ -67,7 +77,7 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [PerfilComponent],
+      imports: [HostPerfilTestComponent, PerfilComponent, VentanaComponent],
       providers: [
         provideRouter([]),
         { provide: PerfilService, useValue: perfilServiceMock },
@@ -80,9 +90,9 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    fixture = TestBed.createComponent(PerfilComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(HostPerfilTestComponent);
     fixture.detectChanges();
+    component = fixture.componentInstance.perfil();
   });
 
   it('presenta los datos en modo consulta con fecha completa (RF-100, RF-101, H-12)', () => {
@@ -109,8 +119,8 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
 
   it('muestra un único avatar en la sección de identidad sin avatar secundario en cabecera (DESIGN.md §8, §9.4, H-04)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const cabecera = compiled.querySelector('header');
-    // La cabecera no debe contener un avatar circular con la inicial
+    const cabecera = compiled.querySelector('app-perfil header');
+    // La cabecera de perfil no debe contener un avatar circular con la inicial
     expect(cabecera?.querySelector('.rounded-full') ?? null).toBeNull();
 
     // La sección de identidad sí tiene el único avatar

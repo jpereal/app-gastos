@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router, RouterOutlet } from '@angular/router';
@@ -14,6 +14,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { MovimientosStore } from '../movimientos.store';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { SelectorComponent } from '../../../shared/selector/selector.component';
+import { VentanaComponent } from '../../../shared/ventana/ventana.component';
 import {
   FormularioComponent,
   limpiarImporteAlSalir,
@@ -23,10 +24,19 @@ import {
 
 @Component({
   standalone: true,
-  template: '<router-outlet></router-outlet>',
-  imports: [RouterOutlet],
+  template: '<app-ventana titulo="Edición"><router-outlet></router-outlet></app-ventana>',
+  imports: [RouterOutlet, VentanaComponent],
 })
 class HostEdicionComponent {}
+
+@Component({
+  standalone: true,
+  imports: [FormularioComponent, VentanaComponent],
+  template: '<app-ventana titulo="Movimiento"><app-movimiento-formulario /></app-ventana>',
+})
+class HostFormularioComponent {
+  readonly formulario = viewChild.required(FormularioComponent);
+}
 
 @Component({
   standalone: true,
@@ -83,7 +93,7 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
 ];
 
 describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
-  let fixture: ComponentFixture<FormularioComponent>;
+  let fixture: ComponentFixture<HostFormularioComponent>;
   let component: FormularioComponent;
   let router: Router;
 
@@ -143,7 +153,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [FormularioComponent],
+      imports: [HostFormularioComponent, FormularioComponent, VentanaComponent],
       providers: [
         provideRouter([{ path: '**', children: [] }]),
         {
@@ -180,9 +190,9 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(FormularioComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(HostFormularioComponent);
     fixture.detectChanges();
+    component = fixture.componentInstance.formulario();
   });
 
   describe('T074 · Formulario de gasto en modo alta', () => {
@@ -690,7 +700,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   });
 
   describe('T080 · Formulario de gasto en modo detalle (RF-090, RF-097)', () => {
-    let fixtureDetalle: ComponentFixture<FormularioComponent>;
+    let fixtureDetalle: ComponentFixture<HostFormularioComponent>;
     let componentDetalle: FormularioComponent;
     const mockObtenerMovimiento = vi.fn();
     const mockActualizarMovimiento = vi.fn();
@@ -731,7 +741,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [FormularioComponent],
+        imports: [HostFormularioComponent, FormularioComponent, VentanaComponent],
         providers: [
           provideRouter([{ path: '**', children: [] }]),
           {
@@ -785,8 +795,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         ],
       }).compileComponents();
 
-      fixtureDetalle = TestBed.createComponent(FormularioComponent);
-      componentDetalle = fixtureDetalle.componentInstance;
+      fixtureDetalle = TestBed.createComponent(HostFormularioComponent);
+      componentDetalle = fixtureDetalle.componentInstance.formulario();
     });
 
     it('carga por identificador y bloquea todos los campos impidiendo modificaciones accidentales (RF-090)', async () => {
@@ -1040,7 +1050,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     beforeEach(async () => {
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [FormularioComponent],
+        imports: [HostFormularioComponent, FormularioComponent, VentanaComponent],
         providers: [
           provideRouter([{ path: '**', children: [] }]),
           {
@@ -1163,7 +1173,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   });
 
   describe('T204 · Ruta de edición /movimientos/:codPublico/editar (RF-180, RF-136, RF-097)', () => {
-    let fixtureEdicion: ComponentFixture<FormularioComponent>;
+    let fixtureEdicion: ComponentFixture<HostFormularioComponent>;
     let componentEdicion: FormularioComponent;
     const mockObtenerMovimiento = vi.fn();
     const mockActualizarMovimiento = vi.fn();
@@ -1212,7 +1222,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [FormularioComponent],
+        imports: [HostFormularioComponent, FormularioComponent, VentanaComponent],
         providers: [
           provideRouter([{ path: '**', children: [] }]),
           {
@@ -1268,8 +1278,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         ],
       }).compileComponents();
 
-      fixtureEdicion = TestBed.createComponent(FormularioComponent);
-      componentEdicion = fixtureEdicion.componentInstance;
+      fixtureEdicion = TestBed.createComponent(HostFormularioComponent);
+      componentEdicion = fixtureEdicion.componentInstance.formulario();
     };
 
     it('/movimientos/:codPublico/editar abre el formulario directamente en edición (RF-180)', async () => {
@@ -1336,7 +1346,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
   });
 
   describe('T205 · Origen de la edición: detalle, guardar y cancelar (RF-181, RF-091 a RF-093, RF-098, RF-099, T205)', () => {
-    let fixtureEdicion: ComponentFixture<FormularioComponent>;
+    let fixtureEdicion: ComponentFixture<HostFormularioComponent>;
     let componentEdicion: FormularioComponent;
     let routerEdicion: Router;
     const mockObtenerMovimiento = vi.fn();
@@ -1381,7 +1391,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [FormularioComponent],
+        imports: [HostFormularioComponent, FormularioComponent, VentanaComponent],
         providers: [
           provideRouter([{ path: '**', children: [] }]),
           {
@@ -1444,8 +1454,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         } as unknown as ReturnType<Router['getCurrentNavigation']>);
       }
 
-      fixtureEdicion = TestBed.createComponent(FormularioComponent);
-      componentEdicion = fixtureEdicion.componentInstance;
+      fixtureEdicion = TestBed.createComponent(HostFormularioComponent);
+      componentEdicion = fixtureEdicion.componentInstance.formulario();
       fixtureEdicion.detectChanges();
       await fixtureEdicion.whenStable();
       fixtureEdicion.detectChanges();
@@ -1698,7 +1708,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent],
+        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent, VentanaComponent],
         providers: [
           provideRouter([
             { path: 'movimientos', component: DummyDestinoComponent },
@@ -1762,7 +1772,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
       await TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent],
+        imports: [HostEdicionComponent, FormularioComponent, DummyDestinoComponent, VentanaComponent],
         providers: [
           provideRouter([
             { path: 'movimientos', component: DummyDestinoComponent },
