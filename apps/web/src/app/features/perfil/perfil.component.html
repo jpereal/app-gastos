@@ -154,7 +154,7 @@
     </div>
   } @else {
     <!-- Modo edición según DESIGN.md §9.4: la misma ventana cambia a formulario con Cancelar y Guardar cambios en el pie -->
-    <form [formGroup]="form" (ngSubmit)="guardarEdicion()" class="w-full">
+    <form id="form-perfil" [formGroup]="form" (ngSubmit)="guardarEdicion()" class="w-full">
       <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
         <!-- Persona (columna izquierda en escritorio) -->
         <section
@@ -266,8 +266,8 @@
             </div>
           </section>
 
-          <!-- Pie del formulario: Cancelar y Guardar cambios -->
-          <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+          <!-- Pie del formulario en el pie fijo de la ventana: Cancelar y Guardar cambios (H-03) -->
+          <ng-template appVentanaPie>
             <button
               type="button"
               (click)="cancelarEdicion()"
@@ -279,6 +279,8 @@
             @if (hayCambiosPendientes()) {
               <button
                 type="submit"
+                form="form-perfil"
+                (click)="guardarEdicion()"
                 [disabled]="form.invalid || guardando()"
                 class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
                 data-testid="btn-guardar-perfil"
@@ -290,7 +292,7 @@
                 }
               </button>
             }
-          </div>
+          </ng-template>
         </div>
       </div>
     </form>

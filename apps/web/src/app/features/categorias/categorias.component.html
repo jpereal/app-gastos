@@ -397,9 +397,9 @@
     }
   </div>
 
-  <!-- Botón primario en el pie de la ventana (DESIGN.md §8.14) -->
+  <!-- Botón primario en el pie fijo de la ventana (DESIGN.md §8.14, H-03) -->
   @if (!sinCategorias()) {
-    <div class="mt-6 flex justify-end">
+    <ng-template appVentanaPie>
       <button
         type="button"
         (click)="abrirAlta()"
@@ -412,7 +412,7 @@
         </svg>
         <span>Crear categoría personalizada</span>
       </button>
-    </div>
+    </ng-template>
   }
 
   <!-- Modales de acciones sobre categorías -->

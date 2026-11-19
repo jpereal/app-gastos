@@ -11,10 +11,15 @@ import {
   ViewChild,
 } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { NgTemplateOutlet } from '@angular/common';
 
 import { VistaService } from '../../core/ui/vista.service';
 import { ConfirmService } from '../../core/ui/confirm.service';
 import { IconoComponent } from '../iconos';
+import { VentanaPieService } from './ventana-pie.service';
+
+export { VentanaPieDirective } from './ventana-pie.directive';
+export { VentanaPieService } from './ventana-pie.service';
 
 let secuenciaIdVentana = 0;
 
@@ -35,7 +40,7 @@ let secuenciaIdVentana = 0;
 @Component({
   selector: 'app-ventana',
   standalone: true,
-  imports: [CdkTrapFocus, IconoComponent],
+  imports: [CdkTrapFocus, IconoComponent, NgTemplateOutlet],
   template: `
     <!-- Velo de fondo (DESIGN.md §3.1, §8.9: el velo NO cierra la ventana) -->
     <div class="fixed inset-0 z-ventana-velo bg-velo animate-fundido-150" aria-hidden="true"></div>
@@ -112,11 +117,20 @@ let secuenciaIdVentana = 0;
         </div>
 
         <!-- Pie fijo siempre visible (DESIGN.md §8.9: 14x22 px, divisor superior, botones a la derecha) -->
-        <footer
-          class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3"
-        >
-          <ng-content select="[pie]" />
-        </footer>
+        @if (ventanaPieService.plantillaPie(); as tpl) {
+          <footer
+            class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3"
+            data-testid="ventana-pie"
+          >
+            <ng-container *ngTemplateOutlet="tpl" />
+          </footer>
+        } @else {
+          <footer
+            class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3 empty:hidden"
+          >
+            <ng-content select="[pie]" />
+          </footer>
+        }
       </div>
     </div>
   `,
@@ -125,6 +139,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly vistaService = inject(VistaService);
   private readonly confirmService = inject(ConfirmService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  protected readonly ventanaPieService = inject(VentanaPieService);
 
   readonly titulo = input.required<string>();
   readonly marcaTipo = input<{ tipo: 'gasto' | 'ingreso'; texto?: string } | null>(null);
@@ -171,6 +186,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.ventanaPieService.registrarVentanaHost();
     this.capturarFocoPrevio();
     this.bloquearDesplazamientoDetras();
     this.aplicarInertDetras();
@@ -181,6 +197,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.ventanaPieService.desregistrarVentanaHost();
     this.restaurarInertDetras();
     this.restaurarDesplazamientoDetras();
     this.restaurarFocoPrevio();

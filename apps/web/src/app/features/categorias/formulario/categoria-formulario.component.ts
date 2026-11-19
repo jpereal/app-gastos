@@ -36,6 +36,7 @@ import {
   ICONOS_GENERICOS,
 } from '../../../shared/iconos';
 import { CategoriaMadreSelectorComponent } from '../categoria-madre-selector/categoria-madre-selector.component';
+import { VentanaPieDirective } from '../../../shared/ventana';
 
 export interface FormSubcategoriaNieta {
   dscCategoria: FormControl<string>;
@@ -64,7 +65,12 @@ export interface FormCategoria {
 @Component({
   selector: 'app-categoria-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, CategoriaMadreSelectorComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    CategoriaMadreSelectorComponent,
+    VentanaPieDirective,
+  ],
   templateUrl: './categoria-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

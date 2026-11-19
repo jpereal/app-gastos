@@ -40,6 +40,7 @@ import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 import { debeMostrarError } from '../../../shared/validacion';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { MovimientosStore } from '../movimientos.store';
+import { VentanaPieDirective } from '../../../shared/ventana';
 
 /**
  * Expresión regular que admite importes enteros o decimales con coma o punto, hasta 6 decimales.
@@ -168,6 +169,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     CategoriaSelectorComponent,
     CampoFechaComponent,
     IconoComponent,
+    VentanaPieDirective,
   ],
   template: `
     <div class="flex flex-col w-full text-tinta text-body-md antialiased">
@@ -224,6 +226,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
         </div>
       } @else {
         <form
+          id="form-movimiento"
           [formGroup]="form"
           (ngSubmit)="guardar()"
           class="flex flex-col gap-6"
@@ -422,74 +425,80 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
             </div>
           </div>
 
-          <!-- Botones de acción según el modo activo (DESIGN.md §8.8, §9.2) -->
-          @if (modo() === 'consulta') {
-            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
-              <button
-                type="button"
-                (click)="confirmarYEliminar()"
-                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
-                data-testid="btn-eliminar-gasto"
-              >
-                <app-icono nombre="papelera" clase="w-4.5 h-4.5" />
-                <span>{{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}</span>
-              </button>
-              <button
-                type="button"
-                (click)="activarEdicion()"
-                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-                data-testid="btn-activar-edicion"
-              >
-                <app-icono nombre="lapiz" clase="w-4.5 h-4.5" />
-                <span>Editar</span>
-              </button>
-            </div>
-          } @else if (modo() === 'edicion') {
-            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
-              <button
-                type="button"
-                (click)="cancelar()"
-                class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
-                data-testid="btn-cancelar"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                [disabled]="guardando()"
-                [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
-                [class.opacity-50]="!puedeGuardar()"
-                [class.cursor-not-allowed]="!puedeGuardar()"
-                data-testid="btn-guardar-edicion"
-              >
-                {{ guardando() ? 'Guardando...' : 'Guardar' }}
-              </button>
-            </div>
-          } @else {
-            <!-- Modo alta -->
-            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
-              <button
-                type="button"
-                (click)="cancelar()"
-                class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
-                data-testid="btn-cancelar"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                [disabled]="guardando()"
-                [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
-                [class.opacity-50]="!puedeGuardar()"
-                [class.cursor-not-allowed]="!puedeGuardar()"
-                data-testid="btn-guardar-gasto"
-              >
-                {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
-              </button>
-            </div>
-          }
+          <!-- Botones de acción en el pie fijo de la ventana (DESIGN.md §8.9, §9.2, H-03) -->
+          <ng-template appVentanaPie>
+            @if (modo() === 'consulta') {
+              <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  (click)="confirmarYEliminar()"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
+                  data-testid="btn-eliminar-gasto"
+                >
+                  <app-icono nombre="papelera" clase="w-4.5 h-4.5" />
+                  <span>{{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}</span>
+                </button>
+                <button
+                  type="button"
+                  (click)="activarEdicion()"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                  data-testid="btn-activar-edicion"
+                >
+                  <app-icono nombre="lapiz" clase="w-4.5 h-4.5" />
+                  <span>Editar</span>
+                </button>
+              </div>
+            } @else if (modo() === 'edicion') {
+              <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  (click)="cancelar()"
+                  class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                  data-testid="btn-cancelar"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  form="form-movimiento"
+                  (click)="guardar()"
+                  [disabled]="guardando()"
+                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  [class.opacity-50]="!puedeGuardar()"
+                  [class.cursor-not-allowed]="!puedeGuardar()"
+                  data-testid="btn-guardar-edicion"
+                >
+                  {{ guardando() ? 'Guardando...' : 'Guardar' }}
+                </button>
+              </div>
+            } @else {
+              <!-- Modo alta -->
+              <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  (click)="cancelar()"
+                  class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                  data-testid="btn-cancelar"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  form="form-movimiento"
+                  (click)="guardar()"
+                  [disabled]="guardando()"
+                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                  class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  [class.opacity-50]="!puedeGuardar()"
+                  [class.cursor-not-allowed]="!puedeGuardar()"
+                  data-testid="btn-guardar-gasto"
+                >
+                  {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
+                </button>
+              </div>
+            }
+          </ng-template>
         </form>
       }
     </div>

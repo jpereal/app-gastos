@@ -17,6 +17,7 @@ import { BotonComponent } from '../../shared/boton/boton.component';
 import { mensajeDeError } from '../../shared/errores';
 import { obtenerIcono } from '../../shared/iconos';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { VentanaPieDirective } from '../../shared/ventana';
 import { CategoriaEliminarModalComponent } from './modales/categoria-eliminar-modal.component';
 import { CategoriaMoverModalComponent } from './modales/categoria-mover-modal.component';
 import { CategoriaReactivarModalComponent } from './modales/categoria-reactivar-modal.component';
@@ -56,6 +57,7 @@ export interface CategoriaFila {
     CategoriaMoverModalComponent,
     CategoriaEliminarModalComponent,
     CategoriaReactivarModalComponent,
+    VentanaPieDirective,
   ],
   templateUrl: './categorias.component.html',
 })

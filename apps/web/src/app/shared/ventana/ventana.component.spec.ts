@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 
 import { VistaService } from '../../core/ui/vista.service';
 import { ConfirmService } from '../../core/ui/confirm.service';
-import { VentanaComponent } from './ventana.component';
+import { VentanaComponent, VentanaPieDirective } from './ventana.component';
 
 @Component({
   standalone: true,
@@ -318,4 +318,30 @@ describe('VentanaComponent', () => {
     expect(marco.nativeElement.className).toContain('lg:max-w-215');
     expect(marco.nativeElement.className).not.toContain('lg:max-w-190');
   });
+
+  it('teletransporta las acciones de la pantalla al pie fijo de la ventana mediante VentanaPieDirective (DESIGN.md §8.9, H-03)', () => {
+    const fixturePie = TestBed.createComponent(TestHostConDirectivaPieComponent);
+    fixturePie.detectChanges();
+
+    const pie = fixturePie.nativeElement.querySelector('[data-testid="ventana-pie"]');
+    expect(pie).toBeTruthy();
+    const btn = pie.querySelector('#btn-pie-teleportado');
+    expect(btn).toBeTruthy();
+    expect(btn.textContent).toBe('Acción fija');
+  });
 });
+
+@Component({
+  standalone: true,
+  imports: [VentanaComponent, VentanaPieDirective],
+  template: `
+    <app-ventana titulo="Prueba pie directive">
+      <div class="cuerpo">
+        <ng-template appVentanaPie>
+          <button id="btn-pie-teleportado" type="button">Acción fija</button>
+        </ng-template>
+      </div>
+    </app-ventana>
+  `,
+})
+class TestHostConDirectivaPieComponent {}
