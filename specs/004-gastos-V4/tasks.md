@@ -289,7 +289,7 @@ dentro.
   | **HU-3** (P2) | 13. Con el detalle de un movimiento abierto, pulsar Atrás del navegador cierra el detalle y vuelve a la pantalla principal | `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` > «6. Ventana de detalle de movimiento (/movimientos/:codPublico) > vía Atrás: el botón Atrás del navegador cierra el detalle y vuelve a la pantalla principal sin confirmación (HU-3 Escenario 13, RF-194)» | ✅ Pasa |
   | **HU-4** (P2) | 9. En ordenador, pulsar volver arriba tras bajar por la lista lleva al principio de la lista sin mover el resto de la pantalla | `apps/web/src/app/features/movimientos/dashboard/dashboard.component.spec.ts` > «en vista de escritorio, pulsar el botón desplaza el contenedor interno de la lista al principio sin llamar a window.scrollTo (T252, RF-178, RF-191)» | ✅ Pasa |
   | **HU-5** (P3) | 8. Al cambiar nombre en el perfil, cerrar sin guardar pregunta si descartar el cambio | `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` > «4. Ventana de perfil (/perfil) > vía Cerrar: en modo edición con cambios pide confirmación («Seguir editando» vs «Descartar»)» y «vía Escape» y «vía Atrás» | ✅ Pasa |
-  | **HU-6** (P2) | 12. En «Mis categorías», elegir crear categoría muestra el formulario en la misma ventana y volver regresa a la lista sin cerrarla | `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` > «3. Ventana de alta de categoría (/categorias/nueva) > vía Volver (flecha de volver a Mis categorías)»; `app.routes.spec.ts` > «en categorias/nueva el control de volver navega a /categorias (RF-198)»; `categorias.component.spec.ts` > «navega a /movimientos al pulsar Volver y a /categorias/nueva al pulsar Crear categoría personalizada» | ✅ Pasa |
+  | **HU-6** (P2) | 12. En «Mis categorías», elegir crear categoría muestra el formulario en la misma ventana y volver regresa a la lista sin cerrarla | `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` > «3. Ventana de alta de categoría (/categorias/nueva) > vía Volver (RF-198): con cambios pide confirmación («Seguir editando» vs «Descartar»)» y «sin cambios navega con cerrar y con volver sin preguntar»; `app.routes.spec.ts` > «en categorias/nueva el control de volver navega a /categorias (RF-198)» | ✅ Pasa |
 
 - [ ] **T264** [P] · CE-005 en navegador real
   `apps/web/` · Req: CE-005, Principio VI · Dep: T261
@@ -302,7 +302,7 @@ dentro.
   - **Objetivos táctiles (>= 44 × 44 px):** Comprobados en todos los elementos interactivos primarios y secundarios (botones de acción, enlaces, campos de formulario, botones FAB de alta y volver arriba, avatar de cuenta y elementos de menú). Los botones de cabecera de `Ventana` (cerrar y volver), diseñados visualmente en 38 px (`size-9.5`, `DESIGN.md` §8.9), disponen del pseudo-elemento `after:absolute after:-inset-1` que garantiza un área táctil efectiva de 46 × 46 px (>= 44 px). Los campos de texto e inputs interactivos operan dentro del contenedor `FormField` de 48 px (`h-12`). La suite `responsive.spec.ts` (34 pruebas) verifica adicionalmente estas dimensiones a nivel de componente.
   - **Punto de corte 1024 px (vista de escritorio):** A 1024 px y 1280 px la pantalla principal muestra directamente la vista de escritorio con dos columnas simultáneas (`panel-movimientos` y `panel-analisis`) sin selector móvil, y la sección de ranking «Grupos con más gasto» visible junto a los indicadores anuales. A 360 px, el selector móvil Movimientos · Análisis está presente, mostrando únicamente el panel activo y sin la sección de ranking fija.
   - **Recorrido con teclado y foco visible:** Comprobado mediante navegación secuencial con `Tab`, `Shift+Tab`, flechas y `Escape`. `:focus-visible` aplica contorno sólido de 2 px en `tinta` (`#0E3F4A`) con separación de 2 px (`DESIGN.md` §8.21). Las ventanas modales retienen el foco mediante el CDK FocusTrap y `Escape` cierra la ventana volviendo a `/movimientos`.
-  - **Movimiento reducido:** Emulado mediante `prefers-reduced-motion: reduce`. Las animaciones y transiciones se desactivan globalmente (`transition-duration: 0.001ms !important`, `animation-duration: 0.001ms !important` y `scroll-behavior: auto` en `styles.css`).
+  - **Movimiento reducido:** Emulado mediante `prefers-reduced-motion: reduce`. Las animaciones y transiciones se desactivan globalmente (`transition-duration: 0.01ms !important`, `animation-duration: 0.01ms !important` y `scroll-behavior: auto` en `styles.css`).
   - **Limitaciones del método:** Medición realizada en Google Chrome de escritorio sobre Windows con emulación de viewport, sin dispositivo físico táctil ni teclado en pantalla nativo de Android/iOS.
 
 - [ ] **T265** [P] · CE-011 y CE-012
@@ -327,16 +327,27 @@ dentro.
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta
 
   **Constancia de auditoría final de diseño con web-design-guidelines (2026-11-19):**
-  - **Alcance y método:** Auditoría completa de reglas de *Web Interface Guidelines* (`web-design-guidelines`) sobre la aplicación terminada en ejecución local, contrastada con los requisitos de accesibilidad y diseño de `DESIGN.md` §10 y las excepciones formales de `DESIGN.md` §10.5.
+  - **Alcance y método:** Auditoría completa de reglas de *Web Interface Guidelines* (`web-design-guidelines`) sobre la aplicación terminada en ejecución local (`http://localhost:4200`), contrastada con los requisitos de accesibilidad y diseño de `DESIGN.md` §10 y las excepciones formales de `DESIGN.md` §10.5.
+  - **Reglas de las guías auditadas:**
+    1. *Animaciones y transiciones:* Evitar `transition-all` por sobrecoste de layout/repintado; animar únicamente propiedades específicas (`transition-colors`, `transition-opacity`, `transition-transform`); desactivar o acelerar animaciones bajo `prefers-reduced-motion: reduce`.
+    2. *Tipografía y microcopia:* Uso del carácter de elipsis tipográfica (`…`, U+2026) en lugar de tres puntos seguidos (`...`); capitalización estándar en castellano (§2.3); ausencia de jerga técnica en mensajes.
+    3. *Objetivos táctiles y layout móvil:* Dimensiones mínimas de 44 × 44 px en controles interactivos primarios y secundarios; prevención de desbordamiento horizontal en viewport de 360 px.
+    4. *Accesibilidad de controles y formularios:* Foco visible distinguible (`:focus-visible` con contorno de 2 px en `tinta`); trampas de foco en diálogos y ventanas modales; atributos accesibles (`aria-label`, `aria-hidden`, `autocomplete`, `type`).
+    5. *Valores de diseño consistentes:* Adherencia estricta a tokens de diseño nombrados de `DESIGN.md` §14, evitando valores arbitrarios en clases utilitarias.
   - **Reglas no adoptadas de §10.5 (descartadas formalmente):**
     - *Title case en botones y encabezados:* descartada en favor de capitalización estándar en castellano (§2.3).
     - *Reflejar filtros, búsqueda y pestañas en URL:* descartada por decisiones de producto RF-066 y RF-190.
     - *Aviso del navegador antes de cerrar pestaña (`beforeunload`):* descartada por quedar fuera de alcance (§8 de `spec.md`).
     - *Virtualización de listas:* descartada debido a paginación por bloques de 20 (RF-052) y bajo volumen de datos (S-03).
     - *Marcadores de campo terminados en puntos suspensivos:* descartada en favor de ejemplos e instrucciones claras.
-  - **Estado de los hallazgos:**
-    - Cero hallazgos bloqueantes o pendientes antes de siguiente fase.
-    - Los 51 hallazgos menores identificados en las revisiones independientes de las Fases 20 a 25 (incluyendo jerarquía de títulos H-02, atributos ARIA, trazados SVG y micro-ajustes visuales) se encuentran debidamente registrados en `specs/004-gastos-V4/revisiones-v4/menores-V4.md` (M-01 a M-51), listos para su resolución integral en la sesión de menores (Sesión 8).
+  - **Resultado de la auditoría y destino de los hallazgos:**
+    - Cero hallazgos bloqueantes o pendientes antes del cierre de fase.
+    - Hallazgos conformes en la construcción: foco visible implementado (T234), área táctil ampliada en botones de 38 px mediante `after:absolute after:-inset-1` (T240, T264), `prefers-reduced-motion` global (T226, T264) y 0 controles nativos (T265).
+    - Hallazgos detectados en la auditoría y registrados en `menores-V4.md` para su corrección integral en la Sesión 8 (sesión de menores):
+      - **M-55:** Presencia de la clase utilitaria `transition-all` en modales y componentes (`cambio-password-modal`, `categorias`, `categoria-formulario`, modales secundarios de categoría, `buscador`, `formulario`); se sustituirá por transiciones acotadas (`transition-colors`, `transition-opacity`, `transition-transform`).
+      - **M-56:** Estados de carga con tres puntos ASCII (`...`) en vez de elipsis (`…`): «Cargando...» en lista y «Guardando...» en modal de contraseña (ampliación de M-40).
+      - **M-52:** Valores arbitrarios de dimensiones (`max-w-[340px]`, `sm:max-w-[380px]`, `max-w-[400px]`, `max-h-[90vh]`) y escala activa (`active:scale-[0.98]`) en modales y botones de categorías/perfil.
+      - **M-01 a M-51:** Los 51 hallazgos menores identificados en las revisiones de las Fases 20 a 25.
 
 - [ ] **T267** [P] · Recorrido en la composición completa
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T262
