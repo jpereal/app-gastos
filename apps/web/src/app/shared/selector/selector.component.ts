@@ -99,7 +99,9 @@ export interface OpcionSelector<T = number | string | null> {
           <span brnSelectValue class="truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
           <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
-        <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
+        @if (!modoConsulta()) {
+          <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
+        }
       </button>
 
       <!-- Ancho sincronizado con el disparador mediante variable CSS de Spartan Brain -->
@@ -146,6 +148,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   readonly ariaDescribedby = input<string | null>(null);
   readonly tieneError = input<boolean>(false);
   readonly estaDeshabilitado = input<boolean>(false);
+  readonly modoConsulta = input<boolean>(false);
   readonly anchoCompleto = input<boolean>(true);
   readonly clase = input<string>('');
   readonly valor = input<T | null | undefined>(undefined);
@@ -155,7 +158,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
 
   protected readonly deshabilitado = computed(
-    () => this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
+    () => this.modoConsulta() || this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
   );
 
   private onChange: (valor: T | null) => void = () => {};
@@ -186,6 +189,15 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   }
 
   readonly clasesTrigger = computed(() => {
+    if (this.modoConsulta()) {
+      const base = [
+        'flex items-center justify-between w-full h-11 px-3 rounded-md',
+        'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
+      ].join(' ');
+      const extra = this.clase().trim();
+      return extra ? `${base} ${extra}` : base;
+    }
+
     const base = [
       'flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',

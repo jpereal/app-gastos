@@ -18,6 +18,7 @@ const tecla = (key: string, keyCode: number) =>
       [opciones]="opciones"
       [marcador]="'Selecciona un grupo'"
       [estaDeshabilitado]="deshabilitado()"
+      [modoConsulta]="modoConsulta()"
       idCampo="sel-grupo"
     />
   `,
@@ -25,6 +26,7 @@ const tecla = (key: string, keyCode: number) =>
 class HostSelectorComponent {
   readonly control = new FormControl<number | null>(null);
   readonly deshabilitado = signal(false);
+  readonly modoConsulta = signal(false);
   readonly opciones: OpcionSelector<number | null>[] = [
     { valor: 10000, etiqueta: 'Hogar' },
     { valor: 20000, etiqueta: 'Alimentación' },
@@ -258,6 +260,21 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(valEl?.textContent?.trim()).toBe('Alimentación');
     expect(valEl?.hasAttribute('data-hidden')).toBe(false);
     expect(placeholderEl?.hasAttribute('data-hidden')).toBe(true);
+  });
+
+  it('aplica fondo lienzo, borde transparente y sin opacidad reducida en modo consulta (DESIGN.md §8.12, H-16)', async () => {
+    fixture.componentInstance.modoConsulta.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const trigger = element.querySelector('button[brnSelectTrigger]') as HTMLButtonElement;
+    expect(trigger).toBeTruthy();
+    expect(trigger.className).toContain('bg-lienzo');
+    expect(trigger.className).toContain('border-transparent');
+    expect(trigger.className).toContain('pointer-events-none');
+    expect(trigger.className).not.toContain('disabled:opacity-50');
+    const icono = trigger.querySelector('app-icono[nombre="desplegar"]');
+    expect(icono).toBeNull();
   });
 });
 

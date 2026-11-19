@@ -114,10 +114,12 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         >
           {{ textoMostrar() }}
         </span>
-        <app-icono
-          nombre="fecha"
-          clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none"
-        />
+        @if (!modoConsulta()) {
+          <app-icono
+            nombre="fecha"
+            clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none"
+          />
+        }
       </button>
 
       <div
@@ -214,6 +216,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
   readonly ariaDescribedby = input<string | null>(null);
   readonly tieneError = input<boolean>(false);
   readonly estaDeshabilitado = input<boolean>(false);
+  readonly modoConsulta = input<boolean>(false);
   readonly anchoCompleto = input<boolean>(true);
   readonly clase = input<string>('');
 
@@ -221,7 +224,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
   private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
 
   protected readonly deshabilitado = computed(
-    () => this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
+    () => this.modoConsulta() || this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
   );
 
   protected readonly fechaDate = computed(() => isoAFechaLocal(this.valor()) ?? undefined);
@@ -243,6 +246,15 @@ export class CampoFechaComponent implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   readonly clasesTrigger = computed(() => {
+    if (this.modoConsulta()) {
+      const base = [
+        'flex items-center justify-between w-full h-11 px-3 rounded-md',
+        'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
+      ].join(' ');
+      const extra = this.clase().trim();
+      return extra ? `${base} ${extra}` : base;
+    }
+
     const base = [
       'flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',

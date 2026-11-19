@@ -17,16 +17,12 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 import type { Categoria, TipoMovimiento } from '@gastos/shared';
 
 import { CatalogosService } from '../../../core/catalogos.service';
 import { CategoriasService } from '../../../core/categorias.service';
-import {
-  filtrarCategoriasPorPadre,
-  obtenerIcono,
-} from '../../../shared/iconos';
+import { filtrarCategoriasPorPadre } from '../../../shared/iconos';
 import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
 import {
   OpcionSelector,
@@ -79,7 +75,7 @@ import {
           [formControl]="controlN1"
           [marcador]="marcadorN1()"
           [estaDeshabilitado]="estaDeshabilitadoN1()"
-          [clase]="soloConsulta() ? 'bg-lienzo border-transparent' : ''"
+          [modoConsulta]="soloConsulta()"
           ariaLabel="Grupo"
           data-testid="select-categoria-n1"
         />
@@ -117,7 +113,7 @@ import {
             [formControl]="controlN2"
             [marcador]="marcadorN2()"
             [estaDeshabilitado]="estaDeshabilitadoN2()"
-            [clase]="soloConsulta() ? 'bg-lienzo border-transparent' : ''"
+            [modoConsulta]="soloConsulta()"
             ariaLabel="Categoría"
             data-testid="select-categoria-n2"
           />
@@ -156,7 +152,7 @@ import {
             [formControl]="controlN3"
             [marcador]="marcadorN3()"
             [estaDeshabilitado]="estaDeshabilitadoN3()"
-            [clase]="soloConsulta() ? 'bg-lienzo border-transparent' : ''"
+            [modoConsulta]="soloConsulta()"
             ariaLabel="Subcategoría"
             data-testid="select-categoria-n3"
           />
@@ -169,7 +165,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
   readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
   private readonly categoriasService = inject(CategoriasService, { optional: true });
   private readonly catalogosService = inject(CatalogosService, { optional: true });
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly estaDeshabilitadoPorEntrada = input<boolean>(false, { alias: 'deshabilitado' });
@@ -271,13 +266,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
       }
     }
     return activas;
-  });
-
-  readonly codIconoN1 = computed<number | null>(() => {
-    const cod = this.codN1();
-    if (!cod) return null;
-    const cat = this.todasLasCategorias().find((c) => c.codCategoria === cod);
-    return cat?.codIcono ?? null;
   });
 
   // Categorías de segundo nivel (nivel === 2, codPadre === codN1) filtradas por tipo
@@ -470,11 +458,6 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     this.onTouched();
     this.onChange(valor);
     this.alSeleccionar.emit(valor);
-  }
-
-  sanitizarSvg(codIcono?: number | null): SafeHtml {
-    const icono = obtenerIcono(codIcono);
-    return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
   }
 
   private resolverJerarquia(valor: number, todas: readonly Categoria[]): void {

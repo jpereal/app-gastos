@@ -300,4 +300,20 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
 
     expect(fixture.componentInstance.control.touched).toBe(true);
   });
+
+  it('aplica fondo lienzo, borde transparente y sin opacidad reducida en modo consulta (DESIGN.md §8.12, H-16)', async () => {
+    const fixtureConsulta = TestBed.createComponent(CampoFechaComponent);
+    fixtureConsulta.componentRef.setInput('modoConsulta', true);
+    fixtureConsulta.detectChanges();
+    await fixtureConsulta.whenStable();
+
+    const trigger = fixtureConsulta.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(trigger).toBeTruthy();
+    expect(trigger.className).toContain('bg-lienzo');
+    expect(trigger.className).toContain('border-transparent');
+    expect(trigger.className).toContain('pointer-events-none');
+    expect(trigger.className).not.toContain('disabled:opacity-50');
+    const icono = trigger.querySelector('app-icono[nombre="fecha"]');
+    expect(icono).toBeNull();
+  });
 });

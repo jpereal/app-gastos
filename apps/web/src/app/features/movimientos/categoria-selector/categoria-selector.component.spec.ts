@@ -264,13 +264,6 @@ describe('CategoriaSelectorComponent (T073, T143, T254, RF-071, RF-072, RF-073, 
     expect(component.estaDeshabilitadoN1()).toBe(true);
   });
 
-  it('actualiza el icono asociado al nivel 1 al seleccionar una categoría principal', () => {
-    component.alCambiarNivel1(10000); // Hogar tiene codIcono = 1
-    fixture.detectChanges();
-
-    expect(component.codIconoN1()).toBe(1);
-  });
-
   it('conserva la selección manual si las categorías se actualizan después (M-39)', () => {
     fixture.componentRef.setInput('activa', false);
     component.writeValue(20000);
