@@ -456,6 +456,14 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
       const el = fixture.nativeElement as HTMLElement;
       const selectorPais = el.querySelector('app-selector[data-testid="select-pais"]');
       expect(selectorPais).toBeTruthy();
+
+      const labelPais = el.querySelector('label[for="perfil-select-pais"]');
+      expect(labelPais).toBeTruthy();
+      expect(labelPais?.textContent?.trim()).toBe('País');
+
+      const triggerBtn = el.querySelector('#perfil-select-pais');
+      expect(triggerBtn).toBeTruthy();
+      expect(triggerBtn?.tagName.toLowerCase()).toBe('button');
     });
   });
 });

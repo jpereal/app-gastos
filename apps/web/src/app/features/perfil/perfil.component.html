@@ -236,10 +236,13 @@
               [mensajeError]="mostrarError(form.controls.codPais) ? 'El país es obligatorio' : null"
             >
               <app-selector
-                id="perfil-select-pais"
+                idCampo="perfil-select-pais"
                 formControlName="codPais"
                 [opciones]="opcionesPaises()"
                 marcador="Selecciona un país"
+                ariaLabel="País"
+                [ariaDescribedby]="mostrarError(form.controls.codPais) ? 'perfil-select-pais-error' : null"
+                [tieneError]="mostrarError(form.controls.codPais)"
                 data-testid="select-pais"
               />
             </app-form-field>
