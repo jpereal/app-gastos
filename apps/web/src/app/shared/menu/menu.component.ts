@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  OnDestroy,
   computed,
   effect,
   inject,
@@ -11,11 +12,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
   ConnectedOverlayPositionChange,
   ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
   Overlay,
   ScrollStrategy,
 } from '@angular/cdk/overlay';
@@ -78,6 +82,7 @@ export interface OpcionMenu {
         [cdkConnectedOverlayPositions]="posicionesOverlay()"
         [cdkConnectedOverlayScrollStrategy]="estrategiaDesplazamiento"
         [cdkConnectedOverlayPush]="true"
+        (attach)="alAbrirOverlay()"
         (overlayOutsideClick)="alHacerClickFuera($event)"
         (positionChange)="alCambiarPosicion($event)"
         (detach)="alCerrarOverlay()"
@@ -129,11 +134,19 @@ export interface OpcionMenu {
     </div>
   `,
 })
-export class MenuComponent implements AfterViewInit {
+export class MenuComponent implements AfterViewInit, OnDestroy {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly overlay = inject(Overlay);
+  private readonly scrollDispatcher = inject(ScrollDispatcher);
 
+  readonly directivaOverlay = viewChild(CdkConnectedOverlay);
   readonly panelMenu = viewChild<ElementRef<HTMLElement>>('panelMenu');
+
+  private suscripcionScroll: Subscription | null = null;
+  private contenedorScrollActivo: HTMLElement | null = null;
+  private readonly alHacerScrollContenedor = () => {
+    this.comprobarDisparadorVisible();
+  };
 
   readonly opciones = input<readonly OpcionMenu[]>([]);
   readonly iconoTrigger = input<string>('mas-acciones');
@@ -186,6 +199,12 @@ export class MenuComponent implements AfterViewInit {
     this.sincronizarAtributosTrigger(this.abierto());
   }
 
+  ngOnDestroy(): void {
+    this.suscripcionScroll?.unsubscribe();
+    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
+    this.contenedorScrollActivo = null;
+  }
+
   alternar(evento?: MouseEvent): void {
     if (evento) {
       evento.stopPropagation();
@@ -208,16 +227,42 @@ export class MenuComponent implements AfterViewInit {
     this.abierto.set(true);
     this.sincronizarAtributosTrigger(true);
     this.indiceActivo.set(0);
+
+    this.suscripcionScroll?.unsubscribe();
+    this.suscripcionScroll = this.scrollDispatcher.scrolled(0).subscribe(() => {
+      this.comprobarDisparadorVisible();
+    });
+
+    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
+    this.contenedorScrollActivo = this.obtenerContenedorScroll();
+    this.contenedorScrollActivo?.addEventListener('scroll', this.alHacerScrollContenedor, { passive: true });
+
     setTimeout(() => {
       this.enfocarOpcion(0);
     }, 0);
   }
 
   cerrar(devolverFoco = true): void {
+    this.suscripcionScroll?.unsubscribe();
+    this.suscripcionScroll = null;
+    this.contenedorScrollActivo?.removeEventListener('scroll', this.alHacerScrollContenedor);
+    this.contenedorScrollActivo = null;
     this.abierto.set(false);
     this.sincronizarAtributosTrigger(false);
     if (devolverFoco && this.elementoDisparador) {
       this.elementoDisparador.focus();
+    }
+  }
+
+  alAbrirOverlay(): void {
+    if (this.elementoDisparador) {
+      const scrollables = this.scrollDispatcher.getAncestorScrollContainers(this.elementoDisparador);
+      const strategy = this.directivaOverlay()?.overlayRef?.getConfig().positionStrategy as
+        | FlexibleConnectedPositionStrategy
+        | undefined;
+      if (strategy && typeof strategy.withScrollableContainers === 'function') {
+        strategy.withScrollableContainers(scrollables);
+      }
     }
   }
 
@@ -230,7 +275,58 @@ export class MenuComponent implements AfterViewInit {
   alCambiarPosicion(cambio: ConnectedOverlayPositionChange): void {
     if (cambio.scrollableViewProperties?.isOriginOutsideView) {
       this.cerrar(false);
+      return;
     }
+    this.comprobarDisparadorVisible();
+  }
+
+  private comprobarDisparadorVisible(): void {
+    if (!this.abierto() || !this.elementoDisparador) return;
+    const contenedor = this.obtenerContenedorScroll();
+    if (contenedor) {
+      const contRect = contenedor.getBoundingClientRect();
+      const trigRect = this.elementoDisparador.getBoundingClientRect();
+      if (contRect.height > 0 && trigRect.height > 0) {
+        if (trigRect.bottom < contRect.top || trigRect.top > contRect.bottom) {
+          this.cerrar(false);
+          return;
+        }
+      } else {
+        const alturaCont = contenedor.clientHeight || parseInt(contenedor.style.height, 10) || 0;
+        if (alturaCont > 0) {
+          const offTop = this.elementoDisparador.offsetTop;
+          if (contenedor.scrollTop > offTop + 100 || offTop > contenedor.scrollTop + alturaCont) {
+            this.cerrar(false);
+            return;
+          }
+        }
+      }
+    } else if (typeof window !== 'undefined') {
+      const trigRect = this.elementoDisparador.getBoundingClientRect();
+      if (trigRect.height > 0 && (trigRect.bottom < 0 || trigRect.top > window.innerHeight)) {
+        this.cerrar(false);
+      }
+    }
+  }
+
+  private obtenerContenedorScroll(): HTMLElement | null {
+    if (!this.elementoDisparador) return null;
+    let actual = this.elementoDisparador.parentElement;
+    while (actual && actual !== document.body) {
+      if (
+        actual.hasAttribute('cdkscrollable') ||
+        actual.hasAttribute('cdk-scrollable') ||
+        actual.getAttribute('data-testid') === 'contenedor-scroll-lista'
+      ) {
+        return actual;
+      }
+      const style = window.getComputedStyle(actual);
+      if (/(auto|scroll)/.test(style.overflowY + style.overflow)) {
+        return actual;
+      }
+      actual = actual.parentElement;
+    }
+    return null;
   }
 
   alHacerClickFuera(evento: MouseEvent): void {

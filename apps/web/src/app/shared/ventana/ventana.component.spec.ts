@@ -62,6 +62,7 @@ describe('VentanaComponent', () => {
   let esEscritorioSignal: ReturnType<typeof signal<boolean>>;
 
   beforeEach(async () => {
+    document.body.style.overflow = '';
     esEscritorioSignal = signal<boolean>(false);
 
     await TestBed.configureTestingModule({

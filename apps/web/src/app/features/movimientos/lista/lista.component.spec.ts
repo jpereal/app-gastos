@@ -1046,5 +1046,51 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(contenedor).toBeTruthy();
       expect(contenedor.hasAttribute('cdkscrollable') || contenedor.hasAttribute('cdk-scrollable')).toBe(true);
     });
+
+    it('cierra el menú cuando el disparador sale del contenedor al desplazar la lista (H-22, T251)', async () => {
+      const contenedor = fixture.nativeElement.querySelector(
+        '[data-testid="contenedor-scroll-lista"]',
+      ) as HTMLElement;
+      expect(contenedor).toBeTruthy();
+      contenedor.style.height = '200px';
+
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnAcciones).toBeTruthy();
+
+      btnAcciones.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.menuAbiertoCodPublico()).toBe(MOVIMIENTOS_PRUEBA[0].codPublico);
+      expect(document.querySelector('[data-testid="menu-acciones-desplegable"]')).toBeTruthy();
+
+      // Simular que el disparador se ha desplazado fuera del contenedor
+      vi.spyOn(contenedor, 'getBoundingClientRect').mockReturnValue({
+        top: 600,
+        bottom: 800,
+        height: 200,
+        left: 0,
+        right: 500,
+        width: 500,
+      } as DOMRect);
+
+      vi.spyOn(btnAcciones, 'getBoundingClientRect').mockReturnValue({
+        top: 850,
+        bottom: 894,
+        height: 44,
+        left: 450,
+        right: 494,
+        width: 44,
+      } as DOMRect);
+
+      contenedor.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.menuAbiertoCodPublico()).toBeNull();
+      expect(document.querySelector('[data-testid="menu-acciones-desplegable"]')).toBeNull();
+    });
   });
 });
