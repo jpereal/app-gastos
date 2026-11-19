@@ -94,7 +94,7 @@
                 <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
                   Del sistema
                 </h2>
-                <div class="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                <div class="grid grid-cols-6 lg:grid-cols-8 gap-2">
                   @for (icono of iconosDelSistema; track icono.codIcono) {
                     <button
                       type="button"
@@ -109,7 +109,7 @@
                       [attr.data-testid]="'btn-icono-' + icono.codIcono"
                     >
                       <svg
-                        class="w-5 h-5 fill-current"
+                        class="w-4.5 h-4.5 fill-current"
                         viewBox="0 0 256 256"
                         [innerHTML]="obtenerSvgIcono(icono.paths)"
                       ></svg>
@@ -124,7 +124,7 @@
                 <h2 class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
                   Genéricos
                 </h2>
-                <div class="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                <div class="grid grid-cols-6 lg:grid-cols-8 gap-2">
                   @for (icono of iconosGenericos; track icono.codIcono) {
                     <button
                       type="button"
@@ -139,7 +139,7 @@
                       [attr.data-testid]="'btn-icono-' + icono.codIcono"
                     >
                       <svg
-                        class="w-5 h-5 fill-current"
+                        class="w-4.5 h-4.5 fill-current"
                         viewBox="0 0 256 256"
                         [innerHTML]="obtenerSvgIcono(icono.paths)"
                       ></svg>

@@ -701,6 +701,15 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
       expect(botonGasto?.classList.contains('bg-tinta')).toBe(true);
     });
 
+    it('la rejilla de iconos tiene 6 columnas en móvil y 8 en escritorio con iconos de 18px según DESIGN.md §8.14 (M-39)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const rejillas = el.querySelectorAll('.grid.grid-cols-6.lg\\:grid-cols-8');
+      expect(rejillas.length).toBe(2);
+      const primerIcono = el.querySelector('[data-testid="btn-icono-1"] svg');
+      expect(primerIcono?.classList.contains('w-4.5')).toBe(true);
+      expect(primerIcono?.classList.contains('h-4.5')).toBe(true);
+    });
+
     it('pulsar el botón Crear envía el formulario e invoca crear una sola vez (H-17)', async () => {
       mockCategoriasService.crear.mockClear();
       mockCategoriasService.crear.mockResolvedValueOnce([
