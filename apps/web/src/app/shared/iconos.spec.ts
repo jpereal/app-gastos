@@ -107,15 +107,17 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
     }
   });
 
-  it('los alias en inglés de Phosphor resuelven correctamente al icono en castellano', () => {
-    expect(obtenerIconoInterfaz('copy')).toBe(ICONOS_INTERFAZ['duplicar']);
-    expect(obtenerIconoInterfaz('caret-down')).toBe(ICONOS_INTERFAZ['desplegar']);
-    expect(obtenerIconoInterfaz('caret-left')).toBe(ICONOS_INTERFAZ['anterior']);
-    expect(obtenerIconoInterfaz('caret-right')).toBe(ICONOS_INTERFAZ['ir-a']);
-    expect(obtenerIconoInterfaz('check')).toBe(ICONOS_INTERFAZ['opcion-elegida']);
-    expect(obtenerIconoInterfaz('calendar')).toBe(ICONOS_INTERFAZ['fecha']);
-    expect(obtenerIconoInterfaz('user')).toBe(ICONOS_INTERFAZ['perfil']);
-    expect(obtenerIconoInterfaz('dots-three-vertical')).toBe(ICONOS_INTERFAZ['mas-acciones']);
+  it('obtenerIconoInterfaz solo resuelve claves canónicas en castellano y devuelve null ante nombres desconocidos o en inglés (M-01, M-33)', () => {
+    expect(obtenerIconoInterfaz('duplicar')).toBe(ICONOS_INTERFAZ['duplicar']);
+    expect(obtenerIconoInterfaz('desplegar')).toBe(ICONOS_INTERFAZ['desplegar']);
+    expect(obtenerIconoInterfaz('anterior')).toBe(ICONOS_INTERFAZ['anterior']);
+    expect(obtenerIconoInterfaz('ingreso')).toBe(ICONOS_INTERFAZ['ingreso']);
+    expect(obtenerIconoInterfaz('gasto')).toBe(ICONOS_INTERFAZ['gasto']);
+
+    expect(obtenerIconoInterfaz('copy')).toBeNull();
+    expect(obtenerIconoInterfaz('caret-down')).toBeNull();
+    expect(obtenerIconoInterfaz('arrow-down-left')).toBeNull();
+    expect(obtenerIconoInterfaz('icono-inexistente')).toBeNull();
   });
 
   it('IconoComponent pinta iconos con relleno (fill="currentColor") y viewBox 256x256 (D-37)', async () => {

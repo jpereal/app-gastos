@@ -385,40 +385,11 @@ export function obtenerIcono(codIcono?: number | null): IconoCategoria {
 export const obtenerIconoCategoria = obtenerIcono;
 
 /**
- * Alias de nombres en inglés / nombres originales de Phosphor para compatibilidad robusta.
- */
-export const ALIAS_ICONOS_INTERFAZ: Readonly<Record<string, string>> = {
-  'copy': 'duplicar',
-  'caret-down': 'desplegar',
-  'caret-right': 'ir-a',
-  'caret-left': 'anterior',
-  'check': 'opcion-elegida',
-  'calendar': 'fecha',
-  'user': 'perfil',
-  'tree-structure': 'mis-categorias',
-  'sign-out': 'cerrar-sesion',
-  'dots-three-vertical': 'mas-acciones',
-  'pencil-simple': 'editar',
-  'trash': 'eliminar',
-  'plus': 'anadir',
-  'x': 'cerrar',
-  'arrow-left': 'volver',
-  'arrow-up': 'volver-arriba',
-  'arrow-down-left': 'ingreso',
-  'arrow-up-right': 'gasto',
-  'sliders-horizontal': 'filtros',
-  'magnifying-glass': 'buscar',
-  'key': 'cambiar-password',
-  'chart-bar': 'grafico',
-  'lock-simple': 'datos-privados',
-};
-
-/**
- * Obtiene un icono de interfaz por su nombre semántico o nombre de Phosphor (DESIGN.md §12.2).
+ * Obtiene un icono de interfaz por su clave canónica en castellano según DESIGN.md §12.2 (M-01, M-33).
+ * Retorna null si la clave no existe en ICONOS_INTERFAZ para evitar alias opacos en inglés.
  */
 export function obtenerIconoInterfaz(nombre: string): IconoInterfaz | null {
-  const clave = ALIAS_ICONOS_INTERFAZ[nombre] ?? nombre;
-  return ICONOS_INTERFAZ[clave] ?? null;
+  return ICONOS_INTERFAZ[nombre] ?? null;
 }
 
 /**

@@ -25,12 +25,12 @@ export type TipoChip = 'gasto' | 'ingreso' | null;
     >
       @if (tipo() === 'ingreso') {
         <app-icono
-          nombre="arrow-down-left"
+          nombre="ingreso"
           [clase]="'w-3.5 h-3.5 shrink-0 transition-colors ' + (seleccionado() ? 'text-sobre-tinta' : 'text-ingreso')"
         />
       } @else if (tipo() === 'gasto') {
         <app-icono
-          nombre="arrow-up-right"
+          nombre="gasto"
           [clase]="'w-3.5 h-3.5 shrink-0 transition-colors ' + (seleccionado() ? 'text-sobre-tinta' : 'text-gasto')"
         />
       }
