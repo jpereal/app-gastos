@@ -417,6 +417,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const panelAna = el.querySelector('[data-testid="panel-analisis"]');
       expect(panelMov?.classList.contains('hidden')).toBe(false);
       expect(panelAna?.classList.contains('hidden')).toBe(true);
+      expect(panelMov?.getAttribute('role')).toBe('tabpanel');
+      expect(panelMov?.getAttribute('aria-labelledby')).toBe('tab-movimientos');
+      expect(panelMov?.getAttribute('aria-label')).toBeNull();
+      expect(panelAna?.getAttribute('role')).toBe('tabpanel');
+      expect(panelAna?.getAttribute('aria-labelledby')).toBe('tab-analisis');
+      expect(panelAna?.getAttribute('aria-label')).toBeNull();
     });
 
     it('en vista móvil al seleccionar Análisis se oculta la lista y el botón de alta y se muestra análisis', () => {
@@ -465,11 +471,17 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       // Sin selector en escritorio
       expect(el.querySelector('[data-testid="selector-pestanas-movil"]')).toBeNull();
 
-      // Ambos paneles visibles a la vez
+      // Ambos paneles visibles a la vez y con semántica de región en escritorio sin tabpanel huérfano (H-02)
       const panelMov = el.querySelector('[data-testid="panel-movimientos"]');
       const panelAna = el.querySelector('[data-testid="panel-analisis"]');
       expect(panelMov?.classList.contains('hidden')).toBe(false);
       expect(panelAna?.classList.contains('hidden')).toBe(false);
+      expect(panelMov?.getAttribute('role')).toBe('region');
+      expect(panelMov?.getAttribute('aria-labelledby')).toBeNull();
+      expect(panelMov?.getAttribute('aria-label')).toBe('Lista de movimientos');
+      expect(panelAna?.getAttribute('role')).toBe('region');
+      expect(panelAna?.getAttribute('aria-labelledby')).toBeNull();
+      expect(panelAna?.getAttribute('aria-label')).toBe('Análisis de movimientos');
 
       // Botón de alta presente
       expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();

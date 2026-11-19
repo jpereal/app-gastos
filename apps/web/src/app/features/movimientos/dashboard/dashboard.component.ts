@@ -311,9 +311,9 @@ function esRutaVentana(url: string): boolean {
           <!-- Columna izquierda / Panel de movimientos (RF-191) -->
           <section
             id="panel-movimientos"
-            role="tabpanel"
-            aria-labelledby="tab-movimientos"
-            aria-label="Lista de movimientos"
+            [attr.role]="vistaService.esEscritorio() ? 'region' : 'tabpanel'"
+            [attr.aria-labelledby]="vistaService.esEscritorio() ? null : 'tab-movimientos'"
+            [attr.aria-label]="vistaService.esEscritorio() ? 'Lista de movimientos' : null"
             class="flex-1 flex flex-col min-h-0 pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:relative"
             [class.hidden]="!vistaService.esEscritorio() && pestanaMovil() !== 'movimientos'"
             data-testid="panel-movimientos"
@@ -407,9 +407,9 @@ function esRutaVentana(url: string): boolean {
           <!-- Columna derecha / Panel de análisis (RF-189, DESIGN.md §8.6) -->
           <section
             id="panel-analisis"
-            role="tabpanel"
-            aria-labelledby="tab-analisis"
-            aria-label="Análisis de movimientos"
+            [attr.role]="vistaService.esEscritorio() ? 'region' : 'tabpanel'"
+            [attr.aria-labelledby]="vistaService.esEscritorio() ? null : 'tab-analisis'"
+            [attr.aria-label]="vistaService.esEscritorio() ? 'Análisis de movimientos' : null"
             class="flex flex-col gap-4 pb-28 lg:pb-0 lg:h-full lg:overflow-hidden lg:bg-tarjeta lg:rounded-xl lg:border lg:border-divisor lg:p-6"
             [class.hidden]="!vistaService.esEscritorio() && pestanaMovil() !== 'analisis'"
             data-testid="panel-analisis"
