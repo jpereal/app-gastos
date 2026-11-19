@@ -326,6 +326,18 @@ dentro.
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T264, T265
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta
 
+  **Constancia de auditoría final de diseño con web-design-guidelines (2026-11-19):**
+  - **Alcance y método:** Auditoría completa de reglas de *Web Interface Guidelines* (`web-design-guidelines`) sobre la aplicación terminada en ejecución local, contrastada con los requisitos de accesibilidad y diseño de `DESIGN.md` §10 y las excepciones formales de `DESIGN.md` §10.5.
+  - **Reglas no adoptadas de §10.5 (descartadas formalmente):**
+    - *Title case en botones y encabezados:* descartada en favor de capitalización estándar en castellano (§2.3).
+    - *Reflejar filtros, búsqueda y pestañas en URL:* descartada por decisiones de producto RF-066 y RF-190.
+    - *Aviso del navegador antes de cerrar pestaña (`beforeunload`):* descartada por quedar fuera de alcance (§8 de `spec.md`).
+    - *Virtualización de listas:* descartada debido a paginación por bloques de 20 (RF-052) y bajo volumen de datos (S-03).
+    - *Marcadores de campo terminados en puntos suspensivos:* descartada en favor de ejemplos e instrucciones claras.
+  - **Estado de los hallazgos:**
+    - Cero hallazgos bloqueantes o pendientes antes de siguiente fase.
+    - Los 51 hallazgos menores identificados en las revisiones independientes de las Fases 20 a 25 (incluyendo jerarquía de títulos H-02, atributos ARIA, trazados SVG y micro-ajustes visuales) se encuentran debidamente registrados en `specs/004-gastos-V4/revisiones-v4/menores-V4.md` (M-01 a M-51), listos para su resolución integral en la sesión de menores (Sesión 8).
+
 - [ ] **T267** [P] · Recorrido en la composición completa
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T262
   ✓ En la composición completa funcionan registro, inicio de sesión, alta, detalle, edición con descarte, «Mis categorías» con su alta, Mi perfil y cierre de sesión; constancia anotada
