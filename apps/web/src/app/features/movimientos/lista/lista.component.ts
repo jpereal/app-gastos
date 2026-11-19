@@ -58,9 +58,9 @@ export interface GrupoMovimientosDia {
   },
   template: `
     <section aria-label="Últimos movimientos" class="flex flex-col w-full lg:h-full lg:min-h-0">
-      <div #bloqueCabecera class="flex flex-col w-full lg:shrink-0 lg:px-6 lg:pt-6 lg:pb-2">
+      <div #bloqueCabecera class="flex flex-col w-full lg:shrink-0 lg:px-6 lg:pt-4 lg:pb-1">
         <!-- Cabecera de la sección con acciones de búsqueda y filtros (DESIGN.md §8.5) -->
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-2">
           <h2 class="text-headline-md font-bold text-tinta">
             Últimos movimientos
           </h2>
@@ -107,7 +107,7 @@ export interface GrupoMovimientosDia {
         </div>
 
         <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §8.5, §8.11, RF-055, Principio VI: >= 44x44px) -->
-        <div class="flex items-center gap-2 mb-4" role="group" aria-label="Filtro de tipo de movimiento">
+        <div class="flex items-center gap-2 mb-3" role="group" aria-label="Filtro de tipo de movimiento">
           <button
             type="button"
             [disabled]="estaVacio()"
@@ -190,7 +190,7 @@ export interface GrupoMovimientosDia {
         #contenedorScroll
         cdkScrollable
         (scroll)="alHacerScrollInterno()"
-        class="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-20"
+        class="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pl-6 lg:pr-18 lg:pb-8"
         data-testid="contenedor-scroll-lista"
       >
         <!-- Estados de lista: error, vacía sin movimientos, sin coincidencias o con elementos -->

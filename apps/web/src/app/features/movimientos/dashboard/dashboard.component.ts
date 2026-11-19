@@ -100,7 +100,7 @@ function esRutaVentana(url: string): boolean {
       </header>
 
       <!-- Contenido principal: centrado en móvil, 7xl en escritorio -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-2 pb-safe lg:min-h-0 lg:overflow-hidden">
+      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-2 pb-safe lg:pt-3 lg:pb-5 lg:min-h-0 lg:overflow-hidden">
         <!-- Tarjeta de indicadores de movimientos (RF-030, RF-031, RF-032, RF-036, RF-038, RF-039, T247, DESIGN.md §8.2) -->
         <section
           aria-label="Indicadores de movimientos"
@@ -119,7 +119,7 @@ function esRutaVentana(url: string): boolean {
             </div>
           } @else {
             <!-- Parte superior: Año (con más peso visual que el mes) -->
-            <div class="p-4 lg:p-6 flex flex-col gap-2">
+            <div class="p-4 lg:py-4 lg:px-6 flex flex-col gap-2">
               <span class="text-label-sm text-texto-2 font-semibold">{{ anioActual() }}</span>
 
               <div class="flex items-center justify-between lg:justify-start lg:gap-6">
@@ -204,7 +204,7 @@ function esRutaVentana(url: string): boolean {
             <div class="h-px w-full bg-divisor"></div>
 
             <!-- Parte inferior: Mes (fondo lienzo) -->
-            <div class="p-4 lg:px-6 lg:py-3.5 bg-lienzo flex flex-col gap-2">
+            <div class="p-4 lg:px-6 lg:py-3 bg-lienzo flex flex-col gap-2">
               <span class="text-label-sm text-texto-2 font-semibold">{{ nombreMes() }}</span>
 
               <div class="flex items-center justify-between lg:justify-start lg:gap-6">
