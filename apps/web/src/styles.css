@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
-@config "../tailwind.config.js";
 
 @font-face {
   font-family: 'Plus Jakarta Sans';
@@ -175,7 +174,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    @apply bg-surface text-on-surface;
+    @apply bg-lienzo text-tinta;
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;

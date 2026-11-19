@@ -294,7 +294,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(main?.classList.contains('max-w-lg')).toBe(true);
       expect(main?.classList.contains('lg:max-w-7xl')).toBe(true);
       expect(main?.classList.contains('mx-auto')).toBe(true);
-      expect(main?.classList.contains('px-4') || main?.classList.contains('px-margin')).toBe(true);
+      expect(main?.classList.contains('px-4')).toBe(true);
     });
 
     it('RF-135, T246: el avatar interactivo y el botón flotante (FAB) cumplen las medidas de DESIGN.md', () => {

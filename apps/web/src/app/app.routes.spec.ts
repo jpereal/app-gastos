@@ -89,7 +89,7 @@ describe('Rutas de acceso (T051)', () => {
     await fixture.whenStable();
 
     const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(html).toContain('Cuentas claras');
+    expect(html).toContain('Punto Claro');
     expect(html).toContain('Sabes en qué se te va el dinero');
     expect(html).toContain('Crear cuenta');
     expect(html).toContain('Iniciar sesión');
