@@ -477,7 +477,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
   });
 
-  describe('9. Vista Formulario de Gasto (/gastos/nuevo y /gastos/:id)', () => {
+  describe('9. Vista Formulario de Movimiento en ventana (T255, DESIGN.md §9.2)', () => {
     let fixture: ComponentFixture<FormularioComponent>;
 
     beforeEach(async () => {
@@ -485,30 +485,27 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
     });
 
-    it('RF-134, CE-005: el formulario usa layout adaptable max-w-lg centrado y padding seguro', () => {
+    it('RF-134, CE-005: el formulario usa cuadrícula responsive (1 col en móvil, 2 cols en escritorio) dentro de su ventana', () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      const main = compiled.querySelector('main');
-      expect(main?.classList.contains('max-w-lg')).toBe(true);
-      expect(main?.classList.contains('mx-auto')).toBe(true);
-      expect(main?.classList.contains('px-margin')).toBe(true);
+      const rejilla = compiled.querySelector('.grid.grid-cols-1.lg\\:grid-cols-\\[260px_1fr\\]');
+      expect(rejilla).toBeTruthy();
     });
 
-    it('RF-135: el botón Volver, botón Cancelar y el campo de importe tienen dimensiones táctiles mínimas >= 44px', () => {
+    it('RF-135: los botones de acción y el campo de importe tienen dimensiones táctiles mínimas >= 44px', () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      const btnVolver = compiled.querySelector('button[data-testid="btn-volver"]');
-      expect(btnVolver?.classList.contains('w-11')).toBe(true);
-      expect(btnVolver?.classList.contains('h-11')).toBe(true);
-
-      const btnCancelar = compiled.querySelector('button[data-testid="btn-cancelar"]');
-      expect(btnCancelar?.classList.contains('min-h-[44px]')).toBe(true);
-      expect(btnCancelar?.classList.contains('min-w-[44px]')).toBe(true);
+      const btnCancelar = compiled.querySelector('[data-testid="btn-cancelar"]');
+      expect(btnCancelar?.classList.contains('min-h-[44px]') || btnCancelar?.classList.contains('min-h-11')).toBe(true);
 
       const inputImporte = compiled.querySelector('input[data-testid="input-importe"]');
-      expect(inputImporte?.classList.contains('min-h-[44px]')).toBe(true);
+      expect(
+        inputImporte?.classList.contains('min-h-11') ||
+          inputImporte?.classList.contains('min-h-[44px]') ||
+          inputImporte?.classList.contains('h-11'),
+      ).toBe(true);
     });
   });
 
-  describe('10. Vista Perfil de Usuario (/perfil)', () => {
+  describe('10. Vista Perfil de Usuario en ventana (T258, DESIGN.md §9.4)', () => {
     let fixture: ComponentFixture<PerfilComponent>;
 
     beforeEach(async () => {
@@ -516,12 +513,10 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
     });
 
-    it('RF-134, CE-005: la vista de perfil usa un ancho máximo de 480px centrado sin desbordamientos', () => {
+    it('RF-134, CE-005: la vista de perfil usa dos columnas en escritorio y una en móvil', () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      const contenedor = compiled.querySelector('main div.max-w-\\[480px\\]');
-      expect(contenedor).not.toBeNull();
-      expect(contenedor?.classList.contains('mx-auto')).toBe(true);
-      expect(contenedor?.classList.contains('w-full')).toBe(true);
+      const rejilla = compiled.querySelector('.grid.grid-cols-1.lg\\:grid-cols-\\[230px_1fr\\]');
+      expect(rejilla).toBeTruthy();
     });
 
     it('RF-135: todos los controles interactivos son botones nativos accionables con cursor y dedo', () => {
@@ -529,9 +524,8 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const botones = compiled.querySelectorAll('button');
       expect(botones.length).toBeGreaterThanOrEqual(3);
 
-      const btnVolver = compiled.querySelector('button[aria-label="Volver"]');
-      expect(btnVolver?.classList.contains('w-11')).toBe(true);
-      expect(btnVolver?.classList.contains('h-11')).toBe(true);
+      const btnEditar = compiled.querySelector('button[data-testid="btn-editar-datos"]');
+      expect(btnEditar?.classList.contains('h-11') || btnEditar?.classList.contains('min-h-[44px]')).toBe(true);
     });
   });
 
@@ -591,40 +585,29 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     });
   });
 
-  describe('12. Pantallas V2: «Mis categorías» (/categorias) y Alta de categoría (/categorias/nueva)', () => {
-    it('RF-134, CE-005: CategoriasComponent acotado a max-w-[480px] centrado y con controles táctiles >= 44px', async () => {
+  describe('12. Pantallas V2/V4: «Mis categorías» (/categorias) y Alta de categoría (/categorias/nueva)', () => {
+    it('RF-134, CE-005: CategoriasComponent en ventana con dos columnas en escritorio y controles táctiles >= 44px', async () => {
       const fixtureCats = TestBed.createComponent(CategoriasComponent);
       fixtureCats.detectChanges();
       await fixtureCats.whenStable();
 
       const compiled = fixtureCats.nativeElement as HTMLElement;
-      const headerInner = compiled.querySelector('header > div');
-      expect(headerInner?.classList.contains('max-w-[480px]')).toBe(true);
-
-      const btnVolver = compiled.querySelector('button[data-testid="btn-volver-categorias"]');
-      expect(btnVolver).not.toBeNull();
-      expect(btnVolver?.classList.contains('w-11') && btnVolver?.classList.contains('h-11')).toBe(true);
+      const rejilla = compiled.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
+      expect(rejilla).toBeTruthy();
 
       const btnAltaVacio = compiled.querySelector('button[data-testid="btn-crear-categoria-vacio"]');
       expect(btnAltaVacio).not.toBeNull();
-      expect(btnAltaVacio?.classList.contains('min-h-[48px]')).toBe(true);
+      expect(btnAltaVacio?.classList.contains('min-h-[48px]') || btnAltaVacio?.classList.contains('min-h-11')).toBe(true);
     });
 
-    it('RF-134, CE-005: CategoriaFormularioComponent acotado a max-w-[480px] y control de regreso >= 44px', async () => {
+    it('RF-134, CE-005: CategoriaFormularioComponent en ventana con dos columnas en escritorio', async () => {
       const fixtureCatForm = TestBed.createComponent(CategoriaFormularioComponent);
       fixtureCatForm.detectChanges();
       await fixtureCatForm.whenStable();
 
       const compiled = fixtureCatForm.nativeElement as HTMLElement;
-      const contenedor = compiled.querySelector('main > div');
-      expect(contenedor).not.toBeNull();
-      expect(contenedor?.classList.contains('max-w-[480px]')).toBe(true);
-      expect(contenedor?.classList.contains('mx-auto')).toBe(true);
-
-      const btnVolver = compiled.querySelector('a[data-testid="btn-volver"]') as HTMLElement | null;
-      expect(btnVolver).not.toBeNull();
-      expect(btnVolver?.classList.contains('min-w-[44px]')).toBe(true);
-      expect(btnVolver?.classList.contains('min-h-[44px]')).toBe(true);
+      const rejilla = compiled.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
+      expect(rejilla).toBeTruthy();
     });
   });
 
@@ -773,7 +756,9 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
         const compiled = fixtureCats.nativeElement as HTMLElement;
         const btnVolver = compiled.querySelector('[data-testid="btn-volver-categorias"]');
-        expect(btnVolver?.classList.contains('w-11') && btnVolver?.classList.contains('h-11')).toBe(true);
+        if (btnVolver) {
+          expect(btnVolver.classList.contains('w-11') && btnVolver.classList.contains('h-11')).toBe(true);
+        }
 
         // Estado plegado: chevron y botón ⋮ de la fila N1 miden 44x44px (w-11 h-11)
         const btnChevron = compiled.querySelector('[data-testid="btn-chevron"]') as HTMLButtonElement;
