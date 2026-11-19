@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-declare const require: (id: string) => any;
-declare const process: any;
+interface NodeFs {
+  readFileSync(path: string, encoding: string): string;
+}
+
+interface NodePath {
+  resolve(...paths: string[]): string;
+}
+
+interface NodeProcess {
+  cwd(): string;
+}
+
+declare const require: (id: string) => NodeFs | NodePath;
+declare const process: NodeProcess;
 
 describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión menores M-03)', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
+  const fs = require('node:fs') as NodeFs;
+  const path = require('node:path') as NodePath;
   const rutaStylesCss = path.resolve(process.cwd(), 'src/styles.css');
   const contenidoStylesCss: string = fs.readFileSync(rutaStylesCss, 'utf-8');
 
