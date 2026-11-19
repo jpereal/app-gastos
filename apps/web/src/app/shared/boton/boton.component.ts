@@ -69,7 +69,7 @@ export class BotonComponent {
     let estiloVariante = '';
     switch (this.variante()) {
       case 'primario':
-        estiloVariante = 'bg-tinta text-sobre-tinta border border-transparent hover:bg-tinta/90';
+        estiloVariante = 'bg-tinta text-sobre-tinta border border-transparent hover:brightness-90';
         break;
       case 'secundario':
         estiloVariante = 'bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave';
@@ -82,7 +82,7 @@ export class BotonComponent {
         break;
       case 'destructivo-relleno':
       case 'destructivo':
-        estiloVariante = 'bg-destructivo text-sobre-tinta border border-transparent hover:bg-destructivo/90';
+        estiloVariante = 'bg-destructivo text-sobre-tinta border border-transparent hover:brightness-90';
         break;
     }
 

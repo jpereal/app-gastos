@@ -41,6 +41,8 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
     expect(button.className).toContain('min-h-11');
     expect(button.className).toContain('px-5.5');
     expect(button.className).toContain('text-label-md');
+    expect(button.className).toContain('hover:brightness-90');
+    expect(button.className).not.toContain('hover:bg-tinta/90');
   });
 
   it('renderiza la variante secundaria con fondo tarjeta, texto tinta y borde 1px tinta', async () => {
@@ -74,6 +76,8 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
     const button = element.querySelector('button')!;
     expect(button.className).toContain('bg-destructivo');
     expect(button.className).toContain('text-sobre-tinta');
+    expect(button.className).toContain('hover:brightness-90');
+    expect(button.className).not.toContain('hover:bg-destructivo/90');
   });
 
   it('mantiene compatibilidad con el alias destructivo como destructivo relleno', async () => {
@@ -81,6 +85,8 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
     const button = element.querySelector('button')!;
     expect(button.className).toContain('bg-destructivo');
     expect(button.className).toContain('text-sobre-tinta');
+    expect(button.className).toContain('hover:brightness-90');
+    expect(button.className).not.toContain('hover:bg-destructivo/90');
   });
 
   it('aplica las clases de interacción: escala al pulsar y foco visible accesible', async () => {
