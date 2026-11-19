@@ -102,7 +102,6 @@ export interface OpcionMenu {
               role="menuitem"
               [id]="'menu-item-' + opcion.id"
               [attr.data-testid]="opcion.testId || ('menu-item-' + opcion.id)"
-              [disabled]="opcion.deshabilitado"
               [attr.aria-disabled]="opcion.deshabilitado ? 'true' : null"
               [tabindex]="indiceActivo() === i ? 0 : -1"
               (click)="ejecutarOpcion(opcion, $event)"
@@ -412,7 +411,8 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
       'min-h-11 px-3 py-2 rounded-sm flex items-center gap-2.5 w-full text-left text-body-md transition-colors cursor-pointer select-none';
 
     if (opcion.deshabilitado) {
-      return `${base} opacity-50 cursor-not-allowed text-texto-2 pointer-events-none`;
+      const activo = this.indiceActivo() === indice ? 'bg-melocoton-suave' : '';
+      return `${base} opacity-50 cursor-not-allowed text-texto-2 hover:bg-melocoton-suave focus:bg-melocoton-suave focus:outline-none ${activo}`;
     }
 
     if (opcion.destructivo) {

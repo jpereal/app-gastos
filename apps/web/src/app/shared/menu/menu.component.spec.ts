@@ -64,8 +64,32 @@ describe('MenuComponent (T236, T251, DESIGN.md §8.15)', () => {
     expect(items[0].textContent).toContain('Editar');
     expect(items[3].textContent).toContain('Eliminar');
     expect(items[3].className).toContain('text-destructivo');
-    expect(items[2].disabled).toBe(true);
+    expect(items[2].disabled).toBe(false);
+    expect(items[2].getAttribute('aria-disabled')).toBe('true');
     expect(items[2].textContent).toContain('Motivo');
+  });
+
+  it('las opciones deshabilitadas reciben el foco con teclado pero no ejecutan su acción (M-08, DESIGN.md §8.16)', async () => {
+    const spySeleccionado = vi.spyOn(component.seleccionado, 'emit');
+    component.abrir();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
+    const items = document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+
+    // Avanza hasta la opción deshabilitada (índice 2)
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(component.indiceActivo()).toBe(2);
+    expect(document.activeElement).toBe(items[2]);
+
+    // Intentar activar con Enter o click no debe emitir
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    items[2].click();
+    expect(spySeleccionado).not.toHaveBeenCalled();
   });
 
   it('navega por las opciones con flechas abajo y arriba en bucle cíclico', async () => {
