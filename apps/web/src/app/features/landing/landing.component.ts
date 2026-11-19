@@ -1,69 +1,107 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { VistaService } from '../../core/ui/vista.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
+import { IconoComponent } from '../../shared/iconos';
+import { LogoComponent } from '../../shared/logo/logo.component';
 
 /**
- * Vista de presentación de la herramienta (T059, RF-001, RF-002).
- * Muestra el nombre, el propósito de la aplicación y el acceso al alta y a la autenticación,
- * siguiendo la disposición de 01-landing.html y las correcciones de DESIGN.md (sin barra de presupuesto).
+ * Portada pública de la aplicación según DESIGN.md §9.5 (T259, RF-001, RF-188, DP-90).
+ * - Marca Punto Claro con su logotipo en la cabecera.
+ * - En escritorio: dos columnas. Izquierda: titular en display-xl, texto en body-lg,
+ *   botones de 50 px de alto («Crear cuenta» e «Iniciar sesión») y «Tus datos solo tuyos.»
+ *   con candado de 15 px. Derecha: la ilustración de ejemplo sobre tarjeta melocoton
+ *   de radio 28 px.
+ * - En móvil: ilustración arriba, titular en 34 px (display-lg) y botones apilados.
  */
 @Component({
   selector: 'app-landing',
-  imports: [BotonComponent],
+  standalone: true,
+  imports: [BotonComponent, LogoComponent, IconoComponent],
   template: `
-    <main
-      class="flex flex-col min-h-dvh bg-surface text-on-surface px-margin pt-safe pb-safe pb-space-xl"
-    >
-      <div class="flex flex-col w-full max-w-md mx-auto">
-        <header class="flex items-center justify-between w-full pt-space-md">
-          <div class="flex items-center gap-space-xs">
-            <span class="w-2 h-2 rounded-full bg-primary inline-block" aria-hidden="true"></span>
-            <span class="font-headline-sm text-headline-sm text-on-surface">Cuentas claras</span>
-          </div>
+    <div class="flex flex-col min-h-dvh bg-lienzo text-tinta px-margen-movil lg:px-margen-escritorio pt-safe pb-safe">
+      <div class="w-full max-w-md lg:max-w-6xl mx-auto flex flex-col min-h-dvh">
+        <!-- Cabecera: logotipo y «Punto Claro» a la izquierda (§9.5) -->
+        <header class="flex items-center justify-between w-full py-5 lg:py-6">
+          <app-logo [tamano]="vistaService.esEscritorio() ? 30 : 26" />
         </header>
 
-        <section class="flex flex-col gap-space-md mt-space-xl">
-          <h1 class="font-headline-lg text-headline-lg text-on-surface">
-            Sabes en qué se te va el dinero
-          </h1>
-          <p class="font-body-md text-body-md text-tertiary">
-            Apunta cada gasto en segundos y mira cuánto llevas este mes. Sin bancos, sin permisos,
-            sin complicaciones.
-          </p>
-        </section>
+        <!-- Contenido principal: 2 columnas en escritorio, 1 en móvil con ilustración arriba (§9.5) -->
+        <main class="flex-1 flex flex-col justify-center py-6 lg:py-10">
+          <div class="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-8 lg:gap-14">
+            <!-- Columna izquierda en escritorio / debajo de la ilustración en móvil -->
+            <div class="order-2 lg:order-1 flex flex-col">
+              <section class="flex flex-col gap-4">
+                <!-- Titular: display-xl en escritorio (52 px), 34 px en móvil (display-lg) según §4.1 y §9.5 -->
+                <h1 class="text-display-lg lg:text-display-xl font-bold text-tinta tracking-tight [text-wrap:balance]">
+                  Sabes en qué se te va el dinero
+                </h1>
+                <p class="text-body-lg text-texto-2 max-w-prose">
+                  Apunta cada gasto en segundos y mira cuánto llevas este mes. Sin bancos, sin permisos,
+                  sin complicaciones.
+                </p>
+              </section>
 
-        <section class="w-full mt-space-xl" aria-label="Vista previa de acumulado mensual">
-          <div
-            class="bg-surface-container-lowest rounded-xl p-space-lg shadow-card flex flex-col gap-space-sm"
-          >
-            <div class="flex items-center justify-between">
-              <span class="font-label-sm text-label-sm text-tertiary">Este mes</span>
-              <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+              <!-- Botones: 50 px de alto (§9.5), apilados en móvil y en fila en escritorio -->
+              <div class="flex flex-col sm:flex-row gap-3 mt-7">
+                <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5 / min-h-[50px]) -->
+                <app-boton
+                  variante="primario"
+                  [anchoCompleto]="false"
+                  clase="w-full sm:w-auto sm:min-w-37.5 min-h-12.5 text-label-md"
+                  (pulsado)="irARegistro()"
+                >
+                  Crear cuenta
+                </app-boton>
+                <app-boton
+                  variante="secundario"
+                  [anchoCompleto]="false"
+                  clase="w-full sm:w-auto sm:min-w-37.5 min-h-12.5 text-label-md"
+                  (pulsado)="irALogin()"
+                >
+                  Iniciar sesión
+                </app-boton>
+              </div>
+
+              <!-- Pie de portada: «Tus datos solo tuyos.» con candado de 15 px (§9.5) -->
+              <footer class="flex items-center gap-1.5 mt-5 text-body-sm text-texto-2">
+                <!-- Medida exacta de DESIGN.md §9.5: candado de 15 px -->
+                <app-icono nombre="datos-privados" aria-hidden="true" clase="w-[15px] h-[15px] text-texto-2 shrink-0" />
+                <span>Tus datos solo tuyos.</span>
+              </footer>
             </div>
-            <div class="flex items-baseline">
-              <span class="font-numeric-hero text-numeric-hero text-on-surface tabular-nums">
-                412,80 €
-              </span>
-            </div>
-            <p class="font-body-sm text-body-sm text-tertiary">24 gastos anotados</p>
+
+            <!-- Columna derecha en escritorio / arriba en móvil: ilustración de ejemplo (§9.5) -->
+            <!-- Medida exacta de DESIGN.md §9.5: tarjeta melocoton de radio 28 px (en móvil 22 px) -->
+            <section
+              class="order-1 lg:order-2 w-full"
+              aria-label="Vista previa de acumulado mensual"
+            >
+              <div class="bg-melocoton rounded-[22px] lg:rounded-[28px] p-4 lg:p-7 flex flex-col gap-3.5">
+                <div class="bg-tarjeta rounded-[18px] p-5 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-sm font-semibold text-texto-2">Este mes</span>
+                    <span class="size-2 rounded-full bg-tinta inline-block" aria-hidden="true"></span>
+                  </div>
+                  <div class="flex items-baseline">
+                    <span class="text-numeric-hero font-bold text-tinta tabular-nums">
+                      412,80 €
+                    </span>
+                  </div>
+                  <p class="text-body-sm text-texto-2">24 gastos anotados</p>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
-
-        <div class="flex flex-col gap-space-sm mt-space-xl pt-space-sm">
-          <app-boton variante="primario" (pulsado)="irARegistro()">Crear cuenta</app-boton>
-          <app-boton variante="secundario" (pulsado)="irALogin()">Iniciar sesión</app-boton>
-        </div>
-
-        <footer class="w-full text-center mt-space-md">
-          <p class="font-body-sm text-body-sm text-tertiary">Tus datos solo tuyos.</p>
-        </footer>
+        </main>
       </div>
-    </main>
+    </div>
   `,
 })
 export class LandingComponent {
   private readonly router = inject(Router);
+  protected readonly vistaService = inject(VistaService);
 
   irARegistro(): void {
     void this.router.navigateByUrl('/registro');
