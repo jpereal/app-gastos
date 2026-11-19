@@ -1015,5 +1015,36 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(btnEditar).toBeTruthy();
       expect(document.activeElement).toBe(btnEditar);
     });
+
+    it('al pulsar Tab dentro del menú de acciones devuelve el foco al botón disparador (H-21, T251)', async () => {
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      expect(btnAcciones).toBeTruthy();
+
+      btnAcciones.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]') as HTMLElement;
+      expect(menu).toBeTruthy();
+
+      const eventoTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      menu.dispatchEvent(eventoTab);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(eventoTab.defaultPrevented).toBe(true);
+      expect(component.menuAbiertoCodPublico()).toBeNull();
+      expect(document.activeElement).toBe(btnAcciones);
+    });
+
+    it('el contenedor de la lista tiene la directiva cdkScrollable para sincronizar la superposición al desplazar (H-20, T251)', () => {
+      const contenedor = fixture.nativeElement.querySelector(
+        '[data-testid="contenedor-scroll-lista"]',
+      ) as HTMLElement;
+      expect(contenedor).toBeTruthy();
+      expect(contenedor.hasAttribute('cdkscrollable') || contenedor.hasAttribute('cdk-scrollable')).toBe(true);
+    });
   });
 });

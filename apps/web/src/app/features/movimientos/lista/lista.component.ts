@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
   Component,
   DestroyRef,
@@ -43,7 +44,15 @@ export interface GrupoMovimientosDia {
 @Component({
   selector: 'app-lista-movimientos',
   standalone: true,
-  imports: [ImportePipe, VacioComponent, FiltrosComponent, BuscadorComponent, IconoComponent, MenuComponent],
+  imports: [
+    ImportePipe,
+    VacioComponent,
+    FiltrosComponent,
+    BuscadorComponent,
+    IconoComponent,
+    MenuComponent,
+    CdkScrollable,
+  ],
   host: {
     class: 'flex-1 flex flex-col min-h-0 lg:h-full',
   },
@@ -179,6 +188,7 @@ export interface GrupoMovimientosDia {
       <!-- Contenedor con scroll interno en escritorio (RF-191, DESIGN.md §8.5, §9.1, §8.21) -->
       <div
         #contenedorScroll
+        cdkScrollable
         (scroll)="alHacerScrollInterno()"
         class="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-20"
         data-testid="contenedor-scroll-lista"

@@ -14,6 +14,7 @@ import {
 import {
   CdkConnectedOverlay,
   CdkOverlayOrigin,
+  ConnectedOverlayPositionChange,
   ConnectedPosition,
   Overlay,
   ScrollStrategy,
@@ -78,6 +79,7 @@ export interface OpcionMenu {
         [cdkConnectedOverlayScrollStrategy]="estrategiaDesplazamiento"
         [cdkConnectedOverlayPush]="true"
         (overlayOutsideClick)="alHacerClickFuera($event)"
+        (positionChange)="alCambiarPosicion($event)"
         (detach)="alCerrarOverlay()"
       >
         <div
@@ -144,7 +146,9 @@ export class MenuComponent implements AfterViewInit {
   readonly abierto = model<boolean>(false);
   readonly indiceActivo = signal<number>(0);
 
-  readonly estrategiaDesplazamiento: ScrollStrategy = this.overlay.scrollStrategies.reposition();
+  readonly estrategiaDesplazamiento: ScrollStrategy = this.overlay.scrollStrategies.reposition({
+    autoClose: true,
+  });
 
   readonly posicionesOverlay = computed<ConnectedPosition[]>(() => {
     const esDerecha = this.alineacion() === 'derecha';
@@ -223,6 +227,12 @@ export class MenuComponent implements AfterViewInit {
     }
   }
 
+  alCambiarPosicion(cambio: ConnectedOverlayPositionChange): void {
+    if (cambio.scrollableViewProperties?.isOriginOutsideView) {
+      this.cerrar(false);
+    }
+  }
+
   alHacerClickFuera(evento: MouseEvent): void {
     if (!this.abierto()) return;
     const target = evento.target as Node;
@@ -288,7 +298,8 @@ export class MenuComponent implements AfterViewInit {
         this.cerrar(true);
         break;
       case 'Tab':
-        this.cerrar(false);
+        evento.preventDefault();
+        this.cerrar(true);
         break;
       case 'Enter':
       case ' ': {

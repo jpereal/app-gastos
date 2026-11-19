@@ -124,6 +124,47 @@ describe('MenuComponent (T236, T251, DESIGN.md §8.15)', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('Tab cierra el menú y devuelve el foco al botón disparador sin perderlo en body (H-21, T251)', async () => {
+    const trigger = element.querySelector('button')!;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.abierto()).toBe(true);
+
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
+    const eventoTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    menu.dispatchEvent(eventoTab);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(eventoTab.defaultPrevented).toBe(true);
+    expect(component.abierto()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('cierra el menú cuando el disparador sale de la vista por desplazamiento (H-20, T251)', async () => {
+    component.abrir();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.abierto()).toBe(true);
+
+    component.alCambiarPosicion({
+      connectionPair: component.posicionesOverlay()[0],
+      scrollableViewProperties: {
+        isOriginOutsideView: true,
+        isOriginClipped: true,
+        isOverlayOutsideView: false,
+        isOverlayClipped: false,
+      },
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.abierto()).toBe(false);
+  });
+
   it('Enter ejecuta la opción activa y emite seleccionado', async () => {
     const spy = vi.fn();
     component.seleccionado.subscribe(spy);
