@@ -32,6 +32,7 @@ export interface OpcionMenu {
   destructivo?: boolean;
   deshabilitado?: boolean;
   subtexto?: string;
+  subtextoTestId?: string;
   testId?: string;
   accion?: () => void;
 }
@@ -119,7 +120,7 @@ export interface OpcionMenu {
                 @if (opcion.subtexto) {
                   <span
                     class="text-body-sm text-texto-2 mt-0.5 leading-tight"
-                    data-testid="motivo-duplicar-deshabilitado"
+                    [attr.data-testid]="opcion.subtextoTestId || (opcion.testId ? (opcion.testId + '-subtexto') : null)"
                   >
                     {{ opcion.subtexto }}
                   </span>

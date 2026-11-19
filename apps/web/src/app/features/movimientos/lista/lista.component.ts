@@ -576,10 +576,6 @@ export class ListaComponent {
     return niveles.length > 0 ? niveles.join(' · ') : 'Sin categoría';
   }
 
-  descripcionCategoria(movimiento: Movimiento): string {
-    return this.rutaCategoria(movimiento);
-  }
-
   opcionesMenuMovimiento(movimiento: Movimiento): OpcionMenu[] {
     const categoriaActiva = movimiento.categoria.activa;
     const duplicando = this.estaDuplicando(movimiento.codPublico);
@@ -598,6 +594,7 @@ export class ListaComponent {
         testId: `btn-duplicar-accion-${movimiento.codPublico}`,
         deshabilitado: !categoriaActiva || duplicando,
         subtexto: !categoriaActiva ? 'Su categoría está desactivada' : undefined,
+        subtextoTestId: 'motivo-duplicar-deshabilitado',
         accion: () => void this.duplicar(movimiento),
       },
       {
@@ -614,15 +611,6 @@ export class ListaComponent {
   sanitizarSvg(codIcono?: number | null): SafeHtml {
     const icono = obtenerIcono(codIcono);
     return this.sanitizer.bypassSecurityTrustHtml(icono.paths);
-  }
-
-  alternarMenuAcciones(codPublico: string, event?: MouseEvent): void {
-    if (event) event.stopPropagation();
-    if (this.menuAbiertoCodPublico() === codPublico) {
-      this.menuAbiertoCodPublico.set(null);
-    } else {
-      this.menuAbiertoCodPublico.set(codPublico);
-    }
   }
 
   cerrarMenuAcciones(): void {

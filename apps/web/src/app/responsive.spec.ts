@@ -624,7 +624,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(btnMenu.classList.contains('w-11') && btnMenu.classList.contains('h-11')).toBe(true);
 
       // Abrir menú de acciones
-      fixtureLista.componentInstance.alternarMenuAcciones(movimientosMock[0].codPublico, new MouseEvent('click'));
+      btnMenu.click();
       fixtureLista.detectChanges();
 
       const btnEditar = document.querySelector(`[data-testid="btn-editar-accion-${movimientosMock[0].codPublico}"]`);

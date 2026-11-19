@@ -703,7 +703,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
   describe('T180 · Duplicar desde el menú de acciones (RF-060, RF-140, RF-142, RF-144, CE-009)', () => {
     it('muestra «Duplicar» antes de «Eliminar» en el menú de acciones con al menos 44px de alto (RF-060, DESIGN.md §12.9)', () => {
-      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
@@ -724,7 +727,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     });
 
     it('duplica con la fecha de hoy del dispositivo y muestra mensaje de éxito (RF-140, RF-141)', async () => {
-      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const btnDuplicar = document.querySelector(
@@ -785,14 +791,16 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       mockMovimientos.set([movimientoConCategoriaDesactivada]);
       fixture.detectChanges();
 
-      component.alternarMenuAcciones(movimientoConCategoriaDesactivada.codPublico, new MouseEvent('click'));
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${movimientoConCategoriaDesactivada.codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const btnDuplicar = document.querySelector(
         `[data-testid="btn-duplicar-accion-${movimientoConCategoriaDesactivada.codPublico}"]`,
       ) as HTMLButtonElement;
       expect(btnDuplicar).toBeTruthy();
-      expect(btnDuplicar.disabled).toBe(true);
       expect(btnDuplicar.getAttribute('aria-disabled')).toBe('true');
 
       const motivo = document.querySelector('[data-testid="motivo-duplicar-deshabilitado"]');
@@ -818,7 +826,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
   describe('T206 · «Editar» en el menú de acciones de la lista (RF-060, RF-180)', () => {
     it('el menú ofrece Editar · Duplicar · Eliminar en ese orden con el aspecto de DESIGN.md §13.2', () => {
-      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const menu = document.querySelector('[data-testid="menu-acciones-desplegable"]');
@@ -845,7 +856,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     });
 
     it('«Editar» navega a la ruta de edición con origen lista y cierra el menú (RF-180)', () => {
-      component.alternarMenuAcciones(MOVIMIENTOS_PRUEBA[0].codPublico, new MouseEvent('click'));
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${MOVIMIENTOS_PRUEBA[0].codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const btnEditar = document.querySelector(
@@ -877,10 +891,10 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       mockMovimientos.set([movimientoConCategoriaDesactivada]);
       fixture.detectChanges();
 
-      component.alternarMenuAcciones(
-        movimientoConCategoriaDesactivada.codPublico,
-        new MouseEvent('click'),
-      );
+      const btnAcciones = fixture.nativeElement.querySelector(
+        `[data-testid="btn-acciones-${movimientoConCategoriaDesactivada.codPublico}"]`,
+      ) as HTMLButtonElement;
+      btnAcciones.click();
       fixture.detectChanges();
 
       const btnEditar = document.querySelector(
@@ -891,7 +905,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       ) as HTMLButtonElement;
 
       // Duplicar está deshabilitado
-      expect(btnDuplicar.disabled).toBe(true);
+      expect(btnDuplicar.getAttribute('aria-disabled')).toBe('true');
 
       // Editar permanece habilitado
       expect(btnEditar).toBeTruthy();
