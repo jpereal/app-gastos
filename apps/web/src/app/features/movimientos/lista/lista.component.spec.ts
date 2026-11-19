@@ -436,9 +436,9 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     // Botones de búsqueda, filtro y chips de tipo deshabilitados (RF-041)
     const btnBuscar = el.querySelector('[data-testid="btn-buscar-gastos"]') as HTMLButtonElement;
     const btnFiltrar = el.querySelector('[data-testid="btn-filtrar-gastos"]') as HTMLButtonElement;
-    const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
-    const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
-    const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+    const chipTodos = (el.querySelector('[data-testid="chip-tipo-todos"] button') ?? el.querySelector('[data-testid="chip-tipo-todos"]')) as HTMLButtonElement;
+    const chipIngresos = (el.querySelector('[data-testid="chip-tipo-ingresos"] button') ?? el.querySelector('[data-testid="chip-tipo-ingresos"]')) as HTMLButtonElement;
+    const chipGastos = (el.querySelector('[data-testid="chip-tipo-gastos"] button') ?? el.querySelector('[data-testid="chip-tipo-gastos"]')) as HTMLButtonElement;
 
     expect(btnBuscar.disabled).toBe(true);
     expect(btnFiltrar.disabled).toBe(true);
@@ -492,9 +492,9 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
   describe('T141 · Filtro de tipo con chips sobre la lista (DESIGN.md §12.6, RF-041, RF-045, RF-055, RF-057)', () => {
     it('renderiza los tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §12.6, RF-055)', () => {
       const el = fixture.nativeElement as HTMLElement;
-      const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
-      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
-      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+      const chipTodos = (el.querySelector('[data-testid="chip-tipo-todos"] button') ?? el.querySelector('[data-testid="chip-tipo-todos"]')) as HTMLButtonElement;
+      const chipIngresos = (el.querySelector('[data-testid="chip-tipo-ingresos"] button') ?? el.querySelector('[data-testid="chip-tipo-ingresos"]')) as HTMLButtonElement;
+      const chipGastos = (el.querySelector('[data-testid="chip-tipo-gastos"] button') ?? el.querySelector('[data-testid="chip-tipo-gastos"]')) as HTMLButtonElement;
 
       expect(chipTodos).toBeTruthy();
       expect(chipIngresos).toBeTruthy();
@@ -506,19 +506,22 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(chipIngresos.classList.contains('bg-tarjeta')).toBe(true);
       expect(chipGastos.classList.contains('bg-tarjeta')).toBe(true);
 
-      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11, escala Tailwind min-h-11)
-      expect(chipTodos.classList.contains('min-h-11')).toBe(true);
-      expect(chipIngresos.classList.contains('min-h-11')).toBe(true);
-      expect(chipGastos.classList.contains('min-h-11')).toBe(true);
+      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11, min-h-9 y after:-inset-1)
+      expect(chipTodos.classList.contains('min-h-9')).toBe(true);
+      expect(chipTodos.classList.contains('after:-inset-1')).toBe(true);
+      expect(chipIngresos.classList.contains('min-h-9')).toBe(true);
+      expect(chipGastos.classList.contains('min-h-9')).toBe(true);
 
       // Flechas con colores respectivos (DESIGN.md §8.11)
-      expect(chipIngresos.querySelector('app-icono')?.classList.contains('text-ingreso')).toBe(true);
-      expect(chipGastos.querySelector('app-icono')?.classList.contains('text-gasto')).toBe(true);
+      const iconoIngreso = chipIngresos.querySelector('app-icono svg') ?? chipIngresos.querySelector('app-icono');
+      expect(iconoIngreso?.classList.contains('text-ingreso')).toBe(true);
+      const iconoGasto = chipGastos.querySelector('app-icono svg') ?? chipGastos.querySelector('app-icono');
+      expect(iconoGasto?.classList.contains('text-gasto')).toBe(true);
     });
 
     it('pulsar chip Ingresos llama a establecerFiltros con tipo ingreso (RF-055, RF-057)', async () => {
       const el = fixture.nativeElement as HTMLElement;
-      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
+      const chipIngresos = (el.querySelector('[data-testid="chip-tipo-ingresos"] button') ?? el.querySelector('[data-testid="chip-tipo-ingresos"]')) as HTMLButtonElement;
 
       chipIngresos.click();
       fixture.detectChanges();
@@ -528,7 +531,7 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
 
     it('pulsar chip Gastos llama a establecerFiltros con tipo gasto (RF-055, RF-057)', async () => {
       const el = fixture.nativeElement as HTMLElement;
-      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+      const chipGastos = (el.querySelector('[data-testid="chip-tipo-gastos"] button') ?? el.querySelector('[data-testid="chip-tipo-gastos"]')) as HTMLButtonElement;
 
       chipGastos.click();
       fixture.detectChanges();
@@ -541,9 +544,9 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      const chipTodos = el.querySelector('[data-testid="chip-tipo-todos"]') as HTMLButtonElement;
-      const chipIngresos = el.querySelector('[data-testid="chip-tipo-ingresos"]') as HTMLButtonElement;
-      const chipGastos = el.querySelector('[data-testid="chip-tipo-gastos"]') as HTMLButtonElement;
+      const chipTodos = (el.querySelector('[data-testid="chip-tipo-todos"] button') ?? el.querySelector('[data-testid="chip-tipo-todos"]')) as HTMLButtonElement;
+      const chipIngresos = (el.querySelector('[data-testid="chip-tipo-ingresos"] button') ?? el.querySelector('[data-testid="chip-tipo-ingresos"]')) as HTMLButtonElement;
+      const chipGastos = (el.querySelector('[data-testid="chip-tipo-gastos"] button') ?? el.querySelector('[data-testid="chip-tipo-gastos"]')) as HTMLButtonElement;
 
       expect(chipTodos.disabled).toBe(true);
       expect(chipIngresos.disabled).toBe(true);

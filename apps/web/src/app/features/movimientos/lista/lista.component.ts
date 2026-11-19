@@ -22,6 +22,7 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { formatearCabeceraDia, obtenerFechaHoy } from '../../../shared/fechas';
 import { IconoComponent, obtenerIcono } from '../../../shared/iconos';
+import { ChipComponent } from '../../../shared/chip/chip.component';
 import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
 import { FiltrosComponent } from '../filtros/filtros.component';
 import { mensajeDeError } from '../../../shared/errores';
@@ -50,6 +51,7 @@ export interface GrupoMovimientosDia {
     FiltrosComponent,
     BuscadorComponent,
     IconoComponent,
+    ChipComponent,
     MenuComponent,
     CdkScrollable,
   ],
@@ -106,77 +108,34 @@ export interface GrupoMovimientosDia {
           </div>
         </div>
 
-        <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §8.5, §8.11, RF-055, Principio VI: >= 44x44px) -->
+        <!-- Filtro rápido de tipo: Tres chips encima de la lista y fuera de la hoja de filtros (DESIGN.md §8.5, §8.11, RF-055, Principio VI: >= 44x44px con after:-inset-1) -->
         <div class="flex items-center gap-2 mb-3" role="group" aria-label="Filtro de tipo de movimiento">
-          <button
-            type="button"
-            [disabled]="estaVacio()"
-            (click)="cambiarTipo(null)"
-            [attr.aria-pressed]="tipo() === null ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
-            [class.bg-tinta]="tipo() === null"
-            [class.text-sobre-tinta]="tipo() === null"
-            [class.border-transparent]="tipo() === null"
-            [class.font-semibold]="tipo() === null"
-            [class.bg-tarjeta]="tipo() !== null"
-            [class.text-tinta]="tipo() !== null"
-            [class.border-borde]="tipo() !== null"
-            [class.font-medium]="tipo() !== null"
-            [class.hover:bg-melocoton-suave]="tipo() !== null && !estaVacio()"
+          <app-chip
+            [seleccionado]="tipo() === null"
+            [deshabilitado]="estaVacio()"
+            (pulsado)="cambiarTipo(null)"
             data-testid="chip-tipo-todos"
           >
             Todos
-          </button>
-          <button
-            type="button"
-            [disabled]="estaVacio()"
-            (click)="cambiarTipo('ingreso')"
-            [attr.aria-pressed]="tipo() === 'ingreso' ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
-            [class.bg-tinta]="tipo() === 'ingreso'"
-            [class.text-sobre-tinta]="tipo() === 'ingreso'"
-            [class.border-transparent]="tipo() === 'ingreso'"
-            [class.font-semibold]="tipo() === 'ingreso'"
-            [class.bg-tarjeta]="tipo() !== 'ingreso'"
-            [class.text-tinta]="tipo() !== 'ingreso'"
-            [class.border-borde]="tipo() !== 'ingreso'"
-            [class.font-medium]="tipo() !== 'ingreso'"
-            [class.hover:bg-melocoton-suave]="tipo() !== 'ingreso' && !estaVacio()"
+          </app-chip>
+          <app-chip
+            tipo="ingreso"
+            [seleccionado]="tipo() === 'ingreso'"
+            [deshabilitado]="estaVacio()"
+            (pulsado)="cambiarTipo('ingreso')"
             data-testid="chip-tipo-ingresos"
           >
-            <app-icono
-              nombre="ingreso"
-              clase="size-3.5 shrink-0"
-              [class.text-sobre-tinta]="tipo() === 'ingreso'"
-              [class.text-ingreso]="tipo() !== 'ingreso'"
-            />
             Ingresos
-          </button>
-          <button
-            type="button"
-            [disabled]="estaVacio()"
-            (click)="cambiarTipo('gasto')"
-            [attr.aria-pressed]="tipo() === 'gasto' ? 'true' : 'false'"
-            class="min-h-11 min-w-11 px-3.5 py-1.5 rounded-full text-label-md flex items-center gap-1.5 justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border"
-            [class.bg-tinta]="tipo() === 'gasto'"
-            [class.text-sobre-tinta]="tipo() === 'gasto'"
-            [class.border-transparent]="tipo() === 'gasto'"
-            [class.font-semibold]="tipo() === 'gasto'"
-            [class.bg-tarjeta]="tipo() !== 'gasto'"
-            [class.text-tinta]="tipo() !== 'gasto'"
-            [class.border-borde]="tipo() !== 'gasto'"
-            [class.font-medium]="tipo() !== 'gasto'"
-            [class.hover:bg-melocoton-suave]="tipo() !== 'gasto' && !estaVacio()"
+          </app-chip>
+          <app-chip
+            tipo="gasto"
+            [seleccionado]="tipo() === 'gasto'"
+            [deshabilitado]="estaVacio()"
+            (pulsado)="cambiarTipo('gasto')"
             data-testid="chip-tipo-gastos"
           >
-            <app-icono
-              nombre="gasto"
-              clase="size-3.5 shrink-0"
-              [class.text-sobre-tinta]="tipo() === 'gasto'"
-              [class.text-gasto]="tipo() !== 'gasto'"
-            />
             Gastos
-          </button>
+          </app-chip>
         </div>
 
         <!-- Campo de búsqueda textual (T089, RF-054) -->
