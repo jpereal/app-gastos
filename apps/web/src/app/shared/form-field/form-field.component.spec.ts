@@ -227,6 +227,8 @@ describe('Campos de formulario (T235, DESIGN.md §8.12)', () => {
     it('muestra cifra en numeric-hero con teclado decimal y símbolo de la moneda en 20px', () => {
       const input = element.querySelector('input')!;
       expect(input.getAttribute('inputmode')).toBe('decimal');
+      expect(input.getAttribute('name')).toBe('importe');
+      expect(input.getAttribute('autocomplete')).toBe('off');
       expect(input.className).toContain('text-numeric-hero');
       expect(input.className).toContain('text-tinta');
 

@@ -35,6 +35,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       <div class="flex items-baseline justify-center gap-1.5 w-full">
         <input
           [id]="idCampo()"
+          [name]="name()"
+          [attr.autocomplete]="autocomplete()"
           type="text"
           inputmode="decimal"
           [placeholder]="placeholder()"
@@ -67,6 +69,8 @@ export class EntradaImporteComponent implements ControlValueAccessor {
   readonly etiqueta = input<string | null>(null);
   readonly simboloMoneda = input<string>('€');
   readonly idCampo = input<string>('campo-importe');
+  readonly name = input<string>('importe');
+  readonly autocomplete = input<string>('off');
   readonly placeholder = input<string>('0,00');
   readonly modoConsulta = input<boolean>(false);
   readonly mensajeError = input<string | null>(null);
