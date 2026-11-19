@@ -107,14 +107,16 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
     expect(compiled.querySelector('input')).toBeNull();
   });
 
-  it('muestra un único avatar de 44px en la sección de identidad sin avatar secundario en cabecera (DESIGN.md §8, H-04)', () => {
+  it('muestra un único avatar en la sección de identidad sin avatar secundario en cabecera (DESIGN.md §8, §9.4, H-04)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const cabecera = compiled.querySelector('header');
     // La cabecera no debe contener un avatar circular con la inicial
-    expect(cabecera?.querySelector('.bg-primary, .bg-primary-fixed')).toBeNull();
+    expect(cabecera?.querySelector('.rounded-full')).toBeNull();
 
     // La sección de identidad sí tiene el único avatar
-    const avatarIdentidad = compiled.querySelector('section .rounded-full.bg-primary-fixed');
+    const avatarIdentidad = compiled.querySelector(
+      'section .rounded-full.bg-melocoton, [data-testid="avatar-identidad"]',
+    );
     expect(avatarIdentidad).not.toBeNull();
     expect(avatarIdentidad?.textContent?.trim()).toBe('M');
   });
@@ -406,6 +408,54 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
 
       component.form.controls.nombre.setValue('Marta Segunda');
       expect(component.tieneCambiosSinGuardar()).toBe(true);
+    });
+  });
+
+  describe('T258: Mi perfil en su ventana (DESIGN.md §9.4)', () => {
+    it('dispone persona, datos y acciones en dos columnas en escritorio y una en móvil', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const rejilla = el.querySelector('.grid.grid-cols-1.lg\\:grid-cols-\\[230px_1fr\\]');
+      expect(rejilla).toBeTruthy();
+    });
+
+    it('muestra el avatar de 64 px con inicial en 24 px y estilo melocoton', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const avatar = el.querySelector('[data-testid="avatar-identidad"]');
+      expect(avatar).toBeTruthy();
+      expect(avatar?.classList.contains('w-16')).toBe(true);
+      expect(avatar?.classList.contains('h-16')).toBe(true);
+      expect(avatar?.classList.contains('bg-melocoton')).toBe(true);
+      expect(avatar?.textContent?.trim()).toBe('M');
+    });
+
+    it('muestra la lista de datos con fondo lienzo, borde divisor y rounded-lg', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const seccionDatos = el.querySelector('section[aria-label="Datos del perfil"]');
+      expect(seccionDatos).toBeTruthy();
+      expect(seccionDatos?.classList.contains('bg-lienzo')).toBe(true);
+      expect(seccionDatos?.classList.contains('border-divisor')).toBe(true);
+      expect(seccionDatos?.classList.contains('rounded-lg')).toBe(true);
+    });
+
+    it('muestra las acciones con filas de 44 px, rounded-md, chevron y eliminar en destructivo', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const btnEditar = el.querySelector('[data-testid="btn-editar-datos"]');
+      const btnPassword = el.querySelector('[data-testid="btn-cambiar-password"]');
+      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-cuenta"]');
+
+      expect(btnEditar?.classList.contains('h-11')).toBe(true);
+      expect(btnPassword?.classList.contains('h-11')).toBe(true);
+      expect(btnEliminar?.classList.contains('h-11')).toBe(true);
+      expect(btnEliminar?.querySelector('.text-destructivo')).toBeTruthy();
+    });
+
+    it('en modo edición utiliza app-selector para el país', () => {
+      component.iniciarEdicion();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const selectorPais = el.querySelector('app-selector[data-testid="select-pais"]');
+      expect(selectorPais).toBeTruthy();
     });
   });
 });

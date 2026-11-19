@@ -73,8 +73,8 @@ describe('CambioPasswordModalComponent (T098)', () => {
       orden.indexOf(btnGuardar as HTMLElement),
     );
 
-    // Tokens de diálogo modal: shadow-modal y headline-sm
-    const contenedor = compiled.querySelector('.shadow-modal');
+    // Tokens de diálogo modal: shadow-ventana y headline-sm
+    const contenedor = compiled.querySelector('.shadow-ventana');
     expect(contenedor).not.toBeNull();
     const titulo = compiled.querySelector('#modal-password-titulo');
     expect(titulo?.className).toContain('headline-sm');

@@ -53,8 +53,8 @@ describe('BajaCuentaModalComponent (T099, T174, RF-120)', () => {
     expect(advertencia).not.toBeNull();
     expect(advertencia?.textContent).toContain('Se borrarán tu cuenta, todos tus movimientos y todas tus categorías propias');
     expect(advertencia?.textContent).toContain('Esta acción no se puede deshacer');
-    expect(advertencia?.className).toContain('bg-error-container');
-    expect(advertencia?.className).toContain('text-on-error-container');
+    expect(advertencia?.className.includes('bg-destructivo-suave')).toBe(true);
+    expect(advertencia?.className.includes('text-destructivo')).toBe(true);
   });
 
   it('solicita la contraseña para confirmar la eliminación (RF-121, criterio ✓)', () => {
@@ -85,8 +85,8 @@ describe('BajaCuentaModalComponent (T099, T174, RF-120)', () => {
       orden.indexOf(btnConfirmar as HTMLElement),
     );
 
-    // Tokens de diálogo modal: shadow-modal y headline-sm
-    const contenedor = compiled.querySelector('.shadow-modal');
+    // Tokens de diálogo modal: shadow-ventana y headline-sm
+    const contenedor = compiled.querySelector('.shadow-ventana');
     expect(contenedor).not.toBeNull();
     const titulo = compiled.querySelector('#modal-baja-titulo');
     expect(titulo?.className).toContain('headline-sm');

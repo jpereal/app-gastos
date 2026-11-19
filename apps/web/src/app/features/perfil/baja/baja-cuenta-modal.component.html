@@ -1,49 +1,45 @@
 <div
-  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  class="fixed inset-0 z-40 bg-velo transition-opacity duration-300"
   (click)="cancelar()"
   aria-hidden="true"
 ></div>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe"
   role="alertdialog"
   aria-modal="true"
   aria-labelledby="modal-baja-titulo"
   aria-describedby="modal-baja-descripcion"
 >
   <div
-    class="w-full max-w-[360px] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-lg relative transition-all"
+    class="w-full max-w-[360px] bg-tarjeta rounded-ventana p-5.5 shadow-ventana border border-divisor flex flex-col gap-4 relative transition-all"
     (click)="$event.stopPropagation()"
   >
-    <!-- Cabecera con icono de advertencia (DESIGN.md §8: headline-sm, shadow-modal) -->
+    <!-- Cabecera con icono de advertencia -->
     <div class="flex flex-col items-center text-center">
-      <div class="w-12 h-12 rounded-full bg-error-container/60 flex items-center justify-center text-error mb-space-md">
-        <svg class="w-7 h-7 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
+      <div class="w-12 h-12 rounded-full bg-destructivo-suave flex items-center justify-center text-destructivo mb-2">
+        <app-icono nombre="eliminar" clase="w-6 h-6 text-destructivo" />
       </div>
-      <h2 id="modal-baja-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+      <h2 id="modal-baja-titulo" class="text-headline-sm text-tinta font-semibold">
         Eliminar tu cuenta
       </h2>
     </div>
 
-    <!-- Advertencia inequívoca de irreversibilidad con peso visual pleno en error-container (RF-120, DESIGN.md §8, H-08) -->
+    <!-- Advertencia inequívoca de irreversibilidad (RF-120) -->
     <div
       id="modal-baja-descripcion"
-      class="bg-error-container text-on-error-container rounded-lg p-space-md flex items-start gap-space-sm text-left"
+      class="bg-destructivo-suave text-destructivo rounded-lg p-3 flex items-start gap-2.5 text-left border border-destructivo/20"
     >
-      <svg class="w-5 h-5 text-on-error-container shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <p class="font-body-sm text-body-sm text-on-error-container leading-snug">
+      <app-icono nombre="datos-privados" clase="w-4.5 h-4.5 text-destructivo shrink-0 mt-0.5" />
+      <p class="text-body-sm text-destructivo leading-snug">
         Se borrarán tu cuenta, todos tus movimientos y todas tus categorías propias. Esta acción no se puede deshacer.
       </p>
     </div>
 
-    <!-- Formulario con componentes compartidos (H-02, H-03, H-06, H-07, H-09) -->
-    <form [formGroup]="form" (ngSubmit)="confirmarBaja()" class="flex flex-col gap-space-md">
+    <!-- Formulario con componentes compartidos -->
+    <form [formGroup]="form" (ngSubmit)="confirmarBaja()" class="flex flex-col gap-4">
       @if (errorMensaje()) {
-        <app-mensaje [texto]="errorMensaje()" tipo="error" data-testid="error-baja-cuenta" />
+        <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-baja-cuenta" />
       }
 
       <app-form-field
@@ -65,7 +61,7 @@
             type="button"
             (click)="alternarVisibilidadPassword()"
             [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-            class="absolute right-0 top-0 bottom-0 w-11 h-12 flex items-center justify-center text-tertiary hover:text-on-surface transition-colors cursor-pointer"
+            class="absolute right-0 top-0 bottom-0 w-11 h-11 flex items-center justify-center text-texto-2 hover:text-tinta transition-colors cursor-pointer"
           >
             @if (mostrarPassword()) {
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -81,8 +77,8 @@
         </div>
       </app-form-field>
 
-      <!-- Botones: Botón secundario Cancelar PRIMERO, Acción destructiva DESPUÉS (Regla vinculante, H-06) -->
-      <div class="flex flex-col gap-3 pt-2">
+      <!-- Botones: Botón secundario Cancelar PRIMERO, Acción destructiva DESPUÉS -->
+      <div class="flex flex-col gap-2.5 pt-2">
         <app-boton
           variante="secundario"
           tipo="button"
@@ -99,13 +95,10 @@
           [estaDeshabilitado]="form.invalid || eliminando()"
           data-testid="btn-confirmar-baja"
         >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
           @if (eliminando()) {
             <span>Eliminando cuenta...</span>
           } @else {
-            <span>Eliminar mi cuenta</span>
+            <span>Eliminar cuenta definitivamente</span>
           }
         </app-boton>
       </div>

@@ -1,236 +1,208 @@
-<div class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col">
-  <!-- Cabecera fija sin avatar redundante (DESIGN.md §8) -->
-  <header
-    class="fixed top-0 inset-x-0 z-30 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"
-  >
-    <div class="h-14 px-margin flex items-center justify-between max-w-[480px] mx-auto relative">
-      <button
-        type="button"
-        aria-label="Volver"
-        (click)="volver()"
-        class="w-11 h-11 flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-full cursor-pointer"
+<!-- Cabecera accesible para lectores de pantalla y compatibilidad de pruebas -->
+<header class="sr-only">
+  <h1>Mi perfil</h1>
+</header>
+
+<div class="w-full flex flex-col gap-6 text-body-md text-tinta">
+  @if (errorCarga()) {
+    <app-mensaje [texto]="errorCarga()!" tipo="error" />
+  }
+
+  @if (!modoEdicion()) {
+    <!-- Disposición responsive según DESIGN.md §9.4 y §13.2:
+         - Móvil: una columna (Persona -> Datos -> Acciones)
+         - Escritorio (>=1024px): dos columnas (230px y el resto: Persona + Acciones a la izquierda, Datos a la derecha) -->
+    <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
+      <!-- 1. Persona (móvil fila 1, escritorio col 1 fila 1) -->
+      <section
+        aria-label="Identidad"
+        class="order-1 lg:col-start-1 lg:row-start-1 flex flex-col items-center justify-center text-center"
       >
-        <svg class="w-6 h-6 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-      </button>
-
-      <div class="absolute left-1/2 -translate-x-1/2 pointer-events-none">
-        <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center">
-          Mi perfil
-        </h1>
-      </div>
-
-      <!-- Espacio reservado para equilibrar la cabecera sin avatar secundario redundante (DESIGN.md §8) -->
-      <div class="w-11 h-11 pointer-events-none" aria-hidden="true"></div>
-    </div>
-  </header>
-
-  <!-- Contenido principal -->
-  <main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen">
-    <div class="px-margin pt-space-md pb-space-xl flex flex-col gap-space-lg max-w-[480px] mx-auto w-full">
-      @if (errorCarga()) {
-        <app-mensaje [texto]="errorCarga()" tipo="error" />
-      }
-
-      <!-- Identidad de usuario: un único avatar alineado con DESIGN.md §8 (44px, primary-fixed, texto en primary) -->
-      <section class="flex flex-col items-center justify-center pt-space-xs text-center">
         <div
-          class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm font-semibold select-none shadow-sm"
+          class="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-melocoton flex items-center justify-center text-tinta text-[24px] font-bold select-none"
+          data-testid="avatar-identidad"
         >
           {{ inicial() }}
         </div>
-        <h2 class="mt-space-sm font-headline-md text-headline-md text-on-surface font-semibold">
+        <h2 class="mt-3 text-headline-md font-bold text-tinta" data-testid="perfil-nombre-cabecera">
           {{ perfil()?.nombre ?? 'Usuario' }}
         </h2>
+        <p class="mt-0.5 text-body-sm text-texto-2">
+          {{ perfil()?.email }}
+        </p>
       </section>
 
-      @if (!modoEdicion()) {
-        <!-- Tarjeta principal de datos en modo consulta (RF-100, RF-101) -->
-        <section
-          aria-label="Datos del perfil"
-          class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col"
+      <!-- 2. Acciones de cuenta (móvil orden 3, escritorio col 1 fila 2) -->
+      <section
+        aria-label="Acciones de cuenta"
+        class="order-3 lg:col-start-1 lg:row-start-2 flex flex-col gap-2"
+      >
+        <!-- Editar mis datos -->
+        <button
+          type="button"
+          (click)="iniciarEdicion()"
+          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
+          data-testid="btn-editar-datos"
         >
-          <!-- Fila 1: Correo electrónico (Bloqueado) (RF-100, RF-102) -->
-          <div class="py-3 flex items-start justify-between gap-space-sm">
-            <div class="flex flex-col min-w-0 pr-2">
-              <span class="font-label-sm text-label-sm text-tertiary">Correo electrónico</span>
-              <span class="font-body-md text-body-md text-on-surface truncate mt-0.5" data-testid="perfil-email">
-                {{ perfil()?.email }}
-              </span>
-            </div>
+          <div class="flex items-center gap-2.5">
+            <app-icono nombre="editar" clase="w-4.5 h-4.5 text-tinta shrink-0" />
+            <span class="text-label-md font-medium text-tinta">Editar mis datos</span>
+          </div>
+          <app-icono nombre="ir-a" clase="w-4.5 h-4.5 text-texto-2 shrink-0" />
+        </button>
+
+        <!-- Cambiar contraseña -->
+        <button
+          type="button"
+          (click)="abrirCambioPassword()"
+          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-melocoton-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer"
+          data-testid="btn-cambiar-password"
+        >
+          <div class="flex items-center gap-2.5">
+            <app-icono nombre="cambiar-password" clase="w-4.5 h-4.5 text-tinta shrink-0" />
+            <span class="text-label-md font-medium text-tinta">Cambiar contraseña</span>
+          </div>
+          <app-icono nombre="ir-a" clase="w-4.5 h-4.5 text-texto-2 shrink-0" />
+        </button>
+
+        <!-- Eliminar mi cuenta (destructivo) -->
+        <button
+          type="button"
+          (click)="abrirBajaCuenta()"
+          class="w-full h-11 min-h-[44px] px-3.5 rounded-md border border-divisor bg-tarjeta flex items-center justify-between text-left hover:bg-destructivo-suave transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo cursor-pointer"
+          data-testid="btn-eliminar-cuenta"
+        >
+          <div class="flex items-center gap-2.5">
+            <app-icono nombre="eliminar" clase="w-4.5 h-4.5 text-destructivo shrink-0" />
+            <span class="text-label-md font-medium text-destructivo">Eliminar mi cuenta</span>
+          </div>
+          <app-icono nombre="ir-a" clase="w-4.5 h-4.5 text-destructivo shrink-0" />
+        </button>
+      </section>
+
+      <!-- 3. Datos del perfil (móvil orden 2, escritorio col 2 filas 1 y 2) -->
+      <section
+        aria-label="Datos del perfil"
+        class="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 bg-lienzo border border-divisor rounded-lg divide-y divide-divisor overflow-hidden"
+      >
+        <!-- Correo electrónico (Bloqueado) -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">Correo electrónico</span>
+          <div class="flex items-center gap-2">
+            <span class="text-body-md font-semibold text-tinta truncate" data-testid="perfil-email">
+              {{ perfil()?.email }}
+            </span>
             <div
-              class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-full shrink-0 mt-0.5 select-none"
+              class="flex items-center gap-1 bg-tarjeta border border-divisor px-2 py-0.5 rounded-full shrink-0 select-none"
               data-testid="badge-email-no-editable"
             >
-              <svg class="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              <span class="font-label-sm text-label-sm text-tertiary">No editable</span>
+              <app-icono nombre="datos-privados" clase="w-3.5 h-3.5 text-texto-2 shrink-0" />
+              <span class="text-label-sm text-texto-2">No editable</span>
             </div>
           </div>
+        </div>
 
-          <div class="h-px bg-surface-variant w-full my-1"></div>
+        <!-- Nombre -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">Nombre</span>
+          <span class="text-body-md font-semibold text-tinta" data-testid="perfil-nombre">
+            {{ perfil()?.nombre }}
+          </span>
+        </div>
 
-          <!-- Fila 2: Nombre (RF-100) -->
-          <div class="py-3 flex flex-col justify-center">
-            <span class="font-label-sm text-label-sm text-tertiary">Nombre</span>
-            <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-nombre">
-              {{ perfil()?.nombre }}
+        <!-- Apellidos -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">Apellidos</span>
+          <span class="text-body-md font-semibold text-tinta" data-testid="perfil-apellidos">
+            {{ perfil()?.apellidos || '—' }}
+          </span>
+        </div>
+
+        <!-- País -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">País</span>
+          <span class="text-body-md font-semibold text-tinta" data-testid="perfil-pais">
+            {{ paisNombre() }}
+          </span>
+        </div>
+
+        <!-- Moneda (Bloqueado) -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">Moneda</span>
+          <div class="flex items-center gap-2">
+            <span class="text-body-md font-semibold text-tinta" data-testid="perfil-moneda">
+              {{ monedaDescripcion() }}
             </span>
-          </div>
-
-          <div class="h-px bg-surface-variant w-full my-1"></div>
-
-          <!-- Fila 3: Apellidos (RF-100) -->
-          <div class="py-3 flex flex-col justify-center">
-            <span class="font-label-sm text-label-sm text-tertiary">Apellidos</span>
-            <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-apellidos">
-              {{ perfil()?.apellidos || '—' }}
-            </span>
-          </div>
-
-          <div class="h-px bg-surface-variant w-full my-1"></div>
-
-          <!-- Fila 5: País (RF-100) -->
-          <div class="py-3 flex flex-col justify-center">
-            <span class="font-label-sm text-label-sm text-tertiary">País</span>
-            <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-pais">
-              {{ paisNombre() }}
-            </span>
-          </div>
-
-          <div class="h-px bg-surface-variant w-full my-1"></div>
-
-          <!-- Fila 6: Moneda (Bloqueado) (RF-100, RF-103) -->
-          <div class="py-3 flex items-start justify-between gap-space-sm">
-            <div class="flex flex-col min-w-0 pr-2">
-              <span class="font-label-sm text-label-sm text-tertiary">Moneda</span>
-              <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-moneda">
-                {{ monedaDescripcion() }}
-              </span>
-            </div>
             <div
-              class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-full shrink-0 mt-0.5 select-none"
+              class="flex items-center gap-1 bg-tarjeta border border-divisor px-2 py-0.5 rounded-full shrink-0 select-none"
               data-testid="badge-moneda-no-editable"
             >
-              <svg class="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              <span class="font-label-sm text-label-sm text-tertiary">No editable</span>
+              <app-icono nombre="datos-privados" clase="w-3.5 h-3.5 text-texto-2 shrink-0" />
+              <span class="text-label-sm text-texto-2">No editable</span>
             </div>
           </div>
+        </div>
 
-          <div class="h-px bg-surface-variant w-full my-1"></div>
-
-          <!-- Fila 7: Fecha de alta completa en castellano (RF-100, H-12) -->
-          <div class="py-3 flex flex-col justify-center">
-            <span class="font-label-sm text-label-sm text-tertiary">Miembro desde</span>
-            <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-fecha-alta">
-              {{ fechaAltaFormateada() }}
-            </span>
-          </div>
-        </section>
-
-        <!-- Lista de acciones estándar (DESIGN.md §4, §8; sin cierre de sesión redundante según RF-035, H-10) -->
-        <section aria-label="Acciones de cuenta" class="flex flex-col gap-space-sm">
-          <div class="bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
-            <button
-              type="button"
-              (click)="iniciarEdicion()"
-              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-              data-testid="btn-editar-datos"
-            >
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </div>
-                <span class="font-body-md text-body-md text-on-surface font-medium">Editar mis datos</span>
-              </div>
-              <svg class="w-5 h-5 text-tertiary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-
-            <div class="h-px bg-surface-variant w-full ml-14 pr-14"></div>
-
-            <button
-              type="button"
-              (click)="abrirCambioPassword()"
-              class="w-full min-h-[52px] px-space-md py-3 flex items-center justify-between text-left hover:bg-surface-container-low active:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-              data-testid="btn-cambiar-password"
-            >
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 text-on-surface" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                  </svg>
-                </div>
-                <span class="font-body-md text-body-md text-on-surface font-medium">Cambiar contraseña</span>
-              </div>
-              <svg class="w-5 h-5 text-tertiary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </section>
-
-        <!-- Zona destructiva (RF-120, DESIGN.md §8) -->
-        <section aria-label="Zona destructiva" class="pt-space-xs pb-space-sm">
-          <button
-            type="button"
-            (click)="abrirBajaCuenta()"
-            class="w-full min-h-[52px] bg-surface-container-lowest hover:bg-error-container/30 active:bg-error-container/50 px-space-md py-3 rounded-xl shadow-sm flex items-center justify-between text-left transition-colors focus:outline-none focus:ring-2 focus:ring-error cursor-pointer"
-            data-testid="btn-eliminar-cuenta"
+        <!-- Miembro desde -->
+        <div class="px-4 py-3 flex items-center justify-between gap-4">
+          <span class="text-body-md text-texto-2">Miembro desde</span>
+          <span class="text-body-md font-semibold text-tinta" data-testid="perfil-fecha-alta">
+            {{ fechaAltaFormateada() }}
+          </span>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <!-- Modo edición según DESIGN.md §9.4: la misma ventana cambia a formulario con Cancelar y Guardar cambios en el pie -->
+    <form [formGroup]="form" (ngSubmit)="guardarEdicion()" class="w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
+        <!-- Persona (columna izquierda en escritorio) -->
+        <section
+          aria-label="Identidad"
+          class="order-1 flex flex-col items-center justify-center text-center"
+        >
+          <div
+            class="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-melocoton flex items-center justify-center text-tinta text-[24px] font-bold select-none"
+            data-testid="avatar-identidad"
           >
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-error-container flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </div>
-              <span class="font-body-md text-body-md text-error font-medium">Eliminar mi cuenta</span>
-            </div>
-            <svg class="w-5 h-5 text-error shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+            {{ inicial() }}
+          </div>
+          <h2 class="mt-3 text-headline-md font-bold text-tinta">
+            {{ perfil()?.nombre ?? 'Usuario' }}
+          </h2>
+          <p class="mt-0.5 text-body-sm text-texto-2">
+            {{ perfil()?.email }}
+          </p>
         </section>
-      } @else {
-        <!-- Formulario de edición con componentes compartidos (H-02, H-03, H-06, H-07, RF-104, RF-105) -->
-        <form [formGroup]="form" (ngSubmit)="guardarEdicion()" class="flex flex-col gap-space-lg">
+
+        <!-- Formulario (columna derecha en escritorio) -->
+        <div class="order-2 flex flex-col gap-4">
           @if (errorEdicion()) {
-            <app-mensaje [texto]="errorEdicion()" tipo="error" />
+            <app-mensaje [texto]="errorEdicion()!" tipo="error" />
           }
 
           <section
             aria-label="Formulario de edición de perfil"
-            class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-4"
+            class="bg-lienzo border border-divisor rounded-lg p-4 flex flex-col gap-4"
           >
-            <!-- Fila 1: Correo electrónico (Bloqueado) (RF-102) -->
-            <div class="flex items-start justify-between gap-space-sm">
-              <div class="flex flex-col min-w-0 pr-2">
-                <span class="font-label-sm text-label-sm text-tertiary">Correo electrónico</span>
-                <span class="font-body-md text-body-md text-on-surface truncate mt-0.5" data-testid="perfil-edit-email">
+            <!-- Correo electrónico (Bloqueado) -->
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-divisor">
+              <div class="flex flex-col min-w-0">
+                <span class="text-label-sm font-semibold text-texto-2">Correo electrónico</span>
+                <span class="text-body-md font-semibold text-tinta truncate mt-0.5" data-testid="perfil-edit-email">
                   {{ perfil()?.email }}
                 </span>
               </div>
               <div
-                class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-full shrink-0 mt-0.5 select-none"
+                class="flex items-center gap-1 bg-tarjeta border border-divisor px-2 py-0.5 rounded-full shrink-0 select-none"
                 data-testid="badge-email-edit-no-editable"
               >
-                <svg class="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span class="font-label-sm text-label-sm text-tertiary">No editable</span>
+                <app-icono nombre="datos-privados" clase="w-3.5 h-3.5 text-texto-2 shrink-0" />
+                <span class="text-label-sm text-texto-2">No editable</span>
               </div>
             </div>
 
-            <div class="h-px bg-surface-variant w-full"></div>
-
-            <!-- Campo Nombre (RF-104, RF-106, DESIGN.md §8) -->
+            <!-- Nombre (editable) -->
             <app-form-field
               etiqueta="Nombre"
               idCampo="perfil-input-nombre"
@@ -245,7 +217,7 @@
               />
             </app-form-field>
 
-            <!-- Campo Apellidos (RF-104, RF-106, DESIGN.md §8) -->
+            <!-- Apellidos (editable, opcional) -->
             <app-form-field
               etiqueta="Apellidos"
               idCampo="perfil-input-apellidos"
@@ -261,86 +233,74 @@
               />
             </app-form-field>
 
-            <!-- Campo País (RF-104, RF-106, DESIGN.md §8) -->
+            <!-- País (editable, con Selector de shared/) -->
             <app-form-field
               etiqueta="País"
               idCampo="perfil-select-pais"
               [mensajeError]="mostrarError(form.controls.codPais) ? 'El país es obligatorio' : null"
             >
-              <select
+              <app-selector
                 id="perfil-select-pais"
                 formControlName="codPais"
+                [opciones]="opcionesPaises()"
+                marcador="Selecciona un país"
                 data-testid="select-pais"
-                [class]="obtenerClasesControl(mostrarError(form.controls.codPais))"
-              >
-                @for (p of paisesDisponibles(); track p.codPais) {
-                  <option [value]="p.codPais">{{ p.dscPais }}</option>
-                }
-              </select>
+              />
             </app-form-field>
 
-            <div class="h-px bg-surface-variant w-full"></div>
-
-            <!-- Fila Moneda (Bloqueado) (RF-103) -->
-            <div class="flex items-start justify-between gap-space-sm">
-              <div class="flex flex-col min-w-0 pr-2">
-                <span class="font-label-sm text-label-sm text-tertiary">Moneda</span>
-                <span class="font-body-md text-body-md text-on-surface mt-0.5" data-testid="perfil-edit-moneda">
+            <!-- Moneda (Bloqueado) -->
+            <div class="flex items-center justify-between gap-4 pt-3 border-t border-divisor">
+              <div class="flex flex-col min-w-0">
+                <span class="text-label-sm font-semibold text-texto-2">Moneda</span>
+                <span class="text-body-md font-semibold text-tinta truncate mt-0.5" data-testid="perfil-edit-moneda">
                   {{ monedaDescripcion() }}
                 </span>
               </div>
               <div
-                class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-full shrink-0 mt-0.5 select-none"
+                class="flex items-center gap-1 bg-tarjeta border border-divisor px-2 py-0.5 rounded-full shrink-0 select-none"
                 data-testid="badge-moneda-edit-no-editable"
               >
-                <svg class="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span class="font-label-sm text-label-sm text-tertiary">No editable</span>
+                <app-icono nombre="datos-privados" clase="w-3.5 h-3.5 text-texto-2 shrink-0" />
+                <span class="text-label-sm text-texto-2">No editable</span>
               </div>
             </div>
           </section>
 
-          <!-- Botones de acción: secundario primero, Guardar condicionado a cambios pendientes (RF-105, H-06) -->
-          <div class="flex items-center gap-3 justify-end pt-2">
-            <div class="flex-1 sm:flex-initial">
-              <app-boton
-                variante="secundario"
-                tipo="button"
-                (pulsado)="cancelarEdicion()"
-                data-testid="btn-cancelar-edicion"
-              >
-                Cancelar
-              </app-boton>
-            </div>
-
+          <!-- Pie del formulario: Cancelar y Guardar cambios -->
+          <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+            <button
+              type="button"
+              (click)="cancelarEdicion()"
+              class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+              data-testid="btn-cancelar-edicion"
+            >
+              Cancelar
+            </button>
             @if (hayCambiosPendientes()) {
-              <div class="flex-1 sm:flex-initial">
-                <app-boton
-                  variante="primario"
-                  tipo="submit"
-                  [estaDeshabilitado]="form.invalid || guardando()"
-                  data-testid="btn-guardar-perfil"
-                >
-                  @if (guardando()) {
-                    <span>Guardando...</span>
-                  } @else {
-                    <span>Guardar cambios</span>
-                  }
-                </app-boton>
-              </div>
+              <button
+                type="submit"
+                [disabled]="form.invalid || guardando()"
+                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
+                data-testid="btn-guardar-perfil"
+              >
+                @if (guardando()) {
+                  <span>Guardando...</span>
+                } @else {
+                  <span>Guardar cambios</span>
+                }
+              </button>
             }
           </div>
-        </form>
-      }
-    </div>
-  </main>
-
-  @if (mostrarModalPassword()) {
-    <app-cambio-password-modal (cerrar)="cerrarModalPassword()" />
-  }
-
-  @if (mostrarModalBaja()) {
-    <app-baja-cuenta-modal (cerrar)="cerrarModalBaja()" />
+        </div>
+      </div>
+    </form>
   }
 </div>
+
+@if (mostrarModalPassword()) {
+  <app-cambio-password-modal (cerrar)="cerrarModalPassword()" />
+}
+
+@if (mostrarModalBaja()) {
+  <app-baja-cuenta-modal (cerrar)="cerrarModalBaja()" />
+}

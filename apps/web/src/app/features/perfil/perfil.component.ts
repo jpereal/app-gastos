@@ -15,12 +15,13 @@ import { CatalogosService } from '../../core/catalogos.service';
 import { TieneCambiosSinGuardar } from '../../core/ui/descarte.guard';
 import { NotificacionService } from '../../core/ui/notificacion.service';
 import { mensajeDeError } from '../../shared/errores';
-import { BotonComponent } from '../../shared/boton/boton.component';
 import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
+import { IconoComponent } from '../../shared/iconos';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { OpcionSelector, SelectorComponent } from '../../shared/selector/selector.component';
 import { debeMostrarError } from '../../shared/validacion';
 import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 import { BajaCuentaModalComponent } from './baja/baja-cuenta-modal.component';
@@ -37,8 +38,9 @@ import { PerfilService } from './perfil.service';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    BotonComponent,
     FormFieldComponent,
+    IconoComponent,
+    SelectorComponent,
     MensajeComponent,
     CambioPasswordModalComponent,
     BajaCuentaModalComponent,
@@ -54,6 +56,7 @@ export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly notificacionService = inject(NotificacionService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly titulo = signal('Mi perfil');
   readonly perfil = signal<UsuarioPerfil | null>(this.authService.usuarioActual());
   readonly modoEdicion = signal<boolean>(false);
   readonly guardando = signal<boolean>(false);
@@ -65,6 +68,12 @@ export class PerfilComponent implements OnInit, TieneCambiosSinGuardar {
   readonly mostrarModalPassword = signal<boolean>(false);
   readonly mostrarModalBaja = signal<boolean>(false);
   readonly paisesDisponibles = this.catalogosService.paises;
+  readonly opcionesPaises = computed<OpcionSelector<string>[]>(() =>
+    this.paisesDisponibles().map((p) => ({
+      valor: p.codPais,
+      etiqueta: p.dscPais,
+    })),
+  );
   readonly obtenerClasesControl = obtenerClasesControlFormulario;
   readonly mostrarError = (control: AbstractControl): boolean =>
     debeMostrarError(control, this.intentoEnvio());
