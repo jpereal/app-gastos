@@ -221,9 +221,9 @@ export interface GrupoMovimientosDia {
             class="bg-tarjeta rounded-xl border border-divisor px-6 py-12 flex flex-col items-center justify-center text-center"
             data-testid="estado-sin-coincidencias"
           >
-            <h4 class="text-headline-sm text-tinta font-semibold mb-2">
+            <h3 class="text-headline-sm text-tinta font-semibold mb-2">
               Sin coincidencias
-            </h4>
+            </h3>
             <p class="text-body-md text-texto-2 max-w-xs leading-relaxed mb-6">
               No se han encontrado movimientos con los filtros o la búsqueda aplicados.
             </p>

@@ -25,9 +25,9 @@ import { IconoComponent } from '../../../shared/iconos';
       </div>
 
       <!-- Texto descriptivo en castellano sin texto de relleno (DESIGN.md §8.18, RF-040) -->
-      <h4 class="text-headline-sm text-tinta font-semibold mb-2">
+      <h3 class="text-headline-sm text-tinta font-semibold mb-2">
         Sin movimientos
-      </h4>
+      </h3>
       <p class="text-body-md text-texto-2 max-w-xs leading-relaxed">
         Aún no has apuntado nada. Empieza a registrar tus movimientos con el botón de alta para ver aquí el resumen detallado.
       </p>

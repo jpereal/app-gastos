@@ -199,6 +199,10 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     const items = rankingEl?.querySelectorAll('li');
     expect(items?.length).toBe(5);
 
+    // Jerarquía de encabezados sin saltos (H-10, DESIGN.md §10.1)
+    expect(rankingEl?.querySelector('h2')?.textContent?.trim()).toBe('Grupos con más gasto');
+    expect(rankingEl?.querySelector('h3')).toBeNull();
+
     const nombresEsperados = ['Hogar', 'Alimentación', 'Transporte', 'Ocio y cultura', 'Salud'];
     items?.forEach((item, index) => {
       expect(item.textContent).toContain(String(index + 1));

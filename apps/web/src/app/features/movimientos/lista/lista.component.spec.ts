@@ -428,6 +428,8 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const el = fixture.nativeElement as HTMLElement;
     const vacioEl = el.querySelector('[data-testid="estado-vacio-bienvenida"]');
     expect(vacioEl).toBeDefined();
+    expect(vacioEl?.querySelector('h3')?.textContent?.trim()).toBe('Sin movimientos');
+    expect(vacioEl?.querySelector('h4')).toBeNull();
     expect(vacioEl?.textContent).toContain('Sin movimientos');
     expect(vacioEl?.textContent).toContain('Aún no has apuntado nada');
 
@@ -461,6 +463,8 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
     const el = fixture.nativeElement as HTMLElement;
     const sinCoincidenciasEl = el.querySelector('[data-testid="estado-sin-coincidencias"]');
     expect(sinCoincidenciasEl).toBeDefined();
+    expect(sinCoincidenciasEl?.querySelector('h3')?.textContent?.trim()).toBe('Sin coincidencias');
+    expect(sinCoincidenciasEl?.querySelector('h4')).toBeNull();
     expect(sinCoincidenciasEl?.textContent).toContain('Sin coincidencias');
     expect(sinCoincidenciasEl?.textContent).toContain('No se han encontrado movimientos');
 

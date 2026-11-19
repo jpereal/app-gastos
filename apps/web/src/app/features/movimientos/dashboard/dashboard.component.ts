@@ -180,7 +180,7 @@ function esRutaVentana(url: string): boolean {
                   class="hidden lg:flex flex-col gap-2 justify-center pl-2"
                   data-testid="ranking-grupos-gasto"
                 >
-                  <h3 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h3>
+                  <h2 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h2>
                   <ol class="flex flex-col gap-1.5">
                     @for (grupo of gruposMasGasto; track grupo.posicion) {
                       <li class="flex items-center gap-2.5">
