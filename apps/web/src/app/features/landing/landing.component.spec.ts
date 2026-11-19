@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { VistaService } from '../../core/ui/vista.service';
 import { LandingComponent } from './landing.component';
 
 describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
