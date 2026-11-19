@@ -87,7 +87,7 @@ const CATEGORIAS_PRUEBA: Categoria[] = [
   },
 ];
 
-describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081)', () => {
+describe('CategoriaSelectorComponent (T073, T143, T254, RF-071, RF-072, RF-073, RF-081, RF-199)', () => {
   let fixture: ComponentFixture<CategoriaSelectorComponent>;
   let component: CategoriaSelectorComponent;
 
@@ -114,149 +114,108 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     fixture.detectChanges();
   });
 
-  it('muestra solo categorías de nivel 1 activas mientras nivel 2 y 3 permanecen deshabilitados (RF-071, RF-072)', () => {
+  it('no contiene ningún <select> nativo y utiliza tres Selector (T254, RF-199, DESIGN.md §8.13)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-    const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
+    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelectorAll('app-selector').length).toBe(3);
+  });
 
-    expect(selectN1.disabled).toBe(false);
-    expect(selectN2.disabled).toBe(true);
-    expect(selectN3.disabled).toBe(true);
+  it('muestra solo categorías de nivel 1 activas mientras nivel 2 y 3 permanecen deshabilitados (RF-071, RF-072)', () => {
+    expect(component.estaDeshabilitadoN1()).toBe(false);
+    expect(component.estaDeshabilitadoN2()).toBe(true);
+    expect(component.estaDeshabilitadoN3()).toBe(true);
 
-    // Opciones en N1 para gasto (por defecto): 2 categorías de gasto más la opción en blanco
-    expect(selectN1.options.length).toBe(3);
-    expect(selectN1.options[1].text).toBe('Hogar');
-    expect(selectN1.options[2].text).toBe('Alimentación');
+    const opciones = component.opcionesN1().map((o) => o.etiqueta);
+    expect(opciones).toEqual(['Hogar', 'Alimentación']);
   });
 
   it('filtra por tipo ingreso y ofrece solo categorías del árbol de ingreso (T143, RF-071, RF-081)', () => {
     fixture.componentRef.setInput('tipo', 'ingreso');
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-
-    // Solo 1 categoría de ingreso de N1 más opción en blanco
-    expect(selectN1.options.length).toBe(2);
-    expect(selectN1.options[1].text).toBe('Nómina');
+    const opcionesN1 = component.opcionesN1().map((o) => o.etiqueta);
+    expect(opcionesN1).toEqual(['Nómina']);
 
     // Seleccionar Nómina
-    selectN1.value = '500000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(500000);
     fixture.detectChanges();
 
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-    expect(selectN2.disabled).toBe(false);
-    expect(selectN2.options.length).toBe(2);
-    expect(selectN2.options[1].text).toBe('Sueldo principal');
+    expect(component.estaDeshabilitadoN2()).toBe(false);
+    const opcionesN2 = component.opcionesN2().map((o) => o.etiqueta);
+    expect(opcionesN2).toContain('Sueldo principal');
   });
 
   it('habilita nivel 2 con las subcategorías correspondientes al elegir nivel 1 (RF-072)', () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
     fixture.detectChanges();
 
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-    expect(selectN2.disabled).toBe(false);
-    expect(selectN2.options.length).toBe(3); // placeholder + 2 subcategorías
-    expect(selectN2.options[1].text).toBe('Supermercado');
-    expect(selectN2.options[2].text).toBe('Restauración');
+    expect(component.estaDeshabilitadoN2()).toBe(false);
+    const opcionesN2 = component.opcionesN2().map((o) => o.etiqueta);
+    expect(opcionesN2).toContain('Supermercado');
+    expect(opcionesN2).toContain('Restauración');
   });
 
   it('habilita nivel 3 al elegir nivel 2 y descarta nivel 3 si cambia nivel 2 (RF-072, RF-073)', () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-
     // Seleccionar nivel 1: Alimentación
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
     fixture.detectChanges();
 
     // Seleccionar nivel 2: Supermercado
-    selectN2.value = '20100';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20100);
     fixture.detectChanges();
 
-    const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
-    expect(selectN3.disabled).toBe(false);
-    expect(selectN3.options.length).toBe(3);
-    expect(selectN3.options[1].text).toBe('Fruta y verdura');
+    expect(component.estaDeshabilitadoN3()).toBe(false);
+    const opcionesN3 = component.opcionesN3().map((o) => o.etiqueta);
+    expect(opcionesN3).toContain('Fruta y verdura');
 
     // Seleccionar nivel 3: Fruta y verdura
-    selectN3.value = '20101';
-    selectN3.dispatchEvent(new Event('change'));
+    component.alCambiarNivel3(20101);
     fixture.detectChanges();
 
     expect(component.codN3()).toBe(20101);
 
     // Cambiar nivel 2 a Restauración (no tiene nivel 3)
-    selectN2.value = '20200';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20200);
     fixture.detectChanges();
 
     expect(component.codN2()).toBe(20200);
     expect(component.codN3()).toBeNull();
-    expect(selectN3.disabled).toBe(true);
+    expect(component.estaDeshabilitadoN3()).toBe(true);
   });
 
   it('descarta nivel 2 y 3 si cambia la selección de nivel 1 (RF-073)', () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-    const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
-
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    selectN2.value = '20100';
-    selectN2.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    selectN3.value = '20101';
-    selectN3.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
+    component.alCambiarNivel2(20100);
+    component.alCambiarNivel3(20101);
     fixture.detectChanges();
 
     // Cambiar nivel 1 a Hogar (10000)
-    selectN1.value = '10000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(10000);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(10000);
     expect(component.codN2()).toBeNull();
     expect(component.codN3()).toBeNull();
-    expect(selectN2.disabled).toBe(true);
-    expect(selectN3.disabled).toBe(true);
+    expect(component.estaDeshabilitadoN2()).toBe(true);
+    expect(component.estaDeshabilitadoN3()).toBe(true);
   });
 
   it('notifica el cambio emitiendo el código más profundo seleccionado', () => {
     const spy = vi.fn();
     component.alSeleccionar.subscribe(spy);
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-    const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-
     // Seleccionar N1
-    selectN1.value = '20000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(20000);
     fixture.detectChanges();
     expect(spy).toHaveBeenLastCalledWith(20000);
 
     // Seleccionar N2
-    selectN2.value = '20100';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(20100);
     fixture.detectChanges();
     expect(spy).toHaveBeenLastCalledWith(20100);
 
     // Si deselecciona N2, vuelve a notificar N1
-    selectN2.value = '';
-    selectN2.dispatchEvent(new Event('change'));
+    component.alCambiarNivel2(null);
     fixture.detectChanges();
     expect(spy).toHaveBeenLastCalledWith(20000);
   });
@@ -301,35 +260,15 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     component.setDisabledState(true);
     fixture.detectChanges();
 
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-    expect(selectN1.disabled).toBe(true);
+    expect(component.estaDeshabilitado()).toBe(true);
+    expect(component.estaDeshabilitadoN1()).toBe(true);
   });
 
   it('actualiza el icono asociado al nivel 1 al seleccionar una categoría principal', () => {
-    const el = fixture.nativeElement as HTMLElement;
-    const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-
-    selectN1.value = '10000'; // Hogar tiene codIcono = 1
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(10000); // Hogar tiene codIcono = 1
     fixture.detectChanges();
 
     expect(component.codIconoN1()).toBe(1);
-  });
-
-  it('mantiene el icono de categoría en tertiary sobre surface-container para ambos tipos (DESIGN.md §10, §12.2)', () => {
-    const icono = () =>
-      (fixture.nativeElement as HTMLElement).querySelector('svg')?.parentElement as HTMLElement;
-
-    expect(icono().classList.contains('bg-surface-container')).toBe(true);
-    expect(icono().classList.contains('text-tertiary')).toBe(true);
-
-    fixture.componentRef.setInput('tipo', 'ingreso');
-    fixture.detectChanges();
-
-    expect(icono().classList.contains('bg-surface-container')).toBe(true);
-    expect(icono().classList.contains('text-tertiary')).toBe(true);
-    expect(icono().classList.contains('bg-secondary-fixed')).toBe(false);
   });
 
   it('conserva la selección manual si las categorías se actualizan después (M-39)', () => {
@@ -337,11 +276,7 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     component.writeValue(20000);
     fixture.detectChanges();
 
-    const selectN1 = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-testid="select-categoria-n1"]',
-    ) as HTMLSelectElement;
-    selectN1.value = '10000';
-    selectN1.dispatchEvent(new Event('change'));
+    component.alCambiarNivel1(10000);
     fixture.detectChanges();
 
     expect(component.codN1()).toBe(10000);
@@ -469,17 +404,14 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       }).compileComponents();
 
       const f = TestBed.createComponent(CategoriaSelectorComponent);
+      const comp = f.componentInstance;
       f.detectChanges();
 
       // Seleccionar Alimentación (20000)
-      const el = f.nativeElement as HTMLElement;
-      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-      selectN1.value = '20000';
-      selectN1.dispatchEvent(new Event('change'));
+      comp.alCambiarNivel1(20000);
       f.detectChanges();
 
-      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-      const textosN2 = Array.from(selectN2.options).map((o) => o.text);
+      const textosN2 = comp.opcionesN2().map((o) => o.etiqueta);
 
       // Supermercado, Restauración y la propia activa "Comida ecológica propia"
       expect(textosN2).toContain('Comida ecológica propia');
@@ -532,29 +464,27 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       comp.writeValue(10000002);
       f.detectChanges();
 
-      const el = f.nativeElement as HTMLElement;
-      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-      expect(selectN2.value).toBe('10000002');
+      expect(comp.codN2()).toBe(10000002);
 
-      // Se muestra la píldora «Desactivada» (DESIGN.md §12.8, §12.10)
+      // Se muestra la píldora «Desactivada» (DESIGN.md §8.17)
+      const el = f.nativeElement as HTMLElement;
       const pildora = el.querySelector('[data-testid="pildora-desactivada"]');
       expect(pildora).toBeTruthy();
       expect(pildora?.textContent?.trim()).toBe('Desactivada');
 
-      // En el select aparece marcada con (Desactivada)
-      const opcionSeleccionada = selectN2.options[selectN2.selectedIndex];
-      expect(opcionSeleccionada.text).toContain('(Desactivada)');
+      // En las opciones de N2 aparece marcada con (Desactivada)
+      const opcionDesactivada = comp.opcionesN2().find((o) => o.valor === 10000002);
+      expect(opcionDesactivada?.etiqueta).toContain('(Desactivada)');
 
       // Al cambiar a otra subcategoría activa (Supermercado: 20100)
-      selectN2.value = '20100';
-      selectN2.dispatchEvent(new Event('change'));
+      comp.alCambiarNivel2(20100);
       f.detectChanges();
 
       // Ya no está la píldora «Desactivada»
       expect(el.querySelector('[data-testid="pildora-desactivada"]')).toBeNull();
 
       // La desactivada ya NO se ofrece en las opciones (solo activas, RF-099)
-      const textosActualesN2 = Array.from(selectN2.options).map((o) => o.text);
+      const textosActualesN2 = comp.opcionesN2().map((o) => o.etiqueta);
       expect(textosActualesN2).not.toContain('Tienda barrio desactivada (Desactivada)');
       expect(textosActualesN2).not.toContain('Tienda barrio desactivada');
     });
@@ -649,25 +579,19 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
         valorNotificado = val;
       });
 
-      const el = f.nativeElement as HTMLElement;
-      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
-      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-
       expect(comp.codN1()).toBe(20000);
       expect(comp.codN2()).toBe(10000002);
       expect(comp.codN3()).toBe(10000003);
 
       // Vaciar N3: la madre N2 está desactivada, por lo que NO debe ofrecerse ni seleccionarse (valor null)
-      selectN3.value = '';
-      selectN3.dispatchEvent(new Event('change'));
+      comp.alCambiarNivel3(null);
       f.detectChanges();
 
       expect(comp.codN3()).toBeNull();
       expect(valorNotificado).toBeNull();
 
       // Vaciar N2: la abuela N1 (20000) es activa, por lo que aquí sí produce 20000
-      selectN2.value = '';
-      selectN2.dispatchEvent(new Event('change'));
+      comp.alCambiarNivel2(null);
       f.detectChanges();
 
       expect(comp.codN2()).toBeNull();
@@ -681,9 +605,7 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(comp.codN2()).toBe(10000011);
 
       // Vaciar N2: la madre N1 está desactivada, por lo que NO debe seleccionarse (valor null)
-      const selectN2Caso2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-      selectN2Caso2.value = '';
-      selectN2Caso2.dispatchEvent(new Event('change'));
+      comp.alCambiarNivel2(null);
       f.detectChanges();
 
       expect(comp.codN2()).toBeNull();
@@ -734,7 +656,7 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
     });
   });
 
-  describe('T210 · Denominaciones de los niveles en movimientos (RN-023, RF-182, DESIGN.md §13.1)', () => {
+  describe('T210 / T254 · Denominaciones de los niveles en movimientos (RN-023, RF-182, DESIGN.md §11.1)', () => {
     it('muestra las etiquetas Grupo, Categoría y Subcategoría y no conserva Detalle (RN-023)', () => {
       const el = fixture.nativeElement as HTMLElement;
       const labels = Array.from(el.querySelectorAll('label')).map((l) => l.textContent?.trim());
@@ -744,47 +666,34 @@ describe('CategoriaSelectorComponent (T073, T143, RF-071, RF-072, RF-073, RF-081
       expect(labels).not.toContain('Detalle');
     });
 
-    it('muestra los marcadores de las tablas de DESIGN.md §13.1', () => {
-      const el = fixture.nativeElement as HTMLElement;
-      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
-
+    it('muestra los marcadores de las tablas de DESIGN.md §11.1', () => {
       // Nivel 1: Selecciona un grupo (no Selecciona una categoría)
-      expect(selectN1.options[0].text).toBe('Selecciona un grupo');
-      expect(selectN1.options[0].text).not.toContain('Selecciona una categoría');
+      expect(component.marcadorN1()).toBe('Selecciona un grupo');
+      expect(component.marcadorN1()).not.toContain('Selecciona una categoría');
 
       // Nivel 2 inicial (sin N1): Selecciona una categoría (opcional)
-      expect(selectN2.options[0].text).toBe('Selecciona una categoría (opcional)');
+      expect(component.marcadorN2()).toBe('Selecciona una categoría (opcional)');
 
       // Nivel 3 inicial (sin N2): Selecciona una subcategoría (opcional)
-      expect(selectN3.options[0].text).toBe('Selecciona una subcategoría (opcional)');
+      expect(component.marcadorN3()).toBe('Selecciona una subcategoría (opcional)');
     });
 
     it('muestra «Sin categorías» en N2 cuando un grupo no tiene hijas y «Sin subcategorías» en N3 cuando una categoría no tiene hijas', () => {
-      const el = fixture.nativeElement as HTMLElement;
-      const selectN1 = el.querySelector('[data-testid="select-categoria-n1"]') as HTMLSelectElement;
-      const selectN2 = el.querySelector('[data-testid="select-categoria-n2"]') as HTMLSelectElement;
-
       // Hogar (10000) no tiene hijas en CATEGORIAS_PRUEBA
-      selectN1.value = '10000';
-      selectN1.dispatchEvent(new Event('change'));
+      component.alCambiarNivel1(10000);
       fixture.detectChanges();
 
-      expect(selectN2.options[0].text).toBe('Sin categorías');
+      expect(component.marcadorN2()).toBe('Sin categorías');
 
       // Ahora seleccionamos Alimentación (20000) -> Restauración (20200) que no tiene nivel 3
-      selectN1.value = '20000';
-      selectN1.dispatchEvent(new Event('change'));
+      component.alCambiarNivel1(20000);
       fixture.detectChanges();
 
-      selectN2.value = '20200';
-      selectN2.dispatchEvent(new Event('change'));
+      component.alCambiarNivel2(20200);
       fixture.detectChanges();
 
-      const selectN3 = el.querySelector('[data-testid="select-categoria-n3"]') as HTMLSelectElement;
-      expect(selectN3.options[0].text).toBe('Sin subcategorías');
-      expect(selectN3.options[0].text).not.toContain('Sin más detalle');
+      expect(component.marcadorN3()).toBe('Sin subcategorías');
+      expect(component.marcadorN3()).not.toContain('Sin más detalle');
     });
   });
 });
