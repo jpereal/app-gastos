@@ -8,6 +8,7 @@ import {
   inject,
   input,
   OnInit,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -147,6 +148,8 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   readonly estaDeshabilitado = input<boolean>(false);
   readonly anchoCompleto = input<boolean>(true);
   readonly clase = input<string>('');
+  readonly valor = input<T | null>(null);
+  readonly valorCambiado = output<T | null>();
 
   protected readonly controlInterno = new FormControl<T | null>(null);
   private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
@@ -171,6 +174,13 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
         this.controlInterno.disable({ emitEvent: false });
       } else {
         this.controlInterno.enable({ emitEvent: false });
+      }
+    });
+
+    effect(() => {
+      const v = this.valor();
+      if (v !== undefined && this.controlInterno.value !== v) {
+        this.controlInterno.setValue(v, { emitEvent: false });
       }
     });
   }
@@ -208,6 +218,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
     this.controlInterno.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((valor) => {
       this.onChange(valor);
       this.onTouched();
+      this.valorCambiado.emit(valor);
     });
   }
 

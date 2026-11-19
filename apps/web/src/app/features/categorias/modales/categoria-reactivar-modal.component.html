@@ -1,24 +1,24 @@
 <div
-  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  class="fixed inset-0 z-40 bg-velo transition-opacity duration-300"
   (click)="cancelar()"
   aria-hidden="true"
 ></div>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe"
   role="dialog"
   aria-modal="true"
   aria-labelledby="modal-reactivar-titulo"
 >
   <div
-    class="w-full max-w-[360px] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all"
+    class="w-full max-w-[340px] sm:max-w-[380px] bg-tarjeta rounded-ventana p-5.5 shadow-ventana border border-divisor flex flex-col gap-4 relative transition-all"
     (click)="$event.stopPropagation()"
   >
     <div class="flex flex-col gap-1 text-left">
-      <h2 id="modal-reactivar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+      <h2 id="modal-reactivar-titulo" class="text-headline-sm text-tinta font-semibold">
         Reactivar categoría
       </h2>
-      <p class="font-body-md text-body-md text-tertiary">
+      <p class="text-body-md text-texto-2">
         Ya existe una categoría hermana activa con el nombre «{{ categoria().dscCategoria }}». Introduce un nombre diferente para poder reactivarla.
       </p>
     </div>
@@ -27,7 +27,7 @@
       <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-reactivar" />
     }
 
-    <form [formGroup]="form" (ngSubmit)="reactivarConNuevoNombre()" class="flex flex-col gap-space-md">
+    <form [formGroup]="form" (ngSubmit)="reactivarConNuevoNombre()" class="flex flex-col gap-4">
       <app-form-field
         etiqueta="Nuevo nombre de la categoría"
         idCampo="input-nombre-reactivar"
@@ -45,7 +45,7 @@
         />
       </app-form-field>
 
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-2.5 pt-2">
         <app-boton
           variante="secundario"
           tipo="button"

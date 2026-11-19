@@ -202,6 +202,7 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
       const btnPasarEliminar = el.querySelector('[data-testid="btn-pasar-eliminar"] button') as HTMLButtonElement;
 
       expect(select).toBeTruthy();
+      expect(select.tagName.toLowerCase()).toBe('app-selector');
       // Destructivo deshabilitado mientras no haya destino
       expect(btnPasarEliminar.disabled).toBe(true);
 

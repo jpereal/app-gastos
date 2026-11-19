@@ -1,24 +1,24 @@
 <div
-  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  class="fixed inset-0 z-40 bg-velo transition-opacity duration-300"
   (click)="cancelar()"
   aria-hidden="true"
 ></div>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe"
   role="dialog"
   aria-modal="true"
   aria-labelledby="modal-mover-titulo"
 >
   <div
-    class="w-full max-w-[400px] max-h-[90vh] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all overflow-y-auto"
+    class="w-full max-w-[400px] max-h-[90vh] bg-tarjeta rounded-ventana p-5.5 shadow-ventana border border-divisor flex flex-col gap-4 relative transition-all overflow-y-auto"
     (click)="$event.stopPropagation()"
   >
     <div class="flex flex-col gap-1 text-left">
-      <h2 id="modal-mover-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+      <h2 id="modal-mover-titulo" class="text-headline-sm text-tinta font-semibold">
         Mover categoría
       </h2>
-      <p class="font-body-md text-body-md text-tertiary">
+      <p class="text-body-md text-texto-2">
         Elige la nueva ubicación para «{{ categoria().dscCategoria }}».
       </p>
     </div>
@@ -27,7 +27,7 @@
       <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-mover" />
     }
 
-    <!-- Selector de categoría madre en dos pasos (RF-161, RF-187, DESIGN.md §13.6) -->
+    <!-- Selector de categoría madre en dos pasos (RF-161, RF-187, DESIGN.md §8.14) -->
     <app-categoria-madre-selector
       [categorias]="destinosValidos()"
       [alturaRama]="alturaSubarbol()"
@@ -40,10 +40,10 @@
     <!-- Aviso si deja de ser nivel 1: su icono se descarta (RF-161, RN-018) -->
     @if (dejaNivel1()) {
       <div
-        class="p-3 bg-surface-container rounded-lg text-body-sm text-tertiary flex items-start gap-2.5 text-left"
+        class="p-3 bg-melocoton-suave rounded-lg text-body-sm text-tinta flex items-start gap-2.5 text-left border border-melocoton"
         data-testid="aviso-descarta-icono"
       >
-        <svg class="w-5 h-5 text-tertiary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-5 h-5 text-texto-2 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         <p>
@@ -52,20 +52,20 @@
       </div>
     }
 
-    <!-- Si pasa a nivel 1: selector obligatorio de icono antes de guardar (RF-161, RN-018) -->
+    <!-- Si pasa a nivel 1: selector obligatorio de icono antes de guardar (RF-161, RN-018, DESIGN.md §8.14) -->
     @if (pasaANivel1()) {
       <section
         aria-label="Seleccionar icono del grupo"
-        class="flex flex-col gap-2.5 text-left max-h-56 overflow-y-auto pr-1 border border-surface-container rounded-xl p-3"
+        class="flex flex-col gap-2.5 text-left max-h-56 overflow-y-auto pr-1 border border-divisor rounded-lg p-3 bg-lienzo"
         data-testid="seccion-iconos-mover"
       >
-        <span class="font-label-md text-label-md font-medium text-tertiary">
+        <span class="text-label-sm font-semibold text-texto-2">
           Elige un icono (obligatorio para un grupo)
         </span>
 
         <!-- Del sistema -->
         <div class="flex flex-col gap-1.5">
-          <span class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
+          <span class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
             Del sistema
           </span>
           <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -74,15 +74,12 @@
                 type="button"
                 (click)="seleccionarIcono(icono.codIcono)"
                 [attr.aria-label]="icono.nombre"
-                [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
-                [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
-                [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
-                [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
-                [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
-                [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
-                [class.border]="codIconoSeleccionado() !== icono.codIcono"
-                [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
-                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container cursor-pointer"
+                [attr.aria-pressed]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-melocoton]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
+                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
                 [attr.data-testid]="'btn-icono-mover-' + icono.codIcono"
               >
                 <svg
@@ -97,7 +94,7 @@
 
         <!-- Genéricos -->
         <div class="flex flex-col gap-1.5 pt-2">
-          <span class="font-label-sm text-label-sm font-semibold text-tertiary uppercase tracking-wider">
+          <span class="text-label-sm font-bold text-texto-2 uppercase tracking-[0.06em]">
             Genéricos
           </span>
           <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -106,15 +103,12 @@
                 type="button"
                 (click)="seleccionarIcono(icono.codIcono)"
                 [attr.aria-label]="icono.nombre"
-                [class.bg-primary-fixed]="codIconoSeleccionado() === icono.codIcono"
-                [class.border-[1.5px]]="codIconoSeleccionado() === icono.codIcono"
-                [class.border-primary]="codIconoSeleccionado() === icono.codIcono"
-                [class.text-on-primary-fixed-variant]="codIconoSeleccionado() === icono.codIcono"
-                [class.bg-surface-container-lowest]="codIconoSeleccionado() !== icono.codIcono"
-                [class.text-tertiary]="codIconoSeleccionado() !== icono.codIcono"
-                [class.border]="codIconoSeleccionado() !== icono.codIcono"
-                [class.border-surface-container]="codIconoSeleccionado() !== icono.codIcono"
-                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-container cursor-pointer"
+                [attr.aria-pressed]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-melocoton]="codIconoSeleccionado() === icono.codIcono"
+                [class.border-tinta]="codIconoSeleccionado() === icono.codIcono"
+                [class.bg-tarjeta]="codIconoSeleccionado() !== icono.codIcono"
+                [class.border-divisor]="codIconoSeleccionado() !== icono.codIcono"
+                class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border flex items-center justify-center transition-colors text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta hover:bg-melocoton-suave cursor-pointer"
                 [attr.data-testid]="'btn-icono-mover-' + icono.codIcono"
               >
                 <svg
@@ -129,8 +123,8 @@
       </section>
     }
 
-    <!-- Botones: secundario Cancelar PRIMERO, primario Mover DESPUÉS (DESIGN.md §8) -->
-    <div class="flex flex-col gap-3 pt-2">
+    <!-- Botones: secundario Cancelar PRIMERO, primario Mover DESPUÉS (DESIGN.md §8.10) -->
+    <div class="flex flex-col gap-2.5 pt-2">
       <app-boton
         variante="secundario"
         tipo="button"

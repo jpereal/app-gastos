@@ -16,11 +16,12 @@ import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { BotonComponent } from '../../../shared/boton/boton.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
+import { OpcionSelector, SelectorComponent } from '../../../shared/selector/selector.component';
 
 export type PasoEliminacion = 'confirmacion-simple' | 'eleccion-con-movimientos' | 'recategorizar';
 
 /**
- * Modal para eliminar una categoría propia (T172, RF-165 a RF-169, DESIGN.md §12.11).
+ * Modal para eliminar una categoría propia (T172, RF-165 a RF-169, DESIGN.md §8.10, §12.11).
  * - Sin movimientos en la rama: diálogo normal de confirmación de 2 botones (Cancelar / Eliminar).
  * - Con movimientos en la rama: flujo en dos pasos:
  *   1. «Desactivar y conservar» (secundario) vs «Pasar a otra categoría» (primario).
@@ -31,7 +32,7 @@ export type PasoEliminacion = 'confirmacion-simple' | 'eleccion-con-movimientos'
 @Component({
   selector: 'app-categoria-eliminar-modal',
   standalone: true,
-  imports: [BotonComponent, MensajeComponent],
+  imports: [BotonComponent, MensajeComponent, SelectorComponent],
   templateUrl: './categoria-eliminar-modal.component.html',
 })
 export class CategoriaEliminarModalComponent implements OnInit {
@@ -98,6 +99,13 @@ export class CategoriaEliminarModalComponent implements OnInit {
         return rutaA.localeCompare(rutaB, 'es', { sensitivity: 'base' });
       });
   });
+
+  readonly opcionesDestino = computed<OpcionSelector[]>(() =>
+    this.destinosRecategorizar().map((cat) => ({
+      valor: cat.codCategoria,
+      etiqueta: this.obtenerRuta(cat),
+    })),
+  );
 
   obtenerRuta(cat: CategoriaElemento): string {
     return this.categoriasService.obtenerRutaCategoria(cat.codCategoria);

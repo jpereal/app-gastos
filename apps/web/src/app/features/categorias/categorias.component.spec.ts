@@ -703,4 +703,56 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
       expect(el.querySelector('app-categoria-mover-modal')).toBeNull();
     });
   });
+
+  describe('T256 · «Mis categorías» en su ventana según DESIGN.md §8.14', () => {
+    it('organiza las secciones de Gastos e Ingresos en dos columnas en escritorio', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const grid = el.querySelector('.grid');
+      expect(grid).toBeTruthy();
+      expect(grid?.classList.contains('grid-cols-1')).toBe(true);
+      expect(grid?.className).toContain('lg:grid-cols-2');
+    });
+
+    it('las cabeceras tienen estilo label-sm peso 700 y mayúsculas sostenidas (§8.14)', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const cabeceraGastos = el.querySelector('[data-testid="seccion-gastos"] h2');
+      expect(cabeceraGastos?.className).toContain('uppercase');
+      expect(cabeceraGastos?.className).toContain('tracking-[0.06em]');
+    });
+
+    it('las filas contienen icono en caja de 32px, insignia si está desactivada y menú contextual', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const filaVacacional = el.querySelector('[data-testid="fila-categoria-10000003"]') as HTMLElement;
+      expect(filaVacacional).toBeTruthy();
+
+      // Icono en caja de 32px (w-8 h-8 rounded-[9px] bg-melocoton-suave)
+      const cajaIcono = filaVacacional.querySelector('.w-8.h-8');
+      expect(cajaIcono).toBeTruthy();
+
+      // Insignia Desactivada
+      const pildora = filaVacacional.querySelector('[data-testid="pildora-desactivada"]');
+      expect(pildora).toBeTruthy();
+      expect(pildora?.textContent?.trim()).toBe('Desactivada');
+
+      // Menú contextual ⋮
+      const menu = filaVacacional.querySelector('[data-testid="btn-menu-acciones"]');
+      expect(menu).toBeTruthy();
+    });
+
+    it('el pie muestra el botón primario «Crear categoría personalizada» con icono +', () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const btnCrear = el.querySelector('[data-testid="btn-crear-categoria"]');
+      expect(btnCrear).toBeTruthy();
+      expect(btnCrear?.textContent).toContain('Crear categoría personalizada');
+      expect(btnCrear?.querySelector('svg')).toBeTruthy();
+    });
+
+    it('expone el título de la ventana «Mis categorías»', () => {
+      expect(component.titulo()).toBe('Mis categorías');
+    });
+  });
 });

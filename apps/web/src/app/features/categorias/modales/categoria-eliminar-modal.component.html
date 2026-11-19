@@ -1,35 +1,35 @@
 <div
-  class="fixed inset-0 z-40 bg-on-surface/35 backdrop-blur-[4px] transition-opacity duration-300"
+  class="fixed inset-0 z-40 bg-velo transition-opacity duration-300"
   (click)="cancelar()"
   aria-hidden="true"
 ></div>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center p-margin pt-safe pb-safe"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe"
   role="alertdialog"
   aria-modal="true"
   aria-labelledby="modal-eliminar-titulo"
 >
   <div
-    class="w-full max-w-[380px] bg-surface-container-lowest rounded-xl p-space-lg shadow-modal flex flex-col gap-space-md relative transition-all"
+    class="w-full max-w-[340px] sm:max-w-[380px] bg-tarjeta rounded-ventana p-5.5 shadow-ventana border border-divisor flex flex-col gap-4 relative transition-all"
     (click)="$event.stopPropagation()"
   >
     @if (errorMensaje()) {
       <app-mensaje [texto]="errorMensaje()!" tipo="error" data-testid="error-eliminar" />
     }
 
-    <!-- 1. Caso sin movimientos: Diálogo de confirmación simple (RF-166, DESIGN.md §8) -->
+    <!-- 1. Caso sin movimientos: Diálogo de confirmación simple (RF-166, DESIGN.md §8.10) -->
     @if (paso() === 'confirmacion-simple') {
-      <div class="flex flex-col gap-2 text-left">
-        <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+      <div class="flex flex-col gap-1.5 text-left">
+        <h2 id="modal-eliminar-titulo" class="text-headline-sm text-tinta font-semibold">
           Eliminar «{{ categoria().dscCategoria }}»
         </h2>
-        <p class="font-body-md text-body-md text-tertiary">
+        <p class="text-body-md text-texto-2">
           ¿Seguro que quieres eliminar esta categoría y todo lo que contiene? Esta acción no se puede deshacer.
         </p>
       </div>
 
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-2.5 pt-2">
         <app-boton
           variante="secundario"
           tipo="button"
@@ -52,34 +52,34 @@
       </div>
     }
 
-    <!-- 2. Caso con movimientos: Paso 1 - Elección entre Desactivar o Pasar (RF-167, RF-168, DESIGN.md §12.11) -->
+    <!-- 2. Caso con movimientos: Paso 1 - Elección entre Desactivar o Pasar (RF-167, RF-168, DESIGN.md §8.10, §8.14) -->
     @if (paso() === 'eleccion-con-movimientos') {
       <div class="flex items-start justify-between gap-2">
         <div class="flex flex-col gap-1 text-left">
-          <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+          <h2 id="modal-eliminar-titulo" class="text-headline-sm text-tinta font-semibold">
             Eliminar «{{ categoria().dscCategoria }}»
           </h2>
         </div>
-        <!-- Cierre con × en cabecera que hace de cancelar (DESIGN.md §12.11) -->
+        <!-- Cierre con × en cabecera que hace de cancelar -->
         <button
           type="button"
           aria-label="Cerrar"
           (click)="cancelar()"
-          class="w-11 h-11 shrink-0 -mr-2 -mt-2 flex items-center justify-center text-tertiary hover:text-on-surface rounded-full transition-colors cursor-pointer"
+          class="w-11 h-11 shrink-0 -mr-2 -mt-2 flex items-center justify-center text-texto-2 hover:text-tinta rounded-full transition-colors cursor-pointer"
           data-testid="btn-cerrar-x"
         >
-          <svg class="w-6 h-6 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <p class="font-body-md text-body-md text-tertiary text-left">
+      <p class="text-body-md text-texto-2 text-left">
         Esta categoría o alguna de las que contiene tiene movimientos registrados. Puedes desactivarla para conservarlos en el historial o pasar todos sus movimientos a otra categoría y eliminarla definitivamente.
       </p>
 
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-2.5 pt-2">
         <!-- Secundario primero: Desactivar y conservar -->
         <app-boton
           variante="secundario"
@@ -104,23 +104,23 @@
       </div>
     }
 
-    <!-- 3. Caso con movimientos: Paso 2 - Selector de destino y confirmación (RF-167, RF-168, DESIGN.md §12.11) -->
+    <!-- 3. Caso con movimientos: Paso 2 - Selector de destino y confirmación (RF-167, RF-168, DESIGN.md §8.10, §8.13, §8.14) -->
     @if (paso() === 'recategorizar') {
       <div class="flex items-start justify-between gap-2">
         <div class="flex flex-col gap-1 text-left">
-          <h2 id="modal-eliminar-titulo" class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+          <h2 id="modal-eliminar-titulo" class="text-headline-sm text-tinta font-semibold">
             Eliminar «{{ categoria().dscCategoria }}»
           </h2>
         </div>
-        <!-- Cierre con × en cabecera que hace de cancelar (DESIGN.md §12.11) -->
+        <!-- Cierre con × en cabecera que hace de cancelar -->
         <button
           type="button"
           aria-label="Cerrar"
           (click)="cancelar()"
-          class="w-11 h-11 shrink-0 -mr-2 -mt-2 flex items-center justify-center text-tertiary hover:text-on-surface rounded-full transition-colors cursor-pointer"
+          class="w-11 h-11 shrink-0 -mr-2 -mt-2 flex items-center justify-center text-texto-2 hover:text-tinta rounded-full transition-colors cursor-pointer"
           data-testid="btn-cerrar-x"
         >
-          <svg class="w-6 h-6 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5 stroke-current fill-none stroke-2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -128,29 +128,23 @@
       </div>
 
       <div class="flex flex-col gap-1.5 text-left">
-        <label for="select-destino-recategorizar" class="font-label-md text-label-md font-medium text-tertiary">
+        <label for="select-destino-recategorizar" class="text-label-sm font-semibold text-texto-2">
           Pasar los movimientos a
         </label>
-        <select
-          id="select-destino-recategorizar"
-          [value]="destinoRecategorizar() === null ? '' : destinoRecategorizar()"
-          (change)="seleccionarDestino($any($event.target).value === '' ? null : +$any($event.target).value)"
-          class="w-full min-h-[48px] px-3.5 rounded-xl bg-surface-container-lowest border border-outline text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+        <app-selector
+          idCampo="select-destino-recategorizar"
+          [opciones]="opcionesDestino()"
+          [valor]="destinoRecategorizar()"
+          (valorCambiado)="seleccionarDestino($event ? +$event : null)"
+          marcador="Selecciona una categoría..."
           data-testid="select-destino-recategorizar"
-        >
-          <option [value]="''">Selecciona una categoría...</option>
-          @for (cat of destinosRecategorizar(); track cat.codCategoria) {
-            <option [value]="cat.codCategoria">
-              {{ obtenerRuta(cat) }}
-            </option>
-          }
-        </select>
-        <p class="font-body-sm text-body-sm text-tertiary">
+        />
+        <p class="text-body-sm text-texto-2 mt-1">
           Todos los movimientos de la rama se transferirán a la categoría elegida y esta categoría se borrará definitivamente.
         </p>
       </div>
 
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-2.5 pt-2">
         <!-- Secundario primero: Cancelar -->
         <app-boton
           variante="secundario"
@@ -162,7 +156,7 @@
           Cancelar
         </app-boton>
 
-        <!-- Destructivo después: Pasar y eliminar (inactivo hasta elegir un destino válido, RF-167, DESIGN.md §12.11) -->
+        <!-- Destructivo después: Pasar y eliminar (inactivo hasta elegir un destino válido, RF-167) -->
         <app-boton
           variante="destructivo"
           tipo="button"

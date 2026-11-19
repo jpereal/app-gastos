@@ -60,6 +60,7 @@ export interface CategoriaFila {
   templateUrl: './categorias.component.html',
 })
 export class CategoriasComponent implements OnInit {
+  readonly titulo = signal('Mis categorías');
   readonly categoriasService = inject(CategoriasService);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
