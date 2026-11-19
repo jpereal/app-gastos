@@ -31,7 +31,7 @@ import { Component, computed, input } from '@angular/core';
           />
         </g>
       </svg>
-      <span class="text-headline-sm font-bold text-tinta tracking-tight">Punto Claro</span>
+      <span class="text-headline-sm font-bold text-tinta">Punto Claro</span>
     </div>
   `,
 })

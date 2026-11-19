@@ -35,6 +35,7 @@ describe('LogoComponent (T237, RF-188, DESIGN.md §2.2)', () => {
     expect(texto?.className).toContain('text-headline-sm');
     expect(texto?.className).toContain('font-bold');
     expect(texto?.className).toContain('text-tinta');
+    expect(texto?.className).not.toContain('tracking-tight');
   });
 
   it('soporta tamaño de 26 px por defecto (móvil) con clases de anchura y altura', () => {
