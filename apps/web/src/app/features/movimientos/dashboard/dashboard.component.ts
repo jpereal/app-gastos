@@ -419,16 +419,18 @@ function esRutaVentana(url: string): boolean {
           >
             <h2 class="text-headline-md font-bold text-tinta">Análisis de movimientos</h2>
             <div class="flex flex-col lg:flex-row gap-3 lg:gap-4 flex-1">
+              <!-- border-[1.5px]: borde discontinuo de 1,5 px especificado en DESIGN.md §8.6 -->
               <div
-                class="h-55 lg:h-auto lg:flex-1 rounded-lg border border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
+                class="h-55 lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
                 data-testid="hueco-grafico-1"
               >
                 <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
                 <p class="text-label-md font-semibold text-tinta">Aquí irá un gráfico</p>
                 <p class="text-body-sm text-texto-2 mt-1">Llegará en una próxima versión.</p>
               </div>
+              <!-- border-[1.5px]: borde discontinuo de 1,5 px especificado en DESIGN.md §8.6 -->
               <div
-                class="h-55 lg:h-auto lg:flex-1 rounded-lg border border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
+                class="h-55 lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
                 data-testid="hueco-grafico-2"
               >
                 <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
