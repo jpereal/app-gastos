@@ -70,14 +70,30 @@ let secuenciaIdVentana = 0;
             </button>
           }
 
-          <h2
-            #tituloRef
-            [id]="idTitulo()"
-            tabindex="-1"
-            class="text-headline-md text-tinta outline-none flex-1 truncate"
-          >
-            {{ titulo() }}
-          </h2>
+          <div class="flex items-center gap-2 flex-1 min-w-0 mr-3">
+            <h2
+              #tituloRef
+              [id]="idTitulo()"
+              tabindex="-1"
+              class="text-headline-md text-tinta outline-none truncate"
+            >
+              {{ titulo() }}
+            </h2>
+            @if (marcaTipo(); as marca) {
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-melocoton-suave text-caption text-tinta font-medium shrink-0"
+                data-testid="marca-tipo-ventana"
+              >
+                @if (marca.tipo === 'ingreso') {
+                  <span class="text-ingreso font-bold">↙</span>
+                  <span>{{ marca.texto || 'Ingreso' }}</span>
+                } @else {
+                  <span class="text-gasto font-bold">↗</span>
+                  <span>{{ marca.texto || 'Gasto' }}</span>
+                }
+              </span>
+            }
+          </div>
 
           <button
             type="button"
@@ -110,6 +126,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly titulo = input.required<string>();
+  readonly marcaTipo = input<{ tipo: 'gasto' | 'ingreso'; texto?: string } | null>(null);
   readonly mostrarVolver = input<boolean>(false);
   readonly textoVolver = input<string>('Volver');
   readonly ancho = input<'normal' | 'ancho'>('normal');

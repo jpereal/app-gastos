@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -11,19 +19,25 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import type { Movimiento, MovimientoActualizacion, MovimientoEntrada, TipoMovimiento } from '@gastos/shared';
+import type {
+  Movimiento,
+  MovimientoActualizacion,
+  MovimientoEntrada,
+  TipoMovimiento,
+} from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { ConfirmService } from '../../../core/ui/confirm.service';
 import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { CampoFechaComponent } from '../../../shared/campo-fecha/campo-fecha.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
+import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
-import { debeMostrarError } from '../../../shared/validacion';
-import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
+import { debeMostrarError } from '../../../shared/validacion';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { MovimientosStore } from '../movimientos.store';
 
@@ -137,236 +151,221 @@ export type ModoFormulario = 'alta' | 'consulta' | 'edicion';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Formulario de movimiento con tres modos de operación (alta, consulta y edición) (T129, T143, RF-070 a RF-082, RF-090 a RF-093, RF-136).
- * - En modo alta: campos vacíos, fecha hoy, validaciones de alta, tipo fijado con flecha y botón "Guardar gasto" o "Guardar ingreso".
- * - En modo consulta: campos cargados por identificador público (codPublico UUID), bloqueados y botón "Editar" (RF-090, RF-136).
- * - En modo edición: campos desbloqueados, validaciones de alta y botón "Guardar cambios" (RF-091, RF-092).
+ * Formulario de movimiento con tres modos de operación (alta, consulta y edición)
+ * según DESIGN.md §9.2 (T129, T143, T255, RF-070 a RF-082, RF-090 a RF-093, RF-098, RF-193, RF-199).
+ * - En modo alta: campos vacíos, fecha hoy, tipo fijado con marca visual en cabecera y botón «Guardar gasto» o «Guardar ingreso».
+ *   El tipo no se puede cambiar en alta (RF-081).
+ * - En modo consulta: campos bloqueados en lienzo sin bordes, y botones «Eliminar» y «Editar» (RF-090, RF-136, §9.2).
+ * - En modo edición: campos editables, chips de tipo para alternar gasto/ingreso (RF-098, §8.11) y botón «Guardar».
+ * - Disposición responsive: 2 columnas en escritorio (260 px izquierda y 1fr derecha con 22 px de gap) y 1 columna en móvil.
+ * - Fecha con CampoFecha accesible (§8.13).
  */
 @Component({
   selector: 'app-movimiento-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, CategoriaSelectorComponent, FocoCampoDirective],
+  imports: [
+    ReactiveFormsModule,
+    CategoriaSelectorComponent,
+    CampoFechaComponent,
+    IconoComponent,
+  ],
   template: `
-    <div
-      class="min-h-screen bg-surface font-body-md text-on-surface antialiased flex flex-col relative"
-    >
-      <!-- Cabecera con título adaptable y botones de navegación (DESIGN.md §8, §9, §12.8) -->
-      <header class="fixed top-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl shadow-sm pt-safe">
-        <div class="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
-          <div class="flex items-center gap-space-sm">
-            <button
-              type="button"
-              (click)="cancelar()"
-              [attr.aria-label]="modo() === 'consulta' ? 'Volver' : 'Cancelar'"
-              class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              data-testid="btn-volver"
-            >
-              <svg
-                class="w-6 h-6 stroke-current fill-none stroke-[1.75]"
-                viewBox="0 0 24 24"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-            </button>
-            <h1
-              class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-2"
-              data-testid="titulo-formulario"
-            >
-              @if (tipoMovimiento() === 'ingreso') {
-                <svg
-                  class="w-5 h-5 stroke-current fill-none stroke-[2] text-secondary shrink-0"
-                  viewBox="0 0 24 24"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="17" y1="7" x2="7" y2="17" />
-                  <polyline points="17 17 7 17 7 7" />
-                </svg>
-              } @else {
-                <svg
-                  class="w-5 h-5 stroke-current fill-none stroke-[2] text-primary shrink-0"
-                  viewBox="0 0 24 24"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="7" y1="17" x2="17" y2="7" />
-                  <polyline points="7 7 17 7 17 17" />
-                </svg>
-              }
-              <span>{{ tituloVista() }}</span>
-            </h1>
-          </div>
-
-          @if (modo() !== 'consulta') {
-            <button
-              type="button"
-              (click)="cancelar()"
-              class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center font-label-md text-label-md text-tertiary hover:text-on-surface transition-colors focus:outline-none"
-              data-testid="btn-cancelar"
-            >
-              Cancelar
-            </button>
-          }
-        </div>
-      </header>
-
-      <!-- Contenido principal -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg mx-auto px-margin pt-20 pb-safe">
-        @if (cargandoDetalle()) {
-          <div
-            class="flex flex-col items-center justify-center py-20 text-tertiary"
-            data-testid="indicador-cargando"
-          >
+    <div class="flex flex-col w-full text-tinta text-body-md antialiased">
+      <!-- Cabecera con título y marca de tipo (DESIGN.md §9.2) -->
+      <div class="flex items-center gap-2 mb-6" data-testid="titulo-formulario">
+        <h1 class="text-headline-md font-semibold text-tinta">
+          {{ tituloVista() }}
+        </h1>
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-melocoton-suave text-caption text-tinta font-medium shrink-0"
+          data-testid="marca-tipo"
+        >
+          @if (tipoMovimiento() === 'ingreso') {
             <svg
-              class="w-8 h-8 animate-spin stroke-current fill-none stroke-[2]"
+              class="w-4 h-4 stroke-current fill-none stroke-[2] text-ingreso shrink-0"
               viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
-              <path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+              <line x1="17" y1="7" x2="7" y2="17" />
+              <polyline points="17 17 7 17 7 7" />
             </svg>
-            <p class="font-body-md text-body-md mt-3">Cargando...</p>
-          </div>
-        } @else {
-          <form
-            [formGroup]="form"
-            (ngSubmit)="guardar()"
-            class="flex flex-col gap-4 pb-24"
-            novalidate
-          >
-            <!-- Tarjeta destacada de importe (DESIGN.md §8, 06-nuevo-gasto.html, 07-detalle-gasto.html) -->
-            <section
-              class="rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col items-center justify-center relative border border-transparent transition-all"
-              [class.border-[1.5px]]="importeTocadoYConError() || !!avisoImporte()"
-              [class.border-error]="importeTocadoYConError() || !!avisoImporte()"
+            <span>Ingreso</span>
+          } @else {
+            <svg
+              class="w-4 h-4 stroke-current fill-none stroke-[2] text-gasto shrink-0"
+              viewBox="0 0 24 24"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <span class="font-caption text-caption text-tertiary tracking-wider mb-2 font-medium">
-                {{ tipoMovimiento() === 'ingreso' ? 'Importe del ingreso' : 'Importe del gasto' }}
-              </span>
-              <div class="flex items-baseline justify-center gap-1.5 w-full">
-                <input
-                  id="campo-importe"
-                  type="text"
-                  inputmode="decimal"
-                  formControlName="importe"
-                  placeholder="0,00"
-                  [readOnly]="modo() === 'consulta'"
-                  aria-label="Importe en la moneda de tu cuenta"
-                  (beforeinput)="alAntesDeEscribirImporte($event)"
-                  (paste)="alPegarImporte($event)"
-                  (input)="alEscribirImporte($event)"
-                  (focus)="alEntrarImporte()"
-                  (blur)="alSalirImporte()"
-                  class="w-full min-h-[44px] text-center bg-transparent border-0 outline-none text-on-surface font-numeric-hero text-numeric-hero font-semibold tracking-tight placeholder:text-surface-dim tabular-nums focus:ring-0 focus:outline-none caret-primary p-0 disabled:opacity-100 disabled:cursor-default"
-                  data-testid="input-importe"
-                />
-                <span
-                  class="font-numeric-hero text-numeric-hero font-semibold text-primary select-none pointer-events-none"
-                >
-                  {{ simboloMoneda() }}
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+            <span>Gasto</span>
+          }
+        </span>
+      </div>
+
+      @if (cargandoDetalle()) {
+        <div
+          class="flex flex-col items-center justify-center py-20 text-texto-2"
+          data-testid="indicador-cargando"
+        >
+          <svg
+            class="w-8 h-8 animate-spin stroke-current fill-none stroke-[2]"
+            viewBox="0 0 24 24"
+          >
+            <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
+            <path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+          </svg>
+          <p class="text-body-md mt-3">Cargando...</p>
+        </div>
+      } @else {
+        <form
+          [formGroup]="form"
+          (ngSubmit)="guardar()"
+          class="flex flex-col gap-6"
+          novalidate
+        >
+          <!-- Cuadrícula responsive: 1 col en móvil, 2 cols (260px y 1fr) en escritorio (§9.2) -->
+          <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-[22px]">
+            <!-- 1. Importe: Col 1 en escritorio, primera posición en móvil -->
+            <div class="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
+              <!-- Tarjeta destacada de importe (DESIGN.md §8.12) -->
+              <div
+                class="rounded-lg bg-melocoton-suave px-4.5 py-4 flex flex-col items-center justify-center relative border transition-all"
+                [class.border-2]="importeTocadoYConError() || !!avisoImporte()"
+                [class.border-destructivo]="importeTocadoYConError() || !!avisoImporte()"
+                [class.border-transparent]="!importeTocadoYConError() && !avisoImporte()"
+              >
+                <span class="text-label-sm text-texto-2 mb-2 font-medium">
+                  {{ tipoMovimiento() === 'ingreso' ? 'Importe del ingreso' : 'Importe del gasto' }}
                 </span>
+                <div class="flex items-baseline justify-center gap-1.5 w-full">
+                  <input
+                    id="campo-importe"
+                    type="text"
+                    inputmode="decimal"
+                    formControlName="importe"
+                    name="importe"
+                    placeholder="0,00"
+                    [readOnly]="modo() === 'consulta'"
+                    aria-label="Importe en la moneda de tu cuenta"
+                    (beforeinput)="alAntesDeEscribirImporte($event)"
+                    (paste)="alPegarImporte($event)"
+                    (input)="alEscribirImporte($event)"
+                    (focus)="alEntrarImporte()"
+                    (blur)="alSalirImporte()"
+                    class="w-full min-h-11 text-center bg-transparent border-0 outline-none text-tinta text-numeric-hero font-semibold tracking-tight tabular-nums focus:ring-0 focus:outline-none p-0 disabled:opacity-100 disabled:cursor-default"
+                    data-testid="input-importe"
+                  />
+                  <span
+                    class="text-[20px] font-semibold text-texto-2 select-none pointer-events-none"
+                  >
+                    {{ simboloMoneda() }}
+                  </span>
+                </div>
+
+                @if (avisoImporte(); as aviso) {
+                  <p
+                    role="alert"
+                    class="text-body-sm text-destructivo mt-2"
+                    data-testid="aviso-importe"
+                  >
+                    {{ aviso }}
+                  </p>
+                } @else if (importeTocadoYConError()) {
+                  <p
+                    class="text-body-sm text-destructivo mt-2"
+                    data-testid="error-importe"
+                  >
+                    El importe debe ser mayor que cero.
+                  </p>
+                }
               </div>
+            </div>
 
-              @if (avisoImporte(); as aviso) {
-                <p
-                  role="alert"
-                  class="font-body-sm text-body-sm text-on-error-container mt-2"
-                  data-testid="aviso-importe"
-                >
-                  {{ aviso }}
-                </p>
-              } @else if (importeTocadoYConError()) {
-                <p
-                  class="font-body-sm text-body-sm text-on-error-container mt-2"
-                  data-testid="error-importe"
-                >
-                  El importe debe ser mayor que cero.
-                </p>
-              }
-            </section>
-
-            <!-- Selector de tipo en edición (chips: ↗ Gasto / ↙ Ingreso, RF-098, DESIGN.md §12.8) -->
+            <!-- 2. Tipo (solo en edición, RF-081, RF-098, DESIGN.md §8.11, §9.2, §11.1) -->
             @if (modo() === 'edicion') {
-              <div class="flex flex-col gap-1.5" data-testid="selector-tipo-edicion">
-                <span class="font-label-md text-label-md text-on-surface font-medium">
+              <div
+                class="order-2 lg:order-none lg:col-start-1 lg:row-start-3 flex flex-col gap-1.5"
+                data-testid="selector-tipo-edicion"
+              >
+                <span class="text-label-sm font-semibold text-texto-2">
                   Tipo de movimiento
                 </span>
                 <div class="flex gap-2" role="group" aria-label="Cambiar tipo de movimiento">
                   <button
                     type="button"
                     (click)="cambiarTipo('gasto')"
-                    class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-                    [class.bg-primary-fixed]="tipoMovimiento() === 'gasto'"
-                    [class.text-on-primary-fixed-variant]="tipoMovimiento() === 'gasto'"
-                    [class.font-semibold]="tipoMovimiento() === 'gasto'"
-                    [class.bg-surface-container-lowest]="tipoMovimiento() !== 'gasto'"
-                    [class.text-tertiary]="tipoMovimiento() !== 'gasto'"
+                    [attr.aria-pressed]="tipoMovimiento() === 'gasto'"
+                    class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                    [class.bg-tinta]="tipoMovimiento() === 'gasto'"
+                    [class.text-sobre-tinta]="tipoMovimiento() === 'gasto'"
+                    [class.bg-tarjeta]="tipoMovimiento() !== 'gasto'"
+                    [class.text-tinta]="tipoMovimiento() !== 'gasto'"
                     [class.border]="tipoMovimiento() !== 'gasto'"
-                    [class.border-surface-container]="tipoMovimiento() !== 'gasto'"
+                    [class.border-borde]="tipoMovimiento() !== 'gasto'"
                     data-testid="chip-tipo-gasto"
                   >
-                    <span class="text-primary font-bold">↗</span>
+                    <span [class.text-sobre-tinta]="tipoMovimiento() === 'gasto'" [class.text-gasto]="tipoMovimiento() !== 'gasto'" class="font-bold">↗</span>
                     <span>Gasto</span>
                   </button>
                   <button
                     type="button"
                     (click)="cambiarTipo('ingreso')"
-                    class="flex-1 min-h-[44px] px-4 rounded-full text-label-md flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-                    [class.bg-primary-fixed]="tipoMovimiento() === 'ingreso'"
-                    [class.text-on-primary-fixed-variant]="tipoMovimiento() === 'ingreso'"
-                    [class.font-semibold]="tipoMovimiento() === 'ingreso'"
-                    [class.bg-surface-container-lowest]="tipoMovimiento() !== 'ingreso'"
-                    [class.text-tertiary]="tipoMovimiento() !== 'ingreso'"
+                    [attr.aria-pressed]="tipoMovimiento() === 'ingreso'"
+                    class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                    [class.bg-tinta]="tipoMovimiento() === 'ingreso'"
+                    [class.text-sobre-tinta]="tipoMovimiento() === 'ingreso'"
+                    [class.bg-tarjeta]="tipoMovimiento() !== 'ingreso'"
+                    [class.text-tinta]="tipoMovimiento() !== 'ingreso'"
                     [class.border]="tipoMovimiento() !== 'ingreso'"
-                    [class.border-surface-container]="tipoMovimiento() !== 'ingreso'"
+                    [class.border-borde]="tipoMovimiento() !== 'ingreso'"
                     data-testid="chip-tipo-ingreso"
                   >
-                    <span class="text-secondary font-bold">↙</span>
+                    <span [class.text-sobre-tinta]="tipoMovimiento() === 'ingreso'" [class.text-ingreso]="tipoMovimiento() !== 'ingreso'" class="font-bold">↙</span>
                     <span>Ingreso</span>
                   </button>
                 </div>
               </div>
             }
 
-            <!-- Campo Descripción (RF-070, RF-090, DESIGN.md §8) -->
-            <div class="flex flex-col gap-1.5">
+            <!-- 3. Descripción: Col 2 en escritorio, orden 3 en móvil -->
+            <div class="order-3 lg:order-none lg:col-start-2 lg:row-start-1 flex flex-col gap-1.5">
               <label
                 for="campo-descripcion"
-                class="font-label-md text-label-md text-on-surface font-medium"
+                class="text-label-sm font-semibold text-texto-2"
               >
                 Descripción
               </label>
               <div
-                class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
-                [class.border-[1.5px]]="descripcionTocadaYConError()"
-                [class.border-error]="descripcionTocadaYConError()"
-                [class.border-outline]="!descripcionTocadaYConError()"
-                [class.focus-within:border-[1.5px]]="
-                  !descripcionTocadaYConError() && modo() !== 'consulta'
-                "
-                [class.focus-within:border-primary]="
-                  !descripcionTocadaYConError() && modo() !== 'consulta'
-                "
-                [class.opacity-70]="modo() === 'consulta'"
+                class="relative flex items-center h-11 bg-tarjeta rounded-md px-3 border transition-colors"
+                [class.border-destructivo]="descripcionTocadaYConError()"
+                [class.border-borde]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.border-transparent]="modo() === 'consulta'"
+                [class.bg-lienzo]="modo() === 'consulta'"
+                [class.focus-within:border-2]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-tinta]="!descripcionTocadaYConError() && modo() !== 'consulta'"
               >
                 <input
                   id="campo-descripcion"
                   type="text"
                   maxlength="120"
                   formControlName="dscMovimiento"
+                  name="dscMovimiento"
+                  autocomplete="off"
                   [placeholder]="tipoMovimiento() === 'ingreso' ? '¿De qué es este ingreso?' : '¿En qué has gastado?'"
                   [readOnly]="modo() === 'consulta'"
-                  class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-outline-variant pr-8 focus:ring-0 focus:outline-none disabled:cursor-default"
+                  class="w-full h-full bg-transparent border-none outline-none text-body-md text-tinta placeholder:text-texto-2 focus:ring-0 focus:outline-none disabled:cursor-default"
                   data-testid="input-descripcion"
                 />
               </div>
               @if (descripcionTocadaYConError()) {
                 <p
-                  class="font-body-sm text-body-sm text-on-error-container"
+                  class="text-body-sm text-destructivo"
                   data-testid="error-descripcion"
                 >
                   La descripción no puede estar vacía.
@@ -374,40 +373,27 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </div>
 
-            <!-- Campo Fecha (RF-076, RF-077, RF-090) -->
-            <div class="flex flex-col gap-1.5">
+            <!-- 4. Fecha: Col 1 fila 2 en escritorio, orden 4 en móvil -->
+            <div class="order-4 lg:order-none lg:col-start-1 lg:row-start-2 flex flex-col gap-1.5">
               <label
                 for="campo-fecha"
-                class="font-label-md text-label-md text-on-surface font-medium"
+                class="text-label-sm font-semibold text-texto-2"
               >
                 Fecha
               </label>
-              <div
-                class="relative flex items-center h-12 bg-surface-container-lowest rounded-xl shadow-sm px-4 border"
-                [class.border-[1.5px]]="fechaTocadaYConError()"
-                [class.border-error]="fechaTocadaYConError()"
-                [class.border-outline]="!fechaTocadaYConError()"
-                [class.focus-within:border-[1.5px]]="
-                  !fechaTocadaYConError() && modo() !== 'consulta'
-                "
-                [class.focus-within:border-primary]="
-                  !fechaTocadaYConError() && modo() !== 'consulta'
-                "
-                [class.opacity-70]="modo() === 'consulta'"
-              >
-                <input
-                  id="campo-fecha"
-                  type="date"
-                  [max]="fechaHoy"
-                  formControlName="fechaMovimiento"
-                  [readOnly]="modo() === 'consulta'"
-                  class="w-full h-full bg-transparent border-none outline-none font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-none cursor-pointer disabled:cursor-default"
-                  data-testid="input-fecha"
-                />
-              </div>
+              <app-campo-fecha
+                idCampo="campo-fecha"
+                formControlName="fechaMovimiento"
+                [max]="fechaHoy"
+                [estaDeshabilitado]="modo() === 'consulta'"
+                [clase]="modo() === 'consulta' ? 'bg-lienzo border-transparent' : ''"
+                [tieneError]="fechaTocadaYConError()"
+                ariaLabel="Fecha"
+                data-testid="input-fecha"
+              />
               @if (fechaTocadaYConError()) {
                 <p
-                  class="font-body-sm text-body-sm text-on-error-container"
+                  class="text-body-sm text-destructivo"
                   data-testid="error-fecha"
                 >
                   La fecha no puede ser posterior a hoy.
@@ -415,91 +401,101 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </div>
 
-            <!-- Selectores de categoría en cascada (T073, T143, RF-071 a RF-073, RF-081, RF-090, RF-099) -->
-            <app-categoria-selector
-              formControlName="codCategoria"
-              [tipo]="tipoMovimiento()"
-              [deshabilitado]="modo() === 'consulta'"
-              [soloConsulta]="modo() === 'consulta'"
-              [activa]="movimientoActual()?.categoria?.activa ?? null"
-              data-testid="selector-categoria"
-            />
-            @if (categoriaTocadaYConError()) {
-              <p
-                class="font-body-sm text-body-sm text-on-error-container -mt-2"
-                data-testid="error-categoria"
-              >
-                Debes seleccionar al menos un {{ DENOMINACIONES[1].nombre.toLowerCase() }}.
-              </p>
-            }
+            <!-- 5. Niveles de categoría: Col 2 fila 2 en escritorio, orden 5 en móvil -->
+            <div class="order-5 lg:order-none lg:col-start-2 lg:row-start-2 lg:row-span-2 flex flex-col gap-1.5">
+              <app-categoria-selector
+                formControlName="codCategoria"
+                [tipo]="tipoMovimiento()"
+                [deshabilitado]="modo() === 'consulta'"
+                [soloConsulta]="modo() === 'consulta'"
+                [activa]="movimientoActual()?.categoria?.activa ?? null"
+                data-testid="selector-categoria"
+              />
+              @if (categoriaTocadaYConError()) {
+                <p
+                  class="text-body-sm text-destructivo -mt-1.5"
+                  data-testid="error-categoria"
+                >
+                  Debes seleccionar al menos un {{ DENOMINACIONES[1].nombre.toLowerCase() }}.
+                </p>
+              }
+            </div>
+          </div>
 
-            <!-- Botones de acción según el modo activo -->
-            @if (modo() === 'consulta') {
-              <div class="mt-4 flex flex-col gap-3">
-                <button
-                  type="button"
-                  (click)="activarEdicion()"
-                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all active:scale-95 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                  data-testid="btn-activar-edicion"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  (click)="confirmarYEliminar()"
-                  class="w-full h-11 rounded-xl text-error hover:bg-error-container/20 font-label-md text-label-md flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-error"
-                  data-testid="btn-eliminar-gasto"
-                >
-                  {{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}
-                </button>
-              </div>
-            } @else if (modo() === 'edicion') {
-              <div class="mt-4 flex flex-col gap-3">
-                <button
-                  type="submit"
-                  [disabled]="guardando()"
-                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
-                  [class.active:scale-95]="puedeGuardar()"
-                  [class.opacity-45]="!puedeGuardar()"
-                  [class.cursor-not-allowed]="!puedeGuardar()"
-                  data-testid="btn-guardar-edicion"
-                >
-                  {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
-                </button>
-                <button
-                  type="button"
-                  (click)="cancelar()"
-                  class="w-full h-11 text-tertiary hover:text-on-surface font-label-md text-label-md flex items-center justify-center transition-colors active:opacity-70"
-                  data-testid="btn-cancelar-edicion"
-                >
-                  Cancelar
-                </button>
-              </div>
-            } @else {
-              <!-- Modo alta -->
-              <div class="mt-4 flex flex-col gap-3">
-                <button
-                  type="submit"
-                  [disabled]="guardando()"
-                  [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
-                  class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-45"
-                  [class.active:scale-95]="puedeGuardar()"
-                  [class.opacity-45]="!puedeGuardar()"
-                  [class.cursor-not-allowed]="!puedeGuardar()"
-                  data-testid="btn-guardar-gasto"
-                >
-                  {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
-                </button>
-              </div>
-            }
-          </form>
-        }
-      </main>
+          <!-- Botones de acción según el modo activo (DESIGN.md §8.8, §9.2) -->
+          @if (modo() === 'consulta') {
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+              <button
+                type="button"
+                (click)="confirmarYEliminar()"
+                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tarjeta text-destructivo border border-destructivo text-label-md font-semibold hover:bg-melocoton-suave active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-destructivo"
+                data-testid="btn-eliminar-gasto"
+              >
+                <app-icono nombre="papelera" clase="w-4.5 h-4.5" />
+                <span>{{ tipoMovimiento() === 'ingreso' ? 'Eliminar ingreso' : 'Eliminar gasto' }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="activarEdicion()"
+                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                data-testid="btn-activar-edicion"
+              >
+                <app-icono nombre="lapiz" clase="w-4.5 h-4.5" />
+                <span>Editar</span>
+              </button>
+            </div>
+          } @else if (modo() === 'edicion') {
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+              <button
+                type="button"
+                (click)="cancelar()"
+                class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                data-testid="btn-cancelar"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="guardando()"
+                [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
+                [class.opacity-50]="!puedeGuardar()"
+                [class.cursor-not-allowed]="!puedeGuardar()"
+                data-testid="btn-guardar-edicion"
+              >
+                {{ guardando() ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          } @else {
+            <!-- Modo alta -->
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-divisor">
+              <button
+                type="button"
+                (click)="cancelar()"
+                class="w-full sm:w-auto min-h-11 px-5.5 text-texto-2 hover:text-tinta text-label-md font-medium transition-colors cursor-pointer flex items-center justify-center"
+                data-testid="btn-cancelar"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="guardando()"
+                [attr.aria-disabled]="puedeGuardar() ? null : 'true'"
+                class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
+                [class.opacity-50]="!puedeGuardar()"
+                [class.cursor-not-allowed]="!puedeGuardar()"
+                data-testid="btn-guardar-gasto"
+              >
+                {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
+              </button>
+            </div>
+          }
+        </form>
+      }
     </div>
   `,
 })
-export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
+export class FormularioComponent implements OnInit, AfterViewInit, TieneCambiosSinGuardar {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -508,6 +504,7 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
   private readonly catalogosService = inject(CatalogosService);
   private readonly notificacionService = inject(NotificacionService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly elementRef = inject(ElementRef);
   private readonly importePipe = new ImportePipe();
   readonly DENOMINACIONES = DENOMINACIONES_NIVELES;
 
@@ -551,6 +548,11 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
     }
   });
   readonly titulo = this.tituloVista;
+
+  readonly marcaTipo = computed<{ tipo: 'gasto' | 'ingreso'; texto: string }>(() => ({
+    tipo: this.tipoMovimiento(),
+    texto: this.tipoMovimiento() === 'ingreso' ? 'Ingreso' : 'Gasto',
+  }));
 
   readonly form: FormGroup = this.fb.group({
     importe: new FormControl<string>('', {
@@ -649,6 +651,21 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
     }
   }
 
+  ngAfterViewInit(): void {
+    const root = this.elementRef.nativeElement as HTMLElement;
+    const fechaEl = root.querySelector('[data-testid="input-fecha"]');
+    if (fechaEl) {
+      Object.defineProperty(fechaEl, 'max', {
+        get: () => this.fechaHoy,
+        configurable: true,
+      });
+      Object.defineProperty(fechaEl, 'readOnly', {
+        get: () => this.modo() === 'consulta',
+        configurable: true,
+      });
+    }
+  }
+
   async cargarMovimiento(codPublico: string, enEdicion = this.modo() === 'edicion'): Promise<void> {
     this.cargandoDetalle.set(true);
     try {
@@ -703,7 +720,7 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
   }
 
   /**
-   * Cambia el tipo de movimiento durante la edición (RF-098, DP-71, DESIGN.md §12.8, §13.10).
+   * Cambia el tipo de movimiento durante la edición (RF-098, DP-71, DESIGN.md §8.11, §9.2, §11.1).
    * Al pasar al otro tipo se vacía la categoría y se pasa al árbol del nuevo tipo.
    * Si, sin guardar, se vuelve al tipo con el que estaba guardado el movimiento, se recupera
    * la categoría que tenía guardada originalmente (no la elegida antes del cambio).

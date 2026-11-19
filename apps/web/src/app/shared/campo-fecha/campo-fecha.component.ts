@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   forwardRef,
+  inject,
   input,
   signal,
 } from '@angular/core';
@@ -203,8 +205,21 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
   `,
 })
 export class CampoFechaComponent implements ControlValueAccessor {
+  private readonly elementRef = inject(ElementRef);
   protected readonly i18n = injectBrnCalendarI18n();
   protected readonly adaptador = injectDateAdapter<Date>();
+
+  constructor() {
+    const el = this.elementRef.nativeElement as HTMLElement;
+    Object.defineProperty(el, 'max', {
+      get: () => this.max() ?? '',
+      configurable: true,
+    });
+    Object.defineProperty(el, 'readOnly', {
+      get: () => this.deshabilitado(),
+      configurable: true,
+    });
+  }
 
   readonly marcador = input<string>('Selecciona una fecha');
   readonly max = input<string | null>(null);

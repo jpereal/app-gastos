@@ -441,6 +441,7 @@ function esRutaVentana(url: string): boolean {
       @if (rutaVentana()) {
         <app-ventana
           [titulo]="tituloVentana()"
+          [marcaTipo]="marcaTipoVentana()"
           [ancho]="anchoVentana()"
           [mostrarVolver]="mostrarVolverVentana()"
           [textoVolver]="textoVolverVentana()"
@@ -519,6 +520,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return esIngreso ? 'Nuevo ingreso' : 'Nuevo gasto';
     }
     return '';
+  });
+
+  readonly marcaTipoVentana = computed<{ tipo: 'gasto' | 'ingreso'; texto: string } | null>(() => {
+    const comp = this.componenteActivo() as {
+      marcaTipo?: () => { tipo: 'gasto' | 'ingreso'; texto: string } | null;
+      tipoMovimiento?: () => 'gasto' | 'ingreso';
+    } | null;
+    if (comp) {
+      if (typeof comp.marcaTipo === 'function') {
+        const m = comp.marcaTipo();
+        if (m) return m;
+      }
+      if (typeof comp.tipoMovimiento === 'function') {
+        const t = comp.tipoMovimiento();
+        if (t === 'ingreso' || t === 'gasto') {
+          return { tipo: t, texto: t === 'ingreso' ? 'Ingreso' : 'Gasto' };
+        }
+      }
+    }
+    const fullUrl = this.urlActual() || this.router.url || '';
+    if (fullUrl.includes('/movimientos')) {
+      const esIngreso = fullUrl.includes('tipo=ingreso');
+      return { tipo: esIngreso ? 'ingreso' : 'gasto', texto: esIngreso ? 'Ingreso' : 'Gasto' };
+    }
+    return null;
   });
 
   readonly anchoVentana = computed<'normal' | 'ancho'>(() => {

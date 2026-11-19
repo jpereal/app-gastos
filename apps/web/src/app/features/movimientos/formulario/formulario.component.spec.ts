@@ -257,13 +257,13 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(component.simboloMoneda()).toBe('GBP');
     });
 
-    it('muestra «Nuevo gasto» con flecha ↗ en primary y el tipo fijado (T143, RF-070, RF-081, RF-082)', () => {
+    it('muestra «Nuevo gasto» con flecha ↗ en gasto y el tipo fijado (T143, T255, RF-070, RF-081, RF-082)', () => {
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
       const titulo = el.querySelector('[data-testid="titulo-formulario"]');
       expect(titulo?.textContent).toContain('Nuevo gasto');
       const flecha = titulo?.querySelector('svg');
-      expect(flecha?.classList.contains('text-primary')).toBe(true);
+      expect(flecha?.classList.contains('text-gasto')).toBe(true);
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar?.textContent).toContain('Guardar gasto');
@@ -272,7 +272,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(el.textContent).not.toContain('Crear categoría');
     });
 
-    it('con queryParam tipo=ingreso muestra «Nuevo ingreso» con flecha ↙ en secondary y guarda con tipo ingreso (T143, RF-070, RF-080, RF-081)', async () => {
+    it('con queryParam tipo=ingreso muestra «Nuevo ingreso» con flecha ↙ en ingreso y guarda con tipo ingreso (T143, T255, RF-070, RF-080, RF-081)', async () => {
       component.tipoMovimiento.set('ingreso');
       fixture.detectChanges();
 
@@ -280,7 +280,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const titulo = el.querySelector('[data-testid="titulo-formulario"]');
       expect(titulo?.textContent).toContain('Nuevo ingreso');
       const flecha = titulo?.querySelector('svg');
-      expect(flecha?.classList.contains('text-secondary')).toBe(true);
+      expect(flecha?.classList.contains('text-ingreso')).toBe(true);
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar?.textContent).toContain('Guardar ingreso');
@@ -488,7 +488,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     const el = () => fixture.nativeElement as HTMLElement;
     const boton = () => el().querySelector('[data-testid="btn-guardar-gasto"]') as HTMLButtonElement;
     const estaInactivo = () =>
-      boton().getAttribute('aria-disabled') === 'true' && boton().classList.contains('opacity-45');
+      boton().getAttribute('aria-disabled') === 'true' &&
+      boton().classList.contains('opacity-50');
     const valido = () => ({
       importe: '15,80',
       dscMovimiento: 'Cena',
@@ -821,6 +822,10 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(btnEditar).toBeTruthy();
       expect(btnEditar?.textContent).toContain('Editar');
 
+      const btnEliminar = el.querySelector('[data-testid="btn-eliminar-gasto"]');
+      expect(btnEliminar).toBeTruthy();
+      expect(btnEliminar?.textContent).toContain('Eliminar');
+
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar).toBeNull();
     });
@@ -882,7 +887,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       const titulo = el.querySelector('[data-testid="titulo-formulario"]');
       expect(titulo?.textContent).toContain('Detalle de ingreso');
 
-      const flechaIngreso = titulo?.querySelector('svg.text-secondary');
+      const flechaIngreso = titulo?.querySelector('svg.text-ingreso');
       expect(flechaIngreso).toBeTruthy();
 
       const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
@@ -1488,7 +1493,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       componentEdicion.form.patchValue({ importe: '' });
       fixtureEdicion.detectChanges();
       expect(boton().getAttribute('aria-disabled')).toBe('true');
-      expect(boton().classList.contains('opacity-45')).toBe(true);
+      expect(boton().classList.contains('opacity-50')).toBe(true);
 
       componentEdicion.form.patchValue({ importe: '45,50', dscMovimiento: '' });
       fixtureEdicion.detectChanges();
@@ -1997,6 +2002,69 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
 
         expect(componentEdicion.guardadoExitoso()).toBe(true);
         expect(componentEdicion.tieneCambiosSinGuardar()).toBe(false);
+      });
+    });
+
+    describe('T255 · Presentación en ventana según DESIGN.md §9.2', () => {
+      it('organiza el formulario en cuadrícula responsive de 1 columna en móvil y 2 en escritorio', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        const grid = el.querySelector('.grid');
+        expect(grid).toBeTruthy();
+        expect(grid?.classList.contains('grid-cols-1')).toBe(true);
+        expect(grid?.className).toContain('lg:grid-cols-[260px_1fr]');
+      });
+
+      it('en alta el tipo no se puede cambiar y no muestra selector de tipo (RF-081)', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        const selectorTipo = el.querySelector('[data-testid="selector-tipo-edicion"]');
+        expect(selectorTipo).toBeNull();
+        expect(component.marcaTipo()).toEqual({ tipo: 'gasto', texto: 'Gasto' });
+      });
+
+      it('en edición muestra chips de tipo con aria-pressed (§8.11, §9.2, RF-098)', async () => {
+        await configurarEdicion();
+        fixtureEdicion.detectChanges();
+        const el = fixtureEdicion.nativeElement as HTMLElement;
+        const selectorTipo = el.querySelector('[data-testid="selector-tipo-edicion"]');
+        expect(selectorTipo).toBeTruthy();
+
+        const chips = selectorTipo?.querySelectorAll('button[role="radio"], button') ?? [];
+        expect(chips.length).toBe(2);
+
+        const chipGasto = selectorTipo?.querySelector('[data-testid="chip-tipo-gasto"]');
+        const chipIngreso = selectorTipo?.querySelector('[data-testid="chip-tipo-ingreso"]');
+        expect(chipGasto?.getAttribute('aria-pressed')).toBe('true');
+        expect(chipIngreso?.getAttribute('aria-pressed')).toBe('false');
+
+        // Alternar a ingreso
+        (chipIngreso as HTMLButtonElement).click();
+        fixtureEdicion.detectChanges();
+        expect(componentEdicion.tipoMovimiento()).toBe('ingreso');
+        expect(chipGasto?.getAttribute('aria-pressed')).toBe('false');
+        expect(chipIngreso?.getAttribute('aria-pressed')).toBe('true');
+      });
+
+      it('en consulta muestra botones de eliminar y editar en el pie (§9.2, RF-090)', () => {
+        component.modo.set('consulta');
+        fixture.detectChanges();
+
+        const el = fixture.nativeElement as HTMLElement;
+        const btnEliminar = el.querySelector('[data-testid="btn-eliminar-gasto"]');
+        const btnEditar = el.querySelector('[data-testid="btn-activar-edicion"]');
+        expect(btnEliminar).toBeTruthy();
+        expect(btnEditar).toBeTruthy();
+        expect(btnEliminar?.textContent).toContain('Eliminar');
+        expect(btnEditar?.textContent).toContain('Editar');
+      });
+
+      it('el campo de fecha está implementado con app-campo-fecha (§8.13, RF-199)', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        const campoFecha = el.querySelector('app-campo-fecha');
+        expect(campoFecha).toBeTruthy();
+        expect(campoFecha?.getAttribute('data-testid')).toBe('input-fecha');
       });
     });
   });
