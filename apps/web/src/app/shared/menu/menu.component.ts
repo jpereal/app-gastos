@@ -143,7 +143,6 @@ export class MenuComponent implements AfterViewInit, OnDestroy {
   readonly panelMenu = viewChild<ElementRef<HTMLElement>>('panelMenu');
 
   private suscripcionScroll: Subscription | null = null;
-  private contenedorScrollActivo: HTMLElement | null = null;
   private readonly alHacerScrollContenedor = () => {
     this.comprobarDisparadorVisible();
   };
