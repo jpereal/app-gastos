@@ -1,5 +1,5 @@
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -21,6 +21,14 @@ import { CambioPasswordModalComponent } from './features/perfil/password/cambio-
 import { BajaCuentaModalComponent } from './features/perfil/baja/baja-cuenta-modal.component';
 import { CategoriaMadreSelectorComponent } from './features/categorias/categoria-madre-selector/categoria-madre-selector.component';
 import { CategoriaMoverModalComponent } from './features/categorias/modales/categoria-mover-modal.component';
+import { VentanaComponent } from './shared/ventana';
+
+@Component({
+  standalone: true,
+  imports: [FormularioComponent, VentanaComponent],
+  template: '<app-ventana titulo="Movimiento"><app-movimiento-formulario /></app-ventana>',
+})
+class HostFormularioResponsiveComponent {}
 
 import { API_BASE_URL, AuthService } from './core/auth/auth.service';
 import { CategoriasService } from './core/categorias.service';
@@ -478,10 +486,11 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
   });
 
   describe('9. Vista Formulario de Movimiento en ventana (T255, DESIGN.md §9.2)', () => {
-    let fixture: ComponentFixture<FormularioComponent>;
+    let fixture: ComponentFixture<HostFormularioResponsiveComponent>;
 
     beforeEach(async () => {
-      fixture = TestBed.createComponent(FormularioComponent);
+      fixture = TestBed.createComponent(HostFormularioResponsiveComponent);
+      fixture.detectChanges();
       await fixture.whenStable();
     });
 
