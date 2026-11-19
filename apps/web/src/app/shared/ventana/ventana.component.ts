@@ -217,7 +217,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private establecerFocoInicial(): void {
+  establecerFocoInicial(): void {
     // Si estamos en escritorio y la ventana es un alta con focoEnPrimerCampo, busca el primer campo editable
     if (this.focoEnPrimerCampo() && this.vistaService.esEscritorio()) {
       const campo = this.elementRef.nativeElement.querySelector(

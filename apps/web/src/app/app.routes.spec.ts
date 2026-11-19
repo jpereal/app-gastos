@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -11,6 +12,7 @@ import { App } from './app.component';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { ConfirmService } from './core/ui/confirm.service';
+import { VistaService } from './core/ui/vista.service';
 import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
@@ -169,11 +171,24 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     }
   }
 
+  const mockEsEscritorio = signal<boolean>(false);
+
   beforeEach(async () => {
+    mockEsEscritorio.set(false);
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: VistaService,
+          useValue: {
+            esEscritorio: mockEsEscritorio,
+          },
+        },
+      ],
     }).compileComponents();
 
     router = TestBed.inject(Router);
@@ -434,5 +449,23 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     const compDespues = dashboardInstancia.componenteActivo();
     expect(compDespues).toBe(compActivo);
     expect(compActivo.form?.getRawValue().dscMovimiento).toBe('Cena con amigos');
+  });
+
+  it('en escritorio, al abrir el alta de gasto el foco inicial entra en el primer campo editable (H-05, DESIGN.md §8.9)', async () => {
+    mockEsEscritorio.set(true);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    await router.navigateByUrl('/movimientos/nuevo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    const campoImporte = fixture.nativeElement.querySelector('#campo-importe');
+    expect(campoImporte).toBeTruthy();
+    expect(document.activeElement).toBe(campoImporte);
   });
 });

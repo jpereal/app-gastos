@@ -462,15 +462,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   private readonly ventanaAbierta = signal<boolean>(esRutaVentana(this.router.url));
+  private readonly urlReconocida = signal<string>(this.router.url);
 
   private readonly subscripcionEnrutador = this.router.events.subscribe((e) => {
     if (e instanceof RoutesRecognized) {
+      this.urlReconocida.set(e.url);
       if (esRutaVentana(e.url)) {
         this.ventanaAbierta.set(true);
       }
     } else if (e instanceof NavigationEnd) {
+      this.urlReconocida.set(e.urlAfterRedirects || e.url);
       this.ventanaAbierta.set(esRutaVentana(e.urlAfterRedirects || e.url));
     } else if (e instanceof NavigationCancel) {
+      this.urlReconocida.set(this.router.url);
       this.ventanaAbierta.set(esRutaVentana(this.router.url));
     }
   });
@@ -562,13 +566,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly focoEnPrimerCampoVentana = computed<boolean>(() => {
-    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    const url = (this.urlReconocida() || this.urlActual() || this.router.url || '').split('?')[0];
     return url === '/movimientos/nuevo' || url === '/categorias/nueva';
   });
 
   readonly vistaService = inject(VistaService);
   readonly menuCuenta = viewChild(MenuComponent);
   readonly listaComponent = viewChild(ListaComponent);
+  readonly ventanaModal = viewChild(VentanaComponent);
   readonly menuPerfilAbierto = computed<boolean>(
     () => this.menuCuenta()?.abierto() ?? false,
   );
@@ -668,6 +673,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   alActivarVentana(componente: unknown): void {
     this.componenteActivo.set(componente);
+    if (this.vistaService.esEscritorio() && this.focoEnPrimerCampoVentana()) {
+      queueMicrotask(() => {
+        this.ventanaModal()?.establecerFocoInicial();
+      });
+    }
   }
 
   alDesactivarVentana(): void {
