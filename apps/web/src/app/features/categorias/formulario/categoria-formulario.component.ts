@@ -32,6 +32,7 @@ import {
 import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import {
+  IconoComponent,
   ICONOS_DEL_SISTEMA,
   ICONOS_GENERICOS,
 } from '../../../shared/iconos';
@@ -72,6 +73,7 @@ export interface FormCategoria {
     CategoriaMadreSelectorComponent,
     VentanaPieDirective,
     ChipComponent,
+    IconoComponent,
   ],
   templateUrl: './categoria-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

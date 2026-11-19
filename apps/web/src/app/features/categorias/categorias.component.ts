@@ -15,7 +15,7 @@ import { CategoriasService } from '../../core/categorias.service';
 import { NotificacionService } from '../../core/ui/notificacion.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
 import { mensajeDeError } from '../../shared/errores';
-import { obtenerIcono } from '../../shared/iconos';
+import { IconoComponent, obtenerIcono } from '../../shared/iconos';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { VentanaPieDirective } from '../../shared/ventana';
 import { CategoriaEliminarModalComponent } from './modales/categoria-eliminar-modal.component';
@@ -52,6 +52,7 @@ export interface CategoriaFila {
   standalone: true,
   imports: [
     BotonComponent,
+    IconoComponent,
     MensajeComponent,
     CategoriaRenombrarModalComponent,
     CategoriaMoverModalComponent,

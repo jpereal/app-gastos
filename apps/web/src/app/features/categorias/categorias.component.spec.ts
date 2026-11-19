@@ -212,13 +212,13 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
     expect(seccionIngresos?.textContent).toContain('Clases particulares');
   });
 
-  it('las cabeceras de Gastos e Ingresos dibujan la flecha completa ↗ y ↙ (DESIGN.md §12.11)', () => {
+  it('las cabeceras de Gastos e Ingresos dibujan la flecha de Phosphor ↗ y ↙ con app-icono (DESIGN.md §12, §12.2, M-38)', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const puntaGastos = el.querySelector('[data-testid="seccion-gastos"] svg polyline');
-    const puntaIngresos = el.querySelector('[data-testid="seccion-ingresos"] svg polyline');
+    const iconoGastos = el.querySelector('[data-testid="seccion-gastos"] app-icono[nombre="gasto"]');
+    const iconoIngresos = el.querySelector('[data-testid="seccion-ingresos"] app-icono[nombre="ingreso"]');
 
-    expect(puntaGastos?.getAttribute('points')).toBe('7 7 17 7 17 17');
-    expect(puntaIngresos?.getAttribute('points')).toBe('17 17 7 17 7 7');
+    expect(iconoGastos).toBeTruthy();
+    expect(iconoIngresos).toBeTruthy();
   });
 
   it('no muestra ninguna categoría del sistema como fila independiente', () => {

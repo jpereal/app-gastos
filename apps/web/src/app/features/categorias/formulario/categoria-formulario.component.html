@@ -197,10 +197,7 @@
                         [attr.aria-label]="ariaLabelQuitarHija()"
                         [attr.data-testid]="'btn-eliminar-subcategoria-' + i"
                       >
-                        <svg class="w-4.5 h-4.5 stroke-current fill-none stroke-2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                          <line x1="18" y1="6" x2="6" y2="18"/>
-                          <line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
+                        <app-icono nombre="cerrar" clase="w-4.5 h-4.5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -233,10 +230,7 @@
                                 aria-label="Quitar subcategoría"
                                 [attr.data-testid]="'btn-eliminar-nieta-' + i + '-' + j"
                               >
-                                <svg class="w-4.5 h-4.5 stroke-current fill-none stroke-2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                                  <line x1="18" y1="6" x2="6" y2="18"/>
-                                  <line x1="6" y1="6" x2="18" y2="18"/>
-                                </svg>
+                                <app-icono nombre="cerrar" clase="w-4.5 h-4.5" aria-hidden="true" />
                               </button>
                             </div>
                             @if (erroresSubcategorias()['nieta-' + i + '-' + j]) {
