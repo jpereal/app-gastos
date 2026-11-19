@@ -173,43 +173,6 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
   ],
   template: `
     <div class="flex flex-col w-full text-tinta text-body-md antialiased">
-      <!-- Cabecera con título y marca de tipo (DESIGN.md §9.2) -->
-      <div class="flex items-center gap-2 mb-6" data-testid="titulo-formulario">
-        <h1 class="text-headline-md font-semibold text-tinta">
-          {{ tituloVista() }}
-        </h1>
-        <span
-          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-melocoton-suave text-caption text-tinta font-medium shrink-0"
-          data-testid="marca-tipo"
-        >
-          @if (tipoMovimiento() === 'ingreso') {
-            <svg
-              class="w-4 h-4 stroke-current fill-none stroke-[2] text-ingreso shrink-0"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="17" y1="7" x2="7" y2="17" />
-              <polyline points="17 17 7 17 7 7" />
-            </svg>
-            <span>Ingreso</span>
-          } @else {
-            <svg
-              class="w-4 h-4 stroke-current fill-none stroke-[2] text-gasto shrink-0"
-              viewBox="0 0 24 24"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="7" y1="17" x2="17" y2="7" />
-              <polyline points="7 7 17 7 17 17" />
-            </svg>
-            <span>Gasto</span>
-          }
-        </span>
-      </div>
-
       @if (cargandoDetalle()) {
         <div
           class="flex flex-col items-center justify-center py-20 text-texto-2"

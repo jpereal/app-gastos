@@ -260,10 +260,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     it('muestra «Nuevo gasto» con flecha ↗ en gasto y el tipo fijado (T143, T255, RF-070, RF-081, RF-082)', () => {
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
-      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
-      expect(titulo?.textContent).toContain('Nuevo gasto');
-      const flecha = titulo?.querySelector('svg');
-      expect(flecha?.classList.contains('text-gasto')).toBe(true);
+      expect(component.tituloVista()).toBe('Nuevo gasto');
+      expect(component.tipoMovimiento()).toBe('gasto');
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar?.textContent).toContain('Guardar gasto');
@@ -277,10 +275,8 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
-      expect(titulo?.textContent).toContain('Nuevo ingreso');
-      const flecha = titulo?.querySelector('svg');
-      expect(flecha?.classList.contains('text-ingreso')).toBe(true);
+      expect(component.tituloVista()).toBe('Nuevo ingreso');
+      expect(component.tipoMovimiento()).toBe('ingreso');
 
       const btnGuardar = el.querySelector('[data-testid="btn-guardar-gasto"]');
       expect(btnGuardar?.textContent).toContain('Guardar ingreso');
@@ -884,12 +880,6 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       expect(componentDetalle.form.disabled).toBe(true);
 
       const el = fixtureDetalle.nativeElement as HTMLElement;
-      const titulo = el.querySelector('[data-testid="titulo-formulario"]');
-      expect(titulo?.textContent).toContain('Detalle de ingreso');
-
-      const flechaIngreso = titulo?.querySelector('svg.text-ingreso');
-      expect(flechaIngreso).toBeTruthy();
-
       const inputImporte = el.querySelector('[data-testid="input-importe"]') as HTMLInputElement;
       const inputDesc = el.querySelector('[data-testid="input-descripcion"]') as HTMLInputElement;
       const inputFecha = el.querySelector('[data-testid="input-fecha"]') as HTMLInputElement;
