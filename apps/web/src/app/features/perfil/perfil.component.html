@@ -208,7 +208,9 @@
             >
               <input
                 id="perfil-input-nombre"
+                name="nombre"
                 type="text"
+                autocomplete="given-name"
                 formControlName="nombre"
                 data-testid="input-nombre"
                 [class]="obtenerClasesControl(mostrarError(form.controls.nombre))"
@@ -224,7 +226,9 @@
             >
               <input
                 id="perfil-input-apellidos"
+                name="apellidos"
                 type="text"
+                autocomplete="family-name"
                 formControlName="apellidos"
                 data-testid="input-apellidos"
                 [class]="obtenerClasesControl(mostrarError(form.controls.apellidos))"
@@ -287,7 +291,7 @@
                 data-testid="btn-guardar-perfil"
               >
                 @if (guardando()) {
-                  <span>Guardando...</span>
+                  <span>Guardando…</span>
                 } @else {
                   <span>Guardar cambios</span>
                 }

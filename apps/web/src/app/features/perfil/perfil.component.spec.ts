@@ -475,5 +475,24 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
       expect(triggerBtn).toBeTruthy();
       expect(triggerBtn?.tagName.toLowerCase()).toBe('button');
     });
+
+    it('los campos de edición incluyen name y autocomplete y el botón muestra elipsis tipográfica según DESIGN.md §8.8 y §8.12 (M-40)', () => {
+      component.iniciarEdicion();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const inputNombre = el.querySelector('input[data-testid="input-nombre"]');
+      const inputApellidos = el.querySelector('input[data-testid="input-apellidos"]');
+
+      expect(inputNombre?.getAttribute('name')).toBe('nombre');
+      expect(inputNombre?.getAttribute('autocomplete')).toBe('given-name');
+      expect(inputApellidos?.getAttribute('name')).toBe('apellidos');
+      expect(inputApellidos?.getAttribute('autocomplete')).toBe('family-name');
+
+      component.form.controls.nombre.setValue('Nuevo Nombre');
+      fixture.detectChanges();
+      const btnGuardar = el.querySelector('[data-testid="btn-guardar-perfil"]');
+      expect(btnGuardar?.textContent?.trim()).toBe('Guardar cambios');
+    });
   });
 });

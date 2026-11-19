@@ -183,7 +183,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
             <circle class="opacity-25" cx="12" cy="12" r="10"></circle>
             <path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
           </svg>
-          <p class="text-body-md mt-3">Cargando...</p>
+          <p class="text-body-md mt-3">Cargando…</p>
         </div>
       } @else {
         <form
@@ -432,7 +432,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-edicion"
                 >
-                  {{ guardando() ? 'Guardando...' : 'Guardar' }}
+                  {{ guardando() ? 'Guardando…' : 'Guardar' }}
                 </button>
               </div>
             } @else {
@@ -457,7 +457,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   [class.cursor-not-allowed]="!puedeGuardar()"
                   data-testid="btn-guardar-gasto"
                 >
-                  {{ guardando() ? 'Guardando...' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
+                  {{ guardando() ? 'Guardando…' : (tipoMovimiento() === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto') }}
                 </button>
               </div>
             }

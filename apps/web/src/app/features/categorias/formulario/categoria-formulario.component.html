@@ -50,7 +50,9 @@
             </label>
             <input
               id="dscCategoria"
+              name="dscCategoria"
               type="text"
+              autocomplete="off"
               formControlName="dscCategoria"
               maxlength="60"
               placeholder="Ej. Restaurantes y cafeterías"
@@ -183,6 +185,8 @@
                     <div class="flex items-center gap-2">
                       <input
                         type="text"
+                        name="subcategoria"
+                        autocomplete="off"
                         [formControl]="sub.controls.dscCategoria"
                         maxlength="60"
                         [placeholder]="placeholderHija()"
@@ -216,6 +220,8 @@
                             <div class="flex items-center gap-2">
                               <input
                                 type="text"
+                                name="nieta"
+                                autocomplete="off"
                                 [formControl]="nieta.controls.dscCategoria"
                                 maxlength="60"
                                 placeholder="Nombre de la subcategoría"
