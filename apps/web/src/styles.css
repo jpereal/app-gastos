@@ -239,12 +239,17 @@
 }
 
 @layer utilities {
-  /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste sin animar outline-color (H-01, H-06) */
+  /* Compatibilidad con Tailwind 3: contorno transparente para alto contraste sin animar outline-color (H-01, H-06, H-07) */
   .outline-none,
   .focus\:outline-none,
   .focus\:outline-none:focus {
     outline: 2px solid transparent;
     outline-offset: 2px;
+  }
+
+  /* Excluir outline-color de la transición solo cuando se usa transition-colors con outline-none, sin anular transition-transform (H-07) */
+  .transition-colors.outline-none,
+  .transition-colors.focus\:outline-none {
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   }
 

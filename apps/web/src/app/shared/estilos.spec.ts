@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+
+declare const require: (id: string) => any;
+declare const process: any;
+
+describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión menores M-03)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const rutaStylesCss = path.resolve(process.cwd(), 'src/styles.css');
+  const contenidoStylesCss: string = fs.readFileSync(rutaStylesCss, 'utf-8');
+
+  it('outline-none y focus:outline-none establecen contorno transparente sin fijar transition-property incondicional (M-03)', () => {
+    // La regla base de contorno no debe fijar transition-property para no anular transition-transform
+    const reglaBase = /\.outline-none,\s*\.focus\\:outline-none,\s*\.focus\\:outline-none:focus\s*\{([^}]+)\}/s;
+    const match = contenidoStylesCss.match(reglaBase);
+    expect(match).not.toBeNull();
+    const cuerpo = match![1];
+    expect(cuerpo).toContain('outline: 2px solid transparent');
+    expect(cuerpo).not.toContain('transition-property');
+  });
+
+  it('excluye outline-color solo cuando se combina transition-colors con outline-none (H-07, M-03)', () => {
+    const reglaTransitionColors = /\.transition-colors\.outline-none,\s*\.transition-colors\.focus\\:outline-none\s*\{([^}]+)\}/s;
+    const match = contenidoStylesCss.match(reglaTransitionColors);
+    expect(match).not.toBeNull();
+    const cuerpo = match![1];
+    expect(cuerpo).toContain('transition-property: color, background-color, border-color, text-decoration-color, fill, stroke');
+    expect(cuerpo).not.toContain('outline-color');
+  });
+});
+
