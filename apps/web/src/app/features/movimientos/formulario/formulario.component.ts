@@ -413,6 +413,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               </div>
             } @else if (modo() === 'edicion') {
               <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="button"
                   (click)="cancelar()"
@@ -438,6 +439,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
             } @else {
               <!-- Modo alta -->
               <div class="flex items-center justify-end gap-3 w-full sm:w-auto">
+                <!-- Estado pulsado scale(0.98) según DESIGN.md §8.8 (sin token en escala estándar) -->
                 <button
                   type="button"
                   (click)="cancelar()"
