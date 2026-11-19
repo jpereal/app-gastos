@@ -248,4 +248,15 @@ describe('CambioPasswordModalComponent (T098)', () => {
       expect(alertas()).toContain('La nueva contraseña debe ser distinta de la actual');
     });
   });
+
+  it('cierra el modal y detiene la propagación de Escape (H-02)', () => {
+    let cerrado = false;
+    component.cerrar.subscribe(() => (cerrado = true));
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    window.dispatchEvent(event);
+
+    expect(cerrado).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

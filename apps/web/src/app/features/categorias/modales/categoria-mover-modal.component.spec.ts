@@ -239,5 +239,16 @@ describe('CategoriaMoverModalComponent (T171, RF-161, RN-018, RN-019)', () => {
       await component.guardar();
       expect(mockCategoriasService.mover).toHaveBeenCalledWith(10000002, 10100, undefined);
     });
+
+    it('cierra el modal y detiene la propagación de Escape (H-02)', () => {
+      let cerrado = false;
+      component.cerrar.subscribe(() => (cerrado = true));
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      window.dispatchEvent(event);
+
+      expect(cerrado).toBe(true);
+      expect(event.defaultPrevented).toBe(true);
+    });
   });
 });

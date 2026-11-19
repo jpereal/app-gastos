@@ -173,4 +173,15 @@ describe('BajaCuentaModalComponent (T099, T174, RF-120)', () => {
       expect(textoAlertas()).toContain('Introduce tu contraseña para continuar');
     });
   });
+
+  it('cierra el modal y detiene la propagación de Escape (H-02)', () => {
+    let cerrado = false;
+    component.cerrar.subscribe(() => (cerrado = true));
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    window.dispatchEvent(event);
+
+    expect(cerrado).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

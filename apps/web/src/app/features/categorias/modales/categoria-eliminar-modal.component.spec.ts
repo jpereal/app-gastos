@@ -226,5 +226,16 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
       expect(mockNotificacionService.mostrarExito).toHaveBeenCalledWith('Categoría eliminada y movimientos transferidos.');
       expect(eliminadoSpy).toHaveBeenCalledWith({ resultado: 'borrada', movimientosRecategorizados: 5 });
     });
+
+    it('cierra el modal y detiene la propagación de Escape (H-02)', () => {
+      let cerrado = false;
+      component.cerrar.subscribe(() => (cerrado = true));
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      window.dispatchEvent(event);
+
+      expect(cerrado).toBe(true);
+      expect(event.defaultPrevented).toBe(true);
+    });
   });
 });

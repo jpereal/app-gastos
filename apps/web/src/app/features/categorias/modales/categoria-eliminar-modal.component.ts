@@ -56,8 +56,13 @@ export class CategoriaEliminarModalComponent implements OnInit {
     }
   }
 
-  @HostListener('window:keydown.escape')
-  alPulsarEscape(): void {
+  @HostListener('window:keydown.escape', ['$event'])
+  alPulsarEscape(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      (event as unknown as { _escapeTratado?: boolean })._escapeTratado = true;
+    }
     if (!this.procesando()) {
       this.cancelar();
     }

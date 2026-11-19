@@ -102,4 +102,15 @@ describe('CategoriaReactivarModalComponent (T173, RF-173, RN-016)', () => {
     component.form.controls.dscCategoria.setValue(nombre61);
     expect(component.form.controls.dscCategoria.valid).toBe(false);
   });
+
+  it('cierra el modal y detiene la propagación de Escape (H-02)', () => {
+    let cerrado = false;
+    component.cerrar.subscribe(() => (cerrado = true));
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    window.dispatchEvent(event);
+
+    expect(cerrado).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

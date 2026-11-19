@@ -167,6 +167,18 @@ describe('VentanaComponent', () => {
     overlayContainer.remove();
   });
 
+  it('NO emite cerrar ante Escape si hay un diálogo modal role="dialog" o alertdialog abierto (H-02)', () => {
+    const dialogEl = document.createElement('div');
+    dialogEl.setAttribute('role', 'dialog');
+    document.body.appendChild(dialogEl);
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    window.dispatchEvent(escapeEvent);
+
+    expect(host.cerradoEmitido).toBe(false);
+    dialogEl.remove();
+  });
+
   it('NO emite cerrar al pulsar en el velo de fondo (RF-195)', () => {
     const velo = fixture.debugElement.query(By.css('.bg-velo'));
     expect(velo).toBeTruthy();

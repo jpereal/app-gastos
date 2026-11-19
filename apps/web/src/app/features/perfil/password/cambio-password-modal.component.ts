@@ -130,8 +130,13 @@ export class CambioPasswordModalComponent {
     { validators: [validadorPasswordDistinta] },
   );
 
-  @HostListener('window:keydown.escape')
-  alPulsarEscape(): void {
+  @HostListener('window:keydown.escape', ['$event'])
+  alPulsarEscape(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      (event as unknown as { _escapeTratado?: boolean })._escapeTratado = true;
+    }
     if (!this.guardando()) {
       this.cancelar();
     }

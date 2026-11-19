@@ -47,6 +47,7 @@ let secuenciaIdVentana = 0;
       <!-- Marco de la ventana / hoja -->
       <div
         role="dialog"
+        data-ventana="true"
         aria-modal="true"
         [attr.aria-labelledby]="idTitulo()"
         cdkTrapFocus
@@ -161,10 +162,12 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
     if (typeof document === 'undefined') {
       return false;
     }
-    const hayMenuAbierto = this.elementRef.nativeElement.querySelector('[role="menu"]') !== null;
+    const hayDialogoModalAbierto =
+      document.querySelector('[role="dialog"]:not([data-ventana]), [role="alertdialog"]') !== null;
+    const hayMenuAbierto = document.querySelector('[role="menu"]') !== null;
     const hayOverlayAbierto =
       document.querySelector('.cdk-overlay-container .cdk-overlay-pane') !== null;
-    return hayMenuAbierto || hayOverlayAbierto;
+    return hayDialogoModalAbierto || hayMenuAbierto || hayOverlayAbierto;
   }
 
   ngOnInit(): void {
