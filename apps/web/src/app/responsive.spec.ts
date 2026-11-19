@@ -703,7 +703,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       expect(contenedorPaso2.classList.contains('h-12')).toBe(true);
     });
 
-    it('Modal «Mover»: acotado a max-w-[400px] con selector en dos pasos y botones táctiles >= 44px', async () => {
+    it('Modal «Mover»: acotado a max-w-85 con selector en dos pasos y botones táctiles >= 44px', async () => {
       const fixtureMover = TestBed.createComponent(CategoriaMoverModalComponent);
       fixtureMover.componentRef.setInput('categoria', {
         codCategoria: 20100,
@@ -722,7 +722,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
 
       const compiled = fixtureMover.nativeElement;
       const modal = compiled.querySelector('div[role="dialog"] > div');
-      expect(modal.classList.contains('max-w-[400px]')).toBe(true);
+      expect(modal.classList.contains('max-w-85')).toBe(true);
 
       const selectorMadre = compiled.querySelector('[data-testid="selector-madre-mover"]');
       expect(selectorMadre).not.toBeNull();
