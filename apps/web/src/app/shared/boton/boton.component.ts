@@ -60,7 +60,7 @@ export class BotonComponent {
       'inline-flex items-center justify-center gap-1.5',
       this.anchoCompleto() ? 'w-full' : 'w-auto',
       'min-h-11 px-5.5 py-2.5 rounded-full',
-      'text-label-md font-semibold transition-all cursor-pointer select-none',
+      'text-label-md font-semibold transition-colors cursor-pointer select-none',
       'active:scale-98',
       'focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100',

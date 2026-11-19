@@ -22,7 +22,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
   template: `
     <div
-      class="rounded-lg py-4 px-4.5 flex flex-col items-center justify-center transition-all w-full"
+      class="rounded-lg py-4 px-4.5 flex flex-col items-center justify-center transition-colors w-full"
       [class.bg-melocoton-suave]="!modoConsulta()"
       [class.bg-lienzo]="modoConsulta()"
       [class.border]="tieneError()"

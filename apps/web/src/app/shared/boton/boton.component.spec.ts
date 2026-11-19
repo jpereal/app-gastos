@@ -87,6 +87,8 @@ describe('BotonComponent (T234, RF-135, DESIGN.md §8.8)', () => {
     await crearBoton();
     const button = element.querySelector('button')!;
     expect(button.className).toContain('active:scale-98');
+    expect(button.className).toContain('transition-colors');
+    expect(button.className).not.toContain('transition-all');
     expect(button.className).toContain('focus-visible:outline-2');
     expect(button.className).toContain('focus-visible:outline-tinta');
   });
