@@ -74,7 +74,8 @@ function esRutaVentana(url: string): boolean {
   template: `
     <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-lienzo text-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
-      <header class="w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
+      <!-- lg:max-w-[1440px]: anchura máxima de contenido en escritorio según DESIGN.md §5.3 -->
+      <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
         <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
         <div class="flex items-center justify-center py-2 lg:py-3">
           <app-logo [tamano]="vistaService.esEscritorio() ? 30 : 26" />
@@ -99,8 +100,8 @@ function esRutaVentana(url: string): boolean {
         </div>
       </header>
 
-      <!-- Contenido principal: centrado en móvil, 7xl en escritorio -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-10 pt-2 pb-safe lg:pt-3 lg:pb-5 lg:min-h-0 lg:overflow-hidden">
+      <!-- Contenido principal: centrado en móvil, 1440px en escritorio (DESIGN.md §5.3) -->
+      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-2 pb-safe lg:pt-3 lg:pb-5 lg:min-h-0 lg:overflow-hidden">
         <!-- Tarjeta de indicadores de movimientos (RF-030, RF-031, RF-032, RF-036, RF-038, RF-039, T247, DESIGN.md §8.2) -->
         <section
           aria-label="Indicadores de movimientos"

@@ -300,7 +300,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       const compiled = fixture.nativeElement as HTMLElement;
       const main = compiled.querySelector('main');
       expect(main?.classList.contains('max-w-lg')).toBe(true);
-      expect(main?.classList.contains('lg:max-w-7xl')).toBe(true);
+      expect(main?.classList.contains('lg:max-w-[1440px]')).toBe(true);
       expect(main?.classList.contains('mx-auto')).toBe(true);
       expect(main?.classList.contains('px-4')).toBe(true);
     });
