@@ -126,7 +126,7 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(seccionIlustracion?.className).toContain('lg:order-2');
   });
 
-  it('da aire al contenido: hasta 1440 px, 80 px entre columnas y sin centrar en vertical en móvil (§9.5, AJ-01)', () => {
+  it('da aire al contenido: hasta 1440 px, 80 px entre columnas y sin centrar en vertical en móvil, con más separación entre textos (§9.5, AJ-01, AJ-04)', () => {
     const contenedor = element.querySelector('[data-testid="portada-contenedor"]');
     expect(contenedor?.className).toContain('lg:max-w-360');
 
@@ -139,12 +139,14 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(grid?.className).toContain('lg:gap-20');
 
     const textos = element.querySelector('h1')?.parentElement;
-    expect(textos?.className).toContain('gap-4');
-    expect(textos?.className).toContain('lg:gap-5');
+    expect(textos?.className).toContain('gap-7');
+    expect(textos?.className).toContain('lg:gap-9');
 
     const botones = element.querySelector('.flex.flex-col.lg\\:flex-row');
-    expect(botones?.className).toContain('mt-8');
-    expect(element.querySelector('footer')?.className).toContain('mt-5');
+    expect(botones?.className).toContain('mt-10');
+    expect(botones?.className).toContain('lg:mt-12');
+    expect(element.querySelector('footer')?.className).toContain('mt-6');
+    expect(element.querySelector('footer')?.className).toContain('lg:mt-8');
 
     const melocoton = element.querySelector('.bg-melocoton');
     expect(melocoton?.className).toContain('p-4');

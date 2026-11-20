@@ -134,7 +134,7 @@ spacing:
 > responsable sobre la V4 construida, registrados en
 > `specs/004-gastos-V4/ajustes-V4.md`: logotipo de la cabecera a 32 px con el
 > nombre en `headline-md` (AJ-03, §2.2, §4.1 y §8.1), y portada con más aire y
-> movimientos de ejemplo en la ilustración (AJ-01 y AJ-02, §9.5).
+> movimientos de ejemplo en la ilustración (AJ-01, AJ-02 y AJ-04, §9.5).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -865,9 +865,9 @@ Mismos textos y botones que ahora (DP-90).
     de ahí, con 80 px entre las dos columnas, centradas en vertical.
   - **Móvil:** el contenido empieza bajo la cabecera, sin centrarse en
     vertical, con 32 px de la ilustración al titular.
-  - **En las dos vistas:** 16 px del titular al texto (20 px en escritorio),
-    32 px del texto a los botones, 12 px entre botones y 20 px de los botones al
-    candado. La tarjeta `melocoton` lleva 16 px de relleno en móvil y 32 px en
+  - **Entre los textos (AJ-04), en móvil y en escritorio:** 28 y 36 px del
+    titular al texto, 40 y 48 px del texto a los botones, y 24 y 32 px de los
+    botones al candado. 12 px entre botones en las dos vistas. La tarjeta `melocoton` lleva 16 px de relleno en móvil y 32 px en
     escritorio, con 14 px entre sus piezas.
 - **Ilustración de ejemplo (AJ-02):** dos tarjetas `tarjeta` (radio 18 px)
   sobre la `melocoton`:

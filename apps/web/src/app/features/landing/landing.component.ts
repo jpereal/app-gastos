@@ -46,7 +46,7 @@ interface MovimientoEjemplo {
           <div class="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-8 lg:gap-20">
             <!-- Columna izquierda en escritorio / debajo de la ilustración en móvil -->
             <div class="order-2 lg:order-1 flex flex-col">
-              <section class="flex flex-col gap-4 lg:gap-5">
+              <section class="flex flex-col gap-7 lg:gap-9">
                 <!-- Titular: display-xl en escritorio (52 px), 34 px en móvil (display-lg) según §4.1 y §9.5 -->
                 <h1 class="text-display-lg lg:text-display-xl font-bold text-tinta tracking-tight [text-wrap:balance]">
                   Sabes en qué se te va el dinero
@@ -58,7 +58,7 @@ interface MovimientoEjemplo {
               </section>
 
               <!-- Botones: 50 px de alto (§9.5), apilados en móvil y en fila en escritorio lg -->
-              <div class="flex flex-col lg:flex-row gap-3 mt-8">
+              <div class="flex flex-col lg:flex-row gap-3 mt-10 lg:mt-12">
                 <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
                 <app-boton
                   variante="primario"
@@ -79,7 +79,7 @@ interface MovimientoEjemplo {
               </div>
 
               <!-- Pie de portada: «Tus datos solo tuyos.» con candado de 15 px (§9.5) -->
-              <footer class="flex items-center gap-1.5 mt-5 text-body-sm text-texto-2">
+              <footer class="flex items-center gap-1.5 mt-6 lg:mt-8 text-body-sm text-texto-2">
                 <!-- Medida exacta de DESIGN.md §9.5: candado de 15 px -->
                 <app-icono nombre="datos-privados" aria-hidden="true" clase="w-[15px] h-[15px] text-texto-2 shrink-0" />
                 <span>Tus datos solo tuyos.</span>
