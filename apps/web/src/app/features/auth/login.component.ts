@@ -19,10 +19,9 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
-import { IconoComponent } from '../../shared/iconos';
-import { LogoComponent } from '../../shared/logo/logo.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { debeMostrarError } from '../../shared/validacion';
+import { CabeceraAccesoComponent } from './cabecera-acceso.component';
 
 /**
  * Vista de inicio de sesión según DESIGN.md §9.6 (T260, RF-003, RF-020, RF-021, RF-022, RF-188).
@@ -42,30 +41,14 @@ import { debeMostrarError } from '../../shared/validacion';
     FormFieldComponent,
     MensajeComponent,
     FocoCampoDirective,
-    IconoComponent,
-    LogoComponent,
+    CabeceraAccesoComponent,
   ],
   template: `
     <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
-      <!-- Cabecera con botón Volver accesible (RF-135) y logotipo en escritorio -->
-      <header class="w-full pt-safe">
-        <div class="h-16 px-margen-movil max-w-md lg:max-w-5xl mx-auto flex items-center justify-between">
-          <button
-            type="button"
-            aria-label="Volver"
-            class="min-w-11 min-h-11 -ml-2.5 flex items-center justify-center rounded-full text-tinta hover:bg-melocoton cursor-pointer transition-colors"
-            (click)="volver()"
-          >
-            <app-icono nombre="volver" clase="w-5 h-5" />
-          </button>
-          <div class="hidden lg:block">
-            <app-logo />
-          </div>
-          <span class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Iniciar sesión</span>
-        </div>
-      </header>
+      <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
+      <app-cabecera-acceso />
 
-      <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-safe pb-8">
+      <main class="flex-1 flex flex-col items-center w-full px-margen-movil pt-24 lg:pt-0 lg:justify-center pb-safe pb-8">
         <!-- Medida exacta de DESIGN.md §9.6: caja de 420 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
         <div
           class="w-full max-w-md lg:max-w-[420px] lg:w-[420px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"
@@ -225,10 +208,6 @@ export class LoginComponent {
 
   alternarVisibilidadPassword(): void {
     this.mostrarPassword.update((actual) => !actual);
-  }
-
-  volver(): void {
-    void this.router.navigateByUrl('/');
   }
 
   obtenerErrorEmail(): string | null {

@@ -20,11 +20,10 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
-import { IconoComponent } from '../../shared/iconos';
-import { LogoComponent } from '../../shared/logo/logo.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { SelectorComponent, type OpcionSelector } from '../../shared/selector/selector.component';
 import { debeMostrarError } from '../../shared/validacion';
+import { CabeceraAccesoComponent } from './cabecera-acceso.component';
 
 /**
  * Validador de contraseña conforme a RN-001 y RF-014:
@@ -85,28 +84,12 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
     MensajeComponent,
     FocoCampoDirective,
     SelectorComponent,
-    IconoComponent,
-    LogoComponent,
+    CabeceraAccesoComponent,
   ],
   template: `
     <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
-      <!-- Cabecera con botón Volver accesible (RF-135) y logotipo en escritorio -->
-      <header class="w-full pt-safe">
-        <div class="h-16 px-margen-movil max-w-md lg:max-w-5xl mx-auto flex items-center justify-between">
-          <button
-            type="button"
-            aria-label="Volver"
-            class="min-w-11 min-h-11 -ml-2.5 flex items-center justify-center rounded-full text-tinta hover:bg-melocoton cursor-pointer transition-colors"
-            (click)="volver()"
-          >
-            <app-icono nombre="volver" clase="w-5 h-5" />
-          </button>
-          <div class="hidden lg:block">
-            <app-logo />
-          </div>
-          <span class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Crear cuenta</span>
-        </div>
-      </header>
+      <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
+      <app-cabecera-acceso />
 
       <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-safe pb-8">
         <!-- Medida exacta de DESIGN.md §9.6: caja de 620 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
@@ -378,10 +361,6 @@ export class RegistroComponent {
 
   alternarVisibilidadPassword(): void {
     this.mostrarPassword.update((actual) => !actual);
-  }
-
-  volver(): void {
-    void this.router.navigateByUrl('/');
   }
 
   obtenerErrorEmail(): string | null {
