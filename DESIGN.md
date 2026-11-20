@@ -134,7 +134,9 @@ spacing:
 > responsable sobre la V4 construida, registrados en
 > `specs/004-gastos-V4/ajustes-V4.md`: logotipo de la cabecera a 32 px con el
 > nombre en `headline-md` (AJ-03, §2.2, §4.1 y §8.1), y portada con más aire y
-> movimientos de ejemplo en la ilustración (AJ-01, AJ-02 y AJ-04, §9.5).
+> movimientos de ejemplo en la ilustración (AJ-01, AJ-02 y AJ-04, §9.5);
+> cabecera del inicio de sesión y del alta de cuenta (AJ-05 a AJ-07, §9.6) y
+> menos espacio sobre el inicio de sesión en móvil (AJ-08, §9.6).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -894,12 +896,25 @@ Mismos textos y botones que ahora (DP-90).
 
 Mismos textos y campos que ahora (DP-90).
 
+- **Cabecera (AJ-05, AJ-06 y AJ-07), la misma en las dos pantallas:**
+  - Una franja `lienzo` de 64 px de alto, sin borde, a todo el ancho. En
+    escritorio se distingue sobre el fondo `melocoton-suave`; en móvil se
+    funde con el `lienzo`.
+  - El logotipo y «Punto Claro» (§2.2) a la izquierda, alineados con el margen
+    de la página, como en la portada. Son un enlace a la portada con el nombre
+    accesible «Punto Claro, ir a la portada». **Solo en estas dos pantallas**:
+    en la pantalla principal el logotipo no es un enlace.
+  - **Móvil:** antes del logotipo, el botón Volver (flecha de 20 px en un área
+    de 44 × 44 px), que lleva a la portada. **Escritorio:** sin flecha; se
+    vuelve con el logotipo.
+  - No se repite el nombre de la pantalla: el título del formulario ya lo dice.
 - **Escritorio:** fondo `melocoton-suave` y una caja `tarjeta` centrada, radio
   24 px, borde `divisor` y sombra de menú; 420 px de ancho en el inicio de
   sesión y 620 px en el alta de cuenta, que coloca sus seis campos **de dos en
   dos, en el mismo orden**: correo y contraseña, nombre y apellidos, país y
   moneda.
-- **Móvil:** sin caja, sobre `lienzo`, una columna.
+- **Móvil:** sin caja, sobre `lienzo`, una columna. El inicio de sesión no se
+  centra en vertical: empieza 96 px por debajo de la cabecera (AJ-08).
 - Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
   ancho completo y el enlace para cambiar de pantalla debajo, centrado.
 
