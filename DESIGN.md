@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.0.0
+version: 3.1.0
 colors:
   lienzo: '#FCFDFD'
   tarjeta: '#FFFFFF'
@@ -130,6 +130,12 @@ spacing:
 > 2.2.1 («Nordic Warmth»), que queda en el historial de Git. **Mientras la V4 no
 > esté construida, el código sigue la 2.2.1.**
 >
+> **Versión 3.1.0 (ajustes tras la V4).** Ajustes de las pruebas de la persona
+> responsable sobre la V4 construida, registrados en
+> `specs/004-gastos-V4/ajustes-V4.md`: logotipo de la cabecera a 32 px con el
+> nombre en `headline-md` (AJ-03, §2.2, §4.1 y §8.1), y portada con más aire y
+> movimientos de ejemplo en la ilustración (AJ-01 y AJ-02, §9.5).
+>
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
 > `specs/004-gastos-V4/maquetas/` (pantallas en móvil y escritorio) y
@@ -205,14 +211,14 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 
 | Pieza | Fichero en `specs/004-gastos-V4/logotipo/` | Uso |
 |---|---|---|
-| Símbolo pequeño | `punto-claro-simbolo-pequeno.svg` | **Cabecera de la aplicación**, a 26 px en móvil y 30 px en escritorio, y favicon. Válido de 16 a 32 px |
+| Símbolo pequeño | `punto-claro-simbolo-pequeno.svg` | **Cabecera de la aplicación**, a 32 px en las dos vistas (AJ-03), y favicon. Válido de 16 a 32 px |
 | Símbolo | `punto-claro-simbolo.svg` | A partir de 48 px |
 | Horizontal | `punto-claro-horizontal.svg` | Teja y nombre, cuando el nombre va en trazos |
 | Nombre | `punto-claro-nombre.svg` | Solo el nombre |
 | Web | `web/` | Favicon, `apple-touch-icon` y color del tema (`#0E3F4A`) |
 
 - **En la cabecera** el símbolo pequeño va seguido del texto «Punto Claro» en
-  `headline-sm` peso 700 y `tinta`, separado 8 px. Es texto vivo, no imagen:
+  `headline-md` peso 700 y `tinta`, separado 8 px. Es texto vivo, no imagen:
   se lee, se traduce y se adapta.
 - Se respeta la guía del logotipo (`logotipo/guia-logotipo.md`): sin estirar,
   sin girar, sin efectos y sin cambiar los colores.
@@ -296,8 +302,8 @@ sirve la propia aplicación, sin pedirla a Google Fonts (DP-78). Su licencia
 | `display-xl` | Titular de la portada en escritorio (34 px en móvil: `display-lg` sin cambiar el peso) |
 | `display-lg` | Balance del año en escritorio |
 | `display-md` | Balance del año en móvil; título de la caja de autenticación y alta de cuenta |
-| `headline-md` | Título de ventana; título de la lista y de «Análisis de movimientos» |
-| `headline-sm` | Saludo, nombre de la marca en la cabecera, títulos de diálogo |
+| `headline-md` | Título de ventana; título de la lista y de «Análisis de movimientos»; nombre de la marca en la cabecera (AJ-03) |
+| `headline-sm` | Saludo, títulos de diálogo |
 | `body-lg` | Texto de la portada |
 | `body-md` | Texto general, descripciones, opciones |
 | `body-sm` | Metadatos, rutas de categoría, ayudas |
@@ -403,9 +409,9 @@ Todos viven en `shared/` y se construyen antes que las pantallas (§14).
 
 ### 8.1 Cabecera
 
-- **Móvil:** arriba, centrados, el logotipo de 26 px y «Punto Claro». Debajo, a
+- **Móvil:** arriba, centrados, el logotipo de 32 px y «Punto Claro». Debajo, a
   la izquierda «Hola, {nombre}» en `headline-sm` y a la derecha el avatar.
-- **Escritorio:** la misma disposición, con el logotipo de 30 px.
+- **Escritorio:** la misma disposición, con el mismo logotipo de 32 px.
 - No hay navegación lateral ni barra inferior en ninguna vista.
 - **Avatar:** círculo de 40 px (36 px en móvil), fondo `melocoton`, inicial en
   `label-md` peso 700 y `tinta`. Es un `<button>` con `aria-label` «Menú de la
@@ -854,6 +860,35 @@ Mismos textos y botones que ahora (DP-90).
   datos solo tuyos.» con un candado de 15 px, en `body-sm` y `texto-2`. Derecha:
   la ilustración de ejemplo sobre una tarjeta `melocoton` de radio 28 px.
 - **Móvil:** la ilustración arriba, el titular en 34 px y los botones apilados.
+- **Espacio (AJ-01):**
+  - **Escritorio:** el contenido llega hasta 1440 px (§5.3) y se centra a partir
+    de ahí, con 80 px entre las dos columnas, centradas en vertical.
+  - **Móvil:** el contenido empieza bajo la cabecera, sin centrarse en
+    vertical, con 32 px de la ilustración al titular.
+  - **En las dos vistas:** 16 px del titular al texto (20 px en escritorio),
+    32 px del texto a los botones, 12 px entre botones y 20 px de los botones al
+    candado. La tarjeta `melocoton` lleva 16 px de relleno en móvil y 32 px en
+    escritorio, con 14 px entre sus piezas.
+- **Ilustración de ejemplo (AJ-02):** dos tarjetas `tarjeta` (radio 18 px)
+  sobre la `melocoton`:
+  - **Total:** «Este mes», «412,80 €» en `numeric-hero` y «24 gastos
+    anotados».
+  - **Movimientos:** filas de ejemplo con el aspecto de la lista (§8.5): icono
+    del grupo en su cuadrado de 38 px, descripción en `body-md` peso 600, «Grupo ·
+    Categoría» en `body-sm` y `texto-2`, y a la derecha el importe en `tinta`
+    con la señal «↗ Gasto», sin menú de acciones. Separadas por `divisor`. **Tres en escritorio y
+    las dos primeras en móvil:**
+
+    | Descripción | Grupo · Categoría | Importe |
+    |---|---|---|
+    | Compra semanal | Alimentación · Supermercado | 142,80 € |
+    | Café con Lucía | Alimentación · Bares y copas | 3,40 € |
+    | Abono transporte | Transporte · Transporte público | 20,00 € |
+  - Las rutas son del catálogo del sistema: la maqueta ponía «Ocio y cultura ·
+    Bares y cafeterías», que no existe.
+  - Es texto fijo y decorativo: no se calcula ni se pide nada a la API. Se
+    anuncia como una sola región «Ejemplo de la aplicación»; las filas no son
+    interactivas.
 
 ### 9.6 Inicio de sesión y alta de cuenta
 

@@ -1,0 +1,15 @@
+# Ajustes tras la V4
+
+Cambios de interfaz que salen de las pruebas de la persona responsable sobre la
+V4 ya construida (después de la sesión 8). Cada ajuste cambia primero
+`DESIGN.md` (versión 3.1.0 en adelante) y después el código, con sus pruebas,
+en un commit que lleva su identificador (`AJ-NN: …`).
+
+No pasan por el ciclo del revisor uno a uno: se comprueban con la
+autocomprobación y en navegador real a 360, 1024 y 1280 px.
+
+| Id | Fecha | Pantalla | Ajuste | `DESIGN.md` | Estado |
+|---|---|---|---|---|---|
+| AJ-01 | 2026-11-20 | Portada | Más aire: en escritorio hasta 1440 px y 80 px entre columnas; en móvil el contenido empieza bajo la cabecera, sin centrarse en vertical; más espacio entre titular, texto, botones y candado, y más relleno en la tarjeta `melocoton` | §9.5 | Hecho |
+| AJ-02 | 2026-11-20 | Portada | Movimientos de ejemplo en la ilustración, como en la maqueta: tres en escritorio y dos en móvil, con el aspecto de la lista. Las rutas son del catálogo: «Café con Lucía» va en «Alimentación · Bares y copas», porque «Ocio y cultura · Bares y cafeterías» de la maqueta no existe | §9.5 | Hecho |
+| AJ-03 | 2026-11-20 | Cabecera de todas las pantallas | Logotipo más grande: símbolo a 32 px en las dos vistas (antes 26 y 30) y «Punto Claro» en `headline-md` (antes `headline-sm`). 32 px es el máximo del símbolo pequeño según la guía del logotipo | §2.2, §4.1, §8.1 | Hecho |
