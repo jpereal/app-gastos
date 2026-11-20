@@ -77,8 +77,8 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('muestra la ilustración de ejemplo sobre tarjeta melocoton con acumulado mensual (§9.5)', () => {
-    const seccionDemo = element.querySelector('section[aria-label="Vista previa de acumulado mensual"]');
+  it('muestra la ilustración de ejemplo sobre tarjeta melocoton con el total del mes (§9.5, AJ-02)', () => {
+    const seccionDemo = element.querySelector('section[aria-label="Ejemplo de la aplicación"]');
     expect(seccionDemo).not.toBeNull();
 
     const tarjetaMelocoton = seccionDemo?.querySelector('.bg-melocoton');
@@ -86,20 +86,68 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(tarjetaMelocoton?.className).toContain('rounded-ventana');
     expect(tarjetaMelocoton?.className).toContain('lg:rounded-[28px]');
 
-    const tarjetaInterior = seccionDemo?.querySelector('.bg-tarjeta');
-    expect(tarjetaInterior?.className).toContain('rounded-xl');
+    const tarjetas = seccionDemo?.querySelectorAll('.bg-tarjeta') ?? [];
+    expect(tarjetas.length).toBe(2);
+    tarjetas.forEach((tarjeta) => expect(tarjeta.className).toContain('rounded-xl'));
 
     expect(seccionDemo?.textContent).toContain('Este mes');
     expect(seccionDemo?.textContent).toContain('412,80 €');
     expect(seccionDemo?.textContent).toContain('24 gastos anotados');
   });
 
+  it('muestra tres movimientos de ejemplo con icono, ruta, importe y señal de gasto, el tercero solo en escritorio (§9.5, AJ-02)', () => {
+    const filas = Array.from(element.querySelectorAll('[data-testid="ejemplo-movimiento"]'));
+    expect(filas.length).toBe(3);
+
+    const esperadas = [
+      ['Compra semanal', 'Alimentación · Supermercado', '142,80 €'],
+      ['Café con Lucía', 'Alimentación · Bares y copas', '3,40 €'],
+      ['Abono transporte', 'Transporte · Transporte público', '20,00 €'],
+    ];
+    filas.forEach((fila, i) => {
+      for (const texto of esperadas[i]) expect(fila.textContent).toContain(texto);
+      expect(fila.textContent).toContain('Gasto');
+      expect(fila.querySelectorAll('app-icono svg').length).toBe(2);
+      expect(fila.querySelector('button, a')).toBeNull();
+    });
+
+    expect(filas[0].className).not.toContain('hidden');
+    expect(filas[1].className).not.toContain('hidden');
+    expect(filas[2].className).toContain('hidden');
+    expect(filas[2].className).toContain('lg:flex');
+  });
+
   it('organiza el contenido en 2 columnas en escritorio y en móvil coloca la ilustración arriba (§9.5, §13.2)', () => {
     const grid = element.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
     expect(grid).not.toBeNull();
 
-    const seccionIlustracion = element.querySelector('section[aria-label="Vista previa de acumulado mensual"]');
+    const seccionIlustracion = element.querySelector('section[aria-label="Ejemplo de la aplicación"]');
     expect(seccionIlustracion?.className).toContain('order-1');
     expect(seccionIlustracion?.className).toContain('lg:order-2');
+  });
+
+  it('da aire al contenido: hasta 1440 px, 80 px entre columnas y sin centrar en vertical en móvil (§9.5, AJ-01)', () => {
+    const contenedor = element.querySelector('[data-testid="portada-contenedor"]');
+    expect(contenedor?.className).toContain('lg:max-w-360');
+
+    const main = element.querySelector('main');
+    expect(main?.className).not.toMatch(/(^|\s)justify-center/);
+    expect(main?.className).toContain('lg:justify-center');
+
+    const grid = element.querySelector('.grid');
+    expect(grid?.className).toContain('gap-8');
+    expect(grid?.className).toContain('lg:gap-20');
+
+    const textos = element.querySelector('h1')?.parentElement;
+    expect(textos?.className).toContain('gap-4');
+    expect(textos?.className).toContain('lg:gap-5');
+
+    const botones = element.querySelector('.flex.flex-col.lg\\:flex-row');
+    expect(botones?.className).toContain('mt-8');
+    expect(element.querySelector('footer')?.className).toContain('mt-5');
+
+    const melocoton = element.querySelector('.bg-melocoton');
+    expect(melocoton?.className).toContain('p-4');
+    expect(melocoton?.className).toContain('lg:p-8');
   });
 });
