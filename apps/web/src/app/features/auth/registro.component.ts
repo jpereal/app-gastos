@@ -102,7 +102,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
             <app-icono nombre="volver" clase="w-5 h-5" />
           </button>
           <div class="hidden lg:block">
-            <app-logo [tamano]="30" />
+            <app-logo />
           </div>
           <span class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Crear cuenta</span>
         </div>

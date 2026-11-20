@@ -78,7 +78,7 @@ function esRutaVentana(url: string): boolean {
       <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
         <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
         <div class="flex items-center justify-center py-2 lg:py-3">
-          <app-logo [tamano]="vistaService.esEscritorio() ? 30 : 26" />
+          <app-logo />
         </div>
 
         <!-- Debajo: a la izquierda «Hola, {nombre}» en headline-sm y a la derecha el avatar -->

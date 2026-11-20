@@ -59,7 +59,7 @@ import { debeMostrarError } from '../../shared/validacion';
             <app-icono nombre="volver" clase="w-5 h-5" />
           </button>
           <div class="hidden lg:block">
-            <app-logo [tamano]="30" />
+            <app-logo />
           </div>
           <span class="lg:hidden text-headline-sm font-semibold text-tinta truncate">Iniciar sesión</span>
         </div>

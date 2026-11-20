@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LogoComponent } from './logo.component';
 
-describe('LogoComponent (T237, RF-188, DESIGN.md §2.2)', () => {
+describe('LogoComponent (T237, RF-188, DESIGN.md §2.2, AJ-03)', () => {
   let fixture: ComponentFixture<LogoComponent>;
   let element: HTMLElement;
 
@@ -28,31 +28,22 @@ describe('LogoComponent (T237, RF-188, DESIGN.md §2.2)', () => {
     expect(paths?.length).toBe(2);
   });
 
-  it('muestra «Punto Claro» como texto vivo en headline-sm peso 700 y tinta', () => {
+  it('muestra «Punto Claro» como texto vivo en headline-md peso 700 y tinta (AJ-03)', () => {
     const texto = element.querySelector('span');
     expect(texto).not.toBeNull();
     expect(texto?.textContent!.trim()).toBe('Punto Claro');
-    expect(texto?.className).toContain('text-headline-sm');
+    expect(texto?.className).toContain('text-headline-md');
+    expect(texto?.className).not.toContain('text-headline-sm');
     expect(texto?.className).toContain('font-bold');
     expect(texto?.className).toContain('text-tinta');
     expect(texto?.className).not.toContain('tracking-tight');
   });
 
-  it('soporta tamaño de 26 px por defecto (móvil) con clases de anchura y altura', () => {
+  it('pinta el símbolo a 32 px en todas las vistas, sin entrada de tamaño (AJ-03)', () => {
     const svg = element.querySelector('svg')!;
-    expect(svg.getAttribute('width')).toBe('26');
-    expect(svg.getAttribute('height')).toBe('26');
-    expect(svg.getAttribute('class')).toContain('size-6.5');
-  });
-
-  it('soporta tamaño de 30 px para escritorio', async () => {
-    fixture.componentRef.setInput('tamano', 30);
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const svg = element.querySelector('svg')!;
-    expect(svg.getAttribute('width')).toBe('30');
-    expect(svg.getAttribute('height')).toBe('30');
-    expect(svg.getAttribute('class')).toContain('size-7.5');
+    expect(svg.getAttribute('width')).toBe('32');
+    expect(svg.getAttribute('height')).toBe('32');
+    expect(svg.getAttribute('class')).toContain('size-8');
+    expect('tamano' in fixture.componentInstance).toBe(false);
   });
 });

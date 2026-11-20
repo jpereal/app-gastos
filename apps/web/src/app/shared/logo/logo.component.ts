@@ -1,10 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component } from '@angular/core';
 
 /**
- * Logotipo de la marca Punto Claro según DESIGN.md §2.2 y §8.1 (T237, RF-188).
- * - Símbolo pequeño en línea con aria-hidden="true".
- * - Seguido de «Punto Claro» como texto en headline-sm peso 700 y tinta, separado 8 px.
- * - Tamaños: 26 px (móvil) y 30 px (escritorio).
+ * Logotipo de la marca Punto Claro según DESIGN.md §2.2 y §8.1 (T237, RF-188, AJ-03).
+ * - Símbolo pequeño en línea con aria-hidden="true", a 32 px en todas las vistas.
+ * - Seguido de «Punto Claro» como texto en headline-md peso 700 y tinta, separado 8 px.
  */
 @Component({
   selector: 'app-logo',
@@ -14,9 +13,9 @@ import { Component, computed, input } from '@angular/core';
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 256 256"
-        [attr.width]="tamano()"
-        [attr.height]="tamano()"
-        [class]="claseSvg()"
+        width="32"
+        height="32"
+        class="size-8 shrink-0"
         aria-hidden="true"
       >
         <g>
@@ -31,14 +30,8 @@ import { Component, computed, input } from '@angular/core';
           />
         </g>
       </svg>
-      <span class="text-headline-sm font-bold text-tinta">Punto Claro</span>
+      <span class="text-headline-md font-bold text-tinta">Punto Claro</span>
     </div>
   `,
 })
-export class LogoComponent {
-  readonly tamano = input<26 | 30 | number>(26);
-
-  readonly claseSvg = computed(() => {
-    return this.tamano() === 30 ? 'size-7.5 shrink-0' : 'size-6.5 shrink-0';
-  });
-}
+export class LogoComponent {}
