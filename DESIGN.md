@@ -136,7 +136,9 @@ spacing:
 > nombre en `headline-md` (AJ-03, §2.2, §4.1 y §8.1), y portada con más aire y
 > movimientos de ejemplo en la ilustración (AJ-01, AJ-02 y AJ-04, §9.5);
 > cabecera del inicio de sesión y del alta de cuenta (AJ-05 a AJ-07, §9.6) y
-> menos espacio sobre el inicio de sesión en móvil (AJ-08, §9.6).
+> menos espacio sobre el inicio de sesión en móvil (AJ-08, §9.6); foco de los
+> campos compuestos en el contenedor, como en el resto de campos (AJ-09, §8.12
+> y §10.2).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -643,6 +645,12 @@ flecha de tipo de 14 px cuando corresponde.
   borde 1 px `borde`, radio `rounded-md`, relleno horizontal 12 px, texto
   `body-md`. Etiqueta encima en `label-sm` y `texto-2`, asociada al campo.
 - **Foco:** borde de 2 px en `tinta` (§10.2).
+- **Campos compuestos (AJ-09):** cuando la caja de texto va dentro de un
+  contenedor que hace de campo (el importe, la descripción del movimiento y el
+  buscador), el foco se ve en el contenedor, igual que en un campo de texto:
+  borde de 2 px en `tinta` y contorno de 2 px separado 2 px. La caja interior
+  no dibuja contorno propio. En el importe, el contorno rodea el bloque
+  `melocoton-suave` entero.
 - **Error:** borde en `destructivo` y mensaje bajo el campo en `body-sm` y
   `destructivo`, enlazado con `aria-describedby`. Al enviar con errores, el foco
   va al primer campo con error.
@@ -946,7 +954,8 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
   2 px de separación, con `:focus-visible` (no al tocar o hacer clic).
 - Nunca se quita el contorno sin un sustituto.
 - En los controles compuestos (chips en grupo, pestañas) se usa
-  `:focus-within` cuando corresponde.
+  `:focus-within` cuando corresponde. En los campos compuestos (§8.12, AJ-09)
+  el contorno va en el contenedor, nunca en la caja de texto interior.
 - Las cabeceras y pies fijos no tapan el elemento con foco.
 
 ### 10.3 Movimiento
