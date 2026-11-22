@@ -155,4 +155,12 @@ describe('BuscadorComponent (T089, RF-054, T208, RF-179)', () => {
     expect(input).toBeTruthy();
     expect(input.type).toBe('search');
   });
+  it('lleva el foco en la barra redondeada, no en la caja de texto (AJ-09, DESIGN.md §8.12, §10.2)', () => {
+    const input = fixture.nativeElement.querySelector('[data-testid="input-buscador"]') as HTMLInputElement;
+    const barra = input.closest('.campo-compuesto');
+    expect(barra).not.toBeNull();
+    expect(barra?.className).toContain('rounded-full');
+    expect(barra?.className).toContain('focus-within:border-tinta');
+  });
+
 });

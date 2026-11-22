@@ -310,6 +310,21 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
     });
   });
 
+  describe('AJ-09 · Foco de los campos compuestos en el contenedor (DESIGN.md §8.12, §10.2)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    it('el importe y la descripción llevan el foco en su contenedor, no en la caja de texto', () => {
+      for (const id of ['input-importe', 'input-descripcion']) {
+        const input = el().querySelector(`[data-testid="${id}"]`) as HTMLInputElement;
+        const contenedor = input.closest('.campo-compuesto');
+        expect(contenedor).not.toBeNull();
+        expect(contenedor?.className).toContain('focus-within:border-2');
+        expect(contenedor?.className).toContain('focus-within:border-tinta');
+        expect(input.className).not.toContain('campo-compuesto');
+      }
+    });
+  });
+
   describe('BU-006 · Entrada del campo de importe', () => {
     const el = () => fixture.nativeElement as HTMLElement;
     const campo = () => el().querySelector('[data-testid="input-importe"]') as HTMLInputElement;

@@ -199,10 +199,12 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
             <div class="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
               <!-- Tarjeta destacada de importe (DESIGN.md §8.12) -->
               <div
-                class="rounded-lg bg-melocoton-suave px-4.5 py-4 flex flex-col items-center justify-center relative border transition-colors"
+                class="campo-compuesto rounded-lg bg-melocoton-suave px-4.5 py-4 flex flex-col items-center justify-center relative border transition-colors"
                 [class.border-2]="importeTocadoYConError() || !!avisoImporte()"
                 [class.border-destructivo]="importeTocadoYConError() || !!avisoImporte()"
                 [class.border-transparent]="!importeTocadoYConError() && !avisoImporte()"
+                [class.focus-within:border-2]="!importeTocadoYConError() && !avisoImporte() && modo() !== 'consulta'"
+                [class.focus-within:border-tinta]="!importeTocadoYConError() && !avisoImporte() && modo() !== 'consulta'"
               >
                 <span class="text-label-sm text-texto-2 mb-2 font-medium">
                   {{ tipoMovimiento() === 'ingreso' ? 'Importe del ingreso' : 'Importe del gasto' }}
@@ -307,7 +309,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 Descripción
               </label>
               <div
-                class="relative flex items-center h-11 bg-tarjeta rounded-md px-3 border transition-colors"
+                class="campo-compuesto relative flex items-center h-11 bg-tarjeta rounded-md px-3 border transition-colors"
                 [class.border-destructivo]="descripcionTocadaYConError()"
                 [class.border-borde]="!descripcionTocadaYConError() && modo() !== 'consulta'"
                 [class.border-transparent]="modo() === 'consulta'"

@@ -39,5 +39,16 @@ describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión meno
     expect(cuerpo).toContain('transition-property: color, background-color, border-color, text-decoration-color, fill, stroke');
     expect(cuerpo).not.toContain('outline-color');
   });
+
+  it('los campos compuestos dibujan el contorno de foco en el contenedor y no en la caja interior (AJ-09, §8.12, §10.2)', () => {
+    const interior = /\.campo-compuesto\s+:focus-visible\s*\{([^}]+)\}/s.exec(contenidoStylesCss);
+    expect(interior).not.toBeNull();
+    expect(interior![1]).toContain('outline: none');
+
+    const contenedor = /\.campo-compuesto:has\(:focus-visible\)\s*\{([^}]+)\}/s.exec(contenidoStylesCss);
+    expect(contenedor).not.toBeNull();
+    expect(contenedor![1]).toContain('outline: 2px solid var(--color-tinta');
+    expect(contenedor![1]).toContain('outline-offset: 2px');
+  });
 });
 

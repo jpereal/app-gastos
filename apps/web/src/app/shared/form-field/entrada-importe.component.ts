@@ -22,11 +22,13 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
   template: `
     <div
-      class="rounded-lg py-4 px-4.5 flex flex-col items-center justify-center transition-colors w-full"
+      class="campo-compuesto rounded-lg py-4 px-4.5 flex flex-col items-center justify-center transition-colors w-full"
       [class.bg-melocoton-suave]="!modoConsulta()"
       [class.bg-lienzo]="modoConsulta()"
       [class.border]="tieneError()"
       [class.border-destructivo]="tieneError()"
+      [class.focus-within:border-2]="!tieneError() && !modoConsulta()"
+      [class.focus-within:border-tinta]="!tieneError() && !modoConsulta()"
     >
       <label [attr.for]="idCampo()" class="text-label-sm text-texto-2 font-semibold mb-1 text-center select-none">
         {{ etiquetaCalculada() }}
