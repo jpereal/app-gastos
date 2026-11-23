@@ -34,7 +34,7 @@ import { MovimientosStore } from '../movimientos.store';
  * más desactivadas con movimientos). Sin <select> ni <input type="date"> nativos.
  * Textos exactos según DESIGN.md §11.1.
  * Con el tipo de la lista en «Todos», pide antes «Gasto» o «Ingreso» y bloquea el grupo hasta
- * elegirlo; esa elección solo acota los grupos, no cambia el tipo de la lista (AJ-10, DP-93).
+ * elegirlo; al filtrar, ese tipo pasa a ser el de la lista y su chip queda activo (AJ-10, AJ-12, DP-93).
  */
 @Component({
   selector: 'app-filtros',
@@ -67,7 +67,7 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly codN2 = signal<number | null>(null);
   readonly codN3 = signal<number | null>(null);
 
-  /** Tipo elegido en la hoja con la lista en «Todos» (AJ-10). Solo acota los grupos. */
+  /** Tipo elegido en la hoja con la lista en «Todos» (AJ-10). Acota los grupos y, al filtrar, pasa a la lista (AJ-12). */
   readonly tipoElegido = signal<TipoMovimiento | null>(null);
   readonly controlTipo = new FormControl<TipoMovimiento | null>(null);
   readonly opcionesTipo: readonly OpcionSelector<TipoMovimiento | null>[] = [
@@ -509,7 +509,11 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
     const desde = this.form.controls.desde.value?.trim() || null;
     const hasta = this.form.controls.hasta.value?.trim() || null;
 
+    // Con «Todos», el tipo elegido en la hoja pasa a ser el de la lista y activa su chip (AJ-12, RF-063)
+    const tipoElegido = this.pideTipo() ? this.tipoElegido() : null;
+
     await this.movimientosStore.establecerFiltros({
+      ...(tipoElegido ? { tipo: tipoElegido } : {}),
       desde,
       hasta,
       categoria_n1: this.codN1(),

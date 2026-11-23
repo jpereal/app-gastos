@@ -154,7 +154,7 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
       expect(component.codN3()).toBeNull();
     });
 
-    it('sin elegir tipo se puede filtrar por fechas, y la elección no cambia el tipo de la lista', async () => {
+    it('sin elegir tipo se puede filtrar por fechas y la lista sigue en «Todos»', async () => {
       component.form.patchValue({ desde: '2026-10-01', hasta: '2026-10-15' });
       fixture.detectChanges();
       await component.aplicar();
@@ -167,13 +167,44 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
         categoria_n3: null,
       });
 
+      expect(mockEstablecerFiltros).toHaveBeenLastCalledWith(
+        expect.not.objectContaining({ tipo: expect.anything() }),
+      );
+    });
+
+    it('AJ-12 · al filtrar con un tipo y sin grupo, ese tipo pasa a ser el de la lista', async () => {
       component.controlTipo.setValue('gasto');
+      fixture.detectChanges();
+      await component.aplicar();
+
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({
+        tipo: 'gasto',
+        desde: null,
+        hasta: null,
+        categoria_n1: null,
+        categoria_n2: null,
+        categoria_n3: null,
+      });
+    });
+
+    it('AJ-12 · al filtrar con un tipo y un grupo, se aplican los dos', async () => {
+      component.controlTipo.setValue('ingreso');
+      component.controlN1.setValue(500000);
+      fixture.detectChanges();
+      await component.aplicar();
+
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith(
+        expect.objectContaining({ tipo: 'ingreso', categoria_n1: 500000 }),
+      );
+    });
+
+    it('AJ-12 · con el tipo de la lista en Gastos o Ingresos, filtrar no envía tipo', async () => {
+      crearCon('gasto');
       component.controlN1.setValue(20000);
       await component.aplicar();
       expect(mockEstablecerFiltros).toHaveBeenLastCalledWith(
         expect.not.objectContaining({ tipo: expect.anything() }),
       );
-      expect(mockTipo()).toBeNull();
     });
 
     it('al volver a abrir con un grupo activo, el tipo es el de ese grupo', () => {
