@@ -33,6 +33,8 @@ import { MovimientosStore } from '../movimientos.store';
  * resueltos íntegramente en memoria sobre el catálogo unificado (sistema y propias activas
  * más desactivadas con movimientos). Sin <select> ni <input type="date"> nativos.
  * Textos exactos según DESIGN.md §11.1.
+ * Con el tipo de la lista en «Todos», pide antes «Gasto» o «Ingreso» y bloquea el grupo hasta
+ * elegirlo; esa elección solo acota los grupos, no cambia el tipo de la lista (AJ-10, DP-93).
  */
 @Component({
   selector: 'app-filtros',
@@ -65,6 +67,14 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly codN2 = signal<number | null>(null);
   readonly codN3 = signal<number | null>(null);
 
+  /** Tipo elegido en la hoja con la lista en «Todos» (AJ-10). Solo acota los grupos. */
+  readonly tipoElegido = signal<TipoMovimiento | null>(null);
+  readonly controlTipo = new FormControl<TipoMovimiento | null>(null);
+  readonly opcionesTipo: readonly OpcionSelector<TipoMovimiento | null>[] = [
+    { valor: 'gasto', etiqueta: 'Gasto' },
+    { valor: 'ingreso', etiqueta: 'Ingreso' },
+  ];
+
   readonly controlN1 = new FormControl<number | null>(null);
   readonly controlN2 = new FormControl<number | null>(null);
   readonly controlN3 = new FormControl<number | null>(null);
@@ -77,6 +87,15 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly errorRangoFechas = signal<boolean>(false);
 
   readonly tipo = computed<TipoMovimiento | null>(() => this.movimientosStore.tipo());
+
+  /** Con la lista en «Todos» la hoja muestra el selector de tipo (AJ-10, RF-063). */
+  readonly pideTipo = computed(() => this.tipo() === null);
+
+  /** Tipo cuyos grupos se ofrecen: el de la lista o, con «Todos», el elegido en la hoja. */
+  readonly tipoCategorias = computed<TipoMovimiento | null>(() => this.tipo() ?? this.tipoElegido());
+
+  /** El grupo no se puede usar hasta elegir el tipo (AJ-10). */
+  readonly grupoBloqueado = computed(() => this.tipoCategorias() === null);
 
   /** Categorías para filtros: activas + desactivadas con movimientos en rama (RF-172, RF-175). */
   private readonly categoriasFiltrosDisponibles = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
@@ -96,16 +115,16 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
     return filtrarCategoriasPorPadre(this.categoriasFiltrosDisponibles(), 1, null, 'ingreso');
   });
 
-  // Categorías N1 según el tipo activo en el store (RF-063, T141)
+  // Categorías N1 del tipo de la lista o del elegido en la hoja; ninguna sin tipo (RF-063, AJ-10)
   readonly categoriasN1 = computed<readonly (CategoriaElemento | Categoria)[]>(() => {
-    const t = this.tipo();
+    const t = this.tipoCategorias();
     if (t === 'ingreso') {
       return this.categoriasN1Ingresos();
     }
     if (t === 'gasto') {
       return this.categoriasN1Gastos();
     }
-    return [...this.categoriasN1Gastos(), ...this.categoriasN1Ingresos()];
+    return [];
   });
 
   // Categorías N2 en memoria dependientes de N1 (RF-063)
@@ -128,40 +147,17 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Opciones para SelectorComponent (§8.13, §11.1)
   readonly opcionesN1 = computed<readonly OpcionSelector<number | null>[]>(() => {
-    const t = this.tipo();
-    const todos: OpcionSelector<number | null> = {
-      valor: null,
-      etiqueta: this.DENOMINACIONES[1].todos,
-    };
-    if (t === 'gasto') {
-      return [
-        todos,
-        ...this.categoriasN1Gastos().map((cat) => ({
-          valor: cat.codCategoria,
-          etiqueta: `${cat.dscCategoria}${this.esDesactivada(cat) ? ' (Desactivada)' : ''}`,
-        })),
-      ];
-    }
-    if (t === 'ingreso') {
-      return [
-        todos,
-        ...this.categoriasN1Ingresos().map((cat) => ({
-          valor: cat.codCategoria,
-          etiqueta: `${cat.dscCategoria}${this.esDesactivada(cat) ? ' (Desactivada)' : ''}`,
-        })),
-      ];
+    if (this.grupoBloqueado()) {
+      return [];
     }
     return [
-      todos,
-      ...this.categoriasN1Gastos().map((cat) => ({
+      {
+        valor: null,
+        etiqueta: this.DENOMINACIONES[1].todos,
+      },
+      ...this.categoriasN1().map((cat) => ({
         valor: cat.codCategoria,
         etiqueta: `${cat.dscCategoria}${this.esDesactivada(cat) ? ' (Desactivada)' : ''}`,
-        subtexto: 'Gasto',
-      })),
-      ...this.categoriasN1Ingresos().map((cat) => ({
-        valor: cat.codCategoria,
-        etiqueta: `${cat.dscCategoria}${this.esDesactivada(cat) ? ' (Desactivada)' : ''}`,
-        subtexto: 'Ingreso',
       })),
     ];
   });
@@ -199,7 +195,9 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   // Marcadores exactos según DESIGN.md §11.1
-  readonly marcadorN1 = computed(() => this.DENOMINACIONES[1].todos);
+  readonly marcadorN1 = computed(() =>
+    this.grupoBloqueado() ? 'Selecciona primero un tipo' : this.DENOMINACIONES[1].todos,
+  );
 
   readonly marcadorN2 = computed(() => {
     if (!this.codN1()) {
@@ -240,6 +238,21 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   constructor() {
+    this.controlTipo.valueChanges.pipe(takeUntilDestroyed()).subscribe((valor) => {
+      const tipo = valor === 'gasto' || valor === 'ingreso' ? valor : null;
+      if (this.tipoElegido() === tipo) {
+        return;
+      }
+      // Cambiar el tipo descarta los tres niveles (AJ-10, RF-063)
+      this.tipoElegido.set(tipo);
+      this.codN1.set(null);
+      this.codN2.set(null);
+      this.codN3.set(null);
+      this.controlN1.setValue(null, { emitEvent: false });
+      this.controlN2.setValue(null, { emitEvent: false });
+      this.controlN3.setValue(null, { emitEvent: false });
+    });
+
     this.controlN1.valueChanges.pipe(takeUntilDestroyed()).subscribe((valor) => {
       const num = typeof valor === 'number' ? valor : null;
       if (this.codN1() !== num) {
@@ -269,6 +282,20 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.actualizarErrorRango();
+    });
+
+    // Con «Todos» y un grupo activo, el tipo de la hoja es el de ese grupo (AJ-10)
+    effect(() => {
+      const n1 = this.codN1();
+      if (!this.pideTipo() || !n1 || this.tipoElegido()) {
+        return;
+      }
+      const grupo = this.categoriasFiltrosDisponibles().find((c) => c.codCategoria === n1);
+      const tipoGrupo = grupo?.tipoMovimiento === 'gasto' || grupo?.tipoMovimiento === 'ingreso' ? grupo.tipoMovimiento : null;
+      if (tipoGrupo) {
+        this.tipoElegido.set(tipoGrupo);
+        this.controlTipo.setValue(tipoGrupo, { emitEvent: false });
+      }
     });
 
     effect(() => {
@@ -460,6 +487,8 @@ export class FiltrosComponent implements OnInit, AfterViewInit, OnDestroy {
   limpiar(): void {
     this.form.reset({ desde: '', hasta: '' });
     this.actualizarErrorRango();
+    this.tipoElegido.set(null);
+    this.controlTipo.setValue(null, { emitEvent: false });
     this.codN1.set(null);
     this.codN2.set(null);
     this.codN3.set(null);

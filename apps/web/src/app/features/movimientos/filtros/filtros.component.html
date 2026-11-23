@@ -91,6 +91,21 @@
       }
     </section>
 
+    <!-- Selector de tipo: solo con la lista en «Todos»; acota los grupos sin cambiar el tipo de la lista (AJ-10, RF-063, §8.19, §11) -->
+    @if (pideTipo()) {
+      <section class="flex flex-col gap-1.5">
+        <label for="filtro-tipo" class="text-label-sm font-semibold text-texto-2">Tipo</label>
+        <app-selector
+          idCampo="filtro-tipo"
+          [opciones]="opcionesTipo"
+          [formControl]="controlTipo"
+          marcador="Elige gasto o ingreso"
+          ariaLabel="Tipo"
+          data-testid="select-filtro-tipo"
+        />
+      </section>
+    }
+
     <!-- Sección 2: Tres selectores de categoría en cascada (RF-055, RF-063, RF-172, RF-199, §8.13, §11.1) -->
     <section class="flex flex-col gap-3">
       <!-- Selector Nivel 1: Grupo (RF-055, RN-023) -->
@@ -121,6 +136,7 @@
           [opciones]="opcionesN1()"
           [formControl]="controlN1"
           [marcador]="marcadorN1()"
+          [estaDeshabilitado]="grupoBloqueado()"
           ariaLabel="Grupo"
           data-testid="select-filtro-n1"
         />

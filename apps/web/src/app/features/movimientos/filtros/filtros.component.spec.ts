@@ -84,19 +84,127 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     expect(el.querySelector('select')).toBeNull();
     expect(el.querySelector('input[type="date"]')).toBeNull();
     expect(el.querySelectorAll('app-campo-fecha').length).toBe(2);
-    expect(el.querySelectorAll('app-selector').length).toBe(3);
+    // Con el tipo en «Todos»: el selector de tipo (AJ-10) más los tres niveles
+    expect(el.querySelectorAll('app-selector').length).toBe(4);
   });
 
-  it('con tipo Todos (null), muestra ambos árboles distinguibles en las opciones de N1 (RF-063, T141)', () => {
-    const opciones = component.opcionesN1();
-    const gastos = opciones.filter((o) => o.subtexto === 'Gasto');
-    const ingresos = opciones.filter((o) => o.subtexto === 'Ingreso');
+  describe('AJ-10 · Con el tipo en «Todos», el grupo pide antes gasto o ingreso (RF-063, DP-93, DESIGN.md §8.19, §11)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
 
-    expect(gastos).toHaveLength(2); // Alimentación, Transporte
-    expect(gastos.map((g) => g.etiqueta)).toEqual(['Alimentación', 'Transporte']);
+    const crearCon = (tipo: TipoMovimiento | null) => {
+      mockTipo.set(tipo);
+      fixture = TestBed.createComponent(FiltrosComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
 
-    expect(ingresos).toHaveLength(2); // Trabajo, Actividad profesional
-    expect(ingresos.map((i) => i.etiqueta)).toEqual(['Trabajo', 'Actividad profesional']);
+    it('muestra el selector Tipo bajo las fechas y encima del grupo, con «Gasto» e «Ingreso» y su marcador', () => {
+      const selectorTipo = el().querySelector('[data-testid="select-filtro-tipo"]');
+      expect(selectorTipo).not.toBeNull();
+
+      const etiquetas = Array.from(el().querySelectorAll('label')).map((l) => l.textContent?.trim());
+      expect(etiquetas).toContain('Tipo');
+
+      expect(component.opcionesTipo.map((o) => [o.valor, o.etiqueta])).toEqual([
+        ['gasto', 'Gasto'],
+        ['ingreso', 'Ingreso'],
+      ]);
+      expect(selectorTipo?.textContent).toContain('Elige gasto o ingreso');
+
+      const orden = Array.from(
+        el().querySelectorAll('[data-testid="input-filtro-hasta"], [data-testid="select-filtro-tipo"], [data-testid="select-filtro-n1"]'),
+      ).map((n) => n.getAttribute('data-testid'));
+      expect(orden).toEqual(['input-filtro-hasta', 'select-filtro-tipo', 'select-filtro-n1']);
+    });
+
+    it('bloquea el grupo hasta elegir el tipo, con «Selecciona primero un tipo» y sin opciones', () => {
+      expect(component.grupoBloqueado()).toBe(true);
+      expect(component.marcadorN1()).toBe('Selecciona primero un tipo');
+      expect(component.opcionesN1()).toHaveLength(0);
+      const disparador = el().querySelector('[data-testid="select-filtro-n1"] button') as HTMLButtonElement;
+      expect(disparador.disabled).toBe(true);
+    });
+
+    it('al elegir el tipo, el grupo ofrece solo los grupos de ese tipo, sin la marca de tipo', () => {
+      component.controlTipo.setValue('ingreso');
+      fixture.detectChanges();
+
+      expect(component.grupoBloqueado()).toBe(false);
+      expect(component.marcadorN1()).toBe('Todos los grupos');
+      const opciones = component.opcionesN1();
+      expect(opciones.map((o) => o.etiqueta)).toEqual(['Todos los grupos', 'Trabajo', 'Actividad profesional']);
+      expect(opciones.some((o) => o.subtexto)).toBe(false);
+
+      const disparador = el().querySelector('[data-testid="select-filtro-n1"] button') as HTMLButtonElement;
+      expect(disparador.disabled).toBe(false);
+    });
+
+    it('cambiar el tipo descarta el grupo, la categoría y la subcategoría elegidos', () => {
+      component.controlTipo.setValue('gasto');
+      component.controlN1.setValue(20000);
+      component.controlN2.setValue(20100);
+      component.controlN3.setValue(20101);
+      fixture.detectChanges();
+
+      component.controlTipo.setValue('ingreso');
+      fixture.detectChanges();
+
+      expect(component.codN1()).toBeNull();
+      expect(component.codN2()).toBeNull();
+      expect(component.codN3()).toBeNull();
+    });
+
+    it('sin elegir tipo se puede filtrar por fechas, y la elección no cambia el tipo de la lista', async () => {
+      component.form.patchValue({ desde: '2026-10-01', hasta: '2026-10-15' });
+      fixture.detectChanges();
+      await component.aplicar();
+
+      expect(mockEstablecerFiltros).toHaveBeenCalledWith({
+        desde: '2026-10-01',
+        hasta: '2026-10-15',
+        categoria_n1: null,
+        categoria_n2: null,
+        categoria_n3: null,
+      });
+
+      component.controlTipo.setValue('gasto');
+      component.controlN1.setValue(20000);
+      await component.aplicar();
+      expect(mockEstablecerFiltros).toHaveBeenLastCalledWith(
+        expect.not.objectContaining({ tipo: expect.anything() }),
+      );
+      expect(mockTipo()).toBeNull();
+    });
+
+    it('al volver a abrir con un grupo activo, el tipo es el de ese grupo', () => {
+      mockCatN1.set(500000);
+      crearCon(null);
+
+      expect(component.controlTipo.value).toBe('ingreso');
+      expect(component.grupoBloqueado()).toBe(false);
+      expect(component.controlN1.value).toBe(500000);
+    });
+
+    it('«Limpiar» también vacía el tipo', () => {
+      component.controlTipo.setValue('gasto');
+      fixture.detectChanges();
+
+      (el().querySelector('[data-testid="btn-limpiar-filtros-panel"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(component.controlTipo.value).toBeNull();
+      expect(component.grupoBloqueado()).toBe(true);
+    });
+
+    it('con el tipo de la lista en Gastos o Ingresos no aparece el selector de tipo y el grupo no se bloquea', () => {
+      for (const tipo of ['gasto', 'ingreso'] as const) {
+        crearCon(tipo);
+        expect(el().querySelector('[data-testid="select-filtro-tipo"]')).toBeNull();
+        expect(el().querySelectorAll('app-selector').length).toBe(3);
+        expect(component.grupoBloqueado()).toBe(false);
+        expect(component.marcadorN1()).toBe('Todos los grupos');
+      }
+    });
   });
 
   it('con tipo gasto, el selector N1 ofrece solo categorías de gasto (RF-063, T141)', () => {
@@ -397,7 +505,12 @@ describe('FiltrosComponent (T088, T141, T253, RF-055, RF-063, RF-199)', () => {
     });
 
     it('muestra los marcadores de las tablas de DESIGN.md §11.1 en los tres niveles', () => {
-      // Nivel 1 inicial: Todos los grupos
+      // Con el tipo en «Todos», el grupo espera al tipo (AJ-10)
+      expect(component.marcadorN1()).toBe('Selecciona primero un tipo');
+      component.controlTipo.setValue('gasto');
+      fixture.detectChanges();
+
+      // Nivel 1 con tipo: Todos los grupos
       expect(component.marcadorN1()).toBe('Todos los grupos');
       expect(component.marcadorN1()).not.toContain('Todas las categorías');
 
