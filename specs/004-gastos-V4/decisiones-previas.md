@@ -304,15 +304,17 @@ versión publicada) queda fuera por DP-72 y DP-73.
 
 ### 2.6 Ajustes tras la V4
 
-- **DP-93 · Filtro de grupo con el tipo en «Todos» (AJ-10).** Sustituye la
+- **DP-93 · Filtro de grupo con el tipo en «Todos» (AJ-10, AJ-12).** Sustituye la
   parte de DP-27 y DP-50 en la que, con el filtro de tipo en «Todos», el grupo
   ofrecía los dos árboles a la vez.
   - Con el tipo de la lista en «Todos», la hoja de filtros muestra bajo las
     fechas un selector **Tipo** con «Gasto» e «Ingreso». El grupo queda
     bloqueado hasta elegirlo y después solo ofrece los grupos de ese tipo.
-  - La elección **solo acota los grupos**: no cambia el tipo de la lista ni los
-    chips. Sin grupo elegido, la lista sigue mostrando gastos e ingresos; con un
-    grupo, solo muestra su tipo, porque el grupo es de ese tipo.
+  - La elección acota los grupos y, **al pulsar «Filtrar», pasa a ser el tipo
+    de la lista**: el chip de «Gastos» o «Ingresos» queda activo, haya grupo o
+    no (AJ-12, 2026-11-23). Sustituye lo acordado en AJ-10, donde la elección
+    solo acotaba los grupos y no cambiaba los chips. Cerrar la hoja sin filtrar
+    la descarta.
   - **No es obligatoria para filtrar por fechas.**
   - Cambiarla descarta el grupo, la categoría y la subcategoría elegidos. Al
     volver a abrir los filtros con un grupo activo, aparece el tipo de ese
@@ -340,7 +342,7 @@ redactar `spec.md`; esta tabla recoge lo ya conocido.
 | `AGENTS.md` | Iconos, marca y referencias al `DESIGN.md` nuevo | DP-79, DP-76, DP-75 |
 | `REVIEW.md` | Auditoría con web-design-guidelines y capturas por punto de corte | DP-92 |
 | `pendientes-futuras-versiones.md` | Instalación con los iconos ya hechos; BU-001 e iconos salen al cerrar la V4 | DP-91, DP-79, H-3 |
-| RF-063, `DESIGN.md` §8.19 y §11 | Con el tipo en «Todos», el filtro de grupo pide antes gasto o ingreso (AJ-10) | DP-93 |
+| RF-063, `DESIGN.md` §8.19 y §11 | Con el tipo en «Todos», el filtro de grupo pide antes gasto o ingreso (AJ-10), y al filtrar ese tipo pasa a la lista (AJ-12) | DP-93 |
 
 ---
 

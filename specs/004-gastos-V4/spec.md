@@ -1,7 +1,7 @@
 # Especificación funcional — App de Control de Gastos, V4
 
 **Feature:** `004-gastos-v4`
-**Versión:** 4.1.0
+**Versión:** 4.1.1
 **Fecha:** 2026-11-11
 **Estado:** aprobado por la responsable del proyecto el 2026-11-16
 **Base:** `specs/003-gastos-V3/spec.md` v3.1.0, que a su vez se apoya en
@@ -11,6 +11,10 @@
 > **Cambios en 4.1.0** (2026-11-22, ajustes tras la V4): RF-063 se modifica.
 > Con el filtro de tipo en todos, el filtro de categoría pide antes gasto o
 > ingreso (DP-93, AJ-10).
+>
+> **Cambios en 4.1.1** (2026-11-23, ajustes tras la V4): RF-063 se modifica.
+> El tipo elegido en el filtro con el tipo en todos se aplica a la lista al
+> filtrar y cambia el filtro de tipo (DP-93, AJ-12).
 >
 > **Documento de cambios.** Este documento recoge **solo lo que la V4 cambia**
 > respecto a la V3 y la V2 (DP-70, DP-75). Se lee así:
@@ -132,7 +136,7 @@ Se agrupan por los apartados del `spec.md` de la V2 a los que pertenecen.
 |---|---|---|
 | **RF-177** | Cuando la persona se ha desplazado por la lista hasta dejar de ver su principio, DEBE ofrecerse un acceso para volver arriba. En la vista móvil, la referencia es la barra de búsqueda y filtros de la pantalla principal; en la de escritorio, los primeros movimientos de la lista, que se desplaza dentro de su espacio (**RF-191**). El acceso DEBE desaparecer cuando esa referencia vuelve a la vista. | Se modifica · DP-88 |
 | **RF-178** | Usar el acceso de **RF-177** DEBE llevar, en la vista móvil, al inicio de la pantalla principal, con los indicadores a la vista; y en la de escritorio, al principio de la lista. En las dos, sin recargar la lista ni alterar la búsqueda, los filtros ni los bloques ya cargados. | Se modifica · DP-88 |
-| **RF-063** | Los selectores de categoría del filtro DEBEN comportarse en cascada igual que en el formulario de movimiento: cada nivel muestra solo las opciones dependientes del nivel anterior, y cambiar un nivel descarta los inferiores. Solo DEBEN ofrecer categorías de un tipo. Con el filtro de tipo en gastos o en ingresos, las de ese tipo. Con el filtro de tipo en todos, el filtro DEBE pedir antes que se elija gasto o ingreso, y el nivel 1 NO DEBE poder usarse hasta elegirlo. Esa elección solo acota las categorías: NO DEBE cambiar el filtro de tipo de la lista ni ser necesaria para filtrar por fechas, y cambiarla descarta los niveles elegidos. | Se modifica · DP-93 (AJ-10) |
+| **RF-063** | Los selectores de categoría del filtro DEBEN comportarse en cascada igual que en el formulario de movimiento: cada nivel muestra solo las opciones dependientes del nivel anterior, y cambiar un nivel descarta los inferiores. Solo DEBEN ofrecer categorías de un tipo. Con el filtro de tipo en gastos o en ingresos, las de ese tipo. Con el filtro de tipo en todos, el filtro DEBE pedir antes que se elija gasto o ingreso, y el nivel 1 NO DEBE poder usarse hasta elegirlo. Esa elección acota las categorías y, al aplicar el filtro, DEBE pasar a ser el filtro de tipo de la lista, con o sin nivel 1 elegido. NO DEBE ser necesaria para filtrar por fechas: sin ella, el filtro de tipo sigue en todos. Cambiarla descarta los niveles elegidos, y cerrar el filtro sin aplicarlo la descarta. | Se modifica · DP-93 (AJ-10, AJ-12) |
 
 ### 4.7 · Alta de movimiento y 4.8 · Detalle, edición y baja
 

@@ -139,7 +139,8 @@ spacing:
 > menos espacio sobre el inicio de sesión en móvil (AJ-08, §9.6); foco de los
 > campos compuestos en el contenedor, como en el resto de campos (AJ-09, §8.12
 > y §10.2); selector de tipo en la hoja de filtros con el tipo en «Todos»
-> (AJ-10, §8.19 y §11).
+> (AJ-10, §8.19 y §11), que al filtrar pasa a ser el tipo de la lista (AJ-12,
+> §8.19).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -775,12 +776,14 @@ entiende sin depender del color.
 - **Escritorio:** diálogo centrado de 480 px, con el mismo contenido.
 - Contiene el rango de fechas (calendario propio, §8.13) y los tres niveles de
   categoría en cascada.
-- **Selector de tipo (AJ-10, RF-063):** solo con el tipo de la lista en
+- **Selector de tipo (AJ-10, AJ-12, RF-063):** solo con el tipo de la lista en
   «Todos». Va bajo las fechas y encima del grupo, con el desplegable de §8.13 y
   dos opciones, «Gasto» e «Ingreso». Hasta elegirlo, el grupo está
   deshabilitado con su marcador «Selecciona primero un tipo»; después ofrece
   solo los grupos de ese tipo, sin la marca de tipo. Cambiarlo vacía grupo,
-  categoría y subcategoría. No cambia los chips ni el tipo de la lista. Se cierra con el botón, con Escape y tocando el velo:
+  categoría y subcategoría. Al pulsar «Filtrar», el tipo elegido pasa a ser el
+  de la lista y su chip queda activo («Gastos» o «Ingresos»), haya grupo o no;
+  sin tipo elegido, la lista sigue en «Todos». Cerrar sin filtrar lo descarta. Se cierra con el botón, con Escape y tocando el velo:
   no tiene datos que perder.
 
 ### 8.20 Notificación
