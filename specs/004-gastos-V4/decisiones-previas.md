@@ -302,6 +302,26 @@ versión publicada) queda fuera por DP-72 y DP-73.
   - **logo-design**: ya usada. Se queda en `.claude/skills/`, fuera del
     control de versiones.
 
+### 2.6 Ajustes tras la V4
+
+- **DP-93 · Filtro de grupo con el tipo en «Todos» (AJ-10).** Sustituye la
+  parte de DP-27 y DP-50 en la que, con el filtro de tipo en «Todos», el grupo
+  ofrecía los dos árboles a la vez.
+  - Con el tipo de la lista en «Todos», la hoja de filtros muestra bajo las
+    fechas un selector **Tipo** con «Gasto» e «Ingreso». El grupo queda
+    bloqueado hasta elegirlo y después solo ofrece los grupos de ese tipo.
+  - La elección **solo acota los grupos**: no cambia el tipo de la lista ni los
+    chips. Sin grupo elegido, la lista sigue mostrando gastos e ingresos; con un
+    grupo, solo muestra su tipo, porque el grupo es de ese tipo.
+  - **No es obligatoria para filtrar por fechas.**
+  - Cambiarla descarta el grupo, la categoría y la subcategoría elegidos. Al
+    volver a abrir los filtros con un grupo activo, aparece el tipo de ese
+    grupo; sin grupo, vacía. «Limpiar» también la vacía.
+  - Con el tipo de la lista en «Gastos» o «Ingresos», todo sigue como estaba y
+    el selector no aparece.
+  - Solo cambia el frontend: no se envía ningún parámetro nuevo a la API.
+  - Decidido el 2026-11-22.
+
 ---
 
 ## 3. Requisitos y documentos afectados
@@ -320,6 +340,7 @@ redactar `spec.md`; esta tabla recoge lo ya conocido.
 | `AGENTS.md` | Iconos, marca y referencias al `DESIGN.md` nuevo | DP-79, DP-76, DP-75 |
 | `REVIEW.md` | Auditoría con web-design-guidelines y capturas por punto de corte | DP-92 |
 | `pendientes-futuras-versiones.md` | Instalación con los iconos ya hechos; BU-001 e iconos salen al cerrar la V4 | DP-91, DP-79, H-3 |
+| RF-063, `DESIGN.md` §8.19 y §11 | Con el tipo en «Todos», el filtro de grupo pide antes gasto o ingreso (AJ-10) | DP-93 |
 
 ---
 

@@ -1,13 +1,17 @@
 # Especificación funcional — App de Control de Gastos, V4
 
 **Feature:** `004-gastos-v4`
-**Versión:** 4.0.0
+**Versión:** 4.1.0
 **Fecha:** 2026-11-11
 **Estado:** aprobado por la responsable del proyecto el 2026-11-16
 **Base:** `specs/003-gastos-V3/spec.md` v3.1.0, que a su vez se apoya en
 `specs/002-gastos-V2/spec.md` v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-72 a DP-92)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-72 a DP-93)
 
+> **Cambios en 4.1.0** (2026-11-22, ajustes tras la V4): RF-063 se modifica.
+> Con el filtro de tipo en todos, el filtro de categoría pide antes gasto o
+> ingreso (DP-93, AJ-10).
+>
 > **Documento de cambios.** Este documento recoge **solo lo que la V4 cambia**
 > respecto a la V3 y la V2 (DP-70, DP-75). Se lee así:
 >
@@ -128,6 +132,7 @@ Se agrupan por los apartados del `spec.md` de la V2 a los que pertenecen.
 |---|---|---|
 | **RF-177** | Cuando la persona se ha desplazado por la lista hasta dejar de ver su principio, DEBE ofrecerse un acceso para volver arriba. En la vista móvil, la referencia es la barra de búsqueda y filtros de la pantalla principal; en la de escritorio, los primeros movimientos de la lista, que se desplaza dentro de su espacio (**RF-191**). El acceso DEBE desaparecer cuando esa referencia vuelve a la vista. | Se modifica · DP-88 |
 | **RF-178** | Usar el acceso de **RF-177** DEBE llevar, en la vista móvil, al inicio de la pantalla principal, con los indicadores a la vista; y en la de escritorio, al principio de la lista. En las dos, sin recargar la lista ni alterar la búsqueda, los filtros ni los bloques ya cargados. | Se modifica · DP-88 |
+| **RF-063** | Los selectores de categoría del filtro DEBEN comportarse en cascada igual que en el formulario de movimiento: cada nivel muestra solo las opciones dependientes del nivel anterior, y cambiar un nivel descarta los inferiores. Solo DEBEN ofrecer categorías de un tipo. Con el filtro de tipo en gastos o en ingresos, las de ese tipo. Con el filtro de tipo en todos, el filtro DEBE pedir antes que se elija gasto o ingreso, y el nivel 1 NO DEBE poder usarse hasta elegirlo. Esa elección solo acota las categorías: NO DEBE cambiar el filtro de tipo de la lista ni ser necesaria para filtrar por fechas, y cambiarla descarta los niveles elegidos. | Se modifica · DP-93 (AJ-10) |
 
 ### 4.7 · Alta de movimiento y 4.8 · Detalle, edición y baja
 
@@ -254,7 +259,7 @@ Conforme al **Principio IX**, la tabla completa de exclusiones es la de los
 |---|---|
 | HU-2 · Registrar movimientos y saber cómo voy | RF-030, RF-036, RF-189 a RF-192, RF-193, RF-196, RN-024, RN-025 |
 | HU-3 · Consultar y corregir un movimiento | RF-193 a RF-196 |
-| HU-4 · Encontrar un movimiento | RF-177, RF-178, RF-191 |
+| HU-4 · Encontrar un movimiento | RF-063, RF-177, RF-178, RF-191 |
 | HU-5 · Gestionar mis datos y mi cuenta | RF-196, RF-197 |
 | HU-6 · Categorías propias | RF-197, RF-198 |
 | Transversal a todas | RF-134, RF-188, RF-199 |
