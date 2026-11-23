@@ -90,6 +90,22 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(listbox).not.toBeNull();
   });
 
+  it('el panel de opciones tiene el ancho del campo, con la variable que pone Spartan (DESIGN.md §8.13, AJ-11)', async () => {
+    const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const panel = document.querySelector<HTMLElement>('[brnSelectContent]');
+    expect(panel).not.toBeNull();
+    // Spartan escribe el ancho del disparador en --brn-select-width sobre el propio panel
+    expect(panel!.style.getPropertyValue('--brn-select-width')).not.toBe('');
+    expect(panel!.className).toContain('w-(--brn-select-width)');
+    expect(panel!.className).not.toContain('brn-select-trigger-width');
+  });
+
   it('se abre con Enter y con Espacio', async () => {
     const trigger = element.querySelector<HTMLButtonElement>('button[brnSelectTrigger]')!;
 

@@ -104,11 +104,11 @@ export interface OpcionSelector<T = number | string | null> {
         }
       </button>
 
-      <!-- Ancho sincronizado con el disparador mediante variable CSS de Spartan Brain -->
+      <!-- Panel del ancho del campo (§8.13, AJ-11): Spartan Brain escribe el ancho del disparador en --brn-select-width -->
       <div
         *brnPopoverContent
         brnSelectContent
-        class="z-50 min-w-[var(--brn-select-trigger-width)] max-h-70 overflow-y-auto rounded-md border border-divisor bg-tarjeta p-1.5 shadow-menu"
+        class="z-50 w-(--brn-select-width) max-h-70 overflow-y-auto rounded-md border border-divisor bg-tarjeta p-1.5 shadow-menu"
       >
         <div brnSelectList class="flex flex-col gap-0.5">
           @for (opcion of opciones(); track opcion.valor) {
