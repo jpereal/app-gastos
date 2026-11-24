@@ -73,7 +73,7 @@ function esRutaVentana(url: string): boolean {
   ],
   template: `
     <!-- En escritorio ocupa el alto de la ventana y solo se desplaza si las columnas no caben con su mínimo (DESIGN.md §9.1, AJ-14) -->
-    <div data-testid="pantalla-principal" class="min-h-screen lg:h-screen lg:overflow-y-auto bg-lienzo text-body-md text-tinta antialiased flex flex-col relative">
+    <div data-testid="pantalla-principal" class="min-h-screen lg:h-screen lg:overflow-y-auto bg-lienzo lg:bg-fondo-escritorio text-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
       <!-- lg:max-w-[1440px]: anchura máxima de contenido en escritorio según DESIGN.md §5.3 -->
       <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">

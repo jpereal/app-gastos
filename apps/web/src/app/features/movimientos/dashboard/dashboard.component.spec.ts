@@ -505,6 +505,9 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(pantalla?.className).toContain('lg:h-screen');
       expect(pantalla?.className).toContain('lg:overflow-y-auto');
       expect(pantalla?.className).not.toContain('lg:overflow-hidden');
+      // AJ-15: fondo de escritorio, lienzo en móvil
+      expect(pantalla?.className).toContain('bg-lienzo');
+      expect(pantalla?.className).toContain('lg:bg-fondo-escritorio');
       // Solo en escritorio: ningún tope sin prefijo para la vista móvil
       expect(clases.some((c) => c.startsWith('max-h-'))).toBe(false);
     });

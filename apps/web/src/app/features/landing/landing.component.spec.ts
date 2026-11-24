@@ -27,6 +27,13 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     element = fixture.nativeElement;
   });
 
+  it('AJ-15 · el fondo es fondo-escritorio en escritorio y lienzo en móvil (§3.1, §9.5)', () => {
+    const portada = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="portada"]');
+    const clases = portada?.className.split(/\s+/) ?? [];
+    expect(clases).toContain('bg-lienzo');
+    expect(clases).toContain('lg:bg-fondo-escritorio');
+  });
+
   it('muestra la marca nueva «Punto Claro» con su logotipo en la cabecera (RF-188, §9.5)', () => {
     const logo = element.querySelector('app-logo');
     expect(logo).not.toBeNull();

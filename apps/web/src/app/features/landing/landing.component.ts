@@ -31,7 +31,7 @@ interface MovimientoEjemplo {
   standalone: true,
   imports: [BotonComponent, LogoComponent, IconoComponent],
   template: `
-    <div class="flex flex-col min-h-dvh bg-lienzo text-tinta px-margen-movil lg:px-margen-escritorio pt-safe pb-safe">
+    <div data-testid="portada" class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe pb-safe">
       <div
         class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col min-h-dvh"
         data-testid="portada-contenedor"
