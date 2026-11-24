@@ -3,6 +3,7 @@ name: Punto Claro
 version: 3.1.0
 colors:
   lienzo: '#FCFDFD'
+  fondo-escritorio: '#EEF2F2'
   tarjeta: '#FFFFFF'
   tinta: '#0E3F4A'
   sobre-tinta: '#FCFDFD'
@@ -142,7 +143,8 @@ spacing:
 > (AJ-10, §8.19 y §11), que al filtrar pasa a ser el tipo de la lista (AJ-12,
 > §8.19); alto máximo de 640 px para las dos columnas de escritorio (AJ-13, §8.6
 > y §9.1) y mínimo de 400 px, con desplazamiento de página solo si no caben
-> (AJ-14, §5.1, §9.1 y §13).
+> (AJ-14, §5.1, §9.1 y §13); fondo `fondo-escritorio` en la pantalla principal
+> y la portada de escritorio (AJ-15, §3.1, §9.1 y §9.5).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -257,6 +259,7 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 | Token | Valor | Papel | Contraste sobre `lienzo` |
 |---|---|---|---|
 | `lienzo` | `#FCFDFD` | Fondo de la aplicación | — |
+| `fondo-escritorio` | `#EEF2F2` | Fondo de la pantalla principal y de la portada en escritorio (AJ-15); en móvil siguen en `lienzo` | `tinta` encima: 10,2:1; `texto-2`: 6,0:1 |
 | `tarjeta` | `#FFFFFF` | Tarjetas, ventanas, campos | — |
 | `tinta` | `#0E3F4A` | Texto principal, acciones principales, logotipo, foco | 11,3:1 |
 | `sobre-tinta` | `#FCFDFD` | Texto e iconos sobre `tinta` | 11,3:1 |
@@ -823,6 +826,8 @@ abajo en `lienzo`, sin desplazamiento de página. Tienen también un **alto mín
 de 400 px** (`lg:min-h-100`, AJ-14): en pantallas bajas (escala de Windows al
 125 % o más, portátiles de 768 px), si no caben, la página se desplaza lo justo
 para mostrarlas enteras. La cabecera y los indicadores no se reducen.
+El fondo de la pantalla es `fondo-escritorio` (AJ-15), y las tarjetas en
+`tarjeta` se despegan de él; en móvil sigue en `lienzo`.
 
 - **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
   desplaza por dentro (RF-191), con los botones flotantes.
@@ -882,6 +887,7 @@ Ventana de §8.9. Conducta según RF-100 a RF-125.
 Mismos textos y botones que ahora (DP-90).
 
 - **Cabecera:** logotipo y «Punto Claro» a la izquierda.
+- **Fondo:** `fondo-escritorio` en escritorio (AJ-15) y `lienzo` en móvil.
 - **Escritorio:** dos columnas. Izquierda: titular «Sabes en qué se te va el
   dinero» en `display-xl`, texto en `body-lg` y `texto-2`, botones «Crear
   cuenta» (primario) e «Iniciar sesión» (secundario) de 50 px de alto, y «Tus
