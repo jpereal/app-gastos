@@ -140,7 +140,8 @@ spacing:
 > campos compuestos en el contenedor, como en el resto de campos (AJ-09, §8.12
 > y §10.2); selector de tipo en la hoja de filtros con el tipo en «Todos»
 > (AJ-10, §8.19 y §11), que al filtrar pasa a ser el tipo de la lista (AJ-12,
-> §8.19).
+> §8.19); alto máximo de 640 px para las dos columnas de escritorio (AJ-13, §8.6
+> y §9.1).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -516,7 +517,7 @@ flotantes (§8.7) van dentro de la tarjeta.
 
 - Título «Análisis de movimientos» en `headline-md`.
 - **Dos huecos** (RF-189): en escritorio, uno al lado del otro y ocupando el
-  alto disponible de su tarjeta; en móvil, uno debajo del otro, de 220 px de
+  alto disponible de su tarjeta, que tiene el tope de §9.1 (AJ-13); en móvil, uno debajo del otro, de 220 px de
   alto.
 - **Cada hueco:** borde discontinuo de 1,5 px en `borde`, radio `rounded-lg`,
   fondo `lienzo`, contenido centrado: icono de gráfico de barras de 30 px en
@@ -814,7 +815,11 @@ selector Movimientos | Análisis (§8.4) y, debajo, la lista (§8.5) o el análi
 
 **Escritorio:** la pantalla ocupa exactamente el alto de la ventana del
 navegador y **no se desplaza**. De arriba abajo: cabecera, módulo de
-indicadores y, ocupando el resto, dos columnas con 20 px entre ellas:
+indicadores y, ocupando el resto, dos columnas con 20 px entre ellas.
+Las columnas tienen un **alto máximo de 640 px** (`lg:max-h-160`, AJ-13): en
+pantallas más altas se quedan en ese alto, alineadas arriba, y el sobrante queda
+abajo en `lienzo`, sin desplazamiento de página.
+
 
 - **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
   desplaza por dentro (RF-191), con los botones flotantes.
