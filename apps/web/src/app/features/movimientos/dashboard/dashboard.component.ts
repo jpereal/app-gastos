@@ -309,7 +309,11 @@ function esRutaVentana(url: string): boolean {
 
         <!-- Paneles principales: en móvil uno u otro según selector; en escritorio ambos en 2 columnas (1,15 : 1 según DESIGN.md §5.3) -->
         <!-- Proporción 1,15 : 1 entre columnas de lista y análisis según especificación DESIGN.md §5.3 -->
-        <div class="flex-1 flex flex-col lg:min-h-0 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden">
+        <!-- Alto máximo de 640 px en escritorio (DESIGN.md §9.1, AJ-13) -->
+        <div
+          data-testid="columnas-principales"
+          class="flex-1 flex flex-col lg:min-h-0 lg:max-h-160 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden"
+        >
           <!-- Columna izquierda / Panel de movimientos (RF-191) -->
           <section
             id="panel-movimientos"

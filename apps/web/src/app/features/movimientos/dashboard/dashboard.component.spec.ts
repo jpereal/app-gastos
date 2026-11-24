@@ -491,6 +491,18 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();
     });
 
+    it('AJ-13 · en escritorio las dos columnas tienen un alto máximo de 640 px (DESIGN.md §9.1)', () => {
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      const columnas = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="columnas-principales"]');
+      expect(columnas).not.toBeNull();
+      const clases = columnas!.className.split(/\s+/);
+      expect(clases).toContain('lg:max-h-160');
+      // Solo en escritorio: ningún tope sin prefijo para la vista móvil
+      expect(clases.some((c) => c.startsWith('max-h-'))).toBe(false);
+    });
+
     it('en vista de escritorio tiene a la vista a la vez los indicadores del año y del mes, los movimientos y el análisis (HU-2 Escenario 8, RF-030, RF-036, RF-189, RF-191)', () => {
       mockEsEscritorio.set(true);
       fixture.detectChanges();
