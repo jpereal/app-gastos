@@ -324,6 +324,19 @@ versión publicada) queda fuera por DP-72 y DP-73.
   - Solo cambia el frontend: no se envía ningún parámetro nuevo a la API.
   - Decidido el 2026-11-22.
 
+- **DP-94 · Pantallas bajas en escritorio (AJ-14).** Matiza la parte de DP-82
+  en la que la pantalla principal de escritorio nunca se desplaza.
+  - Con la escala de Windows al 125 % o al 150 %, o en portátiles de 768 px o
+    menos de alto, la cabecera y los indicadores (464 px) dejaban a la lista y
+    al análisis unos 240 px.
+  - La lista y el análisis tienen un **alto mínimo de 400 px** (y el máximo de
+    640 px de AJ-13). Si con él no caben, la página se desplaza lo justo; si
+    caben, todo sigue fijo como antes.
+  - **No se reduce el módulo de indicadores**: debe conservar su alto para los
+    minigráficos de la V5. Se descartó una versión que lo hacía más bajo
+    (cabecera en una fila y ranking a toda la altura de la tarjeta).
+  - Decidido el 2026-11-24.
+
 ---
 
 ## 3. Requisitos y documentos afectados
@@ -343,6 +356,7 @@ redactar `spec.md`; esta tabla recoge lo ya conocido.
 | `REVIEW.md` | Auditoría con web-design-guidelines y capturas por punto de corte | DP-92 |
 | `pendientes-futuras-versiones.md` | Instalación con los iconos ya hechos; BU-001 e iconos salen al cerrar la V4 | DP-91, DP-79, H-3 |
 | RF-063, `DESIGN.md` §8.19 y §11 | Con el tipo en «Todos», el filtro de grupo pide antes gasto o ingreso (AJ-10), y al filtrar ese tipo pasa a la lista (AJ-12) | DP-93 |
+| RF-191, `DESIGN.md` §5.1, §9.1 y §13 | En escritorio, la pantalla principal se desplaza solo si la lista y el análisis no caben con 400 px (AJ-14) | DP-94 |
 
 ---
 

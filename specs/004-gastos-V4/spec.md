@@ -1,12 +1,12 @@
 # Especificación funcional — App de Control de Gastos, V4
 
 **Feature:** `004-gastos-v4`
-**Versión:** 4.1.1
+**Versión:** 4.1.2
 **Fecha:** 2026-11-11
 **Estado:** aprobado por la responsable del proyecto el 2026-11-16
 **Base:** `specs/003-gastos-V3/spec.md` v3.1.0, que a su vez se apoya en
 `specs/002-gastos-V2/spec.md` v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-72 a DP-93)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-72 a DP-94)
 
 > **Cambios en 4.1.0** (2026-11-22, ajustes tras la V4): RF-063 se modifica.
 > Con el filtro de tipo en todos, el filtro de categoría pide antes gasto o
@@ -15,6 +15,10 @@
 > **Cambios en 4.1.1** (2026-11-23, ajustes tras la V4): RF-063 se modifica.
 > El tipo elegido en el filtro con el tipo en todos se aplica a la lista al
 > filtrar y cambia el filtro de tipo (DP-93, AJ-12).
+>
+> **Cambios en 4.1.2** (2026-11-24, ajustes tras la V4): RF-191 se modifica.
+> En escritorio, la pantalla principal solo se desplaza cuando la lista y el
+> análisis no caben con su alto mínimo (DP-94, AJ-14).
 >
 > **Documento de cambios.** Este documento recoge **solo lo que la V4 cambia**
 > respecto a la V3 y la V2 (DP-70, DP-75). Se lee así:
@@ -127,7 +131,7 @@ Se agrupan por los apartados del `spec.md` de la V2 a los que pertenecen.
 | **RF-036** | La pantalla principal DEBE mostrar también el total de ingresos, el total de gastos y el balance del **año en curso**. Los indicadores del año y los del mes DEBEN presentarse juntos, en un único módulo, con los del año encima y con más peso visual que los del mes, y con la misma estructura en los dos: los totales de ingresos y de gastos a un lado y el balance al otro. | Se modifica · DP-82 |
 | **RF-189** | La pantalla principal DEBE incluir una sección **«Análisis de movimientos»** con dos espacios reservados para gráficos. En la V4, cada espacio DEBE mostrar solo un texto que indique que ahí irá un gráfico, sin datos de la persona ni datos inventados. | Nuevo · DP-83 |
 | **RF-190** | En la **vista móvil** (**RF-134**), la pantalla principal DEBE ofrecer bajo los indicadores un selector con dos opciones, **Movimientos** y **Análisis**, que alterna entre mostrar la lista de movimientos y la sección de análisis. Al entrar en la pantalla DEBE estar elegida Movimientos. El acceso al alta (**RF-037**) DEBE ofrecerse solo con Movimientos elegida. | Nuevo · DP-82 |
-| **RF-191** | En la **vista de escritorio** (**RF-134**), la pantalla principal DEBE mostrar a la vez la lista de movimientos y la sección de análisis, sin selector. La lista DEBE desplazarse dentro de su propio espacio, con su búsqueda, sus filtros y el acceso al alta siempre visibles, mientras el resto de la pantalla permanece fijo. | Nuevo · DP-82 |
+| **RF-191** | En la **vista de escritorio** (**RF-134**), la pantalla principal DEBE mostrar a la vez la lista de movimientos y la sección de análisis, sin selector. La lista DEBE desplazarse dentro de su propio espacio, con su búsqueda, sus filtros y el acceso al alta siempre visibles, mientras el resto de la pantalla permanece fijo. La lista y el análisis DEBEN tener un alto mínimo: si con él no caben bajo los indicadores, la pantalla principal DEBE desplazarse lo justo para mostrarlos enteros, sin reducir la cabecera ni los indicadores. | Nuevo · DP-82; se modifica · DP-94 (AJ-14) |
 | **RF-192** | En la **vista de escritorio**, junto a los indicadores del año, DEBE mostrarse la lista **«Grupos con más gasto»**: cinco categorías de nivel 1 de gasto, numeradas del 1 al 5, solo con su posición y su nombre, sin importes. En la V4 la lista es **fija e igual para todas las personas**: Hogar, Alimentación, Transporte, Ocio y cultura, Salud (**RN-025**). NO DEBE mostrarse en la vista móvil. | Nuevo · DP-85 |
 
 ### 4.6 · Lista de movimientos

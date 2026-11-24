@@ -141,7 +141,8 @@ spacing:
 > y §10.2); selector de tipo en la hoja de filtros con el tipo en «Todos»
 > (AJ-10, §8.19 y §11), que al filtrar pasa a ser el tipo de la lista (AJ-12,
 > §8.19); alto máximo de 640 px para las dos columnas de escritorio (AJ-13, §8.6
-> y §9.1).
+> y §9.1) y mínimo de 400 px, con desplazamiento de página solo si no caben
+> (AJ-14, §5.1, §9.1 y §13).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -347,7 +348,7 @@ sirve la propia aplicación, sin pedirla a Google Fonts (DP-78). Su licencia
 | Vista | Anchura | Qué es |
 |---|---|---|
 | **Móvil** | < 1024 px | Una columna. Incluye la tableta en vertical |
-| **Escritorio** | ≥ 1024 px (`lg`) | Pantalla principal en dos columnas, sin desplazamiento de página. Incluye la tableta en horizontal |
+| **Escritorio** | ≥ 1024 px (`lg`) | Pantalla principal en dos columnas, sin desplazamiento de página mientras quepa (§9.1). Incluye la tableta en horizontal |
 
 **Mobile-first literal:** las utilidades sin prefijo son de la vista móvil y
 `lg:` añade lo que cambia en la de escritorio. La vista de escritorio solo
@@ -814,12 +815,14 @@ selector Movimientos | Análisis (§8.4) y, debajo, la lista (§8.5) o el análi
 (§8.6). La página entera se desplaza; los botones flotantes quedan fijos.
 
 **Escritorio:** la pantalla ocupa exactamente el alto de la ventana del
-navegador y **no se desplaza**. De arriba abajo: cabecera, módulo de
-indicadores y, ocupando el resto, dos columnas con 20 px entre ellas.
+navegador y **no se desplaza** mientras quepa. De arriba abajo: cabecera,
+módulo de indicadores y, ocupando el resto, dos columnas con 20 px entre ellas.
 Las columnas tienen un **alto máximo de 640 px** (`lg:max-h-160`, AJ-13): en
 pantallas más altas se quedan en ese alto, alineadas arriba, y el sobrante queda
-abajo en `lienzo`, sin desplazamiento de página.
-
+abajo en `lienzo`, sin desplazamiento de página. Tienen también un **alto mínimo
+de 400 px** (`lg:min-h-100`, AJ-14): en pantallas bajas (escala de Windows al
+125 % o más, portátiles de 768 px), si no caben, la página se desplaza lo justo
+para mostrarlas enteras. La cabecera y los indicadores no se reducen.
 
 - **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
   desplaza por dentro (RF-191), con los botones flotantes.
@@ -1198,7 +1201,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Nombre | Anchura | Cambios |
 |---|---|---|
 | Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja |
-| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento, dos columnas, ranking, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
+| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento mientras quepa (columnas de 400 a 640 px), dos columnas, ranking, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
 
 Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
