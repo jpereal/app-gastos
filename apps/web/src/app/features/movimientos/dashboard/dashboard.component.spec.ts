@@ -491,7 +491,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(el.querySelector('[data-testid="btn-fab-alta"]')).not.toBeNull();
     });
 
-    it('AJ-13 · en escritorio las dos columnas tienen un alto máximo de 640 px (DESIGN.md §9.1)', () => {
+    it('AJ-13, AJ-14 · en escritorio las dos columnas miden de 400 a 640 px y la pantalla solo se desplaza si no caben (DESIGN.md §9.1)', () => {
       mockEsEscritorio.set(true);
       fixture.detectChanges();
 
@@ -499,6 +499,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(columnas).not.toBeNull();
       const clases = columnas!.className.split(/\s+/);
       expect(clases).toContain('lg:max-h-160');
+      // AJ-14: alto mínimo de 400 px; si no cabe, se desplaza la pantalla principal
+      expect(clases).toContain('lg:min-h-100');
+      const pantalla = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="pantalla-principal"]');
+      expect(pantalla?.className).toContain('lg:h-screen');
+      expect(pantalla?.className).toContain('lg:overflow-y-auto');
+      expect(pantalla?.className).not.toContain('lg:overflow-hidden');
       // Solo en escritorio: ningún tope sin prefijo para la vista móvil
       expect(clases.some((c) => c.startsWith('max-h-'))).toBe(false);
     });

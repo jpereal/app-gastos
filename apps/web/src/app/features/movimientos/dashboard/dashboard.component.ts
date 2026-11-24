@@ -72,7 +72,8 @@ function esRutaVentana(url: string): boolean {
     VentanaComponent,
   ],
   template: `
-    <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-lienzo text-body-md text-tinta antialiased flex flex-col relative">
+    <!-- En escritorio ocupa el alto de la ventana y solo se desplaza si las columnas no caben con su mínimo (DESIGN.md §9.1, AJ-14) -->
+    <div data-testid="pantalla-principal" class="min-h-screen lg:h-screen lg:overflow-y-auto bg-lienzo text-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
       <!-- lg:max-w-[1440px]: anchura máxima de contenido en escritorio según DESIGN.md §5.3 -->
       <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
@@ -101,7 +102,7 @@ function esRutaVentana(url: string): boolean {
       </header>
 
       <!-- Contenido principal: centrado en móvil, 1440px en escritorio (DESIGN.md §5.3) -->
-      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-2 pb-safe lg:pt-3 lg:pb-5 lg:min-h-0 lg:overflow-hidden">
+      <main class="flex-1 flex flex-col relative w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-2 pb-safe lg:pt-3 lg:pb-5">
         <!-- Tarjeta de indicadores de movimientos (RF-030, RF-031, RF-032, RF-036, RF-038, RF-039, T247, DESIGN.md §8.2) -->
         <section
           aria-label="Indicadores de movimientos"
@@ -309,10 +310,10 @@ function esRutaVentana(url: string): boolean {
 
         <!-- Paneles principales: en móvil uno u otro según selector; en escritorio ambos en 2 columnas (1,15 : 1 según DESIGN.md §5.3) -->
         <!-- Proporción 1,15 : 1 entre columnas de lista y análisis según especificación DESIGN.md §5.3 -->
-        <!-- Alto máximo de 640 px en escritorio (DESIGN.md §9.1, AJ-13) -->
+        <!-- Alto de 400 a 640 px en escritorio (DESIGN.md §9.1, AJ-13, AJ-14) -->
         <div
           data-testid="columnas-principales"
-          class="flex-1 flex flex-col lg:min-h-0 lg:max-h-160 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden"
+          class="flex-1 flex flex-col lg:min-h-100 lg:max-h-160 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5 mt-3 lg:mt-4 lg:overflow-hidden"
         >
           <!-- Columna izquierda / Panel de movimientos (RF-191) -->
           <section
