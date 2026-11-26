@@ -144,7 +144,9 @@ spacing:
 > §8.19); alto máximo de 640 px para las dos columnas de escritorio (AJ-13, §8.6
 > y §9.1) y mínimo de 400 px, con desplazamiento de página solo si no caben
 > (AJ-14, §5.1, §9.1 y §13); fondo `fondo-escritorio` en la pantalla principal
-> y la portada de escritorio (AJ-15, §3.1, §9.1 y §9.5).
+> y la portada de escritorio (AJ-15, §3.1, §9.1 y §9.5); el mismo fondo y la
+> misma cabecera que la portada en el inicio de sesión y el alta de escritorio
+> (AJ-16, §3.1 y §9.6).
 >
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
@@ -259,7 +261,7 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 | Token | Valor | Papel | Contraste sobre `lienzo` |
 |---|---|---|---|
 | `lienzo` | `#FCFDFD` | Fondo de la aplicación | — |
-| `fondo-escritorio` | `#EEF2F2` | Fondo de la pantalla principal y de la portada en escritorio (AJ-15); en móvil siguen en `lienzo` | `tinta` encima: 10,2:1; `texto-2`: 6,0:1 |
+| `fondo-escritorio` | `#EEF2F2` | Fondo de la pantalla principal, la portada, el inicio de sesión y el alta en escritorio (AJ-15, AJ-16); en móvil siguen en `lienzo` | `tinta` encima: 10,2:1; `texto-2`: 6,0:1 |
 | `tarjeta` | `#FFFFFF` | Tarjetas, ventanas, campos | — |
 | `tinta` | `#0E3F4A` | Texto principal, acciones principales, logotipo, foco | 11,3:1 |
 | `sobre-tinta` | `#FCFDFD` | Texto e iconos sobre `tinta` | 11,3:1 |
@@ -929,9 +931,11 @@ Mismos textos y botones que ahora (DP-90).
 Mismos textos y campos que ahora (DP-90).
 
 - **Cabecera (AJ-05, AJ-06 y AJ-07), la misma en las dos pantallas:**
-  - Una franja `lienzo` de 64 px de alto, sin borde, a todo el ancho. En
-    escritorio se distingue sobre el fondo `melocoton-suave`; en móvil se
-    funde con el `lienzo`.
+  - **Móvil:** una franja `lienzo` de 64 px de alto, sin borde, a todo el
+    ancho, que se funde con el `lienzo`. **Escritorio (AJ-16):** sin franja; el
+    logotipo va sobre el fondo de la página, a la misma altura y en la misma
+    posición que en la portada, para que las tres pantallas compartan marco y
+    solo cambie el contenido.
   - El logotipo y «Punto Claro» (§2.2) a la izquierda, alineados con el margen
     de la página, como en la portada. Son un enlace a la portada con el nombre
     accesible «Punto Claro, ir a la portada». **Solo en estas dos pantallas**:
@@ -940,7 +944,7 @@ Mismos textos y campos que ahora (DP-90).
     de 44 × 44 px), que lleva a la portada. **Escritorio:** sin flecha; se
     vuelve con el logotipo.
   - No se repite el nombre de la pantalla: el título del formulario ya lo dice.
-- **Escritorio:** fondo `melocoton-suave` y una caja `tarjeta` centrada, radio
+- **Escritorio:** fondo `fondo-escritorio`, el de la portada (AJ-16), y una caja `tarjeta` centrada, radio
   24 px, borde `divisor` y sombra de menú; 420 px de ancho en el inicio de
   sesión y 620 px en el alta de cuenta, que coloca sus seis campos **de dos en
   dos, en el mismo orden**: correo y contraseña, nombre y apellidos, país y
