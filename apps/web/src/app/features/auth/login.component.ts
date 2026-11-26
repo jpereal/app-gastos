@@ -25,7 +25,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
 
 /**
  * Vista de inicio de sesión según DESIGN.md §9.6 (T260, RF-003, RF-020, RF-021, RF-022, RF-188).
- * - Escritorio: fondo melocoton-suave, caja tarjeta centrada de 420 px, radio 24 px (rounded-hoja),
+ * - Escritorio: fondo fondo-escritorio, como la portada (AJ-16), caja tarjeta centrada de 420 px, radio 24 px (rounded-hoja),
  *   borde divisor y sombra de menú.
  * - Móvil: sin caja, sobre lienzo, una columna.
  * - Título en display-md («Hola de nuevo»), subtítulo en body-md y texto-2 («Entra para seguir con tus cuentas»).
@@ -44,7 +44,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
     CabeceraAccesoComponent,
   ],
   template: `
-    <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
+    <div data-testid="pantalla-acceso" class="min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta flex flex-col">
       <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
       <app-cabecera-acceso />
 

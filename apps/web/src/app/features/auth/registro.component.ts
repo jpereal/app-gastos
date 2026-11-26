@@ -66,7 +66,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
 
 /**
  * Vista de creación de cuenta según DESIGN.md §9.6 (T260, RF-003, RF-010 a RF-017, RF-188, RF-199).
- * - Escritorio: fondo melocoton-suave, caja tarjeta centrada de 620 px, radio 24 px (rounded-hoja),
+ * - Escritorio: fondo fondo-escritorio, como la portada (AJ-16), caja tarjeta centrada de 620 px, radio 24 px (rounded-hoja),
  *   borde divisor y sombra de menú; seis campos de dos en dos, en el mismo orden:
  *   correo y contraseña, nombre y apellidos, país y moneda.
  * - Móvil: sin caja, sobre lienzo, una columna.
@@ -87,7 +87,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
     CabeceraAccesoComponent,
   ],
   template: `
-    <div class="min-h-dvh bg-lienzo lg:bg-melocoton-suave text-tinta flex flex-col">
+    <div data-testid="pantalla-acceso" class="min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta flex flex-col">
       <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
       <app-cabecera-acceso />
 

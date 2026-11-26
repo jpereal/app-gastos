@@ -16,8 +16,10 @@ import { LogoComponent } from '../../shared/logo/logo.component';
   standalone: true,
   imports: [RouterLink, IconoComponent, LogoComponent],
   template: `
-    <header class="w-full bg-lienzo pt-safe">
-      <div class="h-16 px-margen-movil lg:px-margen-escritorio max-w-md lg:max-w-360 mx-auto flex items-center gap-1">
+    <!-- Móvil: franja lienzo de 64 px (AJ-05). Escritorio: sin franja, sobre el fondo de la página,
+         con el logotipo en el mismo sitio que en la portada (DESIGN.md §9.6, AJ-16) -->
+    <header class="w-full bg-lienzo lg:bg-transparent pt-safe lg:px-margen-escritorio">
+      <div class="h-16 lg:h-21.5 px-margen-movil lg:px-0 max-w-md lg:max-w-360 mx-auto flex items-center gap-1">
         <button
           type="button"
           aria-label="Volver"

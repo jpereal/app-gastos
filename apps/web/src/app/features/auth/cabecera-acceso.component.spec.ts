@@ -22,13 +22,23 @@ describe('CabeceraAccesoComponent (DESIGN.md §9.6, AJ-05, AJ-06, AJ-07)', () =>
     element = fixture.nativeElement;
   });
 
-  it('pinta una franja lienzo de 64 px a todo el ancho (AJ-05)', () => {
+  it('en móvil pinta una franja lienzo de 64 px a todo el ancho (AJ-05)', () => {
     const header = element.querySelector('header');
     expect(header).not.toBeNull();
     expect(header?.className).toContain('bg-lienzo');
     expect(header?.className).toContain('w-full');
     expect(header?.className).not.toContain('border');
     expect(header?.querySelector('div')?.className).toContain('h-16');
+  });
+
+  it('AJ-16 · en escritorio no hay franja y el logotipo queda donde en la portada (§9.6)', () => {
+    const header = element.querySelector('header');
+    expect(header?.className).toContain('lg:bg-transparent');
+    expect(header?.className).toContain('lg:px-margen-escritorio');
+    const fila = header?.querySelector('div');
+    expect(fila?.className).toContain('lg:h-21.5');
+    expect(fila?.className).toContain('lg:px-0');
+    expect(fila?.className).toContain('lg:max-w-360');
   });
 
   it('el logotipo es un enlace a la portada con su nombre accesible, a la izquierda (AJ-06)', () => {
@@ -40,7 +50,7 @@ describe('CabeceraAccesoComponent (DESIGN.md §9.6, AJ-05, AJ-06, AJ-07)', () =>
 
     const fila = element.querySelector('header > div');
     expect(fila?.className).not.toContain('justify-between');
-    expect(fila?.className).toContain('lg:px-margen-escritorio');
+    expect(fila?.className).toContain('px-margen-movil');
   });
 
   it('la flecha Volver solo aparece en móvil, con área de 44 px, y lleva a la portada (AJ-06)', () => {
