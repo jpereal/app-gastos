@@ -1,8 +1,15 @@
 # Constitución del proyecto — App de Control de Gastos
 
-**Versión:** 1.2.0
+**Versión:** 1.3.0
 **Fecha de ratificación:** 2026-09-28
-**Última modificación:** 2026-11-11
+**Última modificación:** 2026-11-26
+
+> **Cambios en 1.3.0** — Revisión al empezar la planificación de la V5. Se
+> amplía el principio I a los procesos del sistema que no responden a ninguna
+> petición, como el proceso programado que genera los movimientos recurrentes y
+> limpia las sesiones caducadas (DP-109, DP-110 y DP-112 de la V5). No tienen
+> sesión de la que tomar la persona, así que la toman del propio dato. Ningún
+> principio se elimina ni se redefine.
 
 > **Cambios en 1.2.0** — Revisión al empezar la planificación de la V4. Se
 > amplía la verificación del principio VI con la anchura de 1024 px, donde la
@@ -47,13 +54,22 @@ el mundo, como las categorías propias junto a las del sistema: también se
 filtran por su dueña, y un dato ajeno se trata como inexistente en cualquier
 papel en que aparezca.
 
+Un proceso del sistema que no responde a ninguna petición, como un proceso
+programado, puede recorrer datos de varias personas. Cada escritura toma la
+dueña del propio dato de origen (por ejemplo, el movimiento que genera un
+recurrente es de la dueña del recurrente) y nunca combina datos de dos personas
+en una misma operación. Ninguna petición del cliente puede dispararlo ni
+indicarle a quién afecta.
+
 **Por qué.** Es la única barrera que impide que una persona vea los movimientos
 o las categorías de otra. Si el identificador llega desde el cliente, basta con cambiar un número en
 la URL para acceder a datos ajenos. No es una capa de seguridad: es *la* capa.
 
 **Cómo se verifica.** Toda ruta que devuelva o modifique datos de usuario tiene
 un test automatizado que comprueba que el usuario A no puede leer, modificar ni
-usar en sus propias operaciones los recursos del usuario B.
+usar en sus propias operaciones los recursos del usuario B. Todo proceso del
+sistema tiene un test con dos personas que comprueba que lo que genera o
+modifica para una no toca ni usa los datos de la otra.
 
 ---
 
