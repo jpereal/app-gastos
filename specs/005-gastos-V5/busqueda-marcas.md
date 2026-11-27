@@ -1,13 +1,13 @@
 # Búsqueda de marcas — «Punto Claro»
 
-**Decisión:** DP-98 (`decisiones-previas.md`)
+**Decisión:** DP-100 (`decisiones-previas.md`)
 **Fecha de la consulta:** 2026-11-22
 **Tipo:** búsqueda propia, sin valor legal. TMview avisa de que no es un
 registro oficial y de que su información no tiene efecto legal.
 
-> **Estado:** el nombre se mantiene (2026-11-24, apartado 4). **Falta la
-> búsqueda de imagen inversa del logotipo** (apartado 3), que hace la
-> responsable. El dominio se decide en la V6.
+> **Estado:** cerrada. El nombre y el logotipo se mantienen (apartado 4). La
+> búsqueda de imagen inversa **se omite** por decisión de la responsable
+> (2026-11-26, apartado 3). El dominio se decide en la V6.
 
 ---
 
@@ -24,7 +24,7 @@ designación internacional de la OMPI con efecto en España o en la UE.
 
 ### 1.1 Coincidencias en las clases 9, 36 y 42
 
-Las clases que fija DP-98: 9 (software), 36 (servicios financieros) y
+Las clases que fija DP-100: 9 (software), 36 (servicios financieros) y
 42 (software como servicio).
 
 | Marca | Clase | Oficina | N.º | Titular | Estado | Solicitud |
@@ -85,7 +85,11 @@ lo garantiza. Se confirma en el registrador al comprarlo.
 
 ---
 
-## 3. Imagen inversa del logotipo — pendiente
+## 3. Imagen inversa del logotipo — omitida
+
+> **2026-11-26 · Se omite.** La responsable decide no hacerla porque no
+> espera que aporte valor. El logotipo se mantiene sin esta comprobación. Los
+> pasos se conservan por si se retoma antes de publicar.
 
 La hace la responsable: hay que subir la imagen a un buscador.
 
@@ -101,8 +105,8 @@ La hace la responsable: hay que subir la imagen a un buscador.
 
 | Fuente | Resultado | Fecha |
 |---|---|---|
-| Google Lens | Pendiente | — |
-| TinEye | Pendiente | — |
+| Google Lens | Omitida | — |
+| TinEye | Omitida | — |
 
 ---
 
@@ -114,7 +118,8 @@ efecto aquí y se acepta.
 
 Queda pendiente:
 
-- **El logotipo**, hasta que esté hecha la imagen inversa (apartado 3).
+- ~~**El logotipo**, hasta que esté hecha la imagen inversa (apartado 3).~~
+  **2026-11-26:** se mantiene sin la imagen inversa, que se omite.
 - **El dominio**, porque `puntoclaro.com` está ocupado. Se decide con el
-  despliegue, en la V6 (DP-94). Afecta también al dominio de ejemplo de las
+  despliegue, en la V6 (DP-96). Afecta también al dominio de ejemplo de las
   láminas.

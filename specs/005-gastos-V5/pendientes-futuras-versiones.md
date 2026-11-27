@@ -37,7 +37,7 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 > el reset de Neon, la estrategia de despliegue y las sondas, la instalación
 > como aplicación, el principio de conservación de datos, la revisión de
 > Angular 22 y la observación de CE-001 en un teléfono físico. Detalle en
-> `specs/005-gastos-V5/decisiones-previas.md` (DP-93, DP-94).
+> `specs/005-gastos-V5/decisiones-previas.md` (DP-95, DP-96).
 
 > **Cierre de la V3 (2026-11-09, T225).** Salen del inventario, con fecha y
 > tarea, los seis puntos cerrados por la V3:

@@ -16,7 +16,7 @@ decisiones de producto de cada punto están por tomar (apartado 4)
 > razonamiento técnico, como decisión en `research.md`. Hasta entonces no se
 > implementa nada a partir de aquí (Principio VIII).
 >
-> Las decisiones continúan la numeración de la V4 (DP-93 en adelante). Las
+> Las decisiones continúan la numeración de la V4 (DP-95 en adelante). Las
 > cuestiones que quedan abiertas están en el apartado 4 (`CA-V5-01` en
 > adelante).
 
@@ -34,16 +34,16 @@ el contrato y la base de datos.**
 
 | Ref. | Punto | Apartado de origen | Decisión |
 |---|---|---|---|
-| H-1 | Informes gráficos: los dos gráficos de «Análisis de movimientos» (V4: RF-189, DP-83, `DESIGN.md` §8.6 y §16) | §1 | DP-93 |
-| H-2 | Minigráficos del módulo de indicadores (V4: DP-84) | §1 | DP-93 |
-| H-3 | Cinco grupos con más gasto del año: la lógica real, que sustituye al ranking estático (V4: DP-85, RN-025) | §1 | DP-93 |
-| H-4 | Gastos e ingresos recurrentes | §1 | DP-93 |
-| H-5 | Limpieza periódica de `refresh_token` (EM-022) | §2 | DP-93 |
-| H-6 | Búsqueda de marcas del logotipo y del nombre «Punto Claro» (V4: DP-76) | §2 | DP-93 |
+| H-1 | Informes gráficos: los dos gráficos de «Análisis de movimientos» (V4: RF-189, DP-83, `DESIGN.md` §8.6 y §16) | §1 | DP-95 |
+| H-2 | Minigráficos del módulo de indicadores (V4: DP-84) | §1 | DP-95 |
+| H-3 | Cinco grupos con más gasto del año: la lógica real, que sustituye al ranking estático (V4: DP-85, RN-025) | §1 | DP-95 |
+| H-4 | Gastos e ingresos recurrentes | §1 | DP-95 |
+| H-5 | Limpieza periódica de `refresh_token` (EM-022) | §2 | DP-95 |
+| H-6 | Búsqueda de marcas del logotipo y del nombre «Punto Claro» (V4: DP-76) | §2 | DP-95 |
 
 ### 1.2 Pasa a la V6
 
-Todo lo ligado a la primera versión publicada (DP-94). Sigue en
+Todo lo ligado a la primera versión publicada (DP-96). Sigue en
 `pendientes-futuras-versiones.md`.
 
 | Ref. | Punto | Apartado de origen |
@@ -64,15 +64,22 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
 
 ### 2.1 Generales
 
-- **DP-93 · Alcance de la V5.** El de la tabla 1.1. Lo demás sigue fuera de
+- **DP-95 · Alcance de la V5.** El de la tabla 1.1. Lo demás sigue fuera de
   alcance y está en `pendientes-futuras-versiones.md`.
-- **DP-94 · La V5 no se despliega; el despliegue pasa a la V6.** Como la V2, la
+- **DP-96 · La V5 no se despliega; el despliegue pasa a la V6.** Como la V2, la
   V3 y la V4, se desarrolla y se comprueba en local. La V6 será la primera
   versión publicada y llevará los puntos de la tabla 1.2.
-- **DP-95 · Numeración.** Continúa la de la V4: decisiones desde DP-93,
+- **DP-97 · Numeración.** Continúa la de la V4: decisiones desde DP-95,
   requisitos desde RF-200, reglas desde RN-026, decisiones técnicas desde D-44,
   tareas desde T270 y fases desde la 27.
-- **DP-96 · Documentos de la V5** (CA-V5-01, resuelta el 2026-11-22).
+  - **Renumeración del 2026-11-26.** Las decisiones de la V5 empezaron en
+    DP-93. Entre el 22 y el 24 de noviembre, los ajustes de la V4 usaron DP-93
+    (filtro de grupo con el tipo en «Todos») y DP-94 (pantallas bajas en
+    escritorio). Con la V4 ya cerrada, las de la V5 se desplazan dos puestos:
+    lo que era DP-93 a DP-110 pasa a ser DP-95 a DP-112. Los identificadores
+    de cuestión (CA-V5-NN) no cambian. Los demás identificadores no chocan:
+    la V4 terminó en RF-199, RN-025, D-43 y T269.
+- **DP-98 · Documentos de la V5** (CA-V5-01, resuelta el 2026-11-22).
   - `spec.md`, `research.md` y `plan.md` siguen DP-70: solo recogen lo que
     cambia y declaran como base los de la V4, la V3 y la V2.
   - **`data-model.md` y `contracts/openapi.yaml` se hacen completos en la
@@ -81,13 +88,13 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     histórico. Así el contrato sigue siendo un documento válido y completo, y el
     modelo de datos se lee en un solo sitio.
   - `DESIGN.md` 3.0.0 se amplía donde haga falta (§8.6 y §16, como mínimo).
-- **DP-97 · La búsqueda de marcas va primero** (CA-V5-02, resuelta el
+- **DP-99 · La búsqueda de marcas va primero** (CA-V5-02, resuelta el
   2026-11-22). Se resuelve y se hace antes que el resto de cuestiones, porque
   su resultado puede obligar a cambiar el nombre o el logotipo.
 
 ### 2.2 Identidad
 
-- **DP-98 · Búsqueda de marcas propia** (CA-V5-18 y CA-V5-19, resueltas el
+- **DP-100 · Búsqueda de marcas propia** (CA-V5-18 y CA-V5-19, resueltas el
   2026-11-22).
   - **Solo una búsqueda propia**, sin informe profesional ni ahora ni antes de
     publicar.
@@ -102,15 +109,17 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     (nombre y dominio consultados el 2026-11-22; falta la imagen inversa).
   - **2026-11-24 · El nombre «Punto Claro» se mantiene.** No hay ninguna
     marca en España ni en la UE; la argentina de las clases 36 y 42 se acepta.
-    El logotipo queda pendiente de la imagen inversa, y el dominio, de la V6
-    (`puntoclaro.com` está ocupado).
+    El dominio queda para la V6 (`puntoclaro.com` está ocupado).
+  - **2026-11-26 · Se omite la búsqueda de imagen inversa del logotipo**, por
+    decisión de la responsable, que no espera que aporte valor. El logotipo se
+    mantiene. Con esto, H-6 queda cerrado.
   - **Si hay coincidencias, la responsable decide caso a caso.** Como criterio:
     un conflicto del nombre en las clases 9, 36 o 42 obligaría a cambiar el
     nombre; uno del logotipo, solo el símbolo.
 
 ### 2.3 Análisis de movimientos
 
-- **DP-99 · Un gráfico cada vez, elegido con un selector** (CA-V5-03, resuelta
+- **DP-101 · Un gráfico cada vez, elegido con un selector** (CA-V5-03, resuelta
   el 2026-11-24; revisada el mismo día por la responsable).
   - **Modifica la V4:** RF-189 y `DESIGN.md` §8.6 reservaban dos huecos que se
     veían a la vez. En la V5, **«Análisis de movimientos» muestra un solo
@@ -153,25 +162,25 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       (CA-V5-23).
     - **Diario en móvil** (CA-V5-22): los 30 pares de barras caben en el ancho
       con barras finas. El eje solo marca algunos días, por ejemplo uno por
-      semana, y el detalle de cada día se ve al tocar (DP-100).
+      semana, y el detalle de cada día se ve al tocar (DP-102).
 
   - Los importes se calculan en SQL (D-24). El endpoint actual solo agrupa por
     mes (`agrupar=mes`), así que el contrato cambia al menos para el
     trimestre, el día y el acumulado por grupo. Este hace la misma agregación
     por nivel 1 que el ranking (H-3), contra `v_categoria_plana`, y además
     para ingresos.
-- **DP-100 · Interacción: lectura con detalle al tocar** (CA-V5-04, resuelta el
+- **DP-102 · Interacción: lectura con detalle al tocar** (CA-V5-04, resuelta el
   2026-11-24). Al pasar el ratón o tocar una barra o un sector, se ve su
-  importe exacto. No hay más interacción que los selectores de DP-99. Los
+  importe exacto. No hay más interacción que los selectores de DP-101. Los
   gráficos no dependen de los filtros de la lista.
-- **DP-101 · Una biblioteca de gráficos** (CA-V5-05, resuelta el 2026-11-24).
+- **DP-103 · Una biblioteca de gráficos** (CA-V5-05, resuelta el 2026-11-24).
   Los gráficos de «Análisis» y los minigráficos (H-2) se dibujan con una
   biblioteca de gráficos, no con SVG propio. **Es una dependencia nueva:** se
   elige en `research.md` (D-44 en adelante), se propone y se confirma antes de
   instalarla (`AGENTS.md`). Tiene que vestirse con los tokens de `DESIGN.md`,
   funcionar sin zona (*zoneless*) en Angular 21, admitir la tabla oculta de
-  DP-102 y no traer su propia tipografía.
-- **DP-102 · Accesibilidad: tabla de datos oculta** (CA-V5-06, resuelta el
+  DP-104 y no traer su propia tipografía.
+- **DP-104 · Accesibilidad: tabla de datos oculta** (CA-V5-06, resuelta el
   2026-11-24). Para el lector de pantalla, cada gráfico es decorativo
   (`aria-hidden`). A su lado va una tabla con los mismos datos, oculta a la
   vista pero leída por el lector, que cambia con el gráfico, la temporalidad y
@@ -179,7 +188,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
 
 ### 2.4 Minigráfico del módulo de indicadores
 
-- **DP-103 · Un solo minigráfico, del año, en escritorio** (2026-11-26).
+- **DP-105 · Un solo minigráfico, del año, en escritorio** (2026-11-26).
   - **Dónde:** solo en el bloque del año y solo en escritorio, en la columna
     libre que reserva `DESIGN.md` §8.3, entre el balance y «Grupos con más
     gasto». **No hay minigráfico del mes**, y en móvil no aparece. Cambia lo
@@ -190,9 +199,9 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
   - **Se mantiene lo de la V4:** es pequeño y **solo decorativo**, sin ejes,
     sin valores y sin interacción.
   - **Accesibilidad:** al ser decorativo va oculto al lector (`aria-hidden`),
-    **sin tabla**; las cifras del bloque ya se leen. DP-102 no se aplica.
+    **sin tabla**; las cifras del bloque ya se leen. DP-104 no se aplica.
   - **Preferiblemente con la misma biblioteca que los gráficos de «Análisis»**
-    (DP-101). Solo se usaría otra si la elegida no resolviera bien una línea
+    (DP-103). Solo se usaría otra si la elegida no resolviera bien una línea
     decorativa tan pequeña, y habría que justificarlo en `research.md`.
   - **El acumulado se calcula en SQL** (D-24), no en el frontend. El endpoint
     actual (`agrupar=mes`) da el importe de cada mes, no el acumulado: el
@@ -201,7 +210,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
 
 ### 2.5 Grupos con más gasto
 
-- **DP-104 · Ranking real de «Grupos con más gasto»** (CA-V5-09 a CA-V5-11,
+- **DP-106 · Ranking real de «Grupos con más gasto»** (CA-V5-09 a CA-V5-11,
   resueltas el 2026-11-26). Sustituye al ranking estático de la V4 (DP-85,
   RN-025).
   - **Se mantiene lo de la V4:** los cinco grupos (nivel 1) de gasto con más
@@ -211,7 +220,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     DP-81. En móvil, el reparto por grupo se ve en «Análisis por grupo».
   - **Qué grupos cuentan** (CA-V5-09): todos los que tengan gasto en el año,
     del sistema y propios, activos o desactivados. **La misma regla vale para
-    «Análisis por grupo»** (DP-99), para que los dos cuadren.
+    «Análisis por grupo»** (DP-101), para que los dos cuadren.
   - **Con menos de cinco grupos con gasto** (CA-V5-10), solo los que haya, sin
     huecos. **Sin gastos en el año**, un texto breve en lugar de la lista; su
     redacción exacta va a `DESIGN.md` §11.
@@ -226,7 +235,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
 
 ### 2.6 Movimientos recurrentes
 
-- **DP-105 · Qué es un recurrente** (CA-V5-12 a CA-V5-14, resueltas el
+- **DP-107 · Qué es un recurrente** (CA-V5-12 a CA-V5-14, resueltas el
   2026-11-26).
   - Un recurrente es una **plantilla de movimiento**: tipo, importe,
     descripción y categoría, más su periodicidad. Sirve para gastos y para
@@ -259,13 +268,40 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       indica por qué. Para reanudarlo hay que elegir una categoría activa
       (RF-170 de la V2: una categoría desactivada no se usa en movimientos
       nuevos).
-- **DP-106 · Interfaz de los recurrentes** (CA-V5-15, resuelta el
+  - **Completado el 2026-11-26**, al cruzarlo con los requisitos de la V2
+    (CA-V5-27 a CA-V5-30):
+    - **Qué día usa** (CA-V5-27): el de la fecha de inicio. Si es mensual, el
+      día del mes de esa fecha; si es semanal, su día de la semana. El
+      formulario solo pide fecha de inicio y periodicidad.
+    - **Una categoría usada por un recurrente cuenta como usada**
+      (CA-V5-28). Aunque no tenga movimientos, no se borra sin preguntar
+      (RF-166 de la V2). Se ofrece recategorizar juntos sus movimientos y sus
+      recurrentes, o desactivarla, y entonces los recurrentes se pausan.
+      Nunca queda un recurrente sin categoría.
+    - **Qué se edita** (CA-V5-29): todo salvo el tipo, es decir, importe,
+      descripción, categoría, periodicidad y fechas. Para cambiar de tipo se
+      borra y se crea otro.
+    - **Al pasar su fecha de fin** (CA-V5-30), el recurrente **pasa a
+      terminado**. Desaparece de «Mis recurrentes» y no vuelve a generar
+      nada, pero **su registro se conserva en la base de datos**, marcado
+      como desactivado. Sus movimientos generados se quedan, y siguen
+      enlazados a él. La responsable lo precisó el mismo día: al principio la
+      decisión decía que se borraba.
+    - **Un recurrente terminado no cuenta como uso de su categoría.** Solo
+      cuentan los movimientos y los recurrentes que la persona ve.
+      - Si la categoría se borra con recategorización, los terminados pasan
+        también al destino.
+      - Si se borra sin preguntar porque no tiene movimientos ni recurrentes
+        visibles, sus terminados pasan a «Otros gastos» o a «Otros ingresos»,
+        según su tipo, para que el registro siga existiendo.
+      - Si se desactiva, los terminados no cambian.
+- **DP-108 · Interfaz de los recurrentes** (CA-V5-15, resuelta el
   2026-11-26).
   - **Dos formas de crearlo, y cada una hace una sola cosa:**
     - **«Repetir» en el alta de movimiento:** al guardar se crean **el
       movimiento y el recurrente**. La fecha del movimiento es la de inicio
       del recurrente, y los siguientes los genera el proceso. Si esa fecha es
-      pasada, no se generan los intermedios (DP-105). «Repetir» **solo está en
+      pasada, no se generan los intermedios (DP-107). «Repetir» **solo está en
       el alta**, no en la edición.
     - **«Nuevo recurrente» en «Mis recurrentes»:** crea **solo el
       recurrente**, sin movimiento. Aquí la fecha de inicio **puede ser
@@ -280,7 +316,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     indica que lo generó un recurrente.
   - Los textos exactos, la dirección de la ventana y la colocación van a
     `spec.md` y a `DESIGN.md` (§9 y §11).
-- **DP-107 · Proceso programado a prueba de duplicados** (CA-V5-16, resuelta
+- **DP-109 · Proceso programado a prueba de duplicados** (CA-V5-16, resuelta
   el 2026-11-26).
   - Es el **primer proceso programado** del proyecto. Lo usan los recurrentes
     y la limpieza de `refresh_token` (H-5).
@@ -290,14 +326,14 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     proceso. Se prueba en local con dos ejecuciones a la vez.
   - **El mecanismo es una dependencia nueva**, por ejemplo `@nestjs/schedule`:
     se elige en `research.md`, se propone y se confirma antes de instalarla.
-    Quién lo ejecuta en producción se decide en la V6 (DP-94).
+    Quién lo ejecuta en producción se decide en la V6 (DP-96).
   - Toca la base de datos: una o varias tablas nuevas y la relación entre el
     movimiento generado y su recurrente, en el `data-model.md` de la V5
-    (DP-96), con su migración.
+    (DP-98), con su migración.
 
 ### 2.7 Limpieza de `refresh_token`
 
-- **DP-108 · Se borran las familias muertas** (CA-V5-17, resuelta el
+- **DP-110 · Se borran las familias muertas** (CA-V5-17, resuelta el
   2026-11-26). Cierra EM-022.
   - **Se borra por familia, no token a token.** Una familia se borra entera
     cuando ninguno de sus tokens sirve ya, es decir, cuando su token más
@@ -308,32 +344,32 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     «no encontrado» en lugar de revocar la familia. Los 30 días dejan rastro
     para revisar un incidente de sesión.
   - **Frecuencia:** una vez al día, de madrugada, hora de España. Va en el
-    mismo proceso programado que los recurrentes (DP-107).
+    mismo proceso programado que los recurrentes (DP-109).
   - Borrar dos veces lo mismo no hace daño, así que no necesita coordinarse
     entre réplicas.
-  - `data-model.md` §5.4 pasa a describirla en presente (DP-96). El margen
+  - `data-model.md` §5.4 pasa a describirla en presente (DP-98). El margen
     queda como valor de configuración, con 30 días por defecto, si
     `research.md` lo ve conveniente.
 
 ### 2.8 Paleta de «Análisis por grupo»
 
-- **DP-109 · Color fijo por grupo y «Resto»** (CA-V5-24, resuelta el
+- **DP-111 · Color fijo por grupo y «Resto»** (CA-V5-24, resuelta el
   2026-11-26; revisada el mismo día por la responsable, que primero eligió
   color por posición).
   - **Sectores:** los **6 grupos** con más importe en la ventana, cada uno con
     su sector, y el resto sumados en un séptimo sector, **«Resto»**, en gris.
     No se llama «Otros» porque ya existen los grupos «Otros gastos» y «Otros
-    ingresos». La tabla oculta (DP-102) lleva todos los grupos, no solo los
+    ingresos». La tabla oculta (DP-104) lleva todos los grupos, no solo los
     seis.
   - **Color fijo por grupo:** cada grupo del sistema lleva siempre el mismo
     color, así que un grupo no cambia de color al cambiar de temporalidad.
     - **Gastos:** 14 colores, uno por grupo, en el orden del catálogo.
     - **Ingresos:** sus 9 grupos **reutilizan los 9 primeros colores**. Se
-      puede, porque gastos e ingresos nunca se ven a la vez (DP-99).
+      puede, porque gastos e ingresos nunca se ven a la vez (DP-101).
   - **Grupos propios: los colores libres del gráfico.** Como mucho se ven 6
     grupos, así que siempre sobran colores de la paleta. Cada grupo propio
     visible toma el primer color que no use otro grupo visible en ese gráfico,
-    en el orden del catálogo (`orden` y nombre, DP-104). No cambia la base de
+    en el orden del catálogo (`orden` y nombre, DP-106). No cambia la base de
     datos. Su color puede variar si cambian los grupos visibles.
   - **Paleta derivada de la marca**, sin el verde de ingreso, el rojo de gasto
     ni el destructivo. Los valores definitivos se fijan en `DESIGN.md` como
@@ -392,19 +428,60 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     (D-24).
   - Entre sectores va una separación fina del color de la superficie.
 
+### 2.9 Constitución
+
+- **DP-112 · Revisión de la constitución para la V5** (2026-11-26).
+  - **Conflicto con el Principio I.** El principio obliga a filtrar toda
+    consulta por la persona de la sesión. El proceso programado de DP-109 y
+    DP-110 no tiene sesión: recorre los recurrentes y los `refresh_token` de
+    todas las personas.
+  - **Se enmienda el Principio I: versión 1.3.0**, cambio MENOR porque amplía
+    un principio sin redefinirlo. La responsable descartó resolverlo como
+    excepción en `plan.md`, porque habría que repetirla en cada versión.
+  - **Texto propuesto**, que se añade a la regla del Principio I:
+
+    > Un proceso del sistema que no responde a ninguna petición, como un
+    > proceso programado, puede recorrer datos de varias personas. Cada
+    > escritura toma la dueña del propio dato de origen (por ejemplo, el
+    > movimiento que genera un recurrente es de la dueña del recurrente) y
+    > nunca combina datos de dos personas en una misma operación. Ninguna
+    > petición del cliente puede dispararlo ni indicarle a quién afecta.
+
+    Y a su verificación:
+
+    > Todo proceso del sistema tiene un test con dos personas que comprueba que
+    > lo que genera o modifica para una no toca ni usa los datos de la otra.
+
+  - **Aplicada el 2026-11-26**, cuando terminó la V4: `specs/constitution.md`
+    pasa a la versión 1.3.0, con su nota «Cambios en 1.3.0».
+  - **El resto de principios no cambia con la V5:**
+    - II: la configuración nueva (margen de limpieza, zona horaria) va en
+      variables de entorno.
+    - III: los acumulados, los porcentajes y el reparto por grupo se calculan
+      en SQL (D-24).
+    - IV a IX: se cumplen sin cambios.
+    - VI: los gráficos se usan con cursor y con dedo (DP-102). El ranking y el
+      minigráfico solo en escritorio son contenido, no acciones, y siguen la
+      excepción expresa de la V4 (DP-81).
+  - **El principio de conservación de datos** sigue para la V6 (H-11). La V5
+    hace migraciones nuevas, pero sobre una base local sin datos reales.
+
 ---
 
 ## 3. Requisitos y documentos afectados
 
-Se completa a medida que se tomen las decisiones del apartado 4.
-
 | Elemento | Qué cambia | Decisión |
 |---|---|---|
-| `DESIGN.md` §8.6, §16 | Los huecos de «Análisis» y los minigráficos pasan a tener aspecto definido | H-1, H-2 |
-| RN-025 de la V4 (ranking estático) | Se sustituye por el ranking real | H-3 |
-| `contracts/openapi.yaml` | Endpoints nuevos: al menos el ranking, la serie por días y los recurrentes | H-1 a H-4 |
-| `data-model.md` | Tabla o tablas de los recurrentes; §5.4 (limpieza de `refresh_token`) pasa de futuro a presente | H-4, H-5 |
-| `pendientes-futuras-versiones.md` | Cambio de alcance; salen los seis puntos al cerrar la V5 | DP-93, DP-94 |
+| `specs/constitution.md` | Principio I ampliado a los procesos del sistema; versión 1.3.0. Aplicada el 2026-11-26 | DP-112 |
+| `spec.md` de la V5 | Solo cambios, sobre los de la V4, la V3 y la V2 | DP-98 |
+| RF-189 de la V4 y `DESIGN.md` §8.6 | Un solo gráfico con selectores, en lugar de dos huecos | DP-101 |
+| `DESIGN.md` §3.2 | Excepción expresa: color por grupo en «Análisis por grupo» | DP-101, DP-111 |
+| `DESIGN.md` §8.3, §8.6, §9, §11, §16 | Gráficos, minigráfico, ranking real, «Mis recurrentes», icono de repetición, textos y paleta de grupos | DP-101 a DP-108, DP-111 |
+| RN-025 de la V4 (ranking estático) | Se sustituye por el ranking real | DP-106 |
+| `contracts/openapi.yaml` (completo en la V5) | Agregaciones por trimestre, día y grupo; acumulado del año; ranking; recurrentes | DP-98, DP-101, DP-105 a DP-108 |
+| `data-model.md` (completo en la V5) | Tablas de recurrentes y su relación con el movimiento generado; §5.4 en presente | DP-98, DP-107, DP-109, DP-110 |
+| `research.md` de la V5 | Biblioteca de gráficos, mecanismo del proceso programado, endpoints y margen de limpieza | DP-103, DP-105, DP-109, DP-110 |
+| `pendientes-futuras-versiones.md` | Salen los seis puntos al cerrar la V5 | DP-95, DP-96 |
 
 ---
 
@@ -417,22 +494,22 @@ Pendientes de decidir con la responsable. Las técnicas quedan para
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-01 | Documentos de la V5: `spec.md`, `research.md` y `plan.md` de solo cambios (DP-70, DP-75). `data-model.md` y `contracts/openapi.yaml` no tienen versión desde la V2: ¿se hace versión V5 completa, de solo cambios, o se editan los de la V2? | **Resuelta:** los dos completos en la V5 (DP-96) |
-| CA-V5-02 | Orden: la búsqueda de marcas (H-6) puede obligar a cambiar nombre o logotipo, así que conviene hacerla antes de todo lo demás | **Resuelta:** va primero (DP-97) |
+| CA-V5-01 | Documentos de la V5: `spec.md`, `research.md` y `plan.md` de solo cambios (DP-70, DP-75). `data-model.md` y `contracts/openapi.yaml` no tienen versión desde la V2: ¿se hace versión V5 completa, de solo cambios, o se editan los de la V2? | **Resuelta:** los dos completos en la V5 (DP-98) |
+| CA-V5-02 | Orden: la búsqueda de marcas (H-6) puede obligar a cambiar nombre o logotipo, así que conviene hacerla antes de todo lo demás | **Resuelta:** va primero (DP-99) |
 
 ### 4.2 Informes gráficos (H-1)
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-03 | Qué dos gráficos ocupan los huecos de «Análisis»: qué miden, de qué periodo y con qué agrupación | **Resuelta:** un gráfico cada vez: «Balance de movimientos» o «Análisis por grupo», con tres temporalidades (DP-99) |
-| CA-V5-04 | Interacción: solo lectura o con selección de periodo, detalle al pasar o tocar, filtros compartidos con la lista | **Resuelta:** detalle al tocar y selector común de temporalidad (DP-100) |
-| CA-V5-05 | Cómo se dibujan: SVG propio o una biblioteca de gráficos (sería una dependencia nueva, a proponer y confirmar) | **Resuelta:** biblioteca, a elegir en `research.md` (DP-101) |
-| CA-V5-06 | Accesibilidad: alternativa textual o tabla de datos para lector de pantalla | **Resuelta:** tabla oculta (DP-102) |
-| CA-V5-20 | Ventanas de DP-99: si los trimestres son naturales (enero-marzo…) y si la ventana incluye el periodo en curso, aún incompleto | **Resuelta:** naturales, con el periodo en curso (DP-99) |
-| CA-V5-21 | Temporalidad que se muestra al abrir «Análisis» | **Resuelta:** Mensual (DP-99) |
-| CA-V5-22 | Vista diaria de «Balance de movimientos» en móvil: 30 pares de barras en unos 330 px de ancho | **Resuelta:** barras finas, eje marcado por semanas (DP-99) |
-| CA-V5-23 | Al cambiar de gráfico, si se conservan la temporalidad y la opción Gastos/Ingresos elegidas o vuelven a sus valores iniciales | **Resuelta:** se conservan (DP-99) |
-| CA-V5-24 | Paleta de colores de los grupos en «Análisis por grupo» (DP-99), y qué pasa con los grupos propios y si hay muchos grupos | **Resuelta:** color fijo por grupo; los propios toman los colores libres (DP-109) |
+| CA-V5-03 | Qué dos gráficos ocupan los huecos de «Análisis»: qué miden, de qué periodo y con qué agrupación | **Resuelta:** un gráfico cada vez: «Balance de movimientos» o «Análisis por grupo», con tres temporalidades (DP-101) |
+| CA-V5-04 | Interacción: solo lectura o con selección de periodo, detalle al pasar o tocar, filtros compartidos con la lista | **Resuelta:** detalle al tocar y selector común de temporalidad (DP-102) |
+| CA-V5-05 | Cómo se dibujan: SVG propio o una biblioteca de gráficos (sería una dependencia nueva, a proponer y confirmar) | **Resuelta:** biblioteca, a elegir en `research.md` (DP-103) |
+| CA-V5-06 | Accesibilidad: alternativa textual o tabla de datos para lector de pantalla | **Resuelta:** tabla oculta (DP-104) |
+| CA-V5-20 | Ventanas de DP-101: si los trimestres son naturales (enero-marzo…) y si la ventana incluye el periodo en curso, aún incompleto | **Resuelta:** naturales, con el periodo en curso (DP-101) |
+| CA-V5-21 | Temporalidad que se muestra al abrir «Análisis» | **Resuelta:** Mensual (DP-101) |
+| CA-V5-22 | Vista diaria de «Balance de movimientos» en móvil: 30 pares de barras en unos 330 px de ancho | **Resuelta:** barras finas, eje marcado por semanas (DP-101) |
+| CA-V5-23 | Al cambiar de gráfico, si se conservan la temporalidad y la opción Gastos/Ingresos elegidas o vuelven a sus valores iniciales | **Resuelta:** se conservan (DP-101) |
+| CA-V5-24 | Paleta de colores de los grupos en «Análisis por grupo» (DP-101), y qué pasa con los grupos propios y si hay muchos grupos | **Resuelta:** color fijo por grupo; los propios toman los colores libres (DP-111) |
 
 ### 4.3 Minigráficos (H-2)
 
@@ -440,41 +517,45 @@ Lo ya decidido en la exploración de la V4 está en el inventario, §1.
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-07 | Mes día a día o acumulado: con el importe diario, la nómina deja plana la línea de gastos | **Sin objeto:** no hay minigráfico del mes (DP-103) |
-| CA-V5-08 | Endpoint de la serie del mes por días (el del año ya existe: `agrupar=mes`) | **Sin objeto:** no hay serie del mes. El acumulado del año se resuelve en `research.md` (DP-103) |
+| CA-V5-07 | Mes día a día o acumulado: con el importe diario, la nómina deja plana la línea de gastos | **Sin objeto:** no hay minigráfico del mes (DP-105) |
+| CA-V5-08 | Endpoint de la serie del mes por días (el del año ya existe: `agrupar=mes`) | **Sin objeto:** no hay serie del mes. El acumulado del año se resuelve en `research.md` (DP-105) |
 
 ### 4.4 Cinco grupos con más gasto (H-3)
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-09 | Si cuentan los grupos propios de la persona y los desactivados | **Resuelta:** todos, también en «Análisis por grupo» (DP-104) |
-| CA-V5-10 | Qué se muestra con menos de cinco grupos con gasto, o sin gastos en el año | **Resuelta:** los que haya; texto si no hay gastos (DP-104) |
-| CA-V5-11 | Si sigue siendo solo de escritorio (V4: excepción expresa a DP-81) | **Resuelta:** solo escritorio (DP-104) |
+| CA-V5-09 | Si cuentan los grupos propios de la persona y los desactivados | **Resuelta:** todos, también en «Análisis por grupo» (DP-106) |
+| CA-V5-10 | Qué se muestra con menos de cinco grupos con gasto, o sin gastos en el año | **Resuelta:** los que haya; texto si no hay gastos (DP-106) |
+| CA-V5-11 | Si sigue siendo solo de escritorio (V4: excepción expresa a DP-81) | **Resuelta:** solo escritorio (DP-106) |
 
 ### 4.5 Recurrentes (H-4)
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-12 | Periodicidades admitidas (mensual, semanal, anual…), fecha de inicio y de fin | **Resuelta:** mensual y semanal; fin opcional (DP-105) |
-| CA-V5-13 | Cuándo se generan las ocurrencias y si se generan con carácter retroactivo | **Resuelta:** el día que toca, sin retroactivos (DP-105) |
-| CA-V5-14 | Qué pasa con las ocurrencias ya generadas al editar o borrar la plantilla | **Resuelta:** solo afecta al futuro (DP-105) |
-| CA-V5-15 | Dónde se crean y gestionan en la interfaz, y cómo se distingue en la lista un movimiento generado | **Resuelta:** «Repetir» en el alta y «Mis recurrentes»; icono en la lista (DP-106) |
-| CA-V5-16 | Mecanismo del proceso programado (dependencia nueva, a proponer y confirmar) y si se diseña ya para varias réplicas aunque no se pruebe hasta la V6 | **Resuelta:** a prueba de duplicados; mecanismo en `research.md` (DP-107) |
-| CA-V5-25 | Zona horaria del proceso: «hoy» es la fecha del dispositivo (EM-033), pero el proceso corre en el servidor y no se guarda la zona de la persona. Hay que decidir en qué fecha se genera cada movimiento | **Resuelta:** hora de España, `Europe/Madrid` (DP-105) |
-| CA-V5-26 | Qué pasa si la categoría de un recurrente se desactiva o se borra (borrado o recategorización de categorías propias, V2): si se pausa, si genera con la nueva categoría o si se avisa | **Resuelta:** sigue a la categoría; se pausa si se desactiva (DP-105) |
+| CA-V5-12 | Periodicidades admitidas (mensual, semanal, anual…), fecha de inicio y de fin | **Resuelta:** mensual y semanal; fin opcional (DP-107) |
+| CA-V5-13 | Cuándo se generan las ocurrencias y si se generan con carácter retroactivo | **Resuelta:** el día que toca, sin retroactivos (DP-107) |
+| CA-V5-14 | Qué pasa con las ocurrencias ya generadas al editar o borrar la plantilla | **Resuelta:** solo afecta al futuro (DP-107) |
+| CA-V5-15 | Dónde se crean y gestionan en la interfaz, y cómo se distingue en la lista un movimiento generado | **Resuelta:** «Repetir» en el alta y «Mis recurrentes»; icono en la lista (DP-108) |
+| CA-V5-16 | Mecanismo del proceso programado (dependencia nueva, a proponer y confirmar) y si se diseña ya para varias réplicas aunque no se pruebe hasta la V6 | **Resuelta:** a prueba de duplicados; mecanismo en `research.md` (DP-109) |
+| CA-V5-25 | Zona horaria del proceso: «hoy» es la fecha del dispositivo (EM-033), pero el proceso corre en el servidor y no se guarda la zona de la persona. Hay que decidir en qué fecha se genera cada movimiento | **Resuelta:** hora de España, `Europe/Madrid` (DP-107) |
+| CA-V5-26 | Qué pasa si la categoría de un recurrente se desactiva o se borra (borrado o recategorización de categorías propias, V2): si se pausa, si genera con la nueva categoría o si se avisa | **Resuelta:** sigue a la categoría; se pausa si se desactiva (DP-107) |
+| CA-V5-27 | Qué día del mes o de la semana usa un recurrente | **Resuelta:** el de la fecha de inicio (DP-107) |
+| CA-V5-28 | Si una categoría propia sin movimientos pero con recurrentes se borra sin preguntar (RF-166 de la V2) | **Resuelta:** cuenta como usada (DP-107) |
+| CA-V5-29 | Qué se puede editar de un recurrente | **Resuelta:** todo salvo el tipo (DP-107) |
+| CA-V5-30 | Qué pasa con un recurrente cuando pasa su fecha de fin | **Resuelta:** pasa a terminado; desaparece de la interfaz y se conserva en la base (DP-107) |
 
 ### 4.6 Limpieza de `refresh_token` (H-5)
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-17 | Qué se borra (caducados, usados, revocados), con qué margen y con qué frecuencia. Usa el mismo proceso programado que CA-V5-16 | **Resuelta:** familias muertas, 30 días de margen, diaria (DP-108) |
+| CA-V5-17 | Qué se borra (caducados, usados, revocados), con qué margen y con qué frecuencia. Usa el mismo proceso programado que CA-V5-16 | **Resuelta:** familias muertas, 30 días de margen, diaria (DP-110) |
 
 ### 4.7 Búsqueda de marcas (H-6)
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V5-18 | Alcance: OEPM, EUIPO, búsqueda de imagen inversa y dominio; si basta una búsqueda propia o hace falta una profesional | **Resuelta:** solo búsqueda propia (DP-98) |
-| CA-V5-19 | Qué se hace si aparece un conflicto (cambiar nombre, logotipo o ambos) | **Resuelta:** caso a caso (DP-98) |
+| CA-V5-18 | Alcance: OEPM, EUIPO, búsqueda de imagen inversa y dominio; si basta una búsqueda propia o hace falta una profesional | **Resuelta:** solo búsqueda propia (DP-100) |
+| CA-V5-19 | Qué se hace si aparece un conflicto (cambiar nombre, logotipo o ambos) | **Resuelta:** caso a caso (DP-100) |
 
 ---
 
