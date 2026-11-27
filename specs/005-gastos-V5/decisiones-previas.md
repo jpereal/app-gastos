@@ -287,6 +287,12 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       como desactivado. Sus movimientos generados se quedan, y siguen
       enlazados a él. La responsable lo precisó el mismo día: al principio la
       decisión decía que se borraba.
+    - **Eliminar un recurrente también lo conserva** (2026-11-27, al redactar
+      `data-model.md`): desaparece de la interfaz y deja de generar, pero su
+      registro se queda marcado como eliminado y sus movimientos siguen
+      enlazados a él, con su icono. Solo la baja de la cuenta lo borra de
+      verdad. Lo que se dice abajo de los terminados vale igual para los
+      eliminados.
     - **Un recurrente terminado no cuenta como uso de su categoría.** Solo
       cuentan los movimientos y los recurrentes que la persona ve.
       - Si la categoría se borra con recategorización, los terminados pasan

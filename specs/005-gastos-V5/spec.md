@@ -1,7 +1,7 @@
 # Especificación funcional — App de Control de Gastos, V5
 
 **Feature:** `005-gastos-v5`
-**Versión:** 5.0.0
+**Versión:** 5.1.0
 **Fecha:** 2026-11-26
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/spec.md` v4.1.2, que se apoya en
@@ -9,6 +9,10 @@
 v2.0.0
 **Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112)
 
+> **Cambios en 5.1.0** (2026-11-27, al redactar `data-model.md`): RF-214 se
+> modifica. Un recurrente eliminado se conserva en la base de datos, marcado
+> como eliminado, igual que uno terminado (DP-107).
+>
 > **Documento de cambios.** Este documento recoge **solo lo que la V5 cambia**
 > respecto a la V4, la V3 y la V2 (DP-70, DP-98). Se lee así:
 >
@@ -178,7 +182,7 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 | **RF-211** | Crear un recurrente desde «Mis recurrentes» NO DEBE registrar ningún movimiento. Su fecha de inicio PUEDE ser pasada, de hoy o futura. | Nuevo · DP-108 |
 | **RF-212** | Al editar un recurrente DEBEN poder cambiarse todos sus datos salvo el tipo. Los cambios DEBEN aplicarse solo a los movimientos que se generen después, nunca a los ya generados. | Nuevo · DP-107 |
 | **RF-213** | Un recurrente DEBE poder pausarse y reanudarse. Mientras está en pausa NO DEBE generar movimientos, y al reanudarlo NO DEBEN generarse los de las fechas que pasaron en pausa. Si su categoría está desactivada, reanudarlo DEBE exigir elegir antes una categoría activa del mismo tipo. | Nuevo · DP-107 |
-| **RF-214** | Eliminar un recurrente DEBE requerir confirmación explícita y NO DEBE modificar ni eliminar los movimientos que ya generó. | Nuevo · DP-107 |
+| **RF-214** | Eliminar un recurrente DEBE requerir confirmación explícita y NO DEBE modificar ni eliminar los movimientos que ya generó. Como un recurrente terminado (**RF-216**), deja de generar y de mostrarse, pero su registro DEBE conservarse, marcado como eliminado. Lo que este documento dice de los recurrentes terminados vale igual para los eliminados. | Nuevo · DP-107 |
 | **RF-215** | El sistema DEBE generar cada día los movimientos de los recurrentes que tocan ese día (**RN-028**, **RN-029**), con los datos que tenga el recurrente en ese momento. Un movimiento generado DEBE ser un movimiento normal de la persona: DEBE poder consultarse, editarse, duplicarse y eliminarse como cualquier otro, sin afectar al recurrente. | Nuevo · DP-107, DP-109 |
 | **RF-216** | Cuando pasa la fecha de fin de un recurrente, el sistema DEBE darlo por **terminado**: NO DEBE volver a generar movimientos ni mostrarse en «Mis recurrentes», pero su registro DEBE conservarse, marcado como desactivado. Sus movimientos generados se conservan y siguen indicando que los generó un recurrente (**RF-207**). | Nuevo · DP-107 |
 | **RF-217** | «Mis recurrentes» DEBE mostrarse como una ventana sobre la pantalla principal, con su propia dirección y con las mismas reglas que **RF-193** a **RF-196**. El alta y la edición de un recurrente DEBEN mostrarse dentro de la misma ventana, sustituyendo a la lista, con un control para volver a ella, como en **RF-198**. | Nuevo · DP-108 |
