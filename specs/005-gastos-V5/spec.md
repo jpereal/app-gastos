@@ -1,7 +1,7 @@
 # Especificación funcional — App de Control de Gastos, V5
 
 **Feature:** `005-gastos-v5`
-**Versión:** 5.1.0
+**Versión:** 5.2.0
 **Fecha:** 2026-11-26
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/spec.md` v4.1.2, que se apoya en
@@ -9,6 +9,9 @@
 v2.0.0
 **Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112)
 
+> **Cambios en 5.2.0** (2026-11-27, al redactar el contrato): se añade RN-030,
+> un máximo de 50 recurrentes por persona (DP-107).
+>
 > **Cambios en 5.1.0** (2026-11-27, al redactar `data-model.md`): RF-214 se
 > modifica. Un recurrente eliminado se conserva en la base de datos, marcado
 > como eliminado, igual que uno terminado (DP-107).
@@ -210,6 +213,7 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 | **RN-027** | **Qué grupos cuentan.** En **RF-192** y **RF-202** cuenta todo grupo (categoría de nivel 1) del tipo que corresponde con importe en el periodo, sea del sistema o propio, activo o desactivado. El importe de un grupo es la suma de los movimientos clasificados en él o en cualquiera de sus descendientes. A igual importe, los grupos se ordenan como en el catálogo. | Nuevo · DP-106 |
 | **RN-028** | **Qué día toca.** Un recurrente mensual toca cada mes el día del mes de su fecha de inicio. Si ese mes no tiene ese día, toca el último día del mes. Uno semanal toca cada semana el día de la semana de su fecha de inicio. Nunca toca antes de su fecha de inicio, después de su fecha de fin ni en una fecha anterior al día en que se creó, de modo que nunca se generan movimientos con carácter retroactivo. El día actual para el proceso es el de la hora de España. | Nuevo · DP-107 |
 | **RN-029** | **A lo sumo un movimiento por recurrente y fecha.** Aunque el proceso se ejecute varias veces el mismo día, o varias instancias a la vez, un recurrente NO DEBE generar más de un movimiento para una misma fecha. Si el proceso no se ejecutó algún día, la siguiente ejecución DEBE generar los movimientos que faltan, respetando **RN-028**. | Nuevo · DP-109 |
+| **RN-030** | **Como mucho 50 recurrentes por persona**, contando los activos y los pausados, de los dos tipos. Los terminados y los eliminados no cuentan. Crear uno más, desde «Mis recurrentes» o con «Repetir» en el alta, DEBE rechazarse sin registrar nada, con un mensaje que indique el límite. | Nuevo · DP-107 |
 
 ---
 
@@ -219,6 +223,7 @@ Se añaden a los de la V4, la V3 y la V2.
 
 | Situación | Comportamiento esperado |
 |---|---|
+| Se intenta crear el recurrente número 51, con «Repetir» en el alta | No se registra ni el movimiento ni el recurrente, y se informa del límite (**RN-030**). |
 | Una persona sin movimientos abre el análisis | «Balance de movimientos» muestra todos los periodos a cero, y «Análisis por grupo» muestra el texto de **RF-202**. |
 | En «Análisis por grupo» con ingresos elegido, se cambia a «Balance de movimientos» y se vuelve | Sigue con ingresos y con la misma temporalidad (**RF-189**). |
 | Hay exactamente seis grupos con gasto en la ventana | Se muestran los seis, sin sector «Resto» (**RF-202**). |
@@ -318,7 +323,7 @@ con más gasto» calculados para cada persona, y gastos e ingresos recurrentes.
 |---|---|
 | HU-2 · Registrar movimientos y saber cómo voy | RF-033, RF-189, RF-192, RF-201 a RF-206, RN-025 a RN-027 |
 | HU-6 · Categorías propias | RF-166 a RF-169 |
-| HU-8 · No volver a apuntar lo que se repite | RF-035, RF-207 a RF-217, RN-028, RN-029 |
+| HU-8 · No volver a apuntar lo que se repite | RF-035, RF-207 a RF-217, RN-028 a RN-030 |
 | HU-5 · Gestionar mis datos y mi cuenta | RF-218 |
 | Transversal a todas | RF-134, RF-200 |
 

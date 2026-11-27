@@ -287,6 +287,10 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       como desactivado. Sus movimientos generados se quedan, y siguen
       enlazados a él. La responsable lo precisó el mismo día: al principio la
       decisión decía que se borraba.
+    - **Como mucho 50 recurrentes por persona** (2026-11-27, al redactar el
+      contrato): cuentan los activos y los pausados, de los dos tipos. Evita
+      que una persona, o un fallo del cliente, cargue el proceso diario con
+      miles de recurrentes. Va a `spec.md` como RN-030.
     - **Eliminar un recurrente también lo conserva** (2026-11-27, al redactar
       `data-model.md`): desaparece de la interfaz y deja de generar, pero su
       registro se queda marcado como eliminado y sus movimientos siguen
