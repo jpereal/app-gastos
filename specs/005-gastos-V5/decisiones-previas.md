@@ -466,6 +466,23 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
   - **El principio de conservación de datos** sigue para la V6 (H-11). La V5
     hace migraciones nuevas, pero sobre una base local sin datos reales.
 
+### 2.10 Forma de los controles nuevos
+
+- **DP-113 · Controles de «Análisis» y de los recurrentes** (2026-11-27, al
+  redactar `DESIGN.md` 3.2.0).
+  - **Selectores de «Análisis»: desplegable y chips** (opción A, elegida sobre
+    una vista previa de las tres en móvil). El gráfico se elige con el
+    desplegable propio, porque sus nombres son largos y así no se apilan dos
+    píldoras de pestañas en móvil. La temporalidad y Gastos | Ingresos, con
+    chips.
+  - **«Repetir» es un interruptor**, un componente nuevo.
+  - **«Mis recurrentes» se organiza en Gastos e Ingresos**, como «Mis
+    categorías», por orden alfabético de descripción.
+  - **Menú ⋮ de cada recurrente:** Editar, Pausar o Reanudar, y Eliminar.
+    Tocar la fila abre la edición.
+  - El detalle visual y los textos están en `DESIGN.md` §8.6, §8.23, §8.24,
+    §9.2, §9.7 y §11.3.
+
 ---
 
 ## 3. Requisitos y documentos afectados

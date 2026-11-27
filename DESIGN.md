@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.1.0
+version: 3.2.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -17,6 +17,21 @@ colors:
   destructivo: '#8E1B1B'
   destructivo-suave: '#FBE7E7'
   velo: 'rgba(14, 63, 74, 0.42)'
+  grupo-1: '#008C9E'
+  grupo-2: '#D9733F'
+  grupo-3: '#70318A'
+  grupo-4: '#AC8FF8'
+  grupo-5: '#865901'
+  grupo-6: '#6566C9'
+  grupo-7: '#65B282'
+  grupo-8: '#3EAFC7'
+  grupo-9: '#668CCC'
+  grupo-10: '#B3A90F'
+  grupo-11: '#0E5CAF'
+  grupo-12: '#87528A'
+  grupo-13: '#0FA05C'
+  grupo-14: '#C265B0'
+  grupo-resto: '#9AA5A8'
 typography:
   display-xl:
     fontFamily: Plus Jakarta Sans
@@ -148,6 +163,21 @@ spacing:
 > misma cabecera que la portada en el inicio de sesión y el alta de escritorio
 > (AJ-16, §3.1 y §9.6).
 >
+> **Versión 3.2.0 (V5).** Recoge el diseño de la V5
+> (`specs/005-gastos-V5/spec.md` y `decisiones-previas.md`, DP-95 a DP-112):
+> - «Análisis de movimientos» con un solo gráfico cada vez y sus selectores
+>   (§8.6).
+> - Colores de grupo, como excepción expresa a §3.2 (§3.3).
+> - «Grupos con más gasto» real (§8.3) y minigráfico del año (§8.22).
+> - Interruptor (§8.23), opción «Repetir» en el alta (§9.2) y ventana «Mis
+>   recurrentes» (§8.24, §9.7), con su icono de repetición en la lista (§8.5).
+> - Textos nuevos (§11.3), iconos (§12.2) y responsive (§13).
+>
+> Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
+> «Análisis» como cosas que no se diseñan. Los requisitos citados con número
+> de la V5 (RF-200 en adelante, o los que la V5 modifica) son los de
+> `specs/005-gastos-V5/spec.md`.
+>
 > Los requisitos citados son los de `specs/004-gastos-V4/spec.md` o, si la V4
 > no los cambia, los de la V3 y la V2. Material de referencia, no vinculante:
 > `specs/004-gastos-V4/maquetas/` (pantallas en móvil y escritorio) y
@@ -196,14 +226,15 @@ en una aplicación financiera. **Nada de esto forma parte del producto:**
 
 - Presupuestos, límites de gasto o barras de progreso.
 - Metas de ahorro, inversiones o patrimonio.
-- Selectores segmentados de periodo (día, semana, mes, año).
-- Gastos o ingresos recurrentes, suscripciones o alertas.
+- Selectores de periodo, salvo la temporalidad de «Análisis» (§8.6): ni en los
+  indicadores ni en la lista.
+- Suscripciones gestionadas, avisos o alertas. Los recurrentes (§8.24) solo
+  apuntan movimientos; no avisan de nada.
 - Tarjetas bancarias, saldos o conexión con bancos.
-- Notificaciones.
+- Notificaciones fuera de la aplicación.
 - Barra de pestañas inferior o navegación lateral.
 - Modo oscuro.
-- **Gráficos con datos.** La V4 solo reserva su sitio en «Análisis» (§8.6); los
-  gráficos llegan en la V5.
+- Gráficos fuera de «Análisis» y del minigráfico del año (§8.6, §8.22).
 
 Si una pantalla necesita algo de esta lista, el problema está en la pantalla.
 
@@ -283,8 +314,13 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 - **El color marca el tipo, nunca el importe** (RF-039, RF-051). `ingreso` y
   `gasto` solo aparecen en las flechas y en las palabras de tipo: la señal de
   cada movimiento, los chips de tipo, las píldoras del botón de alta, las
-  etiquetas de los indicadores y la marca de tipo de una ventana. **Todos los
-  importes van en `tinta`**, también los balances.
+  etiquetas de los indicadores y la marca de tipo de una ventana. Desde la V5,
+  también en las barras de «Balance de movimientos» y en las líneas del
+  minigráfico, que distinguen el tipo (§8.6, §8.22). **Todos los importes van
+  en `tinta`**, también los balances y los de los gráficos.
+- **Excepción expresa: los colores de grupo** (§3.3) solo se usan en los
+  sectores de «Análisis por grupo» y en las muestras de su leyenda (DP-101,
+  DP-111). En ningún otro sitio un grupo tiene color.
 - **El color nunca va solo.** Siempre lo acompaña la flecha (↙ hacia dentro
   para el ingreso, ↗ hacia fuera para el gasto) y, donde hay sitio, la palabra.
 - **El balance no lleva color.** `tinta`, con `+` o `−`, y sin signo si es cero.
@@ -298,6 +334,47 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 - **Lo deshabilitado** se muestra con opacidad 0,45 y no se oculta.
 - El primer elemento de una lista no se destaca: todos reciben el mismo
   tratamiento.
+
+### 3.3 Colores de grupo
+
+**Propuesta provisional** (DP-111): se revisa sobre la aplicación con datos
+reales antes de cerrar la V5, sin cambiarla mientras tanto.
+
+| Token | Valor | Grupo de gasto | Grupo de ingreso |
+|---|---|---|---|
+| `grupo-1` | `#008C9E` | Hogar | Trabajo |
+| `grupo-2` | `#D9733F` | Alimentación | Actividad profesional |
+| `grupo-3` | `#70318A` | Ocio y cultura | Inversiones y ahorro |
+| `grupo-4` | `#AC8FF8` | Compras y servicios digitales | Inmuebles |
+| `grupo-5` | `#865901` | Finanzas y seguros | Prestaciones y ayudas |
+| `grupo-6` | `#6566C9` | Transporte | Devoluciones y reembolsos |
+| `grupo-7` | `#65B282` | Cuidado personal | Familia, regalos y herencias |
+| `grupo-8` | `#3EAFC7` | Salud | Ventas |
+| `grupo-9` | `#668CCC` | Educación y desarrollo | Otros ingresos |
+| `grupo-10` | `#B3A90F` | Hijos y familia | — |
+| `grupo-11` | `#0E5CAF` | Viajes y vacaciones | — |
+| `grupo-12` | `#87528A` | Mascotas | — |
+| `grupo-13` | `#0FA05C` | Donaciones y solidaridad | — |
+| `grupo-14` | `#C265B0` | Otros gastos | — |
+| `grupo-resto` | `#9AA5A8` | «Resto» | «Resto» |
+
+- **Fijo por grupo:** cada grupo del sistema lleva siempre su token, en todas
+  las temporalidades. La asignación va por el orden del catálogo y vive en la
+  constante del frontend que asocia cada grupo a su token.
+- **Ingresos:** reutilizan los nueve primeros tokens, porque un gráfico nunca
+  muestra los dos tipos a la vez.
+- **Grupos propios:** no tienen token fijo. Cada uno toma el primer token, de
+  `grupo-1` a `grupo-14`, que no use otro grupo visible en ese gráfico,
+  recorriéndolos en el orden del catálogo (RF-203).
+- **Limitación conocida:** con 14 colores no todas las parejas se distinguen lo
+  bastante para personas con daltonismo. La peor queda en ΔE 5,5, y el
+  objetivo es 8. Por eso el color nunca va solo: la leyenda nombra cada sector
+  y la tabla oculta lo repite (RF-203, RF-205). Los tokens 4, 7, 8 y 10 tienen
+  menos de 3:1 sobre `tarjeta`, y se admiten por el mismo motivo.
+- **Pendiente de revisar** al ver la aplicación con datos: las parejas más
+  justas (Salud y Otros gastos; Cuidado personal y Donaciones; Transporte y
+  Viajes), el orden de Transporte y Salud y el verde de `grupo-7` en el gráfico
+  de ingresos.
 
 ---
 
@@ -428,8 +505,9 @@ Todos viven en `shared/` y se construyen antes que las pantallas (§14).
 - No hay navegación lateral ni barra inferior en ninguna vista.
 - **Avatar:** círculo de 40 px (36 px en móvil), fondo `melocoton`, inicial en
   `label-md` peso 700 y `tinta`. Es un `<button>` con `aria-label` «Menú de la
-  cuenta» que abre el menú de siempre: **Mi perfil**, **Mis categorías** y
-  **Cerrar sesión**, con el estilo de menú desplegable (§8.15).
+  cuenta» que abre el menú: **Mi perfil**, **Mis categorías**, **Mis
+  recurrentes** y **Cerrar sesión**, en ese orden, con el estilo de menú
+  desplegable (§8.15) (RF-035).
 
 ### 8.2 Módulo de indicadores
 
@@ -446,10 +524,10 @@ horizontal.
   Ingresos y gastos en `numeric-md`; balance en `numeric-lg`.
 - **Escritorio:** cada parte en fila: cifras | divisor vertical | balance. En
   el año, a la derecha y separada por otro divisor vertical, la lista **Grupos
-  con más gasto** (§8.3). Entre el balance y la lista queda una columna libre:
-  es el sitio del minigráfico de la V5 y en la V4 no muestra nada.
+  con más gasto** (§8.3). Entre el balance y la lista va el **minigráfico del
+  año** (§8.22).
 - **Móvil:** cifras a la izquierda y balance a la derecha, alineado a la
-  derecha. Sin ranking ni columna libre. En el mes, cada cifra en una línea con
+  derecha. Sin ranking ni minigráfico. En el mes, cada cifra en una línea con
   la etiqueta a la izquierda y el importe a la derecha.
 - Ingresos y gastos sin signo; el balance con el suyo (§3.2).
 
@@ -458,13 +536,16 @@ horizontal.
 Solo en escritorio (RF-192).
 
 - Título «Grupos con más gasto» en `label-sm` y `texto-2`.
-- Lista ordenada (`<ol>`) de cinco filas: insignia de posición de 22 px, radio
-  `rounded-sm`, fondo `melocoton-suave` (`melocoton` en la primera), número en
-  `caption` peso 700; y el nombre del grupo en `body-md` peso 500.
-- **Sin importes ni iconos.**
-- **V4:** contenido fijo e igual para todas las personas: Hogar, Alimentación,
-  Transporte, Ocio y cultura, Salud (RN-025). Se muestra también si la persona
-  no tiene movimientos.
+- Lista ordenada (`<ol>`) de hasta cinco filas: insignia de posición de 22 px,
+  radio `rounded-sm`, fondo `melocoton-suave` (`melocoton` en la primera),
+  número en `caption` peso 700; y el nombre del grupo en `body-md` peso 500,
+  recortado en una línea.
+- **Sin importes ni iconos**, y sin el color del grupo (§3.2).
+- **Contenido real** desde la V5 (RF-192, RN-025, RN-027): los cinco grupos
+  con más gasto de la persona en el año en curso. Con menos de cinco, solo los
+  que haya, sin filas vacías.
+- **Sin gastos en el año:** en lugar de la lista, el texto de §11.3 en
+  `body-sm` y `texto-2`, con el título visible.
 
 ### 8.4 Selector Movimientos | Análisis
 
@@ -507,6 +588,11 @@ Solo en móvil (RF-190).
 - **Centro:** descripción en `body-md` peso 600 y, debajo, la ruta de la
   categoría en `body-sm` y `texto-2` («Alimentación · Supermercado»). Las dos
   recortadas en una línea.
+- **Movimiento generado por un recurrente** (RF-207): justo después de la
+  descripción, en la misma línea, el icono de repetición (§12.2) de 14 px en
+  `texto-2`, que no se recorta: si falta sitio, se recorta la descripción.
+  Lleva un texto solo para lector de pantalla, «Recurrente», en lugar de
+  `aria-hidden`.
 - **Derecha:** importe en `numeric-md` y `tinta`, sin signo; debajo, la señal
   de tipo: flecha de 14 px y palabra en `caption`, en `texto-2`, con la flecha
   del color del tipo.
@@ -521,15 +607,97 @@ flotantes (§8.7) van dentro de la tarjeta.
 
 ### 8.6 Análisis de movimientos
 
+Un solo gráfico cada vez (RF-189). Se dibuja con la biblioteca de gráficos que
+elija `research.md` (DP-103), vestida con estos valores: ni su tipografía ni
+sus colores ni su leyenda por defecto.
+
+**Cabecera:**
+
 - Título «Análisis de movimientos» en `headline-md`.
-- **Dos huecos** (RF-189): en escritorio, uno al lado del otro y ocupando el
-  alto disponible de su tarjeta, que tiene el tope de §9.1 (AJ-13); en móvil, uno debajo del otro, de 220 px de
-  alto.
-- **Cada hueco:** borde discontinuo de 1,5 px en `borde`, radio `rounded-lg`,
-  fondo `lienzo`, contenido centrado: icono de gráfico de barras de 30 px en
-  `borde`, **«Aquí irá un gráfico»** en `label-md` y `tinta`, y debajo
-  **«Llegará en una próxima versión.»** en `body-sm` y `texto-2`.
-- Los huecos no son interactivos ni reciben el foco.
+- Debajo, en una fila que salta a dos líneas si no cabe:
+  - **Gráfico**, a la izquierda: desplegable propio (§8.13) de hasta 260 px,
+    con «Balance de movimientos» y «Análisis por grupo». Etiqueta solo para
+    lector de pantalla: «Gráfico».
+  - **Temporalidad**, a la derecha: tres chips (§8.11), «Trimestral»,
+    «Mensual» y «Diario», agrupados con `role="group"` y `aria-label`
+    «Temporalidad».
+- En **móvil**, el desplegable ocupa el ancho entero y los chips van debajo.
+- Al entrar: «Balance de movimientos» y «Mensual». Cambiar de gráfico conserva
+  la temporalidad y la opción Gastos | Ingresos (RF-189). Nada de esto se
+  guarda en la dirección (§10.5).
+
+**«Balance de movimientos»** (RF-201):
+
+- **Barras verticales agrupadas**: por cada periodo, la de ingresos (`ingreso`)
+  y, a su derecha, la de gastos (`gasto`), con 2 px entre ellas. Ancho de barra
+  hasta 14 px; en Diario, lo que dé el ancho, con un mínimo de 3 px. Esquinas
+  superiores redondeadas a 3 px, base recta. Un periodo a cero no dibuja barra.
+- **Eje vertical** a la izquierda, con 4 o 5 valores redondos en `caption` y
+  `texto-2`, en la moneda de la persona y sin decimales. Líneas guía
+  horizontales de 1 px en `divisor`. Sin líneas verticales.
+- **Eje horizontal** en `caption` y `texto-2`:
+  - Trimestral: «T1 2026», en los seis.
+  - Mensual: mes abreviado en minúsculas («ene», «feb»…), con el año debajo
+    solo en enero y en el primer mes de la ventana.
+  - Diario: el número del día, solo en uno de cada siete, empezando por hoy y
+    hacia atrás (DP-101). En el primero de la ventana y en cada día 1, también
+    el mes abreviado.
+- **Leyenda** encima del gráfico, alineada a la izquierda: «↙ Ingresos» y
+  «↗ Gastos» en `label-sm` y `texto-2`, con la flecha de color, como en los
+  indicadores (§8.2).
+
+**«Análisis por grupo»** (RF-202, RF-203):
+
+- Encima del gráfico, los chips «↗ Gastos» y «↙ Ingresos» (§8.11), con
+  «Gastos» elegido al entrar.
+- **Gráfico circular** relleno, no anillo, de 200 px de diámetro en móvil y
+  hasta 240 px en escritorio. Hasta seis sectores con el color de su grupo
+  (§3.3) y, si hay más grupos, un séptimo, «Resto», en `grupo-resto`. Los
+  sectores van de mayor a menor, empezando arriba y en el sentido de las
+  agujas del reloj, y «Resto» siempre el último. Separación de 2 px en
+  `tarjeta` entre sectores.
+- **Leyenda** al lado del gráfico en escritorio y debajo en móvil: una fila
+  por sector con muestra de 12 px (radio 3 px), nombre en `body-sm` y `tinta`
+  recortado en una línea, porcentaje en `body-sm` y `texto-2` alineado a la
+  derecha, e importe en `numeric-md` y `tinta`. Sin el color del grupo en el
+  texto (§3.2). Porcentajes sin decimales, calculados por la API; un sector por
+  debajo del 1 % muestra «<1 %».
+- **Sin datos del tipo elegido en la ventana:** en lugar del gráfico y de la
+  leyenda, el texto de §11.3 centrado, con el icono de gráfico circular de
+  30 px en `borde` encima. Los chips siguen activos.
+
+**Detalle al pasar o tocar** (RF-204):
+
+- Al pasar el cursor o tocar una barra o un sector, una etiqueta flotante con
+  fondo `tarjeta`, borde 1 px `divisor`, radio `rounded-sm`, sombra de menú y
+  relleno 8 × 10 px.
+  - En el balance: el periodo en `label-sm` («Noviembre 2026», «T3 2026»,
+    «24 nov 2026») y debajo ingresos y gastos, cada uno con su flecha de color
+    y su importe en `numeric-md`.
+  - En el reparto: el nombre del grupo, su importe y su porcentaje.
+- En escritorio, la barra o el sector señalado se resalta y el resto baja al
+  60 % de opacidad. En móvil, tocar fuera del gráfico o en otro elemento quita
+  la etiqueta.
+- Con teclado, el gráfico recibe el foco como un solo elemento y las flechas
+  izquierda y derecha recorren los periodos o los sectores, mostrando su
+  etiqueta. Es una comodidad: los datos para lector de pantalla están en la
+  tabla oculta.
+
+**Tabla oculta** (RF-205): junto a cada gráfico, una `<table>` oculta a la vista
+(clase `sr-only`) con un `<caption>` que nombra el gráfico, la temporalidad y,
+en el reparto, el tipo. En el balance, una fila por periodo con ingresos y
+gastos; en el reparto, una fila por grupo, todos y no solo los seis, con
+importe y porcentaje. El gráfico lleva `aria-hidden="true"`.
+
+**Medidas:**
+
+- **Móvil:** el área del gráfico mide 240 px de alto en el balance. En el
+  reparto, el gráfico y la leyenda se apilan y la tarjeta crece lo que haga
+  falta.
+- **Escritorio:** el gráfico ocupa el alto disponible de la tarjeta, que tiene
+  el tope y el mínimo de §9.1 (AJ-13, AJ-14).
+- Mientras cargan los datos, el área del gráfico muestra un rectángulo en
+  `lienzo` del mismo tamaño, sin animación de carga.
 
 ### 8.7 Botones flotantes
 
@@ -575,9 +743,9 @@ flotantes (§8.7) van dentro de la tarjeta.
 
 ### 8.9 Ventana sobre la pantalla principal
 
-Alta, detalle y edición de un movimiento, «Mis categorías» y Mi perfil
-(RF-193, RF-197). Se abre sobre la pantalla principal, que queda detrás con el
-`velo`.
+Alta, detalle y edición de un movimiento, «Mis categorías», «Mis recurrentes»
+y Mi perfil (RF-193, RF-197, RF-217). Se abre sobre la pantalla principal, que
+queda detrás con el `velo`.
 
 **Estructura común:**
 
@@ -592,7 +760,7 @@ Alta, detalle y edición de un movimiento, «Mis categorías» y Mi perfil
 
 **Escritorio:** centrada, radio `rounded-ventana`, sombra de ventana, alto
 máximo el de la pantalla menos 64 px. Anchura: 760 px (movimiento y perfil) y
-860 px («Mis categorías»).
+860 px («Mis categorías» y «Mis recurrentes»).
 
 **Móvil:** **hoja** desde abajo, de ancho completo, que deja ver la cabecera de
 la pantalla principal atenuada (empieza a 112 px del borde superior más el área
@@ -645,7 +813,12 @@ flecha de tipo de 14 px cuando corresponde.
   `sobre-tinta`. `aria-pressed="true"`.
 - Se usan para el filtro de tipo de la lista (encima de la lista, fuera de la
   hoja de filtros, RF-055), para el tipo en la edición de un movimiento
-  (RF-098) y para el tipo en el alta de categoría.
+  (RF-098) y para el tipo en el alta de categoría. Desde la V5, también para la
+  temporalidad y el tipo de «Análisis» (§8.6), y para el tipo y la
+  periodicidad de un recurrente (§8.24, §9.2).
+- Un grupo de chips del que siempre hay uno elegido (temporalidad, tipo y
+  periodicidad) usa `role="radiogroup"` y cada chip `role="radio"` con
+  `aria-checked`, en lugar de `aria-pressed`.
 - En el estado sin movimientos se muestran deshabilitados (RF-041).
 
 ### 8.12 Campos
@@ -769,6 +942,9 @@ Píldora con fondo `divisor`, texto «Desactivada» en `caption` y `texto-2`. Se
 usa en el detalle, en los filtros y en «Mis categorías» (RF-099, RF-151). Se
 entiende sin depender del color.
 
+Con el mismo estilo, la insignia **«En pausa»** de un recurrente en «Mis
+recurrentes» (RF-210, §8.24).
+
 ### 8.18 Estados vacíos
 
 | Estado | Cuándo | Contenido |
@@ -809,6 +985,103 @@ cuerpo de las ventanas, los paneles de opciones): **finas** (6 px), pulgar en
 `scrollbar-color: #7F8E92 transparent`, con las reglas equivalentes de WebKit.
 La página en móvil conserva la barra del sistema.
 
+### 8.22 Minigráfico del año
+
+Solo en escritorio (RF-206), en la columna entre el balance del año y «Grupos
+con más gasto» (§8.2).
+
+- Dos líneas de 2 px, `ingreso` y `gasto`, con uniones y extremos
+  redondeados. Cada punto es lo acumulado desde enero hasta ese mes, del año en
+  curso. Un punto de 5 px, del color de su línea y con un anillo de 2 px en
+  `tarjeta`, marca el final de cada línea.
+- Mide 72 px de alto y ocupa el ancho de la columna, entre 160 y 260 px.
+- Las dos líneas comparten escala, que empieza en cero.
+- **Sin ejes, sin valores, sin leyenda y sin interacción.** Decorativo:
+  `aria-hidden="true"` y fuera del orden del tabulador.
+- En enero, un solo punto por línea.
+- Mismo dibujo y misma biblioteca que «Análisis» (DP-105).
+
+### 8.23 Interruptor
+
+Control de encendido y apagado, de momento solo para «Repetir» (§9.2).
+
+- Fila de al menos 44 px de alto: la etiqueta en `label-md` y `tinta` a la
+  izquierda y el interruptor a la derecha. Toda la fila responde al toque.
+- **Interruptor:** carril de 44 × 26 px, radio completo, con un círculo de
+  20 px en `tarjeta` y sombra de menú.
+  - Apagado: carril en `divisor` con borde 1 px `borde`, círculo a la
+    izquierda.
+  - Encendido: carril en `tinta`, círculo a la derecha.
+- Cambio con un desplazamiento de 150 ms del círculo, sin animación con
+  movimiento reducido.
+- `<button role="switch" aria-checked>`, con la etiqueta asociada. Espacio e
+  Intro lo cambian. Foco según §10.2.
+
+### 8.24 Mis recurrentes
+
+**Lista** (RF-210):
+
+- Dos secciones, **Gastos** e **Ingresos**, con la misma cabecera que «Mis
+  categorías» (§8.14). En escritorio, en dos columnas; en móvil, una debajo de
+  la otra. Una sección sin recurrentes no se muestra. Los recurrentes
+  terminados no aparecen (RF-216).
+- Dentro de cada sección, por orden alfabético de descripción.
+- Cada sección es una lista con radio `rounded-lg` y borde `divisor`. **Cada
+  fila**, de al menos 56 px:
+  - **Izquierda:** icono del grupo de su categoría, como en la lista de
+    movimientos (§8.5).
+  - **Centro:** descripción en `body-md` peso 600 y, debajo, la periodicidad
+    en `body-sm` y `texto-2` (§11.3). Si está en pausa, la insignia «En pausa»
+    (§8.17) junto a la descripción. Si la pausó el sistema porque su categoría
+    se desactivó, debajo de la periodicidad, «Su categoría está desactivada»
+    en `body-sm` y `texto-2`.
+  - **Derecha:** importe en `numeric-md` y `tinta`, sin signo, con la señal de
+    tipo debajo, como en §8.5.
+  - **Extremo derecho:** menú ⋮ de 44 × 44 px, `aria-label` «Acciones de
+    {descripción}», con **Editar** (lápiz), **Pausar** o **Reanudar** (según
+    su estado) y **Eliminar** (en `destructivo`), con el estilo de §8.15.
+  - Tocar la fila abre la edición. El menú es un botón aparte, no anidado.
+- Un recurrente en pausa se muestra con la descripción y el importe en
+  `texto-2`.
+- **Pie de la ventana:** botón primario «Nuevo recurrente» con icono `+`.
+- **Estado vacío:** icono de repetición de 40 px en `melocoton-suave`, título,
+  texto y el mismo botón (§11.3), sin listas vacías.
+
+**Alta y edición dentro de la misma ventana** (RF-217), como el alta de
+categoría (§8.14):
+
+- La cabecera cambia a «Nuevo recurrente» o «Editar recurrente», con el botón
+  de volver a la izquierda, `aria-label` «Volver a Mis recurrentes».
+- **Campos:**
+  - **Tipo**, solo en el alta: chips «↗ Gasto» y «↙ Ingreso». En la edición
+    no se muestra, porque no se cambia (RF-212); el tipo aparece como marca
+    junto al título, como en §9.2.
+  - Importe, descripción y los tres niveles de categoría, iguales que en el
+    formulario de movimiento (§9.2).
+  - **Periodicidad:** chips «Mensual» y «Semanal», con «Mensual» elegido en
+    el alta.
+  - **Fecha de inicio:** calendario propio (§8.13). Sin tope de fecha futura
+    (RF-211). En el alta propone hoy.
+  - **Fecha de fin (opcional):** calendario propio, que no deja elegir una
+    fecha anterior a la de inicio. Con botón de texto «Quitar» si tiene valor.
+  - **Ayuda** bajo la periodicidad, en `body-sm` y `texto-2`, que cambia con
+    la fecha de inicio y la periodicidad (§11.3).
+- **Escritorio:** dos columnas, como el formulario de movimiento: a la
+  izquierda, el importe, la periodicidad, las fechas y la ayuda; a la derecha,
+  el tipo, la descripción y los niveles. **Móvil:** una columna en el orden
+  importe, tipo, descripción, niveles, periodicidad, fechas y ayuda.
+- **Pie:** «Cancelar» (secundario) y «Guardar» (primario). Los cambios sin
+  guardar piden la confirmación de descartar (§8.10).
+- **Reanudar con la categoría desactivada** (RF-213): «Reanudar» abre la
+  edición con el aviso de §11.3 sobre los niveles y el grupo vacío. Al guardar
+  con una categoría activa, el recurrente queda reanudado.
+
+**Pausar y reanudar** no piden confirmación. Al hacerlo, la notificación de
+§8.20 con el texto de §11.3.
+
+**Eliminar** pide confirmación (RF-214) con el diálogo de §8.10 y los textos de
+§11.3. El botón de la acción es destructivo relleno.
+
 ---
 
 ## 9. Pantallas
@@ -833,8 +1106,8 @@ El fondo de la pantalla es `fondo-escritorio` (AJ-15), y las tarjetas en
 
 - **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
   desplaza por dentro (RF-191), con los botones flotantes.
-- **Derecha:** tarjeta «Análisis de movimientos» con los dos huecos uno al lado
-  del otro.
+- **Derecha:** tarjeta «Análisis de movimientos» con sus selectores y un solo
+  gráfico (§8.6).
 
 ### 9.2 Alta, detalle y edición de un movimiento
 
@@ -857,10 +1130,28 @@ Ventana de §8.9. Conducta según RF-061, RF-070 a RF-099, RF-180 y RF-181.
   «Eliminar ingreso» (destructivo de contorno, con papelera) y «Editar»
   (primario, con lápiz).
 - Movimiento con categoría desactivada: insignia junto al nivel que lo está.
+- **«Repetir», solo en el alta** (RF-208): un interruptor (§8.23) bajo la fecha,
+  apagado al abrir.
+  - Encendido, aparecen debajo los chips de periodicidad «Mensual» y
+    «Semanal», con «Mensual» elegido, la fecha de fin opcional (calendario
+    propio, sin fechas anteriores a la del movimiento) y la ayuda de §11.3, que
+    toma el día de la fecha del movimiento.
+  - Apagarlo vuelve a ocultar esos campos y descarta lo elegido en ellos.
+  - En escritorio va en la columna izquierda, bajo la fecha; en móvil, después
+    de la fecha.
+  - Encenderlo cuenta como cambio sin guardar (RN-024).
+  - No aparece en la edición ni al duplicar.
+- **Detalle de un movimiento generado** (RF-207): bajo la descripción, una
+  línea con el icono de repetición de 16 px y el texto de §11.3, en `body-sm`
+  y `texto-2`. No enlaza al recurrente.
 
 ### 9.3 Mis categorías
 
 Ventana de §8.9 con el contenido de §8.14.
+
+Al eliminar una categoría, los recurrentes cuentan como uso, igual que los
+movimientos, salvo los terminados (RF-166 a RF-168). Los textos del diálogo,
+en §11.1.
 
 ### 9.4 Mi perfil
 
@@ -954,6 +1245,13 @@ Mismos textos y campos que ahora (DP-90).
 - Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
   ancho completo y el enlace para cambiar de pantalla debajo, centrado.
 
+### 9.7 Mis recurrentes
+
+Ventana de §8.9 con el contenido de §8.24, que se abre desde el menú del
+avatar (§8.1). Conducta según RF-209 a RF-217. Como «Mis categorías», tiene su
+propia dirección, y el alta y la edición también; las direcciones exactas las
+fija `plan.md`.
+
 ---
 
 ## 10. Accesibilidad
@@ -1008,7 +1306,7 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 | Regla | Por qué no |
 |---|---|
 | Títulos y botones en estilo de título inglés | En castellano solo va mayúscula al principio (§2.3) |
-| Reflejar filtros y pestañas en la dirección | La búsqueda, los filtros y la pestaña Movimientos o Análisis no se guardan en la dirección por decisión de producto (RF-066, RF-190) |
+| Reflejar filtros y pestañas en la dirección | La búsqueda, los filtros, la pestaña Movimientos o Análisis y los selectores de «Análisis» no se guardan en la dirección por decisión de producto (RF-066, RF-190, RF-189) |
 | Aviso del navegador al salir con cambios (`beforeunload`) | Fuera de alcance: solo se confirma dentro de la aplicación (RF-196) |
 | Virtualizar listas largas | La lista carga bloques de 20 (RF-052) y el volumen por persona es bajo (S-03) |
 | Marcadores de campo terminados en `…` | Los marcadores de este proyecto son ejemplos o instrucciones («tu@correo.com», «Selecciona un grupo») |
@@ -1019,7 +1317,7 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 
 Los textos que este documento no recoge **no cambian** respecto a la V3. Aquí
 están los que nombra un nivel de categoría (de la V3, vigentes) y los nuevos de
-la V4.
+la V4 y la V5.
 
 ### 11.1 Categorías y formularios
 
@@ -1095,7 +1393,8 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Estado vacío | Título «Crea tus propias categorías». Texto: «Organiza tus gastos e ingresos a tu manera. Puedes crear tus propios grupos o añadir categorías y subcategorías dentro de los que ya existen.» Botón «Crear categoría personalizada» |
 | Eliminar, sin movimientos | ¿Seguro que quieres eliminar esta categoría y todo lo que contiene? … |
 | Eliminar, con movimientos (paso 1) | Título «Eliminar «Nombre»»: esta categoría o alguna de las que contiene tiene movimientos registrados. Botones «Desactivar y conservar» (secundario) y «Pasar a otra categoría» (primario) |
-| Eliminar, con movimientos (paso 2) | Selector «Pasar los movimientos a», botones «Cancelar» y «Pasar y eliminar» (destructivo relleno, activo al elegir destino) |
+| Eliminar, con recurrentes y sin movimientos (paso 1, V5) | Igual, con el texto: esta categoría o alguna de las que contiene la usa un recurrente. Si tiene las dos cosas: la usan movimientos registrados y recurrentes. Debajo, en `body-sm` y `texto-2`: «Si la desactivas, sus recurrentes se pondrán en pausa.» |
+| Eliminar, con movimientos (paso 2) | Selector «Pasar los movimientos a» («Pasar los movimientos y recurrentes a» o «Pasar los recurrentes a», según lo que tenga, V5), botones «Cancelar» y «Pasar y eliminar» (destructivo relleno, activo al elegir destino) |
 | Mover, al dejar el nivel 1 | Al dejar de ser un grupo, su icono se descartará… |
 | Mover, petición de icono | Elige un icono (obligatorio para un grupo) |
 | Mover, rejilla | `aria-label` «Seleccionar icono del grupo» |
@@ -1110,11 +1409,76 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Selector de la pantalla principal (móvil) | Movimientos · Análisis |
 | Título de la lista | Últimos movimientos |
 | Sección de análisis | Análisis de movimientos |
-| Hueco de gráfico | Aquí irá un gráfico · Llegará en una próxima versión. |
+| Hueco de gráfico | Aquí irá un gráfico · Llegará en una próxima versión. **Retirado en la V5** (§8.6) |
 | Ranking (escritorio) | Grupos con más gasto |
 | Cerrar una ventana | `aria-label` «Cerrar» |
 | Volver en el alta de categoría | `aria-label` «Volver a Mis categorías» |
 | Confirmación de descartar | ¿Descartar los cambios? · Lo que has escrito no se guardará. · Seguir editando · Descartar |
+
+### 11.3 Nuevos en la V5
+
+*Análisis de movimientos (§8.6):*
+
+| Sitio | Texto |
+|---|---|
+| Etiqueta del selector de gráfico (solo lector) | Gráfico |
+| Opciones del gráfico | Balance de movimientos · Análisis por grupo |
+| Chips de temporalidad | Trimestral · Mensual · Diario |
+| `aria-label` del grupo de temporalidad | Temporalidad |
+| Leyenda del balance | ↙ Ingresos · ↗ Gastos |
+| Chips de tipo del reparto | ↗ Gastos · ↙ Ingresos |
+| Sector de los demás grupos | Resto |
+| Reparto sin datos, gastos | No hay gastos en este periodo. |
+| Reparto sin datos, ingresos | No hay ingresos en este periodo. |
+| Porcentaje muy pequeño | <1 % |
+| `caption` de la tabla oculta, balance | Ingresos y gastos por trimestre · por mes · por día, según la temporalidad |
+| `caption` de la tabla oculta, reparto | Gastos por grupo · Ingresos por grupo, y el periodo: «de los últimos 6 trimestres», «de los últimos 12 meses», «de los últimos 30 días» |
+| Periodo en la etiqueta flotante | «T3 2026» · «Noviembre 2026» · «24 nov 2026» |
+
+*Indicadores (§8.2, §8.3):*
+
+| Sitio | Texto |
+|---|---|
+| «Grupos con más gasto» sin gastos en el año | Aún no hay gastos este año. |
+
+*Recurrentes (§8.24, §9.2, §9.7):*
+
+| Sitio | Texto |
+|---|---|
+| Opción del menú del avatar y título de la ventana | Mis recurrentes |
+| Interruptor del alta | Repetir |
+| Chips de periodicidad | Mensual · Semanal |
+| Ayuda, mensual | Se repetirá cada mes, el día {d}. |
+| Ayuda, mensual, días 29 a 31 | Se repetirá cada mes, el día {d} o el último del mes si no lo tiene. |
+| Ayuda, semanal | Se repetirá cada semana, los {día de la semana}. |
+| Etiqueta de la fecha de fin | Fecha de fin (opcional) |
+| Botón para vaciar la fecha de fin | Quitar |
+| Error de la fecha de fin | La fecha de fin no puede ser anterior a la de inicio. |
+| Etiqueta de la fecha de inicio | Fecha de inicio |
+| Periodicidad en la lista, mensual | Cada mes, el día {d} |
+| Periodicidad en la lista, semanal | Cada semana, los {día de la semana} |
+| Insignia | En pausa |
+| Pausado por el sistema | Su categoría está desactivada |
+| Cabeceras de sección | Gastos · Ingresos |
+| Botón del pie y del estado vacío | Nuevo recurrente |
+| Estado vacío, título | Apunta una vez lo que se repite |
+| Estado vacío, texto | Tus gastos e ingresos fijos, como el alquiler o la nómina, se registrarán solos cada mes o cada semana. |
+| Títulos del alta y la edición | Nuevo recurrente · Editar recurrente |
+| Volver a la lista | `aria-label` «Volver a Mis recurrentes» |
+| Acciones del menú ⋮ | Editar · Pausar · Reanudar · Eliminar |
+| `aria-label` del menú ⋮ | Acciones de {descripción} |
+| Aviso al reanudar con la categoría desactivada | Su categoría está desactivada. Elige otra para reanudarlo. |
+| Notificación al pausar | Recurrente en pausa |
+| Notificación al reanudar | Recurrente reanudado |
+| Confirmación de eliminar, título | ¿Eliminar este recurrente? |
+| Confirmación de eliminar, texto | Dejará de registrarse. Los movimientos que ya registró no se borran. |
+| Confirmación de eliminar, botones | Cancelar · Eliminar |
+| Icono en la lista (solo lector) | Recurrente |
+| Línea en el detalle de un movimiento generado | Registrado por un recurrente |
+
+Los días de la semana van en minúscula y en plural («los lunes», «los
+jueves»). Los nombres de mes en la etiqueta flotante, con mayúscula inicial y
+completos; en el eje, abreviados y en minúscula (§8.6).
 
 ---
 
@@ -1199,7 +1563,11 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Mi perfil | `user` |
 | Cerrar sesión | `sign-out` |
 | Mis categorías | `tree-structure` |
-| Hueco de gráfico | `chart-bar` |
+| Mis recurrentes, recurrente, movimiento generado (V5) | `arrows-clockwise` |
+| Pausar (V5) | `pause` |
+| Reanudar (V5) | `play` |
+| Reparto sin datos (V5) | `chart-pie-slice` |
+| Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
 
 ---
@@ -1210,8 +1578,8 @@ El icono por defecto no lo pueden elegir las categorías propias.
 
 | Nombre | Anchura | Cambios |
 |---|---|---|
-| Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja |
-| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento mientras quepa (columnas de 400 a 640 px), dos columnas, ranking, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
+| Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja, sin ranking ni minigráfico |
+| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento mientras quepa (columnas de 400 a 640 px), dos columnas, ranking y minigráfico, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
 
 Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
@@ -1219,8 +1587,11 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
 | Elemento | Móvil | Escritorio |
 |---|---|---|
-| Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; ranking a la derecha del año |
+| Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; minigráfico y ranking a la derecha del año |
 | Movimientos y análisis | Uno u otro, con el selector | Los dos a la vez |
+| Cabecera de «Análisis» | Desplegable de gráfico a todo el ancho y chips debajo | Desplegable y chips en una fila |
+| «Análisis por grupo» | Leyenda debajo del gráfico | Leyenda al lado del gráfico |
+| Mis recurrentes | Secciones apiladas; formulario en una columna | Gastos e Ingresos en dos columnas; formulario en dos columnas |
 | Botones flotantes | Fijos a la pantalla | Dentro de la tarjeta de la lista |
 | Ventanas | Hoja desde abajo | Centradas |
 | Formulario de movimiento | Una columna | Dos columnas |
@@ -1233,7 +1604,8 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
 Con una ventana abierta, sigue abierta con lo escrito y cambia de forma (hoja o
 centrada). Con «Análisis» elegido en móvil, al pasar a escritorio se ven los
-dos. Al volver a móvil se muestra «Movimientos».
+dos. Al volver a móvil se muestra «Movimientos». El gráfico, la temporalidad y
+el tipo elegidos en «Análisis» se conservan al cruzar.
 
 ---
 
@@ -1257,25 +1629,32 @@ dos. Al volver a móvil se muestra «Movimientos».
 2. Usa los tokens por nombre: `tinta`, `texto-2`, `melocoton-suave`,
    `rounded-xl`, `label-md`…
 3. Empieza por la vista móvil y añade con `lg:` lo que cambia en escritorio.
-4. El color de tipo solo en flechas y palabras de tipo; los importes, en
-   `tinta`.
-5. Una pantalla nueva con un desplegable o una fecha usa los controles de §8.13,
+4. El color de tipo solo en flechas, palabras de tipo, barras del balance y
+   líneas del minigráfico; los importes, en `tinta`. Los colores de grupo
+   (§3.3), solo en «Análisis por grupo».
+5. Un gráfico se viste con estos tokens, no con los valores por defecto de la
+   biblioteca, y siempre lleva su leyenda y su tabla oculta (§8.6).
+6. Una pantalla nueva con un desplegable o una fecha usa los controles de §8.13,
    nunca los nativos.
-6. Toda ventana sigue §8.9 entera: foco, Escape, Atrás, velo que no cierra y
+7. Toda ventana sigue §8.9 entera: foco, Escape, Atrás, velo que no cierra y
    confirmación de descartar.
-7. Comprueba a 360, 1024 y 1280 px, con teclado y con movimiento reducido.
-8. Si algo no está aquí, para y pregúntalo (`AGENTS.md`, Principio VIII).
+8. Comprueba a 360, 1024 y 1280 px, con teclado y con movimiento reducido.
+9. Si algo no está aquí, para y pregúntalo (`AGENTS.md`, Principio VIII).
 
 ---
 
 ## 16. Huecos conocidos
 
-- **Gráficos:** el aspecto de los gráficos de «Análisis» y de los minigráficos
-  se define en la V5. La columna libre del bloque del año y los dos huecos son
-  su sitio.
+- **Colores de grupo:** la paleta de §3.3 es provisional. Se revisa sobre la
+  aplicación con datos reales antes de cerrar la V5 (DP-111).
+- **Biblioteca de gráficos:** la elige `research.md` (DP-103). Si no permite
+  algún valor de §8.6 o §8.22 (separación entre sectores, etiqueta flotante
+  propia, foco con flechas), se ajusta aquí antes de implementar, no en el
+  código.
 - **Controles propios:** se construyen sobre `@spartan-ng/brain` (D-40). Si
   al implementarlos aparece alguna limitación visual, se ajusta §8.13.
-- **Animaciones:** solo se fijan las de §8.7, §8.9 y §8.14. Cualquier otra,
-  150-200 ms con `ease-out`, o ninguna.
+- **Animaciones:** solo se fijan las de §8.7, §8.9, §8.14 y §8.23. Los
+  gráficos no se animan al cargar ni al cambiar de temporalidad. Cualquier
+  otra, 150-200 ms con `ease-out`, o ninguna.
 - **Hover en escritorio:** fijado para botones, opciones y filas de lista
   (fondo `melocoton-suave`); el resto de elementos no lo necesita.
