@@ -27,26 +27,26 @@
     }
   },
   "version": {
-    "id": "V4",
-    "specs": "specs/004-gastos-V4",
-    "informes": "specs/004-gastos-V4/revisiones-v4",
-    "registroMenores": "menores-V4.md",
-    "detalle": "flujo-desarrollo/versiones/V4",
+    "id": "V5",
+    "specs": "specs/005-gastos-V5",
+    "informes": "specs/005-gastos-V5/revisiones-v5",
+    "registroMenores": "menores-V5.md",
+    "detalle": "flujo-desarrollo/versiones/V5",
     "fases": {
-      "20": "T226-T233",
-      "21": "T234-T241",
-      "22": "T242-T245",
-      "23": "T246-T253",
-      "24": "T254-T258",
-      "25": "T259-T262",
-      "26": "T263-T269"
+      "27": "T270-T274",
+      "28": "T275-T280",
+      "29": "T281-T285",
+      "30": "T286-T292",
+      "31": "T293-T297",
+      "32": "T298-T303",
+      "33": "T304-T311"
     },
-    "controles": ["T226", "T239", "T243", "T249"],
+    "controles": ["T274", "T279", "T282", "T287"],
     "autocomprobacion": [
       "pnpm lint",
       "pnpm --filter api typecheck",
       "pnpm --filter web typecheck",
-      "git diff --exit-code --stat fe6c45e HEAD -- apps/api packages/shared",
+      "pnpm --filter api test",
       "pnpm --filter web test",
       "node scripts/comprobar-tokens.mjs"
     ],
