@@ -50,3 +50,6 @@ specs/*/revisiones-v*/*
 # llevar credenciales). Lo añadió la propia herramienta.
 .playwright-cli/
 .playwright/
+
+# Agente de reserva del revisor: lo crea y lo borra flujo-desarrollo/revisar.mjs
+.opencode/

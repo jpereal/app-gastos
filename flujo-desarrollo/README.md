@@ -348,6 +348,7 @@ node flujo-desarrollo/revisar.mjs verificacion F8
 node flujo-desarrollo/revisar.mjs verificacion menores
 node flujo-desarrollo/revisar.mjs registrar <ruta de un informe>
 node flujo-desarrollo/revisar.mjs fase 8 --ensayo
+node flujo-desarrollo/revisar.mjs control T115 --forzar-reserva
 ```
 
 `registrar` no lanza al revisor: solo lleva al registro los menores de un
@@ -432,14 +433,53 @@ autocomprobación el script comprueba que la web responde, que la API contesta a
 través del proxy y que existe la sesión guardada. Si no, no lanza al revisor:
 escribe `VEREDICTO=APLICACION`, anota el corte en `consumo.jsonl` y sale con el
 código 3. No se aplica con `--solo-autocomprobacion`. **Límite de uso:** si la
-respuesta del revisor es el aviso de límite de la cuenta, no guarda informe,
-escribe `VEREDICTO=LIMITE` con la hora de reanudación y sale con el código 4.
+respuesta del revisor es el aviso de límite de la cuenta, lanza el **revisor de
+reserva** (más abajo). Solo si no hay reserva, o tampoco ella devuelve un
+informe válido, no guarda informe, escribe `VEREDICTO=LIMITE` con la hora de
+reanudación y sale con el código 4.
+
+**Revisor de reserva** (desde la 0.14.0). `revisor.reserva` de la
+configuración: **opencode** (el paquete `@opencode/cli`, instalado con
+`pnpm add -g`), el modelo y el tiempo máximo. Hace la misma revisión con las
+mismas reglas. Paga con la clave de API del proveedor, así que no gasta el uso
+de Antigravity, que es el del constructor:
+
+- **Un agente propio, `revisor-reserva`.** opencode 2.x no admite una
+  configuración aparte por variable de entorno, así que el script escribe el
+  agente en `.opencode/opencode.json` (ignorado por git) y lo borra al terminar.
+  Sus permisos salen de esta configuración: todo denegado salvo leer, buscar,
+  los comandos de lectura del revisor y la web de `dominiosRevisor`, y además
+  denegadas las redirecciones a fichero y el `.env`. En opencode gana la última
+  regla que coincide.
+- El agente no carga skills: el script le pasa el texto de la que tocaba en el
+  propio encargo. Copiarlas a `.agents/skills/` las pondría a la vista del
+  constructor, y habría dos copias que mantener.
+- **Red de seguridad:** el script compara el estado de git (commit, rama,
+  ficheros y stash) antes y después. Si ha cambiado algo, el informe no vale.
+- Su informe vale igual que el del revisor principal y lleva en la cabecera
+  `revisor: reserva · opencode · <modelo>`. En `consumo.jsonl` va con
+  `"revisor": "reserva"` y su coste en USD.
+- `--forzar-reserva` hace la revisión con la reserva sin lanzar a Claude, para
+  probarla.
+- La reserva es de otro proveedor que el revisor principal, y el mismo que el
+  del constructor (Gemini). La revisión de reserva pierde algo de
+  independencia; se acepta porque solo actúa cuando Claude se queda sin uso.
+- Se probó antes el agente de terminal de Antigravity (`agy`): funcionaba, pero
+  consumía de la misma cuenta que el constructor y aprobaba por su cuenta
+  comandos que juzgaba seguros.
+
+**Reserva del constructor** (manual). Si se agota Antigravity a mitad de una
+sesión, se sigue con opencode y el modelo `google/gemini-3.8-flash`: opencode lee
+las skills del constructor de `.agents/skills/`, y el `opencode.json` del
+repositorio le niega las del revisor. El procedimiento está en la guía de la
+versión.
 **Autocomprobación por versión:** `version.autocomprobacion`, si existe,
 sustituye a `proyecto.autocomprobacion`.
 
 Su código de salida es **0** si está aprobado, **2** si hay que corregir, **3**
 si la autocomprobación no pasa o la aplicación no está en marcha (sin
-revisión), **4** si la cuenta ha llegado a su límite de uso y **1**
+revisión), **4** si la cuenta ha llegado a su límite de uso y la reserva no ha
+podido hacer la revisión, y **1**
 si ha habido un error: argumentos, CLI no encontrado, sesión de Claude caducada
 o respuesta sin cabecera válida. En `verificacion menores`, el script exige
 además que `menores` sea cero para dar `APROBADO`.
@@ -448,8 +488,11 @@ además que `menores` sea cero para dar `APROBADO`.
 por defecto (que era Sonnet 5.5): **Opus 5.5 con esfuerzo medio** (`--model
 claude-opus-5-5 --effort medium`), en todas las revisiones. Decidido el
 2026-11-01 y mantenido en toda la V2. Se cambia en `revisor.modelo` y
-`revisor.esfuerzo` de `flujo.config.json`. El reparto por tipo de revisión es
-la primera mejora prevista para la V3 (apartado 15).
+`revisor.esfuerzo` de `flujo.config.json`. **Por tipo** (desde la 0.14.0, mejora
+1 del apartado 15): `revisor.porTipo.<fase|control|verificacion>` cambia modelo
+y esfuerzo para ese tipo, a partir de la fase de `desdeFase`. La fase de un
+control o de su verificación es la que contiene su tarea; la de la verificación
+de menores, la última. `--ensayo` muestra el modelo que tocaría.
 
 **Sin sesiones guardadas.** Se lanza con `--no-session-persistence`: cada
 revisión es de usar y tirar, y lo que queda de ella es el informe. Por eso no
@@ -761,6 +804,7 @@ un repositorio propio, para no mantener dos copias. Hasta entonces vive aquí.
 | 0.11.0 | 2026-11-09 | Medición del constructor en la V3 a partir de las trazas de Antigravity (15.6). `construir-sesion` gana el apartado «Comandos, lecturas y esperas» (`curl.exe` en PowerShell, corte de comandos que no terminan, esperar avisos sin sondear, lecturas enteras o en tramos amplios) y las pruebas durante la tarea (ficheros afectados en la API, la web una vez por tarea); la duración del revisor pasa a la medida, de uno a seis minutos |
 | 0.12.0 | 2026-11-16 | Etapa 2 de la medición (15.2, 15.3), aplicada antes de la V4: `revisar.mjs` pasa la autocomprobación antes de lanzar al revisor, le da el resultado en un fichero y corta con el código 3 si algo falla; opción `--solo-autocomprobacion`. Las skills del revisor y `revisor/entorno.md` leen ese fichero en lugar de relanzar los comandos; `construir-sesion` §5 trata el código 3 sin contar ronda. La V4 activa en `flujo.config.json`, con `versiones/V4/`. **playwright-cli** para las comprobaciones en navegador: permitido al revisor en `comandosRevisor`, con la aplicación en modo desarrollo y una sesión de revisión guardada que deja el constructor (`proyecto/entorno.md`, «Navegador y capturas»); su skill no se versiona |
 | 0.13.0 | 2026-11-18 | Tras la sesión 3 de la V4. `revisar.mjs` corta con el código 3 (`APLICACION`) si la aplicación de desarrollo o la sesión de revisión no están listas (`version.aplicacion`): el control T243 se revisó sin navegador. Reconoce el límite de uso de la cuenta (código 4, `LIMITE`) en lugar de dejar un informe inválido: la verificación F22 se perdió por eso. `version.autocomprobacion` sustituye a la del proyecto; en la V4, sin las pruebas de la API y con `git diff` de la API y `packages/shared` (de 110–250 s a 77 s). `dominiosRevisor` da WebFetch al revisor (web-design-guidelines). `construir-sesion` trata los códigos nuevos y para la aplicación al terminar |
+| 0.14.0 | 2026-11-27 | Antes de la V5. **Revisor de reserva**: si la cuenta de Claude llega a su límite, `revisar.mjs` hace la misma revisión con opencode 2.x (`@opencode/cli`, `revisor.reserva`) y `google/gemini-4-argon`, con un agente de solo lectura que el script escribe en `.opencode/` y borra al terminar, el texto de la skill en el encargo y comparación del estado de git antes y después; su informe vale igual y queda anotado con su coste. Opción `--forzar-reserva`. Se probaron antes el `agy` de Antigravity (gasta la cuenta del constructor) y el opencode 1.14.48 (incompatible con la base de datos que migra OpenCode Desktop 2.x). **Reserva del constructor**, manual: opencode con `google/gemini-3.8-flash`. **Etapa 5** (leer menos): las tres skills del revisor leen de `REVIEW.md` y de `tasks.md` solo lo que necesita cada revisión. **Etapa 1** (modelo por tipo), con `revisor.porTipo`: Sonnet 5.5 en las verificaciones desde la fase 29 de la V5. Medición de la V4 en 15.7 |
 | 0.9.0 | 2026-11-04 | El script lanza al revisor con salida JSON y anota cada revisión en `consumo.jsonl`: modelo, duración, turnos, tokens, coste equivalente, comandos denegados, hallazgos por gravedad y tamaño de lo revisado. `--ensayo` muestra el tamaño de una fase o de un control. Nuevo apartado 15 con las cuatro mejoras para abaratar al revisor, que se aplicarán una a una durante la V3 midiendo cada etapa |
 
 ---
@@ -819,6 +863,17 @@ Con sus datos, el orden para la V4 es:
 Si la V4 tiene menos de tres fases, las etapas 2 y 5 pueden ir juntas, porque
 mueven métricas distintas; la 1 va siempre sola. Las etapas 3 y 4 quedan fuera
 del calendario (15.5).
+
+**Calendario de la V5** (decidido el 2026-11-27, tras medir la V4 en 15.7). La
+V4 se quedó en la etapa 2: las etapas 5 y 1 no llegaron a aplicarse.
+
+| Fases de la V5 | Etapa | Qué se aplica |
+|---|---|---|
+| 27 y 28 | 5 · Leer menos, sobre la 2 | Las skills del revisor leen solo lo necesario |
+| 29 en adelante | 1 · Modelo por tipo, sobre la 2 y la 5 | Sonnet 5.5 con esfuerzo medio solo en las verificaciones (de fase, de control y de menores); fases y controles siguen con Opus |
+
+Si una etapa empeora la calidad, se deshace antes de seguir, como dice el
+párrafo siguiente.
 
 La tabla siguiente es la ordenación original, de la versión 0.9.0.
 
@@ -987,6 +1042,32 @@ más cortas si el contexto sigue llegando al techo, y medir la V4 con las mismas
 trazas para ver qué han ahorrado estas medidas.
 
 ---
+
+### 15.7 · Medición de la V4
+
+Sacada de `specs/004-gastos-V4/revisiones-v4/consumo.jsonl` el 2026-11-27. La
+V4 entera estuvo en la etapa 2. Los costes son equivalentes: la cuenta es de
+suscripción y no se factura por revisión.
+
+| | V3 | V4 |
+|---|---|---|
+| Revisiones | 19 | 39 |
+| Coste equivalente | 20,90 USD | 62,46 USD |
+| Minutos del revisor | 79 | 118, más 70 de autocomprobación |
+| Coste medio de una revisión de fase | 1,64 USD | 3,72 USD |
+| Turnos medios de una revisión de fase | 49 | 95 |
+| Caché leída | 26 M tokens | 110 M tokens |
+| Denegaciones | 19 | 8 |
+
+- **Por qué subió:** la V4 añadió la comprobación en navegador real, la
+  auditoría de web-design-guidelines y diffs más grandes. La etapa 2 bajó las
+  denegaciones, pero no compensó.
+- **Lo que más pesó:** las 17 verificaciones de fase, el 31 % del coste. La
+  fase 23 necesitó 7 rondas de verificación.
+- **Hallazgos:** 63 en las revisiones de fase, frente a 15 en la V3.
+- **El constructor no se ha medido en la V4.** En la V3 se sacó de las trazas
+  de Antigravity (15.6).
+- De aquí sale el calendario de la V5 (15.2).
 
 ## Anexo A · Prompts manuales de reserva
 

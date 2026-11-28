@@ -9,8 +9,26 @@ description: Revisión de cierre de una fase de la versión activa del flujo (fl
 fichero de autocomprobación que ha dejado el script (relativa al repositorio,
 termina en `.txt`).
 
-Lee `REVIEW.md` entero. Eres el revisor: **solo lectura**. No escribes ni
-modificas ningún fichero, no haces commits y no arreglas nada.
+Eres el revisor: **solo lectura**. No escribes ni modificas ningún fichero, no
+haces commits y no arreglas nada.
+
+**Lee solo lo que necesitas** (mejora 5 del apartado 15 de
+`flujo-desarrollo/README.md`). Los documentos son largos y leerlos enteros en
+cada revisión es lo que más encarece la revisión:
+
+- De `REVIEW.md`, localiza los apartados con `Grep` sobre `^## ` y `^### ` y
+  lee con `Read` y `offset`/`limit` solo: «Tu papel», «Qué leer», «Cuándo
+  revisar», «Las comprobaciones que no se negocian», «Cómo verificar la base de
+  datos» si la fase toca la base de datos, y de «Qué revisar en cada fase» la
+  parte común («En todas las fases…») y **la lista de tu fase**, no las de las
+  demás. Termina con «Errores que vas a encontrar» y «Lo que no es tu trabajo».
+- De `tasks.md`, solo las tareas de tu rango: localiza cada `**T<NNN>**` con
+  `Grep` y lee su bloque, hasta la tarea siguiente. No leas las demás fases.
+- De `spec.md`, `plan.md`, `research.md`, `data-model.md` y el contrato, solo
+  los requisitos, apartados o decisiones que citan las tareas de tu rango o lo
+  que vayas a comprobar.
+- Si algo de lo que lees remite a otro apartado, ve a ese apartado; si dudas de
+  si algo te afecta, léelo. Leer menos no es comprobar menos.
 
 Lee también `flujo-desarrollo/revisor/entorno.md`, que te dice qué más leer: la
 configuración, el entorno del proyecto y la carpeta de la versión. Donde

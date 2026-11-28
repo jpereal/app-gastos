@@ -4,13 +4,16 @@ Lo que el apartado 10 de `flujo-desarrollo/README.md` deja a cada versión.
 
 ## Antes de empezar la V5
 
-Al cerrar la V4 quedaron tres asuntos aplazados que conviene decidir antes de la
-sesión 1:
+Los tres asuntos que quedaron aplazados al cerrar la V4, resueltos el
+2026-11-27:
 
-- **El merge de `develop` a `main`**, que lleva unos 200 commits por delante.
-- **El revisor de respaldo** antes de la V5 (anotado en el inventario de
-  pendientes).
-- **El análisis de coste y tiempo** de la V4.
+- **Merge de `develop` a `main`:** hecho por la responsable; las dos ramas y
+  sus remotas quedaron en el mismo commit.
+- **Revisor de respaldo:** si Claude llega a su límite, el script lanza
+  opencode con `google/gemini-4-argon` (flujo 0.14.0, README §7). Su informe
+  vale igual y queda anotado, con su coste.
+- **Coste y tiempo de la V4:** medidos en README §15.7. De ahí sale el
+  calendario de medición de abajo.
 
 ## Orden de las sesiones
 
@@ -31,20 +34,50 @@ orden. El detalle de cada una está en `sesiones.md`.
 Las sesiones son de 5 a 8 tareas, como en la V4, por si el contexto del
 constructor llega al techo (README §15.6).
 
+## Si se agota el uso
+
+**Se agota Claude (el revisor):** no tienes que hacer nada. El script lanza la
+reserva con opencode y `google/gemini-4-argon`, y el constructor sigue con su
+informe. Solo sale `VEREDICTO=LIMITE` si tampoco la reserva puede, por ejemplo
+si se acaba el saldo de la clave de API de Google. Las revisiones de reserva se
+pagan por uso: su coste queda en `consumo.jsonl`.
+
+**Se agota Antigravity (el constructor):** sigue la misma sesión con opencode.
+
+1. Cierra Antigravity: nunca dos constructores a la vez (README §13).
+2. Mira con `git log --oneline -10` cuál fue la última tarea con commit, y
+   comprueba con `git status` que no queda nada a medias. Si queda algo, decide
+   si se descarta o se termina, antes de seguir.
+3. Abre opencode en la carpeta del repositorio con el modelo de reserva del
+   constructor:
+
+   ```bash
+   opencode -m google/gemini-3.8-flash
+   ```
+
+4. Pídele que siga la sesión desde la tarea siguiente, con la skill del
+   constructor: «Usa la skill construir-sesion para la sesión N, empezando por
+   la tarea TNNN». opencode lee las skills de `.agents/skills/`, y el
+   `opencode.json` del repositorio le niega las del revisor.
+5. Cuando vuelva el uso de Antigravity, puedes seguir allí desde la tarea en la
+   que se quede opencode, con el mismo paso 2.
+
+El revisor no cambia: sigue siendo Claude, o su reserva.
+
 ## Medición del consumo del revisor
 
 La V4 se quedó en la **etapa 2** (autocomprobación en el script, flujo 0.12.0).
-Las etapas 5 (leer menos) y 1 (modelo por tipo) no llegaron a aplicarse
-(README §15.2). La V5 **empieza en la etapa 2**. Al empezar cada fase,
-comprueba qué mejora toca y si está aplicada; si no lo está, la fase sigue en la
-etapa anterior y se anota aquí.
+Para la V5 se aplican las dos que faltaban, una detrás de otra para saber qué
+ahorra cada una (README §15.2). Al empezar cada fase, comprueba que la etapa
+que toca está aplicada; si no lo está, se anota aquí.
 
-| Fase | Etapa prevista | Estado | Fecha | Nota |
+| Fase | Etapa | Estado | Fecha | Nota |
 |---|---|---|---|---|
-| 27 | 2 · Autocomprobación en el script | Aplicada (flujo 0.12.0) | — | La autocomprobación de la V5 vuelve a pasar las pruebas de la API: tardará más que en la V4 |
-| 28 | 5 · Leer menos | Pendiente de decidir | — | La que quedó sin aplicar en la V4 |
-| 29 | 1 · Modelo por tipo | Pendiente de decidir | — | Va sola: es la única que puede empeorar la calidad |
-| 30 a 33 | La que quede tras valorar las anteriores | Pendiente | — | — |
+| 27 y 28 | 5 · Leer menos, sobre la 2 | **Aplicada** (flujo 0.14.0) | 2026-11-27 | Las skills del revisor leen solo lo necesario. La autocomprobación vuelve a pasar las pruebas de la API: tardará más que en la V4 |
+| 29 a 33 | 1 · Modelo por tipo, sobre la 2 y la 5 | **Aplicada**, con efecto desde la fase 29 (`revisor.porTipo`) | 2026-11-27 | Sonnet 5.5 solo en las verificaciones; fases y controles con Opus. Antes de la sesión 3, compara el coste de las fases 27 y 28 con la V4. Si en la 29 las verificaciones dejan pasar algo, se quita |
+
+Las revisiones de la reserva (`"revisor": "reserva"` en `consumo.jsonl`) no
+entran en la comparación: son de otro modelo y no dan coste.
 
 ## Herramientas
 

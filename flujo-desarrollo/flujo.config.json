@@ -59,6 +59,14 @@
   "revisor": {
     "claude": "~/.local/bin/claude.exe",
     "modelo": "claude-opus-5-5",
-    "esfuerzo": "medium"
+    "esfuerzo": "medium",
+    "porTipo": {
+      "verificacion": { "modelo": "claude-sonnet-5-5", "esfuerzo": "medium", "desdeFase": "29" }
+    },
+    "reserva": {
+      "paquete": "@opencode/cli",
+      "modelo": "google/gemini-4-argon",
+      "limiteMin": 40
+    }
   }
 }

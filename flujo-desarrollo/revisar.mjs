@@ -45,7 +45,7 @@
 // uso alcanzado, 1 error.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -74,11 +74,6 @@ const { proyecto: PROYECTO, version: VERSION, revisor: REVISOR } = CONFIG;
 const INFORMES = join(REPOSITORIO, VERSION.informes);
 const REGISTRO_MENORES = join(INFORMES, VERSION.registroMenores);
 const CLAUDE = expandirInicio(REVISOR.claude);
-
-// Modelo y esfuerzo del revisor, fijados en la configuración para no depender
-// del valor por defecto de la cuenta.
-const MODELO = REVISOR.modelo;
-const ESFUERZO = REVISOR.esfuerzo;
 
 const FASES = Object.keys(VERSION.fases);
 const CONTROLES = VERSION.controles;
@@ -252,6 +247,9 @@ function registrarMenores(rutaInforme, objetivo, texto) {
 
 const ENSAYO = process.argv.includes('--ensayo');
 const SOLO_AUTOCOMPROBACION = process.argv.includes('--solo-autocomprobacion');
+// --forzar-reserva: hace la revisión con el revisor de reserva, sin lanzar a
+// Claude. Sirve para probar la reserva sin esperar a llegar al límite.
+const FORZAR_RESERVA = process.argv.includes('--forzar-reserva');
 const [tipo, argumento] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const OBJETIVOS_FASE = FASES.map((f) => `F${f}`);
 
@@ -293,6 +291,33 @@ if (tipo === 'fase') {
 } else {
   fallar(`Uso: node flujo-desarrollo/revisar.mjs fase <${FASES.join('|')}> | control <${CONTROLES.join('|')}> | verificacion <F…|T…|menores> | registrar <informe> [--ensayo]`);
 }
+
+// Fase a la que pertenece lo revisado: la propia fase, la de la tarea de un
+// control o de su verificación, o la última si es la verificación de menores.
+function faseDeLoRevisado() {
+  if (tipo === 'fase') return argumento;
+  if (tipo === 'verificacion' && OBJETIVOS_FASE.includes(argumento)) return argumento.slice(1);
+  if (tipo === 'verificacion' && argumento === 'menores') return FASES.at(-1);
+  const tarea = Number(String(argumento).slice(1));
+  return FASES.find((f) => {
+    const [desde, hasta] = VERSION.fases[f].split('-').map((t) => Number(t.slice(1)));
+    return tarea >= desde && tarea <= hasta;
+  });
+}
+
+// Modelo y esfuerzo del revisor, fijados en la configuración para no depender
+// del valor por defecto de la cuenta. revisor.porTipo puede cambiarlos para un
+// tipo de revisión (fase, control o verificacion) a partir de una fase
+// (desdeFase): es la mejora 1 del apartado 15 del README, que se prueba sola.
+function modeloYEsfuerzo() {
+  const ajuste = REVISOR.porTipo?.[tipo];
+  const fase = Number(faseDeLoRevisado());
+  if (ajuste && (!ajuste.desdeFase || fase >= Number(ajuste.desdeFase))) {
+    return { modelo: ajuste.modelo ?? REVISOR.modelo, esfuerzo: ajuste.esfuerzo ?? REVISOR.esfuerzo };
+  }
+  return { modelo: REVISOR.modelo, esfuerzo: REVISOR.esfuerzo };
+}
+const { modelo: MODELO, esfuerzo: ESFUERZO } = modeloYEsfuerzo();
 
 const destino = join(INFORMES, fichero);
 const CONSUMO = join(INFORMES, 'consumo.jsonl');
@@ -477,6 +502,16 @@ if (ENSAYO) {
   console.log(`PROMPT=${prompt}`);
   console.log(`DESTINO=${destino}`);
   console.log(`CLAUDE=${CLAUDE} EXISTE=${existsSync(CLAUDE)}`);
+  console.log(`MODELO=${MODELO} ESFUERZO=${ESFUERZO} FASE=${faseDeLoRevisado() ?? '-'}`);
+  // Aquí todavía no está definida RESERVA: se lee de la configuración.
+  const reserva = REVISOR.reserva;
+  if (reserva) {
+    const raiz = spawnSync('pnpm root -g', { shell: true, encoding: 'utf8' }).stdout?.trim();
+    const ejecutable = raiz ? join(raiz, reserva.paquete, 'bin', process.platform === 'win32' ? 'opencode.exe' : 'opencode') : '-';
+    console.log(`RESERVA=opencode ${reserva.modelo} EJECUTABLE=${ejecutable} EXISTE=${existsSync(ejecutable)}`);
+  } else {
+    console.log('RESERVA=-');
+  }
   console.log(`PGHOST=${entorno.PGHOST ?? '-'} PGDATABASE=${entorno.PGDATABASE ?? '-'}`);
   for (const nombre of Object.keys(PROYECTO.variablesEntorno ?? {})) console.log(`${nombre}=${entorno[nombre]}`);
   const rango = tipo === 'fase' ? VERSION.fases[argumento] : tipo === 'control' ? `${argumento}-${argumento}` : null;
@@ -559,21 +594,207 @@ if (fallidos.length || SOLO_AUTOCOMPROBACION) {
 }
 console.error(`Autocomprobación superada en ${segundos} s. Resultado en ${AUTOCOMPROBACION}`);
 
-console.error(`Revisor en marcha: ${prompt}`);
-console.error(`El informe se guardará en ${destino}`);
+// ── Revisor de reserva ──────────────────────────────────────────────────────
+// Si la cuenta de Claude llega a su límite de uso, la misma revisión la hace
+// opencode con el modelo de revisor.reserva, en lugar de dejar el flujo parado
+// (pasó en la verificación F22 de la V4). opencode paga con la clave de API del
+// proveedor, así que no gasta el uso del constructor (Antigravity).
+//
+// opencode 2.x no admite una configuración aparte por variable de entorno, así
+// que el script escribe en .opencode/opencode.json (ignorado por git) un agente
+// propio, «revisor-reserva», con los permisos sacados de esta configuración:
+// todo denegado salvo leer, buscar, los comandos de lectura del revisor y la web
+// de dominiosRevisor. Lo borra al terminar. El agente recibe el texto de la skill
+// en el encargo, y no puede cargar ninguna. Como red de seguridad, el script
+// compara además el estado de git antes y después: si ha cambiado algo, el
+// informe no vale.
+const RESERVA = REVISOR.reserva;
+const SKILL_POR_TIPO = { fase: 'revisar-fase', control: 'revisar-control', verificacion: 'verificar-arreglos' };
+const AGENTE_RESERVA = 'revisor-reserva';
+const CONFIG_RESERVA = join(REPOSITORIO, '.opencode', 'opencode.json');
 
-const proceso = spawn(CLAUDE, argumentos, {
-  cwd: REPOSITORIO,
-  env: entornoRevisor(),
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
+// El ejecutable de opencode instalado con pnpm (paquete revisor.reserva.paquete),
+// por su ruta real: el envoltorio .cmd de pnpm no se puede lanzar sin shell.
+function ejecutableReserva() {
+  if (!RESERVA) return null;
+  const raiz = spawnSync('pnpm root -g', { shell: true, encoding: 'utf8' }).stdout?.trim();
+  return raiz ? join(raiz, RESERVA.paquete, 'bin', process.platform === 'win32' ? 'opencode.exe' : 'opencode') : null;
+}
+
+function configuracionReserva() {
+  const comandos = HERRAMIENTAS_PERMITIDAS
+    .map((h) => h.match(/^Bash\((.+):\*\)$/)?.[1])
+    .filter(Boolean);
+  const regla = (action, resource, effect) => ({ action, resource, effect });
+  return {
+    $schema: 'https://opencode.ai/config.json',
+    agents: {
+      [AGENTE_RESERVA]: {
+        description: 'Revisor de reserva del flujo, de solo lectura. Lo crea y lo lanza flujo-desarrollo/revisar.mjs.',
+        mode: 'primary',
+        hidden: true,
+        // Gana la última regla que coincide: primero se deniega todo y después
+        // se abren excepciones. Las denegaciones del final cierran las
+        // redirecciones a fichero y el .env, aunque vayan dentro de algo permitido.
+        permissions: [
+          regla('*', '*', 'deny'),
+          regla('read', '*', 'allow'),
+          regla('glob', '*', 'allow'),
+          regla('grep', '*', 'allow'),
+          regla('list', '*', 'allow'),
+          ...comandos.map((c) => regla('shell', `${c} *`, 'allow')),
+          ...(PROYECTO.dominiosRevisor ?? []).map((d) => regla('webfetch', `https://${d}/*`, 'allow')),
+          regla('shell', '*>*', 'deny'),
+          regla('shell', '*Set-Content*', 'deny'),
+          regla('shell', '*Out-File*', 'deny'),
+          regla('shell', '*tee *', 'deny'),
+          regla('read', '*.env', 'deny'),
+          regla('read', '*.env.*', 'deny'),
+          regla('read', '*.env.example', 'allow'),
+        ],
+      },
+    },
+  };
+}
+
+// Estado de git que la reserva no puede cambiar: rama, commit, ficheros
+// modificados o sin seguimiento y lista de stash.
+function estadoGit() {
+  const git = (...a) => spawnSync('git', a, { cwd: REPOSITORIO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '';
+  return [git('rev-parse', 'HEAD'), git('branch', '--show-current'), git('status', '--porcelain', '--untracked-files=all'), git('stash', 'list')].join('\n');
+}
+
+function encargoReserva() {
+  const [comando, ...resto] = prompt.split(' ');
+  const nombre = SKILL_POR_TIPO[tipo];
+  const argumentosSkill = resto.join(' ');
+  const skill = readFileSync(join(REPOSITORIO, '.claude', 'skills', nombre, 'SKILL.md'), 'utf8')
+    .replace(/^---[\s\S]*?\n---\r?\n/, '')
+    .replaceAll('$ARGUMENTS', argumentosSkill);
+  return [
+    `Eres el revisor de reserva del flujo de este repositorio. El revisor principal (Claude Code) se ha quedado sin uso y tú haces su revisión, con sus mismas reglas.`,
+    `Solo lectura: no escribes, creas, mueves ni borras ningún fichero, no haces commits ni cambias de rama, no instalas nada y no tocas la base de datos salvo para consultarla dentro de BEGIN … ROLLBACK. Si una herramienta o un comando se deniega, sigue sin él y anótalo en «Lo que no he podido comprobar».`,
+    `Tus instrucciones son las de la skill «${nombre}» (la que el revisor principal habría lanzado con «${comando}»), copiadas abajo. Sus argumentos son: ${argumentosSkill}`,
+    `Donde esas instrucciones citen otra skill de .claude/skills, léela con tus herramientas de lectura.`,
+    `Tu respuesta final es SOLO el informe, empezando por la línea «---» de su cabecera, con el formato exacto de flujo-desarrollo/revisor/formato-informe.md. Nada antes ni después.`,
+    '',
+    '--- Instrucciones de la skill ---',
+    '',
+    skill,
+  ].join('\n');
+}
+
+// La salida de «opencode run --format json» es un evento JSON por línea. El
+// informe es el texto del último paso; el coste y los tokens, la suma de los
+// «step_finish».
+function leerSalidaReserva(salidaReserva) {
+  const eventos = salidaReserva.split(/\r?\n/).filter(Boolean).map((l) => {
+    try {
+      return JSON.parse(l);
+    } catch {
+      return null;
+    }
+  }).filter(Boolean);
+  const ultimoPaso = eventos.map((e) => e.type).lastIndexOf('step_start');
+  const texto = eventos.slice(Math.max(ultimoPaso, 0)).filter((e) => e.type === 'text').map((e) => e.part?.text ?? '').join('');
+  const uso = { entrada: 0, salida: 0, cacheLeida: 0, cacheEscrita: 0, coste: 0, pasos: 0 };
+  for (const e of eventos.filter((x) => x.type === 'step_finish')) {
+    const t = e.part?.tokens ?? {};
+    uso.entrada += t.input ?? 0;
+    uso.salida += (t.output ?? 0) + (t.reasoning ?? 0);
+    uso.cacheLeida += t.cache?.read ?? 0;
+    uso.cacheEscrita += t.cache?.write ?? 0;
+    uso.coste += e.part?.cost ?? 0;
+    uso.pasos += 1;
+  }
+  const error = eventos.find((e) => e.type === 'error')?.error;
+  return { texto, uso, error };
+}
+
+function anotarConsumoReserva(uso, cabecera, segundosReserva) {
+  const linea = {
+    fecha: new Date().toISOString(),
+    version: VERSION.id,
+    tipo,
+    objetivo: argumento,
+    informe: fichero,
+    revisor: 'reserva',
+    modelo: RESERVA.modelo,
+    duracionMin: Math.round(segundosReserva / 6) / 10,
+    turnos: uso.pasos,
+    tokens: { entrada: uso.entrada, salida: uso.salida, cacheLeida: uso.cacheLeida, cacheEscrita: uso.cacheEscrita },
+    costeUsd: Math.round(uso.coste * 1e6) / 1e6,
+    veredicto: cabecera?.veredicto ?? 'ERROR',
+    hallazgos: cabecera
+      ? { bloqueantes: Number(cabecera.bloqueantes), antes: Number(cabecera.antes_siguiente_fase), menores: Number(cabecera.menores) }
+      : null,
+    rango: cabecera?.rango ?? null,
+    tamano: tamanoRevisado(cabecera?.rango),
+    duracionAutocomprobacionS: typeof segundos === 'number' ? segundos : null,
+  };
+  appendFileSync(CONSUMO, `${JSON.stringify(linea)}\n`, 'utf8');
+  console.error(`Consumo de la reserva: ${linea.duracionMin} min, ${uso.pasos} pasos, ${uso.entrada + uso.cacheLeida} tokens de entrada, ${uso.salida} de salida, ${linea.costeUsd} USD (${CONSUMO})`);
+}
+
+// Lanza la reserva y devuelve { texto, cabecera, errores } o null si no hay
+// reserva configurada o no se encuentra opencode.
+function lanzarReserva() {
+  const ejecutable = ejecutableReserva();
+  if (!RESERVA || !ejecutable || !existsSync(ejecutable)) {
+    if (RESERVA) console.error(`No se encuentra el revisor de reserva (opencode) en ${ejecutable ?? 'la carpeta global de pnpm'}`);
+    return Promise.resolve(null);
+  }
+  mkdirSync(dirname(CONFIG_RESERVA), { recursive: true });
+  writeFileSync(CONFIG_RESERVA, `${JSON.stringify(configuracionReserva(), null, 2)}\n`, 'utf8');
+  const args = ['run', '--agent', AGENTE_RESERVA, '--format', 'json', '-m', RESERVA.modelo, encargoReserva()];
+  console.error(`Revisor de reserva en marcha: opencode con ${RESERVA.modelo}. El informe se guardará en ${destino}`);
+  const antes = estadoGit();
+  const inicioReserva = Date.now();
+  return new Promise((resolver) => {
+    const reserva = spawn(ejecutable, args, { cwd: REPOSITORIO, env: entornoRevisor(), stdio: ['ignore', 'pipe', 'pipe'] });
+    const tope = setTimeout(() => reserva.kill(), (RESERVA.limiteMin ?? 40) * 60 * 1000);
+    let salidaReserva = '';
+    let erroresReserva = '';
+    reserva.stdout.on('data', (d) => { salidaReserva += d; });
+    reserva.stderr.on('data', (d) => { erroresReserva += d; });
+    reserva.on('close', () => {
+      clearTimeout(tope);
+      const cambiado = estadoGit() !== antes;
+      rmSync(CONFIG_RESERVA, { force: true });
+      const { texto: bruto, uso, error } = leerSalidaReserva(salidaReserva);
+      const texto = recortarInforme(bruto.trim());
+      let cabecera = error ? null : leerCabecera(texto);
+      if (cambiado) {
+        console.error('El revisor de reserva ha cambiado el estado de git (commit, rama, ficheros o stash). Su informe no vale: revisa qué ha cambiado con git status antes de seguir.');
+        cabecera = null;
+      }
+      if (error) console.error(`Error de opencode: ${JSON.stringify(error).slice(0, 300)}`);
+      anotarConsumoReserva(uso, cabecera, Math.round((Date.now() - inicioReserva) / 1000));
+      resolver({ texto, cabecera, errores: `${erroresReserva}\n${salidaReserva.slice(-4000)}` });
+    });
+  });
+}
 
 let salida = '';
 let errores = '';
-proceso.stdout.on('data', (d) => { salida += d; });
-proceso.stderr.on('data', (d) => { errores += d; });
 
-proceso.on('close', (codigo) => {
+if (FORZAR_RESERVA) {
+  // Sin Claude: se pasa directamente al tratamiento del límite.
+  procesarResultado(0);
+} else {
+  console.error(`Revisor en marcha: ${prompt}`);
+  console.error(`El informe se guardará en ${destino}`);
+  const proceso = spawn(CLAUDE, argumentos, {
+    cwd: REPOSITORIO,
+    env: entornoRevisor(),
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  proceso.stdout.on('data', (d) => { salida += d; });
+  proceso.stderr.on('data', (d) => { errores += d; });
+  proceso.on('close', procesarResultado);
+}
+
+async function procesarResultado(codigo) {
   // Con --output-format json, la salida es un único objeto: el informe va en
   // «result» y el consumo en el resto de campos.
   let respuesta = null;
@@ -582,19 +803,34 @@ proceso.on('close', (codigo) => {
   } catch {
     respuesta = null;
   }
-  const texto = recortarInforme(String(respuesta?.result ?? salida).trim());
-  const cabecera = respuesta?.is_error ? null : leerCabecera(texto);
-  anotarConsumo(respuesta, cabecera);
+  let texto = recortarInforme(String(respuesta?.result ?? salida).trim());
+  let cabecera = respuesta?.is_error ? null : leerCabecera(texto);
+  if (!FORZAR_RESERVA) anotarConsumo(respuesta, cabecera);
 
   // Límite de uso de la cuenta: no es un fallo del revisor ni del código, y
   // relanzar no sirve hasta la hora que da el propio mensaje (pasó en la
-  // verificación F22 de la V4). No se guarda informe.
-  const limite = !cabecera && /hit your .*limit|usage limit|limit reached|rate limit/i.test(`${texto}\n${errores}`);
+  // verificación F22 de la V4). Si hay revisor de reserva, la revisión la hace
+  // él; si no, o si también falla, no se guarda informe.
+  const limite = FORZAR_RESERVA || (!cabecera && /hit your .*limit|usage limit|limit reached|rate limit/i.test(`${texto}\n${errores}`));
   if (limite) {
     const reanuda = `${texto}\n${errores}`.match(/resets?\s+([^\n·]+)/i)?.[1]?.trim();
-    console.error(`La cuenta ha llegado a su límite de uso${reanuda ? `; se reanuda: ${reanuda}` : ''}. El revisor no ha terminado y no hay informe. Mensaje: ${texto.slice(0, 200)}`);
-    console.log('VEREDICTO=LIMITE BLOQUEANTES=? ANTES=? MENORES=? INFORME=-');
-    process.exit(4);
+    if (FORZAR_RESERVA) console.error('Reserva forzada con --forzar-reserva: no se ha lanzado a Claude.');
+    else console.error(`La cuenta ha llegado a su límite de uso${reanuda ? `; se reanuda: ${reanuda}` : ''}. Mensaje: ${texto.slice(0, 200)}`);
+    const deReserva = await lanzarReserva();
+    if (!deReserva?.cabecera) {
+      if (deReserva) {
+        const invalido = destino.replace(/\.md$/, '.reserva.invalido.md');
+        writeFileSync(invalido, `${deReserva.texto}\n\n<!-- stderr:\n${deReserva.errores}\n-->\n`, 'utf8');
+        console.error(`El revisor de reserva tampoco ha devuelto un informe válido. Salida guardada en ${invalido}`);
+      }
+      console.error('El revisor no ha terminado y no hay informe.');
+      console.log('VEREDICTO=LIMITE BLOQUEANTES=? ANTES=? MENORES=? INFORME=-');
+      process.exit(4);
+    }
+    // El informe de la reserva vale igual, y queda anotado en su cabecera.
+    texto = deReserva.texto.replace(/^---\r?\n/, `---\nrevisor: reserva · opencode · ${RESERVA.modelo}\n`);
+    cabecera = leerCabecera(texto);
+    codigo = 0;
   }
 
   if (codigo !== 0 || !cabecera) {
@@ -614,4 +850,4 @@ proceso.on('close', (codigo) => {
   console.error(`Menores nuevos en el registro: ${registrados}`);
   console.log(`VEREDICTO=${veredicto} BLOQUEANTES=${bloqueantes} ANTES=${antes} MENORES=${menores} INFORME=${destino}`);
   process.exit(aprobado ? 0 : 2);
-});
+}

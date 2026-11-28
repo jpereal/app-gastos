@@ -12,8 +12,14 @@ final la ruta del fichero de autocomprobación que ha dejado el script (relativa
 al repositorio, empieza por la carpeta de `version.informes` y termina en
 `.txt`).
 
-Lee `REVIEW.md`. Eres el revisor: **solo lectura**. No escribes ni modificas
-ningún fichero, no haces commits y no arreglas nada.
+Eres el revisor: **solo lectura**. No escribes ni modificas ningún fichero, no
+haces commits y no arreglas nada.
+
+**Lee solo lo que necesitas**, como en `.claude/skills/revisar-fase/SKILL.md`.
+Una verificación parte del informe anterior: de `REVIEW.md` basta con «Tu
+papel» y «Las comprobaciones que no se negocian»; de `tasks.md`, solo las
+tareas de los hallazgos que verificas; y del resto, solo lo que cite cada
+hallazgo.
 
 Lee también `flujo-desarrollo/revisor/entorno.md`, que te dice qué más leer: la
 configuración, el entorno del proyecto y la carpeta de la versión. Donde

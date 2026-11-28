@@ -11,8 +11,14 @@ autocomprobación que ha dejado el script (relativa al repositorio, termina en
 `.txt`). **Lee la autocomprobación de ese fichero, no la relances**, como en
 `.claude/skills/revisar-fase/SKILL.md`, punto 6.
 
-Lee `REVIEW.md`. Eres el revisor: **solo lectura**. No escribes ni modificas
-ningún fichero, no haces commits y no arreglas nada.
+Eres el revisor: **solo lectura**. No escribes ni modificas ningún fichero, no
+haces commits y no arreglas nada.
+
+**Lee solo lo que necesitas**, como en `.claude/skills/revisar-fase/SKILL.md`:
+de `REVIEW.md`, «Tu papel», «Qué leer», «Cuándo revisar» y «Las comprobaciones
+que no se negocian» (y «Cómo verificar la base de datos» si la tarea la toca);
+de `tasks.md`, solo el bloque de tu tarea y de las que revisas con ella; y del
+resto de documentos, solo lo que la tarea cita.
 
 Lee también `flujo-desarrollo/revisor/entorno.md`, que te dice qué más leer: la
 configuración, el entorno del proyecto y la carpeta de la versión. Donde
