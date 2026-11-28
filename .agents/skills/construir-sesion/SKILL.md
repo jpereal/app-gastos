@@ -166,9 +166,14 @@ VEREDICTO=CORREGIR BLOQUEANTES=1 ANTES=2 MENORES=3 INFORME=C:\...\revision-F8.md
   revisor no se ha lanzado.** Arráncala como dice «Navegador y capturas» de
   `proyecto.entorno` y vuelve a lanzar la misma orden. Tampoco cuenta como
   ronda.
-- Código **4** (`LIMITE`): la cuenta ha llegado a su límite de uso y el
-  revisor no ha terminado. **No lo relances:** para y dile a la persona la hora
-  a la que se reanuda, que da el propio mensaje. Cuando te lo diga, lanza la
+- **Si el revisor principal llega a su límite de uso**, el script lanza él
+  solo el revisor de reserva, con las mismas reglas. Su informe vale igual
+  (lleva `revisor: reserva` en la cabecera) y lo tratas como cualquier otro,
+  con el código 0 o el 2. No tienes que hacer nada distinto.
+- Código **4** (`LIMITE`): el revisor principal ha llegado a su límite de uso
+  **y tampoco el de reserva** ha podido hacer la revisión. **No lo relances:**
+  para y dile a la persona la hora a la que se reanuda el principal, que da el
+  propio mensaje, y lo que diga sobre la reserva. Cuando te lo diga, lanza la
   misma orden; no cuenta como ronda.
 - Código **1** (`ERROR`): el revisor no ha podido terminar. **Para** y díselo a
   la persona con el mensaje de error. No lo relances más de una vez.
