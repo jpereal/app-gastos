@@ -25,6 +25,7 @@ const MOVIMIENTO_PRUEBA_1: Movimiento = {
   fechaMovimiento: '2026-10-10',
   dscMovimiento: 'Café y tostada',
   codCategoria: 101,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 1,
     dscN1: 'Alimentación',
@@ -47,6 +48,7 @@ const MOVIMIENTO_PRUEBA_2: Movimiento = {
   fechaMovimiento: '2026-10-09',
   dscMovimiento: 'Supermercado semanal',
   codCategoria: 1,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 1,
     dscN1: 'Alimentación',

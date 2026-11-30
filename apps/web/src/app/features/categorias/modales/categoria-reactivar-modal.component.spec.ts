@@ -18,6 +18,7 @@ const CATEGORIA_DESACTIVADA_MOCK: CategoriaPropia = {
   codIcono: null,
   activo: false,
   tieneMovimientosEnRama: true,
+  tieneRecurrentesEnRama: false,
 };
 
 describe('CategoriaReactivarModalComponent (T173, RF-173, RN-016)', () => {

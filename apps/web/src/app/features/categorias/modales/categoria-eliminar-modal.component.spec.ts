@@ -39,6 +39,7 @@ const CAT_SIN_MOVIMIENTOS: CategoriaPropia = {
   codIcono: 41,
   activo: true,
   tieneMovimientosEnRama: false,
+  tieneRecurrentesEnRama: false,
 };
 
 const CAT_CON_MOVIMIENTOS: CategoriaPropia = {
@@ -51,6 +52,7 @@ const CAT_CON_MOVIMIENTOS: CategoriaPropia = {
   codIcono: 42,
   activo: true,
   tieneMovimientosEnRama: true,
+  tieneRecurrentesEnRama: false,
 };
 
 describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12.11)', () => {

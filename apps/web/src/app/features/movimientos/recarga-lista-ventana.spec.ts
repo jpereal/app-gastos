@@ -32,6 +32,7 @@ const MOVIMIENTO_EXISTENTE: Movimiento = {
   dscMovimiento: 'Cena amigos',
   fechaMovimiento: '2026-10-15',
   codCategoria: 101,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 1,
     dscN1: 'Hogar',

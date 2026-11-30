@@ -51,6 +51,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: true,
     tieneMovimientosEnRama: true,
+    tieneRecurrentesEnRama: false,
   },
   {
     codCategoria: 10000002,
@@ -62,6 +63,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 41,
     activo: false,
     tieneMovimientosEnRama: true,
+    tieneRecurrentesEnRama: false,
   },
   {
     codCategoria: 10000003,
@@ -73,6 +75,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 42,
     activo: false,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
   {
     codCategoria: 10000004,
@@ -84,6 +87,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 22,
     activo: true,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
 ];
 

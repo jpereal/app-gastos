@@ -64,6 +64,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 41,
     activo: true,
     tieneMovimientosEnRama: true,
+    tieneRecurrentesEnRama: false,
   },
   // Hija de raíz propia (N2 bajo Tiendas: sin sangrado, icono de Tiendas)
   {
@@ -76,6 +77,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: true,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
   // Raíz propia que cuelga del sistema (Vivienda 10100 -> Hogar 10000), desactivada
   {
@@ -88,6 +90,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: false,
     tieneMovimientosEnRama: true,
+    tieneRecurrentesEnRama: false,
   },
   // Raíz propia de ingreso
   {
@@ -100,6 +103,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 42,
     activo: true,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
   // Hija N3 de Perfumería (rama propia de 3 niveles: Tiendas N1 -> Perfumería N2 -> Cremas N3)
   {
@@ -112,6 +116,7 @@ const CATEGORIAS_PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: true,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
 ];
 
@@ -466,6 +471,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
         codIcono: null,
         activo: false,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       };
       expect(component.puedeReactivar(catConMadreDesactivada)).toBe(false);
     });
@@ -658,6 +664,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
         codIcono: 43,
         activo: true,
         tieneMovimientosEnRama: true,
+        tieneRecurrentesEnRama: false,
       };
       const catGimnasio: CategoriaPropia = {
         codCategoria: 10000007,
@@ -669,6 +676,7 @@ describe('CategoriasComponent (T167, RF-150, RF-151, DESIGN.md §12.10, §12.11)
         codIcono: null,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       };
       const categoriasActualizadas: CategoriaPropia[] = [
         ...CATEGORIAS_PROPIAS_MOCK.map((c) =>

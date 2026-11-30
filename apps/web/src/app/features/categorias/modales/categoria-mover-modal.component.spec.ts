@@ -59,6 +59,7 @@ const PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: 41,
     activo: true,
     tieneMovimientosEnRama: true,
+    tieneRecurrentesEnRama: false,
   },
   // Hija N2 de Tiendas (no tiene hijas)
   {
@@ -71,6 +72,7 @@ const PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: true,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
   // Categoría propia desactivada
   {
@@ -83,6 +85,7 @@ const PROPIAS_MOCK: CategoriaPropia[] = [
     codIcono: null,
     activo: false,
     tieneMovimientosEnRama: false,
+    tieneRecurrentesEnRama: false,
   },
 ];
 

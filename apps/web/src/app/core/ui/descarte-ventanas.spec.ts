@@ -38,6 +38,7 @@ const MOVIMIENTO_EDITABLE: Movimiento = {
   dscMovimiento: 'Compra en súper',
   fechaMovimiento: '2026-03-10',
   codCategoria: 101,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 1,
     dscN1: 'Hogar',

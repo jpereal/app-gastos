@@ -19,6 +19,7 @@ const CATEGORIA_MOCK: CategoriaPropia = {
   codIcono: 41,
   activo: true,
   tieneMovimientosEnRama: true,
+  tieneRecurrentesEnRama: false,
 };
 
 describe('CategoriaRenombrarModalComponent (T170, RF-160, RN-016)', () => {

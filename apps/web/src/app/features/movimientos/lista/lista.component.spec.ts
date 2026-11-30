@@ -55,6 +55,7 @@ const MOVIMIENTOS_PRUEBA: Movimiento[] = [
     codMoneda: 'EUR',
     fechaMovimiento: '2026-10-15',
     codCategoria: 20101,
+    generadoPorRecurrente: false,
     categoria: {
       codN1: 20000,
       dscN1: 'Alimentación',
@@ -76,6 +77,7 @@ const MOVIMIENTOS_PRUEBA: Movimiento[] = [
     codMoneda: 'EUR',
     fechaMovimiento: '2026-10-14',
     codCategoria: 500000,
+    generadoPorRecurrente: false,
     categoria: {
       codN1: 500000,
       dscN1: 'Trabajo',

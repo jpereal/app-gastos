@@ -32,6 +32,7 @@ const MOVIMIENTO_GASTO_PRUEBA: Movimiento = {
   dscMovimiento: 'Compra supermercado',
   fechaMovimiento: '2026-03-10',
   codCategoria: 101,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 1,
     dscN1: 'Hogar',
@@ -54,6 +55,7 @@ const MOVIMIENTO_INGRESO_PRUEBA: Movimiento = {
   dscMovimiento: 'Nómina marzo',
   fechaMovimiento: '2026-03-01',
   codCategoria: 201,
+  generadoPorRecurrente: false,
   categoria: {
     codN1: 2,
     dscN1: 'Ingresos del trabajo',

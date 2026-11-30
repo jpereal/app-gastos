@@ -58,6 +58,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       fechaMovimiento: '2026-10-15',
       tipoMovimiento: 'gasto',
       codCategoria: 20101,
+      generadoPorRecurrente: false,
       categoria: {
         codN1: 20000,
         dscN1: 'Alimentación',
@@ -742,6 +743,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: true,
+        tieneRecurrentesEnRama: false,
       };
       const catN2: CategoriaPropia = {
         codCategoria: 10000002,
@@ -753,6 +755,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         codIcono: null,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       };
       categoriasServiceMock.categoriasPropias.set([catN1, catN2]);
       categoriasServiceMock.todas.set([catN1, catN2]);

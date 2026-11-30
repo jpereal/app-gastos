@@ -730,6 +730,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       codMoneda: 'EUR',
       fechaMovimiento: '2026-10-10',
       codCategoria: 20100,
+      generadoPorRecurrente: false,
       categoria: {
         codN1: 20000,
         dscN1: 'Alimentación',
@@ -880,6 +881,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         codMoneda: 'EUR',
         fechaMovimiento: '2026-10-01',
         codCategoria: 500000,
+        generadoPorRecurrente: false,
         categoria: {
           codN1: 500000,
           dscN1: 'Nómina',
@@ -1168,6 +1170,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         fechaMovimiento: '2026-10-10',
         dscMovimiento: 'Café',
         codCategoria: 20100,
+        generadoPorRecurrente: false,
         categoria: {
           codN1: 20000,
           dscN1: 'Alimentación',
@@ -1203,6 +1206,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       codMoneda: 'EUR',
       fechaMovimiento: '2026-10-10',
       codCategoria: 20100,
+      generadoPorRecurrente: false,
       categoria: {
         codN1: 20000,
         dscN1: 'Alimentación',
@@ -1377,6 +1381,7 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
       codMoneda: 'EUR',
       fechaMovimiento: '2026-10-10',
       codCategoria: 20100,
+      generadoPorRecurrente: false,
       categoria: {
         codN1: 20000,
         dscN1: 'Alimentación',
