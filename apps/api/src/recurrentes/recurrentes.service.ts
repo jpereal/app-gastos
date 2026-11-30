@@ -259,4 +259,39 @@ export class RecurrentesService {
       );
     }
   }
+
+  /**
+   * Genera los movimientos diarios de los recurrentes vivos (RF-215, RF-216, RN-028, RN-029, CE-014, D-47).
+   * Si no se especifica «hoy», se obtiene de la base de datos según la hora de España.
+   * Recorre los vivos con FOR UPDATE SKIP LOCKED, una transacción por recurrente.
+   */
+  async generarPendientes(hoy?: string): Promise<{
+    recurrentesProcesados: number;
+    movimientosGenerados: number;
+    recurrentesTerminados: number;
+  }> {
+    const fechaHoy = hoy ?? (await this.recurrentesRepository.obtenerHoy());
+    const ids = await this.recurrentesRepository.obtenerIdsVivos();
+
+    let recurrentesProcesados = 0;
+    let movimientosGenerados = 0;
+    let recurrentesTerminados = 0;
+
+    for (const id of ids) {
+      const res = await this.recurrentesRepository.procesarRecurrente(id, fechaHoy);
+      if (res.procesado) {
+        recurrentesProcesados++;
+        movimientosGenerados += res.movimientosGenerados;
+        if (res.terminado) {
+          recurrentesTerminados++;
+        }
+      }
+    }
+
+    return {
+      recurrentesProcesados,
+      movimientosGenerados,
+      recurrentesTerminados,
+    };
+  }
 }

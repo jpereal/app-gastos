@@ -4,6 +4,7 @@ import type { Periodicidad, Recurrente, TipoMovimiento } from '@gastos/shared';
 import { LIMITE_RECURRENTES } from '@gastos/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { ErrorAplicacionException } from '../common/error.filter';
+import { fechasQueTocan } from './fechas-que-tocan';
 
 export interface DatosCrearRecurrenteInterno {
   tipoMovimiento: TipoMovimiento;
@@ -325,5 +326,149 @@ export class RecurrentesRepository {
         AND estado IN ('activo', 'pausado')
     `;
     return res > 0;
+  }
+
+  /**
+   * Devuelve «hoy» según la hora de España desde PostgreSQL (RN-028, D-47).
+   */
+  async obtenerHoy(): Promise<string> {
+    const filas = await this.prisma.$queryRaw<{ hoy: string }[]>`
+      SELECT to_char((now() AT TIME ZONE 'Europe/Madrid')::date, 'YYYY-MM-DD') AS hoy
+    `;
+    return filas[0].hoy;
+  }
+
+  /**
+   * Obtiene los identificadores de recurrentes vivos (activos o pausados), sin bloquear (D-47).
+   */
+  async obtenerIdsVivos(): Promise<bigint[]> {
+    const filas = await this.prisma.$queryRaw<{ idRecurrente: bigint }[]>`
+      SELECT id_recurrente AS "idRecurrente"
+      FROM f_recurrente
+      WHERE estado IN ('activo', 'pausado')
+      ORDER BY id_recurrente ASC
+    `;
+    return filas.map((f) => f.idRecurrente);
+  }
+
+  /**
+   * Procesa un recurrente individual en su propia transacción con FOR UPDATE SKIP LOCKED (RF-215, RF-216, D-47, Principio I 1.3.0).
+   * Inserta con ON CONFLICT DO NOTHING sobre uq_movimiento_generado (RN-029, CE-014).
+   * Actualiza generado_hasta a hoy y termina si fecha_fin < hoy.
+   */
+  async procesarRecurrente(
+    idRecurrente: bigint,
+    hoy: string,
+  ): Promise<{ procesado: boolean; movimientosGenerados: number; terminado: boolean }> {
+    return this.prisma.$transaction(async (tx) => {
+      const filas = await tx.$queryRaw<
+        {
+          idRecurrente: bigint;
+          idUser: string;
+          tipoMovimiento: string;
+          dscRecurrente: string;
+          valueRecurrente: Prisma.Decimal;
+          codCategoria: number;
+          periodicidad: string;
+          fechaInicio: string;
+          fechaFin: string | null;
+          estado: string;
+          generadoHasta: string;
+          codMoneda: string;
+        }[]
+      >`
+        SELECT
+          r.id_recurrente AS "idRecurrente",
+          r.id_user AS "idUser",
+          r.tipo_movimiento AS "tipoMovimiento",
+          r.dsc_recurrente AS "dscRecurrente",
+          r.value_recurrente AS "valueRecurrente",
+          r.cod_categoria AS "codCategoria",
+          r.periodicidad AS "periodicidad",
+          to_char(r.fecha_inicio, 'YYYY-MM-DD') AS "fechaInicio",
+          to_char(r.fecha_fin, 'YYYY-MM-DD') AS "fechaFin",
+          r.estado AS "estado",
+          to_char(r.generado_hasta, 'YYYY-MM-DD') AS "generadoHasta",
+          u.cod_moneda AS "codMoneda"
+        FROM f_recurrente r
+        JOIN f_usuario u ON u.id_user = r.id_user
+        WHERE r.id_recurrente = ${idRecurrente}::bigint
+          AND r.estado IN ('activo', 'pausado')
+        FOR UPDATE SKIP LOCKED
+      `;
+
+      if (!filas.length) {
+        return { procesado: false, movimientosGenerados: 0, terminado: false };
+      }
+
+      const r = filas[0];
+      let movimientosGenerados = 0;
+      let terminado = false;
+
+      // Si está activo, generamos movimientos de fechas pendientes que tocan
+      if (r.estado === 'activo') {
+        const fechas = fechasQueTocan(
+          {
+            periodicidad: r.periodicidad as Periodicidad,
+            fechaInicio: r.fechaInicio,
+            fechaFin: r.fechaFin,
+          },
+          r.generadoHasta,
+          hoy,
+        );
+
+        for (const fecha of fechas) {
+          await tx.$executeRaw`
+            INSERT INTO f_movimiento (
+              id_user,
+              tipo_movimiento,
+              dsc_movimiento,
+              value_movimiento,
+              cod_moneda,
+              cod_categoria,
+              fecha_movimiento,
+              id_recurrente,
+              fecha_generacion
+            ) VALUES (
+              ${r.idUser}::uuid,
+              ${r.tipoMovimiento},
+              ${r.dscRecurrente},
+              ${r.valueRecurrente}::numeric(12,2),
+              ${r.codMoneda},
+              ${r.codCategoria},
+              ${fecha}::date,
+              ${r.idRecurrente}::bigint,
+              ${fecha}::date
+            )
+            ON CONFLICT ("id_recurrente", "fecha_generacion") WHERE "id_recurrente" IS NOT NULL DO NOTHING
+          `;
+          movimientosGenerados++;
+        }
+      }
+
+      // Si fecha_fin < hoy: pasa a terminado (RF-216, D-47), también si estaba en pausa
+      if (r.fechaFin && r.fechaFin < hoy) {
+        terminado = true;
+        await tx.$executeRaw`
+          UPDATE f_recurrente
+          SET
+            estado = 'terminado',
+            motivo_pausa = null,
+            generado_hasta = ${hoy}::date,
+            updated_at = now()
+          WHERE id_recurrente = ${r.idRecurrente}::bigint
+        `;
+      } else if (r.estado === 'activo') {
+        await tx.$executeRaw`
+          UPDATE f_recurrente
+          SET
+            generado_hasta = ${hoy}::date,
+            updated_at = now()
+          WHERE id_recurrente = ${r.idRecurrente}::bigint
+        `;
+      }
+
+      return { procesado: true, movimientosGenerados, terminado };
+    });
   }
 }

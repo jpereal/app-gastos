@@ -15,6 +15,9 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
     crearConBloqueo: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
     eliminar: ReturnType<typeof vi.fn>;
+    obtenerHoy: ReturnType<typeof vi.fn>;
+    obtenerIdsVivos: ReturnType<typeof vi.fn>;
+    procesarRecurrente: ReturnType<typeof vi.fn>;
   };
   let mockCatalogosRepo: {
     buscarCategoria: ReturnType<typeof vi.fn>;
@@ -54,6 +57,9 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
       crearConBloqueo: vi.fn(),
       actualizar: vi.fn(),
       eliminar: vi.fn(),
+      obtenerHoy: vi.fn(),
+      obtenerIdsVivos: vi.fn(),
+      procesarRecurrente: vi.fn(),
     };
 
     mockCatalogosRepo = {
@@ -442,6 +448,62 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
           HttpStatus.NOT_FOUND,
         ),
       );
+    });
+  });
+
+  describe('generarPendientes (T279, RF-215, RF-216, RN-028, RN-029, CE-014, D-47)', () => {
+    it('obtiene hoy de la base si no se pasa como parámetro y procesa los IDs vivos', async () => {
+      mockRecurrentesRepo.obtenerHoy.mockResolvedValue('2026-03-01');
+      mockRecurrentesRepo.obtenerIdsVivos.mockResolvedValue([BigInt(1), BigInt(2)]);
+      mockRecurrentesRepo.procesarRecurrente
+        .mockResolvedValueOnce({ procesado: true, movimientosGenerados: 1, terminado: false })
+        .mockResolvedValueOnce({ procesado: true, movimientosGenerados: 0, terminado: true });
+
+      const resultado = await service.generarPendientes();
+
+      expect(mockRecurrentesRepo.obtenerHoy).toHaveBeenCalled();
+      expect(mockRecurrentesRepo.obtenerIdsVivos).toHaveBeenCalled();
+      expect(mockRecurrentesRepo.procesarRecurrente).toHaveBeenCalledWith(BigInt(1), '2026-03-01');
+      expect(mockRecurrentesRepo.procesarRecurrente).toHaveBeenCalledWith(BigInt(2), '2026-03-01');
+      expect(resultado).toEqual({
+        recurrentesProcesados: 2,
+        movimientosGenerados: 1,
+        recurrentesTerminados: 1,
+      });
+    });
+
+    it('utiliza el parámetro hoy si se pasa explícitamente sin llamar a obtenerHoy', async () => {
+      mockRecurrentesRepo.obtenerIdsVivos.mockResolvedValue([BigInt(10)]);
+      mockRecurrentesRepo.procesarRecurrente.mockResolvedValue({
+        procesado: true,
+        movimientosGenerados: 2,
+        terminado: false,
+      });
+
+      const resultado = await service.generarPendientes('2026-05-15');
+
+      expect(mockRecurrentesRepo.obtenerHoy).not.toHaveBeenCalled();
+      expect(mockRecurrentesRepo.procesarRecurrente).toHaveBeenCalledWith(BigInt(10), '2026-05-15');
+      expect(resultado).toEqual({
+        recurrentesProcesados: 1,
+        movimientosGenerados: 2,
+        recurrentesTerminados: 0,
+      });
+    });
+
+    it('omite del recuento de procesados los recurrentes tomados concurrentemente por otra instancia', async () => {
+      mockRecurrentesRepo.obtenerIdsVivos.mockResolvedValue([BigInt(1), BigInt(2)]);
+      mockRecurrentesRepo.procesarRecurrente
+        .mockResolvedValueOnce({ procesado: false, movimientosGenerados: 0, terminado: false })
+        .mockResolvedValueOnce({ procesado: true, movimientosGenerados: 1, terminado: false });
+
+      const resultado = await service.generarPendientes('2026-05-15');
+
+      expect(resultado).toEqual({
+        recurrentesProcesados: 1,
+        movimientosGenerados: 1,
+        recurrentesTerminados: 0,
+      });
     });
   });
 });

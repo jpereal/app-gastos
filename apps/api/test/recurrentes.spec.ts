@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -23,6 +23,7 @@ process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 import { AppModule } from '../src/app.module';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { RecurrentesService } from '../src/recurrentes/recurrentes.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
@@ -43,6 +44,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
+  let recurrentesService: RecurrentesService;
 
   const timestamp = Date.now();
   const passwordComun = 'ClaveRecurrentes123!';
@@ -83,6 +85,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
     baseUrl = `http://localhost:${port}`;
 
     prisma = app.get(PrismaService);
+    recurrentesService = app.get(RecurrentesService);
 
     // Registro del usuario principal
     const resReg = await fetch(`${baseUrl}/api/auth/register`, {
@@ -1250,6 +1253,386 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(rec1Db!.motivoPausa).toBe('categoria_desactivada');
       expect(rec2Db!.estado).toBe('pausado');
       expect(rec2Db!.motivoPausa).toBe('categoria_desactivada');
+    });
+  });
+
+  describe('T279 · Generación diaria de los movimientos (RF-215, RF-216, RN-028, RN-029, CE-014, D-47)', () => {
+    beforeEach(async () => {
+      // Limpiamos movimientos y recurrentes antes de cada prueba de generación
+      await prisma.movimiento.deleteMany({
+        where: { idUser: { in: [idUser, idUserAjeno] } },
+      });
+      await prisma.recurrente.deleteMany({
+        where: { idUser: { in: [idUser, idUserAjeno] } },
+      });
+    });
+
+    it('sin retroactivos al crear con fecha pasada y al reanudar (RF-211, RF-213, RN-028, D-47)', async () => {
+      // 1. Crear recurrente con fecha de inicio pasada: 2026-01-15 mensual
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Gimnasio pasado',
+          valueRecurrente: '45.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-15',
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+      const creado = (await resAlta.json()) as Recurrente;
+
+      // Fijamos generado_hasta en el día antes de la ejecución simulada (2026-03-14)
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-03-14') },
+      });
+
+      // Ejecutamos para hoy = 2026-03-15
+      const resGen1 = await recurrentesService.generarPendientes('2026-03-15');
+      expect(resGen1.movimientosGenerados).toBe(1);
+
+      // Comprobamos que SOLO se generó el de 2026-03-15 y NO los de enero o febrero
+      const movs1 = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      expect(movs1).toHaveLength(1);
+      expect(movs1[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-03-15');
+
+      // 2. Pausamos el recurrente
+      const resPausa = await fetch(`${baseUrl}/api/recurrentes/${creado.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+      expect(resPausa.status).toBe(200);
+
+      // Reanudamos simulando que estamos a 2026-04-20 (pasó el 2026-04-15 estando en pausa)
+      const resReanudar = await fetch(`${baseUrl}/api/recurrentes/${creado.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: false }),
+      });
+      expect(resReanudar.status).toBe(200);
+
+      // Al reanudar, generado_hasta queda en ayer. Para la prueba simulada en 2026-04-20, fijamos generado_hasta = 2026-04-19
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-04-19') },
+      });
+
+      // Ejecutamos para hoy = 2026-04-20
+      const resGen2 = await recurrentesService.generarPendientes('2026-04-20');
+      expect(resGen2.movimientosGenerados).toBe(0);
+
+      // Comprobamos que no se ha generado la fecha 2026-04-15 (pasó en pausa)
+      const movs2 = await prisma.movimiento.findMany({
+        where: { idUser },
+      });
+      expect(movs2).toHaveLength(1); // Sigue teniendo solo el de marzo
+    });
+
+    it('recuperación de varios días sin ejecutar y un movimiento borrado no vuelve (RN-029, D-47)', async () => {
+      // Recurrente semanal que inicia lunes 2026-05-04
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Clases de tenis',
+          valueRecurrente: '30.00',
+          codCategoria: 10000,
+          periodicidad: 'semanal',
+          fechaInicio: '2026-05-04',
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+      const creado = (await resAlta.json()) as Recurrente;
+
+      // Supongamos que el proceso no se ejecutó y generado_hasta quedó en 2026-05-03
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-05-03') },
+      });
+
+      // Ejecutamos en domingo 2026-05-17 (14 días después)
+      const resGen = await recurrentesService.generarPendientes('2026-05-17');
+      expect(resGen.movimientosGenerados).toBe(2); // lunes 04 y lunes 11
+
+      const movs = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      expect(movs).toHaveLength(2);
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-05-04');
+      expect(movs[1].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-05-11');
+
+      // Un movimiento generado y borrado a mano no vuelve:
+      const resDeleteMov = await fetch(`${baseUrl}/api/movimientos/${movs[0].codPublico}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+      expect(resDeleteMov.status).toBe(204);
+
+      // Volvemos a ejecutar el proceso para hoy y días siguientes
+      await recurrentesService.generarPendientes('2026-05-17');
+      await recurrentesService.generarPendientes('2026-05-18');
+
+      // El movimiento de 2026-05-04 NO vuelve a generarse
+      const movsFinales = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      // Contiene el de 2026-05-11 y el nuevo generado de 2026-05-18, pero no el 04
+      expect(movsFinales.some((m) => m.fechaMovimiento.toISOString().slice(0, 10) === '2026-05-04')).toBe(false);
+      expect(movsFinales.some((m) => m.fechaMovimiento.toISOString().slice(0, 10) === '2026-05-11')).toBe(true);
+      expect(movsFinales.some((m) => m.fechaMovimiento.toISOString().slice(0, 10) === '2026-05-18')).toBe(true);
+    });
+
+    it('un recurrente en pausa no genera movimientos', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Suscripción pausada',
+          valueRecurrente: '12.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-06-01',
+        }),
+      });
+      const creado = (await resAlta.json()) as Recurrente;
+
+      // Pausamos
+      await fetch(`${baseUrl}/api/recurrentes/${creado.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-05-31') },
+      });
+
+      // Ejecutamos en el día que le tocaría (2026-06-01)
+      const resGen = await recurrentesService.generarPendientes('2026-06-01');
+      expect(resGen.movimientosGenerados).toBe(0);
+
+      const movs = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movs).toHaveLength(0);
+    });
+
+    it('termina los vencidos, también en pausa (RF-216, D-47)', async () => {
+      // 1. Recurrente activo con fechaFin 2026-06-15
+      const resAlta1 = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Seguro temporal activo',
+          valueRecurrente: '50.00',
+          codCategoria: 10000,
+          periodicidad: 'semanal',
+          fechaInicio: '2026-06-01',
+          fechaFin: '2026-06-15',
+        }),
+      });
+      const recActivo = (await resAlta1.json()) as Recurrente;
+      await prisma.recurrente.update({
+        where: { codPublico: recActivo.codPublico },
+        data: { generadoHasta: new Date('2026-06-07') },
+      });
+
+      // 2. Recurrente en pausa con fechaFin 2026-06-15
+      const resAlta2 = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Suscripción temporal pausada',
+          valueRecurrente: '10.00',
+          codCategoria: 10000,
+          periodicidad: 'semanal',
+          fechaInicio: '2026-06-01',
+          fechaFin: '2026-06-15',
+        }),
+      });
+      const recPausado = (await resAlta2.json()) as Recurrente;
+      await fetch(`${baseUrl}/api/recurrentes/${recPausado.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+      await prisma.recurrente.update({
+        where: { codPublico: recPausado.codPublico },
+        data: { generadoHasta: new Date('2026-06-07') },
+      });
+
+      // Ejecutamos en 2026-06-20 (fechaFin < hoy)
+      const resGen = await recurrentesService.generarPendientes('2026-06-20');
+      expect(resGen.recurrentesTerminados).toBe(2);
+
+      // Comprobamos en base de datos: ambos están terminados y motivo_pausa es null
+      const recActivoDb = await prisma.recurrente.findUnique({
+        where: { codPublico: recActivo.codPublico },
+      });
+      const recPausadoDb = await prisma.recurrente.findUnique({
+        where: { codPublico: recPausado.codPublico },
+      });
+      expect(recActivoDb!.estado).toBe('terminado');
+      expect(recActivoDb!.motivoPausa).toBeNull();
+      expect(recPausadoDb!.estado).toBe('terminado');
+      expect(recPausadoDb!.motivoPausa).toBeNull();
+
+      // Ninguno aparece ya en GET /recurrentes (RF-216)
+      const resListar = await fetch(`${baseUrl}/api/recurrentes`, {
+        headers: { Cookie: cookies },
+      });
+      const lista = (await resListar.json()) as Recurrente[];
+      expect(lista.some((r) => r.codPublico === recActivo.codPublico)).toBe(false);
+      expect(lista.some((r) => r.codPublico === recPausado.codPublico)).toBe(false);
+    });
+
+    it('dos llamadas simultáneas no duplican ningún movimiento (CE-014, D-47)', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Alquiler concurrente',
+          valueRecurrente: '800.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-07-01',
+        }),
+      });
+      const creado = (await resAlta.json()) as Recurrente;
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-06-30') },
+      });
+
+      // Dos ejecuciones simultáneas
+      const [res1, res2] = await Promise.all([
+        recurrentesService.generarPendientes('2026-07-01'),
+        recurrentesService.generarPendientes('2026-07-01'),
+      ]);
+
+      // La suma de movimientos generados entre ambas llamadas debe ser exactamente 1
+      expect(res1.movimientosGenerados + res2.movimientosGenerados).toBe(1);
+
+      // En la base de datos hay exactamente UN movimiento generado para esa fecha
+      const movs = await prisma.movimiento.findMany({
+        where: { idUser },
+      });
+      expect(movs).toHaveLength(1);
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-07-01');
+    });
+
+    it('con recurrentes de dos personas, cada movimiento lleva la persona, la moneda y la categoría de su propio recurrente (Principio I 1.3.0)', async () => {
+      // Ajustamos la moneda de usuario ajeno a USD para verificar que se respeta
+      await prisma.usuario.update({
+        where: { idUser: idUserAjeno },
+        data: { codMoneda: 'USD' },
+      });
+
+      // Recurrente de usuario 1
+      const res1 = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Gasto persona 1',
+          valueRecurrente: '100.00',
+          codCategoria: 10000, // Vivienda
+          periodicidad: 'mensual',
+          fechaInicio: '2026-08-01',
+        }),
+      });
+      const rec1 = (await res1.json()) as Recurrente;
+
+      // Recurrente de usuario 2 (ajeno)
+      const res2 = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesAjeno },
+        body: JSON.stringify({
+          tipoMovimiento: 'ingreso',
+          dscRecurrente: 'Nómina persona 2',
+          valueRecurrente: '2500.00',
+          codCategoria: 500100, // Nómina
+          periodicidad: 'mensual',
+          fechaInicio: '2026-08-01',
+        }),
+      });
+      expect(res2.status).toBe(201);
+      const rec2 = (await res2.json()) as Recurrente;
+
+      await prisma.recurrente.update({
+        where: { codPublico: rec1.codPublico },
+        data: { generadoHasta: new Date('2026-07-31') },
+      });
+      await prisma.recurrente.update({
+        where: { codPublico: rec2.codPublico },
+        data: { generadoHasta: new Date('2026-07-31') },
+      });
+
+      // Ejecutamos generación para 2026-08-01
+      const resGen = await recurrentesService.generarPendientes('2026-08-01');
+      expect(resGen.movimientosGenerados).toBe(2);
+
+      // Verificamos el movimiento de la persona 1
+      const mov1 = await prisma.movimiento.findFirst({
+        where: { idUser },
+      });
+      expect(mov1).not.toBeNull();
+      expect(mov1!.idUser).toBe(idUser);
+      expect(mov1!.codMoneda).toBe('EUR');
+      expect(mov1!.codCategoria).toBe(10000);
+      expect(mov1!.tipoMovimiento).toBe('gasto');
+      expect(mov1!.valueMovimiento.toString()).toBe('100');
+
+      // Verificamos el movimiento de la persona 2
+      const mov2 = await prisma.movimiento.findFirst({
+        where: { idUser: idUserAjeno },
+      });
+      expect(mov2).not.toBeNull();
+      expect(mov2!.idUser).toBe(idUserAjeno);
+      expect(mov2!.codMoneda).toBe('USD');
+      expect(mov2!.codCategoria).toBe(500100);
+      expect(mov2!.tipoMovimiento).toBe('ingreso');
+      expect(mov2!.valueMovimiento.toString()).toBe('2500');
+    });
+
+    it('el importe pasa como Decimal y se persiste exactamente sin number', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Importe con decimales exactos',
+          valueRecurrente: '123.45',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-09-01',
+        }),
+      });
+      const creado = (await resAlta.json()) as Recurrente;
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-08-31') },
+      });
+
+      await recurrentesService.generarPendientes('2026-09-01');
+
+      const mov = await prisma.movimiento.findFirst({ where: { idUser } });
+      expect(mov).not.toBeNull();
+      expect(mov!.valueMovimiento instanceof Prisma.Decimal).toBe(true);
+      expect(mov!.valueMovimiento.toFixed(2)).toBe('123.45');
     });
   });
 });
