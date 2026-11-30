@@ -29,7 +29,7 @@ export interface VentanaAnalisis {
  * - Mensual: 12 últimos meses naturales (desde el día 1 de hace 11 meses hasta hoy).
  * - Diaria: 30 últimos días (desde hace 29 días hasta hoy).
  *
- * Es una función pura sobre fechas del dispositivo sin pasar jamás por UTC ni toISOString() (D-40, D-46).
+ * Es una función pura sobre fechas del dispositivo sin pasar jamás por UTC ni conversión a ISO estándar con desfase (D-40, D-46).
  *
  * @param temporalidad Temporalidad seleccionada ('trimestral'/'trimestre', 'mensual'/'mes', 'diaria'/'dia').
  * @param diaDispositivo Fecha actual del dispositivo en formato ISO 'YYYY-MM-DD' (por defecto hoy).
