@@ -94,13 +94,16 @@ model Movimiento {
   valueMovimiento Decimal  @db.Decimal(12, 2) @map("value_movimiento")
   codMoneda       String   @db.Char(3) @map("cod_moneda")
   codCategoria    Int      @map("cod_categoria")
-  fechaMovimiento DateTime @db.Date @map("fecha_movimiento")
-  createdAt       DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
-  updatedAt       DateTime @default(now()) @db.Timestamptz(6) @map("updated_at")
+  fechaMovimiento DateTime  @db.Date @map("fecha_movimiento")
+  idRecurrente    BigInt?   @map("id_recurrente")
+  fechaGeneracion DateTime? @db.Date @map("fecha_generacion")
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
-  moneda    Moneda    @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
-  categoria Categoria @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_movimiento_categoria_tipo")
+  usuario    Usuario     @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  moneda     Moneda      @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
+  categoria  Categoria   @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_movimiento_categoria_tipo")
+  recurrente Recurrente? @relation(fields: [idRecurrente], references: [idRecurrente], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([idUser, fechaMovimiento(sort: Desc), createdAt(sort: Desc), codPublico(sort: Desc)], map: "idx_movimiento_usuario_orden")
   @@map("f_movimiento")
@@ -140,8 +143,9 @@ model Recurrente {
   createdAt       DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
   updatedAt       DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
 
-  usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
-  categoria Categoria @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_recurrente_categoria_tipo")
+  usuario     Usuario      @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  categoria   Categoria    @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_recurrente_categoria_tipo")
+  movimientos Movimiento[]
 
   @@index([idUser], map: "idx_recurrente_usuario")
   @@map("f_recurrente")

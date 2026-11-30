@@ -151,6 +151,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresChecks).toContain('chk_recurrente_estado');
     expect(nombresChecks).toContain('chk_recurrente_motivo');
     expect(nombresChecks).toContain('chk_recurrente_pausa');
+    expect(nombresChecks).toContain('chk_movimiento_generado');
   });
 
   it('debe tener todos los índices únicos y de ordenación requeridos', async () => {
@@ -172,6 +173,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresIdx).toContain('uq_recurrente_publico');
     expect(nombresIdx).toContain('idx_recurrente_usuario');
     expect(nombresIdx).toContain('idx_recurrente_vivo');
+    expect(nombresIdx).toContain('uq_movimiento_generado');
   });
 
   it('debe tener la función f_unaccent inmutable y los disparadores de auditoría y jerarquía', async () => {
@@ -210,11 +212,12 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
         'f_usuario_cod_pais_fkey',
         'f_usuario_cod_moneda_fkey',
         'f_movimiento_cod_moneda_fkey',
-        'fk_movimiento_categoria_tipo'
+        'fk_movimiento_categoria_tipo',
+        'f_movimiento_id_recurrente_fkey'
       )
     `;
 
-    expect(fkeys).toHaveLength(6);
+    expect(fkeys).toHaveLength(7);
     for (const fk of fkeys) {
       expect(fk.confdeltype).toBe('a'); // 'a' = NO ACTION
       expect(fk.confupdtype).toBe('a'); // 'a' = NO ACTION
@@ -643,6 +646,70 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       expect(despues.dsc_recurrente).toBe('Gimnasio premium');
       expect(despues.created_at.getTime()).toBe(antes.created_at.getTime());
       expect(despues.updated_at.getTime()).toBeGreaterThan(antes.updated_at.getTime());
+    });
+
+    it('T271: los movimientos existentes sin recurrente tienen id_recurrente y fecha_generacion a NULL', async () => {
+      const [cafe] = await testClient.$queryRaw<Array<{ id_recurrente: bigint | null; fecha_generacion: Date | null }>>`
+        SELECT id_recurrente, fecha_generacion FROM f_movimiento WHERE id_movimiento = ${idMovimientoCafe}
+      `;
+      expect(cafe.id_recurrente).toBeNull();
+      expect(cafe.fecha_generacion).toBeNull();
+    });
+
+    it('T271 (RF-207, RN-029): rechaza movimiento con solo una de las dos columnas de recurrente por chk_movimiento_generado', async () => {
+      const recurrentes = await testClient.$queryRaw<Array<{ id_recurrente: bigint }>>`
+        INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+        VALUES (${idUser}::uuid, 'gasto', 'Cuota club', 25.00, 20202, 'mensual', '2026-10-15', 'activo', '2026-10-14')
+        RETURNING id_recurrente
+      `;
+      const idRec = recurrentes[0].id_recurrente;
+
+      // id_recurrente informado pero fecha_generacion NULL
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
+          VALUES (${idUser}::uuid, 'gasto', 'Cuota club mes', 25.00, 'EUR', 20202, '2026-10-15', ${idRec}, NULL)
+        `,
+      ).rejects.toThrow(/chk_movimiento_generado/);
+
+      // id_recurrente NULL pero fecha_generacion informada
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
+          VALUES (${idUser}::uuid, 'gasto', 'Cuota club mes', 25.00, 'EUR', 20202, '2026-10-15', NULL, '2026-10-15'::date)
+        `,
+      ).rejects.toThrow(/chk_movimiento_generado/);
+    });
+
+    it('T271 (RN-029): un segundo movimiento con el mismo recurrente y fecha de generación falla por uq_movimiento_generado', async () => {
+      const recurrentes = await testClient.$queryRaw<Array<{ id_recurrente: bigint }>>`
+        INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+        VALUES (${idUser}::uuid, 'gasto', 'Streaming', 12.00, 20202, 'mensual', '2026-10-15', 'activo', '2026-10-14')
+        RETURNING id_recurrente
+      `;
+      const idRec = recurrentes[0].id_recurrente;
+
+      // Primer movimiento generado
+      await testClient.$executeRaw`
+        INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
+        VALUES (${idUser}::uuid, 'gasto', 'Streaming octubre', 12.00, 'EUR', 20202, '2026-10-15', ${idRec}, '2026-10-15'::date)
+      `;
+
+      // Segundo movimiento con el mismo id_recurrente y fecha_generacion -> falla por uq_movimiento_generado
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
+          VALUES (${idUser}::uuid, 'gasto', 'Streaming octubre duplicado', 12.00, 'EUR', 20202, '2026-10-15', ${idRec}, '2026-10-15'::date)
+        `,
+      ).rejects.toThrow(/23505/);
+
+      // Mismo recurrente pero diferente fecha_generacion -> permitido
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
+          VALUES (${idUser}::uuid, 'gasto', 'Streaming noviembre', 12.00, 'EUR', 20202, '2026-11-15', ${idRec}, '2026-11-15'::date)
+        `,
+      ).resolves.toBeDefined();
     });
   });
 });
