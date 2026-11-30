@@ -26,6 +26,7 @@ describe('T045 · Renovación de sesión (RF-024, RF-025)', () => {
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   beforeEach(() => {

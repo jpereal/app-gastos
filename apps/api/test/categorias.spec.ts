@@ -52,6 +52,7 @@ describe('T128 · Catálogo de categorías con tipo e icono (RF-071, RF-072, RN-
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   beforeEach(() => {

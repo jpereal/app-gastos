@@ -45,6 +45,7 @@ describe('T049 · Rutas de países y monedas (RF-017) y T153 · Ruta de iconos (
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   beforeEach(() => {

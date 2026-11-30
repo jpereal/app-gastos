@@ -34,6 +34,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   const usuarioDbMock: Usuario = {

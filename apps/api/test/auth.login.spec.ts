@@ -36,6 +36,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   const usuarioDbMock: Usuario = {

@@ -16,6 +16,7 @@ function crearConfigPrueba(jwtAccessTtl = '15m'): ConfiguracionEntorno {
     NODE_ENV: 'test',
     accessTtlMs: parsearDuracionMs(jwtAccessTtl),
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 }
 

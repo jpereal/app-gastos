@@ -31,6 +31,7 @@ describe('T044 · Limitación de intentos (RF-023, RN-002)', () => {
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   const mockIp = '192.168.1.100';

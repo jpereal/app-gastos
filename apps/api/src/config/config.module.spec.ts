@@ -33,6 +33,7 @@ const CONFIG_MOCK: ConfiguracionEntorno = {
   CORS_ORIGIN: 'http://localhost:4200',
   NODE_ENV: 'test',
   PORT: '3000',
+  PROCESO_PROGRAMADO_ACTIVO: true,
   accessTtlMs: 900_000,
   refreshTtlMs: 604_800_000,
 };
@@ -112,5 +113,57 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
     } finally {
       spyValidar.mockRestore();
     }
+  });
+
+  describe('validación de PROCESO_PROGRAMADO_ACTIVO (T273, D-48)', () => {
+    it('es opcional y vale true por defecto cuando no está presente', () => {
+      const config = envModule.validarEntorno({
+        DATABASE_URL: CONFIG_MOCK.DATABASE_URL,
+        DATABASE_URL_UNPOOLED: CONFIG_MOCK.DATABASE_URL_UNPOOLED,
+        JWT_SECRET: CONFIG_MOCK.JWT_SECRET,
+        JWT_ACCESS_TTL: CONFIG_MOCK.JWT_ACCESS_TTL,
+        JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
+        CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
+        NODE_ENV: CONFIG_MOCK.NODE_ENV,
+      });
+
+      expect(config.PROCESO_PROGRAMADO_ACTIVO).toBe(true);
+    });
+
+    it('acepta "true" y "false" de forma estricta', () => {
+      const base = {
+        DATABASE_URL: CONFIG_MOCK.DATABASE_URL,
+        DATABASE_URL_UNPOOLED: CONFIG_MOCK.DATABASE_URL_UNPOOLED,
+        JWT_SECRET: CONFIG_MOCK.JWT_SECRET,
+        JWT_ACCESS_TTL: CONFIG_MOCK.JWT_ACCESS_TTL,
+        JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
+        CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
+        NODE_ENV: CONFIG_MOCK.NODE_ENV,
+      };
+
+      const configTrue = envModule.validarEntorno({ ...base, PROCESO_PROGRAMADO_ACTIVO: 'true' });
+      expect(configTrue.PROCESO_PROGRAMADO_ACTIVO).toBe(true);
+
+      const configFalse = envModule.validarEntorno({ ...base, PROCESO_PROGRAMADO_ACTIVO: 'false' });
+      expect(configFalse.PROCESO_PROGRAMADO_ACTIVO).toBe(false);
+    });
+
+    it.each(['1', '0', 'si', 'no', 'verdadero', 'falsee', '2'])(
+      'rechaza valor no booleano "%s" lanzando error que menciona PROCESO_PROGRAMADO_ACTIVO',
+      (invalido) => {
+        expect(() =>
+          envModule.validarEntorno({
+            DATABASE_URL: CONFIG_MOCK.DATABASE_URL,
+            DATABASE_URL_UNPOOLED: CONFIG_MOCK.DATABASE_URL_UNPOOLED,
+            JWT_SECRET: CONFIG_MOCK.JWT_SECRET,
+            JWT_ACCESS_TTL: CONFIG_MOCK.JWT_ACCESS_TTL,
+            JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
+            CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
+            NODE_ENV: CONFIG_MOCK.NODE_ENV,
+            PROCESO_PROGRAMADO_ACTIVO: invalido,
+          }),
+        ).toThrowError(/PROCESO_PROGRAMADO_ACTIVO/);
+      },
+    );
   });
 });

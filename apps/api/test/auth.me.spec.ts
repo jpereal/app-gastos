@@ -51,6 +51,7 @@ describe('T047 · Estado de sesión (RF-004)', () => {
     NODE_ENV: 'test',
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
+    PROCESO_PROGRAMADO_ACTIVO: false,
   };
 
   beforeEach(() => {

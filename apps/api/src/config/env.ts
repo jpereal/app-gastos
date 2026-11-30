@@ -1,3 +1,6 @@
+export const ZONA_HORARIA_PROCESO = 'Europe/Madrid';
+export const DIAS_MARGEN_SESIONES = 30;
+
 export interface ConfiguracionEntorno {
   DATABASE_URL: string;
   DATABASE_URL_UNPOOLED: string;
@@ -9,6 +12,7 @@ export interface ConfiguracionEntorno {
   CATALOGOS_MAX_AGE?: string;
   PORT?: string;
   TRUST_PROXY?: string;
+  PROCESO_PROGRAMADO_ACTIVO: boolean;
   accessTtlMs: number;
   refreshTtlMs: number;
 }
@@ -94,6 +98,20 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     }
   }
 
+  let procesoProgramadoActivo = true;
+  if (env.PROCESO_PROGRAMADO_ACTIVO !== undefined && env.PROCESO_PROGRAMADO_ACTIVO.trim() !== '') {
+    const val = env.PROCESO_PROGRAMADO_ACTIVO.trim().toLowerCase();
+    if (val === 'true') {
+      procesoProgramadoActivo = true;
+    } else if (val === 'false') {
+      procesoProgramadoActivo = false;
+    } else {
+      throw new Error(
+        `Formato de PROCESO_PROGRAMADO_ACTIVO no válido: "${env.PROCESO_PROGRAMADO_ACTIVO}". Debe ser un valor booleano ("true" o "false")`,
+      );
+    }
+  }
+
   return {
     DATABASE_URL: env.DATABASE_URL!,
     DATABASE_URL_UNPOOLED: env.DATABASE_URL_UNPOOLED!,
@@ -105,6 +123,7 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     CATALOGOS_MAX_AGE: env.CATALOGOS_MAX_AGE,
     PORT: puerto || undefined,
     TRUST_PROXY: env.TRUST_PROXY,
+    PROCESO_PROGRAMADO_ACTIVO: procesoProgramadoActivo,
     accessTtlMs,
     refreshTtlMs,
   };
