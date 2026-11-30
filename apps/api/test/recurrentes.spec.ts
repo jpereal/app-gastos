@@ -467,4 +467,227 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(error51.codigo).toBe('LIMITE_RECURRENTES');
     });
   });
+
+  describe('T276 · Editar, pausar, reanudar y eliminar recurrentes (RF-212, RF-213, RF-214)', () => {
+    let codPublicoTest: string;
+
+    beforeAll(async () => {
+      // Limpiamos los 50 recurrentes creados en la prueba anterior para no saturar el límite
+      await prisma.recurrente.deleteMany({ where: { idUser } });
+
+      // Creamos un recurrente para las pruebas de edición
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Gimnasio',
+          valueRecurrente: '45.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+      const creado = (await res.json()) as Recurrente;
+      codPublicoTest = creado.codPublico;
+    });
+
+    it('PATCH /recurrentes/{codPublico} modifica campos y no cambia tipoMovimiento', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          dscRecurrente: 'Gimnasio Premium',
+          valueRecurrente: '55.50',
+          periodicidad: 'semanal',
+          fechaInicio: '2026-02-01',
+          fechaFin: '2026-12-31',
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const modificado = (await res.json()) as Recurrente;
+      expect(modificado.dscRecurrente).toBe('Gimnasio Premium');
+      expect(modificado.valueRecurrente).toBe('55.50');
+      expect(modificado.periodicidad).toBe('semanal');
+      expect(modificado.fechaInicio).toBe('2026-02-01');
+      expect(modificado.fechaFin).toBe('2026-12-31');
+    });
+
+    it('PATCH /recurrentes/{codPublico} rechaza tipoMovimiento con 400 VALIDACION (RF-212)', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'ingreso',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('VALIDACION');
+    });
+
+    it('PATCH /recurrentes/{codPublico} rechaza fechaFin anterior a fechaInicio con 400 VALIDACION', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          fechaFin: '2025-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('VALIDACION');
+    });
+
+    it('pausar (enPausa: true) y reanudar (enPausa: false) (RF-213)', async () => {
+      // Pausar
+      const resPausar = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+
+      expect(resPausar.status).toBe(200);
+      const enPausa = (await resPausar.json()) as Recurrente;
+      expect(enPausa.enPausa).toBe(true);
+      expect(enPausa.motivoPausa).toBe('persona');
+
+      // Reanudar
+      const resReanudar = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: false }),
+      });
+
+      expect(resReanudar.status).toBe(200);
+      const reanudado = (await resReanudar.json()) as Recurrente;
+      expect(reanudado.enPausa).toBe(false);
+      expect(reanudado.motivoPausa).toBeNull();
+    });
+
+    it('reanudar con categoría desactivada exige categoría activa (RF-213)', async () => {
+      // Creamos una categoría propia para pausar con ella
+      const catPropia = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Gimnasio Exclusivo',
+          nivel: 1,
+          orden: 50,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      // Creamos un recurrente con esa categoría
+      const resCrear = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Cuota gym',
+          valueRecurrente: '30.00',
+          codCategoria: catPropia.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+      const recGym = (await resCrear.json()) as Recurrente;
+
+      // Pausamos el recurrente
+      await fetch(`${baseUrl}/api/recurrentes/${recGym.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+
+      // Desactivamos la categoría en BD
+      await prisma.categoria.update({
+        where: { codCategoria: catPropia.codCategoria },
+        data: { activo: false },
+      });
+
+      // Intentamos reanudar sin enviar nueva categoría: 409 CATEGORIA_DESACTIVADA
+      const resFallo = await fetch(`${baseUrl}/api/recurrentes/${recGym.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: false }),
+      });
+
+      expect(resFallo.status).toBe(409);
+      const errFallo = (await resFallo.json()) as ErrorRespuesta;
+      expect(errFallo.codigo).toBe('CATEGORIA_DESACTIVADA');
+
+      // Reanudamos enviando una categoría activa del sistema (10000): 200 OK
+      const resExito = await fetch(`${baseUrl}/api/recurrentes/${recGym.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          enPausa: false,
+          codCategoria: 10000,
+        }),
+      });
+
+      expect(resExito.status).toBe(200);
+      const reanudadoOk = (await resExito.json()) as Recurrente;
+      expect(reanudadoOk.enPausa).toBe(false);
+      expect(reanudadoOk.codCategoria).toBe(10000);
+    });
+
+    it('un recurrente ajeno responde 404 NO_ENCONTRADO ante PATCH y DELETE (Principio I, RF-097)', async () => {
+      // Intentamos editar el recurrente del usuario con las cookies del usuario ajeno
+      const resPatch = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesAjeno },
+        body: JSON.stringify({ dscRecurrente: 'Hack ajeno' }),
+      });
+      expect(resPatch.status).toBe(404);
+
+      // Intentamos eliminar el recurrente con cookies del usuario ajeno
+      const resDelete = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesAjeno },
+      });
+      expect(resDelete.status).toBe(404);
+    });
+
+    it('DELETE /recurrentes/{codPublico} realiza borrado lógico y no se vuelve a listar ni editar (RF-214, DP-107)', async () => {
+      const resDelete = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+      expect(resDelete.status).toBe(204);
+
+      // En BD sigue existiendo con estado 'eliminado' (DP-107)
+      const recurrenteEnDb = await prisma.recurrente.findFirst({
+        where: { codPublico: codPublicoTest },
+      });
+      expect(recurrenteEnDb).not.toBeNull();
+      expect(recurrenteEnDb!.estado).toBe('eliminado');
+
+      // Ya no aparece en GET /recurrentes
+      const resListar = await fetch(`${baseUrl}/api/recurrentes`, {
+        headers: { Cookie: cookies },
+      });
+      const lista = (await resListar.json()) as Recurrente[];
+      expect(lista.some((r) => r.codPublico === codPublicoTest)).toBe(false);
+
+      // Intentar editar o eliminar de nuevo responde 404 NO_ENCONTRADO
+      const resRePatch = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ dscRecurrente: 'Otro' }),
+      });
+      expect(resRePatch.status).toBe(404);
+
+      const resReDelete = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+      expect(resReDelete.status).toBe(404);
+    });
+  });
 });

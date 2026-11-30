@@ -15,6 +15,18 @@ export interface DatosCrearRecurrenteInterno {
   fechaFin?: string | null;
 }
 
+export interface ParametrosActualizarRecurrente {
+  dscRecurrente?: string;
+  valueRecurrente?: string;
+  codCategoria?: number;
+  periodicidad?: Periodicidad;
+  fechaInicio?: string;
+  fechaFin?: string | null;
+  nuevoEstado?: 'activo' | 'pausado';
+  nuevoMotivoPausa?: 'persona' | null;
+  actualizarGeneradoHastaAyer?: boolean;
+}
+
 interface FilaRecurrenteDb {
   codPublico: string;
   tipoMovimiento: string;
@@ -232,5 +244,86 @@ export class RecurrentesRepository {
 
       return creado;
     });
+  }
+
+  /**
+   * Actualiza los datos de un recurrente (RF-212, RF-213, D-47).
+   */
+  async actualizar(
+    idUser: string,
+    codPublico: string,
+    params: ParametrosActualizarRecurrente,
+  ): Promise<Recurrente | null> {
+    return this.prisma.$transaction(async (tx) => {
+      let ayer: string | null = null;
+      if (params.actualizarGeneradoHastaAyer) {
+        const resAyer = await tx.$queryRaw<{ ayer: string }[]>`
+          SELECT to_char((now() AT TIME ZONE 'Europe/Madrid')::date - 1, 'YYYY-MM-DD') AS ayer
+        `;
+        ayer = resAyer[0]?.ayer;
+      }
+
+      await tx.$executeRaw`
+        UPDATE f_recurrente
+        SET
+          dsc_recurrente = CASE
+            WHEN ${params.dscRecurrente !== undefined} THEN ${params.dscRecurrente ? params.dscRecurrente.trim() : null}
+            ELSE dsc_recurrente
+          END,
+          value_recurrente = CASE
+            WHEN ${params.valueRecurrente !== undefined} THEN ${params.valueRecurrente}::numeric(12,2)
+            ELSE value_recurrente
+          END,
+          cod_categoria = CASE
+            WHEN ${params.codCategoria !== undefined} THEN ${params.codCategoria}
+            ELSE cod_categoria
+          END,
+          periodicidad = CASE
+            WHEN ${params.periodicidad !== undefined} THEN ${params.periodicidad}
+            ELSE periodicidad
+          END,
+          fecha_inicio = CASE
+            WHEN ${params.fechaInicio !== undefined} THEN ${params.fechaInicio}::date
+            ELSE fecha_inicio
+          END,
+          fecha_fin = CASE
+            WHEN ${params.fechaFin !== undefined} THEN ${params.fechaFin ?? null}::date
+            ELSE fecha_fin
+          END,
+          estado = CASE
+            WHEN ${params.nuevoEstado !== undefined} THEN ${params.nuevoEstado}
+            ELSE estado
+          END,
+          motivo_pausa = CASE
+            WHEN ${params.nuevoEstado !== undefined} THEN ${params.nuevoMotivoPausa ?? null}
+            ELSE motivo_pausa
+          END,
+          generado_hasta = CASE
+            WHEN ${params.actualizarGeneradoHastaAyer === true} THEN ${ayer}::date
+            ELSE generado_hasta
+          END,
+          updated_at = now()
+        WHERE id_user = ${idUser}::uuid
+          AND cod_publico = ${codPublico}::uuid
+          AND estado IN ('activo', 'pausado')
+      `;
+
+      return this.buscarPorCodPublico(idUser, codPublico, tx);
+    });
+  }
+
+  /**
+   * Elimina lógicamente un recurrente pasando su estado a 'eliminado' (RF-214, DP-107).
+   * Devuelve true si existía y se marcó como eliminado, false en caso contrario.
+   */
+  async eliminar(idUser: string, codPublico: string): Promise<boolean> {
+    const res = await this.prisma.$executeRaw`
+      UPDATE f_recurrente
+      SET estado = 'eliminado', updated_at = now()
+      WHERE id_user = ${idUser}::uuid
+        AND cod_publico = ${codPublico}::uuid
+        AND estado IN ('activo', 'pausado')
+    `;
+    return res > 0;
   }
 }

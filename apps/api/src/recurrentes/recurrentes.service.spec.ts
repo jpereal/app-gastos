@@ -13,6 +13,8 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
     listar: ReturnType<typeof vi.fn>;
     buscarPorCodPublico: ReturnType<typeof vi.fn>;
     crearConBloqueo: ReturnType<typeof vi.fn>;
+    actualizar: ReturnType<typeof vi.fn>;
+    eliminar: ReturnType<typeof vi.fn>;
   };
   let mockCatalogosRepo: {
     buscarCategoria: ReturnType<typeof vi.fn>;
@@ -50,6 +52,8 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
       listar: vi.fn(),
       buscarPorCodPublico: vi.fn(),
       crearConBloqueo: vi.fn(),
+      actualizar: vi.fn(),
+      eliminar: vi.fn(),
     };
 
     mockCatalogosRepo = {
@@ -201,6 +205,243 @@ describe('RecurrentesService (T275, RF-209, RF-210, RF-211, RN-030)', () => {
       );
 
       expect(mockRecurrentesRepo.crearConBloqueo).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('actualizar (T276, RF-212, RF-213)', () => {
+    const codPublico = '44444444-4444-4444-4444-444444444444';
+
+    it('rechaza modificación si viene tipoMovimiento en el body con 400 VALIDACION', async () => {
+      await expect(
+        service.actualizar(idUser, codPublico, {
+          tipoMovimiento: 'ingreso',
+        } as unknown as Record<string, unknown>),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'VALIDACION',
+          'El tipo de movimiento no se puede modificar',
+          HttpStatus.BAD_REQUEST,
+        ),
+      );
+    });
+
+    it('rechaza body vacío con 400 VALIDACION', async () => {
+      await expect(service.actualizar(idUser, codPublico, {})).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'VALIDACION',
+          'Debe indicar al menos un campo para actualizar',
+          HttpStatus.BAD_REQUEST,
+        ),
+      );
+    });
+
+    it('devuelve 404 NO_ENCONTRADO si el recurrente no existe o está terminado/eliminado', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue(null);
+
+      await expect(
+        service.actualizar(idUser, codPublico, { dscRecurrente: 'Nuevo nombre' }),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'NO_ENCONTRADO',
+          'El recurso solicitado no existe',
+          HttpStatus.NOT_FOUND,
+        ),
+      );
+    });
+
+    it('rechaza descripción vacía con 400 VALIDACION', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue(recurrenteEjemplo);
+
+      await expect(
+        service.actualizar(idUser, codPublico, { dscRecurrente: '   ' }),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'VALIDACION',
+          'La descripción del recurrente no puede estar vacía',
+          HttpStatus.BAD_REQUEST,
+        ),
+      );
+    });
+
+    it('rechaza importe menor o igual a cero con 400 VALIDACION', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue(recurrenteEjemplo);
+
+      await expect(
+        service.actualizar(idUser, codPublico, { valueRecurrente: '0.00' }),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'VALIDACION',
+          'El importe debe ser estrictamente mayor que cero',
+          HttpStatus.BAD_REQUEST,
+        ),
+      );
+    });
+
+    it('rechaza fechaFin anterior a fechaInicio con 400 VALIDACION', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue({
+        ...recurrenteEjemplo,
+        fechaInicio: '2026-05-01',
+      });
+
+      await expect(
+        service.actualizar(idUser, codPublico, { fechaFin: '2026-04-30' }),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'VALIDACION',
+          'La fecha de fin no puede ser anterior a la fecha de inicio',
+          HttpStatus.BAD_REQUEST,
+        ),
+      );
+    });
+
+    it('devuelve el recurrente sin cambios y sin escribir si los valores coinciden con los almacenados', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue(recurrenteEjemplo);
+
+      const resultado = await service.actualizar(idUser, codPublico, {
+        dscRecurrente: recurrenteEjemplo.dscRecurrente,
+        valueRecurrente: recurrenteEjemplo.valueRecurrente,
+      });
+
+      expect(resultado).toBe(recurrenteEjemplo);
+      expect(mockRecurrentesRepo.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('pausar (enPausa: true): pasa a estado pausado y motivo_pausa persona', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: false,
+      });
+      mockRecurrentesRepo.actualizar.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: true,
+        motivoPausa: 'persona',
+      });
+
+      const res = await service.actualizar(idUser, codPublico, { enPausa: true });
+
+      expect(mockRecurrentesRepo.actualizar).toHaveBeenCalledWith(idUser, codPublico, {
+        dscRecurrente: undefined,
+        valueRecurrente: undefined,
+        codCategoria: undefined,
+        periodicidad: undefined,
+        fechaInicio: undefined,
+        fechaFin: undefined,
+        nuevoEstado: 'pausado',
+        nuevoMotivoPausa: 'persona',
+        actualizarGeneradoHastaAyer: false,
+      });
+      expect(res.enPausa).toBe(true);
+    });
+
+    it('reanudar (enPausa: false) con categoría activa: pasa a estado activo, motivoPausa null y actualiza generadoHasta', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: true,
+        motivoPausa: 'persona',
+        categoria: { ...recurrenteEjemplo.categoria, activa: true },
+      });
+      mockRecurrentesRepo.actualizar.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: false,
+        motivoPausa: null,
+      });
+
+      const res = await service.actualizar(idUser, codPublico, { enPausa: false });
+
+      expect(mockRecurrentesRepo.actualizar).toHaveBeenCalledWith(idUser, codPublico, {
+        dscRecurrente: undefined,
+        valueRecurrente: undefined,
+        codCategoria: undefined,
+        periodicidad: undefined,
+        fechaInicio: undefined,
+        fechaFin: undefined,
+        nuevoEstado: 'activo',
+        nuevoMotivoPausa: null,
+        actualizarGeneradoHastaAyer: true,
+      });
+      expect(res.enPausa).toBe(false);
+    });
+
+    it('reanudar (enPausa: false) con categoría actual desactivada sin enviar nueva: lanza 409 CATEGORIA_DESACTIVADA', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: true,
+        motivoPausa: 'categoria_desactivada',
+        categoria: { ...recurrenteEjemplo.categoria, activa: false },
+      });
+
+      await expect(
+        service.actualizar(idUser, codPublico, { enPausa: false }),
+      ).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'CATEGORIA_DESACTIVADA',
+          'La categoría del recurrente está desactivada. Elige otra categoría activa para reanudarlo',
+          HttpStatus.CONFLICT,
+        ),
+      );
+      expect(mockRecurrentesRepo.actualizar).not.toHaveBeenCalled();
+    });
+
+    it('reanudar (enPausa: false) con categoría actual desactivada enviando nueva categoría activa: se reanuda con éxito', async () => {
+      mockRecurrentesRepo.buscarPorCodPublico.mockResolvedValue({
+        ...recurrenteEjemplo,
+        enPausa: true,
+        motivoPausa: 'categoria_desactivada',
+        categoria: { ...recurrenteEjemplo.categoria, activa: false },
+      });
+      mockCatalogosRepo.buscarCategoria.mockResolvedValue({
+        codCategoria: 10000,
+        dscCategoria: 'Hogar',
+        tipoMovimiento: 'gasto',
+        activo: true,
+      });
+      mockRecurrentesRepo.actualizar.mockResolvedValue({
+        ...recurrenteEjemplo,
+        codCategoria: 10000,
+        enPausa: false,
+        motivoPausa: null,
+      });
+
+      const res = await service.actualizar(idUser, codPublico, {
+        enPausa: false,
+        codCategoria: 10000,
+      });
+
+      expect(mockRecurrentesRepo.actualizar).toHaveBeenCalledWith(idUser, codPublico, {
+        dscRecurrente: undefined,
+        valueRecurrente: undefined,
+        codCategoria: 10000,
+        periodicidad: undefined,
+        fechaInicio: undefined,
+        fechaFin: undefined,
+        nuevoEstado: 'activo',
+        nuevoMotivoPausa: null,
+        actualizarGeneradoHastaAyer: true,
+      });
+      expect(res.enPausa).toBe(false);
+    });
+  });
+
+  describe('eliminar (T276, RF-214)', () => {
+    const codPublico = '44444444-4444-4444-4444-444444444444';
+
+    it('elimina lógicamente llamando al repositorio', async () => {
+      mockRecurrentesRepo.eliminar.mockResolvedValue(true);
+
+      await expect(service.eliminar(idUser, codPublico)).resolves.toBeUndefined();
+      expect(mockRecurrentesRepo.eliminar).toHaveBeenCalledWith(idUser, codPublico);
+    });
+
+    it('lanza 404 NO_ENCONTRADO si el recurrente no existía o ya estaba eliminado', async () => {
+      mockRecurrentesRepo.eliminar.mockResolvedValue(false);
+
+      await expect(service.eliminar(idUser, codPublico)).rejects.toThrowError(
+        new ErrorAplicacionException(
+          'NO_ENCONTRADO',
+          'El recurso solicitado no existe',
+          HttpStatus.NOT_FOUND,
+        ),
+      );
     });
   });
 });
