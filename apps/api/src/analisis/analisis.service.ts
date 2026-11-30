@@ -1,9 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { BalancePorPeriodo } from '@gastos/shared';
+import type { BalancePorPeriodo, RepartoPorGrupo } from '@gastos/shared';
 import { AuthRepository } from '../auth/auth.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { AnalisisRepository } from './analisis.repository';
 import type { BalanceConsultaDto } from './dto/balance-consulta.dto';
+import type { GruposConsultaDto } from './dto/grupos-consulta.dto';
 
 /**
  * Servicio del dominio de análisis (RF-192, RF-201 a RF-206, D-46).
@@ -99,6 +100,59 @@ export class AnalisisService {
       agrupar: consulta.agrupar,
       acumulado,
       periodos,
+    };
+  }
+
+  /**
+   * Obtiene el reparto por grupo de un tipo de movimiento en una ventana (RF-192, RF-202, RF-203, RN-027, D-46).
+   */
+  async grupos(idUser: string, consulta: GruposConsultaDto): Promise<RepartoPorGrupo> {
+    if (consulta.desde > consulta.hasta) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha inicial no puede ser posterior a la fecha final',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const [dAnio, dMes, dDia] = consulta.desde.split('-').map(Number);
+    const [hAnio, hMes, hDia] = consulta.hasta.split('-').map(Number);
+    const msPorDia = 86400000;
+    const numDias =
+      Math.round((Date.UTC(hAnio, hMes - 1, hDia) - Date.UTC(dAnio, dMes - 1, dDia)) / msPorDia) + 1;
+
+    if (numDias > 731) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'El rango de fechas no puede superar 731 días',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Usuario no autenticado o no encontrado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const principales = consulta.principales ?? 6;
+    const resultado = await this.analisisRepository.obtenerReparto(
+      idUser,
+      consulta.tipo,
+      consulta.desde,
+      consulta.hasta,
+      principales,
+    );
+
+    return {
+      codMoneda: usuario.codMoneda,
+      tipoMovimiento: consulta.tipo,
+      total: resultado.total,
+      grupos: resultado.grupos,
+      resto: resultado.resto,
     };
   }
 }

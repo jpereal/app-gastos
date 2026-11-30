@@ -25,7 +25,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { BalancePorPeriodo, ErrorRespuesta } from '@gastos/shared';
+import type { BalancePorPeriodo, ErrorRespuesta, RepartoPorGrupo } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -332,5 +332,292 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       `${baseUrl}/analisis/balance?desde=2026-01-01&hasta=2026-01-31&agrupar=mes`,
     );
     expect(res.status).toBe(401);
+  });
+
+  describe('T282 · Reparto por grupo (RF-192, RF-202, RF-203, RN-025, RN-027)', () => {
+    let catPropiaNivel1: number;
+    let catDesactivada: number;
+
+    beforeAll(async () => {
+      // Crear un grupo propio para Usuario A
+      const prop = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserA,
+          nivel: 1,
+          dscCategoria: 'Mi Grupo Propio',
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+      catPropiaNivel1 = prop.codCategoria;
+
+      // Crear una categoría desactivada para Usuario A
+      const desact = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserA,
+          nivel: 2,
+          codPadre: 10000, // Cuelga de Hogar
+          dscCategoria: 'Subcat Desactivada',
+          activo: false,
+        },
+      });
+      catDesactivada = desact.codCategoria;
+    });
+
+    afterAll(async () => {
+      if (catDesactivada) {
+        await prisma.categoria.delete({ where: { codCategoria: catDesactivada } }).catch(() => {});
+      }
+      if (catPropiaNivel1) {
+        await prisma.categoria.delete({ where: { codCategoria: catPropiaNivel1 } }).catch(() => {});
+      }
+    });
+
+    it('sin movimientos devuelve grupos vacío, resto null y total 0.00', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2020-01-01&hasta=2020-01-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data).toEqual<RepartoPorGrupo>({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '0.00',
+        grupos: [],
+        resto: null,
+      });
+    });
+
+    it('ordena por importe descendente, y en empate por orden de catálogo y nombre', async () => {
+      // Limpiar movimientos de prueba para este caso en fecha 2026-05
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Ocio',
+          valueMovimiento: '50.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-05-01T00:00:00Z'),
+          codCategoria: 30000, // Ocio y cultura, orden 3
+        },
+      });
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Alimentacion',
+          valueMovimiento: '50.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-05-02T00:00:00Z'),
+          codCategoria: 20000, // Alimentación, orden 2
+        },
+      });
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Hogar Mayor',
+          valueMovimiento: '100.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-05-03T00:00:00Z'),
+          codCategoria: 10000, // Hogar, orden 1
+        },
+      });
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-05-01&hasta=2026-05-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.total).toBe('200.00');
+      expect(data.grupos).toHaveLength(3);
+
+      // 1º Hogar: 100.00 (50.00%)
+      expect(data.grupos[0].codCategoria).toBe(10000);
+      expect(data.grupos[0].importe).toBe('100.00');
+      expect(data.grupos[0].porcentaje).toBe('50.00');
+
+      // 2º Alimentación: 50.00 (orden 2 < orden 3)
+      expect(data.grupos[1].codCategoria).toBe(20000);
+      expect(data.grupos[1].importe).toBe('50.00');
+      expect(data.grupos[1].porcentaje).toBe('25.00');
+
+      // 3º Ocio y cultura: 50.00 (orden 3)
+      expect(data.grupos[2].codCategoria).toBe(30000);
+      expect(data.grupos[2].importe).toBe('50.00');
+      expect(data.grupos[2].porcentaje).toBe('25.00');
+    });
+
+    it('incluye grupos propios marcando propia: true', async () => {
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto Propio',
+          valueMovimiento: '75.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-06-01T00:00:00Z'),
+          codCategoria: catPropiaNivel1,
+        },
+      });
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-06-01&hasta=2026-06-30`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.grupos).toHaveLength(1);
+      expect(data.grupos[0].codCategoria).toBe(catPropiaNivel1);
+      expect(data.grupos[0].dscCategoria).toBe('Mi Grupo Propio');
+      expect(data.grupos[0].propia).toBe(true);
+      expect(data.grupos[0].importe).toBe('75.00');
+    });
+
+    it('incluye movimientos clasificados en categorías desactivadas sumando a su grupo', async () => {
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto en Desactivada',
+          valueMovimiento: '40.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-07-01T00:00:00Z'),
+          codCategoria: catDesactivada,
+        },
+      });
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-07-01&hasta=2026-07-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.grupos).toHaveLength(1);
+      // catDesactivada cuelga de 10000 (Hogar)
+      expect(data.grupos[0].codCategoria).toBe(10000);
+      expect(data.grupos[0].dscCategoria).toBe('Hogar');
+      expect(data.grupos[0].importe).toBe('40.00');
+    });
+
+    it('con exactamente 6 grupos devuelve los 6 sin sector resto (resto: null)', async () => {
+      // Usar fecha 2026-08 para aislar el escenario
+      // Insertar movimientos en 6 grupos de sistema distintos: 10000, 20000, 30000, 40000, 50000, 60000
+      const cats6 = [10000, 20000, 30000, 40000, 50000, 60000];
+      for (let i = 0; i < cats6.length; i++) {
+        await prisma.movimiento.create({
+          data: {
+            idUser: idUserA,
+            tipoMovimiento: 'gasto',
+            dscMovimiento: `Gasto grupo ${cats6[i]}`,
+            valueMovimiento: `${(i + 1) * 10}.00`,
+            codMoneda: 'EUR',
+            fechaMovimiento: new Date(`2026-08-0${i + 1}T00:00:00Z`),
+            codCategoria: cats6[i],
+          },
+        });
+      }
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-08-01&hasta=2026-08-31&principales=6`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.grupos).toHaveLength(6);
+      expect(data.resto).toBeNull();
+      // Total = 10 + 20 + 30 + 40 + 50 + 60 = 210.00
+      expect(data.total).toBe('210.00');
+    });
+
+    it('con más de 6 grupos devuelve todos en grupos y el resto sumado con principales=6', async () => {
+      // En la misma ventana 2026-08, añadimos un 7º grupo: 70000 (Cuidado personal) con 5.00
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto grupo 7',
+          valueMovimiento: '5.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-08-07T00:00:00Z'),
+          codCategoria: 70000,
+        },
+      });
+
+      // Añadimos un 8º grupo: 80000 (Salud) con 3.00
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto grupo 8',
+          valueMovimiento: '3.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-08-08T00:00:00Z'),
+          codCategoria: 80000,
+        },
+      });
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-08-01&hasta=2026-08-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.grupos).toHaveLength(8);
+      // Total = 210 + 5 + 3 = 218.00
+      expect(data.total).toBe('218.00');
+
+      // Resto contiene los grupos que van después de los 6 primeros (es decir, grupos 7 y 8)
+      expect(data.resto).not.toBeNull();
+      expect(data.resto!.numeroGrupos).toBe(2);
+      expect(data.resto!.importe).toBe('8.00'); // 5.00 + 3.00
+      // 8 / 218 * 100 = 3.6697 -> 3.67%
+      expect(data.resto!.porcentaje).toBe('3.67');
+
+      // Cada grupo tiene porcentaje con formato exacto
+      for (const g of data.grupos) {
+        expect(g.porcentaje).toMatch(/^\d+\.\d{2}$/);
+        expect(g.importe).toMatch(/^\d+\.\d{2}$/);
+      }
+    });
+
+    it('rechaza si la ventana supera 731 días', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2024-01-01&hasta=2026-01-10`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(400);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('VALIDACION');
+    });
+
+    it('rechaza si desde es posterior a hasta', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-08-31&hasta=2026-08-01`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(400);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('VALIDACION');
+    });
+
+    it('rechaza sin sesión con 401', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-08-01&hasta=2026-08-31`,
+      );
+      expect(res.status).toBe(401);
+    });
   });
 });
