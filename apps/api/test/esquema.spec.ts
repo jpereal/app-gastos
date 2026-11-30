@@ -67,7 +67,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     await rootClient.$disconnect();
   });
 
-  it('debe contener todas las 7 tablas de hechos y dimensiones', async () => {
+  it('debe contener todas las 8 tablas de hechos y dimensiones', async () => {
     const tablas = await testClient.$queryRaw<Array<{ tablename: string }>>`
       SELECT tablename
       FROM pg_tables
@@ -77,6 +77,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
 
     expect(nombres).toContain('f_usuario');
     expect(nombres).toContain('f_movimiento');
+    expect(nombres).toContain('f_recurrente');
     expect(nombres).toContain('refresh_token');
     expect(nombres).toContain('d_pais');
     expect(nombres).toContain('d_moneda');
@@ -142,6 +143,14 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresChecks).toContain('chk_categoria_rango');
     expect(nombresChecks).toContain('chk_categoria_icono');
     expect(nombresChecks).toContain('chk_categoria_nombre');
+    expect(nombresChecks).toContain('chk_recurrente_tipo');
+    expect(nombresChecks).toContain('chk_recurrente_importe');
+    expect(nombresChecks).toContain('chk_recurrente_descripcion');
+    expect(nombresChecks).toContain('chk_recurrente_periodicidad');
+    expect(nombresChecks).toContain('chk_recurrente_fechas');
+    expect(nombresChecks).toContain('chk_recurrente_estado');
+    expect(nombresChecks).toContain('chk_recurrente_motivo');
+    expect(nombresChecks).toContain('chk_recurrente_pausa');
   });
 
   it('debe tener todos los índices únicos y de ordenación requeridos', async () => {
@@ -160,6 +169,9 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresIdx).toContain('uq_movimiento_publico');
     expect(nombresIdx).toContain('idx_movimiento_usuario_orden');
     expect(nombresIdx).toContain('idx_movimiento_busqueda');
+    expect(nombresIdx).toContain('uq_recurrente_publico');
+    expect(nombresIdx).toContain('idx_recurrente_usuario');
+    expect(nombresIdx).toContain('idx_recurrente_vivo');
   });
 
   it('debe tener la función f_unaccent inmutable y los disparadores de auditoría y jerarquía', async () => {
@@ -177,13 +189,15 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       WHERE tgname IN (
         'trg_movimiento_auditoria',
         'trg_usuario_auditoria',
-        'trg_categoria_jerarquia'
+        'trg_categoria_jerarquia',
+        'trg_recurrente_auditoria'
       )
     `;
     const nombresTriggers = triggers.map((t) => t.tgname);
     expect(nombresTriggers).toContain('trg_movimiento_auditoria');
     expect(nombresTriggers).toContain('trg_usuario_auditoria');
     expect(nombresTriggers).toContain('trg_categoria_jerarquia');
+    expect(nombresTriggers).toContain('trg_recurrente_auditoria');
   });
 
   it('debe tener acciones referenciales NO ACTION en todas las claves foráneas hacia catálogos', async () => {
@@ -536,6 +550,99 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
       // Tanto 'Café con leche' como 'Té verde' (20202) y 'Compra semanal' (20100) cuelgan de Alimentación (20000)
       expect(res.length).toBeGreaterThanOrEqual(1);
       expect(res.some((r) => r.dsc_movimiento === 'Compra semanal')).toBe(true);
+    });
+
+    it('T270 (RF-209): rechaza INSERT de recurrente con estado no válido por chk_recurrente_estado', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'mensual', '2026-10-15', 'invalido', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_estado/);
+    });
+
+    it('T270 (RF-209): rechaza INSERT de recurrente con motivo_pausa no válido por chk_recurrente_motivo', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, motivo_pausa, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'mensual', '2026-10-15', 'pausado', 'vacaciones', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_motivo/);
+    });
+
+    it('T270 (RF-209): rechaza recurrente pausado sin motivo o activo con motivo por chk_recurrente_pausa', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, motivo_pausa, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'mensual', '2026-10-15', 'pausado', NULL, '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_pausa/);
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, motivo_pausa, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'mensual', '2026-10-15', 'activo', 'persona', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_pausa/);
+    });
+
+    it('T270 (RF-209): rechaza recurrente con fecha_fin anterior a fecha_inicio por chk_recurrente_fechas', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, fecha_fin, estado, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'mensual', '2026-10-15', '2026-10-14', 'activo', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_fechas/);
+    });
+
+    it('T270 (RF-209): rechaza recurrente con importe cero o negativo por chk_recurrente_importe', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción cero', 0, 20202, 'mensual', '2026-10-15', 'activo', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_importe/);
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción negativa', -5, 20202, 'mensual', '2026-10-15', 'activo', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_importe/);
+    });
+
+    it('T270 (RF-209): rechaza recurrente con periodicidad no válida por chk_recurrente_periodicidad', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+          VALUES (${idUser}::uuid, 'gasto', 'Suscripción', 9.99, 20202, 'anual', '2026-10-15', 'activo', '2026-10-14')
+        `,
+      ).rejects.toThrow(/chk_recurrente_periodicidad/);
+    });
+
+    it('T270 (RF-209): trg_recurrente_auditoria restaura created_at y avanza updated_at en un UPDATE de recurrente', async () => {
+      const recurrentes = await testClient.$queryRaw<Array<{ id_recurrente: bigint }>>`
+        INSERT INTO f_recurrente (id_user, tipo_movimiento, dsc_recurrente, value_recurrente, cod_categoria, periodicidad, fecha_inicio, estado, generado_hasta)
+        VALUES (${idUser}::uuid, 'gasto', 'Gimnasio', 30.00, 20202, 'mensual', '2026-10-15', 'activo', '2026-10-14')
+        RETURNING id_recurrente
+      `;
+      const idRec = recurrentes[0].id_recurrente;
+
+      const [antes] = await testClient.$queryRaw<Array<{ created_at: Date; updated_at: Date }>>`
+        SELECT created_at, updated_at FROM f_recurrente WHERE id_recurrente = ${idRec}
+      `;
+      await new Promise((r) => setTimeout(r, 50));
+      await testClient.$executeRaw`
+        UPDATE f_recurrente
+        SET dsc_recurrente = 'Gimnasio premium', created_at = '2000-01-01'::timestamptz
+        WHERE id_recurrente = ${idRec}
+      `;
+      const [despues] = await testClient.$queryRaw<Array<{ created_at: Date; updated_at: Date; dsc_recurrente: string }>>`
+        SELECT created_at, updated_at, dsc_recurrente FROM f_recurrente WHERE id_recurrente = ${idRec}
+      `;
+      expect(despues.dsc_recurrente).toBe('Gimnasio premium');
+      expect(despues.created_at.getTime()).toBe(antes.created_at.getTime());
+      expect(despues.updated_at.getTime()).toBeGreaterThan(antes.updated_at.getTime());
     });
   });
 });

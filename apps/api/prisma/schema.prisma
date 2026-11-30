@@ -56,6 +56,7 @@ model Categoria {
   usuario     Usuario?     @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
   icono       Icono?       @relation(fields: [codIcono], references: [codIcono], onDelete: NoAction, onUpdate: NoAction)
   movimientos Movimiento[]
+  recurrentes Recurrente[]
 
   @@unique([codCategoria, tipoMovimiento], map: "uq_categoria_tipo")
   @@index([codPadre], map: "idx_categoria_padre")
@@ -78,6 +79,7 @@ model Usuario {
   moneda        Moneda         @relation(fields: [codMoneda], references: [codMoneda], onDelete: NoAction, onUpdate: NoAction)
   categorias    Categoria[]
   movimientos   Movimiento[]
+  recurrentes   Recurrente[]
   refreshTokens RefreshToken[]
 
   @@map("f_usuario")
@@ -119,4 +121,28 @@ model RefreshToken {
   @@index([idUser], map: "idx_refresh_user")
   @@index([idFamilia], map: "idx_refresh_familia")
   @@map("refresh_token")
+}
+
+model Recurrente {
+  idRecurrente    BigInt    @id @default(autoincrement()) @map("id_recurrente")
+  codPublico      String    @unique(map: "uq_recurrente_publico") @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("cod_publico")
+  idUser          String    @db.Uuid @map("id_user")
+  tipoMovimiento  String    @map("tipo_movimiento")
+  dscRecurrente   String    @map("dsc_recurrente")
+  valueRecurrente Decimal   @db.Decimal(12, 2) @map("value_recurrente")
+  codCategoria    Int       @map("cod_categoria")
+  periodicidad    String    @map("periodicidad")
+  fechaInicio     DateTime  @db.Date @map("fecha_inicio")
+  fechaFin        DateTime? @db.Date @map("fecha_fin")
+  estado          String    @default("activo") @map("estado")
+  motivoPausa     String?   @map("motivo_pausa")
+  generadoHasta   DateTime  @db.Date @map("generado_hasta")
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt       DateTime  @default(now()) @db.Timestamptz(6) @map("updated_at")
+
+  usuario   Usuario   @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+  categoria Categoria @relation(fields: [codCategoria, tipoMovimiento], references: [codCategoria, tipoMovimiento], onDelete: NoAction, onUpdate: NoAction, map: "fk_recurrente_categoria_tipo")
+
+  @@index([idUser], map: "idx_recurrente_usuario")
+  @@map("f_recurrente")
 }
