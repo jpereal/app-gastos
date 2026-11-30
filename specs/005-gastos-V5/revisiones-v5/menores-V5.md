@@ -19,3 +19,6 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-10 | T282·H-05 | 2026-11-30 | T281 | `apps/api/src/analisis/analisis.controller.spec.ts:5` | Aviso de lint por un import sin usar en la prueba del controlador | control-T282.md | Pendiente |
 | M-11 | F29·H-02 | 2026-11-30 | T284 | `apps/api/test/refresh.limpieza.spec.ts:137` | La prueba de la limpieza depende del estado global de la base | revision-F29.md | Pendiente |
 | M-12 | F29·H-03 | 2026-11-30 | T281 | commit `5d35ce8` | El commit de corrección de un hallazgo no lleva la nota de revisión | revision-F29.md | Pendiente |
+| M-13 | T287·H-02 | 2026-11-30 | T287 | `apps/web/src/styles.css:277-283` | La etiqueta flotante no lleva la «sombra de menú» y usa valores literales | control-T287.md | Pendiente |
+| M-14 | T287·H-03 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/grafico.component.ts:35-36` y `:49-51` | Elemento con foco dentro de un subárbol `aria-hidden` | control-T287.md | Pendiente |
+| M-15 | T287·H-04 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/grafico.component.ts:152-180` | El teclado hace más de lo que pide §8.6 | control-T287.md | Pendiente |

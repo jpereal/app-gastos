@@ -173,10 +173,12 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
 
 ### 4.1 Gráficos (D-44)
 
-- `Grafico` recibe por señales la configuración ya resuelta. Los componentes de
-  la pantalla principal la construyen desde las respuestas de la API, sin
-  operar con importes: solo convierten a número para la geometría (D-44,
-  revisión de D-24).
+- `Grafico` recibe por señales los datos con los importes como **cadenas de la
+  API**, sin convertir. Los componentes de la pantalla principal le pasan esas
+  cadenas tal como llegan y no operan con importes ni los convierten a número.
+- **Solo `Grafico` convierte a número**, y solo para la geometría de la serie
+  (D-44, revisión de D-24). La etiqueta flotante, la leyenda y la tabla oculta
+  salen de las cadenas, nunca del valor convertido.
 - `@defer (on viewport)` alrededor de la sección «Análisis» y del minigráfico,
   con el marcador de `DESIGN.md` §8.6 como `@placeholder`.
 - La tabla oculta y la leyenda se pintan con Angular, no con ECharts.
