@@ -29,6 +29,23 @@
   --color-destructivo-suave: #FBE7E7;
   --color-velo: rgba(14, 63, 74, 0.42);
 
+  /* Colores de grupo para Análisis por grupo (DESIGN.md §3.3, RF-203, T291) */
+  --color-grupo-1: #008C9E;
+  --color-grupo-2: #D9733F;
+  --color-grupo-3: #70318A;
+  --color-grupo-4: #AC8FF8;
+  --color-grupo-5: #865901;
+  --color-grupo-6: #6566C9;
+  --color-grupo-7: #65B282;
+  --color-grupo-8: #3EAFC7;
+  --color-grupo-9: #668CCC;
+  --color-grupo-10: #B3A90F;
+  --color-grupo-11: #0E5CAF;
+  --color-grupo-12: #87528A;
+  --color-grupo-13: #0FA05C;
+  --color-grupo-14: #C265B0;
+  --color-grupo-resto: #9AA5A8;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --text-display-xl: 52px;
