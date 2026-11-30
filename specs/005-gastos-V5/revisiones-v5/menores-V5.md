@@ -13,3 +13,9 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-04 | F27·H-03 | 2026-11-30 | T273 | `git log:8e1a1a6` | Mensaje del commit de corrección sin el identificador de la tarea ni la nota de revisión de AGENTS.md | verificacion-F27-r1.md | Pendiente |
 | M-05 | T279·H-03 | 2026-11-30 | T279 | `apps/api/src/recurrentes/recurrentes.repository.ts:445` | El contador movimientosGenerados se incrementa aunque ON CONFLICT DO NOTHING descarte la fila | control-T279.md | Pendiente |
 | M-06 | T279·H-04 | 2026-11-30 | T276 | `git log:2607ccc` | Un solo commit de corrección agrupa arreglos de tres tareas distintas bajo el identificador T279 | verificacion-T279-r1.md | Pendiente |
+| M-07 | T282·H-02 | 2026-11-30 | T282 | `apps/api/test/analisis.spec.ts:395` | Falta la prueba de empate en importe y `orden` que se resuelve por nombre | control-T282.md | Pendiente |
+| M-08 | T282·H-03 | 2026-11-30 | T282 | `apps/api/test/analisis.spec.ts:337` | Ninguna prueba de aislamiento entre personas para `/analisis/grupos` | control-T282.md | Pendiente |
+| M-09 | T282·H-04 | 2026-11-30 | T281 | `apps/api/src/analisis/analisis.repository.ts:22` | `formatearImporte` acepta un `number` y lo formatea con `toFixed` | control-T282.md | Pendiente |
+| M-10 | T282·H-05 | 2026-11-30 | T281 | `apps/api/src/analisis/analisis.controller.spec.ts:5` | Aviso de lint por un import sin usar en la prueba del controlador | control-T282.md | Pendiente |
+| M-11 | F29·H-02 | 2026-11-30 | T284 | `apps/api/test/refresh.limpieza.spec.ts:137` | La prueba de la limpieza depende del estado global de la base | revision-F29.md | Pendiente |
+| M-12 | F29·H-03 | 2026-11-30 | T281 | commit `5d35ce8` | El commit de corrección de un hallazgo no lleva la nota de revisión | revision-F29.md | Pendiente |

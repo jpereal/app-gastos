@@ -79,6 +79,29 @@ que toca está aplicada; si no lo está, se anota aquí.
 Las revisiones de la reserva (`"revisor": "reserva"` en `consumo.jsonl`) no
 entran en la comparación: son de otro modelo y no dan coste.
 
+### Medición de la fase 29 (etapa 5 sola), 2026-11-30
+
+Las cuatro revisiones las hizo Claude Opus con esfuerzo medio, sin denegaciones.
+
+| Revisión | Veredicto | Coste | Turnos | Minutos |
+|---|---|---|---|---|
+| Control T282 | CORREGIR (1 antes, 4 menores) | 1,09 USD | 23 | 1,8 |
+| Verificación T282 | APROBADO | 0,42 USD | 9 | 0,5 |
+| Fase 29 | CORREGIR (1 antes, 2 menores) | 1,29 USD | 31 | 2,0 |
+| Verificación F29 | APROBADO | 0,46 USD | 10 | 0,5 |
+| **Total** | | **3,26 USD** | 73 | 4,8 |
+
+- **Revisión de fase:** 1,29 USD y 31 turnos, frente a la media de 3,72 USD y
+  95 turnos de la V4, y de 1,64 USD y 49 turnos de la V3.
+- **Con cautela:** la fase 29 es solo de API, sin navegador ni auditoría de
+  diseño, así que se parece más a la V3 que a la V4. Y es una sola fase. Apunta
+  a que leer menos ahorra, sin poder separarlo del tamaño de la fase.
+- **La calidad no bajó:** el revisor encontró en las dos revisiones un hallazgo
+  para corregir antes de seguir, los dos en pruebas que no probaban lo que
+  decían.
+- **Siguiente comparación:** las fases 30 a 32, de frontend como la V4, ya con
+  la etapa 1.
+
 ## Herramientas
 
 - **web-design-guidelines:** el revisor descarga las reglas en cada cierre de
