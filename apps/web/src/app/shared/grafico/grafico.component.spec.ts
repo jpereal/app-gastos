@@ -4,6 +4,10 @@ import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { provideEchartsCore } from 'ngx-echarts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  construirEtiquetaFlotanteHtml,
+  convertirSeriesAGeometria,
+} from './conversor-geometria';
 import { GraficoComponent } from './grafico.component';
 import { leerTokensGrafico, leerVariableCss } from './tokens-tema';
 
@@ -15,12 +19,14 @@ import { leerTokensGrafico, leerVariableCss } from './tokens-tema';
       [opciones]="opciones"
       [conFoco]="conFoco"
       [totalElementos]="totalElementos"
+      [moneda]="moneda"
       (chartInit)="alInicializar($event)"
       (seleccionCambiada)="alCambiarSeleccion($event)"
     />
   `,
 })
 class ComponentePrueba {
+  // Las pantallas pasan las cadenas de la API tal como llegan (D-44, plan.md §4.1)
   opciones: EChartsCoreOption = {
     xAxis: {
       data: ['T1 2026', 'T2 2026', 'T3 2026'],
@@ -28,17 +34,20 @@ class ComponentePrueba {
     yAxis: {},
     series: [
       {
+        name: 'Ingresos',
         type: 'bar',
-        data: [100, 200, 300],
+        data: ['100.50', '200.00', '300.75'],
       },
       {
+        name: 'Gastos',
         type: 'bar',
-        data: [150, 250, 350],
+        data: ['150.25', '250.00', '350.50'],
       },
     ],
   };
   conFoco = true;
   totalElementos: number | null = null;
+  moneda = 'EUR';
   instanciaRecibida: ECharts | null = null;
   seleccionRecibida: number | null = null;
 
@@ -79,6 +88,80 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
 
     // Comprobar también el helper genérico leerVariableCss
     expect(leerVariableCss('--color-borde')).toBe('#7F8E92');
+  });
+
+  describe('Conversión de importes exclusiva en Grafico (D-44, plan.md §4.1, H-01)', () => {
+    it('convierte cadenas de importe a número únicamente para la geometría y preserva la cadena original', () => {
+      const seriesEntrada = [
+        {
+          name: 'Gastos',
+          type: 'bar',
+          data: ['1234.56', '0.00', '98.50'],
+        },
+        {
+          name: 'Reparto',
+          type: 'pie',
+          data: [
+            { name: 'Alimentación', value: '450.20', porcentaje: '35' },
+            { name: 'Hogar', value: '800.00', porcentaje: '65' },
+          ],
+        },
+      ];
+
+      const res = convertirSeriesAGeometria(seriesEntrada) as Array<Record<string, unknown>>;
+      expect(res).toHaveLength(2);
+
+      // Primera serie (barras): valores convertidos a number para geometría
+      const dataBarras = res[0]!['data'] as Array<Record<string, unknown>>;
+      expect(dataBarras[0]!['value']).toBe(1234.56);
+      expect(dataBarras[0]!['importeOriginal']).toBe('1234.56');
+      expect(dataBarras[1]!['value']).toBe(0);
+      expect(dataBarras[1]!['importeOriginal']).toBe('0.00');
+
+      // Segunda serie (circular): objetos con value convertido a number
+      const dataCircular = res[1]!['data'] as Array<Record<string, unknown>>;
+      expect(dataCircular[0]!['value']).toBe(450.2);
+      expect(dataCircular[0]!['importeOriginal']).toBe('450.20');
+      expect(dataCircular[1]!['value']).toBe(800);
+      expect(dataCircular[1]!['importeOriginal']).toBe('800.00');
+    });
+
+    it('construirEtiquetaFlotanteHtml formatea los importes desde la cadena original y nunca desde number', () => {
+      const tokens = leerTokensGrafico();
+
+      // Formato para balance (array de parámetros con axis tooltip)
+      const paramsBalance = [
+        {
+          axisValueLabel: 'Noviembre 2026',
+          seriesName: 'Ingresos',
+          data: { value: 1250, importeOriginal: '1250.00' },
+        },
+        {
+          axisValueLabel: 'Noviembre 2026',
+          seriesName: 'Gastos',
+          data: { value: 980.5, importeOriginal: '980.50' },
+        },
+      ];
+
+      const htmlBalance = construirEtiquetaFlotanteHtml(paramsBalance, 'EUR', tokens);
+      expect(htmlBalance).toContain('Noviembre 2026');
+      expect(htmlBalance).toContain('1.250,00\u00A0€');
+      expect(htmlBalance).toContain('980,50\u00A0€');
+      expect(htmlBalance).toContain('↙');
+      expect(htmlBalance).toContain('↗');
+
+      // Formato para reparto por grupo (objeto de parámetro con item tooltip)
+      const paramReparto = {
+        name: 'Alimentación',
+        color: '#008C9E',
+        data: { value: 450.2, importeOriginal: '450.20', porcentaje: '35' },
+      };
+
+      const htmlReparto = construirEtiquetaFlotanteHtml(paramReparto, 'EUR', tokens);
+      expect(htmlReparto).toContain('Alimentación');
+      expect(htmlReparto).toContain('450,20\u00A0€');
+      expect(htmlReparto).toContain('35\u00A0%');
+    });
   });
 
   describe('Configuración y accesibilidad', () => {
@@ -145,6 +228,12 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(opcionesResueltas.animation).toBe(false);
       const textStyle = opcionesResueltas['textStyle'] as Record<string, unknown> | undefined;
       expect(textStyle?.['fontFamily']).toBe("'Plus Jakarta Sans', system-ui, sans-serif");
+
+      // Comprobar que las series fueron convertidas a number en opcionesResueltas
+      const seriesRes = opcionesResueltas['series'] as Array<Record<string, unknown>>;
+      const primerDato = (seriesRes[0]!['data'] as Array<Record<string, unknown>>)[0]!;
+      expect(primerDato['value']).toBe(100.5);
+      expect(primerDato['importeOriginal']).toBe('100.50');
     });
 
     it('configura la etiqueta flotante con renderMode html y la clase grafico-tooltip (DESIGN.md §8.6)', () => {
@@ -156,6 +245,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(tooltip['renderMode']).toBe('html');
       expect(tooltip['className']).toBe('grafico-tooltip');
       expect(tooltip['padding']).toEqual([8, 10]);
+      expect(typeof tooltip['formatter']).toBe('function');
     });
   });
 
@@ -177,7 +267,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       fixture.componentRef.setInput('opciones', {
         xAxis: { data: ['Ene', 'Feb', 'Mar', 'Abr'] },
         yAxis: {},
-        series: [{ type: 'bar', data: [10, 20, 30, 40] }],
+        series: [{ type: 'bar', data: ['10.00', '20.00', '30.00', '40.00'] }],
       });
       await fixture.whenStable();
 
@@ -264,8 +354,8 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
         xAxis: { data: ['Ene', 'Feb'] },
         yAxis: {},
         series: [
-          { type: 'bar', data: [10, 20] },
-          { type: 'bar', data: [15, 25] },
+          { type: 'bar', data: ['10.00', '20.00'] },
+          { type: 'bar', data: ['15.00', '25.00'] },
         ],
       });
       await fixture2.whenStable();

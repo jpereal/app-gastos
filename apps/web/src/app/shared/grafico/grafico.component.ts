@@ -10,16 +10,23 @@ import {
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 
+import {
+  construirEtiquetaFlotanteHtml,
+  convertirSeriesAGeometria,
+} from './conversor-geometria';
 import { TokensGrafico, leerTokensGrafico } from './tokens-tema';
 
 /**
- * Envoltorio reutilizable de ngx-echarts según D-44 y DESIGN.md §8.6.
+ * Envoltorio reutilizable de ngx-echarts según D-44, DESIGN.md §8.6 y plan.md §4.1.
  *
  * Características:
+ * - Solo Grafico convierte las cadenas a número, y exclusivamente para la geometría (D-44, revisión D-24).
+ *   Las pantallas pasan las cadenas de la API tal como llegan, sin operar con importes.
  * - Renderizado en SVG (más nítido y accesible en pruebas).
  * - Colores leídos de las variables CSS de DESIGN.md (ninguno en TypeScript).
  * - Tipografía institucional (Plus Jakarta Sans).
  * - animation: false en toda la configuración.
+ * - Etiqueta flotante según §8.6 que formatea los importes a partir de las cadenas originales de la API.
  * - Contenedor con aria-hidden="true" (la accesibilidad la da TablaOculta, RF-205).
  * - Recorrido por teclado con flechas que despacha highlight y showTip.
  * - autoResize activo para cambios de anchura responsive.
@@ -58,6 +65,7 @@ export class GraficoComponent {
   readonly autoResize = input<boolean>(true);
   readonly conFoco = input<boolean>(true);
   readonly totalElementos = input<number | null>(null);
+  readonly moneda = input<string>('EUR');
 
   readonly chartInit = output<ECharts>();
   readonly seleccionCambiada = output<number>();
@@ -76,26 +84,45 @@ export class GraficoComponent {
     const ops = this.opciones();
     const fontFamily = this.tokens.fontSans || undefined;
 
+    // Conversión exclusiva para la geometría (D-44, plan.md §4.1)
+    const seriesConvertidas = convertirSeriesAGeometria(ops['series']);
+
     const tooltipOriginal = ops['tooltip'];
     const tooltipHabilitado = tooltipOriginal !== false;
-    const baseTooltip = tooltipHabilitado
-      ? {
-          renderMode: 'html' as const,
-          className: 'grafico-tooltip',
-          backgroundColor: this.tokens.tarjeta || undefined,
-          borderColor: this.tokens.divisor || undefined,
-          borderWidth: 1,
-          padding: [8, 10],
-          textStyle: {
-            fontFamily,
-            color: this.tokens.tinta || undefined,
-          },
-          ...(typeof tooltipOriginal === 'object' ? tooltipOriginal : {}),
-        }
-      : false;
+
+    let baseTooltip: Record<string, unknown> | false = false;
+    if (tooltipHabilitado) {
+      const tooltipObj =
+        typeof tooltipOriginal === 'object' && tooltipOriginal !== null
+          ? (tooltipOriginal as Record<string, unknown>)
+          : {};
+      const tieneFormatter =
+        typeof tooltipObj['formatter'] === 'function' ||
+        typeof tooltipObj['formatter'] === 'string';
+
+      baseTooltip = {
+        renderMode: 'html' as const,
+        className: 'grafico-tooltip',
+        backgroundColor: this.tokens.tarjeta || undefined,
+        borderColor: this.tokens.divisor || undefined,
+        borderWidth: 1,
+        padding: [8, 10],
+        textStyle: {
+          fontFamily,
+          color: this.tokens.tinta || undefined,
+        },
+        ...tooltipObj,
+        // Si no se aporta un formateador propio, usar el formateador oficial de §8.6 basado en cadenas
+        formatter: tieneFormatter
+          ? tooltipObj['formatter']
+          : (params: unknown) =>
+              construirEtiquetaFlotanteHtml(params, this.moneda(), this.tokens),
+      };
+    }
 
     return {
       ...ops,
+      series: seriesConvertidas as EChartsCoreOption['series'],
       animation: false,
       textStyle: {
         fontFamily,
@@ -126,14 +153,24 @@ export class GraficoComponent {
     const xAxisVal = ops['xAxis'];
     if (xAxisVal) {
       const xAxis = Array.isArray(xAxisVal) ? xAxisVal[0] : xAxisVal;
-      if (xAxis && typeof xAxis === 'object' && 'data' in xAxis && Array.isArray(xAxis['data'])) {
+      if (
+        xAxis &&
+        typeof xAxis === 'object' &&
+        'data' in xAxis &&
+        Array.isArray(xAxis['data'])
+      ) {
         return xAxis['data'].length;
       }
     }
     const seriesVal = ops['series'];
     if (seriesVal && Array.isArray(seriesVal) && seriesVal.length > 0) {
       const firstSeries = seriesVal[0];
-      if (firstSeries && typeof firstSeries === 'object' && 'data' in firstSeries && Array.isArray(firstSeries['data'])) {
+      if (
+        firstSeries &&
+        typeof firstSeries === 'object' &&
+        'data' in firstSeries &&
+        Array.isArray(firstSeries['data'])
+      ) {
         return firstSeries['data'].length;
       }
     }
@@ -191,7 +228,10 @@ export class GraficoComponent {
   }
 
   seleccionarElemento(indice: number): void {
-    if (!this.instanciaEcharts || typeof this.instanciaEcharts.dispatchAction !== 'function') {
+    if (
+      !this.instanciaEcharts ||
+      typeof this.instanciaEcharts.dispatchAction !== 'function'
+    ) {
       return;
     }
     const ops = this.opciones();
