@@ -162,6 +162,33 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(htmlReparto).toContain('450,20\u00A0€');
       expect(htmlReparto).toContain('35\u00A0%');
     });
+
+    it('escapa caracteres especiales de HTML en nombres y títulos de la etiqueta flotante (H-05)', () => {
+      const tokens = leerTokensGrafico();
+
+      const paramConHtml = {
+        name: '<script>alert("xss")</script> & "Ocio"',
+        color: '#008C9E',
+        data: { value: 100, importeOriginal: '100.00', porcentaje: '10' },
+      };
+
+      const html = construirEtiquetaFlotanteHtml(paramConHtml, 'EUR', tokens);
+      expect(html).not.toContain('<script>');
+      expect(html).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; &quot;Ocio&quot;');
+
+      const paramsBalanceConHtml = [
+        {
+          axisValueLabel: '<b>T1 2026</b>',
+          seriesName: '<Ingresos & Extras>',
+          data: { value: 100, importeOriginal: '100.00' },
+        },
+      ];
+
+      const htmlBalance = construirEtiquetaFlotanteHtml(paramsBalanceConHtml, 'EUR', tokens);
+      expect(htmlBalance).not.toContain('<b>');
+      expect(htmlBalance).toContain('&lt;b&gt;T1 2026&lt;/b&gt;');
+      expect(htmlBalance).toContain('&lt;Ingresos &amp; Extras&gt;');
+    });
   });
 
   describe('Configuración y accesibilidad', () => {

@@ -2,6 +2,21 @@ import { ImportePipe } from '../importe.pipe';
 import type { TokensGrafico } from './tokens-tema';
 
 /**
+ * Escapa caracteres especiales de HTML para prevenir inyecciones XSS en etiquetas formateadas (H-05).
+ */
+export function escaparHtml(texto: string): string {
+  if (!texto) {
+    return '';
+  }
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * Resuelve el símbolo visual de una moneda a partir de su código ISO.
  */
 export function resolverSimboloMoneda(moneda: string): string {
@@ -123,15 +138,17 @@ export function construirEtiquetaFlotanteHtml(
       return '';
     }
     const primerParam = params[0] as Record<string, unknown>;
-    const titulo = (primerParam['axisValueLabel'] ?? primerParam['name'] ?? '') as string;
+    const tituloRaw = (primerParam['axisValueLabel'] ?? primerParam['name'] ?? '') as string;
+    const titulo = escaparHtml(tituloRaw);
 
     const filasHtml = params
       .map((p: Record<string, unknown>) => {
         const dataObj = p['data'] as Record<string, unknown> | undefined;
         const importeCadena = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
         const importeFormateado = formatearImporteCadena(String(importeCadena), moneda);
-        const nombreSerie = (p['seriesName'] ?? '') as string;
-        const esIngreso = nombreSerie.toLowerCase().includes('ingreso');
+        const nombreSerieRaw = (p['seriesName'] ?? '') as string;
+        const nombreSerie = escaparHtml(nombreSerieRaw);
+        const esIngreso = nombreSerieRaw.toLowerCase().includes('ingreso');
         const flecha = esIngreso ? '↙' : '↗';
         const colorFlecha = esIngreso
           ? tokens.ingreso || 'var(--color-ingreso)'
@@ -166,7 +183,8 @@ export function construirEtiquetaFlotanteHtml(
   // Caso 2: Objeto individual (gráfico circular de análisis por grupo)
   if (params && typeof params === 'object') {
     const p = params as Record<string, unknown>;
-    const nombre = (p['name'] ?? '') as string;
+    const nombreRaw = (p['name'] ?? '') as string;
+    const nombre = escaparHtml(nombreRaw);
     const dataObj = p['data'] as Record<string, unknown> | undefined;
     const importeCadena = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
     const importeFormateado = formatearImporteCadena(String(importeCadena), moneda);
