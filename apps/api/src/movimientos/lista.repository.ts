@@ -83,7 +83,8 @@ export class ListaRepository {
         v.cod_categoria_n3,
         v.dsc_categoria_n3,
         v.cod_icono_n1,
-        v.activo
+        v.activo,
+        (m.id_recurrente IS NOT NULL) AS generado_por_recurrente
       FROM f_movimiento m
       JOIN v_categoria_plana v ON v.cod_categoria = m.cod_categoria
       WHERE m.id_user = ${idUser}::uuid

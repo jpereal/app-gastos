@@ -35,7 +35,7 @@ export interface Movimiento {
   fechaMovimiento: string;
   codCategoria: number;
   categoria: CategoriaResuelta;
-  generadoPorRecurrente?: boolean;
+  generadoPorRecurrente: boolean;
   createdAt: string;
   updatedAt: string;
 }

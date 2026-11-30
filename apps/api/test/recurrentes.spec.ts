@@ -25,7 +25,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { Recurrente, ErrorRespuesta } from '@gastos/shared';
+import type { Recurrente, Movimiento, ErrorRespuesta } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -101,6 +101,12 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
 
   afterAll(async () => {
     if (idUser) {
+      await prisma.movimiento.deleteMany({
+        where: { idUser: { in: [idUser, idUserAjeno] } },
+      });
+      await prisma.recurrente.deleteMany({
+        where: { idUser: { in: [idUser, idUserAjeno] } },
+      });
       await prisma.usuario.deleteMany({
         where: { idUser: { in: [idUser, idUserAjeno] } },
       });
@@ -688,6 +694,244 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
         headers: { Cookie: cookies },
       });
       expect(resReDelete.status).toBe(404);
+    });
+  });
+
+  describe('T277 · «Repetir» en el alta y movimientos generados (RF-207, RF-208, RN-030)', () => {
+    it('POST /movimientos sin repetir devuelve generadoPorRecurrente: false', async () => {
+      const res = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Compra suelta',
+          valueMovimiento: '15.00',
+          fechaMovimiento: '2026-02-10',
+          codCategoria: 10000,
+        }),
+      });
+
+      expect(res.status).toBe(201);
+      const mov = (await res.json()) as Movimiento;
+      expect(mov.generadoPorRecurrente).toBe(false);
+    });
+
+    it('POST /movimientos con repetir crea recurrente y movimiento enlazado (RF-207, RF-208)', async () => {
+      // Limpiamos los recurrentes para no topar con el límite
+      await prisma.recurrente.deleteMany({ where: { idUser } });
+
+      const res = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Suscripción streaming',
+          valueMovimiento: '12.99',
+          fechaMovimiento: '2026-02-10',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'mensual',
+            fechaFin: '2026-12-31',
+          },
+        }),
+      });
+
+      expect(res.status).toBe(201);
+      const mov = (await res.json()) as Movimiento;
+      expect(mov.generadoPorRecurrente).toBe(true);
+
+      // Verificamos en BD que el recurrente se haya creado con los datos y generado_hasta en ayer
+      const recDb = await prisma.recurrente.findFirst({
+        where: {
+          idUser,
+          dscRecurrente: 'Suscripción streaming',
+        },
+      });
+      expect(recDb).not.toBeNull();
+      expect(recDb!.tipoMovimiento).toBe('gasto');
+      expect(recDb!.periodicidad).toBe('mensual');
+      expect(recDb!.codCategoria).toBe(10000);
+      expect(recDb!.estado).toBe('activo');
+
+      // Verificamos en BD que el movimiento tenga el id_recurrente y fecha_generacion
+      const movDb = await prisma.movimiento.findFirst({
+        where: { codPublico: mov.codPublico },
+      });
+      expect(movDb).not.toBeNull();
+      expect(movDb!.idRecurrente).not.toBeNull();
+      expect(movDb!.idRecurrente).toBe(recDb!.idRecurrente);
+      expect(movDb!.fechaGeneracion).not.toBeNull();
+
+      // Comprobamos que GET /movimientos y GET /movimientos/{codPublico} devuelven generadoPorRecurrente: true
+      const resDetalle = await fetch(`${baseUrl}/api/movimientos/${mov.codPublico}`, {
+        headers: { Cookie: cookies },
+      });
+      expect(resDetalle.status).toBe(200);
+      const detalle = (await resDetalle.json()) as Movimiento;
+      expect(detalle.generadoPorRecurrente).toBe(true);
+
+      const resLista = await fetch(`${baseUrl}/api/movimientos`, {
+        headers: { Cookie: cookies },
+      });
+      expect(resLista.status).toBe(200);
+      const lista = (await resLista.json()) as { datos: Movimiento[] };
+      const encontradoEnLista = lista.datos.find((m) => m.codPublico === mov.codPublico);
+      expect(encontradoEnLista).toBeDefined();
+      expect(encontradoEnLista!.generadoPorRecurrente).toBe(true);
+    });
+
+    it('rechaza repetir con fechaFin anterior a fechaMovimiento con 400 VALIDACION (RF-208)', async () => {
+      const res = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Fin anterior',
+          valueMovimiento: '20.00',
+          fechaMovimiento: '2026-05-15',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'mensual',
+            fechaFin: '2026-05-14',
+          },
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('VALIDACION');
+    });
+
+    it('alcanzado el límite de 50 recurrentes, alta con repetir responde 409 LIMITE_RECURRENTES y no crea nada (RN-030)', async () => {
+      // Limpiamos los movimientos y recurrentes e insertamos 50 directamente
+      await prisma.movimiento.deleteMany({ where: { idUser } });
+      await prisma.recurrente.deleteMany({ where: { idUser } });
+
+      const recurrentes50 = Array.from({ length: 50 }, (_, i) => ({
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscRecurrente: `Recurrente Masivo ${i + 1}`,
+        valueRecurrente: 10,
+        codCategoria: 10000,
+        periodicidad: 'mensual',
+        fechaInicio: new Date('2026-01-01'),
+        generadoHasta: new Date('2026-01-01'),
+        estado: 'activo',
+      }));
+      await prisma.recurrente.createMany({ data: recurrentes50 });
+
+      const res = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Intento 51 con repetir',
+          valueMovimiento: '25.00',
+          fechaMovimiento: '2026-02-10',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'semanal',
+          },
+        }),
+      });
+
+      expect(res.status).toBe(409);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('LIMITE_RECURRENTES');
+
+      // No debe haberse creado el movimiento en BD
+      const noCreado = await prisma.movimiento.findFirst({
+        where: { idUser, dscMovimiento: 'Intento 51 con repetir' },
+      });
+      expect(noCreado).toBeNull();
+    });
+
+    it('duplicar un movimiento generado produce uno sin recurrente y generadoPorRecurrente: false (RF-207, RF-215)', async () => {
+      // Limpiamos movimientos y recurrentes para poder dar de alta uno con repetir
+      await prisma.movimiento.deleteMany({ where: { idUser } });
+      await prisma.recurrente.deleteMany({ where: { idUser } });
+
+      const resAlta = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Original para duplicar',
+          valueMovimiento: '30.00',
+          fechaMovimiento: '2026-02-10',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'mensual',
+          },
+        }),
+      });
+      const original = (await resAlta.json()) as Movimiento;
+      expect(original.generadoPorRecurrente).toBe(true);
+
+      // Duplicamos el movimiento
+      const resDuplicado = await fetch(`${baseUrl}/api/movimientos/${original.codPublico}/duplicado`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          fechaMovimiento: '2026-02-11',
+        }),
+      });
+
+      expect(resDuplicado.status).toBe(201);
+      const copia = (await resDuplicado.json()) as Movimiento;
+      expect(copia.generadoPorRecurrente).toBe(false);
+
+      // Comprobamos en BD que id_recurrente y fecha_generacion sean null
+      const copiaDb = await prisma.movimiento.findFirst({
+        where: { codPublico: copia.codPublico },
+      });
+      expect(copiaDb!.idRecurrente).toBeNull();
+      expect(copiaDb!.fechaGeneracion).toBeNull();
+    });
+
+    it('modificar un movimiento generado conserva id_recurrente y fecha_generacion intactos (RF-215)', async () => {
+      // Creamos un movimiento generado
+      const resAlta = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Para editar',
+          valueMovimiento: '40.00',
+          fechaMovimiento: '2026-02-10',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'mensual',
+          },
+        }),
+      });
+      const mov = (await resAlta.json()) as Movimiento;
+
+      const movDbAntes = await prisma.movimiento.findFirst({
+        where: { codPublico: mov.codPublico },
+      });
+      const idRecurrenteAntes = movDbAntes!.idRecurrente;
+      const fechaGenAntes = movDbAntes!.fechaGeneracion;
+
+      // Editamos el movimiento
+      const resPatch = await fetch(`${baseUrl}/api/movimientos/${mov.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          dscMovimiento: 'Editado con recurrente',
+          valueMovimiento: '42.00',
+        }),
+      });
+
+      expect(resPatch.status).toBe(200);
+      const modificado = (await resPatch.json()) as Movimiento;
+      expect(modificado.generadoPorRecurrente).toBe(true);
+
+      const movDbDespues = await prisma.movimiento.findFirst({
+        where: { codPublico: mov.codPublico },
+      });
+      expect(movDbDespues!.idRecurrente).toBe(idRecurrenteAntes);
+      expect(movDbDespues!.fechaGeneracion?.toISOString()).toBe(fechaGenAntes?.toISOString());
     });
   });
 });

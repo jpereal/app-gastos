@@ -25,6 +25,8 @@ export interface FilaMovimientoDb {
   dsc_categoria_n3: string | null;
   cod_icono_n1: number;
   activo?: boolean;
+  id_recurrente?: bigint | number | null;
+  generado_por_recurrente?: boolean;
 }
 
 /**
@@ -61,6 +63,10 @@ export function mapearFilaAMovimiento(fila: FilaMovimientoDb): Movimiento {
       codIcono: fila.cod_icono_n1 ?? 1,
       activa: fila.activo ?? true,
     },
+    generadoPorRecurrente:
+      fila.generado_por_recurrente !== undefined
+        ? Boolean(fila.generado_por_recurrente)
+        : fila.id_recurrente !== null && fila.id_recurrente !== undefined,
     createdAt: fila.created_at instanceof Date ? fila.created_at.toISOString() : String(fila.created_at),
     updatedAt: fila.updated_at instanceof Date ? fila.updated_at.toISOString() : String(fila.updated_at),
   };

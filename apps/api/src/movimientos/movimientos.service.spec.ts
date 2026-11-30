@@ -226,6 +226,78 @@ describe('MovimientosService', () => {
       expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
     });
 
+    it('rechaza repetir con fechaFin anterior a fechaMovimiento con 400 VALIDACION (RF-208)', async () => {
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Alquiler',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+
+      await expect(
+        service.crear(idUsuario, {
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Alquiler',
+          valueMovimiento: '800.00',
+          fechaMovimiento: '2026-05-10',
+          codCategoria: 10,
+          repetir: {
+            periodicidad: 'mensual',
+            fechaFin: '2026-05-09',
+          },
+        }),
+      ).rejects.toMatchObject({
+        response: {
+          codigo: 'VALIDACION',
+          mensaje: 'La fecha de fin no puede ser anterior a la fecha del movimiento',
+        },
+      });
+
+      expect(movimientosRepoMock.crear).not.toHaveBeenCalled();
+    });
+
+    it('acepta repetir válido y delega en el repositorio con repetir (RF-208)', async () => {
+      catalogosRepoMock.buscarCategoria.mockResolvedValue({
+        codCategoria: 10,
+        tipoMovimiento: 'gasto',
+        dscCategoria: 'Alquiler',
+        nivel: 1,
+        codPadre: null,
+        orden: 1,
+        activo: true,
+        idUser: null,
+      });
+
+      await service.crear(idUsuario, {
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Alquiler',
+        valueMovimiento: '800.00',
+        fechaMovimiento: '2026-05-10',
+        codCategoria: 10,
+        repetir: {
+          periodicidad: 'mensual',
+          fechaFin: '2026-12-31',
+        },
+      });
+
+      expect(movimientosRepoMock.crear).toHaveBeenCalledWith(idUsuario, {
+        tipoMovimiento: 'gasto',
+        dscMovimiento: 'Alquiler',
+        valueMovimiento: '800.00',
+        codMoneda: 'EUR',
+        fechaMovimiento: '2026-05-10',
+        codCategoria: 10,
+        repetir: {
+          periodicidad: 'mensual',
+          fechaFin: '2026-12-31',
+        },
+      });
+    });
+
     it('rechaza descripción vacía o de solo espacios (RF-070)', async () => {
       await expect(
         service.crear(idUsuario, {

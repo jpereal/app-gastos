@@ -109,6 +109,7 @@ describe('MovimientosRepository', () => {
         codIcono: 1,
         activa: true,
       },
+      generadoPorRecurrente: false,
       createdAt: '2026-10-15T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
     });
@@ -181,6 +182,7 @@ describe('MovimientosRepository', () => {
         codIcono: 2,
         activa: true,
       },
+      generadoPorRecurrente: false,
       createdAt: '2026-10-14T14:30:00.000Z',
       updatedAt: '2026-10-14T14:30:00.000Z',
     });

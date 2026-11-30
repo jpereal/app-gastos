@@ -155,6 +155,17 @@ export class MovimientosService {
       );
     }
 
+    // RF-208: Si viene «repetir», la fecha de fin no puede ser anterior a la fecha del movimiento
+    if (dto.repetir) {
+      if (dto.repetir.fechaFin && dto.repetir.fechaFin < dto.fechaMovimiento) {
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'La fecha de fin no puede ser anterior a la fecha del movimiento',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+    }
+
     return this.movimientosRepository.crear(idUser, {
       tipoMovimiento: dto.tipoMovimiento,
       dscMovimiento: dto.dscMovimiento.trim(),
@@ -162,6 +173,7 @@ export class MovimientosService {
       codMoneda: usuario.codMoneda,
       fechaMovimiento: dto.fechaMovimiento,
       codCategoria: dto.codCategoria,
+      repetir: dto.repetir,
     });
   }
 

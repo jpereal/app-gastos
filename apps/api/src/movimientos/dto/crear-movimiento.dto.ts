@@ -1,11 +1,34 @@
-import { IsIn, IsInt, IsNotEmpty, IsString, Length, Matches } from 'class-validator';
-import type { MovimientoEntrada, TipoMovimiento } from '@gastos/shared';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import type { MovimientoEntrada, Periodicidad, RepetirEntrada, TipoMovimiento } from '@gastos/shared';
 import { IsFechaValida } from '../../common/fecha-validator';
+
+export class RepetirEntradaDto implements RepetirEntrada {
+  @IsNotEmpty({ message: 'La periodicidad es obligatoria al repetir' })
+  @IsIn(['mensual', 'semanal'], { message: 'La periodicidad debe ser mensual o semanal' })
+  periodicidad!: Periodicidad;
+
+  @IsOptional()
+  @ValidateIf((_obj, value) => value !== null)
+  @IsFechaValida({ message: 'La fecha de fin debe tener formato AAAA-MM-DD o ser null' })
+  fechaFin?: string | null;
+}
 
 /**
  * DTO para la petición de alta de movimiento (openapi.yaml, CONVENTIONS.md §6).
  * Valida los tipos y restricciones de entrada sin aceptar campos no permitidos (forbidNonWhitelisted).
  * El tipo de movimiento es obligatorio (RF-070, RN-014, T127).
+ * Admite el campo opcional repetir para crear un recurrente asociado (RF-208).
  */
 export class CrearMovimientoDto implements MovimientoEntrada {
   @IsNotEmpty({ message: 'El tipo de movimiento es obligatorio' })
@@ -29,4 +52,9 @@ export class CrearMovimientoDto implements MovimientoEntrada {
 
   @IsInt({ message: 'El código de categoría debe ser un número entero' })
   codCategoria!: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RepetirEntradaDto)
+  repetir?: RepetirEntradaDto;
 }
