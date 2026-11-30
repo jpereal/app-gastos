@@ -199,10 +199,10 @@ export function construirTooltipBalanceHtml(
   ],
   template: `
     <div class="flex-1 flex flex-col min-h-0 w-full" data-testid="seccion-analisis">
-      <!-- Cabecera de controles de análisis (DESIGN.md §8.6) -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
-        <!-- Selector de gráfico: 260px en escritorio, ancho completo en móvil (§8.6) -->
-        <div class="w-full sm:max-w-65" data-testid="selector-tipo-grafico">
+      <!-- Cabecera de controles de análisis: salta a dos líneas si no cabe (DESIGN.md §8.6) -->
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 shrink-0">
+        <!-- Selector de gráfico: hasta 260px en escritorio, ancho completo en móvil (§8.6) -->
+        <div class="w-full sm:w-65 sm:max-w-65" data-testid="selector-tipo-grafico">
           <app-selector
             [opciones]="opcionesGrafico"
             [valor]="graficoActivo()"
@@ -216,7 +216,7 @@ export function construirTooltipBalanceHtml(
         <div
           role="radiogroup"
           aria-label="Temporalidad"
-          class="flex items-center gap-2 overflow-x-auto shrink-0"
+          class="flex items-center gap-2 flex-wrap"
           data-testid="grupo-temporalidad"
         >
           <app-chip
