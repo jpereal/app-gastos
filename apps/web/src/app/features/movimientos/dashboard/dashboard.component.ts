@@ -166,19 +166,25 @@ function esRutaVentana(url: string): boolean {
                 </div>
 
                 <!-- Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22) -->
-                <div
-                  class="hidden lg:flex items-center justify-center flex-1 min-w-[160px] max-w-[260px] h-[72px]"
-                  data-testid="minigrafico-anio"
-                  aria-hidden="true"
-                >
-                  @if (opcionesMinigrafico(); as opciones) {
-                    <app-grafico
-                      [opciones]="opciones"
-                      [conFoco]="false"
-                      class="w-full h-full"
-                    />
-                  }
-                </div>
+                @if (vistaService.esEscritorio()) {
+                  <div
+                    class="hidden lg:flex items-center justify-center flex-1 min-w-[160px] max-w-[260px] h-[72px]"
+                    data-testid="minigrafico-anio"
+                    aria-hidden="true"
+                  >
+                    @defer (on viewport) {
+                      @if (opcionesMinigrafico(); as opciones) {
+                        <app-grafico
+                          [opciones]="opciones"
+                          [conFoco]="false"
+                          class="w-full h-full"
+                        />
+                      }
+                    } @placeholder {
+                      <div class="w-full h-full" aria-hidden="true"></div>
+                    }
+                  </div>
+                }
 
                 <!-- Divisor vertical en escritorio para el ranking (DESIGN.md §8.2, §8.3) -->
                 <div class="hidden lg:block w-px bg-divisor self-stretch"></div>

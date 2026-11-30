@@ -159,8 +159,9 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
     eliminarCuenta: vi.fn().mockReturnValue(of(undefined)),
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
+      imports: [DashboardComponent],
       providers: [
         provideRouter([]),
         { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
@@ -173,6 +174,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         { provide: PerfilService, useValue: perfilServiceMock },
       ],
     });
+    await TestBed.compileComponents();
   });
 
   afterEach(() => {

@@ -233,6 +233,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
   });
 
   it('muestra el módulo de indicadores según DESIGN.md §8.2 con el año arriba y minigráfico en escritorio (T247, T296, RF-036, RF-206)', () => {
+    mockEsEscritorio.set(true);
+    fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const modulo = el.querySelector('section[aria-label="Indicadores de movimientos"]');
     expect(modulo).not.toBeNull();
@@ -1046,12 +1048,23 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(dataIngresos[0]['symbol']).toBe('circle');
     });
 
-    it('es decorativo: aria-hidden="true" y no se muestra en móvil (RF-206, RF-134)', () => {
+    it('es decorativo: no se monta en móvil y se condiciona a esEscritorio con aria-hidden="true" (RF-206, D-44, H-03)', async () => {
       const el = fixture.nativeElement as HTMLElement;
+
+      // En móvil (esEscritorio=false), no se crea el contenedor ni app-grafico
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(el.querySelector('[data-testid="minigrafico-anio"]')).toBeNull();
+      expect(el.querySelector('app-grafico')).toBeNull();
+
+      // En escritorio (esEscritorio=true), se monta en DOM con aria-hidden="true"
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
       const minigrafico = el.querySelector('[data-testid="minigrafico-anio"]');
       expect(minigrafico).not.toBeNull();
       expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
-      // Oculto por debajo de 1024px (hidden) y visible en escritorio (lg:flex)
       expect(minigrafico?.classList.contains('hidden')).toBe(true);
       expect(minigrafico?.classList.contains('lg:flex')).toBe(true);
     });
