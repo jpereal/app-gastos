@@ -842,6 +842,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         {
           name: 'Ingresos acumulados',
           type: 'line',
+          silent: true,
           showSymbol: true,
           lineStyle: {
             width: 2,
@@ -854,6 +855,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         {
           name: 'Gastos acumulados',
           type: 'line',
+          silent: true,
           showSymbol: true,
           lineStyle: {
             width: 2,

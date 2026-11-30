@@ -1001,6 +1001,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const serieIngresos = series[0];
       expect(serieIngresos['name']).toBe('Ingresos acumulados');
       expect(serieIngresos['type']).toBe('line');
+      expect(serieIngresos['silent']).toBe(true);
       const lineStyleIngresos = serieIngresos['lineStyle'] as Record<string, unknown>;
       expect(lineStyleIngresos['width']).toBe(2);
       expect(lineStyleIngresos['color']).toBe('var(--color-ingreso)');
@@ -1011,6 +1012,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const serieGastos = series[1];
       expect(serieGastos['name']).toBe('Gastos acumulados');
       expect(serieGastos['type']).toBe('line');
+      expect(serieGastos['silent']).toBe(true);
       const lineStyleGastos = serieGastos['lineStyle'] as Record<string, unknown>;
       expect(lineStyleGastos['width']).toBe(2);
       expect(lineStyleGastos['color']).toBe('var(--color-gasto)');
