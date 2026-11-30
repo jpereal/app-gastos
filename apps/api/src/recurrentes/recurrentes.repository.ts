@@ -418,7 +418,7 @@ export class RecurrentesRepository {
         );
 
         for (const fecha of fechas) {
-          await tx.$executeRaw`
+          const filasInsertadas = await tx.$executeRaw`
             INSERT INTO f_movimiento (
               id_user,
               tipo_movimiento,
@@ -442,7 +442,7 @@ export class RecurrentesRepository {
             )
             ON CONFLICT ("id_recurrente", "fecha_generacion") WHERE "id_recurrente" IS NOT NULL DO NOTHING
           `;
-          movimientosGenerados++;
+          movimientosGenerados += filasInsertadas;
         }
       }
 

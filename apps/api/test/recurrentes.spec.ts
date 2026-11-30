@@ -558,6 +558,26 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(error.codigo).toBe('VALIDACION');
     });
 
+    it('PATCH /recurrentes/{codPublico} rechaza fechas no AAAA-MM-DD con 400 VALIDACION (H-02)', async () => {
+      const res1 = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ fechaInicio: '2026-02' }),
+      });
+      expect(res1.status).toBe(400);
+      const err1 = (await res1.json()) as ErrorRespuesta;
+      expect(err1.codigo).toBe('VALIDACION');
+
+      const res2 = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ fechaFin: '2026-02-01T10:00:00Z' }),
+      });
+      expect(res2.status).toBe(400);
+      const err2 = (await res2.json()) as ErrorRespuesta;
+      expect(err2.codigo).toBe('VALIDACION');
+    });
+
     it('pausar (enPausa: true) y reanudar (enPausa: false) (RF-213)', async () => {
       // Pausar
       const resPausar = await fetch(`${baseUrl}/api/recurrentes/${codPublicoTest}`, {
@@ -1072,15 +1092,15 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
       expect(catDb).toBeNull();
 
-      // Los recurrentes terminados y eliminados ahora apuntan a «Otros gastos» (110000)
+      // Los recurrentes terminados y eliminados ahora apuntan a «Otros gastos» (140000)
       const recTDb = await prisma.recurrente.findUnique({
         where: { idRecurrente: recTerminado.idRecurrente },
       });
       const recEDb = await prisma.recurrente.findUnique({
         where: { idRecurrente: recEliminado.idRecurrente },
       });
-      expect(recTDb!.codCategoria).toBe(110000);
-      expect(recEDb!.codCategoria).toBe(110000);
+      expect(recTDb!.codCategoria).toBe(140000);
+      expect(recEDb!.codCategoria).toBe(140000);
     });
 
     it('recategorizar y borrar con uso (RF-167, RF-168): mueve movimientos y todos los recurrentes a la categoría destino', async () => {

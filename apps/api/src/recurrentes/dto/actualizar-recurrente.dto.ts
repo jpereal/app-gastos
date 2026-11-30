@@ -2,7 +2,6 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
-  IsISO8601,
   IsOptional,
   IsString,
   Length,
@@ -10,6 +9,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import type { Periodicidad, RecurrenteActualizacion } from '@gastos/shared';
+import { IsFechaValida } from '../../common/fecha-validator';
 
 const PATRON_IMPORTE = /^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$/;
 
@@ -37,12 +37,14 @@ export class ActualizarRecurrenteDto implements RecurrenteActualizacion {
   periodicidad?: Periodicidad;
 
   @IsOptional()
-  @IsISO8601({ strict: true }, { message: 'La fecha de inicio debe tener formato YYYY-MM-DD' })
+  @IsString({ message: 'La fecha de inicio debe ser una cadena de texto' })
+  @IsFechaValida({ message: 'La fecha de inicio debe ser una fecha válida con formato AAAA-MM-DD' })
   fechaInicio?: string;
 
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null)
-  @IsISO8601({ strict: true }, { message: 'La fecha de fin debe tener formato YYYY-MM-DD o ser null' })
+  @IsString({ message: 'La fecha de fin debe ser una cadena de texto' })
+  @IsFechaValida({ message: 'La fecha de fin debe ser una fecha válida con formato AAAA-MM-DD' })
   fechaFin?: string | null;
 
   @IsOptional()

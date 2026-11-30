@@ -318,7 +318,7 @@ export class CategoriasTransaccional {
    */
   async recategorizarRecurrentesTerminadosYEliminados(
     codigos: number[],
-    codOtrosGastos = 110000,
+    codOtrosGastos = 140000,
     codOtrosIngresos = 580000,
   ): Promise<void> {
     if (codigos.length === 0) return;
