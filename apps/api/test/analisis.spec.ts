@@ -20,12 +20,13 @@ function buscarRaizMonorepo(desde: string): string {
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
+import { Prisma } from '@prisma/client';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { BalancePorPeriodo, ErrorRespuesta, RepartoPorGrupo } from '@gastos/shared';
+import type { BalancePorPeriodo, ErrorRespuesta, RepartoPorGrupo, TipoMovimiento } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -665,5 +666,130 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       );
       expect(res.status).toBe(401);
     });
+  });
+
+  describe('T283 · Coherencia entre balance y reparto con importes conflictivos (CE-013, Principio III)', () => {
+    let idUserC: string;
+    let cookiesC: string;
+
+    const credencialesC = {
+      email: `analisis_c_${timestamp}@ejemplo.com`,
+      password: passwordComun,
+      nombre: 'Usuario Analisis C (CE-013)',
+      codPais: 'ES',
+      codMoneda: 'EUR',
+    };
+
+    beforeAll(async () => {
+      const resRegC = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credencialesC),
+      });
+      expect(resRegC.status).toBe(201);
+      cookiesC = extraerCookies(resRegC);
+      const usuarioC = await prisma.usuario.findFirst({ where: { email: credencialesC.email } });
+      idUserC = usuarioC!.idUser;
+
+      // Movimientos con decimales conflictivos para gastos e ingresos
+      // Gastos: 0.10, 0.20, 0.07, 0.01, 0.29, 19.99, 0.03, 1.40, 2.80, 0.06, 0.14
+      // Ingresos: 0.10, 0.20, 0.30, 0.01, 0.02, 100.07, 50.14, 0.03, 0.03
+      const movimientosPrueba = [
+        // 2026-01-01 (Día 1)
+        { tipo: 'gasto', importe: '0.10', fecha: '2026-01-01', cat: 10000 },
+        { tipo: 'ingreso', importe: '0.10', fecha: '2026-01-01', cat: 500000 },
+        // 2026-01-02 (Día 2)
+        { tipo: 'gasto', importe: '0.20', fecha: '2026-01-02', cat: 20000 },
+        { tipo: 'ingreso', importe: '0.20', fecha: '2026-01-02', cat: 510000 },
+        // 2026-01-03 (Día 3)
+        { tipo: 'gasto', importe: '0.07', fecha: '2026-01-03', cat: 30000 },
+        { tipo: 'ingreso', importe: '0.30', fecha: '2026-01-03', cat: 520000 },
+        // 2026-01-04 (Día 4)
+        { tipo: 'gasto', importe: '0.01', fecha: '2026-01-04', cat: 80000 },
+        { tipo: 'ingreso', importe: '0.01', fecha: '2026-01-04', cat: 500000 },
+        // 2026-01-05 (Día 5)
+        { tipo: 'gasto', importe: '0.29', fecha: '2026-01-05', cat: 60000 },
+        { tipo: 'ingreso', importe: '0.02', fecha: '2026-01-05', cat: 500000 },
+        // Febrero
+        { tipo: 'gasto', importe: '19.99', fecha: '2026-02-10', cat: 10000 },
+        { tipo: 'ingreso', importe: '100.07', fecha: '2026-02-10', cat: 500000 },
+        { tipo: 'gasto', importe: '0.03', fecha: '2026-02-15', cat: 20000 },
+        { tipo: 'ingreso', importe: '50.14', fecha: '2026-02-15', cat: 500000 },
+        // Marzo
+        { tipo: 'gasto', importe: '1.40', fecha: '2026-03-01', cat: 10000 },
+        { tipo: 'ingreso', importe: '0.03', fecha: '2026-03-01', cat: 500000 },
+        { tipo: 'gasto', importe: '2.80', fecha: '2026-03-02', cat: 20000 },
+        { tipo: 'ingreso', importe: '0.03', fecha: '2026-03-02', cat: 500000 },
+        // Abril
+        { tipo: 'gasto', importe: '0.06', fecha: '2026-04-05', cat: 30000 },
+        // Mayo
+        { tipo: 'gasto', importe: '0.14', fecha: '2026-05-20', cat: 80000 },
+      ];
+
+      for (const m of movimientosPrueba) {
+        await prisma.movimiento.create({
+          data: {
+            idUser: idUserC,
+            tipoMovimiento: m.tipo,
+            dscMovimiento: `Mov ${m.tipo} ${m.importe}`,
+            valueMovimiento: m.importe,
+            codMoneda: 'EUR',
+            fechaMovimiento: new Date(`${m.fecha}T00:00:00Z`),
+            codCategoria: m.cat,
+          },
+        });
+      }
+    });
+
+    afterAll(async () => {
+      if (idUserC) {
+        await prisma.movimiento.deleteMany({ where: { idUser: idUserC } });
+        await prisma.usuario.delete({ where: { idUser: idUserC } }).catch(() => {});
+      }
+    });
+
+    const temporalidades: Array<{
+      temporalidad: 'trimestre' | 'mes' | 'dia';
+      desde: string;
+      hasta: string;
+    }> = [
+      { temporalidad: 'dia', desde: '2026-01-01', hasta: '2026-01-05' },
+      { temporalidad: 'mes', desde: '2026-01-01', hasta: '2026-03-31' },
+      { temporalidad: 'trimestre', desde: '2026-01-01', hasta: '2026-06-30' },
+    ];
+
+    const tipos: TipoMovimiento[] = ['gasto', 'ingreso'];
+
+    for (const { temporalidad, desde, hasta } of temporalidades) {
+      for (const tipo of tipos) {
+        it(`coincide al céntimo el total de ${tipo} con la suma de barras del balance en ${temporalidad}`, async () => {
+          const resBalance = await fetch(
+            `${baseUrl}/analisis/balance?desde=${desde}&hasta=${hasta}&agrupar=${temporalidad}`,
+            { headers: { Cookie: cookiesC } },
+          );
+          expect(resBalance.status).toBe(200);
+          const dataBalance = (await resBalance.json()) as BalancePorPeriodo;
+
+          const resReparto = await fetch(
+            `${baseUrl}/analisis/grupos?tipo=${tipo}&desde=${desde}&hasta=${hasta}`,
+            { headers: { Cookie: cookiesC } },
+          );
+          expect(resReparto.status).toBe(200);
+          const dataReparto = (await resReparto.json()) as RepartoPorGrupo;
+
+          // Suma acumulada en Prisma.Decimal sobre los periodos del balance (nunca number)
+          const sumaBalanceDecimal = dataBalance.periodos.reduce(
+            (acum, p) => acum.add(new Prisma.Decimal(tipo === 'gasto' ? p.gastos : p.ingresos)),
+            new Prisma.Decimal('0.00'),
+          );
+
+          const totalRepartoDecimal = new Prisma.Decimal(dataReparto.total);
+
+          // Principio III: exactitud al céntimo comparando Decimal y cadena, nunca number
+          expect(totalRepartoDecimal.equals(sumaBalanceDecimal)).toBe(true);
+          expect(dataReparto.total).toBe(sumaBalanceDecimal.toFixed(2));
+        });
+      }
+    }
   });
 });
