@@ -779,8 +779,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           symbol: 'circle',
           symbolSize: 5,
           itemStyle: {
-            color: 'var(--color-ingreso, #1E6B52)',
-            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            color: 'var(--color-ingreso)',
+            borderColor: 'var(--color-tarjeta)',
             borderWidth: 2,
           },
         };
@@ -800,8 +800,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           symbol: 'circle',
           symbolSize: 5,
           itemStyle: {
-            color: 'var(--color-gasto, #B23A48)',
-            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            color: 'var(--color-gasto)',
+            borderColor: 'var(--color-tarjeta)',
             borderWidth: 2,
           },
         };
@@ -839,7 +839,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           showSymbol: true,
           lineStyle: {
             width: 2,
-            color: 'var(--color-ingreso, #1E6B52)',
+            color: 'var(--color-ingreso)',
             cap: 'round',
             join: 'round',
           },
@@ -851,7 +851,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           showSymbol: true,
           lineStyle: {
             width: 2,
-            color: 'var(--color-gasto, #B23A48)',
+            color: 'var(--color-gasto)',
             cap: 'round',
             join: 'round',
           },

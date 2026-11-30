@@ -86,3 +86,32 @@ export function leerVariableCss(nombre: string, elemento?: HTMLElement): string 
   }
   return valor;
 }
+
+/**
+ * Resuelve de forma recursiva cualquier valor que haga referencia a una variable CSS
+ * (como 'var(--color-ingreso)' o 'var(--color-divisor)') usando los estilos computados del elemento.
+ * De este modo, ECharts recibe el color real resuelto del tema CSS sin que ningún componente
+ * deba escribir colores literales en TypeScript (D-44, línea roja de AGENTS.md).
+ */
+export function resolverVariablesEnObjeto<T>(obj: T, elemento?: HTMLElement): T {
+  if (typeof obj === 'string') {
+    const match = /^var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*[^)]+)?\s*\)$/.exec(obj);
+    if (match) {
+      const varName = match[1];
+      const val = leerVariableCss(varName, elemento);
+      return (val || obj) as unknown as T;
+    }
+    return obj;
+  }
+  if (Array.isArray(obj)) {
+    return obj.map((item) => resolverVariablesEnObjeto(item, elemento)) as unknown as T;
+  }
+  if (obj !== null && typeof obj === 'object') {
+    const res: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      res[k] = resolverVariablesEnObjeto(v, elemento);
+    }
+    return res as unknown as T;
+  }
+  return obj;
+}

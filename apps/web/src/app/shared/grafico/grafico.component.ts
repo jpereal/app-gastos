@@ -14,7 +14,11 @@ import {
   construirEtiquetaFlotanteHtml,
   convertirSeriesAGeometria,
 } from './conversor-geometria';
-import { TokensGrafico, leerTokensGrafico } from './tokens-tema';
+import {
+  TokensGrafico,
+  leerTokensGrafico,
+  resolverVariablesEnObjeto,
+} from './tokens-tema';
 
 /**
  * Envoltorio reutilizable de ngx-echarts según D-44, DESIGN.md §8.6 y plan.md §4.1.
@@ -81,7 +85,8 @@ export class GraficoComponent {
   readonly indiceActual = this.indiceActualSignal.asReadonly();
 
   readonly opcionesResueltas = computed<EChartsCoreOption>(() => {
-    const ops = this.opciones();
+    const opsRaw = this.opciones();
+    const ops = resolverVariablesEnObjeto(opsRaw, this.elementRef.nativeElement);
     const fontFamily = this.tokens.fontSans || undefined;
 
     // Conversión exclusiva para la geometría (D-44, plan.md §4.1)

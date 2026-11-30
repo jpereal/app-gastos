@@ -170,7 +170,8 @@ export function construirEtiquetaFlotanteHtml(
       return '';
     }
     const primerParam = params[0] as Record<string, unknown>;
-    const tituloRaw = (primerParam['axisValueLabel'] ?? primerParam['name'] ?? '') as string;
+    const dataObj0 = primerParam['data'] as Record<string, unknown> | undefined;
+    const tituloRaw = (dataObj0?.['tituloPeriodo'] ?? primerParam['axisValueLabel'] ?? primerParam['name'] ?? '') as string;
     const titulo = escaparHtml(tituloRaw);
 
     const filasHtml = params
@@ -188,11 +189,11 @@ export function construirEtiquetaFlotanteHtml(
 
         return `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
-            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--color-texto-2, ${tokens.texto2});">
+            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: ${tokens.texto2 || 'var(--color-texto-2)'};">
               <span style="color: ${colorFlecha};">${flecha}</span>
               <span>${nombreSerie}</span>
             </span>
-            <span style="font-size: 15px; font-weight: 600; color: var(--color-tinta, ${tokens.tinta}); font-variant-numeric: tabular-nums;">
+            <span style="font-size: 15px; font-weight: 600; color: ${tokens.tinta || 'var(--color-tinta)'}; font-variant-numeric: tabular-nums;">
               ${importeFormateado}
             </span>
           </div>
@@ -201,8 +202,8 @@ export function construirEtiquetaFlotanteHtml(
       .join('');
 
     return `
-      <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans, ${tokens.fontSans});">
-        <div style="font-size: 12px; font-weight: 600; color: var(--color-texto-2, ${tokens.texto2}); line-height: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 6px; font-family: ${tokens.fontSans || 'var(--font-sans)'};">
+        <div style="font-size: 12px; font-weight: 600; color: ${tokens.texto2 || 'var(--color-texto-2)'}; line-height: 16px;">
           ${titulo}
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
@@ -223,21 +224,21 @@ export function construirEtiquetaFlotanteHtml(
     const porcentajeRaw = dataObj?.['porcentaje'];
     const porcentajeTexto =
       typeof porcentajeRaw === 'string' ? formatearPorcentaje(porcentajeRaw) : '';
-    const color = (p['color'] ?? tokens.tinta) as string;
+    const color = (p['color'] ?? tokens.tinta ?? 'var(--color-tinta)') as string;
 
     return `
-      <div style="display: flex; flex-direction: column; gap: 4px; font-family: var(--font-sans, ${tokens.fontSans});">
+      <div style="display: flex; flex-direction: column; gap: 4px; font-family: ${tokens.fontSans || 'var(--font-sans)'};">
         <div style="display: flex; align-items: center; gap: 6px;">
           <span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background-color: ${color}; flex-shrink: 0;"></span>
-          <span style="font-size: 13px; font-weight: 600; color: var(--color-tinta, ${tokens.tinta});">${nombre}</span>
+          <span style="font-size: 13px; font-weight: 600; color: ${tokens.tinta || 'var(--color-tinta)'};">${nombre}</span>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-          <span style="font-size: 15px; font-weight: 600; color: var(--color-tinta, ${tokens.tinta}); font-variant-numeric: tabular-nums;">
+          <span style="font-size: 15px; font-weight: 600; color: ${tokens.tinta || 'var(--color-tinta)'}; font-variant-numeric: tabular-nums;">
             ${importeFormateado}
           </span>
           ${
             porcentajeTexto
-              ? `<span style="font-size: 13px; font-weight: 400; color: var(--color-texto-2, ${tokens.texto2});">${porcentajeTexto}</span>`
+              ? `<span style="font-size: 13px; font-weight: 400; color: ${tokens.texto2 || 'var(--color-texto-2)'};">${porcentajeTexto}</span>`
               : ''
           }
         </div>

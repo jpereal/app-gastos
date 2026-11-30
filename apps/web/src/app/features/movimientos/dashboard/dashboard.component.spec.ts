@@ -1001,7 +1001,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(serieIngresos['type']).toBe('line');
       const lineStyleIngresos = serieIngresos['lineStyle'] as Record<string, unknown>;
       expect(lineStyleIngresos['width']).toBe(2);
-      expect(lineStyleIngresos['color']).toBe('var(--color-ingreso, #1E6B52)');
+      expect(lineStyleIngresos['color']).toBe('var(--color-ingreso)');
       expect(lineStyleIngresos['cap']).toBe('round');
       expect(lineStyleIngresos['join']).toBe('round');
 
@@ -1011,7 +1011,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(serieGastos['type']).toBe('line');
       const lineStyleGastos = serieGastos['lineStyle'] as Record<string, unknown>;
       expect(lineStyleGastos['width']).toBe(2);
-      expect(lineStyleGastos['color']).toBe('var(--color-gasto, #B23A48)');
+      expect(lineStyleGastos['color']).toBe('var(--color-gasto)');
 
       // Punto final de 5 px con anillo de 2 px en tarjeta
       const dataIngresos = serieIngresos['data'] as Array<Record<string, unknown>>;
@@ -1023,7 +1023,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(dataIngresos[2]['symbolSize']).toBe(5);
       expect(dataIngresos[2]['symbol']).toBe('circle');
       const itemStyleFinal = dataIngresos[2]['itemStyle'] as Record<string, unknown>;
-      expect(itemStyleFinal['borderColor']).toBe('var(--color-tarjeta, #FFFFFF)');
+      expect(itemStyleFinal['borderColor']).toBe('var(--color-tarjeta)');
       expect(itemStyleFinal['borderWidth']).toBe(2);
     });
 

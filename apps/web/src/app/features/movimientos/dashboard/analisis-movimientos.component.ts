@@ -19,7 +19,6 @@ import {
   TokenColorGrupo,
 } from '../../../shared/colores-grupo';
 import {
-  escaparHtml,
   formatearImporteCadena,
   formatearPorcentaje,
   resolverSimboloMoneda,
@@ -133,53 +132,6 @@ export function obtenerTituloFlotanteBalance(
   const diaNum = parseInt(partes[2] || '1', 10);
   const mesAbrev = MESES_ABREVIADOS[mesNum - 1] || '';
   return `${diaNum} ${mesAbrev} ${anio}`;
-}
-
-/**
- * Construye el contenido HTML de la etiqueta flotante del balance (DESIGN.md §8.6, §11.3).
- */
-export function construirTooltipBalanceHtml(
-  titulo: string,
-  params: unknown[],
-  moneda: string,
-): string {
-  const filas = params
-    .map((pRaw) => {
-      const p = pRaw as Record<string, unknown>;
-      const dataObj = p['data'] as Record<string, unknown> | undefined;
-      const importeStr = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
-      const importeFmt = formatearImporteCadena(String(importeStr), moneda);
-      const nombreSerie = (p['seriesName'] ?? '') as string;
-      const esIngreso = nombreSerie.toLowerCase().includes('ingreso');
-      const flecha = esIngreso ? '↙' : '↗';
-      const colorFlecha = esIngreso
-        ? 'var(--color-ingreso, #1E6B52)'
-        : 'var(--color-gasto, #B23A48)';
-
-      return `
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
-          <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--color-texto-2, #4D5E63);">
-            <span style="color: ${colorFlecha};">${flecha}</span>
-            <span>${escaparHtml(nombreSerie)}</span>
-          </span>
-          <span style="font-size: 15px; font-weight: 600; color: var(--color-tinta, #0E3F4A); font-variant-numeric: tabular-nums;">
-            ${importeFmt}
-          </span>
-        </div>
-      `;
-    })
-    .join('');
-
-  return `
-    <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);">
-      <div style="font-size: 12px; font-weight: 600; color: var(--color-texto-2, #4D5E63); line-height: 16px;">
-        ${escaparHtml(titulo)}
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        ${filas}
-      </div>
-    </div>
-  `;
 }
 
 /**
@@ -586,7 +538,7 @@ export class AnalisisMovimientosComponent {
           label: { show: false },
           labelLine: { show: false },
           itemStyle: {
-            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            borderColor: 'var(--color-tarjeta)',
             borderWidth: 2,
           },
           emphasis: {
@@ -638,11 +590,13 @@ export class AnalisisMovimientosComponent {
     const datosIngresos = periodos.map((p) => ({
       value: p.ingresos,
       importeOriginal: p.ingresos,
+      tituloPeriodo: obtenerTituloFlotanteBalance(p, agrupar),
     }));
 
     const datosGastos = periodos.map((p) => ({
       value: p.gastos,
       importeOriginal: p.gastos,
+      tituloPeriodo: obtenerTituloFlotanteBalance(p, agrupar),
     }));
 
     // Anchura de barra según §8.6
@@ -662,17 +616,6 @@ export class AnalisisMovimientosComponent {
         trigger: 'axis',
         axisPointer: {
           type: 'shadow',
-          shadowStyle: {
-            color: 'rgba(14, 63, 74, 0.06)',
-          },
-        },
-        formatter: (params: unknown) => {
-          if (!Array.isArray(params) || params.length === 0) return '';
-          const primer = params[0] as Record<string, unknown>;
-          const idx = primer['dataIndex'] as number;
-          const p = periodos[idx];
-          const tituloPeriodo = p ? obtenerTituloFlotanteBalance(p, agrupar) : '';
-          return construirTooltipBalanceHtml(tituloPeriodo, params, monedaActual);
         },
       },
       xAxis: {
@@ -681,14 +624,14 @@ export class AnalisisMovimientosComponent {
         axisTick: { show: false },
         axisLine: {
           lineStyle: {
-            color: 'var(--color-divisor, #E4EAEB)',
+            color: 'var(--color-divisor)',
             width: 1,
           },
         },
         axisLabel: {
           interval: 0,
           fontSize: 11,
-          color: 'var(--color-texto-2, #4D5E63)',
+          color: 'var(--color-texto-2)',
           lineHeight: 14,
         },
       },
@@ -697,7 +640,7 @@ export class AnalisisMovimientosComponent {
         splitNumber: 4,
         splitLine: {
           lineStyle: {
-            color: 'var(--color-divisor, #E4EAEB)',
+            color: 'var(--color-divisor)',
             width: 1,
           },
         },
@@ -705,7 +648,7 @@ export class AnalisisMovimientosComponent {
         axisTick: { show: false },
         axisLabel: {
           fontSize: 11,
-          color: 'var(--color-texto-2, #4D5E63)',
+          color: 'var(--color-texto-2)',
           formatter: (val: number) => {
             if (val === 0) return `0 ${resolverSimboloMoneda(monedaActual)}`;
             const entero = Math.round(val).toLocaleString('es-ES');
@@ -721,7 +664,7 @@ export class AnalisisMovimientosComponent {
           barMaxWidth,
           ...(barMinWidth ? { barMinWidth } : {}),
           itemStyle: {
-            color: 'var(--color-ingreso, #1E6B52)',
+            color: 'var(--color-ingreso)',
             borderRadius: [3, 3, 0, 0],
           },
           data: datosIngresos,
@@ -732,7 +675,7 @@ export class AnalisisMovimientosComponent {
           barMaxWidth,
           ...(barMinWidth ? { barMinWidth } : {}),
           itemStyle: {
-            color: 'var(--color-gasto, #B23A48)',
+            color: 'var(--color-gasto)',
             borderRadius: [3, 3, 0, 0],
           },
           data: datosGastos,

@@ -425,7 +425,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(series['clockwise']).toBe(true);
 
       const itemStyle = series['itemStyle'] as Record<string, unknown>;
-      expect(itemStyle['borderColor']).toBe('var(--color-tarjeta, #FFFFFF)');
+      expect(itemStyle['borderColor']).toBe('var(--color-tarjeta)');
       expect(itemStyle['borderWidth']).toBe(2);
 
       const blur = series['blur'] as Record<string, unknown>;
