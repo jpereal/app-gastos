@@ -73,8 +73,8 @@ que toca está aplicada; si no lo está, se anota aquí.
 
 | Fase | Etapa | Estado | Fecha | Nota |
 |---|---|---|---|---|
-| 27 y 28 | 5 · Leer menos, sobre la 2 | **Aplicada** (flujo 0.14.0) | 2026-11-27 | Las skills del revisor leen solo lo necesario. La autocomprobación vuelve a pasar las pruebas de la API: tardará más que en la V4 |
-| 29 a 33 | 1 · Modelo por tipo, sobre la 2 y la 5 | **Aplicada**, con efecto desde la fase 29 (`revisor.porTipo`) | 2026-11-27 | Sonnet 5.5 solo en las verificaciones; fases y controles con Opus. Antes de la sesión 3, compara el coste de las fases 27 y 28 con la V4. Si en la 29 las verificaciones dejan pasar algo, se quita |
+| 27 a 29 | 5 · Leer menos, sobre la 2 | **Aplicada** (flujo 0.14.0) | 2026-11-27 | Las skills del revisor leen solo lo necesario. La 27 y la 28 las revisó la reserva (sesión de Claude caducada y, después, `--forzar-reserva` arrastrado por el constructor): no miden nada. La medida sale solo de la 29. La autocomprobación vuelve a pasar las pruebas de la API: tardará más que en la V4 |
+| 30 a 33 | 1 · Modelo por tipo, sobre la 2 y la 5 | **Aplicada**, con efecto desde la fase 30 (`revisor.porTipo`; retrasada desde la 29 el 2026-11-30) | 2026-11-27 | Sonnet 5.5 solo en las verificaciones; fases y controles con Opus. Antes de la sesión 4, compara el coste de la fase 29 con la V4. Si en la 30 las verificaciones dejan pasar algo, se quita |
 
 Las revisiones de la reserva (`"revisor": "reserva"` en `consumo.jsonl`) no
 entran en la comparación: son de otro modelo y no dan coste.

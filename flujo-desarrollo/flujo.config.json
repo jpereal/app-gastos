@@ -61,7 +61,7 @@
     "modelo": "claude-opus-5-5",
     "esfuerzo": "medium",
     "porTipo": {
-      "verificacion": { "modelo": "claude-sonnet-5-5", "esfuerzo": "medium", "desdeFase": "29" }
+      "verificacion": { "modelo": "claude-sonnet-5-5", "esfuerzo": "medium", "desdeFase": "30" }
     },
     "reserva": {
       "paquete": "@opencode/cli",
