@@ -1,0 +1,104 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { BalancePorPeriodo } from '@gastos/shared';
+import { AuthRepository } from '../auth/auth.repository';
+import { ErrorAplicacionException } from '../common/error.filter';
+import { AnalisisRepository } from './analisis.repository';
+import type { BalanceConsultaDto } from './dto/balance-consulta.dto';
+
+/**
+ * Servicio del dominio de análisis (RF-192, RF-201 a RF-206, D-46).
+ */
+@Injectable()
+export class AnalisisService {
+  constructor(
+    private readonly authRepository: AuthRepository,
+    private readonly analisisRepository: AnalisisRepository,
+  ) {}
+
+  /**
+   * Obtiene la serie de balance por periodo en una ventana (RF-201, RF-206, RN-026).
+   */
+  async balance(idUser: string, consulta: BalanceConsultaDto): Promise<BalancePorPeriodo> {
+    if (consulta.desde > consulta.hasta) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha inicial no puede ser posterior a la fecha final',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const [dAnio, dMes, dDia] = consulta.desde.split('-').map(Number);
+    const [hAnio, hMes, hDia] = consulta.hasta.split('-').map(Number);
+
+    switch (consulta.agrupar) {
+      case 'trimestre': {
+        const dTrimestre = Math.floor((dMes - 1) / 3) + 1;
+        const hTrimestre = Math.floor((hMes - 1) / 3) + 1;
+        const numTrimestres = (hAnio - dAnio) * 4 + (hTrimestre - dTrimestre) + 1;
+        if (numTrimestres > 8) {
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            'El rango de fechas no puede superar 8 trimestres',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+        break;
+      }
+      case 'mes': {
+        const numMeses = (hAnio - dAnio) * 12 + (hMes - dMes) + 1;
+        if (numMeses > 24) {
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            'El rango de fechas no puede superar 24 meses',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+        break;
+      }
+      case 'dia': {
+        const msPorDia = 86400000;
+        const numDias =
+          Math.round((Date.UTC(hAnio, hMes - 1, hDia) - Date.UTC(dAnio, dMes - 1, dDia)) / msPorDia) + 1;
+        if (numDias > 62) {
+          throw new ErrorAplicacionException(
+            'VALIDACION',
+            'El rango de fechas no puede superar 62 días',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+        break;
+      }
+      default:
+        throw new ErrorAplicacionException(
+          'VALIDACION',
+          'El modo de agrupación debe ser trimestre, mes o dia',
+          HttpStatus.BAD_REQUEST,
+        );
+    }
+
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Usuario no autenticado o no encontrado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const acumulado = consulta.acumulado ?? false;
+    const periodos = await this.analisisRepository.obtenerBalance(
+      idUser,
+      consulta.desde,
+      consulta.hasta,
+      consulta.agrupar,
+      acumulado,
+    );
+
+    return {
+      codMoneda: usuario.codMoneda,
+      agrupar: consulta.agrupar,
+      acumulado,
+      periodos,
+    };
+  }
+}
