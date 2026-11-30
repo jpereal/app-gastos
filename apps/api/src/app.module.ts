@@ -1,7 +1,8 @@
 import { DynamicModule, Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 
 import { ConfigModule } from './config/config.module';
-import type { ConfiguracionEntorno } from './config/env';
+import { type ConfiguracionEntorno, validarEntorno } from './config/env';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogosModule } from './catalogos/catalogos.module';
@@ -11,6 +12,7 @@ import { CategoriasModule } from './categorias/categorias.module';
 import { HealthModule } from './health/health.module';
 import { RecurrentesModule } from './recurrentes/recurrentes.module';
 import { AnalisisModule } from './analisis/analisis.module';
+import { ProcesoProgramadoModule } from './proceso-programado/proceso-programado.module';
 
 const MODULOS_DOMINIO = [
   PrismaModule,
@@ -22,6 +24,7 @@ const MODULOS_DOMINIO = [
   HealthModule,
   RecurrentesModule,
   AnalisisModule,
+  ProcesoProgramadoModule,
 ];
 
 @Module({
@@ -31,9 +34,15 @@ const MODULOS_DOMINIO = [
 })
 export class AppModule {
   static forRoot(config?: ConfiguracionEntorno): DynamicModule {
+    const configEntorno = config ?? validarEntorno();
+    const imports = [
+      ConfigModule.forRoot(configEntorno),
+      ...(configEntorno.PROCESO_PROGRAMADO_ACTIVO ? [ScheduleModule.forRoot()] : []),
+    ];
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config)],
+      imports,
     };
   }
 }
+
