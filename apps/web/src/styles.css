@@ -272,6 +272,17 @@
     outline-offset: 2px;
   }
 
+  /* Estilo de la etiqueta flotante de los gráficos (DESIGN.md §8.6, D-44, T287) */
+  .grafico-tooltip {
+    background-color: var(--color-tarjeta) !important;
+    border: 1px solid var(--color-divisor) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 12px rgba(14, 63, 74, 0.12) !important;
+    padding: 8px 10px !important;
+    font-family: var(--font-sans) !important;
+    color: var(--color-tinta) !important;
+  }
+
   /* Utilidades para ventanas modales y hojas (DESIGN.md §8.9, T240) */
   .max-h-ventana {
     max-height: calc(100dvh - 64px);

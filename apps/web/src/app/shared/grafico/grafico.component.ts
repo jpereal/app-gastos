@@ -1,0 +1,222 @@
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import type { ECharts, EChartsCoreOption } from 'echarts/core';
+import { NgxEchartsDirective } from 'ngx-echarts';
+
+import { TokensGrafico, leerTokensGrafico } from './tokens-tema';
+
+/**
+ * Envoltorio reutilizable de ngx-echarts según D-44 y DESIGN.md §8.6.
+ *
+ * Características:
+ * - Renderizado en SVG (más nítido y accesible en pruebas).
+ * - Colores leídos de las variables CSS de DESIGN.md (ninguno en TypeScript).
+ * - Tipografía institucional (Plus Jakarta Sans).
+ * - animation: false en toda la configuración.
+ * - Contenedor con aria-hidden="true" (la accesibilidad la da TablaOculta, RF-205).
+ * - Recorrido por teclado con flechas que despacha highlight y showTip.
+ * - autoResize activo para cambios de anchura responsive.
+ * - Basado íntegramente en señales sin Zone.js.
+ */
+@Component({
+  selector: 'app-grafico',
+  standalone: true,
+  imports: [NgxEchartsDirective],
+  template: `
+    <div
+      class="grafico-contenedor w-full h-full focus:outline-none focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2 rounded-sm"
+      [attr.tabindex]="conFoco() ? 0 : null"
+      aria-hidden="true"
+      (keydown)="manejarTeclado($event)"
+    >
+      <div
+        echarts
+        [options]="opcionesResueltas()"
+        [initOpts]="initOpts"
+        [autoResize]="autoResize()"
+        (chartInit)="alInicializar($event)"
+        class="w-full h-full"
+      ></div>
+    </div>
+  `,
+  host: {
+    class: 'block w-full h-full',
+    '[attr.aria-hidden]': '"true"',
+  },
+})
+export class GraficoComponent {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
+  readonly opciones = input.required<EChartsCoreOption>();
+  readonly autoResize = input<boolean>(true);
+  readonly conFoco = input<boolean>(true);
+  readonly totalElementos = input<number | null>(null);
+
+  readonly chartInit = output<ECharts>();
+  readonly seleccionCambiada = output<number>();
+
+  readonly tokens: TokensGrafico = leerTokensGrafico(this.elementRef.nativeElement);
+
+  readonly initOpts = {
+    renderer: 'svg' as const,
+  };
+
+  private instanciaEcharts: ECharts | null = null;
+  private readonly indiceActualSignal = signal<number | null>(null);
+  readonly indiceActual = this.indiceActualSignal.asReadonly();
+
+  readonly opcionesResueltas = computed<EChartsCoreOption>(() => {
+    const ops = this.opciones();
+    const fontFamily = this.tokens.fontSans || undefined;
+
+    const tooltipOriginal = ops['tooltip'];
+    const tooltipHabilitado = tooltipOriginal !== false;
+    const baseTooltip = tooltipHabilitado
+      ? {
+          renderMode: 'html' as const,
+          className: 'grafico-tooltip',
+          backgroundColor: this.tokens.tarjeta || undefined,
+          borderColor: this.tokens.divisor || undefined,
+          borderWidth: 1,
+          padding: [8, 10],
+          textStyle: {
+            fontFamily,
+            color: this.tokens.tinta || undefined,
+          },
+          ...(typeof tooltipOriginal === 'object' ? tooltipOriginal : {}),
+        }
+      : false;
+
+    return {
+      ...ops,
+      animation: false,
+      textStyle: {
+        fontFamily,
+        ...(ops['textStyle'] ?? {}),
+      },
+      tooltip: baseTooltip,
+    };
+  });
+
+  alInicializar(chart: ECharts): void {
+    this.instanciaEcharts = chart;
+    this.chartInit.emit(chart);
+  }
+
+  obtenerInstancia(): ECharts | null {
+    return this.instanciaEcharts;
+  }
+
+  private obtenerTotal(): number {
+    const totalExplicit = this.totalElementos();
+    if (totalExplicit !== null && totalExplicit >= 0) {
+      return totalExplicit;
+    }
+    const ops = this.opciones();
+    if (!ops) {
+      return 0;
+    }
+    const xAxisVal = ops['xAxis'];
+    if (xAxisVal) {
+      const xAxis = Array.isArray(xAxisVal) ? xAxisVal[0] : xAxisVal;
+      if (xAxis && typeof xAxis === 'object' && 'data' in xAxis && Array.isArray(xAxis['data'])) {
+        return xAxis['data'].length;
+      }
+    }
+    const seriesVal = ops['series'];
+    if (seriesVal && Array.isArray(seriesVal) && seriesVal.length > 0) {
+      const firstSeries = seriesVal[0];
+      if (firstSeries && typeof firstSeries === 'object' && 'data' in firstSeries && Array.isArray(firstSeries['data'])) {
+        return firstSeries['data'].length;
+      }
+    }
+    return 0;
+  }
+
+  manejarTeclado(event: KeyboardEvent): void {
+    if (!this.instanciaEcharts) {
+      return;
+    }
+    const total = this.obtenerTotal();
+    if (total <= 0) {
+      return;
+    }
+
+    const actual = this.indiceActualSignal();
+    let nuevo: number | null = null;
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        event.preventDefault();
+        nuevo = actual === null ? 0 : (actual + 1) % total;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        event.preventDefault();
+        nuevo = actual === null ? total - 1 : (actual - 1 + total) % total;
+        break;
+      case 'Home':
+        event.preventDefault();
+        nuevo = 0;
+        break;
+      case 'End':
+        event.preventDefault();
+        nuevo = total - 1;
+        break;
+      case 'Escape':
+        event.preventDefault();
+        if (actual !== null) {
+          if (typeof this.instanciaEcharts.dispatchAction === 'function') {
+            this.instanciaEcharts.dispatchAction({ type: 'downplay' });
+            this.instanciaEcharts.dispatchAction({ type: 'hideTip' });
+          }
+          this.indiceActualSignal.set(null);
+        }
+        return;
+      default:
+        return;
+    }
+
+    if (nuevo !== null) {
+      this.seleccionarElemento(nuevo);
+    }
+  }
+
+  seleccionarElemento(indice: number): void {
+    if (!this.instanciaEcharts || typeof this.instanciaEcharts.dispatchAction !== 'function') {
+      return;
+    }
+    const ops = this.opciones();
+    const seriesVal = ops['series'];
+    const seriesCount = Array.isArray(seriesVal) ? seriesVal.length : 1;
+
+    this.instanciaEcharts.dispatchAction({
+      type: 'downplay',
+    });
+
+    for (let s = 0; s < seriesCount; s++) {
+      this.instanciaEcharts.dispatchAction({
+        type: 'highlight',
+        seriesIndex: s,
+        dataIndex: indice,
+      });
+    }
+
+    this.instanciaEcharts.dispatchAction({
+      type: 'showTip',
+      seriesIndex: 0,
+      dataIndex: indice,
+    });
+
+    this.indiceActualSignal.set(indice);
+    this.seleccionCambiada.emit(indice);
+  }
+}
