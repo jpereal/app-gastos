@@ -41,19 +41,6 @@ import { AnalisisMovimientosComponent } from './analisis-movimientos.component';
  * Pantalla principal y panel con indicadores de movimientos (T070, T129, T139, T246, RF-030 a RF-036, RF-039, RF-188).
  * Cabecera según DESIGN.md §8.1 con logotipo de Punto Claro, saludo y avatar con menú de la cuenta (§8.15).
  */
-/**
- * Lista estática de grupos con más gasto para la V4 (RF-192, RN-025, DP-85).
- * TEMPORAL V4: Fija e igual para todas las personas en la V4; no refleja movimientos reales.
- * La V5 la sustituye por el cálculo real de los cinco grupos de gasto con mayor importe del año.
- */
-export const GRUPOS_MAS_GASTO_V4: readonly { posicion: number; nombre: string }[] = [
-  { posicion: 1, nombre: 'Hogar' },
-  { posicion: 2, nombre: 'Alimentación' },
-  { posicion: 3, nombre: 'Transporte' },
-  { posicion: 4, nombre: 'Ocio y cultura' },
-  { posicion: 5, nombre: 'Salud' },
-];
-
 function esRutaVentana(url: string): boolean {
   const rutaBase = (url || '').split('?')[0];
   return (
@@ -202,20 +189,26 @@ function esRutaVentana(url: string): boolean {
                   data-testid="ranking-grupos-gasto"
                 >
                   <h2 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h2>
-                  <ol class="flex flex-col gap-1.5">
-                    @for (grupo of gruposMasGasto; track grupo.posicion) {
-                      <li class="flex items-center gap-2.5">
-                        <span
-                          class="size-5.5 rounded-sm flex items-center justify-center text-caption font-bold text-tinta"
-                          [class.bg-melocoton]="grupo.posicion === 1"
-                          [class.bg-melocoton-suave]="grupo.posicion > 1"
-                        >
-                          {{ grupo.posicion }}
-                        </span>
-                        <span class="text-body-md font-medium text-tinta">{{ grupo.nombre }}</span>
-                      </li>
-                    }
-                  </ol>
+                  @if (gruposMasGasto().length > 0) {
+                    <ol class="flex flex-col gap-1.5" data-testid="lista-ranking-grupos">
+                      @for (grupo of gruposMasGasto(); track grupo.posicion) {
+                        <li class="flex items-center gap-2.5">
+                          <span
+                            class="size-5.5 rounded-sm flex items-center justify-center text-caption font-bold text-tinta shrink-0"
+                            [class.bg-melocoton]="grupo.posicion === 1"
+                            [class.bg-melocoton-suave]="grupo.posicion > 1"
+                          >
+                            {{ grupo.posicion }}
+                          </span>
+                          <span class="text-body-md font-medium text-tinta truncate">{{ grupo.nombre }}</span>
+                        </li>
+                      }
+                    </ol>
+                  } @else {
+                    <p class="text-body-sm text-texto-2" data-testid="ranking-sin-gastos">
+                      Aún no hay gastos este año.
+                    </p>
+                  }
                 </div>
               </div>
             </div>
@@ -636,7 +629,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly nombreMes = signal(obtenerNombreMes());
   readonly anioActual = signal(obtenerAnio());
-  readonly gruposMasGasto = GRUPOS_MAS_GASTO_V4;
+  readonly gruposMasGasto = computed(() => {
+    const grupos = this.analisisStore.gruposRanking();
+    return grupos.slice(0, 5).map((g, idx) => ({
+      posicion: idx + 1,
+      nombre: g.dscCategoria,
+      codCategoria: g.codCategoria,
+    }));
+  });
   readonly pestanaMovil = signal<'movimientos' | 'analisis'>('movimientos');
 
   constructor() {

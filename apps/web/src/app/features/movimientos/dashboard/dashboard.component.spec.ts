@@ -30,6 +30,14 @@ const PERFIL_PRUEBA: UsuarioPerfil = {
   fechaRegistro: '2026-10-01T10:00:00.000Z',
 };
 
+const RANKING_MOCK: readonly GrupoReparto[] = [
+  { codCategoria: 10000, dscCategoria: 'Hogar', propia: false, orden: 1, importe: '3500.00', porcentaje: '45.00' },
+  { codCategoria: 20000, dscCategoria: 'Alimentación', propia: false, orden: 2, importe: '1800.00', porcentaje: '23.14' },
+  { codCategoria: 60000, dscCategoria: 'Transporte', propia: false, orden: 6, importe: '950.00', porcentaje: '12.21' },
+  { codCategoria: 30000, dscCategoria: 'Ocio y cultura', propia: false, orden: 3, importe: '600.00', porcentaje: '7.71' },
+  { codCategoria: 80000, dscCategoria: 'Salud', propia: false, orden: 8, importe: '400.00', porcentaje: '5.14' },
+];
+
 describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let component: DashboardComponent;
@@ -103,6 +111,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     mockCategoriaN1.set(null);
     mockCategoriaN2.set(null);
     mockCategoriaN3.set(null);
+    mockGruposRanking.set(RANKING_MOCK);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -1045,6 +1054,72 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       // Oculto por debajo de 1024px (hidden) y visible en escritorio (lg:flex)
       expect(minigrafico?.classList.contains('hidden')).toBe(true);
       expect(minigrafico?.classList.contains('lg:flex')).toBe(true);
+    });
+  });
+
+  describe('«Grupos con más gasto» real (T297, RF-192, RN-025, DESIGN.md §8.3, §11.3)', () => {
+    it('consume los grupos reales de AnalisisStore y los numera del 1 al 5', () => {
+      const grupos = component.gruposMasGasto();
+      expect(grupos.length).toBe(5);
+      expect(grupos[0]).toEqual({ posicion: 1, nombre: 'Hogar', codCategoria: 10000 });
+      expect(grupos[1]).toEqual({ posicion: 2, nombre: 'Alimentación', codCategoria: 20000 });
+      expect(grupos[4]).toEqual({ posicion: 5, nombre: 'Salud', codCategoria: 80000 });
+
+      const el = fixture.nativeElement as HTMLElement;
+      const items = el.querySelectorAll('[data-testid="lista-ranking-grupos"] li');
+      expect(items.length).toBe(5);
+
+      // Primera insignia melocotón, siguientes melocotón-suave
+      expect(items[0].querySelector('span')?.classList.contains('bg-melocoton')).toBe(true);
+      expect(items[1].querySelector('span')?.classList.contains('bg-melocoton-suave')).toBe(true);
+      expect(items[4].querySelector('span')?.classList.contains('bg-melocoton-suave')).toBe(true);
+
+      // Sin importes ni iconos
+      items.forEach((item) => {
+        expect(item.textContent).not.toContain('€');
+        expect(item.querySelector('svg')).toBeNull();
+      });
+    });
+
+    it('con menos de 5 grupos muestra solo los que haya sin filas vacías (DESIGN.md §8.3)', () => {
+      mockGruposRanking.set(RANKING_MOCK.slice(0, 3));
+      fixture.detectChanges();
+
+      expect(component.gruposMasGasto().length).toBe(3);
+
+      const el = fixture.nativeElement as HTMLElement;
+      const items = el.querySelectorAll('[data-testid="lista-ranking-grupos"] li');
+      expect(items.length).toBe(3);
+      expect(items[0].textContent).toContain('Hogar');
+      expect(items[1].textContent).toContain('Alimentación');
+      expect(items[2].textContent).toContain('Transporte');
+    });
+
+    it('sin gastos en el año muestra el texto exacto «Aún no hay gastos este año.» (DESIGN.md §11.3)', () => {
+      mockGruposRanking.set([]);
+      fixture.detectChanges();
+
+      expect(component.gruposMasGasto().length).toBe(0);
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="lista-ranking-grupos"]')).toBeNull();
+
+      const textoSinGastos = el.querySelector('[data-testid="ranking-sin-gastos"]');
+      expect(textoSinGastos).not.toBeNull();
+      expect(textoSinGastos?.textContent?.trim()).toBe('Aún no hay gastos este año.');
+
+      // El título permanece visible
+      expect(el.querySelector('[data-testid="ranking-grupos-gasto"] h2')?.textContent?.trim()).toBe(
+        'Grupos con más gasto',
+      );
+    });
+
+    it('solo se muestra en escritorio (hidden lg:flex, RF-192)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const rankingEl = el.querySelector('[data-testid="ranking-grupos-gasto"]');
+      expect(rankingEl).not.toBeNull();
+      expect(rankingEl?.classList.contains('hidden')).toBe(true);
+      expect(rankingEl?.classList.contains('lg:flex')).toBe(true);
     });
   });
 });
