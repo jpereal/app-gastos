@@ -1,0 +1,236 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import type { Periodicidad, Recurrente, TipoMovimiento } from '@gastos/shared';
+import { LIMITE_RECURRENTES } from '@gastos/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { ErrorAplicacionException } from '../common/error.filter';
+
+export interface DatosCrearRecurrenteInterno {
+  tipoMovimiento: TipoMovimiento;
+  dscRecurrente: string;
+  valueRecurrente: string;
+  codCategoria: number;
+  periodicidad: Periodicidad;
+  fechaInicio: string;
+  fechaFin?: string | null;
+}
+
+interface FilaRecurrenteDb {
+  codPublico: string;
+  tipoMovimiento: string;
+  dscRecurrente: string;
+  valueRecurrente: Prisma.Decimal | string | number;
+  codCategoria: number;
+  periodicidad: string;
+  fechaInicio: string;
+  fechaFin: string | null;
+  estado: string;
+  motivoPausa: string | null;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  codN1: number;
+  dscN1: string;
+  codN2: number | null;
+  dscN2: string | null;
+  codN3: number | null;
+  dscN3: string | null;
+  codIcono: number;
+  categoriaActiva: boolean;
+}
+
+/**
+ * Repositorio de datos para recurrentes (f_recurrente).
+ * CONVENTIONS.md §3, D-21, D-26, RN-030.
+ */
+@Injectable()
+export class RecurrentesRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private mapearFila(fila: FilaRecurrenteDb): Recurrente {
+    const valueRecurrente =
+      typeof fila.valueRecurrente === 'object' && fila.valueRecurrente !== null && 'toFixed' in fila.valueRecurrente
+        ? (fila.valueRecurrente as Prisma.Decimal).toFixed(2)
+        : String(fila.valueRecurrente);
+
+    return {
+      codPublico: String(fila.codPublico),
+      tipoMovimiento: fila.tipoMovimiento as TipoMovimiento,
+      dscRecurrente: fila.dscRecurrente,
+      valueRecurrente,
+      codCategoria: fila.codCategoria,
+      categoria: {
+        codN1: fila.codN1,
+        dscN1: fila.dscN1,
+        codN2: fila.codN2,
+        dscN2: fila.dscN2,
+        codN3: fila.codN3,
+        dscN3: fila.dscN3,
+        codIcono: fila.codIcono,
+        activa: fila.categoriaActiva ?? true,
+      },
+      periodicidad: fila.periodicidad as Periodicidad,
+      fechaInicio: fila.fechaInicio,
+      fechaFin: fila.fechaFin ?? null,
+      enPausa: fila.estado === 'pausado',
+      motivoPausa: fila.motivoPausa as Recurrente['motivoPausa'],
+      createdAt: new Date(fila.createdAt).toISOString(),
+      updatedAt: new Date(fila.updatedAt).toISOString(),
+    };
+  }
+
+  /**
+   * Lista los recurrentes no terminados ni eliminados de una persona (RF-210, RF-216).
+   * Orden: gastos primero, luego ingresos, cada tipo alfabético sin mayúsculas ni acentos (DESIGN.md §8.24).
+   */
+  async listar(idUser: string): Promise<Recurrente[]> {
+    const filas = await this.prisma.$queryRaw<FilaRecurrenteDb[]>`
+      SELECT
+        r.cod_publico AS "codPublico",
+        r.tipo_movimiento AS "tipoMovimiento",
+        r.dsc_recurrente AS "dscRecurrente",
+        r.value_recurrente AS "valueRecurrente",
+        r.cod_categoria AS "codCategoria",
+        r.periodicidad AS "periodicidad",
+        to_char(r.fecha_inicio, 'YYYY-MM-DD') AS "fechaInicio",
+        to_char(r.fecha_fin, 'YYYY-MM-DD') AS "fechaFin",
+        r.estado AS "estado",
+        r.motivo_pausa AS "motivoPausa",
+        r.created_at AS "createdAt",
+        r.updated_at AS "updatedAt",
+        v.cod_categoria_n1 AS "codN1",
+        v.dsc_categoria_n1 AS "dscN1",
+        v.cod_categoria_n2 AS "codN2",
+        v.dsc_categoria_n2 AS "dscN2",
+        v.cod_categoria_n3 AS "codN3",
+        v.dsc_categoria_n3 AS "dscN3",
+        v.cod_icono_n1 AS "codIcono",
+        v.activo AS "categoriaActiva"
+      FROM f_recurrente r
+      JOIN v_categoria_plana v ON v.cod_categoria = r.cod_categoria
+      WHERE r.id_user = ${idUser}::uuid
+        AND r.estado IN ('activo', 'pausado')
+      ORDER BY
+        CASE WHEN r.tipo_movimiento = 'gasto' THEN 1 ELSE 2 END,
+        f_unaccent(lower(r.dsc_recurrente)) ASC
+    `;
+
+    return filas.map((fila) => this.mapearFila(fila));
+  }
+
+  /**
+   * Busca un recurrente por cod_publico e id_user (RF-097, D-21).
+   * Devuelve null si no existe, si es de otra persona o si está terminado o eliminado.
+   */
+  async buscarPorCodPublico(
+    idUser: string,
+    codPublico: string,
+    cliente: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<Recurrente | null> {
+    const filas = await cliente.$queryRaw<FilaRecurrenteDb[]>`
+      SELECT
+        r.cod_publico AS "codPublico",
+        r.tipo_movimiento AS "tipoMovimiento",
+        r.dsc_recurrente AS "dscRecurrente",
+        r.value_recurrente AS "valueRecurrente",
+        r.cod_categoria AS "codCategoria",
+        r.periodicidad AS "periodicidad",
+        to_char(r.fecha_inicio, 'YYYY-MM-DD') AS "fechaInicio",
+        to_char(r.fecha_fin, 'YYYY-MM-DD') AS "fechaFin",
+        r.estado AS "estado",
+        r.motivo_pausa AS "motivoPausa",
+        r.created_at AS "createdAt",
+        r.updated_at AS "updatedAt",
+        v.cod_categoria_n1 AS "codN1",
+        v.dsc_categoria_n1 AS "dscN1",
+        v.cod_categoria_n2 AS "codN2",
+        v.dsc_categoria_n2 AS "dscN2",
+        v.cod_categoria_n3 AS "codN3",
+        v.dsc_categoria_n3 AS "dscN3",
+        v.cod_icono_n1 AS "codIcono",
+        v.activo AS "categoriaActiva"
+      FROM f_recurrente r
+      JOIN v_categoria_plana v ON v.cod_categoria = r.cod_categoria
+      WHERE r.id_user = ${idUser}::uuid
+        AND r.cod_publico = ${codPublico}::uuid
+        AND r.estado IN ('activo', 'pausado')
+    `;
+
+    if (!filas.length) {
+      return null;
+    }
+
+    return this.mapearFila(filas[0]);
+  }
+
+  /**
+   * Crea un recurrente bloqueando la fila de la persona (D-26) y comprobando el límite de 50 (RN-030).
+   * Deja generado_hasta en ayer según la hora de España (RN-028, D-47).
+   */
+  async crearConBloqueo(idUser: string, datos: DatosCrearRecurrenteInterno): Promise<Recurrente> {
+    return this.prisma.$transaction(async (tx) => {
+      // Bloqueo pesimista de la fila de la persona (D-26)
+      await tx.$executeRaw`SELECT 1 FROM f_usuario WHERE id_user = ${idUser}::uuid FOR NO KEY UPDATE`;
+
+      // Recuento de recurrentes vivos (activos o pausados) (RN-030)
+      const resultadoConteo = await tx.$queryRaw<{ count: bigint }[]>`
+        SELECT count(*)::bigint AS count
+        FROM f_recurrente
+        WHERE id_user = ${idUser}::uuid
+          AND estado IN ('activo', 'pausado')
+      `;
+
+      const totalVivos = Number(resultadoConteo[0]?.count ?? 0);
+      if (totalVivos >= LIMITE_RECURRENTES) {
+        throw new ErrorAplicacionException(
+          'LIMITE_RECURRENTES',
+          'Has alcanzado el límite de 50 recurrentes. Elimina o termina alguno antes de crear otro.',
+          HttpStatus.CONFLICT,
+        );
+      }
+
+      // Obtener la fecha de ayer según la hora de España desde PostgreSQL (RN-028, D-47)
+      const resultadoAyer = await tx.$queryRaw<{ ayer: string }[]>`
+        SELECT to_char((now() AT TIME ZONE 'Europe/Madrid')::date - 1, 'YYYY-MM-DD') AS ayer
+      `;
+      const ayer = resultadoAyer[0]?.ayer;
+
+      // Inserción en f_recurrente
+      const resultadoInsert = await tx.$queryRaw<{ codPublico: string }[]>`
+        INSERT INTO f_recurrente (
+          id_user,
+          tipo_movimiento,
+          dsc_recurrente,
+          value_recurrente,
+          cod_categoria,
+          periodicidad,
+          fecha_inicio,
+          fecha_fin,
+          estado,
+          motivo_pausa,
+          generado_hasta
+        ) VALUES (
+          ${idUser}::uuid,
+          ${datos.tipoMovimiento},
+          ${datos.dscRecurrente.trim()},
+          ${datos.valueRecurrente}::numeric(12,2),
+          ${datos.codCategoria},
+          ${datos.periodicidad},
+          ${datos.fechaInicio}::date,
+          ${datos.fechaFin ? datos.fechaFin : null}::date,
+          'activo',
+          null,
+          ${ayer}::date
+        )
+        RETURNING cod_publico AS "codPublico"
+      `;
+
+      const nuevoCodPublico = resultadoInsert[0]?.codPublico;
+      const creado = await this.buscarPorCodPublico(idUser, nuevoCodPublico, tx);
+      if (!creado) {
+        throw new Error('No se pudo recuperar el recurrente recién creado');
+      }
+
+      return creado;
+    });
+  }
+}

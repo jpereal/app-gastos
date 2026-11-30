@@ -9,6 +9,7 @@ import { MovimientosModule } from './movimientos/movimientos.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { HealthModule } from './health/health.module';
+import { RecurrentesModule } from './recurrentes/recurrentes.module';
 
 const MODULOS_DOMINIO = [
   PrismaModule,
@@ -18,6 +19,7 @@ const MODULOS_DOMINIO = [
   UsuariosModule,
   CategoriasModule,
   HealthModule,
+  RecurrentesModule,
 ];
 
 @Module({

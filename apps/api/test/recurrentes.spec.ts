@@ -1,0 +1,470 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as dotenv from 'dotenv';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
+
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { ErrorFilter } from '../src/common/error.filter';
+import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { crearValidationPipe } from '../src/common/validation.pipe';
+import type { Recurrente, ErrorRespuesta } from '@gastos/shared';
+
+function extraerCookies(res: Response): string {
+  const cabecerasSetCookie = res.headers.getSetCookie();
+  return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
+}
+
+describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let prisma: PrismaService;
+
+  const timestamp = Date.now();
+  const passwordComun = 'ClaveRecurrentes123!';
+
+  const credenciales = {
+    email: `recurrentes_t275_${timestamp}@ejemplo.com`,
+    password: passwordComun,
+    nombre: 'Usuario Recurrentes',
+    codPais: 'ES',
+    codMoneda: 'EUR',
+  };
+
+  const credencialesAjeno = {
+    email: `recurrentes_ajeno_${timestamp}@ejemplo.com`,
+    password: passwordComun,
+    nombre: 'Usuario Ajeno',
+    codPais: 'ES',
+    codMoneda: 'EUR',
+  };
+
+  let cookies = '';
+  let cookiesAjeno = '';
+  let idUser = '';
+  let idUserAjeno = '';
+
+  beforeAll(async () => {
+    const appModule = AppModule.forRoot();
+    app = await NestFactory.create(appModule, { logger: false });
+    app.setGlobalPrefix('api');
+    app.use(cookieParser());
+    app.useGlobalPipes(crearValidationPipe());
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(new DecimalInterceptor());
+    await app.listen(0);
+
+    const address = app.getHttpServer().address();
+    const port = typeof address === 'string' ? 3000 : address.port;
+    baseUrl = `http://localhost:${port}`;
+
+    prisma = app.get(PrismaService);
+
+    // Registro del usuario principal
+    const resReg = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credenciales),
+    });
+    cookies = extraerCookies(resReg);
+    const usuarioDb = await prisma.usuario.findFirst({ where: { email: credenciales.email } });
+    idUser = usuarioDb!.idUser;
+
+    // Registro del usuario ajeno
+    const resRegAjeno = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credencialesAjeno),
+    });
+    cookiesAjeno = extraerCookies(resRegAjeno);
+    void cookiesAjeno;
+    const usuarioAjenoDb = await prisma.usuario.findFirst({ where: { email: credencialesAjeno.email } });
+    idUserAjeno = usuarioAjenoDb!.idUser;
+  });
+
+  afterAll(async () => {
+    if (idUser) {
+      await prisma.usuario.deleteMany({
+        where: { idUser: { in: [idUser, idUserAjeno] } },
+      });
+    }
+    await app.close();
+  });
+
+  it('GET /api/recurrentes devuelve lista vacía si no hay recurrentes', async () => {
+    const res = await fetch(`${baseUrl}/api/recurrentes`, {
+      headers: { Cookie: cookies },
+    });
+    expect(res.status).toBe(200);
+    const lista = (await res.json()) as Recurrente[];
+    expect(lista).toEqual([]);
+  });
+
+  it('POST /api/recurrentes crea un recurrente sin generar movimientos y deja generado_hasta en ayer', async () => {
+    const movsAntes = await prisma.movimiento.count({ where: { idUser } });
+
+    // Obtenemos ayer según hora de España desde PostgreSQL
+    const [{ ayerEsperado }] = await prisma.$queryRaw<{ ayerEsperado: string }[]>`
+      SELECT to_char((now() AT TIME ZONE 'Europe/Madrid')::date - 1, 'YYYY-MM-DD') AS "ayerEsperado"
+    `;
+
+    const res = await fetch(`${baseUrl}/api/recurrentes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookies },
+      body: JSON.stringify({
+        tipoMovimiento: 'gasto',
+        dscRecurrente: 'Gimnasio mensual',
+        valueRecurrente: '35.50',
+        codCategoria: 10000, // Categoría del sistema (Otros gastos)
+        periodicidad: 'mensual',
+        fechaInicio: '2026-01-15',
+        fechaFin: null,
+      }),
+    });
+
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as Recurrente;
+    expect(body.codPublico).toBeDefined();
+    expect(body.dscRecurrente).toBe('Gimnasio mensual');
+    expect(body.valueRecurrente).toBe('35.50');
+    expect(body.periodicidad).toBe('mensual');
+    expect(body.enPausa).toBe(false);
+    expect(body.motivoPausa).toBeNull();
+    expect(body.codCategoria).toBe(10000);
+    expect(body.categoria.codN1).toBe(10000);
+
+    // No debe haber registrado ningún movimiento (RF-211)
+    const movsDespues = await prisma.movimiento.count({ where: { idUser } });
+    expect(movsDespues).toBe(movsAntes);
+
+    // Comprobamos en base que generado_hasta coincide con ayer (hora de España)
+    const recurrenteDb = await prisma.recurrente.findUnique({
+      where: { codPublico: body.codPublico },
+    });
+    expect(recurrenteDb).toBeDefined();
+    const generadoHastaIso = recurrenteDb!.generadoHasta.toISOString().slice(0, 10);
+    expect(generadoHastaIso).toBe(ayerEsperado);
+  });
+
+  it('GET /api/recurrentes excluye terminados y eliminados, y ordena gastos antes que ingresos y alfabéticamente sin acentos ni mayúsculas', async () => {
+    // Limpiamos los recurrentes creados en tests anteriores para este usuario
+    await prisma.recurrente.deleteMany({ where: { idUser } });
+
+    // Creamos gastos e ingresos variados con acentos y mayúsculas
+    const itemsACrear = [
+      { dsc: 'Zapatería', tipo: 'gasto' },
+      { dsc: 'alquiler', tipo: 'gasto' },
+      { dsc: 'Ático comunidad', tipo: 'gasto' },
+      { dsc: 'Bizum mensual', tipo: 'ingreso' },
+      { dsc: 'nómina', tipo: 'ingreso' },
+    ];
+
+    for (const item of itemsACrear) {
+      await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: item.tipo,
+          dscRecurrente: item.dsc,
+          valueRecurrente: '50.00',
+          codCategoria: item.tipo === 'gasto' ? 10000 : 500000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+    }
+
+    // Insertamos directamente uno terminado y uno eliminado
+    await prisma.recurrente.createMany({
+      data: [
+        {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente Terminado',
+          valueRecurrente: 10,
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2025-01-01'),
+          generadoHasta: new Date('2025-12-31'),
+          estado: 'terminado',
+        },
+        {
+          idUser,
+          tipoMovimiento: 'ingreso',
+          dscRecurrente: 'Recurrente Eliminado',
+          valueRecurrente: 10,
+          codCategoria: 500000,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2025-01-01'),
+          generadoHasta: new Date('2025-12-31'),
+          estado: 'eliminado',
+        },
+      ],
+    });
+
+    const res = await fetch(`${baseUrl}/api/recurrentes`, {
+      headers: { Cookie: cookies },
+    });
+    expect(res.status).toBe(200);
+    const lista = (await res.json()) as Recurrente[];
+
+    // Debe contener solo los 5 activos (excluye terminado y eliminado)
+    expect(lista).toHaveLength(5);
+    const descripciones = lista.map((r) => r.dscRecurrente);
+
+    // Gastos primero (alquiler < Ático < Zapatería), luego Ingresos (Bizum < nómina)
+    expect(descripciones).toEqual([
+      'alquiler',
+      'Ático comunidad',
+      'Zapatería',
+      'Bizum mensual',
+      'nómina',
+    ]);
+  });
+
+  describe('validaciones de POST /api/recurrentes', () => {
+    it('rechaza categoría inexistente con 400 CATEGORIA_NO_VALIDA', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba categoría',
+          valueRecurrente: '10.00',
+          codCategoria: 999999, // Inexistente
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('rechaza categoría ajena con 400 CATEGORIA_NO_VALIDA', async () => {
+      // Creamos una categoría propia para el usuario ajeno
+      const catAjena = await prisma.categoria.create({
+        data: {
+          idUser: idUserAjeno,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Privada Ajena',
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba ajena',
+          valueRecurrente: '10.00',
+          codCategoria: catAjena.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('rechaza categoría de otro tipo con 400 CATEGORIA_NO_VALIDA', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba tipo distinto',
+          valueRecurrente: '10.00',
+          codCategoria: 500000, // Trabajo (tipo ingreso)
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('rechaza categoría propia desactivada con 409 CATEGORIA_DESACTIVADA', async () => {
+      const catDesactivada = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Desactivada propia',
+          nivel: 1,
+          orden: 99,
+          codIcono: 1,
+          activo: false,
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba desactivada',
+          valueRecurrente: '10.00',
+          codCategoria: catDesactivada.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(409);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('CATEGORIA_DESACTIVADA');
+    });
+
+    it('rechaza fechaFin anterior a fechaInicio con 400 VALIDACION', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba fechas',
+          valueRecurrente: '10.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-06-01',
+          fechaFin: '2026-05-31',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('VALIDACION');
+    });
+
+    it('rechaza importe cero con 400 VALIDACION', async () => {
+      const res = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Prueba importe cero',
+          valueRecurrente: '0.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const error = (await res.json()) as ErrorRespuesta;
+      expect(error.codigo).toBe('VALIDACION');
+    });
+  });
+
+  describe('límite de 50 recurrentes y concurrencia (RN-030, D-26)', () => {
+    it('alcanzar 50 recurrentes y realizar dos altas concurrentes deja exactamente 50 y una es rechazada con 409 LIMITE_RECURRENTES', async () => {
+      // Limpiamos los recurrentes del usuario
+      await prisma.recurrente.deleteMany({ where: { idUser } });
+
+      // Insertamos directamente 49 recurrentes vivos
+      const datos49 = Array.from({ length: 49 }, (_, i) => ({
+        idUser,
+        tipoMovimiento: 'gasto',
+        dscRecurrente: `Recurrente base ${i + 1}`,
+        valueRecurrente: 15.00,
+        codCategoria: 10000,
+        periodicidad: 'mensual',
+        fechaInicio: new Date('2026-01-01'),
+        generadoHasta: new Date('2025-12-31'),
+        estado: 'activo',
+      }));
+
+      await prisma.recurrente.createMany({ data: datos49 });
+
+      const vivosIniciales = await prisma.recurrente.count({
+        where: { idUser, estado: { in: ['activo', 'pausado'] } },
+      });
+      expect(vivosIniciales).toBe(49);
+
+      // Lanzamos DOS altas simultáneas compitiendo por el slot 50
+      const peticionA = fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente Concurrente A',
+          valueRecurrente: '20.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      const peticionB = fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente Concurrente B',
+          valueRecurrente: '20.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      const [resA, resB] = await Promise.all([peticionA, peticionB]);
+      const codigos = [resA.status, resB.status].sort();
+
+      // Uno debe tener éxito (201) y el otro debe fallar por límite (409)
+      expect(codigos).toEqual([201, 409]);
+
+      const res409 = resA.status === 409 ? resA : resB;
+      const error409 = (await res409.json()) as ErrorRespuesta;
+      expect(error409.codigo).toBe('LIMITE_RECURRENTES');
+
+      // En la base de datos deben quedar EXACTAMENTE 50 recurrentes vivos
+      const vivosFinales = await prisma.recurrente.count({
+        where: { idUser, estado: { in: ['activo', 'pausado'] } },
+      });
+      expect(vivosFinales).toBe(50);
+
+      // Una petición posterior (la 51) también es rechazada con 409 LIMITE_RECURRENTES
+      const res51 = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente 51',
+          valueRecurrente: '20.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-01-01',
+        }),
+      });
+
+      expect(res51.status).toBe(409);
+      const error51 = (await res51.json()) as ErrorRespuesta;
+      expect(error51.codigo).toBe('LIMITE_RECURRENTES');
+    });
+  });
+});
