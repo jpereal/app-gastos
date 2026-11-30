@@ -17,6 +17,7 @@ function buscarRaizMonorepo(desde: string): string {
 }
 
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
   const testDbName = `test_esquema_${Date.now()}`;

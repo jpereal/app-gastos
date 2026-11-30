@@ -11,6 +11,9 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     root: './',
+    env: {
+      PROCESO_PROGRAMADO_ACTIVO: 'false',
+    },
     projects: [
       {
         extends: true,

@@ -19,6 +19,7 @@ function buscarRaizMonorepo(desde: string): string {
 }
 
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 describe('T154 · Bloqueo de concurrencia por persona en categorías (D-26, RN-017)', () => {
   let prisma: PrismaClient;

@@ -19,6 +19,7 @@ function buscarRaizMonorepo(desde: string): string {
 }
 
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 describe('T136 · Comprobación de catálogo de iconos (d_icono frente a icono.ts, plan.md §10.8) y T153 · Repositorio de iconos', () => {
   let prisma: PrismaClient;

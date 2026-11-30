@@ -18,6 +18,7 @@ function buscarRaizMonorepo(desde: string): string {
 }
 
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 import { AppModule } from '../src/app.module';
 import { ErrorFilter } from '../src/common/error.filter';
