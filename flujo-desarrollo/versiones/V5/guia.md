@@ -102,6 +102,38 @@ Las cuatro revisiones las hizo Claude Opus con esfuerzo medio, sin denegaciones.
 - **Siguiente comparación:** las fases 30 a 32, de frontend como la V4, ya con
   la etapa 1.
 
+### Medición de la fase 30 (etapas 5 y 1), 2026-11-30
+
+La primera de frontend y la primera con Sonnet en las verificaciones. El
+control T287 lo hizo Opus; el resto, como dice `revisor.porTipo`.
+
+| Revisión | Modelo | Veredicto | Coste | Turnos | Denegaciones |
+|---|---|---|---|---|---|
+| Control T287 | Opus | CORREGIR (1 antes, 3 menores) | 1,16 USD | 27 | 0 |
+| Verificación T287, r1 | Sonnet | CORREGIR (2 antes, 1 menor) | 0,56 USD | 31 | 1 |
+| Verificación T287, r2 | Sonnet | APROBADO (1 menor) | 0,36 USD | 21 | 0 |
+| Fase 30 | Opus | CORREGIR (1 antes, 3 menores) | 2,03 USD | 68 | 0 |
+| Verificación F30, r1 | Sonnet | CORREGIR (1 antes) | 0,35 USD | 23 | 2 |
+| Verificación F30, r2 | Sonnet | APROBADO (1 menor) | 0,31 USD | 21 | 1 |
+| **Total** | | | **4,77 USD** | 191 | 4 |
+
+- **Revisión de fase:** 2,03 USD y 68 turnos, frente a la media de 3,72 USD y
+  95 turnos de la V4. Ya en frontend, la etapa 5 sigue apuntando a ahorro.
+- **Sonnet no ha dejado pasar nada:** sus verificaciones encontraron dos
+  fallos que había metido la propia corrección (HTML sin escapar en la
+  etiqueta flotante y variables de color que no llegaban al CSS). La etapa 1
+  se mantiene.
+- **Pero no abarata:** cada verificación con Sonnet costó de 0,31 a 0,56 USD,
+  lo mismo que con Opus en la fase 29 (0,42 y 0,46 USD), con dos o tres veces
+  más turnos. Hay que confirmarlo en las fases 31 y 32, con verificaciones de
+  tamaño parecido.
+- **Denegaciones nuevas:** Sonnet encadena comandos (`cd "…"; cat …`) que los
+  permisos del revisor no admiten; Opus no lo hace. Cuestan poco y no
+  bloquean.
+- **La medición de la sesión 4 se partió en dos conversaciones:** el
+  constructor paró en el control T287 por una contradicción entre `plan.md`
+  §4.1 y D-44 (mandó D-44, commit `d8858d1`).
+
 ## Herramientas
 
 - **web-design-guidelines:** el revisor descarga las reglas en cada cierre de

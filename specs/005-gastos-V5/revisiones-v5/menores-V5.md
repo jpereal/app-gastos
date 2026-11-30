@@ -22,3 +22,10 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-13 | T287·H-02 | 2026-11-30 | T287 | `apps/web/src/styles.css:277-283` | La etiqueta flotante no lleva la «sombra de menú» y usa valores literales | control-T287.md | Pendiente |
 | M-14 | T287·H-03 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/grafico.component.ts:35-36` y `:49-51` | Elemento con foco dentro de un subárbol `aria-hidden` | control-T287.md | Pendiente |
 | M-15 | T287·H-04 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/grafico.component.ts:152-180` | El teclado hace más de lo que pide §8.6 | control-T287.md | Pendiente |
+| M-16 | T287·H-07 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/conversor-geometria.ts:7` | El símbolo de moneda de la etiqueta se resuelve aparte de `ImportePipe` | verificacion-T287-r1.md | Pendiente |
+| M-17 | T287·H-08 | 2026-11-30 | T287 | `apps/web/src/app/shared/grafico/conversor-geometria.ts:39-44` | Un porcentaje «0.00» se muestra como «0 %» y no como «<1 %» | verificacion-T287-r2.md | Pendiente |
+| M-18 | F30·H-02 | 2026-11-30 | T292 | `apps/web/src/app/shared/iconos.ts:409-425` | Vuelven los alias de iconos en inglés que retiró una revisión de la V4 | revision-F30.md | Pendiente |
+| M-19 | F30·H-03 | 2026-11-30 | T289 | `apps/web/src/app/shared/interruptor/interruptor.component.ts:83` y `:94` | Valores arbitrarios sin justificar en `Interruptor` | revision-F30.md | Pendiente |
+| M-20 | F30·H-04 | 2026-11-30 | T291 | `apps/web/src/app/shared/colores-grupo.ts:101-143` y `:174-179` | La asignación de colores acepta datos parciales y busca por nombre | revision-F30.md | Pendiente |
+| M-21 | F30·H-05 | 2026-11-30 | T291 | `apps/web/src/styles.css:32-47` y `:144-161` | Los colores de grupo quedan declarados dos veces y sin prueba | verificacion-F30-r2.md | Pendiente |
+| M-22 | manual·1 | 2026-11-30 | T290 | `apps/web/src/app/shared/ventanas-analisis.ts:43-44` | Año `2026` y mes `1` escritos a fuego como valor por defecto si la fecha llega mal: debería fallar o no admitirse, no inventar una fecha | Anotado por la responsable tras la sesión 4 | Pendiente |
