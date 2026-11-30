@@ -32,6 +32,8 @@ import type {
   Resumen,
   CategoriaPropia,
   Categoria,
+  Recurrente,
+  ErrorRespuesta,
 } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
@@ -1087,6 +1089,173 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       for (const cat of catsA) {
         expect(cat.codCategoria).toBeLessThan(10000000);
       }
+    });
+  });
+
+  describe('20. Aislamiento de recurrentes (T280 · Principio I, RF-097, RF-218)', () => {
+    let codPublicoRecA: string;
+    let codPublicoRecB: string;
+
+    beforeAll(async () => {
+      // Creamos un recurrente para el Usuario A
+      const resA = await fetch(`${baseUrl}/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente Usuario A',
+          valueRecurrente: '55.00',
+          codCategoria: codCatPropiaA,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-05-01',
+        }),
+      });
+      expect(resA.status).toBe(201);
+      const recA = (await resA.json()) as Recurrente;
+      codPublicoRecA = recA.codPublico;
+
+      // Creamos un recurrente para el Usuario B
+      const resB = await fetch(`${baseUrl}/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente Usuario B',
+          valueRecurrente: '88.00',
+          codCategoria: codCatPropiaB,
+          periodicidad: 'semanal',
+          fechaInicio: '2026-05-01',
+        }),
+      });
+      expect(resB.status).toBe(201);
+      const recB = (await resB.json()) as Recurrente;
+      codPublicoRecB = recB.codPublico;
+    });
+
+    it('GET /recurrentes devuelve solo los recurrentes de la persona autenticada', async () => {
+      // Usuario A solo ve su recurrente
+      const resA = await fetch(`${baseUrl}/recurrentes`, {
+        headers: { Cookie: cookiesA },
+      });
+      expect(resA.status).toBe(200);
+      const listaA = (await resA.json()) as Recurrente[];
+      const codsA = listaA.map((r) => r.codPublico);
+      expect(codsA).toContain(codPublicoRecA);
+      expect(codsA).not.toContain(codPublicoRecB);
+
+      // Usuario B solo ve su recurrente
+      const resB = await fetch(`${baseUrl}/recurrentes`, {
+        headers: { Cookie: cookiesB },
+      });
+      expect(resB.status).toBe(200);
+      const listaB = (await resB.json()) as Recurrente[];
+      const codsB = listaB.map((r) => r.codPublico);
+      expect(codsB).toContain(codPublicoRecB);
+      expect(codsB).not.toContain(codPublicoRecA);
+    });
+
+    it('POST /recurrentes con categoría propia ajena responde 400 CATEGORIA_NO_VALIDA, nunca 403', async () => {
+      // Usuario A intenta crear recurrente con categoría de B
+      const res = await fetch(`${baseUrl}/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Intruso en categoría ajena',
+          valueRecurrente: '20.00',
+          codCategoria: codCatPropiaB,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-05-01',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.status).not.toBe(403);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('POST /movimientos con repetir y categoría ajena responde 400 CATEGORIA_NO_VALIDA, nunca 403', async () => {
+      // Usuario A intenta crear movimiento con repetir en categoría de B
+      const res = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Movimiento con repetir ajeno',
+          valueMovimiento: '25.00',
+          fechaMovimiento: '2026-05-01',
+          codCategoria: codCatPropiaB,
+          repetir: {
+            periodicidad: 'mensual',
+          },
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.status).not.toBe(403);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('PATCH /recurrentes/{codPublico} sobre recurrente ajeno responde 404 NO_ENCONTRADO, nunca 403', async () => {
+      // Usuario A intenta modificar recurrente de B
+      const res = await fetch(`${baseUrl}/recurrentes/${codPublicoRecB}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          dscRecurrente: 'Modificación no autorizada',
+        }),
+      });
+
+      expect(res.status).toBe(404);
+      expect(res.status).not.toBe(403);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('NO_ENCONTRADO');
+
+      // Comprobamos que el recurrente de B permanece sin cambios
+      const resB = await fetch(`${baseUrl}/recurrentes`, {
+        headers: { Cookie: cookiesB },
+      });
+      const listaB = (await resB.json()) as Recurrente[];
+      const recB = listaB.find((r) => r.codPublico === codPublicoRecB);
+      expect(recB!.dscRecurrente).toBe('Recurrente Usuario B');
+    });
+
+    it('PATCH /recurrentes/{codPublico} propio cambiando a categoría ajena responde 400 CATEGORIA_NO_VALIDA, nunca 403', async () => {
+      // Usuario A intenta cambiar su propio recurrente a la categoría de B
+      const res = await fetch(`${baseUrl}/recurrentes/${codPublicoRecA}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          codCategoria: codCatPropiaB,
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.status).not.toBe(403);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('CATEGORIA_NO_VALIDA');
+    });
+
+    it('DELETE /recurrentes/{codPublico} sobre recurrente ajeno responde 404 NO_ENCONTRADO, nunca 403', async () => {
+      // Usuario A intenta borrar el recurrente de B
+      const res = await fetch(`${baseUrl}/recurrentes/${codPublicoRecB}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookiesA },
+      });
+
+      expect(res.status).toBe(404);
+      expect(res.status).not.toBe(403);
+      const err = (await res.json()) as ErrorRespuesta;
+      expect(err.codigo).toBe('NO_ENCONTRADO');
+
+      // Comprobamos que el recurrente de B sigue existiendo activo
+      const resB = await fetch(`${baseUrl}/recurrentes`, {
+        headers: { Cookie: cookiesB },
+      });
+      const listaB = (await resB.json()) as Recurrente[];
+      expect(listaB.some((r) => r.codPublico === codPublicoRecB)).toBe(true);
     });
   });
 });

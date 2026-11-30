@@ -21,6 +21,7 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 import { AppModule } from '../src/app.module';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
@@ -278,5 +279,100 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
     expect(resCats.status).toBe(200);
     const cats = (await resCats.json()) as CategoriaPropia[];
     expect(cats.length).toBe(0);
+  });
+
+  it('la baja de cuenta borra todos los recurrentes (activos, pausados, terminados, eliminados) y sus movimientos en una sola sentencia (RF-218, Principio I, T280)', async () => {
+    const emailRec = `cascada_rec_${Date.now()}@ejemplo.com`;
+    const password = 'PasswordRecurrentesCascada123!';
+
+    // 1. Registro del usuario
+    const resReg = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailRec,
+        password,
+        nombre: 'Usuario Recurrentes Cascada',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      }),
+    });
+    expect(resReg.status).toBe(201);
+    const cookiesRec = extraerCookies(resReg);
+
+    const userDb = await prisma.usuario.findFirst({
+      where: { email: emailRec.toLowerCase() },
+    });
+    expect(userDb).not.toBeNull();
+    const idUserRec = userDb!.idUser;
+
+    // 2. Creación de 4 recurrentes en sus 4 estados posibles (activo, pausado, terminado, eliminado)
+    const estados = [
+      { estado: 'activo', motivoPausa: null, fechaFin: null },
+      { estado: 'pausado', motivoPausa: 'persona', fechaFin: null },
+      { estado: 'terminado', motivoPausa: null, fechaFin: new Date('2026-01-01') },
+      { estado: 'eliminado', motivoPausa: null, fechaFin: null },
+    ];
+
+    for (let i = 0; i < estados.length; i++) {
+      const e = estados[i];
+      const rec = await prisma.recurrente.create({
+        data: {
+          idUser: idUserRec,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: `Recurrente estado ${e.estado} ${i}`,
+          valueRecurrente: new Prisma.Decimal('50.00'),
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2026-01-01'),
+          fechaFin: e.fechaFin,
+          estado: e.estado,
+          motivoPausa: e.motivoPausa,
+          generadoHasta: new Date('2026-01-01'),
+        },
+      });
+
+      // Crear un movimiento generado asociado a este recurrente
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserRec,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: `Movimiento generado por ${e.estado} ${i}`,
+          valueMovimiento: new Prisma.Decimal('50.00'),
+          codMoneda: 'EUR',
+          codCategoria: 10000,
+          fechaMovimiento: new Date(`2026-01-0${i + 1}`),
+          idRecurrente: rec.idRecurrente,
+          fechaGeneracion: new Date(`2026-01-0${i + 1}`),
+        },
+      });
+    }
+
+    // Comprobamos estado previo en BD: 4 recurrentes y al menos 4 movimientos
+    const recsAntes = await prisma.recurrente.count({ where: { idUser: idUserRec } });
+    expect(recsAntes).toBe(4);
+    const movsAntes = await prisma.movimiento.count({ where: { idUser: idUserRec } });
+    expect(movsAntes).toBe(4);
+
+    // 3. Ejecutar la baja de la cuenta
+    const resBaja = await fetch(`${baseUrl}/usuarios/me`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiesRec,
+      },
+      body: JSON.stringify({ password }),
+    });
+    expect(resBaja.status).toBe(204);
+
+    // 4. Verificación en BD: usuario, todos los recurrentes (incluidos terminados y eliminados) y movimientos eliminados
+    const usuarioDespues = await prisma.usuario.findFirst({ where: { idUser: idUserRec } });
+    expect(usuarioDespues).toBeNull();
+
+    const recsDespues = await prisma.recurrente.count({ where: { idUser: idUserRec } });
+    expect(recsDespues).toBe(0);
+
+    const movsDespues = await prisma.movimiento.count({ where: { idUser: idUserRec } });
+    expect(movsDespues).toBe(0);
   });
 });
