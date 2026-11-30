@@ -134,6 +134,29 @@ control T287 lo hizo Opus; el resto, como dice `revisor.porTipo`.
   constructor paró en el control T287 por una contradicción entre `plan.md`
   §4.1 y D-44 (mandó D-44, commit `d8858d1`).
 
+### Medición de la fase 31 (etapas 5 y 1), 2026-12-01
+
+Sin punto de control. La fase más visual de la V5: las pantallas de
+«Análisis», el minigráfico y el ranking.
+
+| Revisión | Modelo | Veredicto | Coste | Turnos | Denegaciones |
+|---|---|---|---|---|---|
+| Fase 31 | Opus | CORREGIR (5 antes, 5 menores) | 3,80 USD | 102 | 0 |
+| Verificación F31, r1 | Sonnet | APROBADO (1 menor) | 0,79 USD | 61 | 1 |
+| **Total** | | | **4,59 USD** | 163 | 1 |
+
+- **Revisión de fase:** 3,80 USD y 102 turnos, lo mismo que la media de la V4
+  (3,72 USD y 95 turnos). En una fase visual y con muchos hallazgos, la etapa 5
+  ya no se nota.
+- **Los cinco hallazgos para antes salieron del navegador:** desbordamiento a
+  1024 px, colores en TypeScript, minigráfico montado en móvil y sensible al
+  cursor, y una caja vacía de etiqueta flotante. La comprobación en la
+  aplicación real sigue siendo lo que más encuentra en frontend.
+- **Sonnet sigue sin abaratar:** 0,79 USD y 61 turnos en una sola ronda.
+- **Patrón del constructor:** año `2026` escrito a fuego como valor por
+  defecto en nueve sitios (M-22, que absorbe M-25). A partir de la sesión 6 se
+  le pide en el encargo que no invente valores por defecto.
+
 ## Herramientas
 
 - **web-design-guidelines:** el revisor descarga las reglas en cada cierre de
