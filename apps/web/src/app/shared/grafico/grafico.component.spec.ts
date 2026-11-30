@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   construirEtiquetaFlotanteHtml,
   convertirSeriesAGeometria,
+  formatearPorcentaje,
 } from './conversor-geometria';
 import { GraficoComponent } from './grafico.component';
 import { leerTokensGrafico, leerVariableCss } from './tokens-tema';
@@ -154,13 +155,36 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       const paramReparto = {
         name: 'Alimentación',
         color: '#008C9E',
-        data: { value: 450.2, importeOriginal: '450.20', porcentaje: '35' },
+        data: { value: 450.2, importeOriginal: '450.20', porcentaje: '38.20' },
       };
 
       const htmlReparto = construirEtiquetaFlotanteHtml(paramReparto, 'EUR', tokens);
       expect(htmlReparto).toContain('Alimentación');
       expect(htmlReparto).toContain('450,20\u00A0€');
-      expect(htmlReparto).toContain('35\u00A0%');
+      expect(htmlReparto).toContain('38\u00A0%');
+    });
+
+    it('formatea el porcentaje según DESIGN.md §8.6 y no recurre a percent de ECharts (H-06)', () => {
+      expect(formatearPorcentaje('38.20')).toBe('38\u00A0%');
+      expect(formatearPorcentaje('0.45')).toBe('<1\u00A0%');
+      expect(formatearPorcentaje('0.01')).toBe('<1\u00A0%');
+      expect(formatearPorcentaje('99.80')).toBe('100\u00A0%');
+      expect(formatearPorcentaje('0.00')).toBe('0\u00A0%');
+      expect(formatearPorcentaje(undefined)).toBe('');
+
+      // Verificar que si el dato no trae porcentaje de la API, la etiqueta NO muestra porcentaje ni usa percent
+      const tokens = leerTokensGrafico();
+      const paramSinPorcentaje = {
+        name: 'Hogar',
+        color: '#008C9E',
+        percent: 42.5, // ECharts percent calculado a partir de números
+        data: { value: 100, importeOriginal: '100.00' }, // Sin propiedad porcentaje de la API
+      };
+
+      const html = construirEtiquetaFlotanteHtml(paramSinPorcentaje, 'EUR', tokens);
+      expect(html).not.toContain('%');
+      expect(html).not.toContain('42.5');
+      expect(html).not.toContain('43');
     });
 
     it('escapa caracteres especiales de HTML en nombres y títulos de la etiqueta flotante (H-05)', () => {

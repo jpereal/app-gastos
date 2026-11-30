@@ -17,6 +17,38 @@ export function escaparHtml(texto: string): string {
 }
 
 /**
+ * Formatea un porcentaje de la API según DESIGN.md §8.6 y §11.3 (H-06).
+ * Sin decimales, y «<1 %» por debajo del 1 %.
+ * Si no se proporciona porcentaje de la API, devuelve cadena vacía (nunca se calcula desde número).
+ */
+export function formatearPorcentaje(porcentaje: string | null | undefined): string {
+  if (porcentaje === null || porcentaje === undefined) {
+    return '';
+  }
+  const limpio = String(porcentaje).replace('%', '').trim();
+  if (limpio === '') {
+    return '';
+  }
+
+  const partes = limpio.split('.');
+  const enteros = parseInt(partes[0] || '0', 10);
+  const decimales = partes[1] || '';
+  const primerDecimal = decimales.length > 0 ? parseInt(decimales[0]!, 10) : 0;
+
+  // Por debajo del 1 % (ej: '0.45', '0.01')
+  if (enteros === 0) {
+    if (/[1-9]/.test(decimales)) {
+      return '<1\u00A0%';
+    }
+    return '0\u00A0%';
+  }
+
+  // Redondeo al entero más cercano
+  const redondeado = primerDecimal >= 5 ? enteros + 1 : enteros;
+  return `${redondeado}\u00A0%`;
+}
+
+/**
  * Resuelve el símbolo visual de una moneda a partir de su código ISO.
  */
 export function resolverSimboloMoneda(moneda: string): string {
@@ -188,12 +220,9 @@ export function construirEtiquetaFlotanteHtml(
     const dataObj = p['data'] as Record<string, unknown> | undefined;
     const importeCadena = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
     const importeFormateado = formatearImporteCadena(String(importeCadena), moneda);
-    const porcentajeRaw = dataObj?.['porcentaje'] ?? p['percent'];
-    let porcentajeTexto = '';
-    if (porcentajeRaw !== undefined && porcentajeRaw !== null) {
-      const pStr = String(porcentajeRaw);
-      porcentajeTexto = pStr.includes('%') ? pStr : `${pStr}\u00A0%`;
-    }
+    const porcentajeRaw = dataObj?.['porcentaje'];
+    const porcentajeTexto =
+      typeof porcentajeRaw === 'string' ? formatearPorcentaje(porcentajeRaw) : '';
     const color = (p['color'] ?? tokens.tinta) as string;
 
     return `
