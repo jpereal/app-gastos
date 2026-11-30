@@ -148,6 +148,8 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
 - [ ] **T286** · ECharts en la web
   `apps/web/package.json`, `apps/web/src/app/app.config.ts` · Req: — (D-44) · Dep: —
   ✓ `echarts` 6.1.0 y `ngx-echarts` 21.0.0 con versión exacta y `pnpm`; `provideEchartsCore` con solo `BarChart`, `PieChart`, `LineChart`, `GridComponent`, `TooltipComponent` y `SVGRenderer` de `echarts/core`; **ningún import de `echarts` entero** (comprobado con una búsqueda en `apps/web/src`); `ng build` sin aviso del presupuesto inicial y con ECharts fuera del paquete inicial, con los tamaños anotados debajo de esta tarea
+  - Paquete inicial (`Initial total`): 386.16 kB (transferencia estimada: 103.08 kB; presupuesto: 500 kB, sin avisos).
+  - Paquetes diferidos de ECharts (`Lazy chunk files`): `components` (261.97 kB / 72.22 kB), `charts` (261.88 kB / 72.36 kB), `renderers` (34.14 kB / 12.13 kB).
 
 - [ ] **T287** · Componente `Grafico`
   `apps/web/src/app/shared/grafico/` · Req: RF-204 · Dep: T286
