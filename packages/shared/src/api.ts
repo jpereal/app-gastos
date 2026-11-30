@@ -17,7 +17,13 @@ export type CodigoError =
   | 'CATEGORIA_DESACTIVADA'
   | 'NOMBRE_REPETIDO'
   | 'LIMITE_CATEGORIAS'
+  | 'LIMITE_RECURRENTES'
   | 'ERROR_INTERNO';
+
+/**
+ * Límite máximo de movimientos recurrentes activos o pausados por persona (RN-030).
+ */
+export const LIMITE_RECURRENTES = 50;
 
 /**
  * Envoltura única para todos los errores de la API (RF-130, RF-131, Principio IV).

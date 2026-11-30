@@ -1,4 +1,5 @@
 import type { Importe } from './index';
+import type { Periodicidad } from './recurrente';
 
 /**
  * Tipo de movimiento y árbol de categorías al que pertenece (openapi.yaml, RN-014).
@@ -34,6 +35,7 @@ export interface Movimiento {
   fechaMovimiento: string;
   codCategoria: number;
   categoria: CategoriaResuelta;
+  generadoPorRecurrente?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,6 +50,15 @@ export interface MovimientoEntrada {
   valueMovimiento: Importe;
   fechaMovimiento: string;
   codCategoria: number;
+  repetir?: RepetirEntrada;
+}
+
+/**
+ * Datos para programar la repetición al crear un movimiento (openapi.yaml, RF-208).
+ */
+export interface RepetirEntrada {
+  periodicidad: Periodicidad;
+  fechaFin?: string | null;
 }
 
 /**

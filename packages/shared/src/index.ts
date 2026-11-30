@@ -18,3 +18,5 @@ export * from './catalogo';
 export * from './movimiento';
 export * from './icono';
 export * from './categoria';
+export * from './recurrente';
+export * from './analisis';
