@@ -18,7 +18,7 @@ export interface Categoria {
 export interface CategoriaPropia extends Categoria {
   activo: boolean;
   tieneMovimientosEnRama: boolean;
-  tieneRecurrentesEnRama?: boolean;
+  tieneRecurrentesEnRama: boolean;
 }
 
 export interface SubcategoriaEntrada {
@@ -48,6 +48,6 @@ export interface CategoriaPropiaEliminacion {
 export interface ResultadoEliminacionCategoria {
   resultado: 'borrada' | 'desactivada';
   movimientosRecategorizados: number;
-  recurrentesRecategorizados?: number;
-  recurrentesPausados?: number;
+  recurrentesRecategorizados: number;
+  recurrentesPausados: number;
 }

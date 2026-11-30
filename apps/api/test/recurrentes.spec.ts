@@ -21,11 +21,18 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 import { AppModule } from '../src/app.module';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { Recurrente, Movimiento, ErrorRespuesta } from '@gastos/shared';
+import type {
+  Recurrente,
+  Movimiento,
+  ErrorRespuesta,
+  CategoriaPropia,
+  ResultadoEliminacionCategoria,
+} from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -932,6 +939,317 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
       expect(movDbDespues!.idRecurrente).toBe(idRecurrenteAntes);
       expect(movDbDespues!.fechaGeneracion?.toISOString()).toBe(fechaGenAntes?.toISOString());
+    });
+  });
+
+  describe('T278 · Categorías propias con recurrentes (RF-166, RF-167, RF-168, RF-169)', () => {
+    it('GET /categorias/propias calcula tieneRecurrentesEnRama reflejando recurrentes activos o pausados', async () => {
+      // Creamos una categoría propia raíz y una hija
+      const catRaiz = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Raiz con Recurrente',
+          nivel: 1,
+          orden: 1,
+          codIcono: 1,
+          activo: true,
+        },
+      });
+
+      const catHija = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Hija con Recurrente',
+          codPadre: catRaiz.codCategoria,
+          nivel: 2,
+          orden: 1,
+          activo: true,
+        },
+      });
+
+      // Antes de crear el recurrente, ambas tienen tieneRecurrentesEnRama: false
+      const resAntes = await fetch(`${baseUrl}/api/categorias/propias`, {
+        headers: { Cookie: cookies },
+      });
+      const listaAntes = (await resAntes.json()) as CategoriaPropia[];
+      const rAntes = listaAntes.find((c) => c.codCategoria === catRaiz.codCategoria);
+      const hAntes = listaAntes.find((c) => c.codCategoria === catHija.codCategoria);
+      expect(rAntes!.tieneRecurrentesEnRama).toBe(false);
+      expect(hAntes!.tieneRecurrentesEnRama).toBe(false);
+
+      // Creamos un recurrente en la categoría hija
+      await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente en Hija',
+          valueRecurrente: 50,
+          codCategoria: catHija.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2026-01-01'),
+          generadoHasta: new Date('2026-01-01'),
+          estado: 'activo',
+        },
+      });
+
+      // Ahora ambas tienen tieneRecurrentesEnRama: true
+      const resDespues = await fetch(`${baseUrl}/api/categorias/propias`, {
+        headers: { Cookie: cookies },
+      });
+      const listaDespues = (await resDespues.json()) as CategoriaPropia[];
+      const rDespues = listaDespues.find((c) => c.codCategoria === catRaiz.codCategoria);
+      const hDespues = listaDespues.find((c) => c.codCategoria === catHija.codCategoria);
+      expect(rDespues!.tieneRecurrentesEnRama).toBe(true);
+      expect(hDespues!.tieneRecurrentesEnRama).toBe(true);
+    });
+
+    it('borrado sin uso (RF-166): borra la rama y pasa recurrentes terminados/eliminados a «Otros gastos» (110000)', async () => {
+      // Creamos categoría propia
+      const cat = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Para Borrar Sin Uso',
+          nivel: 1,
+          orden: 2,
+          codIcono: 2,
+          activo: true,
+        },
+      });
+
+      // Creamos dos recurrentes asociados a ella: uno terminado y uno eliminado
+      const recTerminado = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Terminado en rama',
+          valueRecurrente: 15,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2025-01-01'),
+          generadoHasta: new Date('2025-12-31'),
+          estado: 'terminado',
+        },
+      });
+
+      const recEliminado = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Eliminado en rama',
+          valueRecurrente: 20,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2025-01-01'),
+          generadoHasta: new Date('2025-12-31'),
+          estado: 'eliminado',
+        },
+      });
+
+      // Llamamos a DELETE /categorias/propias/:codCategoria
+      const resDelete = await fetch(`${baseUrl}/api/categorias/propias/${cat.codCategoria}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+
+      expect(resDelete.status).toBe(200);
+      const resJson = (await resDelete.json()) as ResultadoEliminacionCategoria;
+      expect(resJson).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 0,
+      });
+
+      // La categoría se ha borrado físicamente
+      const catDb = await prisma.categoria.findUnique({
+        where: { codCategoria: cat.codCategoria },
+      });
+      expect(catDb).toBeNull();
+
+      // Los recurrentes terminados y eliminados ahora apuntan a «Otros gastos» (110000)
+      const recTDb = await prisma.recurrente.findUnique({
+        where: { idRecurrente: recTerminado.idRecurrente },
+      });
+      const recEDb = await prisma.recurrente.findUnique({
+        where: { idRecurrente: recEliminado.idRecurrente },
+      });
+      expect(recTDb!.codCategoria).toBe(110000);
+      expect(recEDb!.codCategoria).toBe(110000);
+    });
+
+    it('recategorizar y borrar con uso (RF-167, RF-168): mueve movimientos y todos los recurrentes a la categoría destino', async () => {
+      // Creamos categoría propia
+      const cat = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Recategorizar con recurrentes',
+          nivel: 1,
+          orden: 3,
+          codIcono: 3,
+          activo: true,
+        },
+      });
+
+      // Creamos 1 movimiento
+      const mov = await prisma.movimiento.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Movimiento a recategorizar',
+          valueMovimiento: new Prisma.Decimal('25.00'),
+          codMoneda: 'EUR',
+          codCategoria: cat.codCategoria,
+          fechaMovimiento: new Date('2026-02-10T00:00:00.000Z'),
+        },
+      });
+
+      // Creamos 2 recurrentes (uno activo y uno pausado)
+      const recActivo = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente activo a mover',
+          valueRecurrente: 35,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2026-01-01'),
+          generadoHasta: new Date('2026-01-01'),
+          estado: 'activo',
+        },
+      });
+
+      const recPausado = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente pausado a mover',
+          valueRecurrente: 40,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'semanal',
+          fechaInicio: new Date('2026-01-01'),
+          generadoHasta: new Date('2026-01-01'),
+          estado: 'pausado',
+          motivoPausa: 'persona',
+        },
+      });
+
+      // Llamamos a DELETE con recategorizarEn: 10000 (Hogar del sistema)
+      const resDelete = await fetch(`${baseUrl}/api/categorias/propias/${cat.codCategoria}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ recategorizarEn: 10000 }),
+      });
+
+      expect(resDelete.status).toBe(200);
+      const resJson = (await resDelete.json()) as ResultadoEliminacionCategoria;
+      expect(resJson).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 1,
+        recurrentesRecategorizados: 2,
+        recurrentesPausados: 0,
+      });
+
+      // La categoría se ha borrado
+      const catDb = await prisma.categoria.findUnique({
+        where: { codCategoria: cat.codCategoria },
+      });
+      expect(catDb).toBeNull();
+
+      // Movimiento y recurrentes apuntan a 10000
+      const movDb = await prisma.movimiento.findUnique({
+        where: { idMovimiento: mov.idMovimiento },
+      });
+      expect(movDb!.codCategoria).toBe(10000);
+
+      const recADb = await prisma.recurrente.findUnique({
+        where: { idRecurrente: recActivo.idRecurrente },
+      });
+      const recPDb = await prisma.recurrente.findUnique({
+        where: { idRecurrente: recPausado.idRecurrente },
+      });
+      expect(recADb!.codCategoria).toBe(10000);
+      expect(recPDb!.codCategoria).toBe(10000);
+    });
+
+    it('desactivar rama con uso (RF-168): desactiva la rama y pausa recurrentes vivos con categoria_desactivada', async () => {
+      // Creamos categoría propia
+      const cat = await prisma.categoria.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscCategoria: 'Desactivar con recurrentes',
+          nivel: 1,
+          orden: 4,
+          codIcono: 4,
+          activo: true,
+        },
+      });
+
+      // Creamos 2 recurrentes activos
+      const rec1 = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente 1 a pausar',
+          valueRecurrente: 18,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'mensual',
+          fechaInicio: new Date('2026-01-01'),
+          generadoHasta: new Date('2026-01-01'),
+          estado: 'activo',
+        },
+      });
+
+      const rec2 = await prisma.recurrente.create({
+        data: {
+          idUser,
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Recurrente 2 a pausar',
+          valueRecurrente: 22,
+          codCategoria: cat.codCategoria,
+          periodicidad: 'semanal',
+          fechaInicio: new Date('2026-01-01'),
+          generadoHasta: new Date('2026-01-01'),
+          estado: 'activo',
+        },
+      });
+
+      // Llamamos a DELETE sin destino
+      const resDelete = await fetch(`${baseUrl}/api/categorias/propias/${cat.codCategoria}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+
+      expect(resDelete.status).toBe(200);
+      const resJson = (await resDelete.json()) as ResultadoEliminacionCategoria;
+      expect(resJson).toEqual({
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 2,
+      });
+
+      // La categoría se desactiva pero sigue existiendo
+      const catDb = await prisma.categoria.findUnique({
+        where: { codCategoria: cat.codCategoria },
+      });
+      expect(catDb!.activo).toBe(false);
+
+      // Los dos recurrentes quedan en estado 'pausado' con motivo 'categoria_desactivada'
+      const rec1Db = await prisma.recurrente.findUnique({
+        where: { idRecurrente: rec1.idRecurrente },
+      });
+      const rec2Db = await prisma.recurrente.findUnique({
+        where: { idRecurrente: rec2.idRecurrente },
+      });
+      expect(rec1Db!.estado).toBe('pausado');
+      expect(rec1Db!.motivoPausa).toBe('categoria_desactivada');
+      expect(rec2Db!.estado).toBe('pausado');
+      expect(rec2Db!.motivoPausa).toBe('categoria_desactivada');
     });
   });
 });

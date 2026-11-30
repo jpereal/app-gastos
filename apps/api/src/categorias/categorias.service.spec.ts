@@ -24,6 +24,10 @@ describe('T155 y T157 · CategoriasService', () => {
     recategorizarMovimientos: ReturnType<typeof vi.fn>;
     desactivarRama: ReturnType<typeof vi.fn>;
     eliminarRama: ReturnType<typeof vi.fn>;
+    contarRecurrentesVivosEnRama: ReturnType<typeof vi.fn>;
+    recategorizarRecurrentesTerminadosYEliminados: ReturnType<typeof vi.fn>;
+    recategorizarTodosLosRecurrentes: ReturnType<typeof vi.fn>;
+    pausarRecurrentesDeRama: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-4111-8111-111111111111';
@@ -45,6 +49,10 @@ describe('T155 y T157 · CategoriasService', () => {
       recategorizarMovimientos: vi.fn().mockResolvedValue(0),
       desactivarRama: vi.fn(),
       eliminarRama: vi.fn(),
+      contarRecurrentesVivosEnRama: vi.fn().mockResolvedValue(0),
+      recategorizarRecurrentesTerminadosYEliminados: vi.fn().mockResolvedValue(undefined),
+      recategorizarTodosLosRecurrentes: vi.fn().mockResolvedValue(0),
+      pausarRecurrentesDeRama: vi.fn().mockResolvedValue(0),
     };
 
     repositoryMock = {
@@ -67,6 +75,7 @@ describe('T155 y T157 · CategoriasService', () => {
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       },
     ];
 
@@ -190,6 +199,7 @@ describe('T155 y T157 · CategoriasService', () => {
           codIcono: 1,
           activo: true,
           tieneMovimientosEnRama: false,
+          tieneRecurrentesEnRama: false,
         },
       ];
       txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
@@ -290,6 +300,7 @@ describe('T155 y T157 · CategoriasService', () => {
           codIcono: null,
           activo: true,
           tieneMovimientosEnRama: false,
+          tieneRecurrentesEnRama: false,
         },
         {
           codCategoria: codHija,
@@ -301,6 +312,7 @@ describe('T155 y T157 · CategoriasService', () => {
           codIcono: null,
           activo: true,
           tieneMovimientosEnRama: false,
+          tieneRecurrentesEnRama: false,
         },
       ];
       txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
@@ -538,6 +550,7 @@ describe('T155 y T157 · CategoriasService', () => {
           codIcono: null,
           activo: false,
           tieneMovimientosEnRama: true,
+          tieneRecurrentesEnRama: false,
         },
         {
           codCategoria: codHija,
@@ -549,6 +562,7 @@ describe('T155 y T157 · CategoriasService', () => {
           codIcono: null,
           activo: false,
           tieneMovimientosEnRama: true,
+          tieneRecurrentesEnRama: false,
         },
       ];
       txRepoMock.obtenerRama.mockResolvedValue(ramaMock);
@@ -735,6 +749,7 @@ describe('T155 y T157 · CategoriasService', () => {
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       },
       {
         codCategoria: codHija,
@@ -746,6 +761,7 @@ describe('T155 y T157 · CategoriasService', () => {
         codIcono: null,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       },
     ];
 
@@ -767,21 +783,27 @@ describe('T155 y T157 · CategoriasService', () => {
 
     it('sin movimientos borra la rama de nietas a raíz e ignora destino', async () => {
       txRepoMock.contarMovimientosEnRama.mockResolvedValue(0);
+      txRepoMock.contarRecurrentesVivosEnRama.mockResolvedValue(0);
 
       const resultado = await service.eliminar(idUser, codCategoria, { recategorizarEn: 10000 });
 
       expect(resultado).toEqual({
         resultado: 'borrada',
         movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 0,
       });
       // Comprobar orden de borrado: hija (nivel 2) antes que raíz (nivel 1)
       expect(txRepoMock.eliminarRama).toHaveBeenCalledWith([codHija, codCategoria]);
       expect(txRepoMock.recategorizarMovimientos).not.toHaveBeenCalled();
+      expect(txRepoMock.recategorizarRecurrentesTerminadosYEliminados).toHaveBeenCalledWith([codCategoria, codHija]);
     });
 
     it('con movimientos y destino válido recategoriza y borra la rama', async () => {
       txRepoMock.contarMovimientosEnRama.mockResolvedValue(7);
       txRepoMock.recategorizarMovimientos.mockResolvedValue(7);
+      txRepoMock.contarRecurrentesVivosEnRama.mockResolvedValue(2);
+      txRepoMock.recategorizarTodosLosRecurrentes.mockResolvedValue(2);
 
       txRepoMock.buscarMadre.mockResolvedValue({
         codCategoria: 10000,
@@ -795,22 +817,73 @@ describe('T155 y T157 · CategoriasService', () => {
       expect(resultado).toEqual({
         resultado: 'borrada',
         movimientosRecategorizados: 7,
+        recurrentesRecategorizados: 2,
+        recurrentesPausados: 0,
       });
       expect(txRepoMock.recategorizarMovimientos).toHaveBeenCalledWith([codCategoria, codHija], 10000);
+      expect(txRepoMock.recategorizarTodosLosRecurrentes).toHaveBeenCalledWith([codCategoria, codHija], 10000);
       expect(txRepoMock.eliminarRama).toHaveBeenCalledWith([codHija, codCategoria]);
     });
 
     it('con movimientos y sin destino desactiva la rama', async () => {
       txRepoMock.contarMovimientosEnRama.mockResolvedValue(4);
+      txRepoMock.contarRecurrentesVivosEnRama.mockResolvedValue(3);
+      txRepoMock.pausarRecurrentesDeRama.mockResolvedValue(3);
 
       const resultado = await service.eliminar(idUser, codCategoria, {});
 
       expect(resultado).toEqual({
         resultado: 'desactivada',
         movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 3,
       });
       expect(txRepoMock.desactivarRama).toHaveBeenCalledWith([codCategoria, codHija]);
+      expect(txRepoMock.pausarRecurrentesDeRama).toHaveBeenCalledWith([codCategoria, codHija]);
       expect(txRepoMock.eliminarRama).not.toHaveBeenCalled();
+    });
+
+    it('sin movimientos pero con recurrentes vivos y sin destino desactiva la rama y pausa recurrentes (RF-168)', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(0);
+      txRepoMock.contarRecurrentesVivosEnRama.mockResolvedValue(2);
+      txRepoMock.pausarRecurrentesDeRama.mockResolvedValue(2);
+
+      const resultado = await service.eliminar(idUser, codCategoria, {});
+
+      expect(resultado).toEqual({
+        resultado: 'desactivada',
+        movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 2,
+      });
+      expect(txRepoMock.desactivarRama).toHaveBeenCalledWith([codCategoria, codHija]);
+      expect(txRepoMock.pausarRecurrentesDeRama).toHaveBeenCalledWith([codCategoria, codHija]);
+      expect(txRepoMock.eliminarRama).not.toHaveBeenCalled();
+    });
+
+    it('sin movimientos pero con recurrentes vivos y destino válido recategoriza y borra la rama (RF-167)', async () => {
+      txRepoMock.contarMovimientosEnRama.mockResolvedValue(0);
+      txRepoMock.contarRecurrentesVivosEnRama.mockResolvedValue(2);
+      txRepoMock.recategorizarMovimientos.mockResolvedValue(0);
+      txRepoMock.recategorizarTodosLosRecurrentes.mockResolvedValue(2);
+
+      txRepoMock.buscarMadre.mockResolvedValue({
+        codCategoria: 10000,
+        tipoMovimiento: 'gasto',
+        nivel: 1,
+        activo: true,
+      });
+
+      const resultado = await service.eliminar(idUser, codCategoria, { recategorizarEn: 10000 });
+
+      expect(resultado).toEqual({
+        resultado: 'borrada',
+        movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 2,
+        recurrentesPausados: 0,
+      });
+      expect(txRepoMock.recategorizarTodosLosRecurrentes).toHaveBeenCalledWith([codCategoria, codHija], 10000);
+      expect(txRepoMock.eliminarRama).toHaveBeenCalledWith([codHija, codCategoria]);
     });
 
     it('rechaza destino perteneciente a la propia rama', async () => {

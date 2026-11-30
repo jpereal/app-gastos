@@ -44,6 +44,7 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: true,
+        tieneRecurrentesEnRama: false,
       },
     ];
 
@@ -73,6 +74,7 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       },
     ];
 
@@ -177,6 +179,7 @@ describe('T155, T157, T158 y T161 · CategoriasController', () => {
         codIcono: 1,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       },
     ];
 

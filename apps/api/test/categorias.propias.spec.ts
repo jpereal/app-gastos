@@ -1211,6 +1211,8 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(json).toEqual({
         resultado: 'borrada',
         movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 0,
       });
 
       // Verificamos que no existe ninguna en DB
@@ -1286,6 +1288,8 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(json).toEqual({
         resultado: 'borrada',
         movimientosRecategorizados: 2,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 0,
       });
 
       // La rama ya no existe en la base
@@ -1350,6 +1354,8 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       expect(json).toEqual({
         resultado: 'desactivada',
         movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: 0,
       });
 
       // La rama sigue existiendo pero inactiva

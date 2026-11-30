@@ -246,6 +246,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
           cod_icono: 1,
           activo: true,
           tiene_movimientos_en_rama: true,
+          tiene_recurrentes_en_rama: false,
         },
         {
           cod_categoria: 10000002,
@@ -257,6 +258,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
           cod_icono: null,
           activo: false,
           tiene_movimientos_en_rama: false,
+          tiene_recurrentes_en_rama: false,
         },
       ]);
 
@@ -274,6 +276,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
           codIcono: 1,
           activo: true,
           tieneMovimientosEnRama: true,
+          tieneRecurrentesEnRama: false,
         },
         {
           codCategoria: 10000002,
@@ -285,6 +288,7 @@ describe('T154 · CategoriasRepository y bloqueo por persona (RN-017, D-26)', ()
           codIcono: null,
           activo: false,
           tieneMovimientosEnRama: false,
+          tieneRecurrentesEnRama: false,
         },
       ]);
     });

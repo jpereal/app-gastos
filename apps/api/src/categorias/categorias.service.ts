@@ -64,6 +64,7 @@ export class CategoriasService {
         codIcono: raizCreada.codIcono,
         activo: true,
         tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
       });
 
       // 3. Insertar subcategorías recursivamente de la raíz a las hojas
@@ -93,6 +94,7 @@ export class CategoriasService {
             codIcono: subCreada.codIcono,
             activo: true,
             tieneMovimientosEnRama: false,
+            tieneRecurrentesEnRama: false,
           });
 
           await insertarHijas(subCreada.codCategoria, subCreada.nivel, sub.subcategorias);
@@ -334,9 +336,17 @@ export class CategoriasService {
 
       // Contar movimientos de la rama dentro de la transacción
       const totalMovimientos = await txRepo.contarMovimientosEnRama(codigosRama);
+      // Contar recurrentes vivos (activos o pausados) de la rama (RF-166, RF-216)
+      const totalRecurrentesVivos = await txRepo.contarRecurrentesVivosEnRama(codigosRama);
 
-      // Si no tiene movimientos: se ignora recategorizarEn y se borra de nietas a raíz (RF-166)
-      if (totalMovimientos === 0) {
+      const tieneUso = totalMovimientos > 0 || totalRecurrentesVivos > 0;
+
+      // Si no tiene uso (sin movimientos y sin recurrentes activos o pausados):
+      // se ignora recategorizarEn y se borra de nietas a raíz (RF-166)
+      if (!tieneUso) {
+        // Pasa los recurrentes terminados o eliminados a «Otros gastos» u «Otros ingresos» (RF-166, DP-107)
+        await txRepo.recategorizarRecurrentesTerminadosYEliminados(codigosRama);
+
         // Ordenar de nietas a raíz (nivel DESC)
         const codigosBorrado = [...rama]
           .sort((a, b) => b.nivel - a.nivel)
@@ -347,10 +357,12 @@ export class CategoriasService {
         return {
           resultado: 'borrada',
           movimientosRecategorizados: 0,
+          recurrentesRecategorizados: 0,
+          recurrentesPausados: 0,
         };
       }
 
-      // Con movimientos:
+      // Con uso:
       const destinoId = entrada?.recategorizarEn;
 
       if (destinoId !== undefined && destinoId !== null) {
@@ -384,7 +396,10 @@ export class CategoriasService {
         }
 
         // Recategorizar todos los movimientos
-        const recategorizados = await txRepo.recategorizarMovimientos(codigosRama, destino.codCategoria);
+        const recategorizadosMovs = await txRepo.recategorizarMovimientos(codigosRama, destino.codCategoria);
+
+        // Recategorizar todos los recurrentes (activos, pausados, terminados y eliminados) (RF-167, RF-168)
+        const recategorizadosRecs = await txRepo.recategorizarTodosLosRecurrentes(codigosRama, destino.codCategoria);
 
         // Borrar la rama de nietas a raíz
         const codigosBorrado = [...rama]
@@ -395,16 +410,21 @@ export class CategoriasService {
 
         return {
           resultado: 'borrada',
-          movimientosRecategorizados: recategorizados,
+          movimientosRecategorizados: recategorizadosMovs,
+          recurrentesRecategorizados: recategorizadosRecs,
+          recurrentesPausados: 0,
         };
       }
 
-      // Con movimientos y sin destino: desactivar la rama entera (RF-168)
+      // Con uso y sin destino: desactivar la rama entera (RF-168) y pausar recurrentes vivos (RF-168, RF-213)
       await txRepo.desactivarRama(codigosRama);
+      const pausadosRecs = await txRepo.pausarRecurrentesDeRama(codigosRama);
 
       return {
         resultado: 'desactivada',
         movimientosRecategorizados: 0,
+        recurrentesRecategorizados: 0,
+        recurrentesPausados: pausadosRecs,
       };
     });
   }

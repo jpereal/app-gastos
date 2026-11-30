@@ -14,6 +14,7 @@ interface FilaCategoriaPropiaDb {
   cod_icono: number | null;
   activo: boolean;
   tiene_movimientos_en_rama: boolean;
+  tiene_recurrentes_en_rama: boolean;
 }
 
 /**
@@ -193,7 +194,19 @@ export class CategoriasTransaccional {
               OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
               OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
             )
-        ) AS tiene_movimientos_en_rama
+        ) AS tiene_movimientos_en_rama,
+        EXISTS (
+          SELECT 1
+          FROM f_recurrente r
+          JOIN v_categoria_plana v ON v.cod_categoria = r.cod_categoria
+          WHERE r.id_user = ${this.idUser}::uuid
+            AND r.estado IN ('activo', 'pausado')
+            AND (
+              (c.nivel = 1 AND v.cod_categoria_n1 = c.cod_categoria)
+              OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
+              OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
+            )
+        ) AS tiene_recurrentes_en_rama
       FROM d_categoria c
       WHERE c.id_user = ${this.idUser}::uuid
         AND (
@@ -219,6 +232,7 @@ export class CategoriasTransaccional {
       codIcono: f.cod_icono,
       activo: Boolean(f.activo),
       tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
+      tieneRecurrentesEnRama: Boolean(f.tiene_recurrentes_en_rama),
     }));
   }
 
@@ -284,6 +298,95 @@ export class CategoriasTransaccional {
       });
     }
   }
+
+  /**
+   * Cuenta los recurrentes vivos (activos o pausados) asociados a cualquiera de las categorías de la rama (RF-166, RF-216).
+   */
+  async contarRecurrentesVivosEnRama(codigos: number[]): Promise<number> {
+    if (codigos.length === 0) return 0;
+    return this.tx.recurrente.count({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigos },
+        estado: { in: ['activo', 'pausado'] },
+      },
+    });
+  }
+
+  /**
+   * Pasa los recurrentes terminados o eliminados de la rama a «Otros gastos» u «Otros ingresos» (RF-166, DP-107).
+   */
+  async recategorizarRecurrentesTerminadosYEliminados(
+    codigos: number[],
+    codOtrosGastos = 110000,
+    codOtrosIngresos = 580000,
+  ): Promise<void> {
+    if (codigos.length === 0) return;
+    await this.tx.$executeRaw`
+      UPDATE f_recurrente
+      SET
+        cod_categoria = CASE
+          WHEN tipo_movimiento = 'gasto' THEN ${codOtrosGastos}
+          ELSE ${codOtrosIngresos}
+        END,
+        updated_at = now()
+      WHERE id_user = ${this.idUser}::uuid
+        AND cod_categoria = ANY(${codigos})
+        AND estado IN ('terminado', 'eliminado')
+    `;
+  }
+
+  /**
+   * Mueve todos los recurrentes (activos, pausados, terminados y eliminados) de la rama a la categoría destino (RF-167, RF-168).
+   * Devuelve cuántos de ellos estaban en estado activo o pausado (openapi.yaml recurrentesRecategorizados).
+   */
+  async recategorizarTodosLosRecurrentes(
+    codigosOrigen: number[],
+    codDestino: number,
+  ): Promise<number> {
+    if (codigosOrigen.length === 0) return 0;
+
+    const vivosAfectados = await this.tx.recurrente.count({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigosOrigen },
+        estado: { in: ['activo', 'pausado'] },
+      },
+    });
+
+    await this.tx.recurrente.updateMany({
+      where: {
+        idUser: this.idUser,
+        codCategoria: { in: codigosOrigen },
+      },
+      data: {
+        codCategoria: codDestino,
+      },
+    });
+
+    return vivosAfectados;
+  }
+
+  /**
+   * Pasa a pausado con motivo categoria_desactivada todos los recurrentes vivos de la rama (RF-168, RF-210, RF-213).
+   * Devuelve cuántos recurrentes quedaron pausados.
+   */
+  async pausarRecurrentesDeRama(codigos: number[]): Promise<number> {
+    if (codigos.length === 0) return 0;
+
+    const res = await this.tx.$executeRaw`
+      UPDATE f_recurrente
+      SET
+        estado = 'pausado',
+        motivo_pausa = 'categoria_desactivada',
+        updated_at = now()
+      WHERE id_user = ${this.idUser}::uuid
+        AND cod_categoria = ANY(${codigos})
+        AND estado IN ('activo', 'pausado')
+    `;
+
+    return Number(res);
+  }
 }
 
 /**
@@ -339,7 +442,19 @@ export class CategoriasRepository {
               OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
               OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
             )
-        ) AS tiene_movimientos_en_rama
+        ) AS tiene_movimientos_en_rama,
+        EXISTS (
+          SELECT 1
+          FROM f_recurrente r
+          JOIN v_categoria_plana v ON v.cod_categoria = r.cod_categoria
+          WHERE r.id_user = ${idUser}::uuid
+            AND r.estado IN ('activo', 'pausado')
+            AND (
+              (c.nivel = 1 AND v.cod_categoria_n1 = c.cod_categoria)
+              OR (c.nivel = 2 AND v.cod_categoria_n2 = c.cod_categoria)
+              OR (c.nivel = 3 AND v.cod_categoria_n3 = c.cod_categoria)
+            )
+        ) AS tiene_recurrentes_en_rama
       FROM d_categoria c
       WHERE c.id_user = ${idUser}::uuid
       ORDER BY c.tipo_movimiento ASC, c.nivel ASC, c.orden ASC, c.cod_categoria ASC
@@ -355,6 +470,7 @@ export class CategoriasRepository {
       codIcono: f.cod_icono,
       activo: Boolean(f.activo),
       tieneMovimientosEnRama: Boolean(f.tiene_movimientos_en_rama),
+      tieneRecurrentesEnRama: Boolean(f.tiene_recurrentes_en_rama),
     }));
   }
 }
