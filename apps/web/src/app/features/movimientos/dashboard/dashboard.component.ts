@@ -21,10 +21,12 @@ import {
 import { filter, map } from 'rxjs';
 
 import type { TipoMovimiento } from '@gastos/shared';
+import type { EChartsCoreOption } from 'echarts/core';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
+import { GraficoComponent } from '../../../shared/grafico/grafico.component';
 import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { LogoComponent } from '../../../shared/logo/logo.component';
@@ -66,6 +68,7 @@ function esRutaVentana(url: string): boolean {
   standalone: true,
   imports: [
     AnalisisMovimientosComponent,
+    GraficoComponent,
     IconoComponent,
     ImportePipe,
     ListaComponent,
@@ -175,8 +178,20 @@ function esRutaVentana(url: string): boolean {
                   </span>
                 </div>
 
-                <!-- Columna libre en el año en escritorio, sin contenido (sitio del minigráfico en V5) -->
-                <div class="hidden lg:block flex-1 min-w-0" data-testid="columna-libre-anio"></div>
+                <!-- Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22) -->
+                <div
+                  class="hidden lg:flex items-center justify-center flex-1 min-w-[160px] max-w-[260px] h-[72px]"
+                  data-testid="minigrafico-anio"
+                  aria-hidden="true"
+                >
+                  @if (opcionesMinigrafico(); as opciones) {
+                    <app-grafico
+                      [opciones]="opciones"
+                      [conFoco]="false"
+                      class="w-full h-full"
+                    />
+                  }
+                </div>
 
                 <!-- Divisor vertical en escritorio para el ranking (DESIGN.md §8.2, §8.3) -->
                 <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
@@ -743,6 +758,108 @@ export class DashboardComponent implements OnInit, OnDestroy {
   reintentarResumen(): void {
     void this.movimientosStore.reintentarResumen();
   }
+
+  /**
+   * Configuración de ECharts para el minigráfico anual acumulado en escritorio (RF-206, DESIGN.md §8.22).
+   * Muestra dos líneas acumuladas (ingresos y gastos) desde enero hasta el mes en curso.
+   * Decorativo, sin ejes ni interacción. En enero, un punto por línea.
+   */
+  readonly opcionesMinigrafico = computed<EChartsCoreOption | null>(() => {
+    const datos = this.analisisStore.minigrafico();
+    const periodos = datos?.periodos ?? [];
+    if (periodos.length === 0) {
+      return null;
+    }
+
+    const serieIngresosData = periodos.map((p, idx) => {
+      const esUltimo = idx === periodos.length - 1;
+      if (esUltimo) {
+        return {
+          value: p.ingresos,
+          symbol: 'circle',
+          symbolSize: 5,
+          itemStyle: {
+            color: 'var(--color-ingreso, #1E6B52)',
+            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            borderWidth: 2,
+          },
+        };
+      }
+      return {
+        value: p.ingresos,
+        symbol: 'none',
+        symbolSize: 0,
+      };
+    });
+
+    const serieGastosData = periodos.map((p, idx) => {
+      const esUltimo = idx === periodos.length - 1;
+      if (esUltimo) {
+        return {
+          value: p.gastos,
+          symbol: 'circle',
+          symbolSize: 5,
+          itemStyle: {
+            color: 'var(--color-gasto, #B23A48)',
+            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            borderWidth: 2,
+          },
+        };
+      }
+      return {
+        value: p.gastos,
+        symbol: 'none',
+        symbolSize: 0,
+      };
+    });
+
+    return {
+      animation: false,
+      tooltip: { show: false },
+      grid: {
+        top: 6,
+        bottom: 6,
+        left: 6,
+        right: 6,
+      },
+      xAxis: {
+        type: 'category',
+        data: periodos.map((p) => p.periodo),
+        show: false,
+      },
+      yAxis: {
+        type: 'value',
+        min: 0,
+        show: false,
+      },
+      series: [
+        {
+          name: 'Ingresos acumulados',
+          type: 'line',
+          showSymbol: true,
+          lineStyle: {
+            width: 2,
+            color: 'var(--color-ingreso, #1E6B52)',
+            cap: 'round',
+            join: 'round',
+          },
+          data: serieIngresosData,
+        },
+        {
+          name: 'Gastos acumulados',
+          type: 'line',
+          showSymbol: true,
+          lineStyle: {
+            width: 2,
+            color: 'var(--color-gasto, #B23A48)',
+            cap: 'round',
+            join: 'round',
+          },
+          data: serieGastosData,
+        },
+      ],
+    };
+  });
 
   alCambiarVisibilidadCabecera(visible: boolean): void {
     this.cabeceraListaVisible.set(visible);

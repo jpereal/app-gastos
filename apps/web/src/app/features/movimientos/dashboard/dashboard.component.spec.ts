@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { provideEchartsCore } from 'ngx-echarts';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -180,6 +181,29 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             ]),
           },
         },
+        provideEchartsCore({
+          echarts: () =>
+            import('echarts/core').then(async (echarts) => {
+              const [
+                { BarChart, LineChart, PieChart },
+                { GridComponent, TooltipComponent },
+                { SVGRenderer },
+              ] = await Promise.all([
+                import('echarts/charts'),
+                import('echarts/components'),
+                import('echarts/renderers'),
+              ]);
+              echarts.use([
+                BarChart,
+                PieChart,
+                LineChart,
+                GridComponent,
+                TooltipComponent,
+                SVGRenderer,
+              ]);
+              return echarts;
+            }),
+        }),
       ],
     }).compileComponents();
 
@@ -199,14 +223,20 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
   });
 
-  it('muestra el módulo de indicadores según DESIGN.md §8.2 con el año arriba y columna libre (T247, RF-036)', () => {
+  it('muestra el módulo de indicadores según DESIGN.md §8.2 con el año arriba y minigráfico en escritorio (T247, T296, RF-036, RF-206)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const modulo = el.querySelector('section[aria-label="Indicadores de movimientos"]');
     expect(modulo).not.toBeNull();
 
-    // Columna libre para el minigráfico de la V5
-    const columnaLibre = el.querySelector('[data-testid="columna-libre-anio"]');
-    expect(columnaLibre).not.toBeNull();
+    // Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22)
+    const minigrafico = el.querySelector('[data-testid="minigrafico-anio"]');
+    expect(minigrafico).not.toBeNull();
+    expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
+    expect(minigrafico?.className).toContain('hidden');
+    expect(minigrafico?.className).toContain('lg:flex');
+    expect(minigrafico?.className).toContain('h-[72px]');
+    expect(minigrafico?.className).toContain('min-w-[160px]');
+    expect(minigrafico?.className).toContain('max-w-[260px]');
 
     // Importes en tinta
     const balanceAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
@@ -920,6 +950,101 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(aside?.classList.contains('lg:bottom-4.5')).toBe(true);
 
       mockEsEscritorio.set(false);
+    });
+  });
+
+  describe('Minigráfico del año acumulado (T296, RF-206, RF-134, DESIGN.md §8.22)', () => {
+    it('devuelve null si no hay datos de minigráfico en el store', () => {
+      mockMinigrafico.set(null);
+      fixture.detectChanges();
+      expect(component.opcionesMinigrafico()).toBeNull();
+    });
+
+    it('configura dos líneas acumuladas de 2 px con colores de ingreso y gasto y punto final de 5 px (DESIGN.md §8.22)', () => {
+      mockMinigrafico.set({
+        codMoneda: 'EUR',
+        agrupar: 'mes',
+        acumulado: true,
+        periodos: [
+          { periodo: '2026-01', inicio: '2026-01-01', ingresos: '1200.00', gastos: '900.00' },
+          { periodo: '2026-02', inicio: '2026-02-01', ingresos: '2500.00', gastos: '1800.00' },
+          { periodo: '2026-03', inicio: '2026-03-01', ingresos: '3900.00', gastos: '2800.00' },
+        ],
+      });
+      fixture.detectChanges();
+
+      const ops = component.opcionesMinigrafico();
+      expect(ops).not.toBeNull();
+      expect(ops?.['animation']).toBe(false);
+
+      // Sin ejes, sin leyenda, sin tooltip
+      expect((ops?.['xAxis'] as Record<string, unknown>)?.['show']).toBe(false);
+      expect((ops?.['yAxis'] as Record<string, unknown>)?.['show']).toBe(false);
+      expect((ops?.['yAxis'] as Record<string, unknown>)?.['min']).toBe(0);
+      expect((ops?.['tooltip'] as Record<string, unknown>)?.['show']).toBe(false);
+
+      const series = (ops?.['series'] as Array<Record<string, unknown>>) ?? [];
+      expect(series.length).toBe(2);
+
+      // Línea de ingresos
+      const serieIngresos = series[0];
+      expect(serieIngresos['name']).toBe('Ingresos acumulados');
+      expect(serieIngresos['type']).toBe('line');
+      const lineStyleIngresos = serieIngresos['lineStyle'] as Record<string, unknown>;
+      expect(lineStyleIngresos['width']).toBe(2);
+      expect(lineStyleIngresos['color']).toBe('var(--color-ingreso, #1E6B52)');
+      expect(lineStyleIngresos['cap']).toBe('round');
+      expect(lineStyleIngresos['join']).toBe('round');
+
+      // Línea de gastos
+      const serieGastos = series[1];
+      expect(serieGastos['name']).toBe('Gastos acumulados');
+      expect(serieGastos['type']).toBe('line');
+      const lineStyleGastos = serieGastos['lineStyle'] as Record<string, unknown>;
+      expect(lineStyleGastos['width']).toBe(2);
+      expect(lineStyleGastos['color']).toBe('var(--color-gasto, #B23A48)');
+
+      // Punto final de 5 px con anillo de 2 px en tarjeta
+      const dataIngresos = serieIngresos['data'] as Array<Record<string, unknown>>;
+      expect(dataIngresos.length).toBe(3);
+      // Puntos intermedios sin símbolo
+      expect(dataIngresos[0]['symbolSize']).toBe(0);
+      expect(dataIngresos[1]['symbolSize']).toBe(0);
+      // Último punto con símbolo de 5 px y borde tarjeta
+      expect(dataIngresos[2]['symbolSize']).toBe(5);
+      expect(dataIngresos[2]['symbol']).toBe('circle');
+      const itemStyleFinal = dataIngresos[2]['itemStyle'] as Record<string, unknown>;
+      expect(itemStyleFinal['borderColor']).toBe('var(--color-tarjeta, #FFFFFF)');
+      expect(itemStyleFinal['borderWidth']).toBe(2);
+    });
+
+    it('en enero tiene un solo punto por línea con símbolo visible de 5 px (DESIGN.md §8.22)', () => {
+      mockMinigrafico.set({
+        codMoneda: 'EUR',
+        agrupar: 'mes',
+        acumulado: true,
+        periodos: [
+          { periodo: '2026-01', inicio: '2026-01-01', ingresos: '1200.00', gastos: '900.00' },
+        ],
+      });
+      fixture.detectChanges();
+
+      const ops = component.opcionesMinigrafico();
+      const series = (ops?.['series'] as Array<Record<string, unknown>>) ?? [];
+      const dataIngresos = series[0]['data'] as Array<Record<string, unknown>>;
+      expect(dataIngresos.length).toBe(1);
+      expect(dataIngresos[0]['symbolSize']).toBe(5);
+      expect(dataIngresos[0]['symbol']).toBe('circle');
+    });
+
+    it('es decorativo: aria-hidden="true" y no se muestra en móvil (RF-206, RF-134)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const minigrafico = el.querySelector('[data-testid="minigrafico-anio"]');
+      expect(minigrafico).not.toBeNull();
+      expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
+      // Oculto por debajo de 1024px (hidden) y visible en escritorio (lg:flex)
+      expect(minigrafico?.classList.contains('hidden')).toBe(true);
+      expect(minigrafico?.classList.contains('lg:flex')).toBe(true);
     });
   });
 });
