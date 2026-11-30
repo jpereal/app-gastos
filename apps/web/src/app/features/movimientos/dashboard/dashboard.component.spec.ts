@@ -4,13 +4,20 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
+import type {
+  BalancePorPeriodo,
+  GrupoReparto,
+  Movimiento,
+  RepartoPorGrupo,
+  UsuarioPerfil,
+} from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { MovimientosStore } from '../movimientos.store';
+import { AnalisisStore } from '../analisis.store';
 import { DashboardComponent } from './dashboard.component';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
@@ -59,6 +66,17 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
   const mockLimpiarFiltros = vi.fn().mockResolvedValue(undefined);
   const mockEstablecerFiltros = vi.fn().mockResolvedValue(undefined);
   const mockEstablecerBusqueda = vi.fn().mockResolvedValue(undefined);
+
+  const mockBalance = signal<BalancePorPeriodo | null>(null);
+  const mockReparto = signal<RepartoPorGrupo | null>(null);
+  const mockMinigrafico = signal<BalancePorPeriodo | null>(null);
+  const mockRanking = signal<RepartoPorGrupo | null>(null);
+  const mockGruposRanking = signal<readonly GrupoReparto[]>([]);
+  const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
+  const mockTipoAnalisis = signal<'gasto' | 'ingreso'>('gasto');
+  const mockCargarTodo = vi.fn().mockResolvedValue(undefined);
+  const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
+  const mockSetTipo = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
     mockEsEscritorio.set(false);
@@ -136,6 +154,21 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             limpiarFiltros: mockLimpiarFiltros,
             establecerFiltros: mockEstablecerFiltros,
             establecerBusqueda: mockEstablecerBusqueda,
+          },
+        },
+        {
+          provide: AnalisisStore,
+          useValue: {
+            balance: mockBalance,
+            reparto: mockReparto,
+            minigrafico: mockMinigrafico,
+            ranking: mockRanking,
+            gruposRanking: mockGruposRanking,
+            temporalidad: mockTemporalidad,
+            tipo: mockTipoAnalisis,
+            cargarTodo: mockCargarTodo,
+            setTemporalidad: mockSetTemporalidad,
+            setTipo: mockSetTipo,
           },
         },
         {
@@ -569,8 +602,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     });
   });
 
-  describe('T250 · Análisis de movimientos (RF-189, DESIGN.md §8.6)', () => {
-    it('muestra la sección Análisis de movimientos con dos huecos para gráficos no enfocables', () => {
+  describe('T294 · Análisis de movimientos (RF-189, DESIGN.md §8.6)', () => {
+    it('muestra la sección Análisis de movimientos con app-analisis-movimientos y sin los huecos de la V4', () => {
       mockEsEscritorio.set(true);
       fixture.detectChanges();
 
@@ -581,28 +614,19 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const titulo = panelAnalisis?.querySelector('h2');
       expect(titulo?.textContent?.trim()).toBe('Análisis de movimientos');
 
+      // Sin los huecos temporales de la V4 (T294)
       const hueco1 = panelAnalisis?.querySelector('[data-testid="hueco-grafico-1"]');
       const hueco2 = panelAnalisis?.querySelector('[data-testid="hueco-grafico-2"]');
-      expect(hueco1).not.toBeNull();
-      expect(hueco2).not.toBeNull();
+      expect(hueco1).toBeNull();
+      expect(hueco2).toBeNull();
 
-      // Textos de los huecos según DESIGN.md §8.6
-      expect(hueco1?.textContent).toContain('Aquí irá un gráfico');
-      expect(hueco1?.textContent).toContain('Llegará en una próxima versión.');
-      expect(hueco2?.textContent).toContain('Aquí irá un gráfico');
-      expect(hueco2?.textContent).toContain('Llegará en una próxima versión.');
+      // Sección de análisis con selector y chips
+      const seccion = panelAnalisis?.querySelector('[data-testid="seccion-analisis"]');
+      expect(seccion).not.toBeNull();
+      expect(seccion?.querySelector('[data-testid="selector-tipo-grafico"]')).not.toBeNull();
+      expect(seccion?.querySelector('[data-testid="grupo-temporalidad"]')).not.toBeNull();
 
-      // Iconos de gráfico de barras presentes
-      expect(hueco1?.querySelector('app-icono svg')).not.toBeNull();
-      expect(hueco2?.querySelector('app-icono svg')).not.toBeNull();
-
-      // No reciben el foco ni son interactivos (DESIGN.md §8.6)
-      expect(hueco1?.getAttribute('tabindex')).toBeNull();
-      expect(hueco2?.getAttribute('tabindex')).toBeNull();
-
-      // Sin datos de la persona ni inventados (RF-189)
-      expect(hueco1?.textContent).not.toMatch(/[0-9]+([.,][0-9]{2})?\s*€/);
-      expect(hueco2?.textContent).not.toMatch(/[0-9]+([.,][0-9]{2})?\s*€/);
+      mockEsEscritorio.set(false);
     });
   });
 

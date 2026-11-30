@@ -73,10 +73,10 @@ export class TablaOcultaComponent {
   readonly caption = input.required<string>();
 
   /** Definición de columnas (puede ser string[] o ColumnaTablaOculta[]) */
-  readonly columnas = input.required<Array<string | ColumnaTablaOculta>>();
+  readonly columnas = input.required<ReadonlyArray<string | ColumnaTablaOculta>>();
 
   /** Filas de datos (array de arrays o array de objetos) */
-  readonly filas = input.required<Array<Array<unknown> | Record<string, unknown>>>();
+  readonly filas = input.required<ReadonlyArray<ReadonlyArray<unknown> | Record<string, unknown>>>();
 
   /** Moneda para formatear importes (por defecto 'EUR') */
   readonly moneda = input<string>('EUR');
@@ -113,8 +113,9 @@ export class TablaOcultaComponent {
       }
 
       // Si es un objeto Record<string, unknown>
+      const filaObj = fila as Record<string, unknown>;
       return cols.map((colDef) => {
-        const valorObj = colDef.clave ? fila[colDef.clave] : undefined;
+        const valorObj = colDef.clave ? filaObj[colDef.clave] : undefined;
         return this.formatearCelda(valorObj, colDef.tipo || 'texto', monedaActual);
       });
     });

@@ -17,8 +17,10 @@ export type TipoChip = 'gasto' | 'ingreso' | null;
   template: `
     <button
       type="button"
+      [attr.role]="rol() === 'radio' ? 'radio' : null"
       [disabled]="deshabilitado()"
-      [attr.aria-pressed]="seleccionado()"
+      [attr.aria-pressed]="rol() === 'button' ? seleccionado() : null"
+      [attr.aria-checked]="rol() === 'radio' ? seleccionado() : null"
       [attr.aria-label]="ariaLabel()"
       [class]="clases()"
       (click)="alPulsar()"
@@ -42,6 +44,7 @@ export type TipoChip = 'gasto' | 'ingreso' | null;
 })
 export class ChipComponent {
   readonly seleccionado = input<boolean>(false);
+  readonly rol = input<'button' | 'radio'>('button');
   readonly tipo = input<TipoChip>(null);
   readonly deshabilitado = input<boolean>(false);
   readonly ariaLabel = input<string | null>(null);

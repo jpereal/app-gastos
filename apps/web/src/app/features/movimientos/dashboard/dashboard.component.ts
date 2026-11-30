@@ -31,7 +31,9 @@ import { LogoComponent } from '../../../shared/logo/logo.component';
 import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
 import { VentanaComponent } from '../../../shared/ventana/ventana.component';
 import { MovimientosStore } from '../movimientos.store';
+import { AnalisisStore } from '../analisis.store';
 import { ListaComponent } from '../lista/lista.component';
+import { AnalisisMovimientosComponent } from './analisis-movimientos.component';
 
 /**
  * Pantalla principal y panel con indicadores de movimientos (T070, T129, T139, T246, RF-030 a RF-036, RF-039, RF-188).
@@ -63,6 +65,7 @@ function esRutaVentana(url: string): boolean {
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    AnalisisMovimientosComponent,
     IconoComponent,
     ImportePipe,
     ListaComponent,
@@ -423,26 +426,7 @@ function esRutaVentana(url: string): boolean {
             data-testid="panel-analisis"
           >
             <h2 class="text-headline-md font-bold text-tinta">Análisis de movimientos</h2>
-            <div class="flex flex-col lg:flex-row gap-3 lg:gap-4 flex-1">
-              <!-- border-[1.5px]: borde discontinuo de 1,5 px especificado en DESIGN.md §8.6 -->
-              <div
-                class="h-55 lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
-                data-testid="hueco-grafico-1"
-              >
-                <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
-                <p class="text-label-md font-semibold text-tinta">Aquí irá un gráfico</p>
-                <p class="text-body-sm text-texto-2 mt-1">Llegará en una próxima versión.</p>
-              </div>
-              <!-- border-[1.5px]: borde discontinuo de 1,5 px especificado en DESIGN.md §8.6 -->
-              <div
-                class="h-55 lg:h-auto lg:flex-1 rounded-lg border-[1.5px] border-dashed border-borde bg-lienzo flex flex-col items-center justify-center p-6 text-center select-none"
-                data-testid="hueco-grafico-2"
-              >
-                <app-icono nombre="grafico" clase="size-7.5 text-borde mb-2" />
-                <p class="text-label-md font-semibold text-tinta">Aquí irá un gráfico</p>
-                <p class="text-body-sm text-texto-2 mt-1">Llegará en una próxima versión.</p>
-              </div>
-            </div>
+            <app-analisis-movimientos class="flex-1 flex flex-col min-h-0" />
           </section>
         </div>
       </main>
@@ -469,6 +453,7 @@ function esRutaVentana(url: string): boolean {
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly movimientosStore = inject(MovimientosStore);
+  private readonly analisisStore = inject(AnalisisStore);
   private readonly router = inject(Router);
 
   private readonly ventanaAbierta = signal<boolean>(esRutaVentana(this.router.url));
@@ -706,6 +691,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     void this.movimientosStore.cargarResumen();
     void this.movimientosStore.cargarPrimerBloque();
+    void this.analisisStore.cargarTodo();
   }
 
   ngOnDestroy(): void {

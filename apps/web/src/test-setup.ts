@@ -7,6 +7,17 @@
   disconnect(): void {}
 };
 
+// Simulación de IntersectionObserver para @defer (on viewport) de Angular (D-44)
+(globalThis as unknown as { IntersectionObserver?: unknown }).IntersectionObserver ??= class IntersectionObserver {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly thresholds = [];
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+  takeRecords(): IntersectionObserverEntry[] { return []; }
+};
+
 // Simulación de Element.prototype.scrollIntoView para Spartan Brain y CDK (D-40)
 Element.prototype.scrollIntoView ??= function (): void {};
 
