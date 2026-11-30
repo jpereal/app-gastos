@@ -3,6 +3,7 @@ import type { Prisma, RefreshToken } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { HashService } from './hash.service';
+import { DIAS_MARGEN_SESIONES } from '../config/env';
 
 export interface GuardarRefreshTokenParams {
   idUser: string;
@@ -119,5 +120,42 @@ export class RefreshRepository {
         revocadoEn: new Date(),
       },
     });
+  }
+
+  /**
+   * Limpia las familias muertas desde hace más de margenDias (RF-200, DP-110, data-model.md §5.4).
+   * Una familia está muerta si su token más reciente está revocado o caducado.
+   * Se borra la familia entera o nada: las familias vivas conservan sus tokens usados (D-10).
+   */
+  async limpiarSesionesMuertas(
+    margenDias: number = DIAS_MARGEN_SESIONES,
+  ): Promise<{ familias: number; tokens: number }> {
+    const [resultado] = await this.prisma.$queryRaw<
+      Array<{ familias: number; tokens: number }>
+    >`
+      WITH ultimo AS (
+        SELECT DISTINCT ON (id_familia)
+               id_familia,
+               LEAST(COALESCE(revocado_en, 'infinity'), expira_en) AS muerta_desde
+        FROM refresh_token
+        ORDER BY id_familia, created_at DESC
+      ),
+      borradas AS (
+        DELETE FROM refresh_token r
+        USING ultimo u
+        WHERE r.id_familia = u.id_familia
+          AND u.muerta_desde < now() - make_interval(days => ${margenDias}::int)
+        RETURNING r.id_familia
+      )
+      SELECT
+        COUNT(DISTINCT id_familia)::int AS familias,
+        COUNT(*)::int AS tokens
+      FROM borradas
+    `;
+
+    return {
+      familias: resultado?.familias ?? 0,
+      tokens: resultado?.tokens ?? 0,
+    };
   }
 }

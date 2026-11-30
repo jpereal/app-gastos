@@ -187,4 +187,13 @@ export class RefreshService {
       await this.refreshRepository.revocarTodosDeUsuario(idUser);
     }
   }
+
+  /**
+   * Limpia las familias muertas desde hace más de margenDias (RF-200, DP-110).
+   */
+  async limpiarSesionesMuertas(
+    margenDias?: number,
+  ): Promise<{ familias: number; tokens: number }> {
+    return this.refreshRepository.limpiarSesionesMuertas(margenDias);
+  }
 }
