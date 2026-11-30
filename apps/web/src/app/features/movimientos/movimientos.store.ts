@@ -7,7 +7,7 @@ import {
   untracked,
 } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import type {
   ListaMovimientos,
@@ -91,6 +91,17 @@ export class MovimientosStore {
   private generacionLista = 0;
   /** Ídem para el resumen de indicadores (EM-031, EM-032). */
   private generacionResumen = 0;
+
+  /** Emite cada vez que se crea, actualiza, elimina o duplica un movimiento con éxito (RF-033). */
+  private readonly movimientosModificados$ = new Subject<void>();
+  readonly movimientosModificados = this.movimientosModificados$.asObservable();
+
+  /**
+   * Notifica a observadores que la colección de movimientos ha cambiado (RF-033).
+   */
+  notificarModificacion(): void {
+    this.movimientosModificados$.next();
+  }
 
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
   readonly movimientos = this.movimientosInterno.asReadonly();
@@ -312,6 +323,7 @@ export class MovimientosStore {
       const nuevo = await firstValueFrom(
         this.http.post<Movimiento>(`${this.apiBaseUrl}/movimientos`, entrada),
       );
+      this.notificarModificacion();
 
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
@@ -348,6 +360,7 @@ export class MovimientosStore {
       const actualizado = await firstValueFrom(
         this.http.patch<Movimiento>(`${this.apiBaseUrl}/movimientos/${codPublico}`, cambios),
       );
+      this.notificarModificacion();
 
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
@@ -375,6 +388,7 @@ export class MovimientosStore {
       await firstValueFrom(
         this.http.delete<void>(`${this.apiBaseUrl}/movimientos/${codPublico}`),
       );
+      this.notificarModificacion();
 
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
@@ -404,6 +418,7 @@ export class MovimientosStore {
           { fechaMovimiento },
         ),
       );
+      this.notificarModificacion();
 
       if (generacionResumenInicial === this.generacionResumen) {
         generacionRecarga = this.generacionLista + 1;
