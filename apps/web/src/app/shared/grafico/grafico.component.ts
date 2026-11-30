@@ -93,17 +93,19 @@ export class GraficoComponent {
     const seriesConvertidas = convertirSeriesAGeometria(ops['series']);
 
     const tooltipOriginal = ops['tooltip'];
-    const tooltipHabilitado = tooltipOriginal !== false;
+    const tooltipObj =
+      typeof tooltipOriginal === 'object' && tooltipOriginal !== null
+        ? (tooltipOriginal as Record<string, unknown>)
+        : null;
+    const tooltipHabilitado =
+      tooltipOriginal !== false && tooltipObj?.['show'] !== false;
 
     let baseTooltip: Record<string, unknown> | false = false;
     if (tooltipHabilitado) {
-      const tooltipObj =
-        typeof tooltipOriginal === 'object' && tooltipOriginal !== null
-          ? (tooltipOriginal as Record<string, unknown>)
-          : {};
+      const objetoConfig = tooltipObj ?? {};
       const tieneFormatter =
-        typeof tooltipObj['formatter'] === 'function' ||
-        typeof tooltipObj['formatter'] === 'string';
+        typeof objetoConfig['formatter'] === 'function' ||
+        typeof objetoConfig['formatter'] === 'string';
 
       baseTooltip = {
         renderMode: 'html' as const,
@@ -116,10 +118,10 @@ export class GraficoComponent {
           fontFamily,
           color: this.tokens.tinta || undefined,
         },
-        ...tooltipObj,
+        ...objetoConfig,
         // Si no se aporta un formateador propio, usar el formateador oficial de §8.6 basado en cadenas
         formatter: tieneFormatter
-          ? tooltipObj['formatter']
+          ? objetoConfig['formatter']
           : (params: unknown) =>
               construirEtiquetaFlotanteHtml(params, this.moneda(), this.tokens),
       };

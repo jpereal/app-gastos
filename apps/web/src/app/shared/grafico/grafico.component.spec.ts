@@ -298,6 +298,27 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(tooltip['padding']).toEqual([8, 10]);
       expect(typeof tooltip['formatter']).toBe('function');
     });
+
+    it('no genera etiqueta flotante cuando tooltip es false o { show: false } (H-05)', async () => {
+      const gFixture = TestBed.createComponent(GraficoComponent);
+      gFixture.componentRef.setInput('opciones', {
+        xAxis: { data: ['A', 'B'] },
+        yAxis: {},
+        series: [{ type: 'line', data: ['10', '20'] }],
+        tooltip: false,
+      });
+      await gFixture.whenStable();
+      expect(gFixture.componentInstance.opcionesResueltas()['tooltip']).toBe(false);
+
+      gFixture.componentRef.setInput('opciones', {
+        xAxis: { data: ['A', 'B'] },
+        yAxis: {},
+        series: [{ type: 'line', data: ['10', '20'] }],
+        tooltip: { show: false },
+      });
+      await gFixture.whenStable();
+      expect(gFixture.componentInstance.opcionesResueltas()['tooltip']).toBe(false);
+    });
   });
 
   describe('Navegación por teclado (DESIGN.md §8.6)', () => {

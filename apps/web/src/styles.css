@@ -319,6 +319,17 @@
     color: var(--color-tinta) !important;
   }
 
+  .grafico-tooltip:empty {
+    display: none !important;
+    visibility: hidden !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
   /* Utilidades para ventanas modales y hojas (DESIGN.md §8.9, T240) */
   .max-h-ventana {
     max-height: calc(100dvh - 64px);
