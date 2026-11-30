@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 
@@ -22,6 +22,8 @@ process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 import { AppModule } from '../src/app.module';
 import { ProcesoProgramadoService } from '../src/proceso-programado/proceso-programado.service';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { RecurrentesService } from '../src/recurrentes/recurrentes.service';
+import { RefreshService } from '../src/auth/refresh.service';
 
 describe('T285 · Proceso programado diario y al arrancar (RF-215, RF-200, D-45, D-48)', () => {
   let app: INestApplication;
@@ -59,28 +61,47 @@ describe('T285 · Proceso programado diario y al arrancar (RF-215, RF-200, D-45,
     expect(hoy).toBe(filas[0].hoy_bd);
   });
 
-  it('ejecuta recurrentes y limpieza en la base real sin fallar y devuelve los recuentos (D-45)', async () => {
-    const resultado = await service.ejecutarProceso();
+  it('ejecuta recurrentes y limpieza con un «hoy» fijado coordinando ambas tareas (D-45, D-48)', async () => {
+    const recurrentesService = app.get(RecurrentesService);
+    const refreshService = app.get(RefreshService);
 
-    expect(resultado.hoy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const spyRecurrentes = vi.spyOn(recurrentesService, 'generarPendientes').mockResolvedValueOnce({
+      recurrentesProcesados: 1,
+      movimientosGenerados: 2,
+      recurrentesTerminados: 0,
+    });
+    const spyLimpieza = vi.spyOn(refreshService, 'limpiarSesionesMuertas').mockResolvedValueOnce({
+      familias: 1,
+      tokens: 3,
+    });
+
+    const hoyFijado = '2026-11-30';
+    const resultado = await service.ejecutarProceso(hoyFijado);
+
+    expect(spyRecurrentes).toHaveBeenCalledWith(hoyFijado);
+    expect(spyLimpieza).toHaveBeenCalledWith(30);
+
+    expect(resultado.hoy).toBe(hoyFijado);
     expect(resultado.errorRecurrentes).toBeUndefined();
     expect(resultado.errorLimpieza).toBeUndefined();
 
-    expect(resultado.recurrentes).toBeDefined();
-    expect(typeof resultado.recurrentes?.movimientosGenerados).toBe('number');
-    expect(typeof resultado.recurrentes?.recurrentesTerminados).toBe('number');
-    expect(typeof resultado.recurrentes?.recurrentesProcesados).toBe('number');
-
-    expect(resultado.limpieza).toBeDefined();
-    expect(typeof resultado.limpieza?.familias).toBe('number');
-    expect(typeof resultado.limpieza?.tokens).toBe('number');
+    expect(resultado.recurrentes).toEqual({
+      recurrentesProcesados: 1,
+      movimientosGenerados: 2,
+      recurrentesTerminados: 0,
+    });
+    expect(resultado.limpieza).toEqual({
+      familias: 1,
+      tokens: 3,
+    });
   });
 
   it('con PROCESO_PROGRAMADO_ACTIVO=false el método de bootstrap y cron no realizan ejecuciones no deseadas', async () => {
-    // Al haber inicializado la app con PROCESO_PROGRAMADO_ACTIVO=false,
-    // onApplicationBootstrap ya finalizó sin errores.
-    // Además podemos invocarlo directamente y comprobar que es no-op inmediato:
-    await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
-    await expect(service.ejecutarCron()).resolves.toBeUndefined();
+    const spyEjecutar = vi.spyOn(service, 'ejecutarProceso');
+
+    await service.onApplicationBootstrap();
+    await service.ejecutarCron();
+
+    expect(spyEjecutar).not.toHaveBeenCalled();
   });
 });
