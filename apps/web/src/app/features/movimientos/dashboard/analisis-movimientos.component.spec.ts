@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { describe, expect, it, vi } from 'vitest';
-import type { BalancePorPeriodo } from '@gastos/shared';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BalancePorPeriodo, RepartoPorGrupo, TipoMovimiento } from '@gastos/shared';
 
 import { VistaService } from '../../../core/ui/vista.service';
 import { AnalisisStore } from '../analisis.store';
@@ -39,20 +39,97 @@ const BALANCE_MOCK: BalancePorPeriodo = {
   ],
 };
 
-describe('AnalisisMovimientosComponent (T294, RF-189, RF-201, RF-204, RF-205)', () => {
+const REPARTO_MOCK: RepartoPorGrupo = {
+  codMoneda: 'EUR',
+  tipoMovimiento: 'gasto',
+  total: '2450.00',
+  grupos: [
+    {
+      codCategoria: 10000,
+      dscCategoria: 'Hogar',
+      propia: false,
+      orden: 1,
+      importe: '1200.00',
+      porcentaje: '48.98',
+    },
+    {
+      codCategoria: 20000,
+      dscCategoria: 'Alimentación',
+      propia: false,
+      orden: 2,
+      importe: '600.00',
+      porcentaje: '24.49',
+    },
+    {
+      codCategoria: 30000,
+      dscCategoria: 'Ocio y cultura',
+      propia: false,
+      orden: 3,
+      importe: '300.00',
+      porcentaje: '12.24',
+    },
+    {
+      codCategoria: 40000,
+      dscCategoria: 'Compras y servicios digitales',
+      propia: false,
+      orden: 4,
+      importe: '150.00',
+      porcentaje: '6.12',
+    },
+    {
+      codCategoria: 50000,
+      dscCategoria: 'Finanzas y seguros',
+      propia: false,
+      orden: 5,
+      importe: '100.00',
+      porcentaje: '4.08',
+    },
+    {
+      codCategoria: 60000,
+      dscCategoria: 'Transporte',
+      propia: false,
+      orden: 6,
+      importe: '80.00',
+      porcentaje: '3.27',
+    },
+    {
+      codCategoria: 70000,
+      dscCategoria: 'Cuidado personal',
+      propia: false,
+      orden: 7,
+      importe: '20.00',
+      porcentaje: '0.82',
+    },
+  ],
+  resto: {
+    importe: '20.00',
+    porcentaje: '0.82',
+    numeroGrupos: 1,
+  },
+};
+
+describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-203, RF-204, RF-205)', () => {
   let fixture: ComponentFixture<AnalisisMovimientosComponent>;
   let component: AnalisisMovimientosComponent;
   let element: HTMLElement;
 
   const mockBalance = signal<BalancePorPeriodo | null>(BALANCE_MOCK);
+  const mockReparto = signal<RepartoPorGrupo | null>(REPARTO_MOCK);
   const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
+  const mockTipo = signal<TipoMovimiento>('gasto');
   const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
+  const mockSetTipo = vi.fn().mockImplementation((nuevoTipo: TipoMovimiento) => {
+    mockTipo.set(nuevoTipo);
+    return Promise.resolve();
+  });
   const mockCodMoneda = signal<string>('EUR');
   const mockEsEscritorio = signal<boolean>(false);
 
   beforeEach(async () => {
     mockBalance.set(BALANCE_MOCK);
+    mockReparto.set(REPARTO_MOCK);
     mockTemporalidad.set('mensual');
+    mockTipo.set('gasto');
     mockCodMoneda.set('EUR');
     mockEsEscritorio.set(false);
     vi.clearAllMocks();
@@ -64,8 +141,11 @@ describe('AnalisisMovimientosComponent (T294, RF-189, RF-201, RF-204, RF-205)', 
           provide: AnalisisStore,
           useValue: {
             balance: mockBalance,
+            reparto: mockReparto,
             temporalidad: mockTemporalidad,
+            tipo: mockTipo,
             setTemporalidad: mockSetTemporalidad,
+            setTipo: mockSetTipo,
           },
         },
         {
@@ -81,7 +161,27 @@ describe('AnalisisMovimientosComponent (T294, RF-189, RF-201, RF-204, RF-205)', 
           },
         },
         provideEchartsCore({
-          echarts: () => import('echarts/core'),
+          echarts: () =>
+            import('echarts/core').then(async (echarts) => {
+              const [
+                { BarChart, LineChart, PieChart },
+                { GridComponent, TooltipComponent },
+                { SVGRenderer },
+              ] = await Promise.all([
+                import('echarts/charts'),
+                import('echarts/components'),
+                import('echarts/renderers'),
+              ]);
+              echarts.use([
+                BarChart,
+                PieChart,
+                LineChart,
+                GridComponent,
+                TooltipComponent,
+                SVGRenderer,
+              ]);
+              return echarts;
+            }),
         }),
       ],
     }).compileComponents();
@@ -249,6 +349,209 @@ describe('AnalisisMovimientosComponent (T294, RF-189, RF-201, RF-204, RF-205)', 
           'dia',
         ),
       ).toBe('24 nov 2026');
+    });
+  });
+
+  describe('«Análisis por grupo» (T295, RF-202, RF-203, RF-204, RF-205, DESIGN.md §8.6, §11.3)', () => {
+    beforeEach(async () => {
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+
+      const deferBlocks = await fixture.getDeferBlocks();
+      if (deferBlocks.length > 0) {
+        await deferBlocks[0].render(DeferBlockState.Complete);
+      }
+      fixture.detectChanges();
+      await fixture.whenStable();
+    });
+
+    it('muestra los chips «↗ Gastos» y «↙ Ingresos» en radiogroup con Gastos seleccionado al entrar', () => {
+      const radiogroupTipo = element.querySelector('[data-testid="grupo-tipo-reparto"]');
+      expect(radiogroupTipo).not.toBeNull();
+      expect(radiogroupTipo?.getAttribute('role')).toBe('radiogroup');
+      expect(radiogroupTipo?.getAttribute('aria-label')).toBe('Tipo de movimiento');
+
+      const chipGasto = element.querySelector('[data-testid="chip-tipo-gasto"] button');
+      expect(chipGasto?.getAttribute('role')).toBe('radio');
+      expect(chipGasto?.getAttribute('aria-checked')).toBe('true');
+      expect(chipGasto?.textContent).toContain('Gastos');
+
+      const chipIngreso = element.querySelector('[data-testid="chip-tipo-ingreso"] button');
+      expect(chipIngreso?.getAttribute('role')).toBe('radio');
+      expect(chipIngreso?.getAttribute('aria-checked')).toBe('false');
+      expect(chipIngreso?.textContent).toContain('Ingresos');
+    });
+
+    it('pulsar en el chip de Ingresos llama a store.setTipo(ingreso)', () => {
+      const chipIngreso = element.querySelector(
+        '[data-testid="chip-tipo-ingreso"] button',
+      ) as HTMLButtonElement;
+      chipIngreso.click();
+
+      expect(mockSetTipo).toHaveBeenCalledWith('ingreso');
+    });
+
+    it('resuelve los sectores del gráfico circular con hasta 6 principales y sector Resto (RF-202, RF-203)', () => {
+      const sectores = component.sectoresReparto();
+      // 6 principales + 1 Resto = 7 sectores
+      expect(sectores.length).toBe(7);
+
+      expect(sectores[0].nombre).toBe('Hogar');
+      expect(sectores[0].token).toBe('grupo-1');
+      expect(sectores[0].color).toBe('var(--color-grupo-1)');
+
+      expect(sectores[1].nombre).toBe('Alimentación');
+      expect(sectores[1].token).toBe('grupo-2');
+
+      expect(sectores[5].nombre).toBe('Transporte');
+      expect(sectores[5].token).toBe('grupo-6');
+
+      // Sector 7 es Resto
+      expect(sectores[6].codCategoria).toBe(-1);
+      expect(sectores[6].nombre).toBe('Resto');
+      expect(sectores[6].token).toBe('grupo-resto');
+      expect(sectores[6].color).toBe('var(--color-grupo-resto)');
+      expect(sectores[6].importe).toBe('20.00');
+      expect(sectores[6].porcentaje).toBe('0.82');
+    });
+
+    it('configura ECharts con tipo pie, relleno, inicio arriba (startAngle 90), separación 2px y opacidad 60% en blur', () => {
+      const opciones = component.opcionesGrupos();
+      expect(opciones['animation']).toBe(false);
+
+      const series = (opciones['series'] as Array<Record<string, unknown>>)[0];
+      expect(series['type']).toBe('pie');
+      expect(series['startAngle']).toBe(90);
+      expect(series['clockwise']).toBe(true);
+
+      const itemStyle = series['itemStyle'] as Record<string, unknown>;
+      expect(itemStyle['borderColor']).toBe('var(--color-tarjeta, #FFFFFF)');
+      expect(itemStyle['borderWidth']).toBe(2);
+
+      const blur = series['blur'] as Record<string, unknown>;
+      const blurItemStyle = blur['itemStyle'] as Record<string, unknown>;
+      expect(blurItemStyle['opacity']).toBe(0.6);
+
+      const data = series['data'] as Array<Record<string, unknown>>;
+      expect(data.length).toBe(7);
+      expect(data[0]['name']).toBe('Hogar');
+      expect(data[6]['name']).toBe('Resto');
+    });
+
+    it('renderiza la leyenda con muestra de 12 px, nombre, porcentaje (<1 % si <1) e importe (DESIGN.md §8.6, §11.3)', () => {
+      const leyenda = element.querySelector('[data-testid="leyenda-grupos"]');
+      expect(leyenda).not.toBeNull();
+
+      const filas = leyenda?.querySelectorAll('[data-testid^="fila-leyenda-"]');
+      expect(filas?.length).toBe(7);
+
+      // Fila 0: Hogar
+      const filaHogar = filas?.[0];
+      expect(filaHogar?.textContent).toContain('Hogar');
+      expect(filaHogar?.textContent).toContain('49\u00A0%');
+      expect(filaHogar?.textContent).toContain('1.200,00');
+
+      // Fila Resto: 0.82 % -> <1 %
+      const filaResto = element.querySelector('[data-testid="fila-leyenda-resto"]');
+      expect(filaResto).not.toBeNull();
+      expect(filaResto?.textContent).toContain('Resto');
+      expect(filaResto?.textContent).toContain('<1\u00A0%');
+      expect(filaResto?.textContent).toContain('20,00');
+    });
+
+    it('la tabla oculta accesible incluye TODOS los grupos (RF-205), no solo los 6 principales', () => {
+      const filasTabla = component.filasTablaGrupos();
+      // REPARTO_MOCK tiene 7 grupos en su array grupos
+      expect(filasTabla.length).toBe(7);
+      expect(filasTabla[6].grupo).toBe('Cuidado personal');
+      expect(filasTabla[6].importe).toBe('20.00');
+
+      const caption = component.captionTablaGrupos();
+      expect(caption).toBe('Gastos por grupo de los últimos 12 meses');
+    });
+
+    it('captionTablaGrupos genera el texto exacto según tipo y temporalidad (DESIGN.md §11.3)', () => {
+      mockTipo.set('gasto');
+      mockTemporalidad.set('mensual');
+      fixture.detectChanges();
+      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 12 meses');
+
+      mockTemporalidad.set('trimestral');
+      fixture.detectChanges();
+      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 6 trimestres');
+
+      mockTemporalidad.set('diaria');
+      fixture.detectChanges();
+      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 30 días');
+
+      mockTipo.set('ingreso');
+      mockTemporalidad.set('mensual');
+      fixture.detectChanges();
+      expect(component.captionTablaGrupos()).toBe('Ingresos por grupo de los últimos 12 meses');
+    });
+
+    it('muestra el estado sin datos con icono chart-pie-slice y texto de §11.3 cuando no hay movimientos en la ventana', () => {
+      mockReparto.set({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '0.00',
+        grupos: [],
+        resto: null,
+      });
+      mockTipo.set('gasto');
+      fixture.detectChanges();
+
+      const estadoVacio = element.querySelector('[data-testid="estado-sin-datos-grupos"]');
+      expect(estadoVacio).not.toBeNull();
+      expect(estadoVacio?.textContent).toContain('No hay gastos en este periodo.');
+
+      const icono = estadoVacio?.querySelector('app-icono[nombre="chart-pie-slice"]');
+      expect(icono).not.toBeNull();
+
+      // Los chips siguen activos
+      const radiogroupTipo = element.querySelector('[data-testid="grupo-tipo-reparto"]');
+      expect(radiogroupTipo).not.toBeNull();
+
+      // Cambiar a ingreso muestra texto de ingreso
+      mockTipo.set('ingreso');
+      fixture.detectChanges();
+      expect(estadoVacio?.textContent).toContain('No hay ingresos en este periodo.');
+    });
+
+    it('cambiar de gráfico conserva la temporalidad y el tipo vigentes (RF-189)', () => {
+      mockTipo.set('ingreso');
+      mockTemporalidad.set('trimestral');
+      fixture.detectChanges();
+
+      // Cambiar a balance
+      component.alCambiarGrafico('balance');
+      fixture.detectChanges();
+      expect(component.graficoActivo()).toBe('balance');
+      expect(component.temporalidad()).toBe('trimestral');
+      expect(component.tipo()).toBe('ingreso');
+
+      // Volver a grupos
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+      expect(component.graficoActivo()).toBe('grupos');
+      expect(component.temporalidad()).toBe('trimestral');
+      expect(component.tipo()).toBe('ingreso');
+    });
+
+    it('cruzar los 1024 px (móvil <-> escritorio) conserva la temporalidad y el tipo', () => {
+      mockTipo.set('ingreso');
+      mockTemporalidad.set('diaria');
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+
+      expect(component.temporalidad()).toBe('diaria');
+      expect(component.tipo()).toBe('ingreso');
+
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+
+      expect(component.temporalidad()).toBe('diaria');
+      expect(component.tipo()).toBe('ingreso');
     });
   });
 });

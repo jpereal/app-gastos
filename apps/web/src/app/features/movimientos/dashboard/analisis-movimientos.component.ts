@@ -6,13 +6,22 @@ import {
   signal,
 } from '@angular/core';
 import type { EChartsCoreOption } from 'echarts/core';
-import type { Agrupacion, PeriodoBalance } from '@gastos/shared';
+import type {
+  Agrupacion,
+  PeriodoBalance,
+  TipoMovimiento,
+} from '@gastos/shared';
 
 import { VistaService } from '../../../core/ui/vista.service';
 import { ChipComponent } from '../../../shared/chip/chip.component';
 import {
+  asignarColoresGrupos,
+  TokenColorGrupo,
+} from '../../../shared/colores-grupo';
+import {
   escaparHtml,
   formatearImporteCadena,
+  formatearPorcentaje,
   resolverSimboloMoneda,
 } from '../../../shared/grafico/conversor-geometria';
 import { GraficoComponent } from '../../../shared/grafico/grafico.component';
@@ -29,6 +38,18 @@ import {
 import { type Temporalidad } from '../../../shared/ventanas-analisis';
 import { AnalisisStore } from '../analisis.store';
 import { MovimientosStore } from '../movimientos.store';
+
+/**
+ * Representación de un sector para el gráfico circular y la leyenda (RF-202, RF-203, DESIGN.md §8.6).
+ */
+export interface SectorReparto {
+  codCategoria: number;
+  nombre: string;
+  importe: string;
+  porcentaje: string;
+  token: TokenColorGrupo;
+  color: string;
+}
 
 /**
  * Tipos de gráfico seleccionables en el desplegable de análisis (RF-189, DESIGN.md §8.6).
@@ -268,9 +289,118 @@ export function construirTooltipBalanceHtml(
           }
         </div>
       } @else {
-        <!-- Espacio reservado para «Análisis por grupo» (T295) -->
-        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 mt-3">
-          <!-- T295 implementará el gráfico circular de grupos -->
+        <!-- Vista: «Análisis por grupo» (T295, RF-202, RF-203, RF-205, DESIGN.md §8.6, §11.3) -->
+        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-3">
+          <!-- Chips de tipo encima del gráfico (§8.6, §8.11, §11.3: ↗ Gastos | ↙ Ingresos) -->
+          <div
+            role="radiogroup"
+            aria-label="Tipo de movimiento"
+            class="flex items-center gap-2 overflow-x-auto shrink-0 mb-3"
+            data-testid="grupo-tipo-reparto"
+          >
+            <app-chip
+              rol="radio"
+              tipo="gasto"
+              [seleccionado]="tipo() === 'gasto'"
+              (pulsado)="alCambiarTipo('gasto')"
+              data-testid="chip-tipo-gasto"
+            >
+              Gastos
+            </app-chip>
+            <app-chip
+              rol="radio"
+              tipo="ingreso"
+              [seleccionado]="tipo() === 'ingreso'"
+              (pulsado)="alCambiarTipo('ingreso')"
+              data-testid="chip-tipo-ingreso"
+            >
+              Ingresos
+            </app-chip>
+          </div>
+
+          <!-- Estado con datos o sin datos (§8.6) -->
+          @if (tieneDatosGrupos()) {
+            <!-- Área de gráfico circular y leyenda: apilados en móvil, lado a lado en escritorio -->
+            <div class="flex-1 flex flex-col min-h-60 w-full relative">
+              @defer (on viewport) {
+                <div
+                  class="flex-1 flex flex-col lg:flex-row lg:items-center lg:gap-8 w-full"
+                  data-testid="contenedor-datos-grupos"
+                >
+                  <!-- Gráfico circular (200px en móvil, 240px en escritorio) -->
+                  <div
+                    class="w-[200px] h-[200px] lg:w-[240px] lg:h-[240px] shrink-0 mx-auto lg:mx-0 relative flex items-center justify-center"
+                    data-testid="contenedor-grafico-grupos"
+                  >
+                    <app-grafico
+                      [opciones]="opcionesGrupos()"
+                      [moneda]="moneda()"
+                      [totalElementos]="totalSectores()"
+                    />
+                  </div>
+
+                  <!-- Leyenda: una fila por sector (§8.6, §11.3) -->
+                  <div
+                    class="flex-1 flex flex-col gap-2.5 w-full mt-4 lg:mt-0 min-w-0"
+                    data-testid="leyenda-grupos"
+                  >
+                    @for (sector of sectoresReparto(); track sector.codCategoria) {
+                      <div
+                        class="flex items-center gap-2 w-full text-left"
+                        [attr.data-testid]="'fila-leyenda-' + (sector.codCategoria === -1 ? 'resto' : sector.codCategoria)"
+                      >
+                        <!-- Muestra de 12 px (radio 3 px) -->
+                        <span
+                          class="w-3 h-3 rounded-[3px] shrink-0"
+                          [style.background-color]="sector.color"
+                          aria-hidden="true"
+                        ></span>
+                        <!-- Nombre en body-sm y tinta recortado en una línea -->
+                        <span class="text-body-sm text-tinta truncate flex-1 min-w-0 font-normal">
+                          {{ sector.nombre }}
+                        </span>
+                        <!-- Porcentaje en body-sm y texto-2 alineado a la derecha -->
+                        <span class="text-body-sm text-texto-2 text-right tabular-nums shrink-0 ml-2 font-normal">
+                          {{ formatearPorcentajeVista(sector.porcentaje) }}
+                        </span>
+                        <!-- Importe en numeric-md y tinta -->
+                        <span class="text-numeric-md text-tinta tabular-nums font-semibold shrink-0 ml-3">
+                          {{ formatearImporteVista(sector.importe) }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Tabla oculta para lectores de pantalla con TODOS los grupos (RF-205) -->
+                  <app-tabla-oculta
+                    [caption]="captionTablaGrupos()"
+                    [columnas]="columnasTablaGrupos"
+                    [filas]="filasTablaGrupos()"
+                    [moneda]="moneda()"
+                  />
+                </div>
+              } @placeholder {
+                <div
+                  class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
+                  data-testid="marcador-grafico-grupos"
+                ></div>
+              }
+            </div>
+          } @else {
+            <!-- Estado sin datos en la ventana (RF-202, DESIGN.md §8.6, §11.3) -->
+            <div
+              class="flex-1 flex flex-col items-center justify-center py-12 px-4 text-center"
+              data-testid="estado-sin-datos-grupos"
+            >
+              <app-icono
+                nombre="chart-pie-slice"
+                clase="w-[30px] h-[30px] text-borde mb-3"
+              />
+              <p class="text-body-sm text-texto-2 max-w-sm">
+                {{ textoSinDatosGrupos() }}
+              </p>
+            </div>
+          }
         </div>
       }
     </div>
@@ -286,6 +416,7 @@ export class AnalisisMovimientosComponent {
 
   // Selectores de store
   readonly temporalidad = this.analisisStore.temporalidad;
+  readonly tipo = this.analisisStore.tipo;
   readonly moneda = this.movimientosStore.codMoneda;
 
   // Opciones para el Selector propio de gráfico (DESIGN.md §8.6, §11.3)
@@ -301,8 +432,15 @@ export class AnalisisMovimientosComponent {
     { clave: 'gastos', cabecera: 'Gastos', tipo: 'importe' },
   ];
 
+  // Columnas para la tabla oculta accesible de grupos (RF-205)
+  readonly columnasTablaGrupos: readonly ColumnaTablaOculta[] = [
+    { clave: 'grupo', cabecera: 'Grupo', tipo: 'texto' },
+    { clave: 'importe', cabecera: 'Importe', tipo: 'importe' },
+    { clave: 'porcentaje', cabecera: 'Porcentaje', tipo: 'porcentaje' },
+  ];
+
   /**
-   * Título accesible para la tabla oculta según la temporalidad (DESIGN.md §11.3).
+   * Título accesible para la tabla oculta de balance según la temporalidad (DESIGN.md §11.3).
    */
   readonly captionTablaBalance = computed<string>(() => {
     const temp = this.temporalidad();
@@ -328,6 +466,160 @@ export class AnalisisMovimientosComponent {
       gastos: p.gastos,
     }));
   });
+
+  /**
+   * Comprueba si el análisis por grupo tiene movimientos en la ventana (RF-202).
+   */
+  readonly tieneDatosGrupos = computed<boolean>(() => {
+    const rep = this.analisisStore.reparto();
+    return (rep?.grupos?.length ?? 0) > 0;
+  });
+
+  /**
+   * Texto para el estado sin datos según el tipo elegido (RF-202, DESIGN.md §11.3).
+   */
+  readonly textoSinDatosGrupos = computed<string>(() => {
+    return this.tipo() === 'ingreso'
+      ? 'No hay ingresos en este periodo.'
+      : 'No hay gastos en este periodo.';
+  });
+
+  /**
+   * Título accesible para la tabla oculta de grupos según el tipo y temporalidad (DESIGN.md §11.3).
+   */
+  readonly captionTablaGrupos = computed<string>(() => {
+    const tipoTexto = this.tipo() === 'ingreso' ? 'Ingresos por grupo' : 'Gastos por grupo';
+    const temp = this.temporalidad();
+    let periodoTexto = 'de los últimos 12 meses';
+    if (temp === 'trimestral') {
+      periodoTexto = 'de los últimos 6 trimestres';
+    } else if (temp === 'diaria') {
+      periodoTexto = 'de los últimos 30 días';
+    }
+    return `${tipoTexto} ${periodoTexto}`;
+  });
+
+  /**
+   * Filas para la tabla oculta de grupos: incluye TODOS los grupos con importe (RF-205).
+   */
+  readonly filasTablaGrupos = computed(() => {
+    const rep = this.analisisStore.reparto();
+    const grupos = rep?.grupos ?? [];
+    return grupos.map((g) => ({
+      grupo: g.dscCategoria,
+      importe: g.importe,
+      porcentaje: g.porcentaje,
+    }));
+  });
+
+  /**
+   * Sectores visibles en el gráfico circular y en la leyenda (RF-202, RF-203, DESIGN.md §8.6).
+   * Hasta 6 grupos principales con colores resueltos y sector «Resto» si hay más grupos.
+   */
+  readonly sectoresReparto = computed<readonly SectorReparto[]>(() => {
+    const rep = this.analisisStore.reparto();
+    if (!rep || rep.grupos.length === 0) {
+      return [];
+    }
+    const tipoActual = this.tipo();
+    const gruposPrincipales = rep.grupos.slice(0, 6);
+    const mapaColores = asignarColoresGrupos(gruposPrincipales, tipoActual);
+
+    const sectores: SectorReparto[] = gruposPrincipales.map((g) => {
+      const token = mapaColores.get(g.codCategoria) ?? 'grupo-resto';
+      return {
+        codCategoria: g.codCategoria,
+        nombre: g.dscCategoria,
+        importe: g.importe,
+        porcentaje: g.porcentaje,
+        token,
+        color: `var(--color-${token})`,
+      };
+    });
+
+    if (rep.resto) {
+      sectores.push({
+        codCategoria: -1,
+        nombre: 'Resto',
+        importe: rep.resto.importe,
+        porcentaje: rep.resto.porcentaje,
+        token: 'grupo-resto',
+        color: 'var(--color-grupo-resto)',
+      });
+    }
+
+    return sectores;
+  });
+
+  readonly totalSectores = computed<number>(() => this.sectoresReparto().length);
+
+  /**
+   * Configuración de ECharts para el gráfico circular relleno del reparto (D-44, RF-202, RF-203, DESIGN.md §8.6).
+   */
+  readonly opcionesGrupos = computed<EChartsCoreOption>(() => {
+    const sectores = this.sectoresReparto();
+    const tipoActual = this.tipo();
+
+    const datosSectores = sectores.map((s) => ({
+      name: s.nombre,
+      value: s.importe, // GraficoComponent lo convierte a number para la geometría
+      porcentaje: s.porcentaje,
+      itemStyle: {
+        color: s.color,
+      },
+    }));
+
+    return {
+      animation: false,
+      tooltip: {
+        trigger: 'item',
+      },
+      series: [
+        {
+          name: tipoActual === 'ingreso' ? 'Ingresos' : 'Gastos',
+          type: 'pie',
+          radius: ['0%', '85%'],
+          center: ['50%', '50%'],
+          startAngle: 90,
+          clockwise: true,
+          avoidLabelOverlap: false,
+          label: { show: false },
+          labelLine: { show: false },
+          itemStyle: {
+            borderColor: 'var(--color-tarjeta, #FFFFFF)',
+            borderWidth: 2,
+          },
+          emphasis: {
+            focus: 'self',
+            blurScope: 'coordinateSystem',
+            itemStyle: {
+              shadowBlur: 0,
+            },
+          },
+          blur: {
+            itemStyle: {
+              opacity: 0.6,
+            },
+          },
+          data: datosSectores,
+        },
+      ],
+    };
+  });
+
+  /**
+   * Formatea un porcentaje para la vista (DESIGN.md §8.6, §11.3).
+   */
+  formatearPorcentajeVista(porcentaje: string | null | undefined): string {
+    return formatearPorcentaje(porcentaje);
+  }
+
+  /**
+   * Formatea un importe para la vista con la moneda activa sin convertir a float (Principio III).
+   */
+  formatearImporteVista(importe: string | null | undefined): string {
+    return formatearImporteCadena(importe, this.moneda());
+  }
 
   /**
    * Configuración de ECharts para el gráfico de barras agrupadas del balance (D-44, RF-201, DESIGN.md §8.6).
@@ -463,5 +755,12 @@ export class AnalisisMovimientosComponent {
    */
   alCambiarTemporalidad(temporalidad: Temporalidad): void {
     void this.analisisStore.setTemporalidad(temporalidad);
+  }
+
+  /**
+   * Cambia el tipo de movimiento activo para el análisis por grupo (RF-202).
+   */
+  alCambiarTipo(tipo: TipoMovimiento): void {
+    void this.analisisStore.setTipo(tipo);
   }
 }
