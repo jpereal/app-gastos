@@ -1,7 +1,7 @@
 import type { Periodicidad } from '@gastos/shared';
 
 export interface ParametrosRecurrenteFechas {
-  periodicidad: Periodicidad | 'MENSUAL' | 'SEMANAL';
+  periodicidad: Periodicidad;
   fechaInicio: string;
   fechaFin?: string | null;
 }
@@ -101,7 +101,7 @@ export function fechasQueTocan(
   const { periodicidad, fechaInicio, fechaFin } = recurrente;
   const fechas: string[] = [];
 
-  if (periodicidad === 'MENSUAL') {
+  if (periodicidad === 'mensual') {
     const { day: diaObjetivo } = parsearFecha(fechaInicio);
 
     let currentYear: number;
@@ -139,7 +139,7 @@ export function fechasQueTocan(
         currentYear++;
       }
     }
-  } else if (periodicidad === 'SEMANAL') {
+  } else if (periodicidad === 'semanal') {
     let fechaActual = fechaInicio;
 
     if (desdeExclusive > fechaInicio) {

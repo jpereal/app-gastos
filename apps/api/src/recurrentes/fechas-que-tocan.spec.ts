@@ -42,7 +42,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('mensual · año simulado estándar (CE-015)', () => {
     it('genera exactamente los 12 días 15 a lo largo de un año', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-15',
         fechaFin: null,
       };
@@ -69,7 +69,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('mensual · días límite de fin de mes: 29, 30 y 31 (RN-028, CE-015)', () => {
     it('inicio en día 31 en año no bisiesto ajusta a 30 en meses de 30 y 28 en febrero', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-31',
       };
 
@@ -93,7 +93,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('inicio en día 31 en año bisiesto ajusta a 29 en febrero y vuelve a 31 en marzo', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2024-01-31',
       };
 
@@ -117,7 +117,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('inicio en día 30 ajusta a 28 en feb no bisiesto, 29 en feb bisiesto y 30 en los demás', () => {
       const recurrenteNoBisiesto: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2025-01-30',
       };
 
@@ -130,7 +130,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
       ]);
 
       const recurrenteBisiesto: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2024-01-30',
       };
 
@@ -145,7 +145,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('inicio en día 29 ajusta a 28 solo en feb no bisiesto y 29 en todos los demás', () => {
       const recurrenteNoBisiesto: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2025-01-29',
       };
 
@@ -158,7 +158,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
       ]);
 
       const recurrenteBisiesto: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2024-01-29',
       };
 
@@ -175,7 +175,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('semanal · año simulado (RN-028, CE-015)', () => {
     it('genera exactamente cada 7 días desde fechaInicio a lo largo de 52 semanas', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'SEMANAL',
+        periodicidad: 'semanal',
         fechaInicio: '2026-01-05', // Lunes
         fechaFin: null,
       };
@@ -195,7 +195,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('funciona a través del cambio de año y meses bisiestos', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'SEMANAL',
+        periodicidad: 'semanal',
         fechaInicio: '2024-02-15', // Jueves en febrero bisiesto
       };
 
@@ -213,7 +213,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('fechaFin · corte de periodo (RN-028)', () => {
     it('mensual: corta antes de que caiga la fecha si supera fechaFin', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-15',
         fechaFin: '2026-04-10', // Corta antes del 15 de abril
       };
@@ -229,7 +229,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('mensual: incluye fechaFin si coincide exactamente con la fecha que toca', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-15',
         fechaFin: '2026-03-15',
       };
@@ -245,7 +245,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('semanal: corta antes de superar fechaFin', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'SEMANAL',
+        periodicidad: 'semanal',
         fechaInicio: '2026-01-05',
         fechaFin: '2026-01-20', // Corta entre el 19 y el 26
       };
@@ -263,7 +263,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('intervalos vacíos, límites y exclusiones (RN-028)', () => {
     it('devuelve vacío si desdeExclusive >= hastaInclusive', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-15',
       };
 
@@ -273,7 +273,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('devuelve vacío si hastaInclusive es anterior a fechaInicio', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-06-01',
       };
 
@@ -282,7 +282,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('no genera fechas anteriores a fechaInicio aunque el intervalo empiece antes', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-03-15',
       };
 
@@ -292,7 +292,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('devuelve vacío si desdeExclusive ya supera fechaFin', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-15',
         fechaFin: '2026-03-31',
       };
@@ -303,7 +303,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('devuelve vacío si fechaFin es anterior a fechaInicio', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-03-15',
         fechaFin: '2026-03-01',
       };
@@ -315,7 +315,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
   describe('ejecución incremental del proceso programado (RN-028, RN-029)', () => {
     it('comportamiento día a día: solo genera el día exacto que toca', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-31',
       };
 
@@ -343,7 +343,7 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
     it('recuperación tras días o meses parado (RN-029): devuelve todas las pendientes', () => {
       const recurrente: ParametrosRecurrenteFechas = {
-        periodicidad: 'MENSUAL',
+        periodicidad: 'mensual',
         fechaInicio: '2026-01-10',
       };
 
@@ -371,6 +371,16 @@ describe('T274 · Cálculo de fechas que tocan (RN-028, CE-015, D-47)', () => {
 
       const contieneDate = lineasSinComentarios.some((linea) => /\bDate\b/.test(linea));
       expect(contieneDate).toBe(false);
+    });
+
+    it('lanza error si la periodicidad no es válida', () => {
+      const recurrente = {
+        periodicidad: 'anual' as unknown as ParametrosRecurrenteFechas['periodicidad'],
+        fechaInicio: '2026-01-10',
+      };
+      expect(() => fechasQueTocan(recurrente, '2026-01-01', '2026-12-31')).toThrowError(
+        /Periodicidad no soportada/,
+      );
     });
   });
 });
