@@ -337,6 +337,7 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
   describe('T282 · Reparto por grupo (RF-192, RF-202, RF-203, RN-025, RN-027)', () => {
     let catPropiaNivel1: number;
     let catDesactivada: number;
+    let grupoNivel1Desactivado: number;
 
     beforeAll(async () => {
       // Crear un grupo propio para Usuario A
@@ -352,7 +353,7 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       });
       catPropiaNivel1 = prop.codCategoria;
 
-      // Crear una categoría desactivada para Usuario A
+      // Crear una subcategoría desactivada para Usuario A
       const desact = await prisma.categoria.create({
         data: {
           tipoMovimiento: 'gasto',
@@ -364,9 +365,26 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
         },
       });
       catDesactivada = desact.codCategoria;
+
+      // Crear un grupo (nivel 1) desactivado para Usuario A
+      const grupoDesact = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserA,
+          nivel: 1,
+          dscCategoria: 'Grupo Nivel 1 Desactivado',
+          activo: false,
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+      grupoNivel1Desactivado = grupoDesact.codCategoria;
     });
 
     afterAll(async () => {
+      if (grupoNivel1Desactivado) {
+        await prisma.categoria.delete({ where: { codCategoria: grupoNivel1Desactivado } }).catch(() => {});
+      }
       if (catDesactivada) {
         await prisma.categoria.delete({ where: { codCategoria: catDesactivada } }).catch(() => {});
       }
@@ -508,6 +526,34 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       expect(data.grupos[0].codCategoria).toBe(10000);
       expect(data.grupos[0].dscCategoria).toBe('Hogar');
       expect(data.grupos[0].importe).toBe('40.00');
+    });
+
+    it('incluye movimientos clasificados en un grupo de nivel 1 desactivado', async () => {
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserA,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto en Grupo Desactivado',
+          valueMovimiento: '65.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-07-15T00:00:00Z'),
+          codCategoria: grupoNivel1Desactivado,
+        },
+      });
+
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-07-15&hasta=2026-07-20`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.grupos).toHaveLength(1);
+      expect(data.grupos[0].codCategoria).toBe(grupoNivel1Desactivado);
+      expect(data.grupos[0].dscCategoria).toBe('Grupo Nivel 1 Desactivado');
+      expect(data.grupos[0].propia).toBe(true);
+      expect(data.grupos[0].importe).toBe('65.00');
+      expect(data.grupos[0].porcentaje).toBe('100.00');
     });
 
     it('con exactamente 6 grupos devuelve los 6 sin sector resto (resto: null)', async () => {
