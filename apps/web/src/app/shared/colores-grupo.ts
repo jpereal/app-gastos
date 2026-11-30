@@ -42,27 +42,6 @@ export const TOKENS_GRUPO: ReadonlyArray<TokenColorGrupo> = [
 ] as const;
 
 /**
- * Valores hexadecimales de los tokens de grupo según DESIGN.md §3.3.
- */
-export const VALORES_TOKENS_GRUPO: Readonly<Record<TokenColorGrupo, string>> = {
-  'grupo-1': '#008C9E',
-  'grupo-2': '#D9733F',
-  'grupo-3': '#70318A',
-  'grupo-4': '#AC8FF8',
-  'grupo-5': '#865901',
-  'grupo-6': '#6566C9',
-  'grupo-7': '#65B282',
-  'grupo-8': '#3EAFC7',
-  'grupo-9': '#668CCC',
-  'grupo-10': '#B3A90F',
-  'grupo-11': '#0E5CAF',
-  'grupo-12': '#87528A',
-  'grupo-13': '#0FA05C',
-  'grupo-14': '#C265B0',
-  'grupo-resto': '#9AA5A8',
-} as const;
-
-/**
  * Mapeo fijo por orden del catálogo para los 14 grupos de gasto del sistema (DESIGN.md §3.3).
  */
 export const GRUPOS_SISTEMA_GASTO: Readonly<Record<number, TokenColorGrupo>> = {
@@ -218,11 +197,4 @@ export function obtenerTokenGrupo(
 ): TokenColorGrupo {
   const mapa = asignarColoresGrupos(gruposVisibles, tipo);
   return mapa.get(grupo.codCategoria) ?? 'grupo-resto';
-}
-
-/**
- * Resuelve el valor hexadecimal correspondiente a un token de color de grupo.
- */
-export function resolverColorHexGrupo(token: TokenColorGrupo): string {
-  return VALORES_TOKENS_GRUPO[token] ?? VALORES_TOKENS_GRUPO['grupo-resto'];
 }

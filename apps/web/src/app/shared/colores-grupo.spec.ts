@@ -4,31 +4,37 @@ import {
   asignarColoresGrupos,
   GrupoParaColor,
   obtenerTokenGrupo,
-  resolverColorHexGrupo,
-  VALORES_TOKENS_GRUPO,
+  TOKENS_GRUPO,
 } from './colores-grupo';
 
 describe('colores-grupo (T291, RF-203, DESIGN.md §3.3)', () => {
-  it('contiene los valores hexadecimales exactos de DESIGN.md §3.3 para todos los tokens', () => {
-    expect(VALORES_TOKENS_GRUPO['grupo-1']).toBe('#008C9E');
-    expect(VALORES_TOKENS_GRUPO['grupo-2']).toBe('#D9733F');
-    expect(VALORES_TOKENS_GRUPO['grupo-3']).toBe('#70318A');
-    expect(VALORES_TOKENS_GRUPO['grupo-4']).toBe('#AC8FF8');
-    expect(VALORES_TOKENS_GRUPO['grupo-5']).toBe('#865901');
-    expect(VALORES_TOKENS_GRUPO['grupo-6']).toBe('#6566C9');
-    expect(VALORES_TOKENS_GRUPO['grupo-7']).toBe('#65B282');
-    expect(VALORES_TOKENS_GRUPO['grupo-8']).toBe('#3EAFC7');
-    expect(VALORES_TOKENS_GRUPO['grupo-9']).toBe('#668CCC');
-    expect(VALORES_TOKENS_GRUPO['grupo-10']).toBe('#B3A90F');
-    expect(VALORES_TOKENS_GRUPO['grupo-11']).toBe('#0E5CAF');
-    expect(VALORES_TOKENS_GRUPO['grupo-12']).toBe('#87528A');
-    expect(VALORES_TOKENS_GRUPO['grupo-13']).toBe('#0FA05C');
-    expect(VALORES_TOKENS_GRUPO['grupo-14']).toBe('#C265B0');
-    expect(VALORES_TOKENS_GRUPO['grupo-resto']).toBe('#9AA5A8');
+  it('define los 14 tokens de grupo y devuelve exclusivamente nombres de tokens, sin valores en TypeScript (H-01, D-44)', () => {
+    expect(TOKENS_GRUPO).toHaveLength(14);
+    expect(TOKENS_GRUPO).toEqual([
+      'grupo-1',
+      'grupo-2',
+      'grupo-3',
+      'grupo-4',
+      'grupo-5',
+      'grupo-6',
+      'grupo-7',
+      'grupo-8',
+      'grupo-9',
+      'grupo-10',
+      'grupo-11',
+      'grupo-12',
+      'grupo-13',
+      'grupo-14',
+    ]);
 
-    // Comprobar resolverColorHexGrupo
-    expect(resolverColorHexGrupo('grupo-1')).toBe('#008C9E');
-    expect(resolverColorHexGrupo('grupo-resto')).toBe('#9AA5A8');
+    // Comprobar que asignarColoresGrupos devuelve siempre tokens CSS válidos y nunca valores hex (H-01)
+    const grupos: GrupoParaColor[] = [
+      { codCategoria: 10000, dscCategoria: 'Hogar', propia: false },
+    ];
+    const mapa = asignarColoresGrupos(grupos, 'gasto');
+    const token = mapa.get(10000);
+    expect(token).toBe('grupo-1');
+    expect(token).not.toMatch(/^#/);
   });
 
   describe('Grupos del sistema de gastos (fijos por orden del catálogo)', () => {
