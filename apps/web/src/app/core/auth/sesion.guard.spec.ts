@@ -83,11 +83,15 @@ describe('sesionGuard (T057)', () => {
     expect(router.url).toBe('/movimientos');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Punto Claro');
 
-    // Drenar peticiones de inicialización de MovimientosStore lanzadas al montar DashboardComponent
-    const peticionesGastos = httpMock.match((req) => req.url.includes('/movimientos'));
-    peticionesGastos.forEach((req) => {
+    // Drenar peticiones de inicialización de MovimientosStore y AnalisisStore lanzadas al montar DashboardComponent
+    const peticionesPendientes = httpMock.match((req) => req.url.includes('/movimientos') || req.url.includes('/analisis'));
+    peticionesPendientes.forEach((req) => {
       if (req.request.url.includes('/resumen')) {
         req.flush({ codMoneda: 'EUR', periodos: [] });
+      } else if (req.request.url.includes('/balance')) {
+        req.flush({ codMoneda: 'EUR', agrupar: 'mes', acumulado: false, periodos: [] });
+      } else if (req.request.url.includes('/grupos')) {
+        req.flush({ codMoneda: 'EUR', tipoMovimiento: 'gasto', total: '0.00', grupos: [], resto: null });
       } else {
         req.flush({ datos: [], siguienteCursor: null });
       }

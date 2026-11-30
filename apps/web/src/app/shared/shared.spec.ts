@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { BotonComponent } from './boton/boton.component';
 import {
@@ -8,6 +9,9 @@ import {
 import { MensajeComponent } from './mensaje/mensaje.component';
 
 describe('Componentes base de interfaz (T052)', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+  });
   describe('BotonComponent', () => {
     it('renderiza un botón primario a ancho completo con altura mínima de 44px', async () => {
       await TestBed.configureTestingModule({

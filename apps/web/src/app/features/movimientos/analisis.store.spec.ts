@@ -189,7 +189,6 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
   let store: AnalisisStore;
   let movimientosStore: MovimientosStore;
   let httpMock: HttpTestingController;
-  let authService: AuthService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -206,7 +205,6 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
     store = TestBed.inject(AnalisisStore);
     movimientosStore = TestBed.inject(MovimientosStore);
     httpMock = TestBed.inject(HttpTestingController);
-    authService = TestBed.inject(AuthService);
   });
 
   afterEach(() => {

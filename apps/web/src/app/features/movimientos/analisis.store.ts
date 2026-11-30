@@ -123,13 +123,14 @@ export class AnalisisStore implements OnDestroy {
   });
 
   constructor() {
-    this.subscripcionModificaciones = this.movimientosStore.movimientosModificados.subscribe(() => {
-      void this.recargar();
-    });
+    this.subscripcionModificaciones =
+      this.movimientosStore.movimientosModificados?.subscribe(() => {
+        void this.recargar();
+      }) ?? Subscription.EMPTY;
   }
 
   ngOnDestroy(): void {
-    this.subscripcionModificaciones.unsubscribe();
+    this.subscripcionModificaciones?.unsubscribe();
   }
 
   /**
