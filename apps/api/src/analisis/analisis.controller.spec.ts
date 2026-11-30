@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ArgumentMetadata, BadRequestException, HttpStatus } from '@nestjs/common';
 import type { BalancePorPeriodo, RepartoPorGrupo } from '@gastos/shared';
 import { crearValidationPipe } from '../common/validation.pipe';
-import { ErrorAplicacionException } from '../common/error.filter';
 import { AnalisisController } from './analisis.controller';
 import { AnalisisService } from './analisis.service';
 import { BalanceConsultaDto } from './dto/balance-consulta.dto';
