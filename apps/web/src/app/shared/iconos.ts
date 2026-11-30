@@ -365,6 +365,27 @@ export const ICONOS_INTERFAZ: Readonly<Record<string, IconoInterfaz>> = {
     paths: '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>',
     viewBox: '0 0 256 256',
   },
+  // Iconos nuevos de la V5 (DESIGN.md §12.2, T292, D-37)
+  'recurrente': {
+    nombre: 'Mis recurrentes, recurrente, movimiento generado',
+    paths: '<path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/>',
+    viewBox: '0 0 256 256',
+  },
+  'pausar': {
+    nombre: 'Pausar',
+    paths: '<path d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/>',
+    viewBox: '0 0 256 256',
+  },
+  'reanudar': {
+    nombre: 'Reanudar',
+    paths: '<path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/>',
+    viewBox: '0 0 256 256',
+  },
+  'reparto-sin-datos': {
+    nombre: 'Reparto sin datos',
+    paths: '<path d="M100,116.43a8,8,0,0,0,4-6.93v-72A8,8,0,0,0,93.34,30,104.06,104.06,0,0,0,25.73,147a8,8,0,0,0,4.52,5.81,7.86,7.86,0,0,0,3.35.74,8,8,0,0,0,4-1.07ZM88,49.62v55.26L40.12,132.51C40,131,40,129.48,40,128A88.12,88.12,0,0,1,88,49.62ZM128,24a8,8,0,0,0-8,8v91.82L41.19,169.73a8,8,0,0,0-2.87,11A104,104,0,1,0,128,24Zm0,192a88.47,88.47,0,0,1-71.49-36.68l75.52-44a8,8,0,0,0,4-6.92V40.36A88,88,0,0,1,128,216Z"/>',
+    viewBox: '0 0 256 256',
+  },
 };
 
 /**
@@ -385,11 +406,22 @@ export function obtenerIcono(codIcono?: number | null): IconoCategoria {
 export const obtenerIconoCategoria = obtenerIcono;
 
 /**
- * Obtiene un icono de interfaz por su clave canónica en castellano según DESIGN.md §12.2 (M-01, M-33).
- * Retorna null si la clave no existe en ICONOS_INTERFAZ para evitar alias opacos en inglés.
+ * Iconos Phosphor regular incorporados en la V5 (DESIGN.md §12.2, T292, D-37).
+ * Asociados a sus respectivos nombres técnicos Phosphor.
+ */
+export const ICONOS_V5_PHOSPHOR: Readonly<Record<string, IconoInterfaz>> = {
+  'arrows-clockwise': ICONOS_INTERFAZ['recurrente'],
+  pause: ICONOS_INTERFAZ['pausar'],
+  play: ICONOS_INTERFAZ['reanudar'],
+  'chart-pie-slice': ICONOS_INTERFAZ['reparto-sin-datos'],
+};
+
+/**
+ * Obtiene un icono de interfaz por su clave canónica en castellano o nombre Phosphor de la V5 (DESIGN.md §12.2).
+ * Retorna null si la clave no existe en ICONOS_INTERFAZ ni en los iconos Phosphor de la V5.
  */
 export function obtenerIconoInterfaz(nombre: string): IconoInterfaz | null {
-  return ICONOS_INTERFAZ[nombre] ?? null;
+  return ICONOS_INTERFAZ[nombre] ?? ICONOS_V5_PHOSPHOR[nombre] ?? null;
 }
 
 /**

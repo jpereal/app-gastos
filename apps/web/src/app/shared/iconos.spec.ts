@@ -9,6 +9,7 @@ import {
   ICONOS_DEL_SISTEMA,
   ICONOS_GENERICOS,
   ICONOS_INTERFAZ,
+  ICONOS_V5_PHOSPHOR,
   IconoComponent,
   obtenerIcono,
   obtenerIconoCategoria,
@@ -93,10 +94,11 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
       'ingreso', 'gasto', 'anadir', 'cerrar', 'volver', 'volver-arriba',
       'buscar', 'filtros', 'editar', 'duplicar', 'eliminar', 'mas-acciones', 'desplegar',
       'anterior', 'ir-a', 'opcion-elegida', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
-      'mis-categorias', 'grafico', 'datos-privados'
+      'mis-categorias', 'grafico', 'datos-privados',
+      'recurrente', 'pausar', 'reanudar', 'reparto-sin-datos',
     ];
 
-    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(23);
+    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(27);
     expect(Object.keys(ICONOS_INTERFAZ).sort()).toEqual([...requeridos].sort());
 
     for (const clave of requeridos) {
@@ -105,6 +107,43 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
       expect(icono?.paths).toContain('<path');
       expect(icono?.viewBox).toBe('0 0 256 256');
     }
+  });
+
+  it('incluye los iconos nuevos de la V5 (arrows-clockwise, pause, play, chart-pie-slice) y mantiene chart-bar (T292, D-37)', () => {
+    // 1. arrows-clockwise (Mis recurrentes, recurrente, movimiento generado)
+    const recurrente = ICONOS_V5_PHOSPHOR['arrows-clockwise'];
+    expect(recurrente).toBeDefined();
+    expect(recurrente.paths).toContain('<path');
+    expect(recurrente.viewBox).toBe('0 0 256 256');
+    expect(obtenerIconoInterfaz('arrows-clockwise')).toBe(ICONOS_INTERFAZ['recurrente']);
+
+    // 2. pause (Pausar)
+    const pausar = ICONOS_V5_PHOSPHOR['pause'];
+    expect(pausar).toBeDefined();
+    expect(pausar.paths).toContain('<path');
+    expect(pausar.viewBox).toBe('0 0 256 256');
+    expect(obtenerIconoInterfaz('pause')).toBe(ICONOS_INTERFAZ['pausar']);
+
+    // 3. play (Reanudar)
+    const reanudar = ICONOS_V5_PHOSPHOR['play'];
+    expect(reanudar).toBeDefined();
+    expect(reanudar.paths).toContain('<path');
+    expect(reanudar.viewBox).toBe('0 0 256 256');
+    expect(obtenerIconoInterfaz('play')).toBe(ICONOS_INTERFAZ['reanudar']);
+
+    // 4. chart-pie-slice (Reparto sin datos)
+    const repartoSinDatos = ICONOS_V5_PHOSPHOR['chart-pie-slice'];
+    expect(repartoSinDatos).toBeDefined();
+    expect(repartoSinDatos.paths).toContain('<path');
+    expect(repartoSinDatos.viewBox).toBe('0 0 256 256');
+    expect(obtenerIconoInterfaz('chart-pie-slice')).toBe(ICONOS_INTERFAZ['reparto-sin-datos']);
+
+    // 5. chart-bar sigue en la constante aunque no se use en la V5 (T292)
+    const grafico = ICONOS_INTERFAZ['grafico'];
+    expect(grafico).toBeDefined();
+    expect(grafico.nombre).toBe('Hueco de gráfico');
+    expect(grafico.paths).toContain('<path');
+    expect(grafico.viewBox).toBe('0 0 256 256');
   });
 
   it('obtenerIconoInterfaz solo resuelve claves canónicas en castellano y devuelve null ante nombres desconocidos o en inglés (M-01, M-33)', () => {
