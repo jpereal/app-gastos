@@ -263,7 +263,7 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
     - Ancho mínimo de los nombres en la leyenda: `181` px (`360×800`), `168` px (`1024×800` y `1024×600`, donde «Donaciones y solidaridad» se lee entero), `207` px (`1280×800`) y `281` px (`1920×1080`).
     - Porcentajes e importes: ningún porcentaje ni importe se recorta (`cualquierImporteCortado = false`) ni sale de la tarjeta (`cualquierImporteFuera = false`) en ninguna combinación.
     - Fila de chips `grupo-tipo-reparto`: `overflowY = visible`, sin barra de desplazamiento vertical ni horizontal.
-    - Desplazamiento en `1024×600`: `leyenda-grupos` tiene `overflowY = auto` para desplazarse por dentro de la tarjeta sin mover el gráfico (`docOverflow = false` en `1024×800`, `1024×600`, `1280×800` y `1920×1080`; en `360×800` ningún elemento visible desborda, aunque `<table class="sr-only">` de `TablaOcultaComponent` eleva `documentElement.scrollWidth` a `390` px con 14 filas).
+    - Desplazamiento en `1024×600` y ausencia de desbordamiento horizontal: `leyenda-grupos` tiene `overflowY = auto` para desplazarse por dentro de la tarjeta sin mover el gráfico; `docOverflow = false` (`scrollWidth === clientWidth`) en `360×800` (en ambos gráficos, las 3 temporalidades y los 2 tipos, tras envolver la tabla oculta de `TablaOcultaComponent` en un `div.sr-only`), `1024×800`, `1024×600`, `1280×800` y `1920×1080`.
   - **Resto de pantallas a `360`, `1024` y `1280` px:**
     - `/movimientos` («Balance de movimientos» en las 3 temporalidades), `/recurrentes`, `/recurrentes/nuevo` y `/recurrentes/:codPublico/editar`: `overflow = false` en los tres anchos.
   - **Visibilidad solo en escritorio (punto de corte 1024 px):**

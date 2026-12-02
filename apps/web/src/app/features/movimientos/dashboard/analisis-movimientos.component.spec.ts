@@ -279,9 +279,9 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     });
 
     it('renderiza la tabla oculta con los datos del periodo sin convertir importes en JS', () => {
-      const tabla = element.querySelector('app-tabla-oculta table');
+      const contenedorOculto = element.querySelector('app-tabla-oculta .sr-only');
+      const tabla = contenedorOculto?.querySelector('table');
       expect(tabla).not.toBeNull();
-      expect(tabla?.className).toContain('sr-only');
 
       const filas = element.querySelectorAll('app-tabla-oculta tbody tr');
       expect(filas.length).toBe(3);

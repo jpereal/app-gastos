@@ -34,7 +34,7 @@ class TestHostComponent {
 }
 
 describe('TablaOcultaComponent (T288, RF-205, DESIGN.md §8.6)', () => {
-  it('renderiza la tabla con clase sr-only para no ser visible en pantalla', async () => {
+  it('envuelve la tabla en un contenedor sr-only para no ser visible ni desbordar en pantalla', async () => {
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
     }).compileComponents();
@@ -43,10 +43,12 @@ describe('TablaOcultaComponent (T288, RF-205, DESIGN.md §8.6)', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const tabla = compiled.querySelector('table');
+    const contenedor = compiled.querySelector('div.sr-only');
+    const tabla = contenedor?.querySelector('table');
 
+    expect(contenedor).not.toBeNull();
     expect(tabla).not.toBeNull();
-    expect(tabla?.classList.contains('sr-only')).toBe(true);
+    expect(tabla?.classList.contains('sr-only')).toBe(false);
   });
 
   it('incluye el caption con el texto requerido por accesibilidad', async () => {

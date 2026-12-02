@@ -39,31 +39,33 @@ export interface CeldaTablaOculta {
   providers: [ImportePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <table class="sr-only">
-      <caption>
-        {{ caption() }}
-      </caption>
-      <thead>
-        <tr>
-          @for (col of columnasNormalizadas(); track col.clave || col.cabecera || $index) {
-            <th scope="col">{{ col.cabecera }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (fila of filasNormalizadas(); track $index) {
+    <div class="sr-only">
+      <table>
+        <caption>
+          {{ caption() }}
+        </caption>
+        <thead>
           <tr>
-            @for (celda of fila; track $index) {
-              @if ($index === 0) {
-                <th scope="row">{{ celda }}</th>
-              } @else {
-                <td>{{ celda }}</td>
-              }
+            @for (col of columnasNormalizadas(); track col.clave || col.cabecera || $index) {
+              <th scope="col">{{ col.cabecera }}</th>
             }
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (fila of filasNormalizadas(); track $index) {
+            <tr>
+              @for (celda of fila; track $index) {
+                @if ($index === 0) {
+                  <th scope="row">{{ celda }}</th>
+                } @else {
+                  <td>{{ celda }}</td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   `,
 })
 export class TablaOcultaComponent {
