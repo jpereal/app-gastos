@@ -77,7 +77,7 @@ que toca está aplicada; si no lo está, se anota aquí.
 | 30 a 33 | 1 · Modelo por tipo, sobre la 2 y la 5 | **Aplicada**, con efecto desde la fase 30 (`revisor.porTipo`; retrasada desde la 29 el 2026-11-30) | 2026-11-27 | Sonnet 5.5 solo en las verificaciones; fases y controles con Opus. Antes de la sesión 4, compara el coste de la fase 29 con la V4. Si en la 30 las verificaciones dejan pasar algo, se quita |
 
 Las revisiones de la reserva (`"revisor": "reserva"` en `consumo.jsonl`) no
-entran en la comparación: son de otro modelo y no dan coste.
+entran en la comparación: son de otro modelo, con otros precios.
 
 ### Medición de la fase 29 (etapa 5 sola), 2026-11-30
 
@@ -156,6 +156,41 @@ Sin punto de control. La fase más visual de la V5: las pantallas de
 - **Patrón del constructor:** año `2026` escrito a fuego como valor por
   defecto en nueve sitios (M-22, que absorbe M-25). A partir de la sesión 6 se
   le pide en el encargo que no invente valores por defecto.
+
+### Medición de la fase 32 (etapas 5 y 1), 2026-12-02
+
+Sin punto de control. «Mis recurrentes» y «Repetir» en la web.
+
+| Revisión | Modelo | Veredicto | Coste | Turnos | Denegaciones |
+|---|---|---|---|---|---|
+| Fase 32 | Opus | CORREGIR (2 antes, 4 menores) | 3,82 USD | 110 | 0 |
+| Verificación F32, r1 | Sonnet | APROBADO | 0,29 USD | 10 | 0 |
+| **Total** | | | **4,11 USD** | 120 | 0 |
+
+- **Revisión de fase:** como la de la 31 y como la media de la V4 (3,72 USD y
+  95 turnos). En las fases con pantallas, la etapa 5 no abarata.
+- **Sonnet:** la verificación más barata de la V5 hasta ahora, con solo dos
+  hallazgos que comprobar. Su coste depende sobre todo de cuánto hay que
+  verificar.
+
+### Segundo control de T279, 2026-12-02
+
+Fuera del calendario. Al buscar por qué fallaban a ratos las pruebas de la API
+salió que `generado_hasta` podía retroceder: lo permitía la especificación, que
+se corrigió en `d59d638`.
+
+| Revisión | Modelo | Veredicto | Coste | Denegaciones |
+|---|---|---|---|---|
+| Control T279 | Opus | CORREGIR (1 antes, 2 menores) | 1,79 USD | 0 |
+| Verificación T279, r1 | Opus | APROBADO | 0,76 USD | 1 |
+| **Total** | | | **2,55 USD** | 1 |
+
+- **Claude encontró un fallo de concurrencia que la reserva no vio** en el
+  primer control: el proceso bloqueaba también la fila de la persona y podía
+  saltarse recurrentes (`2d0999f`).
+- **Repetir un control mezcla las claves del registro de menores:** el script
+  identifica cada hallazgo por tarea y número, así que no anotó el H-03 nuevo.
+  Está a mano como M-34.
 
 ## Herramientas
 
