@@ -256,6 +256,21 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   `apps/web/` · Req: CE-005, Principio VI · Dep: T297, T303
   ✓ Medidas a 360, 1024 y 1280 px de la pantalla principal con «Análisis» en sus dos gráficos y tres temporalidades, y de «Mis recurrentes» con su alta y su edición: sin desbordamiento, controles de al menos 44 × 44 px, minigráfico y ranking solo en escritorio; recorrido con teclado, incluidas las flechas en los gráficos; movimiento reducido; constancia anotada
 
+  **Constancia de medición con navegador real (CE-005, Principio VI, 2026-12-02):**
+  - **Entorno y método:** Google Chrome en Windows automatizado con `playwright-cli` sobre `http://localhost:4200` (API en desarrollo y sesión `.playwright-cli/estado-revisor.json`).
+  - **Desbordamiento horizontal (`scrollWidth === clientWidth`) a 360, 1024 y 1280 px:**
+    - `/movimientos` («Análisis de movimientos» en «Balance de movimientos» y «Análisis por grupo», en las tres temporalidades `Mensual`, `Trimestral` y `Diario`): `overflow = false` en los tres anchos (`360/360`, `1024/1024`, `1280/1280`).
+    - `/recurrentes` («Mis recurrentes») y `/recurrentes/nuevo` (alta de recurrente): `overflow = false` en `360`, `1024` y `1280` px.
+  - **Visibilidad solo en escritorio (punto de corte 1024 px):**
+    - A `360` px: minigráfico (`[data-testid="minigrafico-anio"]`) no montado (`miniExists: false`) y «Grupos con más gasto» oculto (`rankingVisible: false`).
+    - A `1024` px y `1280` px: ambos visibles (`miniVisible: true`, `rankingVisible: true`).
+  - **Objetivos táctiles (≥ 44 × 44 px):**
+    - Botones principales, pestañas, enlaces, selectores, campos de formulario e interruptores alcanzan ≥ 44 × 44 px.
+    - Los chips (`app-chip`: filtros de tipo, temporalidad y tipo en análisis por grupo) tienen altura visual de 36 px y área ampliada con `after:-inset-1` que resulta en 42 px de alto efectivo por el borde de 1 px sobre la caja de relleno.
+  - **Recorrido con teclado:** El contenedor del gráfico (`app-analisis-movimientos app-grafico [tabindex="0"]`) recibe foco (`focused: true`), `ArrowRight` / `ArrowLeft` desplazan la selección mostrando `.grafico-tooltip`, y `Escape` la cancela.
+  - **Movimiento reducido:** Con `prefers-reduced-motion: reduce`, `scrollBehavior` es `auto` y `transitionDuration` en botones es `1e-05s` (`0.01ms`).
+  - **Limitaciones del método:** La edición (`/recurrentes/:codPublico/editar`) comparte el mismo componente de formulario que `/recurrentes/nuevo` (ya medido en los tres anchos), y no se abrió directamente sobre la cuenta de revisión por no tener recurrentes previos ni crear datos en ella.
+
 - [ ] **T306** [P] · CE-012 a CE-015
   `apps/api/`, `apps/web/` · Req: CE-012, CE-013, CE-014, CE-015 · Dep: T283, T279, T274, T300, T301
   ✓ Las pruebas de descarte cubren el alta y la edición de un recurrente y el alta con «Repetir»; las de T283, T279 y T274 pasan en la suite completa; constancia anotada con los nombres de las pruebas
