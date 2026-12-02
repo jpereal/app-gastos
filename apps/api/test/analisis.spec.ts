@@ -475,6 +475,78 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       expect(data.grupos[2].porcentaje).toBe('25.00');
     });
 
+    it('en empate de importe y orden, desempata por nombre alfabéticamente', async () => {
+      const catZeta = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserA,
+          nivel: 1,
+          dscCategoria: 'Zeta Propio',
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+      const catAlfa = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserA,
+          nivel: 1,
+          dscCategoria: 'Alfa Propio',
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+
+      try {
+        await prisma.movimiento.create({
+          data: {
+            idUser: idUserA,
+            tipoMovimiento: 'gasto',
+            dscMovimiento: 'Gasto Zeta',
+            valueMovimiento: '25.00',
+            codMoneda: 'EUR',
+            fechaMovimiento: new Date('2026-09-01T00:00:00Z'),
+            codCategoria: catZeta.codCategoria,
+          },
+        });
+        await prisma.movimiento.create({
+          data: {
+            idUser: idUserA,
+            tipoMovimiento: 'gasto',
+            dscMovimiento: 'Gasto Alfa',
+            valueMovimiento: '25.00',
+            codMoneda: 'EUR',
+            fechaMovimiento: new Date('2026-09-02T00:00:00Z'),
+            codCategoria: catAlfa.codCategoria,
+          },
+        });
+
+        const res = await fetch(
+          `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-09-01&hasta=2026-09-30`,
+          { headers: { Cookie: cookiesA } },
+        );
+        expect(res.status).toBe(200);
+
+        const data = (await res.json()) as RepartoPorGrupo;
+        expect(data.total).toBe('50.00');
+        expect(data.grupos).toHaveLength(2);
+        expect(data.grupos[0].codCategoria).toBe(catAlfa.codCategoria);
+        expect(data.grupos[0].dscCategoria).toBe('Alfa Propio');
+        expect(data.grupos[1].codCategoria).toBe(catZeta.codCategoria);
+        expect(data.grupos[1].dscCategoria).toBe('Zeta Propio');
+      } finally {
+        await prisma.movimiento.deleteMany({
+          where: {
+            idUser: idUserA,
+            codCategoria: { in: [catAlfa.codCategoria, catZeta.codCategoria] },
+          },
+        });
+        await prisma.categoria.deleteMany({
+          where: { codCategoria: { in: [catAlfa.codCategoria, catZeta.codCategoria] } },
+        });
+      }
+    });
+
     it('incluye grupos propios marcando propia: true', async () => {
       await prisma.movimiento.create({
         data: {
