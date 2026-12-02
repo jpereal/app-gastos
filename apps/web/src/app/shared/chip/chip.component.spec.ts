@@ -42,9 +42,9 @@ describe('ChipComponent (T236, DESIGN.md §8.11)', () => {
   it('amplía el área pulsable a 44 px con pseudoelemento after (H-05, DESIGN.md §8.11)', async () => {
     await crearChip({ seleccionado: false });
     const button = element.querySelector('button')!;
-    expect(button.className).toContain('min-h-9');
-    expect(button.className).toContain('relative');
-    expect(button.className).toContain('after:-inset-1');
+    expect(button.classList.contains('min-h-9')).toBe(true);
+    expect(button.classList.contains('relative')).toBe(true);
+    expect(button.classList.contains('after:-inset-1.5')).toBe(true);
   });
 
   it('renderiza como píldora seleccionada con fondo tinta, texto sobre-tinta y aria-pressed="true"', async () => {

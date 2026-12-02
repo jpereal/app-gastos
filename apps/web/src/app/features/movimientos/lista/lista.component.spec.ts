@@ -508,9 +508,9 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(chipIngresos.classList.contains('bg-tarjeta')).toBe(true);
       expect(chipGastos.classList.contains('bg-tarjeta')).toBe(true);
 
-      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11, min-h-9 y after:-inset-1)
+      // Objetivo táctil mínimo de 44px (Principio VI, DESIGN.md §8.11, min-h-9 y after:-inset-1.5)
       expect(chipTodos.classList.contains('min-h-9')).toBe(true);
-      expect(chipTodos.classList.contains('after:-inset-1')).toBe(true);
+      expect(chipTodos.classList.contains('after:-inset-1.5')).toBe(true);
       expect(chipIngresos.classList.contains('min-h-9')).toBe(true);
       expect(chipGastos.classList.contains('min-h-9')).toBe(true);
 
