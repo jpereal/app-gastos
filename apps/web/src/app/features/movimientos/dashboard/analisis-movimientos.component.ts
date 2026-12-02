@@ -236,27 +236,48 @@ export function obtenerTituloFlotanteBalance(
 
         <!-- Área de gráfico con @defer (on viewport) y marcador de carga (§8.6, plan.md §4.1) -->
         <div class="flex-1 flex flex-col min-h-60 w-full relative mt-1">
-          @defer (on viewport) {
-            <div class="h-60 lg:h-full lg:flex-1 w-full min-h-60 relative" data-testid="contenedor-grafico-balance">
-              <app-grafico
-                [opciones]="opcionesBalance()"
-                [moneda]="moneda()"
-              />
-
-              <!-- Tabla oculta para lectores de pantalla (RF-205, DESIGN.md §8.6, §11.3) -->
-              <app-tabla-oculta
-                [caption]="captionTablaBalance()"
-                [columnas]="columnasTablaBalance"
-                [filas]="filasTablaBalance()"
-                [moneda]="moneda()"
-              />
-            </div>
-          } @placeholder {
-            <!-- Marcador sin animación según DESIGN.md §8.6 y plan.md §4.1 -->
+          @if (analisisStore.cargandoBalance()) {
             <div
               class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
               data-testid="marcador-grafico"
             ></div>
+          } @else if (analisisStore.errorBalance(); as error) {
+            <div
+              class="flex-1 flex flex-col items-center justify-center py-12 px-4 text-center gap-2"
+              data-testid="error-balance"
+            >
+              <p class="text-body-sm text-texto-2">{{ error }}</p>
+              <button
+                type="button"
+                (click)="reintentarBalance()"
+                class="min-h-11 min-w-11 inline-flex items-center justify-center px-4 text-label-md text-tinta underline focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+              >
+                Reintentar
+              </button>
+            </div>
+          } @else {
+            @defer (on viewport) {
+              <div class="h-60 lg:h-full lg:flex-1 w-full min-h-60 relative" data-testid="contenedor-grafico-balance">
+                <app-grafico
+                  [opciones]="opcionesBalance()"
+                  [moneda]="moneda()"
+                />
+
+                <!-- Tabla oculta para lectores de pantalla (RF-205, DESIGN.md §8.6, §11.3) -->
+                <app-tabla-oculta
+                  [caption]="captionTablaBalance()"
+                  [columnas]="columnasTablaBalance"
+                  [filas]="filasTablaBalance()"
+                  [moneda]="moneda()"
+                />
+              </div>
+            } @placeholder {
+              <!-- Marcador sin animación según DESIGN.md §8.6 y plan.md §4.1 -->
+              <div
+                class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
+                data-testid="marcador-grafico"
+              ></div>
+            }
           }
         </div>
       } @else {
@@ -289,8 +310,27 @@ export function obtenerTituloFlotanteBalance(
             </app-chip>
           </div>
 
-          <!-- Estado con datos o sin datos (§8.6) -->
-          @if (tieneDatosGrupos()) {
+          <!-- Estado de carga, error, con datos o sin datos (§8.6) -->
+          @if (analisisStore.cargandoReparto()) {
+            <div
+              class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
+              data-testid="marcador-grafico-grupos"
+            ></div>
+          } @else if (analisisStore.errorReparto(); as error) {
+            <div
+              class="flex-1 flex flex-col items-center justify-center py-12 px-4 text-center gap-2"
+              data-testid="error-grupos"
+            >
+              <p class="text-body-sm text-texto-2">{{ error }}</p>
+              <button
+                type="button"
+                (click)="reintentarReparto()"
+                class="min-h-11 min-w-11 inline-flex items-center justify-center px-4 text-label-md text-tinta underline focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+              >
+                Reintentar
+              </button>
+            </div>
+          } @else if (tieneDatosGrupos()) {
             <!-- Área de gráfico circular y leyenda: apilados en móvil, lado a lado en escritorio -->
             <div class="flex-1 flex flex-col min-h-60 lg:min-h-0 w-full relative">
               @defer (on viewport) {
@@ -728,5 +768,13 @@ export class AnalisisMovimientosComponent {
    */
   alCambiarTipo(tipo: TipoMovimiento): void {
     void this.analisisStore.setTipo(tipo);
+  }
+
+  reintentarBalance(): void {
+    void this.analisisStore.cargarBalance(this.temporalidad());
+  }
+
+  reintentarReparto(): void {
+    void this.analisisStore.cargarReparto(this.temporalidad(), this.tipo());
   }
 }

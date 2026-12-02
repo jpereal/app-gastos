@@ -115,6 +115,10 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
 
   const mockBalance = signal<BalancePorPeriodo | null>(BALANCE_MOCK);
   const mockReparto = signal<RepartoPorGrupo | null>(REPARTO_MOCK);
+  const mockCargandoBalance = signal<boolean>(false);
+  const mockErrorBalance = signal<string | null>(null);
+  const mockCargandoReparto = signal<boolean>(false);
+  const mockErrorReparto = signal<string | null>(null);
   const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
   const mockTipo = signal<TipoMovimiento>('gasto');
   const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
@@ -122,12 +126,18 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     mockTipo.set(nuevoTipo);
     return Promise.resolve();
   });
+  const mockCargarBalance = vi.fn().mockResolvedValue(undefined);
+  const mockCargarReparto = vi.fn().mockResolvedValue(undefined);
   const mockCodMoneda = signal<string>('EUR');
   const mockEsEscritorio = signal<boolean>(false);
 
   beforeEach(async () => {
     mockBalance.set(BALANCE_MOCK);
     mockReparto.set(REPARTO_MOCK);
+    mockCargandoBalance.set(false);
+    mockErrorBalance.set(null);
+    mockCargandoReparto.set(false);
+    mockErrorReparto.set(null);
     mockTemporalidad.set('mensual');
     mockTipo.set('gasto');
     mockCodMoneda.set('EUR');
@@ -142,10 +152,16 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
           useValue: {
             balance: mockBalance,
             reparto: mockReparto,
+            cargandoBalance: mockCargandoBalance,
+            errorBalance: mockErrorBalance,
+            cargandoReparto: mockCargandoReparto,
+            errorReparto: mockErrorReparto,
             temporalidad: mockTemporalidad,
             tipo: mockTipo,
             setTemporalidad: mockSetTemporalidad,
             setTipo: mockSetTipo,
+            cargarBalance: mockCargarBalance,
+            cargarReparto: mockCargarReparto,
           },
         },
         {
@@ -578,6 +594,44 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
 
       expect(component.temporalidad()).toBe('diaria');
       expect(component.tipo()).toBe('ingreso');
+    });
+
+    it('distingue carga, error y sin datos en balance y reparto (M-23)', () => {
+      // Carga de balance: muestra marcador en lienzo
+      component.alCambiarGrafico('balance');
+      mockCargandoBalance.set(true);
+      fixture.detectChanges();
+      expect(element.querySelector('[data-testid="marcador-grafico"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="contenedor-grafico-balance"]')).toBeNull();
+
+      // Error de balance: muestra el mensaje y permite reintentar
+      mockCargandoBalance.set(false);
+      mockErrorBalance.set('No se ha podido cargar el balance de movimientos.');
+      fixture.detectChanges();
+      const errorBalanceEl = element.querySelector('[data-testid="error-balance"]');
+      expect(errorBalanceEl).not.toBeNull();
+      expect(errorBalanceEl?.textContent).toContain('No se ha podido cargar el balance de movimientos.');
+      (errorBalanceEl?.querySelector('button') as HTMLButtonElement).click();
+      expect(mockCargarBalance).toHaveBeenCalledTimes(1);
+
+      // Carga de reparto: muestra marcador, no el texto de vacío
+      component.alCambiarGrafico('grupos');
+      mockReparto.set(null);
+      mockCargandoReparto.set(true);
+      fixture.detectChanges();
+      expect(element.querySelector('[data-testid="marcador-grafico-grupos"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="estado-sin-datos-grupos"]')).toBeNull();
+
+      // Error de reparto: muestra error con reintento, no «No hay gastos en este periodo.»
+      mockCargandoReparto.set(false);
+      mockErrorReparto.set('No se ha podido cargar el análisis por grupo.');
+      fixture.detectChanges();
+      const errorGruposEl = element.querySelector('[data-testid="error-grupos"]');
+      expect(errorGruposEl).not.toBeNull();
+      expect(errorGruposEl?.textContent).toContain('No se ha podido cargar el análisis por grupo.');
+      expect(element.querySelector('[data-testid="estado-sin-datos-grupos"]')).toBeNull();
+      (errorGruposEl?.querySelector('button') as HTMLButtonElement).click();
+      expect(mockCargarReparto).toHaveBeenCalledTimes(1);
     });
   });
 });

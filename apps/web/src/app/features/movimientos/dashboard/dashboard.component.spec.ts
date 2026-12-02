@@ -81,9 +81,20 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
   const mockMinigrafico = signal<BalancePorPeriodo | null>(null);
   const mockRanking = signal<RepartoPorGrupo | null>(null);
   const mockGruposRanking = signal<readonly GrupoReparto[]>([]);
+  const mockCargandoBalance = signal<boolean>(false);
+  const mockErrorBalance = signal<string | null>(null);
+  const mockCargandoReparto = signal<boolean>(false);
+  const mockErrorReparto = signal<string | null>(null);
+  const mockCargandoMinigrafico = signal<boolean>(false);
+  const mockErrorMinigrafico = signal<string | null>(null);
+  const mockCargandoRanking = signal<boolean>(false);
+  const mockErrorRanking = signal<string | null>(null);
   const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
   const mockTipoAnalisis = signal<'gasto' | 'ingreso'>('gasto');
   const mockCargarTodo = vi.fn().mockResolvedValue(undefined);
+  const mockCargarBalance = vi.fn().mockResolvedValue(undefined);
+  const mockCargarReparto = vi.fn().mockResolvedValue(undefined);
+  const mockCargarRanking = vi.fn().mockResolvedValue(undefined);
   const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
   const mockSetTipo = vi.fn().mockResolvedValue(undefined);
 
@@ -112,6 +123,14 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     mockCategoriaN2.set(null);
     mockCategoriaN3.set(null);
     mockGruposRanking.set(RANKING_MOCK);
+    mockCargandoBalance.set(false);
+    mockErrorBalance.set(null);
+    mockCargandoReparto.set(false);
+    mockErrorReparto.set(null);
+    mockCargandoMinigrafico.set(false);
+    mockErrorMinigrafico.set(null);
+    mockCargandoRanking.set(false);
+    mockErrorRanking.set(null);
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -174,9 +193,20 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             minigrafico: mockMinigrafico,
             ranking: mockRanking,
             gruposRanking: mockGruposRanking,
+            cargandoBalance: mockCargandoBalance,
+            errorBalance: mockErrorBalance,
+            cargandoReparto: mockCargandoReparto,
+            errorReparto: mockErrorReparto,
+            cargandoMinigrafico: mockCargandoMinigrafico,
+            errorMinigrafico: mockErrorMinigrafico,
+            cargandoRanking: mockCargandoRanking,
+            errorRanking: mockErrorRanking,
             temporalidad: mockTemporalidad,
             tipo: mockTipoAnalisis,
             cargarTodo: mockCargarTodo,
+            cargarBalance: mockCargarBalance,
+            cargarReparto: mockCargarReparto,
+            cargarRanking: mockCargarRanking,
             setTemporalidad: mockSetTemporalidad,
             setTipo: mockSetTipo,
           },
@@ -1135,6 +1165,27 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(rankingEl).not.toBeNull();
       expect(rankingEl?.classList.contains('hidden')).toBe(true);
       expect(rankingEl?.classList.contains('lg:flex')).toBe(true);
+    });
+
+    it('distingue carga y error en el ranking sin mostrar el texto de vacío (M-23)', () => {
+      mockGruposRanking.set([]);
+      mockCargandoRanking.set(true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="marcador-ranking-grupos"]')).not.toBeNull();
+      expect(el.querySelector('[data-testid="ranking-sin-gastos"]')).toBeNull();
+
+      mockCargandoRanking.set(false);
+      mockErrorRanking.set('No se ha podido cargar el ranking de grupos.');
+      fixture.detectChanges();
+
+      const errorEl = el.querySelector('[data-testid="error-ranking-grupos"]');
+      expect(errorEl).not.toBeNull();
+      expect(errorEl?.textContent).toContain('No se ha podido cargar el ranking de grupos.');
+      expect(el.querySelector('[data-testid="ranking-sin-gastos"]')).toBeNull();
+      (errorEl?.querySelector('button') as HTMLButtonElement).click();
+      expect(mockCargarRanking).toHaveBeenCalledTimes(1);
     });
   });
 });

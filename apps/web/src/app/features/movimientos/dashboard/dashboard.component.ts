@@ -173,16 +173,24 @@ function esRutaVentana(url: string): boolean {
                     data-testid="minigrafico-anio"
                     aria-hidden="true"
                   >
-                    @defer (on viewport) {
-                      @if (opcionesMinigrafico(); as opciones) {
-                        <app-grafico
-                          [opciones]="opciones"
-                          [conFoco]="false"
-                          class="w-full h-full"
-                        />
+                    @if (cargandoMinigrafico()) {
+                      <div
+                        class="w-full h-full bg-lienzo rounded-md border border-divisor/30"
+                        data-testid="marcador-minigrafico"
+                        aria-hidden="true"
+                      ></div>
+                    } @else if (!errorMinigrafico()) {
+                      @defer (on viewport) {
+                        @if (opcionesMinigrafico(); as opciones) {
+                          <app-grafico
+                            [opciones]="opciones"
+                            [conFoco]="false"
+                            class="w-full h-full"
+                          />
+                        }
+                      } @placeholder {
+                        <div class="w-full h-full" aria-hidden="true"></div>
                       }
-                    } @placeholder {
-                      <div class="w-full h-full" aria-hidden="true"></div>
                     }
                   </div>
                 }
@@ -196,7 +204,24 @@ function esRutaVentana(url: string): boolean {
                   data-testid="ranking-grupos-gasto"
                 >
                   <h2 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h2>
-                  @if (gruposMasGasto().length > 0) {
+                  @if (cargandoRanking()) {
+                    <div
+                      class="h-24 w-44 bg-lienzo rounded-md border border-divisor/30"
+                      data-testid="marcador-ranking-grupos"
+                      aria-hidden="true"
+                    ></div>
+                  } @else if (errorRanking(); as error) {
+                    <div class="flex flex-col items-start gap-1" data-testid="error-ranking-grupos">
+                      <p class="text-body-sm text-texto-2">{{ error }}</p>
+                      <button
+                        type="button"
+                        (click)="reintentarRanking()"
+                        class="min-h-11 inline-flex items-center text-label-md text-tinta underline focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+                      >
+                        Reintentar
+                      </button>
+                    </div>
+                  } @else if (gruposMasGasto().length > 0) {
                     <ol class="flex flex-col gap-1.5" data-testid="lista-ranking-grupos">
                       @for (grupo of gruposMasGasto(); track grupo.posicion) {
                         <li class="flex items-center gap-2.5">
@@ -659,6 +684,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly balanceAnio = this.movimientosStore.balanceAnio;
   readonly cargandoResumen = this.movimientosStore.cargandoResumen;
   readonly errorResumen = this.movimientosStore.errorResumen;
+  readonly cargandoMinigrafico = this.analisisStore.cargandoMinigrafico;
+  readonly errorMinigrafico = this.analisisStore.errorMinigrafico;
+  readonly cargandoRanking = this.analisisStore.cargandoRanking;
+  readonly errorRanking = this.analisisStore.errorRanking;
 
   readonly nombreMes = signal(obtenerNombreMes());
   readonly anioActual = signal(obtenerAnio());
@@ -800,6 +829,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   reintentarResumen(): void {
     void this.movimientosStore.reintentarResumen();
+  }
+
+  reintentarRanking(): void {
+    void this.analisisStore.cargarRanking();
   }
 
   /**
