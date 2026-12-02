@@ -394,7 +394,7 @@ export class RecurrentesRepository {
         JOIN f_usuario u ON u.id_user = r.id_user
         WHERE r.id_recurrente = ${idRecurrente}::bigint
           AND r.estado IN ('activo', 'pausado')
-        FOR UPDATE SKIP LOCKED
+        FOR UPDATE OF r SKIP LOCKED
       `;
 
       if (!filas.length) {

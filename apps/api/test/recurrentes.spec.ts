@@ -1732,5 +1732,70 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       const movsFinales = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movsFinales).toHaveLength(0);
     });
+
+    it('con la fila de la persona bloqueada (FOR NO KEY UPDATE), el recurrente se genera igualmente (H-01, D-26, D-47)', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Con bloqueo de persona',
+          valueRecurrente: '33.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-12-01',
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+      const creado = (await resAlta.json()) as Recurrente;
+
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-11-30') },
+      });
+
+      await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT 1 FROM f_usuario WHERE id_user = ${idUser}::uuid FOR NO KEY UPDATE`;
+        await recurrentesService.generarPendientes('2026-12-01');
+      });
+
+      const movs = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movs).toHaveLength(1);
+      expect(movs[0].dscMovimiento).toBe('Con bloqueo de persona');
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-01');
+    });
+
+    it('con varios recurrentes de la misma persona, dos llamadas simultáneas generan exactamente uno de cada (H-01, CE-014, D-47)', async () => {
+      const descripciones = ['Recurrente A', 'Recurrente B', 'Recurrente C', 'Recurrente D'];
+      for (const dsc of descripciones) {
+        const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookies },
+          body: JSON.stringify({
+            tipoMovimiento: 'gasto',
+            dscRecurrente: dsc,
+            valueRecurrente: '10.00',
+            codCategoria: 10000,
+            periodicidad: 'mensual',
+            fechaInicio: '2026-12-01',
+          }),
+        });
+        expect(resAlta.status).toBe(201);
+        const creado = (await resAlta.json()) as Recurrente;
+        await prisma.recurrente.update({
+          where: { codPublico: creado.codPublico },
+          data: { generadoHasta: new Date('2026-11-30') },
+        });
+      }
+
+      await Promise.all([
+        recurrentesService.generarPendientes('2026-12-01'),
+        recurrentesService.generarPendientes('2026-12-01'),
+      ]);
+
+      const movs = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movs).toHaveLength(4);
+      expect(movs.map((m) => m.dscMovimiento).sort()).toEqual(descripciones);
+    });
   });
 });
