@@ -650,16 +650,28 @@ sus colores ni su leyenda por defecto.
 
 - Encima del gráfico, los chips «↗ Gastos» y «↙ Ingresos» (§8.11), con
   «Gastos» elegido al entrar.
-- **Gráfico circular** relleno, no anillo, de 200 px de diámetro en móvil y
-  hasta 240 px en escritorio. Hasta seis sectores con el color de su grupo
+- **Gráfico circular** relleno, no anillo, de 200 px de diámetro en móvil,
+  160 px entre 1024 y 1279 px y 240 px desde 1280 px. Hasta seis sectores con el color de su grupo
   (§3.3) y, si hay más grupos, un séptimo, «Resto», en `grupo-resto`. Los
   sectores van de mayor a menor, empezando arriba y en el sentido de las
   agujas del reloj, y «Resto» siempre el último. Separación de 2 px en
   `tarjeta` entre sectores.
-- **Leyenda** al lado del gráfico en escritorio y debajo en móvil: una fila
-  por sector con muestra de 12 px (radio 3 px), nombre en `body-sm` y `tinta`
-  recortado en una línea, porcentaje en `body-sm` y `texto-2` alineado a la
-  derecha, e importe en `numeric-md` y `tinta`. Sin el color del grupo en el
+- **Leyenda** al lado del gráfico en escritorio, a 16 px, y debajo en móvil:
+  una fila por sector con muestra de 12 px (radio 3 px), nombre en `body-sm` y
+  `tinta` recortado en una línea, porcentaje en `body-sm` y `texto-2`, e importe
+  en `numeric-md` y `tinta`.
+  - En **móvil**, todo en una línea, con el porcentaje y el importe alineados a
+    la derecha.
+  - En **escritorio**, en dos líneas: el nombre arriba, con todo el ancho de la
+    leyenda menos la muestra, y debajo el porcentaje y el importe, alineados a la
+    izquierda con el nombre.
+  - El porcentaje y el importe **nunca se recortan**, y «Donaciones y
+    solidaridad» se lee entero a 1024 px. La leyenda es lo que identifica cada
+    sector cuando el color no basta (§3.3).
+  - Si en una pantalla baja no cabe en alto, la leyenda se desplaza por dentro de
+    la tarjeta; el gráfico queda quieto.
+
+  Sin el color del grupo en el
   texto (§3.2). Porcentajes sin decimales, calculados por la API; un sector por
   debajo del 1 % muestra «<1 %».
 - **Sin datos del tipo elegido en la ventana:** en lugar del gráfico y de la
