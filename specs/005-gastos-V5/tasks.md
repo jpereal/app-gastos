@@ -304,8 +304,22 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
     3. *Objetivos táctiles y layout móvil:* Todos los controles ≥ 44 × 44 px (chips ampliados a 46 px en T305) y `scrollWidth === clientWidth` a 360, 1024 y 1280 px (verificado en T305 tras envolver `TablaOcultaComponent` en `div.sr-only`).
     4. *Accesibilidad:* Foco visible (`:focus-visible` 2 px `tinta`), trampas de foco en `Ventana`, `aria-hidden="true"` en gráficos con `TablaOcultaComponent`, `aria-checked` en `Interruptor` y `Chip`, `0` controles `<select>` o `<input type="date">` nativos.
     5. *Tokens de diseño:* `node scripts/comprobar-tokens.mjs` devuelve `0` usos heredados en 158 ficheros.
+    6. *Hallazgos menores de diseño cerrados en la sesión 8 (`menores-V5.md`):*
+       - `M-13` (`e9671e1`): sombra de menú y tokens CSS en `.grafico-tooltip`.
+       - `M-14` (`b2877d4`, `d4fc02c`): contenedor enfocable de `GraficoComponent` fuera de `aria-hidden` y nombre accesible de §11.3.
+       - `M-15` (`39d54c2`, `b6aaf34`): navegación con teclado de `GraficoComponent` ajustada a §8.6, cerrando con Escape y al perder el foco.
+       - `M-16` (`62ce093`) y `M-17` (`b29055f`): símbolo de moneda unificado con `ImportePipe` y porcentaje `<1 %` en `conversor-geometria.ts`.
+       - `M-18` (`51a5415`): retirados alias de iconos en inglés en `iconos.ts`.
+       - `M-19` (`9092477`): valores arbitrarios eliminados en `InterruptorComponent`.
+       - `M-20` (`a9047c9`, `fc29e07`) y `M-21` (`e360d7e`): asignación de colores de grupo y fuente única de tokens con prueba en `estilos.spec.ts`.
+       - `M-23` (`8c3e0ca`): distinción entre carga (marcador en `lienzo`), error (mensaje y reintento) y vacío en análisis y ranking.
+       - `M-24` (`21e030a`): tabulación única y navegación por flechas en chips `role="radio"`.
+       - `M-26` (`bac68bd`): sustitución de tamaños arbitrarios por escala de Tailwind y justificación de `rounded-[3px]`.
+       - `M-27` (`41fc214`): etiqueta flotante confinada al gráfico (`confine: true`) y oculta al redimensionar.
+       - `M-28` (`d218877`): desactivado el puntero de sombra en `opcionesBalance` (`axisPointer.type: 'none'`).
+       - `M-30` (`9b2aec8`): textos de validación y `aria-labelledby` en recurrentes ajustados a `DESIGN.md` §11.
   - **Reglas no adoptadas de §10.5 (descartadas formalmente):** Title case en botones y encabezados (§2.3); reflejar filtros, búsqueda y pestañas en URL (RF-066, RF-190); aviso `beforeunload` al cerrar pestaña; virtualización de listas (RF-052, S-03); marcadores de campo terminados en puntos suspensivos (`buscador.component.html`, `categoria-eliminar-modal.component.html`).
-  - **Resultado:** Cero hallazgos pendientes; `pnpm lint`, `pnpm --filter web typecheck` y `pnpm --filter web test` pasan completos.
+  - **Resultado (actualizado 2026-12-03, sesión 8):** Todos los hallazgos menores de diseño de `menores-V5.md` quedan cerrados (0 pendientes); `pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs`, `pnpm --filter api test` (747 pruebas) y `pnpm --filter web test` (902 pruebas) pasan completos.
 
 - [ ] **T309** [P] · Recorrido en la composición completa
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T285, T303
