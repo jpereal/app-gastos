@@ -400,10 +400,10 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       distintos van a los grupos que suelen tener más gasto.
     - Los colores claros quedan por debajo de 3:1 sobre blanco. Se admite por
       el mismo motivo.
-  - **Propuesta provisional** (2026-11-26, aceptada por la responsable tal
-    cual, sin cambiar el orden ni los colores). Es la mejor paleta que
-    encontró la búsqueda, partiendo de petróleo y melocotón. Se revisa al fijar
-    los tokens en `DESIGN.md`.
+  - **Paleta definitiva** (aprobada el 2026-12-02 en T307 por la responsable,
+    sobre la aplicación con los 14 grupos de gasto y los 9 de ingreso, sin
+    cambiar colores ni orden). Es la mejor paleta que encontró la búsqueda,
+    partiendo de petróleo y melocotón, y queda fijada en `DESIGN.md` §3.3.
 
     | N.º | Color | Gasto | Ingreso |
     |---|---|---|---|
@@ -423,15 +423,16 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     | 14 | `#C265B0` | Otros gastos | — |
     | Resto | `#9AA5A8` | Resto | Resto |
 
-    Lo que hay que revisar al fijar los tokens:
-    - **Parejas más justas:** Salud con Otros gastos para daltonismo (ΔE 5,5),
-      Cuidado personal con Donaciones (9,2) y Transporte con Viajes (10,2) con
-      visión normal.
-    - **Orden:** Transporte y Salud, que suelen tener mucho gasto, llevan los
-      colores 6 y 8, no de los más distintos.
-    - **Verdes:** dos verdes (7 y 13). El 7 aparece en el gráfico de ingresos
-      y puede leerse como «ingreso», aunque no es el color `ingreso`.
-    - **Por debajo de 3:1 sobre blanco:** el 4, el 7, el 8 y el 10.
+    Resultado de la revisión con datos (2026-12-02, T307):
+    - **Parejas más justas:** Salud con Otros gastos, Cuidado personal con
+      Donaciones y solidaridad y Transporte con Viajes y vacaciones se dan por
+      buenas (compensadas con la leyenda de §8.6 y la tabla oculta).
+    - **Orden:** el orden de Transporte y Salud (colores 6 y 8) se da por
+      bueno.
+    - **Verdes:** el verde de `grupo-7` en el gráfico de ingresos se da por
+      bueno.
+    - **Por debajo de 3:1 sobre blanco:** el 4, el 7, el 8 y el 10, admitidos
+      por el mismo motivo.
   - **Leyenda:** cada grupo con su muestra de color, su nombre, su porcentaje
     y su importe, en `tinta` (`DESIGN.md` §3.2: el texto nunca va en el color
     de la serie). Así el color nunca va solo. El porcentaje lo calcula la API

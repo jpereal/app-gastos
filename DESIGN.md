@@ -337,8 +337,9 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 
 ### 3.3 Colores de grupo
 
-**Propuesta provisional** (DP-111): se revisa sobre la aplicación con datos
-reales antes de cerrar la V5, sin cambiarla mientras tanto.
+**Paleta definitiva** (DP-111): aprobada por la responsable el 2026-12-02 sobre
+la aplicación con datos de prueba cubriendo los 14 grupos de gasto y los 9 de
+ingreso, sin cambios de colores ni de orden.
 
 | Token | Valor | Grupo de gasto | Grupo de ingreso |
 |---|---|---|---|
@@ -371,10 +372,11 @@ reales antes de cerrar la V5, sin cambiarla mientras tanto.
   objetivo es 8. Por eso el color nunca va solo: la leyenda nombra cada sector
   y la tabla oculta lo repite (RF-203, RF-205). Los tokens 4, 7, 8 y 10 tienen
   menos de 3:1 sobre `tarjeta`, y se admiten por el mismo motivo.
-- **Pendiente de revisar** al ver la aplicación con datos: las parejas más
-  justas (Salud y Otros gastos; Cuidado personal y Donaciones; Transporte y
-  Viajes), el orden de Transporte y Salud y el verde de `grupo-7` en el gráfico
-  de ingresos.
+- **Revisión aprobada (2026-12-02, T307):** tras revisar la aplicación con los
+  14 grupos de gasto y los 9 de ingreso, la responsable da por buenos las tres
+  parejas más justas (Salud y Otros gastos; Cuidado personal y Donaciones y
+  solidaridad; Transporte y Viajes y vacaciones), el orden de Transporte y Salud
+  y el verde de `grupo-7` en el gráfico de ingresos.
 
 ---
 
