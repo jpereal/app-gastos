@@ -192,6 +192,28 @@ se corrigió en `d59d638`.
   identifica cada hallazgo por tarea y número, así que no anotó el H-03 nuevo.
   Está a mano como M-34.
 
+### Medición de la fase 33 (etapas 5 y 1), 2026-12-02
+
+Sin punto de control. El cierre: pruebas de aceptación, medidas, paleta,
+auditoría, composición completa e inventario.
+
+| Revisión | Modelo | Veredicto | Coste | Turnos | Denegaciones |
+|---|---|---|---|---|---|
+| Fase 33 | Opus | CORREGIR (1 antes, 3 menores) | 2,41 USD | 112 | 0 |
+| Verificación F33, r1 | Sonnet | CORREGIR (1 antes) | 0,42 USD | 17 | 1 |
+| Verificación F33, r2 | Sonnet | CORREGIR (1 antes) | 0,47 USD | 32 | 1 |
+| Verificación F33, r3 | Sonnet | APROBADO | 0,33 USD | 13 | 0 |
+| **Total** | | | **3,62 USD** | 174 | 2 |
+
+- **Tres rondas, una más del tope:** la responsable autorizó la tercera. La
+  segunda corrección siguió una propuesta del revisor (una fecha muy lejana)
+  que hacía generar hasta 2099 a todos los recurrentes de la base. El propio
+  revisor lo detectó en la ronda siguiente. No hubo daño en los datos.
+- **Lo que no vio el revisor y salió al mirar la aplicación con 14 grupos:** la
+  leyenda de «Análisis por grupo» era ilegible a 1024 y 1280 px desde la fase
+  31. La cuenta de revisión solo tiene cuatro grupos de gasto. Para la próxima
+  versión, la cuenta de revisión necesita datos que llenen las pantallas.
+
 ## Herramientas
 
 - **web-design-guidelines:** el revisor descarga las reglas en cada cierre de

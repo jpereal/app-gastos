@@ -161,6 +161,20 @@ el informe de su columna Informe.
   No es alcance nuevo: no hay tareas nuevas en `tasks.md`.
 - Un menor que ya no aplica se marca, no se «arregla».
 - Cada corrección lleva sus pruebas en el mismo commit.
-- Si el registro es largo, la persona puede partir la sesión en bloques por
-  zonas del código (API, componentes y pantalla principal, recurrentes en la
-  web); solo el último lanza `verificacion menores`.
+- **Va en tres bloques**, en este orden y cada uno en una conversación nueva.
+  Solo el último lanza `verificacion menores`.
+
+| Bloque | Zona | Menores, en orden |
+|---|---|---|
+| 1 | API, tipos compartidos y documentos | M-01, M-03, M-07, M-08, M-09, M-10, M-11, M-33, M-35, M-37 y los de formato de commit: M-02, M-04, M-06, M-12 y M-32 |
+| 2 | Componentes compartidos de la web | M-13, M-14, M-15, M-16, M-17, M-18, M-19, M-20, M-21 y M-24 |
+| 3 | Pantalla principal y recurrentes en la web | M-22 (con M-25), M-23, M-26, M-27, M-28, M-29, M-30, M-31 y, al final, M-36 |
+
+- **Los cinco de formato de commit** se marcan «No aplica · el historial no se
+  reescribe». No se cambia ningún commit ya hecho.
+- **M-35 va después de M-08:** la prueba de M-08 es la evidencia que le falta.
+- **M-36 va el último:** la constancia de T308 tiene que decir cómo ha quedado
+  cada menor de diseño.
+- **Ninguna prueba llama a `generarPendientes` con un día que no ha llegado:**
+  recorre toda la base de desarrollo. Para eso está `procesarRecurrente`, con el
+  recurrente de la propia prueba (revisión F33, H-05).
