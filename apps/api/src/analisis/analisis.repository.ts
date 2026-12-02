@@ -6,20 +6,18 @@ import { PrismaService } from '../prisma/prisma.service';
 interface FilaBalanceDb {
   periodo: string;
   inicio: string;
-  ingresos: Prisma.Decimal | string | number | null;
-  gastos: Prisma.Decimal | string | number | null;
+  ingresos: Prisma.Decimal | string | null;
+  gastos: Prisma.Decimal | string | null;
 }
 
 export function formatearImporte(
-  valor: Prisma.Decimal | string | number | null | undefined,
+  valor: Prisma.Decimal | string | null | undefined,
 ): string {
   if (valor === null || valor === undefined) {
     return '0.00';
   }
   let res: string;
   if (typeof valor === 'object' && 'toFixed' in valor) {
-    res = (valor as Prisma.Decimal).toFixed(2);
-  } else if (typeof valor === 'number') {
     res = valor.toFixed(2);
   } else {
     const s = String(valor).trim();
