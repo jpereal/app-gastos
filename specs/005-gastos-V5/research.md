@@ -230,7 +230,9 @@ sin hora (D-06), y `AGENTS.md` prohíbe pasar por UTC.
   3. Si sigue `activo`, inserta los movimientos de `fechasQueTocan` con
      `INSERT … ON CONFLICT (id_recurrente, fecha_generacion) WHERE
      id_recurrente IS NOT NULL DO NOTHING`, con `id_user` y moneda de la
-     propia dueña (Principio I, 1.3.0). Después, `generado_hasta = hoy`.
+     propia dueña (Principio I, 1.3.0). Después,
+     `generado_hasta = GREATEST(generado_hasta, hoy)`: la marca nunca
+     retrocede, ni aquí ni en el paso 4 (`data-model.md` §5.5).
   4. Si `fecha_fin < hoy`, pasa a `terminado` (RF-216), aunque esté en pausa.
 - **«Repetir» en el alta** (RF-208) y la creación desde «Mis recurrentes»
   comprueban el límite de 50 (RN-030) contando los recurrentes vivos con la
@@ -245,6 +247,13 @@ sin hora (D-06), y `AGENTS.md` prohíbe pasar por UTC.
   suyos, con su moneda y sus categorías.
 - **Prueba de concurrencia** (CE-014): dos llamadas simultáneas al método de
   generación sobre la misma base no duplican ningún movimiento.
+- **Prueba de que la marca no retrocede:** con `generado_hasta` posterior al
+  «hoy» fijado, no se genera nada y la marca no cambia. Un movimiento borrado a
+  mano no vuelve en la ejecución siguiente.
+- **Las pruebas cuentan solo lo suyo.** La generación recorre todos los
+  recurrentes de la base, y los ficheros de prueba se ejecutan a la vez sobre
+  la de desarrollo. Las pruebas comprueban los movimientos de las cuentas que
+  ellas crean, nunca el contador global que devuelve `generarPendientes`.
 
 **Cuándo revisarla.** Si se añadieran periodicidades (apartado 8 del
 `spec.md`).

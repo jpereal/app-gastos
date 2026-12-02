@@ -732,7 +732,11 @@ FOR UPDATE SKIP LOCKED;
   inserta el movimiento con `ON CONFLICT DO NOTHING`. Copia del recurrente el
   tipo, la descripción, el importe y la categoría; toma la moneda de la
   persona, y `id_user` del propio recurrente (Principio I, 1.3.0). Después,
-  `generado_hasta = hoy`.
+  `generado_hasta = GREATEST(generado_hasta, hoy)`.
+- **La marca nunca retrocede.** Si `hoy` es anterior a `generado_hasta`, no se
+  genera nada y la marca se queda como está, también al pasar a `terminado`. Si
+  retrocediera, la ejecución siguiente volvería a recorrer fechas ya procesadas
+  y un movimiento que la persona borró volvería.
 - Cada recurrente se procesa en su propia transacción. `SKIP LOCKED` reparte
   el trabajo entre instancias, y `uq_movimiento_generado` cubre el caso en que
   dos instancias lleguen a la misma fecha.
