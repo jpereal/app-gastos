@@ -678,7 +678,7 @@ export class AnalisisMovimientosComponent {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'shadow',
+          type: 'none',
         },
       },
       xAxis: {

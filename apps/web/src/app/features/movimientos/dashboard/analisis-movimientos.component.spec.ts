@@ -375,6 +375,13 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(() => obtenerTituloFlotanteBalance(invalido, 'mes')).toThrow();
       expect(() => obtenerTituloFlotanteBalance(invalido, 'dia')).toThrow();
     });
+
+    it('opcionesBalance desactiva el puntero de sombra en el eje para no mostrar franja gris (M-28)', () => {
+      const opciones = component.opcionesBalance() as {
+        tooltip?: { axisPointer?: { type?: string } };
+      };
+      expect(opciones.tooltip?.axisPointer?.type).toBe('none');
+    });
   });
 
   describe('«Análisis por grupo» (T295, RF-202, RF-203, RF-204, RF-205, DESIGN.md §8.6, §11.3)', () => {
