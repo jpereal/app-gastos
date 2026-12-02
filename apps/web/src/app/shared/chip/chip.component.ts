@@ -55,7 +55,7 @@ export class ChipComponent {
     const base = [
       'relative inline-flex items-center justify-center gap-1.5',
       'min-h-9 px-3.5 py-1.5 rounded-full',
-      'after:absolute after:-inset-1',
+      'after:absolute after:-inset-1.5',
       'text-label-md font-medium transition-colors select-none cursor-pointer',
       'active:scale-98',
       'focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2',
