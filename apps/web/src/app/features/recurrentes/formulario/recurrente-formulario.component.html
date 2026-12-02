@@ -1,0 +1,341 @@
+<div class="flex flex-col w-full text-tinta text-body-md antialiased">
+  @if (cargando()) {
+    <div
+      class="flex flex-col items-center justify-center py-20 text-texto-2"
+      data-testid="indicador-cargando-recurrente"
+    >
+      <p class="text-body-md">Cargando…</p>
+    </div>
+  } @else {
+    <form
+      id="form-recurrente"
+      [formGroup]="form"
+      (ngSubmit)="guardar()"
+      class="flex flex-col gap-6"
+      novalidate
+    >
+      @if (errorGeneral(); as errGen) {
+        <div data-testid="error-general-recurrente">
+          <app-mensaje [texto]="errGen" tipo="error" />
+        </div>
+      }
+
+      <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-[22px]">
+        <!-- 1. Importe: Col 1 en escritorio, orden 1 en móvil (DESIGN.md §8.24) -->
+        <div class="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
+          <div
+            class="campo-compuesto rounded-lg bg-melocoton-suave px-4.5 py-4 flex flex-col items-center justify-center relative border transition-colors"
+            [class.border-2]="importeTocadoYConError() || !!avisoImporte()"
+            [class.border-destructivo]="importeTocadoYConError() || !!avisoImporte()"
+            [class.border-transparent]="!importeTocadoYConError() && !avisoImporte()"
+            [class.focus-within:border-2]="!importeTocadoYConError() && !avisoImporte()"
+            [class.focus-within:border-tinta]="!importeTocadoYConError() && !avisoImporte()"
+          >
+            <label
+              for="campo-importe"
+              class="text-label-sm text-texto-2 mb-2 font-medium"
+            >
+              Importe
+            </label>
+            <div class="flex items-baseline justify-center gap-1.5 w-full">
+              <input
+                id="campo-importe"
+                type="text"
+                inputmode="decimal"
+                formControlName="importe"
+                name="importe"
+                placeholder="0,00"
+                aria-label="Importe en la moneda de tu cuenta"
+                (beforeinput)="alAntesDeEscribirImporte($event)"
+                (paste)="alPegarImporte($event)"
+                (input)="alEscribirImporte($event)"
+                (focus)="alEntrarImporte()"
+                (blur)="alSalirImporte()"
+                class="w-full min-h-11 text-center bg-transparent border-0 outline-none text-tinta text-numeric-hero font-semibold tracking-tight tabular-nums focus:ring-0 focus:outline-none p-0"
+                data-testid="input-importe-recurrente"
+              />
+              <span
+                class="text-[20px] font-semibold text-texto-2 select-none pointer-events-none"
+              >
+                {{ simboloMoneda() }}
+              </span>
+            </div>
+
+            @if (avisoImporte(); as aviso) {
+              <p
+                role="alert"
+                class="text-body-sm text-destructivo mt-2"
+                data-testid="aviso-importe-recurrente"
+              >
+                {{ aviso }}
+              </p>
+            } @else if (importeTocadoYConError()) {
+              <p
+                class="text-body-sm text-destructivo mt-2"
+                data-testid="error-importe-recurrente"
+              >
+                El importe debe ser mayor que cero.
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- 2. Tipo (solo en alta, DESIGN.md §8.24): Col 2 en escritorio, orden 2 en móvil -->
+        @if (!esEdicion()) {
+          <div
+            class="order-2 lg:order-none lg:col-start-2 lg:row-start-1 flex flex-col gap-1.5"
+            data-testid="selector-tipo-recurrente"
+          >
+            <span class="text-label-sm font-semibold text-texto-2">
+              Tipo
+            </span>
+            <div class="flex gap-2" role="radiogroup" aria-label="Tipo de movimiento">
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="tipoActual() === 'gasto'"
+                (click)="seleccionarTipo('gasto')"
+                class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                [class.bg-tinta]="tipoActual() === 'gasto'"
+                [class.text-sobre-tinta]="tipoActual() === 'gasto'"
+                [class.bg-tarjeta]="tipoActual() !== 'gasto'"
+                [class.text-tinta]="tipoActual() !== 'gasto'"
+                [class.border]="tipoActual() !== 'gasto'"
+                [class.border-borde]="tipoActual() !== 'gasto'"
+                data-testid="chip-tipo-gasto-recurrente"
+              >
+                <span
+                  [class.text-sobre-tinta]="tipoActual() === 'gasto'"
+                  [class.text-gasto]="tipoActual() !== 'gasto'"
+                  class="font-bold"
+                >↗</span>
+                <span>Gasto</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="tipoActual() === 'ingreso'"
+                (click)="seleccionarTipo('ingreso')"
+                class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                [class.bg-tinta]="tipoActual() === 'ingreso'"
+                [class.text-sobre-tinta]="tipoActual() === 'ingreso'"
+                [class.bg-tarjeta]="tipoActual() !== 'ingreso'"
+                [class.text-tinta]="tipoActual() !== 'ingreso'"
+                [class.border]="tipoActual() !== 'ingreso'"
+                [class.border-borde]="tipoActual() !== 'ingreso'"
+                data-testid="chip-tipo-ingreso-recurrente"
+              >
+                <span
+                  [class.text-sobre-tinta]="tipoActual() === 'ingreso'"
+                  [class.text-ingreso]="tipoActual() !== 'ingreso'"
+                  class="font-bold"
+                >↙</span>
+                <span>Ingreso</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- 3. Descripción: Col 2 en escritorio, orden 3 en móvil -->
+        <div
+          class="order-3 lg:order-none lg:col-start-2 flex flex-col gap-1.5"
+          [class.lg:row-start-2]="!esEdicion()"
+          [class.lg:row-start-1]="esEdicion()"
+        >
+          <label
+            for="campo-descripcion"
+            class="text-label-sm font-semibold text-texto-2"
+          >
+            Descripción
+          </label>
+          <input
+            id="campo-descripcion"
+            type="text"
+            formControlName="dscRecurrente"
+            maxlength="100"
+            placeholder="Ej. Alquiler, Nómina, Gimnasio"
+            class="w-full min-h-11 px-3.5 py-2.5 rounded-md bg-tarjeta border text-body-md text-tinta placeholder:text-texto-2/60 focus:outline-none focus:ring-2 focus:ring-tinta"
+            [class.border-destructivo]="descripcionTocadaYConError()"
+            [class.border-borde]="!descripcionTocadaYConError()"
+            data-testid="input-descripcion-recurrente"
+          />
+          @if (descripcionTocadaYConError()) {
+            <p
+              class="text-body-sm text-destructivo"
+              data-testid="error-descripcion-recurrente"
+            >
+              Escribe una descripción.
+            </p>
+          }
+        </div>
+
+        <!-- 4. Niveles de categoría: Col 2 en escritorio, orden 4 en móvil -->
+        <div
+          class="order-4 lg:order-none lg:col-start-2 flex flex-col gap-3"
+          [class.lg:row-start-3]="!esEdicion()"
+          [class.lg:row-start-2]="esEdicion()"
+          [class.lg:row-span-3]="true"
+        >
+          @if (modoReanudar()) {
+            <div data-testid="aviso-categoria-desactivada-reanudar">
+              <app-mensaje
+                tipo="error"
+                texto="Su categoría está desactivada. Elige otra para reanudarlo."
+              />
+            </div>
+          }
+
+          <app-categoria-selector
+            formControlName="codCategoria"
+            [tipo]="tipoActual()"
+            [activa]="modoReanudar() ? null : (recurrenteActual()?.categoria?.activa ?? null)"
+          />
+
+          @if (categoriaTocadaYConError()) {
+            <p
+              class="text-body-sm text-destructivo"
+              data-testid="error-categoria-recurrente"
+            >
+              Debes seleccionar al menos un grupo.
+            </p>
+          }
+        </div>
+
+        <!-- 5. Periodicidad: Col 1 en escritorio, orden 5 en móvil -->
+        <div class="order-5 lg:order-none lg:col-start-1 lg:row-start-2 flex flex-col gap-1.5">
+          <span class="text-label-sm font-semibold text-texto-2">
+            Periodicidad
+          </span>
+          <div class="flex gap-2" role="radiogroup" aria-label="Periodicidad">
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="periodicidadActual() === 'mensual'"
+              (click)="seleccionarPeriodicidad('mensual')"
+              class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+              [class.bg-tinta]="periodicidadActual() === 'mensual'"
+              [class.text-sobre-tinta]="periodicidadActual() === 'mensual'"
+              [class.bg-tarjeta]="periodicidadActual() !== 'mensual'"
+              [class.text-tinta]="periodicidadActual() !== 'mensual'"
+              [class.border]="periodicidadActual() !== 'mensual'"
+              [class.border-borde]="periodicidadActual() !== 'mensual'"
+              data-testid="chip-periodicidad-mensual"
+            >
+              Mensual
+            </button>
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="periodicidadActual() === 'semanal'"
+              (click)="seleccionarPeriodicidad('semanal')"
+              class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+              [class.bg-tinta]="periodicidadActual() === 'semanal'"
+              [class.text-sobre-tinta]="periodicidadActual() === 'semanal'"
+              [class.bg-tarjeta]="periodicidadActual() !== 'semanal'"
+              [class.text-tinta]="periodicidadActual() !== 'semanal'"
+              [class.border]="periodicidadActual() !== 'semanal'"
+              [class.border-borde]="periodicidadActual() !== 'semanal'"
+              data-testid="chip-periodicidad-semanal"
+            >
+              Semanal
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Fecha de inicio (sin tope futuro, RF-211): Col 1 en escritorio, orden 6 en móvil -->
+        <div class="order-6 lg:order-none lg:col-start-1 lg:row-start-3 flex flex-col gap-1.5">
+          <label
+            for="campo-fecha-inicio"
+            class="text-label-sm font-semibold text-texto-2"
+          >
+            Fecha de inicio
+          </label>
+          <app-campo-fecha
+            idCampo="campo-fecha-inicio"
+            formControlName="fechaInicio"
+            ariaLabel="Fecha de inicio"
+            [tieneError]="fechaInicioTocadaYConError()"
+            data-testid="campo-fecha-inicio"
+          />
+          @if (fechaInicioTocadaYConError()) {
+            <p
+              class="text-body-sm text-destructivo"
+              data-testid="error-fecha-inicio-recurrente"
+            >
+              Selecciona una fecha de inicio.
+            </p>
+          }
+        </div>
+
+        <!-- 7. Fecha de fin (opcional, no anterior al inicio): Col 1 en escritorio, orden 7 en móvil -->
+        <div class="order-7 lg:order-none lg:col-start-1 lg:row-start-4 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label
+              for="campo-fecha-fin"
+              class="text-label-sm font-semibold text-texto-2"
+            >
+              Fecha de fin (opcional)
+            </label>
+            @if (fechaFinActual()) {
+              <button
+                type="button"
+                (click)="quitarFechaFin()"
+                class="min-h-11 px-2 text-label-md font-medium text-tinta underline hover:text-texto-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-tinta rounded-sm"
+                data-testid="btn-quitar-fecha-fin"
+              >
+                Quitar
+              </button>
+            }
+          </div>
+          <app-campo-fecha
+            idCampo="campo-fecha-fin"
+            formControlName="fechaFin"
+            marcador="Sin fecha de fin"
+            ariaLabel="Fecha de fin (opcional)"
+            [min]="fechaInicioActual()"
+            [tieneError]="fechaFinAnteriorAInicio()"
+            data-testid="campo-fecha-fin"
+          />
+          @if (fechaFinAnteriorAInicio()) {
+            <p
+              class="text-body-sm text-destructivo"
+              data-testid="error-fecha-fin-recurrente"
+            >
+              La fecha de fin no puede ser anterior a la de inicio.
+            </p>
+          }
+        </div>
+
+        <!-- 8. Ayuda dinámica: Col 1 en escritorio, orden 8 en móvil -->
+        @if (ayudaPeriodicidad(); as ayuda) {
+          <p
+            class="order-8 lg:order-none lg:col-start-1 lg:row-start-5 text-body-sm text-texto-2"
+            data-testid="ayuda-periodicidad-recurrente"
+          >
+            {{ ayuda }}
+          </p>
+        }
+      </div>
+
+      <ng-template appVentanaPie>
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="min-h-11 px-5 rounded-full bg-tarjeta border border-borde text-label-md font-semibold text-tinta hover:bg-melocoton-suave transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-tinta"
+          data-testid="btn-cancelar-recurrente"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          form="form-recurrente"
+          [disabled]="guardando()"
+          class="min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-98 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-tinta"
+          data-testid="btn-guardar-recurrente"
+        >
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </ng-template>
+    </form>
+  }
+</div>

@@ -131,6 +131,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
           #calendar="brnCalendar"
           [date]="fechaDate()"
           (dateChange)="alSeleccionarFecha($event, popover)"
+          [min]="minDate()"
           [max]="maxDate()"
           [weekStartsOn]="1"
           class="flex flex-col gap-3 select-none"
@@ -209,6 +210,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
   protected readonly adaptador = injectDateAdapter<Date>();
 
   readonly marcador = input<string>('Selecciona una fecha');
+  readonly min = input<string | null>(null);
   readonly max = input<string | null>(null);
   readonly idCampo = input<string>('');
   readonly ariaLabel = input<string | null>(null);
@@ -228,6 +230,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
   );
 
   protected readonly fechaDate = computed(() => isoAFechaLocal(this.valor()) ?? undefined);
+  protected readonly minDate = computed(() => isoAFechaLocal(this.min()) ?? undefined);
   protected readonly maxDate = computed(() => isoAFechaLocal(this.max()) ?? undefined);
 
   protected readonly textoMostrar = computed(() => {
@@ -236,10 +239,13 @@ export class CampoFechaComponent implements ControlValueAccessor {
   });
 
   protected readonly hoyDeshabilitado = computed(() => {
-    const max = this.maxDate();
-    if (!max) return false;
     const hoy = isoAFechaLocal(obtenerFechaHoy());
-    return hoy ? hoy > max : false;
+    if (!hoy) return false;
+    const max = this.maxDate();
+    if (max && hoy > max) return true;
+    const min = this.minDate();
+    if (min && hoy < min) return true;
+    return false;
   });
 
   private onChange: (valor: string | null) => void = () => {};
