@@ -247,7 +247,7 @@ export function obtenerTituloFlotanteBalance(
           <div
             role="radiogroup"
             aria-label="Tipo de movimiento"
-            class="flex items-center gap-2 overflow-x-auto shrink-0 mb-3"
+            class="flex items-center gap-2 flex-wrap shrink-0 mb-3"
             data-testid="grupo-tipo-reparto"
           >
             <app-chip
