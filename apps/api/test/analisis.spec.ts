@@ -574,6 +574,19 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       expect(data.grupos[0].importe).toBe('75.00');
     });
 
+    it('aísla los datos por usuario: Usuario B no ve los grupos ni el total de Usuario A (Principio I)', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/grupos?tipo=gasto&desde=2026-06-01&hasta=2026-06-30`,
+        { headers: { Cookie: cookiesB } },
+      );
+      expect(res.status).toBe(200);
+
+      const data = (await res.json()) as RepartoPorGrupo;
+      expect(data.total).toBe('0.00');
+      expect(data.grupos).toEqual([]);
+      expect(data.resto).toBeNull();
+    });
+
     it('incluye movimientos clasificados en categorías desactivadas sumando a su grupo', async () => {
       await prisma.movimiento.create({
         data: {
