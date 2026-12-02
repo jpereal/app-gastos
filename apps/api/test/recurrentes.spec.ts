@@ -1933,5 +1933,67 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(movs[1].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-01');
       expect(movs[1].valueMovimiento.toFixed(2)).toBe('850.00');
     });
+
+    it('alta con «Repetir» registra el movimiento inicial y el mes siguiente genera otro igual sin duplicar el primero (HU-8.1, RF-208, RF-215)', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Alquiler HU-8.1',
+          valueMovimiento: '900.00',
+          fechaMovimiento: '2026-11-05',
+          codCategoria: 10000,
+          repetir: {
+            periodicidad: 'mensual',
+          },
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+
+      await recurrentesService.generarPendientes('2026-11-05');
+      let movs = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      expect(movs).toHaveLength(1);
+
+      await recurrentesService.generarPendientes('2026-12-05');
+      movs = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      expect(movs).toHaveLength(2);
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-11-05');
+      expect(movs[1].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-05');
+      expect(movs[1].dscMovimiento).toBe('Alquiler HU-8.1');
+      expect(movs[1].valueMovimiento.toFixed(2)).toBe('900.00');
+    });
+
+    it('recurrente con fecha de inicio futura no genera antes de esa fecha y genera al llegar el día de inicio (HU-8.2, RF-211, RF-215)', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Cuota futura HU-8.2',
+          valueRecurrente: '49.90',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-12-15',
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+
+      await recurrentesService.generarPendientes('2026-12-10');
+      let movs = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movs).toHaveLength(0);
+
+      await recurrentesService.generarPendientes('2026-12-15');
+      movs = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movs).toHaveLength(1);
+      expect(movs[0].dscMovimiento).toBe('Cuota futura HU-8.2');
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-15');
+    });
   });
 });
