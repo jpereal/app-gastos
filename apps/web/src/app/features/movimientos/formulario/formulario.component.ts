@@ -989,12 +989,6 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
     return !!c && debeMostrarError(c, this.intentoEnvio());
   }
 
-  /**
-   * El movimiento se puede guardar: todos los campos necesarios son válidos y no se está guardando (BU-009).
-   * El importe se evalúa ya limpiado (12, → 12), como hace guardar(); si no, el botón se apagaría
-   * mientras se escribe y haría falta un segundo clic. El botón inactivo sigue pudiéndose pulsar:
-   * no guarda, pero marca los errores para que se vea qué falta.
-   */
   alCambiarRepetir(activo: boolean): void {
     this.repetirActivo.set(activo);
     if (!activo) {
@@ -1011,6 +1005,12 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
     this.fechaFinRepetirControl.setValue(null);
   }
 
+  /**
+   * El movimiento se puede guardar: todos los campos necesarios son válidos y no se está guardando (BU-009).
+   * El importe se evalúa ya limpiado (12, → 12), como hace guardar(); si no, el botón se apagaría
+   * mientras se escribe y haría falta un segundo clic. El botón inactivo sigue pudiéndose pulsar:
+   * no guarda, pero marca los errores para que se vea qué falta.
+   */
   puedeGuardar(): boolean {
     if (this.guardando()) return false;
     if (this.fechaFinRepetirAnterior()) return false;
