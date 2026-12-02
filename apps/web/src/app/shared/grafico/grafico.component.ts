@@ -31,7 +31,8 @@ import {
  * - Tipografía institucional (Plus Jakarta Sans).
  * - animation: false en toda la configuración.
  * - Etiqueta flotante según §8.6 que formatea los importes a partir de las cadenas originales de la API.
- * - Contenedor con aria-hidden="true" (la accesibilidad la da TablaOculta, RF-205).
+ * - Lienzo de ECharts con aria-hidden="true" (la accesibilidad de los datos la da TablaOculta, RF-205);
+ *   cuando recibe foco por teclado, el contenedor expuesto tiene nombre accesible sin estar dentro de aria-hidden.
  * - Recorrido por teclado con flechas que despacha highlight y showTip.
  * - autoResize activo para cambios de anchura responsive.
  * - Basado íntegramente en señales sin Zone.js.
@@ -44,11 +45,13 @@ import {
     <div
       class="grafico-contenedor w-full h-full focus:outline-none focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2 rounded-sm"
       [attr.tabindex]="conFoco() ? 0 : null"
-      aria-hidden="true"
+      [attr.role]="conFoco() ? 'region' : null"
+      [attr.aria-label]="conFoco() ? etiquetaAccesible() : null"
       (keydown)="manejarTeclado($event)"
     >
       <div
         echarts
+        aria-hidden="true"
         [options]="opcionesResueltas()"
         [initOpts]="initOpts"
         [autoResize]="autoResize()"
@@ -59,7 +62,7 @@ import {
   `,
   host: {
     class: 'block w-full h-full',
-    '[attr.aria-hidden]': '"true"',
+    '[attr.aria-hidden]': 'conFoco() ? null : "true"',
   },
 })
 export class GraficoComponent {
@@ -68,6 +71,9 @@ export class GraficoComponent {
   readonly opciones = input.required<EChartsCoreOption>();
   readonly autoResize = input<boolean>(true);
   readonly conFoco = input<boolean>(true);
+  readonly etiquetaAccesible = input<string>(
+    'Gráfico interactivo. Los datos completos están en la tabla oculta siguiente.',
+  );
   readonly totalElementos = input<number | null>(null);
   readonly moneda = input<string>('EUR');
 

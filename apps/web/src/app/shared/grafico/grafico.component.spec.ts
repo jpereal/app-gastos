@@ -252,23 +252,36 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       await fixture.whenStable();
     });
 
-    it('el contenedor tiene aria-hidden="true" para que los lectores de pantalla usen la tabla oculta (RF-205)', () => {
+    it('el lienzo de ECharts tiene aria-hidden="true" y ningún elemento con foco queda dentro de aria-hidden (RF-205, M-14)', () => {
       const el = fixture.nativeElement as HTMLElement;
+      const host = el.querySelector('app-grafico');
       const contenedor = el.querySelector('.grafico-contenedor');
+      const lienzo = el.querySelector('[echarts]');
+
+      expect(host?.getAttribute('aria-hidden')).toBeNull();
       expect(contenedor).not.toBeNull();
-      expect(contenedor?.getAttribute('aria-hidden')).toBe('true');
+      expect(contenedor?.getAttribute('aria-hidden')).toBeNull();
+      expect(contenedor?.getAttribute('role')).toBe('region');
+      expect(contenedor?.getAttribute('aria-label')).toBeTruthy();
+      expect(lienzo?.getAttribute('aria-hidden')).toBe('true');
+      expect(el.querySelector('[aria-hidden="true"] [tabindex="0"]')).toBeNull();
     });
 
-    it('tiene tabindex="0" si conFoco es true y null si conFoco es false (DESIGN.md §8.6, §8.22)', async () => {
+    it('tiene tabindex="0" si conFoco es true y null con aria-hidden en el anfitrión si conFoco es false (DESIGN.md §8.6, §8.22, M-14)', async () => {
       const el = fixture.nativeElement as HTMLElement;
+      const host = el.querySelector('app-grafico');
       const contenedor = el.querySelector('.grafico-contenedor');
       expect(contenedor?.getAttribute('tabindex')).toBe('0');
+      expect(host?.getAttribute('aria-hidden')).toBeNull();
 
       fixture.componentInstance.conFoco = false;
       fixture.changeDetectorRef.markForCheck();
       await fixture.whenStable();
 
       expect(contenedor?.getAttribute('tabindex')).toBeNull();
+      expect(contenedor?.getAttribute('role')).toBeNull();
+      expect(contenedor?.getAttribute('aria-label')).toBeNull();
+      expect(host?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('aplica render SVG, animation: false y la tipografía de DESIGN.md §4 en opcionesResueltas (D-44)', () => {
