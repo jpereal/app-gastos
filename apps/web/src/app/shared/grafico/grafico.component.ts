@@ -204,33 +204,13 @@ export class GraficoComponent {
 
     switch (event.key) {
       case 'ArrowRight':
-      case 'ArrowDown':
         event.preventDefault();
         nuevo = actual === null ? 0 : (actual + 1) % total;
         break;
       case 'ArrowLeft':
-      case 'ArrowUp':
         event.preventDefault();
         nuevo = actual === null ? total - 1 : (actual - 1 + total) % total;
         break;
-      case 'Home':
-        event.preventDefault();
-        nuevo = 0;
-        break;
-      case 'End':
-        event.preventDefault();
-        nuevo = total - 1;
-        break;
-      case 'Escape':
-        event.preventDefault();
-        if (actual !== null) {
-          if (typeof this.instanciaEcharts.dispatchAction === 'function') {
-            this.instanciaEcharts.dispatchAction({ type: 'downplay' });
-            this.instanciaEcharts.dispatchAction({ type: 'hideTip' });
-          }
-          this.indiceActualSignal.set(null);
-        }
-        return;
       default:
         return;
     }

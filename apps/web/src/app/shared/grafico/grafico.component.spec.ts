@@ -361,7 +361,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       graficoCmp.alInicializar(mockEcharts as unknown as ECharts);
     });
 
-    it('ArrowRight y ArrowDown avanzan secuencialmente y despachan highlight y showTip', () => {
+    it('ArrowRight avanza secuencialmente y despacha highlight y showTip', () => {
       const eventoDer = new KeyboardEvent('keydown', { key: 'ArrowRight' });
       graficoCmp.manejarTeclado(eventoDer);
 
@@ -381,46 +381,27 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       // Segunda pulsación: avanza al índice 1
       graficoCmp.manejarTeclado(eventoDer);
       expect(graficoCmp.indiceActual()).toBe(1);
-
-      // Pulsación con ArrowDown: avanza al índice 2
-      const eventoAbajo = new KeyboardEvent('keydown', { key: 'ArrowDown' });
-      graficoCmp.manejarTeclado(eventoAbajo);
-      expect(graficoCmp.indiceActual()).toBe(2);
     });
 
-    it('ArrowLeft y ArrowUp retroceden con ciclo continuo', () => {
+    it('ArrowLeft retrocede con ciclo continuo', () => {
       // Desde el inicio sin selección previa, ArrowLeft va al último índice (3)
       const eventoIzq = new KeyboardEvent('keydown', { key: 'ArrowLeft' });
       graficoCmp.manejarTeclado(eventoIzq);
       expect(graficoCmp.indiceActual()).toBe(3);
 
-      // ArrowUp retrocede al índice 2
-      const eventoArriba = new KeyboardEvent('keydown', { key: 'ArrowUp' });
-      graficoCmp.manejarTeclado(eventoArriba);
+      // Segunda pulsación: retrocede al índice 2
+      graficoCmp.manejarTeclado(eventoIzq);
       expect(graficoCmp.indiceActual()).toBe(2);
     });
 
-    it('Escape cancela la selección y oculta el tooltip', () => {
-      // Seleccionar primer elemento
-      graficoCmp.seleccionarElemento(1);
-      expect(graficoCmp.indiceActual()).toBe(1);
-
-      const eventoEsc = new KeyboardEvent('keydown', { key: 'Escape' });
-      graficoCmp.manejarTeclado(eventoEsc);
-
+    it('no intercepta ArrowUp, ArrowDown, Home, End ni Escape (DESIGN.md §8.6, M-15)', () => {
+      for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape']) {
+        const evento = new KeyboardEvent('keydown', { key, cancelable: true });
+        graficoCmp.manejarTeclado(evento);
+        expect(evento.defaultPrevented).toBe(false);
+      }
       expect(graficoCmp.indiceActual()).toBeNull();
-      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'downplay' });
-      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'hideTip' });
-    });
-
-    it('Home y End van al primer y último elemento respectivamente', () => {
-      const eventoEnd = new KeyboardEvent('keydown', { key: 'End' });
-      graficoCmp.manejarTeclado(eventoEnd);
-      expect(graficoCmp.indiceActual()).toBe(3);
-
-      const eventoHome = new KeyboardEvent('keydown', { key: 'Home' });
-      graficoCmp.manejarTeclado(eventoHome);
-      expect(graficoCmp.indiceActual()).toBe(0);
+      expect(mockEcharts.dispatchAction).not.toHaveBeenCalled();
     });
 
     it('resalta todas las series cuando el gráfico tiene múltiples series (balance de movimientos)', async () => {
