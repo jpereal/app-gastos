@@ -296,6 +296,17 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T305, T306, T307
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta
 
+  **Constancia de auditoría final de diseño con web-design-guidelines (2026-12-02):**
+  - **Alcance y método:** Auditoría completa sobre la aplicación terminada en `apps/web/src/app/` y en ejecución local (`http://localhost:4200`), contrastada con `DESIGN.md` §10 y las excepciones de §10.5.
+  - **Reglas auditadas:**
+    1. *Animaciones y transiciones:* `0` usos de `transition-all` en `apps/web/src/app/`; animaciones de gráficos desactivadas (`animation: false`, `DESIGN.md` §16) y `prefers-reduced-motion: reduce` activo globalmente.
+    2. *Tipografía y microcopia:* Cifras comparables con `tabular-nums`, títulos con `text-wrap: balance` y capitalización estándar en castellano (§2.3). Corregido el único estado de carga nuevo con tres puntos ASCII en `recurrentes.component.html:19` («Cargando recurrentes...» → «Cargando recurrentes…», U+2026).
+    3. *Objetivos táctiles y layout móvil:* Todos los controles ≥ 44 × 44 px (chips ampliados a 46 px en T305) y `scrollWidth === clientWidth` a 360, 1024 y 1280 px (verificado en T305 tras envolver `TablaOcultaComponent` en `div.sr-only`).
+    4. *Accesibilidad:* Foco visible (`:focus-visible` 2 px `tinta`), trampas de foco en `Ventana`, `aria-hidden="true"` en gráficos con `TablaOcultaComponent`, `aria-checked` en `Interruptor` y `Chip`, `0` controles `<select>` o `<input type="date">` nativos.
+    5. *Tokens de diseño:* `node scripts/comprobar-tokens.mjs` devuelve `0` usos heredados en 158 ficheros.
+  - **Reglas no adoptadas de §10.5 (descartadas formalmente):** Title case en botones y encabezados (§2.3); reflejar filtros, búsqueda y pestañas en URL (RF-066, RF-190); aviso `beforeunload` al cerrar pestaña; virtualización de listas (RF-052, S-03); marcadores de campo terminados en puntos suspensivos (`buscador.component.html`, `categoria-eliminar-modal.component.html`).
+  - **Resultado:** Cero hallazgos pendientes; `pnpm lint`, `pnpm --filter web typecheck` y `pnpm --filter web test` pasan completos.
+
 - [ ] **T309** [P] · Recorrido en la composición completa
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T285, T303
   ✓ En la composición completa, con `PROCESO_PROGRAMADO_ACTIVO=true`: un recurrente mensual con inicio hoy creado desde «Mis recurrentes» genera su movimiento al reiniciar la API; «Repetir» en el alta; «Análisis» con sus dos gráficos; pausar, reanudar y eliminar; constancia anotada
