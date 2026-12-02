@@ -275,6 +275,15 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   `apps/api/`, `apps/web/` · Req: CE-012, CE-013, CE-014, CE-015 · Dep: T283, T279, T274, T300, T301
   ✓ Las pruebas de descarte cubren el alta y la edición de un recurrente y el alta con «Repetir»; las de T283, T279 y T274 pasan en la suite completa; constancia anotada con los nombres de las pruebas
 
+  **Constancia de comprobación de CE-012 a CE-015 (2026-12-02):**
+  - **CE-012 (descarte en recurrentes y «Repetir»):** `apps/web/src/app/core/ui/descarte-ventanas.spec.ts` (pasa en la suite completa: 64 archivos, 882 pruebas):
+    - Alta con «Repetir» (`/movimientos/nuevo`): «vía Escape: encender «Repetir» como único cambio pide confirmación de descarte (T301, H-02)».
+    - Alta de recurrente (`/recurrentes/nuevo`): bloque «7. Ventana de alta de recurrente (/recurrentes/nuevo) (T300, CE-012, H-02)» (vías Cerrar, Escape, Atrás, Volver y Cancelar).
+    - Edición de recurrente (`/recurrentes/:codPublico/editar`): bloque «8. Ventana de edición de recurrente (/recurrentes/:codPublico/editar) (T300, CE-012, H-02)» (vías Cerrar, Escape, Atrás, Volver y Cancelar).
+  - **CE-013 (exactitud al céntimo entre balance y reparto):** `apps/api/test/analisis.spec.ts` > bloque «T283 · Coherencia entre balance y reparto con importes conflictivos (CE-013, Principio III)» (pasa en la suite completa: 61 archivos, 740 pruebas).
+  - **CE-014 (concurrencia en generación de recurrentes sin duplicados):** `apps/api/test/recurrentes.spec.ts` > «dos llamadas simultáneas no duplican ningún movimiento (CE-014, D-47)» y «con varios recurrentes de la misma persona, dos llamadas simultáneas generan exactamente uno de cada (H-01, CE-014, D-47)» (pasan en la suite completa).
+  - **CE-015 (cálculo de fechas de recurrentes):** `apps/api/src/recurrentes/fechas-que-tocan.spec.ts` (21 pruebas de días 29–31, febrero bisiesto y no bisiesto, semanal y mensual, inicio y fin; pasa en la suite completa).
+
 - [ ] **T307** · Revisión de la paleta de grupos con datos
   `DESIGN.md` §3.3 · Req: RF-203 (DP-111) · Dep: T295
   ✓ Con datos reales o de prueba que llenen los 14 grupos de gasto y los 9 de ingreso, la responsable revisa la paleta provisional sobre la aplicación, en especial las parejas, el orden y el verde anotados en §3.3; lo que decida queda en `DESIGN.md` y en DP-111, y si cambia algún color se vuelve a pasar el validador y se anotan sus resultados
