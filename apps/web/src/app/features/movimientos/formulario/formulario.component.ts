@@ -344,6 +344,15 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   La descripción no puede estar vacía.
                 </p>
               }
+              @if (modo() === 'consulta' && movimientoActual()?.generadoPorRecurrente) {
+                <p
+                  class="inline-flex items-center gap-1.5 text-body-sm text-texto-2 mt-0.5"
+                  data-testid="linea-registrado-por-recurrente"
+                >
+                  <app-icono nombre="recurrente" clase="size-4 shrink-0" />
+                  <span>Registrado por un recurrente</span>
+                </p>
+              }
             </div>
 
             <!-- 4. Fecha: Col 1 fila 2 en escritorio, orden 4 en móvil -->

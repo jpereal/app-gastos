@@ -231,9 +231,20 @@ export interface GrupoMovimientosDia {
 
                         <!-- Descripción y ruta completa de categoría (DESIGN.md §8.5) -->
                         <div class="flex-1 min-w-0 mx-3">
-                          <p class="text-body-md font-semibold text-tinta truncate">
-                            {{ movimiento.dscMovimiento }}
-                          </p>
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <p class="text-body-md font-semibold text-tinta truncate">
+                              {{ movimiento.dscMovimiento }}
+                            </p>
+                            @if (movimiento.generadoPorRecurrente) {
+                              <span
+                                class="inline-flex items-center shrink-0 text-texto-2"
+                                data-testid="icono-movimiento-recurrente"
+                              >
+                                <app-icono nombre="recurrente" clase="size-3.5 shrink-0" />
+                                <span class="sr-only">Recurrente</span>
+                              </span>
+                            }
+                          </div>
                           <p class="text-body-sm text-texto-2 truncate">
                             {{ rutaCategoria(movimiento) }}
                           </p>

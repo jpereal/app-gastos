@@ -2169,5 +2169,46 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         expect(component.guardadoExitoso()).toBe(false);
       });
     });
+
+    describe('Detalle de movimiento generado por recurrente (T302, RF-207, DESIGN.md §9.2)', () => {
+      it('muestra la línea «Registrado por un recurrente» solo cuando generadoPorRecurrente es true en consulta', () => {
+        component.modo.set('consulta');
+        component.movimientoActual.set({
+          codPublico: '11111111-1111-4111-8111-111111111111',
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Alquiler',
+          valueMovimiento: '800.00',
+          codMoneda: 'EUR',
+          fechaMovimiento: '2026-04-01',
+          codCategoria: 1,
+          generadoPorRecurrente: true,
+          categoria: {
+            codN1: 1,
+            dscN1: 'Hogar',
+            codN2: null,
+            dscN2: null,
+            codN3: null,
+            dscN3: null,
+            codIcono: 1,
+            activa: true,
+          },
+          createdAt: '2026-04-01T00:00:00.000Z',
+          updatedAt: '2026-04-01T00:00:00.000Z',
+        });
+        fixture.detectChanges();
+
+        const el = fixture.nativeElement as HTMLElement;
+        const linea = el.querySelector('[data-testid="linea-registrado-por-recurrente"]');
+        expect(linea).toBeTruthy();
+        expect(linea?.textContent).toContain('Registrado por un recurrente');
+
+        component.movimientoActual.set({
+          ...component.movimientoActual()!,
+          generadoPorRecurrente: false,
+        });
+        fixture.detectChanges();
+        expect(el.querySelector('[data-testid="linea-registrado-por-recurrente"]')).toBeNull();
+      });
+    });
   });
 });

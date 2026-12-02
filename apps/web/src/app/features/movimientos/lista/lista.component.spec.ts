@@ -1117,4 +1117,20 @@ describe('ListaComponent (T071, T072, T129, T140, RF-040 a RF-043, RF-050, RF-05
       expect(document.activeElement).toBe(btnAcciones);
     });
   });
+
+  describe('Movimientos generados por recurrentes (T302, RF-207)', () => {
+    it('muestra el icono de repetición con texto «Recurrente» solo cuando generadoPorRecurrente es true', () => {
+      mockMovimientos.set([
+        { ...MOVIMIENTOS_PRUEBA[0], generadoPorRecurrente: false },
+        { ...MOVIMIENTOS_PRUEBA[1], generadoPorRecurrente: true },
+      ]);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const iconos = el.querySelectorAll('[data-testid="icono-movimiento-recurrente"]');
+      expect(iconos).toHaveLength(1);
+      expect(iconos[0].querySelector('.sr-only')?.textContent?.trim()).toBe('Recurrente');
+      expect(iconos[0].classList.contains('shrink-0')).toBe(true);
+    });
+  });
 });
