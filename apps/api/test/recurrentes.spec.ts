@@ -1654,5 +1654,89 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(mov!.valueMovimiento instanceof Prisma.Decimal).toBe(true);
       expect(mov!.valueMovimiento.toFixed(2)).toBe('123.45');
     });
+
+    it('la marca generado_hasta no retrocede y un movimiento borrado no vuelve (D-47, data-model.md §5.5)', async () => {
+      // 1. Recurrente activo con generado_hasta posterior al hoy fijado
+      const resAltaActivo = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Marca no retrocede activo',
+          valueRecurrente: '25.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-10-01',
+        }),
+      });
+      expect(resAltaActivo.status).toBe(201);
+      const recActivo = (await resAltaActivo.json()) as Recurrente;
+
+      await prisma.recurrente.update({
+        where: { codPublico: recActivo.codPublico },
+        data: { generadoHasta: new Date('2026-10-15') },
+      });
+
+      // 2. Recurrente que pasa a terminado con generado_hasta posterior al hoy fijado
+      const resAltaTerminado = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Marca no retrocede terminado',
+          valueRecurrente: '15.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-10-01',
+          fechaFin: '2026-10-05',
+        }),
+      });
+      expect(resAltaTerminado.status).toBe(201);
+      const recTerminado = (await resAltaTerminado.json()) as Recurrente;
+
+      await prisma.recurrente.update({
+        where: { codPublico: recTerminado.codPublico },
+        data: { generadoHasta: new Date('2026-10-15') },
+      });
+
+      // Ejecutamos con hoy = 2026-10-10 (anterior a generado_hasta = 2026-10-15)
+      await recurrentesService.generarPendientes('2026-10-10');
+
+      const movsTrasRetroceso = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movsTrasRetroceso).toHaveLength(0);
+
+      const recActivoDb = await prisma.recurrente.findUnique({
+        where: { codPublico: recActivo.codPublico },
+      });
+      expect(recActivoDb!.generadoHasta.toISOString().slice(0, 10)).toBe('2026-10-15');
+
+      const recTerminadoDb = await prisma.recurrente.findUnique({
+        where: { codPublico: recTerminado.codPublico },
+      });
+      expect(recTerminadoDb!.estado).toBe('terminado');
+      expect(recTerminadoDb!.generadoHasta.toISOString().slice(0, 10)).toBe('2026-10-15');
+
+      // 3. Generamos el de 2026-11-01, lo borramos y ejecutamos con hoy anterior (2026-10-20) y luego posterior (2026-11-05)
+      await recurrentesService.generarPendientes('2026-11-01');
+      const movsNov = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movsNov).toHaveLength(1);
+      expect(movsNov[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-11-01');
+
+      const resBorrar = await fetch(`${baseUrl}/api/movimientos/${movsNov[0].codPublico}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+      expect(resBorrar.status).toBe(204);
+
+      await recurrentesService.generarPendientes('2026-10-20');
+      const recActivoTrasBorrar = await prisma.recurrente.findUnique({
+        where: { codPublico: recActivo.codPublico },
+      });
+      expect(recActivoTrasBorrar!.generadoHasta.toISOString().slice(0, 10)).toBe('2026-11-01');
+
+      await recurrentesService.generarPendientes('2026-11-05');
+      const movsFinales = await prisma.movimiento.findMany({ where: { idUser } });
+      expect(movsFinales).toHaveLength(0);
+    });
   });
 });

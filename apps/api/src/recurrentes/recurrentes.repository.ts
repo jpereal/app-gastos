@@ -454,7 +454,7 @@ export class RecurrentesRepository {
           SET
             estado = 'terminado',
             motivo_pausa = null,
-            generado_hasta = ${hoy}::date,
+            generado_hasta = GREATEST(generado_hasta, ${hoy}::date),
             updated_at = now()
           WHERE id_recurrente = ${r.idRecurrente}::bigint
         `;
@@ -462,7 +462,7 @@ export class RecurrentesRepository {
         await tx.$executeRaw`
           UPDATE f_recurrente
           SET
-            generado_hasta = ${hoy}::date,
+            generado_hasta = GREATEST(generado_hasta, ${hoy}::date),
             updated_at = now()
           WHERE id_recurrente = ${r.idRecurrente}::bigint
         `;
