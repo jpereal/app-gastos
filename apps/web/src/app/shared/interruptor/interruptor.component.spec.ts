@@ -88,8 +88,10 @@ describe('InterruptorComponent (T289, DESIGN.md §8.23, RF-208)', () => {
 
     expect(fixture.componentInstance.ultimoValor).toBe(true);
     expect(boton.getAttribute('aria-checked')).toBe('true');
+    expect(boton.className).toContain('h-6.5');
+    expect(boton.className).toContain('px-0.5');
     const circulo = boton.querySelector('span')!;
-    expect(circulo.className).toContain('translate-x-[18px]');
+    expect(circulo.className).toContain('translate-x-4.5');
 
     // Clic en el botón directamente (no debe haber doble toggle)
     boton.dispatchEvent(new MouseEvent('click', { bubbles: true }));

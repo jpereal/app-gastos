@@ -80,7 +80,7 @@ export class InterruptorComponent implements ControlValueAccessor {
 
   readonly clasesCarril = computed(() => {
     const base =
-      'relative inline-flex items-center w-11 h-[26px] px-[2px] shrink-0 rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-2 disabled:cursor-not-allowed';
+      'relative inline-flex items-center w-11 h-6.5 px-0.5 shrink-0 rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-2 disabled:cursor-not-allowed';
     if (this.checked()) {
       return `${base} bg-tinta border border-tinta cursor-pointer`;
     }
@@ -91,7 +91,7 @@ export class InterruptorComponent implements ControlValueAccessor {
     const base =
       'inline-block w-5 h-5 rounded-full bg-tarjeta shadow-menu pointer-events-none transition-transform duration-150 ease-out motion-reduce:transition-none';
     if (this.checked()) {
-      return `${base} translate-x-[18px]`;
+      return `${base} translate-x-4.5`;
     }
     return `${base} translate-x-0`;
   });
