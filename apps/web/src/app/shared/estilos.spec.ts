@@ -57,5 +57,35 @@ describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión meno
     expect(bloque![1]).toContain('var(--radius-sm)');
     expect(bloque![1]).toContain('var(--shadow-menu)');
   });
+
+  it('los 15 colores de grupo se declaran una sola vez en @theme static con los valores de DESIGN.md §3.3 (M-21)', () => {
+    const bloqueThemeStatic = /@theme\s+static\s*\{([^}]+)\}/s.exec(contenidoStylesCss);
+    expect(bloqueThemeStatic).not.toBeNull();
+    const cuerpoStatic = bloqueThemeStatic![1];
+
+    const esperados: Record<string, string> = {
+      '--color-grupo-1': '#008C9E',
+      '--color-grupo-2': '#D9733F',
+      '--color-grupo-3': '#70318A',
+      '--color-grupo-4': '#AC8FF8',
+      '--color-grupo-5': '#865901',
+      '--color-grupo-6': '#6566C9',
+      '--color-grupo-7': '#65B282',
+      '--color-grupo-8': '#3EAFC7',
+      '--color-grupo-9': '#668CCC',
+      '--color-grupo-10': '#B3A90F',
+      '--color-grupo-11': '#0E5CAF',
+      '--color-grupo-12': '#87528A',
+      '--color-grupo-13': '#0FA05C',
+      '--color-grupo-14': '#C265B0',
+      '--color-grupo-resto': '#9AA5A8',
+    };
+
+    for (const [variable, hex] of Object.entries(esperados)) {
+      const ocurrencias = contenidoStylesCss.match(new RegExp(`${variable}\\s*:`, 'g')) ?? [];
+      expect(ocurrencias).toHaveLength(1);
+      expect(cuerpoStatic).toMatch(new RegExp(`${variable}\\s*:\\s*${hex}\\s*;`, 'i'));
+    }
+  });
 });
 
