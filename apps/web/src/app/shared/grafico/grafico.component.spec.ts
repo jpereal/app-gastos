@@ -185,7 +185,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(formatearPorcentaje('0.45')).toBe('<1\u00A0%');
       expect(formatearPorcentaje('0.01')).toBe('<1\u00A0%');
       expect(formatearPorcentaje('99.80')).toBe('100\u00A0%');
-      expect(formatearPorcentaje('0.00')).toBe('0\u00A0%');
+      expect(formatearPorcentaje('0.00')).toBe('<1\u00A0%');
       expect(formatearPorcentaje(undefined)).toBe('');
 
       // Verificar que si el dato no trae porcentaje de la API, la etiqueta NO muestra porcentaje ni usa percent

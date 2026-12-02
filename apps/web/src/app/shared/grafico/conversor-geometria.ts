@@ -35,12 +35,9 @@ export function formatearPorcentaje(porcentaje: string | null | undefined): stri
   const decimales = partes[1] || '';
   const primerDecimal = decimales.length > 0 ? parseInt(decimales[0]!, 10) : 0;
 
-  // Por debajo del 1 % (ej: '0.45', '0.01')
+  // Por debajo del 1 % (ej: '0.45', '0.01', '0.00' en sectores existentes, DESIGN.md §8.6, M-17)
   if (enteros === 0) {
-    if (/[1-9]/.test(decimales)) {
-      return '<1\u00A0%';
-    }
-    return '0\u00A0%';
+    return '<1\u00A0%';
   }
 
   // Redondeo al entero más cercano
