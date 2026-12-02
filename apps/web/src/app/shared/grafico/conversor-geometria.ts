@@ -49,19 +49,13 @@ export function formatearPorcentaje(porcentaje: string | null | undefined): stri
 }
 
 /**
- * Resuelve el símbolo visual de una moneda a partir de su código ISO.
+ * Resuelve el símbolo visual de una moneda por la misma vía que ImportePipe (M-16).
  */
-export function resolverSimboloMoneda(moneda: string): string {
-  if (!moneda || moneda.toUpperCase() === 'EUR') {
-    return '€';
-  }
-  if (moneda.toUpperCase() === 'USD') {
-    return '$';
-  }
-  if (moneda.toUpperCase() === 'GBP') {
-    return '£';
-  }
-  return moneda;
+export function resolverSimboloMoneda(
+  moneda: string,
+  monedasCatalogo: ReadonlyArray<{ codMoneda: string; simbolo: string }> = [],
+): string {
+  return ImportePipe.resolverSimbolo(moneda, monedasCatalogo);
 }
 
 /**
@@ -70,12 +64,13 @@ export function resolverSimboloMoneda(moneda: string): string {
 export function formatearImporteCadena(
   valor: string | null | undefined,
   moneda: string = 'EUR',
+  monedasCatalogo: ReadonlyArray<{ codMoneda: string; simbolo: string }> = [],
 ): string {
   const cifra = ImportePipe.formatearCifra(valor);
   if (!cifra) {
     return '';
   }
-  return `${cifra}\u00A0${resolverSimboloMoneda(moneda)}`;
+  return `${cifra}\u00A0${resolverSimboloMoneda(moneda, monedasCatalogo)}`;
 }
 
 /**
@@ -163,6 +158,7 @@ export function construirEtiquetaFlotanteHtml(
   params: unknown,
   moneda: string,
   tokens: TokensGrafico,
+  monedasCatalogo: ReadonlyArray<{ codMoneda: string; simbolo: string }> = [],
 ): string {
   // Caso 1: Array de parámetros (gráfico de balance de barras agrupadas por periodo)
   if (Array.isArray(params)) {
@@ -178,7 +174,11 @@ export function construirEtiquetaFlotanteHtml(
       .map((p: Record<string, unknown>) => {
         const dataObj = p['data'] as Record<string, unknown> | undefined;
         const importeCadena = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
-        const importeFormateado = formatearImporteCadena(String(importeCadena), moneda);
+        const importeFormateado = formatearImporteCadena(
+          String(importeCadena),
+          moneda,
+          monedasCatalogo,
+        );
         const nombreSerieRaw = (p['seriesName'] ?? '') as string;
         const nombreSerie = escaparHtml(nombreSerieRaw);
         const esIngreso = nombreSerieRaw.toLowerCase().includes('ingreso');
@@ -220,7 +220,11 @@ export function construirEtiquetaFlotanteHtml(
     const nombre = escaparHtml(nombreRaw);
     const dataObj = p['data'] as Record<string, unknown> | undefined;
     const importeCadena = (dataObj?.['importeOriginal'] ?? p['value'] ?? '0') as string;
-    const importeFormateado = formatearImporteCadena(String(importeCadena), moneda);
+    const importeFormateado = formatearImporteCadena(
+      String(importeCadena),
+      moneda,
+      monedasCatalogo,
+    );
     const porcentajeRaw = dataObj?.['porcentaje'];
     const porcentajeTexto =
       typeof porcentajeRaw === 'string' ? formatearPorcentaje(porcentajeRaw) : '';

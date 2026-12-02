@@ -10,6 +10,7 @@ import {
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 
+import { CatalogosService } from '../../core/catalogos.service';
 import {
   construirEtiquetaFlotanteHtml,
   convertirSeriesAGeometria,
@@ -67,6 +68,7 @@ import {
 })
 export class GraficoComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly catalogosService = inject(CatalogosService, { optional: true });
 
   readonly opciones = input.required<EChartsCoreOption>();
   readonly autoResize = input<boolean>(true);
@@ -129,7 +131,12 @@ export class GraficoComponent {
         formatter: tieneFormatter
           ? objetoConfig['formatter']
           : (params: unknown) =>
-              construirEtiquetaFlotanteHtml(params, this.moneda(), this.tokens),
+              construirEtiquetaFlotanteHtml(
+                params,
+                this.moneda(),
+                this.tokens,
+                this.catalogosService?.monedas() ?? [],
+              ),
       };
     }
 

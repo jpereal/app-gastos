@@ -164,6 +164,22 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(htmlReparto).toContain('38\u00A0%');
     });
 
+    it('resuelve el símbolo de moneda desde el catálogo como ImportePipe (M-16)', () => {
+      const tokens = leerTokensGrafico();
+      const catalogo = [
+        { codMoneda: 'EUR', simbolo: '€' },
+        { codMoneda: 'JPY', simbolo: '¥' },
+      ];
+      const param = {
+        name: 'Ocio',
+        color: '#70318A',
+        data: { value: 1200, importeOriginal: '1200.00', porcentaje: '50.00' },
+      };
+
+      const html = construirEtiquetaFlotanteHtml(param, 'JPY', tokens, catalogo);
+      expect(html).toContain('1.200,00\u00A0¥');
+    });
+
     it('formatea el porcentaje según DESIGN.md §8.6 y no recurre a percent de ECharts (H-06)', () => {
       expect(formatearPorcentaje('38.20')).toBe('38\u00A0%');
       expect(formatearPorcentaje('0.45')).toBe('<1\u00A0%');

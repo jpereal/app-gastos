@@ -102,7 +102,10 @@ export class ImportePipe implements PipeTransform {
     return `${cifra}\u00A0${simbolo}`;
   }
 
-  private resolverSimbolo(monedaOSimbolo: string): string {
+  static resolverSimbolo(
+    monedaOSimbolo: string,
+    monedas: ReadonlyArray<{ codMoneda: string; simbolo: string }> = [],
+  ): string {
     if (!monedaOSimbolo) {
       return '€';
     }
@@ -113,18 +116,19 @@ export class ImportePipe implements PipeTransform {
     }
 
     const codMayus = monedaOSimbolo.toUpperCase();
-
-    // Consultar el catálogo en memoria si está disponible
-    if (this.catalogosService) {
-      const encontrada = this.catalogosService
-        .monedas()
-        .find((m) => m.codMoneda === codMayus);
-      if (encontrada?.simbolo) {
-        return encontrada.simbolo;
-      }
+    const encontrada = monedas.find((m) => m.codMoneda === codMayus);
+    if (encontrada?.simbolo) {
+      return encontrada.simbolo;
     }
 
     // Valor de reserva: si el catálogo no está cargado, '€' para EUR o el código de moneda (data-model.md §4.2)
     return codMayus === 'EUR' ? '€' : monedaOSimbolo;
+  }
+
+  private resolverSimbolo(monedaOSimbolo: string): string {
+    return ImportePipe.resolverSimbolo(
+      monedaOSimbolo,
+      this.catalogosService?.monedas() ?? [],
+    );
   }
 }
