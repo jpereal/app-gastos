@@ -6,6 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -18,9 +19,11 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 
 import type {
+  ErrorRespuesta,
   Movimiento,
   MovimientoActualizacion,
   MovimientoEntrada,
+  Periodicidad,
   TipoMovimiento,
 } from '@gastos/shared';
 
@@ -34,7 +37,9 @@ import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
+import { InterruptorComponent } from '../../../shared/interruptor';
 import { DENOMINACIONES_NIVELES } from '../../../shared/niveles';
+import { formatearAyudaPeriodicidad } from '../../../shared/periodicidad';
 import { debeMostrarError } from '../../../shared/validacion';
 import { CategoriaSelectorComponent } from '../categoria-selector/categoria-selector.component';
 import { MovimientosStore } from '../movimientos.store';
@@ -167,6 +172,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     CategoriaSelectorComponent,
     CampoFechaComponent,
     IconoComponent,
+    InterruptorComponent,
     VentanaPieDirective,
   ],
   template: `
@@ -367,8 +373,113 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
               }
             </div>
 
-            <!-- 5. Niveles de categoría: Col 2 fila 2 en escritorio, orden 5 en móvil -->
-            <div class="order-5 lg:order-none lg:col-start-2 lg:row-start-2 lg:row-span-2 flex flex-col gap-1.5">
+            <!-- 5. Repetir (solo en alta, T301, RF-208, DESIGN.md §9.2): Col 1 fila 3 en escritorio, después de la fecha en móvil -->
+            @if (modo() === 'alta') {
+              <div
+                class="order-5 lg:order-none lg:col-start-1 lg:row-start-3 flex flex-col gap-3"
+                data-testid="bloque-repetir-movimiento"
+              >
+                <app-interruptor
+                  etiqueta="Repetir"
+                  (cambio)="alCambiarRepetir($event)"
+                  data-testid="interruptor-repetir"
+                />
+
+                @if (repetirActivo()) {
+                  <div class="flex flex-col gap-3 pt-1" data-testid="campos-repetir">
+                    <div class="flex flex-col gap-1.5">
+                      <span class="text-label-sm font-semibold text-texto-2">
+                        Periodicidad
+                      </span>
+                      <div class="flex gap-2" role="radiogroup" aria-label="Periodicidad">
+                        <button
+                          type="button"
+                          role="radio"
+                          [attr.aria-checked]="periodicidadRepetir() === 'mensual'"
+                          (click)="seleccionarPeriodicidadRepetir('mensual')"
+                          class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                          [class.bg-tinta]="periodicidadRepetir() === 'mensual'"
+                          [class.text-sobre-tinta]="periodicidadRepetir() === 'mensual'"
+                          [class.bg-tarjeta]="periodicidadRepetir() !== 'mensual'"
+                          [class.text-tinta]="periodicidadRepetir() !== 'mensual'"
+                          [class.border]="periodicidadRepetir() !== 'mensual'"
+                          [class.border-borde]="periodicidadRepetir() !== 'mensual'"
+                          data-testid="chip-repetir-mensual"
+                        >
+                          Mensual
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          [attr.aria-checked]="periodicidadRepetir() === 'semanal'"
+                          (click)="seleccionarPeriodicidadRepetir('semanal')"
+                          class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+                          [class.bg-tinta]="periodicidadRepetir() === 'semanal'"
+                          [class.text-sobre-tinta]="periodicidadRepetir() === 'semanal'"
+                          [class.bg-tarjeta]="periodicidadRepetir() !== 'semanal'"
+                          [class.text-tinta]="periodicidadRepetir() !== 'semanal'"
+                          [class.border]="periodicidadRepetir() !== 'semanal'"
+                          [class.border-borde]="periodicidadRepetir() !== 'semanal'"
+                          data-testid="chip-repetir-semanal"
+                        >
+                          Semanal
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <label
+                          for="campo-fecha-fin-repetir"
+                          class="text-label-sm font-semibold text-texto-2"
+                        >
+                          Fecha de fin (opcional)
+                        </label>
+                        @if (fechaFinRepetir()) {
+                          <button
+                            type="button"
+                            (click)="quitarFechaFinRepetir()"
+                            class="min-h-11 px-2 text-label-md font-medium text-tinta underline hover:text-texto-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-tinta rounded-sm"
+                            data-testid="btn-quitar-fecha-fin-repetir"
+                          >
+                            Quitar
+                          </button>
+                        }
+                      </div>
+                      <app-campo-fecha
+                        idCampo="campo-fecha-fin-repetir"
+                        [formControl]="fechaFinRepetirControl"
+                        marcador="Sin fecha de fin"
+                        ariaLabel="Fecha de fin (opcional)"
+                        [min]="fechaMovimientoActual()"
+                        [tieneError]="fechaFinRepetirAnterior()"
+                        data-testid="campo-fecha-fin-repetir"
+                      />
+                      @if (fechaFinRepetirAnterior()) {
+                        <p
+                          class="text-body-sm text-destructivo"
+                          data-testid="error-fecha-fin-repetir"
+                        >
+                          La fecha de fin no puede ser anterior a la de inicio.
+                        </p>
+                      }
+                    </div>
+
+                    @if (ayudaRepetir(); as ayuda) {
+                      <p
+                        class="text-body-sm text-texto-2"
+                        data-testid="ayuda-repetir"
+                      >
+                        {{ ayuda }}
+                      </p>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- 6. Niveles de categoría: Col 2 fila 2 en escritorio, orden 6 en móvil -->
+            <div class="order-6 lg:order-none lg:col-start-2 lg:row-start-2 lg:row-span-2 flex flex-col gap-1.5">
               <app-categoria-selector
                 formControlName="codCategoria"
                 [tipo]="tipoMovimiento()"
@@ -544,6 +655,30 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
       validators: [Validators.required],
     }),
   });
+
+  readonly fechaFinRepetirControl = new FormControl<string | null>(null);
+  readonly repetirActivo = signal<boolean>(false);
+  readonly periodicidadRepetir = signal<Periodicidad>('mensual');
+  readonly fechaMovimientoActual = toSignal(
+    this.form.controls['fechaMovimiento'].valueChanges,
+    { initialValue: this.fechaInicialAlta },
+  );
+  readonly fechaFinRepetir = toSignal(
+    this.fechaFinRepetirControl.valueChanges,
+    { initialValue: null as string | null },
+  );
+  readonly fechaFinRepetirAnterior = computed<boolean>(() => {
+    if (!this.repetirActivo()) return false;
+    const inicio = this.fechaMovimientoActual();
+    const fin = this.fechaFinRepetir();
+    return Boolean(inicio && fin && fin < inicio);
+  });
+  readonly ayudaRepetir = computed<string>(() =>
+    formatearAyudaPeriodicidad(
+      this.periodicidadRepetir(),
+      this.fechaMovimientoActual() || this.fechaInicialAlta,
+    ),
+  );
 
   // Símbolo de la moneda: conserva la del movimiento si existe (RN-008), o la del usuario/almacén
   readonly simboloMoneda = computed<string>(() => {
@@ -851,8 +986,25 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
    * mientras se escribe y haría falta un segundo clic. El botón inactivo sigue pudiéndose pulsar:
    * no guarda, pero marca los errores para que se vea qué falta.
    */
+  alCambiarRepetir(activo: boolean): void {
+    this.repetirActivo.set(activo);
+    if (!activo) {
+      this.periodicidadRepetir.set('mensual');
+      this.fechaFinRepetirControl.setValue(null);
+    }
+  }
+
+  seleccionarPeriodicidadRepetir(periodicidad: Periodicidad): void {
+    this.periodicidadRepetir.set(periodicidad);
+  }
+
+  quitarFechaFinRepetir(): void {
+    this.fechaFinRepetirControl.setValue(null);
+  }
+
   puedeGuardar(): boolean {
     if (this.guardando()) return false;
+    if (this.fechaFinRepetirAnterior()) return false;
     const controles = this.form.controls;
     const importeLimpio = limpiarImporteAlSalir(controles['importe'].value ?? '');
     if (validadorImporteMayorQueCero(new FormControl(importeLimpio)) !== null) return false;
@@ -869,7 +1021,7 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
     this.intentoEnvio.set(true);
     this.limpiarImporte();
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.fechaFinRepetirAnterior()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -926,6 +1078,14 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
       valueMovimiento,
       fechaMovimiento,
       codCategoria: codCategoria!,
+      ...(this.repetirActivo()
+        ? {
+            repetir: {
+              periodicidad: this.periodicidadRepetir(),
+              fechaFin: this.fechaFinRepetir() ?? null,
+            },
+          }
+        : {}),
     };
 
     try {
@@ -938,12 +1098,18 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
       this.guardadoConExito.set(true);
       void this.router.navigate(['/movimientos']);
     } catch (error) {
+      const esLimiteRecurrentes =
+        error instanceof HttpErrorResponse &&
+        error.status === 409 &&
+        (error.error as Partial<ErrorRespuesta> | null)?.codigo === 'LIMITE_RECURRENTES';
       this.notificacionService.mostrarError(
         mensajeDeError(
           error,
-          this.tipoMovimiento() === 'ingreso'
-            ? 'No se ha podido guardar el ingreso. Inténtalo de nuevo.'
-            : 'No se ha podido guardar el gasto. Inténtalo de nuevo.',
+          esLimiteRecurrentes
+            ? 'Has alcanzado el máximo de 50 recurrentes activos o en pausa.'
+            : this.tipoMovimiento() === 'ingreso'
+              ? 'No se ha podido guardar el ingreso. Inténtalo de nuevo.'
+              : 'No se ha podido guardar el gasto. Inténtalo de nuevo.',
         ),
       );
     } finally {
@@ -982,6 +1148,9 @@ export class FormularioComponent implements OnInit, TieneCambiosSinGuardar {
       }
       const codCat = this.form.controls['codCategoria'].value;
       if (codCat !== null && codCat !== undefined) {
+        return true;
+      }
+      if (this.repetirActivo()) {
         return true;
       }
       return false;

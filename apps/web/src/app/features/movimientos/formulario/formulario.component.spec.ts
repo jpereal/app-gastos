@@ -2087,5 +2087,87 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         expect(campoFecha?.getAttribute('data-testid')).toBe('input-fecha');
       });
     });
+
+    describe('«Repetir» en el alta de movimiento (T301, RF-208, RN-024, RN-030)', () => {
+      it('muestra el interruptor apagado al abrir en alta y oculto en edición y consulta', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('[data-testid="interruptor-repetir"]')).toBeTruthy();
+        expect(component.repetirActivo()).toBe(false);
+        expect(el.querySelector('[data-testid="campos-repetir"]')).toBeNull();
+
+        component.modo.set('edicion');
+        fixture.detectChanges();
+        expect(el.querySelector('[data-testid="interruptor-repetir"]')).toBeNull();
+
+        component.modo.set('consulta');
+        fixture.detectChanges();
+        expect(el.querySelector('[data-testid="interruptor-repetir"]')).toBeNull();
+      });
+
+      it('al encenderlo muestra periodicidad, fecha de fin y ayuda, y al apagarlo los oculta y descarta', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+
+        component.alCambiarRepetir(true);
+        component.seleccionarPeriodicidadRepetir('semanal');
+        component.fechaFinRepetirControl.setValue('2026-12-31');
+        fixture.detectChanges();
+
+        expect(el.querySelector('[data-testid="campos-repetir"]')).toBeTruthy();
+        expect(el.querySelector('[data-testid="ayuda-repetir"]')?.textContent).toContain(
+          'Se repetirá cada semana,',
+        );
+        expect(component.tieneCambiosSinGuardar()).toBe(true);
+
+        component.alCambiarRepetir(false);
+        fixture.detectChanges();
+
+        expect(el.querySelector('[data-testid="campos-repetir"]')).toBeNull();
+        expect(component.periodicidadRepetir()).toBe('mensual');
+        expect(component.fechaFinRepetir()).toBeNull();
+        expect(component.tieneCambiosSinGuardar()).toBe(false);
+      });
+
+      it('envía repetir al guardar y ante LIMITE_RECURRENTES muestra el aviso sin perder lo escrito', async () => {
+        const store = TestBed.inject(MovimientosStore);
+        const notificacion = TestBed.inject(NotificacionService);
+        const spyCrear = vi
+          .spyOn(store, 'crearMovimiento')
+          .mockRejectedValueOnce(
+            new HttpErrorResponse({
+              status: 409,
+              error: {
+                codigo: 'LIMITE_RECURRENTES',
+                mensaje: 'Has alcanzado el máximo de 50 recurrentes activos o en pausa.',
+              },
+            }),
+          )
+          .mockResolvedValueOnce({} as Movimiento);
+        const spyError = vi.spyOn(notificacion, 'mostrarError');
+
+        component.form.patchValue({
+          importe: '15,00',
+          dscMovimiento: 'Streaming',
+          fechaMovimiento: '2026-04-01',
+          codCategoria: 1,
+        });
+        component.alCambiarRepetir(true);
+        fixture.detectChanges();
+
+        await component.guardar();
+        expect(spyCrear).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dscMovimiento: 'Streaming',
+            repetir: { periodicidad: 'mensual', fechaFin: null },
+          }),
+        );
+        expect(spyError).toHaveBeenCalledWith(
+          'Has alcanzado el máximo de 50 recurrentes activos o en pausa.',
+        );
+        expect(component.form.controls['dscMovimiento'].value).toBe('Streaming');
+        expect(component.guardadoExitoso()).toBe(false);
+      });
+    });
   });
 });
