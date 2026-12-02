@@ -412,14 +412,40 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(graficoCmp.indiceActual()).toBe(2);
     });
 
-    it('no intercepta ArrowUp, ArrowDown, Home, End ni Escape (DESIGN.md §8.6, M-15)', () => {
-      for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape']) {
+    it('no intercepta ArrowUp, ArrowDown, Home ni End (DESIGN.md §8.6, M-15)', () => {
+      for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End']) {
         const evento = new KeyboardEvent('keydown', { key, cancelable: true });
         graficoCmp.manejarTeclado(evento);
         expect(evento.defaultPrevented).toBe(false);
       }
       expect(graficoCmp.indiceActual()).toBeNull();
       expect(mockEcharts.dispatchAction).not.toHaveBeenCalled();
+    });
+
+    it('Escape cierra la etiqueta, quita el resaltado y olvida la posición (M-15)', () => {
+      graficoCmp.seleccionarElemento(1);
+      expect(graficoCmp.indiceActual()).toBe(1);
+      mockEcharts.dispatchAction.mockClear();
+
+      const eventoEsc = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+      graficoCmp.manejarTeclado(eventoEsc);
+
+      expect(eventoEsc.defaultPrevented).toBe(true);
+      expect(graficoCmp.indiceActual()).toBeNull();
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'downplay' });
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'hideTip' });
+    });
+
+    it('al perder el foco cierra la etiqueta, quita el resaltado y olvida la posición (M-15)', () => {
+      graficoCmp.seleccionarElemento(2);
+      expect(graficoCmp.indiceActual()).toBe(2);
+      mockEcharts.dispatchAction.mockClear();
+
+      graficoCmp.alPerderFoco();
+
+      expect(graficoCmp.indiceActual()).toBeNull();
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'downplay' });
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'hideTip' });
     });
 
     it('resalta todas las series cuando el gráfico tiene múltiples series (balance de movimientos)', async () => {

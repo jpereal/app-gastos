@@ -49,6 +49,7 @@ import {
       [attr.role]="conFoco() ? 'region' : null"
       [attr.aria-label]="conFoco() ? etiquetaAccesible() : null"
       (keydown)="manejarTeclado($event)"
+      (blur)="alPerderFoco()"
     >
       <div
         echarts
@@ -218,6 +219,12 @@ export class GraficoComponent {
         event.preventDefault();
         nuevo = actual === null ? total - 1 : (actual - 1 + total) % total;
         break;
+      case 'Escape':
+        if (actual !== null) {
+          event.preventDefault();
+        }
+        this.limpiarSeleccion();
+        return;
       default:
         return;
     }
@@ -225,6 +232,21 @@ export class GraficoComponent {
     if (nuevo !== null) {
       this.seleccionarElemento(nuevo);
     }
+  }
+
+  alPerderFoco(): void {
+    this.limpiarSeleccion();
+  }
+
+  private limpiarSeleccion(): void {
+    if (
+      this.instanciaEcharts &&
+      typeof this.instanciaEcharts.dispatchAction === 'function'
+    ) {
+      this.instanciaEcharts.dispatchAction({ type: 'downplay' });
+      this.instanciaEcharts.dispatchAction({ type: 'hideTip' });
+    }
+    this.indiceActualSignal.set(null);
   }
 
   seleccionarElemento(indice: number): void {
