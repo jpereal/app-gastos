@@ -311,6 +311,17 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T285, T303
   ✓ En la composición completa, con `PROCESO_PROGRAMADO_ACTIVO=true`: un recurrente mensual con inicio hoy creado desde «Mis recurrentes» genera su movimiento al reiniciar la API; «Repetir» en el alta; «Análisis» con sus dos gráficos; pausar, reanudar y eliminar; constancia anotada
 
+  **Constancia de recorrido en composición completa (2026-12-02):**
+  - **Entorno y método:** Composición completa levantada con `docker compose -f docker-compose.completo.yml up --build -d` (`db`, `api` con `PROCESO_PROGRAMADO_ACTIVO=true` por defecto y `web` Nginx en `http://localhost:8080`). Automatizado con `playwright-cli` (Google Chrome) sobre una cuenta nueva de prueba (`t309-1796238440331@puntoclaro.test`).
+  - **Flujos verificados:**
+    1. *Alta desde «Mis recurrentes»:* creado el recurrente mensual `Suscripción T309` (`15,99 €`) con fecha de inicio hoy (`2026-12-02`).
+    2. *Pausar y reanudar:* pausado (`En pausa` visible en la lista) y reanudado desde el menú contextual.
+    3. *«Repetir» en el alta de movimiento:* creado el gasto `Alquiler T309` (`850,00 €`) con el interruptor «Repetir» activo.
+    4. *«Análisis» con sus dos gráficos:* comprobados «Balance de movimientos» y «Análisis por grupo» con el paquete diferido de ECharts renderizado (`svg` y leyenda visibles).
+    5. *Generación al reiniciar la API:* tras `docker compose -f docker-compose.completo.yml restart api`, el registro de `ProcesoProgramadoService` confirmó `1 movimientos generados` (sin duplicar `Alquiler T309`) y `Suscripción T309` apareció en `/movimientos`.
+    6. *Eliminar:* eliminados los dos recurrentes (`eliminados: 2`) desde el menú contextual de «Mis recurrentes».
+  - **Restauración:** Parada la composición completa (`docker compose -f docker-compose.completo.yml down`) y restablecido el entorno de desarrollo (`docker compose up -d`, API y web en desarrollo).
+
 - [ ] **T310** · Verificación contra la constitución
   `specs/005-gastos-V5/plan.md` §8 · Req: Principios I a IX · Dep: T304 a T309
   ✓ `plan.md` §8 se rehace con evidencias posteriores a la implementación, principio por principio, contra la constitución 1.3.0, como en la V4; las suites completas y `pnpm lint` pasan
