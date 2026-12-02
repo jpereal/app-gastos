@@ -1069,6 +1069,45 @@ suscripción y no se factura por revisión.
   de Antigravity (15.6).
 - De aquí sale el calendario de la V5 (15.2).
 
+### 15.8 · Medición de la V5
+
+Sacada de `specs/005-gastos-V5/revisiones-v5/consumo.jsonl` el 2026-12-03. El
+detalle por fase está en `versiones/V5/guia.md`. Los costes de Claude son
+equivalentes; los de la reserva se pagan por uso.
+
+| | V4 | V5 |
+|---|---|---|
+| Revisiones | 39 | 28 (21 de Claude y 7 de la reserva) |
+| Coste | 62,46 USD | 27,18 USD (24,20 de Claude y 2,98 de la reserva) |
+| Minutos del revisor | 118, más 70 de autocomprobación | 68, más 79 de autocomprobación |
+| Coste medio de una revisión de fase | 3,72 USD | 2,67 USD (las 5 de Claude) |
+| Turnos medios de una revisión de fase | 95 | 85 (las 5 de Claude) |
+| Caché leída | 110 M tokens | 44 M tokens |
+| Denegaciones | 8 | 12 |
+
+- **Costó menos de la mitad, pero no todo es por las etapas 5 y 1.** Hubo menos
+  revisiones y menos rondas, y la mitad de las fases eran de API. En las dos
+  fases con más pantallas, la 31 y la 32, la revisión costó 3,80 y 3,82 USD:
+  como en la V4.
+- **Etapa 1 (Sonnet en las verificaciones):** 0,52 USD de media en 10
+  verificaciones, frente a 0,55 en las 3 que hizo Opus en la V5. No abarata. No
+  dejó pasar nada que se haya visto después, pero encadena comandos que los
+  permisos deniegan.
+- **La reserva cuesta menos y ve menos:** 0,43 USD de media por revisión. Aprobó
+  T279 sin ver un fallo de concurrencia que Opus encontró al repetir el control.
+- **Lo que se escapó al revisor salió al mirar la aplicación** con una cuenta con
+  datos en todos los grupos: la leyenda ilegible en escritorio, la página más
+  ancha en móvil y la etiqueta que no se cerraba con el teclado.
+
+Para la versión siguiente:
+
+1. Una cuenta de revisión con datos que llenen todas las pantallas.
+2. Una conversación nueva del constructor por sesión: al mezclar la 1 y la 2
+   arrastró `--forzar-reserva`.
+3. Comprobar que la sesión de Claude Code está activa antes de cada sesión.
+4. Si se repite un control, apartar antes sus informes: el registro de menores
+   identifica cada hallazgo por tarea y número.
+
 ## Anexo A · Prompts manuales de reserva
 
 Para cuando no se puedan usar las skills: por ejemplo, otra herramienta o una
