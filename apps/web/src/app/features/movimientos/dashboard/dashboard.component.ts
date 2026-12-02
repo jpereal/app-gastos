@@ -169,7 +169,7 @@ function esRutaVentana(url: string): boolean {
                 <!-- Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22) -->
                 @if (vistaService.esEscritorio()) {
                   <div
-                    class="hidden lg:flex items-center justify-center flex-1 min-w-[160px] max-w-[260px] h-[72px]"
+                    class="hidden lg:flex items-center justify-center flex-1 min-w-40 max-w-65 h-18"
                     data-testid="minigrafico-anio"
                     aria-hidden="true"
                   >

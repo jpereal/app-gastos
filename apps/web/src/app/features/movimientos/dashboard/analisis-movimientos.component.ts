@@ -360,7 +360,7 @@ export function obtenerTituloFlotanteBalance(
                         class="flex items-center lg:items-start gap-2 w-full text-left"
                         [attr.data-testid]="'fila-leyenda-' + (sector.codCategoria === -1 ? 'resto' : sector.codCategoria)"
                       >
-                        <!-- Muestra de 12 px (radio 3 px) -->
+                        <!-- Muestra de 12 px; rounded-[3px]: radio de 3 px exigido por DESIGN.md §8.6 sin token equivalente en la escala -->
                         <span
                           class="w-3 h-3 rounded-[3px] shrink-0 lg:mt-1"
                           [style.background-color]="sector.color"
@@ -409,7 +409,7 @@ export function obtenerTituloFlotanteBalance(
             >
               <app-icono
                 nombre="reparto-sin-datos"
-                clase="w-[30px] h-[30px] text-borde mb-3"
+                clase="size-7.5 text-borde mb-3"
               />
               <p class="text-body-sm text-texto-2 max-w-sm">
                 {{ textoSinDatosGrupos() }}

@@ -275,9 +275,9 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
     expect(minigrafico?.className).toContain('hidden');
     expect(minigrafico?.className).toContain('lg:flex');
-    expect(minigrafico?.className).toContain('h-[72px]');
-    expect(minigrafico?.className).toContain('min-w-[160px]');
-    expect(minigrafico?.className).toContain('max-w-[260px]');
+    expect(minigrafico?.className).toContain('h-18');
+    expect(minigrafico?.className).toContain('min-w-40');
+    expect(minigrafico?.className).toContain('max-w-65');
 
     // Importes en tinta
     const balanceAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
