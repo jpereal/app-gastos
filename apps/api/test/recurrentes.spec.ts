@@ -604,6 +604,99 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(reanudado.motivoPausa).toBeNull();
     });
 
+    it('al reanudar, generado_hasta no retrocede si ya era posterior a ayer y sube a ayer si era anterior (M-34, data-model.md §5.5)', async () => {
+      const [{ hoy, ayer }] = await prisma.$queryRaw<{ hoy: string; ayer: string }[]>`
+        SELECT
+          to_char((now() AT TIME ZONE 'Europe/Madrid')::date, 'YYYY-MM-DD') AS hoy,
+          to_char((now() AT TIME ZONE 'Europe/Madrid')::date - 1, 'YYYY-MM-DD') AS ayer
+      `;
+
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Reanudar sin retroceso',
+          valueRecurrente: '19.00',
+          codCategoria: 10000,
+          periodicidad: 'semanal',
+          fechaInicio: hoy,
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+      const rec = (await resAlta.json()) as Recurrente;
+
+      const recDbInicial = await prisma.recurrente.findUnique({
+        where: { codPublico: rec.codPublico },
+      });
+      const idRecurrente = recDbInicial!.idRecurrente;
+
+      // 1. Generamos el movimiento de hoy y lo borramos
+      await recurrentesService.generarPendientes(hoy);
+      const movsGenerados = await prisma.movimiento.findMany({
+        where: { idRecurrente },
+      });
+      expect(movsGenerados).toHaveLength(1);
+
+      const resBorrar = await fetch(`${baseUrl}/api/movimientos/${movsGenerados[0].codPublico}`, {
+        method: 'DELETE',
+        headers: { Cookie: cookies },
+      });
+      expect(resBorrar.status).toBe(204);
+
+      // 2. Pausamos y reanudamos el mismo día: generado_hasta debe seguir en hoy
+      const resPausa1 = await fetch(`${baseUrl}/api/recurrentes/${rec.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+      expect(resPausa1.status).toBe(200);
+
+      const resReanudar1 = await fetch(`${baseUrl}/api/recurrentes/${rec.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: false }),
+      });
+      expect(resReanudar1.status).toBe(200);
+
+      const recTrasReanudar = await prisma.recurrente.findUnique({
+        where: { idRecurrente },
+      });
+      expect(recTrasReanudar!.generadoHasta.toISOString().slice(0, 10)).toBe(hoy);
+
+      // La ejecución siguiente no vuelve a crear el movimiento borrado
+      await recurrentesService.generarPendientes(hoy);
+      const movsTrasReanudar = await prisma.movimiento.findMany({
+        where: { idRecurrente },
+      });
+      expect(movsTrasReanudar).toHaveLength(0);
+
+      // 3. Si la marca era anterior a ayer, al reanudar queda en ayer
+      const resPausa2 = await fetch(`${baseUrl}/api/recurrentes/${rec.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: true }),
+      });
+      expect(resPausa2.status).toBe(200);
+
+      await prisma.recurrente.update({
+        where: { idRecurrente },
+        data: { generadoHasta: new Date('2025-01-01') },
+      });
+
+      const resReanudar2 = await fetch(`${baseUrl}/api/recurrentes/${rec.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ enPausa: false }),
+      });
+      expect(resReanudar2.status).toBe(200);
+
+      const recMarcaAyer = await prisma.recurrente.findUnique({
+        where: { idRecurrente },
+      });
+      expect(recMarcaAyer!.generadoHasta.toISOString().slice(0, 10)).toBe(ayer);
+    });
+
     it('reanudar con categoría desactivada exige categoría activa (RF-213)', async () => {
       // Creamos una categoría propia para pausar con ella
       const catPropia = await prisma.categoria.create({

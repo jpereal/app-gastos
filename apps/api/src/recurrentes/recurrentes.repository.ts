@@ -300,7 +300,7 @@ export class RecurrentesRepository {
             ELSE motivo_pausa
           END,
           generado_hasta = CASE
-            WHEN ${params.actualizarGeneradoHastaAyer === true} THEN ${ayer}::date
+            WHEN ${params.actualizarGeneradoHastaAyer === true} THEN GREATEST(generado_hasta, ${ayer}::date)
             ELSE generado_hasta
           END,
           updated_at = now()
