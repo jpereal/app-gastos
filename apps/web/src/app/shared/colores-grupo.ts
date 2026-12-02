@@ -1,4 +1,4 @@
-import type { TipoMovimiento } from '@gastos/shared';
+import type { GrupoReparto, TipoMovimiento } from '@gastos/shared';
 
 /**
  * Tokens de color para grupos según DESIGN.md §3.3 y RF-203.
@@ -78,48 +78,9 @@ export const GRUPOS_SISTEMA_INGRESO: Readonly<Record<number, TokenColorGrupo>> =
 } as const;
 
 /**
- * Mapeo auxiliar por nombre para resiliencia en pruebas o datos incompletos.
+ * Datos de un grupo para la asignación de su color, derivados del contrato compartido (Principio V, M-20).
  */
-const NOMBRES_SISTEMA_GASTO: Readonly<Record<string, TokenColorGrupo>> = {
-  hogar: 'grupo-1',
-  alimentacion: 'grupo-2',
-  'alimentación': 'grupo-2',
-  'ocio y cultura': 'grupo-3',
-  'compras y servicios digitales': 'grupo-4',
-  'finanzas y seguros': 'grupo-5',
-  transporte: 'grupo-6',
-  'cuidado personal': 'grupo-7',
-  salud: 'grupo-8',
-  'educación y desarrollo': 'grupo-9',
-  'educacion y desarrollo': 'grupo-9',
-  'hijos y familia': 'grupo-10',
-  'viajes y vacaciones': 'grupo-11',
-  mascotas: 'grupo-12',
-  'donaciones y solidaridad': 'grupo-13',
-  'otros gastos': 'grupo-14',
-};
-
-const NOMBRES_SISTEMA_INGRESO: Readonly<Record<string, TokenColorGrupo>> = {
-  trabajo: 'grupo-1',
-  'actividad profesional': 'grupo-2',
-  'inversiones y ahorro': 'grupo-3',
-  inmuebles: 'grupo-4',
-  'prestaciones y ayudas': 'grupo-5',
-  'devoluciones y reembolsos': 'grupo-6',
-  'familia, regalos y herencias': 'grupo-7',
-  ventas: 'grupo-8',
-  'otros ingresos': 'grupo-9',
-};
-
-/**
- * Datos mínimos de un grupo para la asignación de su color.
- */
-export interface GrupoParaColor {
-  codCategoria: number;
-  dscCategoria?: string;
-  propia?: boolean;
-  orden?: number;
-}
+export type GrupoParaColor = Pick<GrupoReparto, 'codCategoria' | 'propia' | 'orden'>;
 
 /**
  * Asigna el token de color a cada grupo visible en el gráfico según DESIGN.md §3.3 y RF-203.
@@ -134,7 +95,7 @@ export interface GrupoParaColor {
  * @returns Map asociando el identificador codCategoria al token correspondiente.
  */
 export function asignarColoresGrupos(
-  gruposVisibles: GrupoParaColor[],
+  gruposVisibles: ReadonlyArray<GrupoParaColor>,
   tipo: TipoMovimiento = 'gasto',
 ): Map<number, TokenColorGrupo> {
   const mapaResultado = new Map<number, TokenColorGrupo>();
@@ -142,20 +103,12 @@ export function asignarColoresGrupos(
 
   const esIngreso = tipo === 'ingreso';
   const mapaSistema = esIngreso ? GRUPOS_SISTEMA_INGRESO : GRUPOS_SISTEMA_GASTO;
-  const mapaNombres = esIngreso ? NOMBRES_SISTEMA_INGRESO : NOMBRES_SISTEMA_GASTO;
 
   const gruposPropiosVisibles: GrupoParaColor[] = [];
 
   // Paso 1: Asignar token fijo a los grupos del sistema visibles
   for (const grupo of gruposVisibles) {
-    let tokenFijo: TokenColorGrupo | undefined;
-
-    if (!grupo.propia) {
-      tokenFijo = mapaSistema[grupo.codCategoria];
-      if (!tokenFijo && grupo.dscCategoria) {
-        tokenFijo = mapaNombres[grupo.dscCategoria.trim().toLowerCase()];
-      }
-    }
+    const tokenFijo = !grupo.propia ? mapaSistema[grupo.codCategoria] : undefined;
 
     if (tokenFijo) {
       mapaResultado.set(grupo.codCategoria, tokenFijo);
@@ -165,15 +118,10 @@ export function asignarColoresGrupos(
     }
   }
 
-  // Paso 2: Ordenar grupos propios por orden del catálogo (orden ASC, y luego por código o aparición)
-  gruposPropiosVisibles.sort((a, b) => {
-    const ordenA = a.orden ?? 999;
-    const ordenB = b.orden ?? 999;
-    if (ordenA !== ordenB) {
-      return ordenA - ordenB;
-    }
-    return a.codCategoria - b.codCategoria;
-  });
+  // Paso 2: Ordenar grupos propios por orden del catálogo (orden ASC, y luego por código)
+  gruposPropiosVisibles.sort((a, b) =>
+    a.orden !== b.orden ? a.orden - b.orden : a.codCategoria - b.codCategoria,
+  );
 
   // Paso 3: Asignar a cada grupo propio el primer token libre de grupo-1 a grupo-14
   for (const grupoPropio of gruposPropiosVisibles) {
