@@ -1,0 +1,259 @@
+<div class="flex flex-col w-full text-tinta text-body-md antialiased">
+  @if (store.error()) {
+    <div class="flex flex-col gap-3 mb-6" data-testid="error-carga-recurrentes">
+      <app-mensaje [texto]="store.error()" tipo="error" />
+      <app-boton
+        variante="secundario"
+        tipo="button"
+        (pulsado)="reintentarCarga()"
+        [estaDeshabilitado]="store.cargando()"
+        data-testid="btn-reintentar-recurrentes"
+      >
+        Reintentar
+      </app-boton>
+    </div>
+  }
+
+  @if (store.cargando() && !store.cargado()) {
+    <p class="text-body-sm text-texto-2 py-4" data-testid="cargando-recurrentes">
+      Cargando recurrentes...
+    </p>
+  }
+
+  <!-- Estado vacío (DESIGN.md §8.24, §11.3) -->
+  @if (sinRecurrentes() && !store.cargando() && !store.error()) {
+    <section
+      aria-label="Sin movimientos recurrentes"
+      class="rounded-ventana bg-tarjeta p-8 border border-divisor flex flex-col items-center text-center gap-4 my-auto shadow-sm"
+      data-testid="bloque-estado-vacio-recurrentes"
+    >
+      <div
+        class="w-16 h-16 rounded-full bg-melocoton-suave flex items-center justify-center text-tinta mb-1"
+        aria-hidden="true"
+      >
+        <app-icono nombre="recurrente" clase="size-10" />
+      </div>
+
+      <h2 class="text-headline-sm text-tinta font-semibold">
+        Apunta una vez lo que se repite
+      </h2>
+
+      <p class="text-body-md text-texto-2 max-w-sm">
+        Tus gastos e ingresos fijos, como el alquiler o la nómina, se registrarán solos cada mes o cada semana.
+      </p>
+
+      <button
+        type="button"
+        (click)="abrirAlta()"
+        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-98 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm mt-2 focus-visible:outline-2 focus-visible:outline-tinta"
+        data-testid="btn-nuevo-recurrente-vacio"
+      >
+        <app-icono nombre="anadir" clase="size-4" />
+        <span>Nuevo recurrente</span>
+      </button>
+    </section>
+  }
+
+  <!-- Secciones de Gastos e Ingresos: 2 columnas en escritorio, 1 en móvil (DESIGN.md §8.24) -->
+  @if (!sinRecurrentes()) {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      @if (store.recurrentesGastos().length > 0) {
+        <section
+          aria-label="Recurrentes de gastos"
+          class="flex flex-col gap-2.5"
+          data-testid="seccion-recurrentes-gastos"
+        >
+          <div class="flex items-center gap-1.5 px-1">
+            <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
+            <h2 class="text-label-sm text-texto-2 font-bold uppercase tracking-[0.06em]">
+              Gastos
+            </h2>
+          </div>
+
+          <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor overflow-visible">
+            @for (rec of store.recurrentesGastos(); track rec.codPublico) {
+              <div
+                class="flex items-center min-h-14 transition-colors hover:bg-melocoton-suave/40"
+                [attr.data-testid]="'fila-recurrente-' + rec.codPublico"
+              >
+                <button
+                  type="button"
+                  (click)="abrirEdicion(rec)"
+                  class="flex-1 min-w-0 flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-tinta rounded-l-lg"
+                  [attr.data-testid]="'btn-editar-fila-' + rec.codPublico"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div
+                      class="size-9.5 rounded-[11px] bg-melocoton-suave flex items-center justify-center shrink-0 text-tinta"
+                      aria-hidden="true"
+                    >
+                      <app-icono [codIcono]="rec.categoria.codIcono" clase="size-5" />
+                    </div>
+
+                    <div class="flex flex-col min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap min-w-0">
+                        <span
+                          class="text-body-md font-semibold truncate"
+                          [class.text-texto-2]="rec.enPausa"
+                          [class.text-tinta]="!rec.enPausa"
+                          data-testid="descripcion-recurrente"
+                        >
+                          {{ rec.dscRecurrente }}
+                        </span>
+                        @if (rec.enPausa) {
+                          <app-insignia texto="En pausa" data-testid="insignia-en-pausa" />
+                        }
+                      </div>
+                      <span
+                        class="text-body-sm text-texto-2 truncate"
+                        data-testid="periodicidad-recurrente"
+                      >
+                        {{ textoPeriodicidad(rec) }}
+                      </span>
+                      @if (rec.enPausa && rec.motivoPausa === 'categoria_desactivada') {
+                        <span
+                          class="text-body-sm text-texto-2"
+                          data-testid="motivo-pausa-recurrente"
+                        >
+                          Su categoría está desactivada
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col items-end shrink-0">
+                    <span
+                      class="text-numeric-md font-semibold tabular-nums"
+                      [class.text-texto-2]="rec.enPausa"
+                      [class.text-tinta]="!rec.enPausa"
+                      data-testid="importe-recurrente"
+                    >
+                      {{ rec.valueRecurrente | importe: moneda() }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-caption text-texto-2">
+                      <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
+                      Gasto
+                    </span>
+                  </div>
+                </button>
+
+                <div class="pr-1.5 shrink-0">
+                  <app-menu
+                    [opciones]="opcionesMenu(rec)"
+                    [ariaLabelTrigger]="'Acciones de ' + rec.dscRecurrente"
+                    alineacion="derecha"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (store.recurrentesIngresos().length > 0) {
+        <section
+          aria-label="Recurrentes de ingresos"
+          class="flex flex-col gap-2.5"
+          data-testid="seccion-recurrentes-ingresos"
+        >
+          <div class="flex items-center gap-1.5 px-1">
+            <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
+            <h2 class="text-label-sm text-texto-2 font-bold uppercase tracking-[0.06em]">
+              Ingresos
+            </h2>
+          </div>
+
+          <div class="bg-tarjeta rounded-lg border border-divisor divide-y divide-divisor overflow-visible">
+            @for (rec of store.recurrentesIngresos(); track rec.codPublico) {
+              <div
+                class="flex items-center min-h-14 transition-colors hover:bg-melocoton-suave/40"
+                [attr.data-testid]="'fila-recurrente-' + rec.codPublico"
+              >
+                <button
+                  type="button"
+                  (click)="abrirEdicion(rec)"
+                  class="flex-1 min-w-0 flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-tinta rounded-l-lg"
+                  [attr.data-testid]="'btn-editar-fila-' + rec.codPublico"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div
+                      class="size-9.5 rounded-[11px] bg-melocoton-suave flex items-center justify-center shrink-0 text-tinta"
+                      aria-hidden="true"
+                    >
+                      <app-icono [codIcono]="rec.categoria.codIcono" clase="size-5" />
+                    </div>
+
+                    <div class="flex flex-col min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap min-w-0">
+                        <span
+                          class="text-body-md font-semibold truncate"
+                          [class.text-texto-2]="rec.enPausa"
+                          [class.text-tinta]="!rec.enPausa"
+                          data-testid="descripcion-recurrente"
+                        >
+                          {{ rec.dscRecurrente }}
+                        </span>
+                        @if (rec.enPausa) {
+                          <app-insignia texto="En pausa" data-testid="insignia-en-pausa" />
+                        }
+                      </div>
+                      <span
+                        class="text-body-sm text-texto-2 truncate"
+                        data-testid="periodicidad-recurrente"
+                      >
+                        {{ textoPeriodicidad(rec) }}
+                      </span>
+                      @if (rec.enPausa && rec.motivoPausa === 'categoria_desactivada') {
+                        <span
+                          class="text-body-sm text-texto-2"
+                          data-testid="motivo-pausa-recurrente"
+                        >
+                          Su categoría está desactivada
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col items-end shrink-0">
+                    <span
+                      class="text-numeric-md font-semibold tabular-nums"
+                      [class.text-texto-2]="rec.enPausa"
+                      [class.text-tinta]="!rec.enPausa"
+                      data-testid="importe-recurrente"
+                    >
+                      {{ rec.valueRecurrente | importe: moneda() }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-caption text-texto-2">
+                      <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
+                      Ingreso
+                    </span>
+                  </div>
+                </button>
+
+                <div class="pr-1.5 shrink-0">
+                  <app-menu
+                    [opciones]="opcionesMenu(rec)"
+                    [ariaLabelTrigger]="'Acciones de ' + rec.dscRecurrente"
+                    alineacion="derecha"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <ng-template appVentanaPie>
+      <button
+        type="button"
+        (click)="abrirAlta()"
+        class="w-full sm:w-auto min-h-11 px-5.5 rounded-full bg-tinta text-sobre-tinta text-label-md font-semibold hover:brightness-95 active:scale-98 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-tinta"
+        data-testid="btn-nuevo-recurrente"
+      >
+        <app-icono nombre="anadir" clase="size-4" />
+        <span>Nuevo recurrente</span>
+      </button>
+    </ng-template>
+  }
+</div>
