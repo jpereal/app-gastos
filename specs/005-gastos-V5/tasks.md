@@ -99,7 +99,7 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
 
 - [ ] **T276** · Editar, pausar, reanudar y eliminar
   `apps/api/src/recurrentes/` · Req: RF-212, RF-213, RF-214 · Dep: T275
-  ✓ `PATCH` y `DELETE /recurrentes/{codPublico}` según el contrato; `tipoMovimiento` en la entrada → `400`; editar no toca los movimientos generados ni `generado_hasta`; pausar pone `motivo_pausa = 'persona'`; reanudar pone `generado_hasta` en ayer y, con la categoría desactivada, exige un `codCategoria` activo en la misma petición o responde `409`; `fechaFin` anterior al inicio resultante → `400`; eliminar pasa a `eliminado` sin tocar sus movimientos; ajeno, inexistente, terminado o eliminado → `404`
+  ✓ `PATCH` y `DELETE /recurrentes/{codPublico}` según el contrato; `tipoMovimiento` en la entrada → `400`; editar no toca los movimientos generados ni `generado_hasta`; pausar pone `motivo_pausa = 'persona'`; reanudar pone `generado_hasta` en ayer, sin que retroceda si ya era posterior (`data-model.md` §5.5), y, con la categoría desactivada, exige un `codCategoria` activo en la misma petición o responde `409`; `fechaFin` anterior al inicio resultante → `400`; eliminar pasa a `eliminado` sin tocar sus movimientos; ajeno, inexistente, terminado o eliminado → `404`
 
 - [ ] **T277** · «Repetir» en el alta y movimientos generados
   `apps/api/src/movimientos/` · Req: RF-207, RF-208, RN-030 · Dep: T275

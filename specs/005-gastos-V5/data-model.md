@@ -698,7 +698,9 @@ a ella, nunca busca huecos. Así, a la vez:
 
 - No hay retroactivos: al crear el recurrente vale **ayer**, así que nada
   anterior a su creación llega a generarse.
-- Al reanudar se pone otra vez en **ayer**: las fechas que pasaron en pausa no
+- Al reanudar se pone en **ayer**, salvo que ya fuera posterior
+  (`GREATEST(generado_hasta, ayer)`): tampoco aquí retrocede, y un movimiento de
+  hoy que la persona borró no vuelve. Las fechas que pasaron en pausa no
   se generan (RF-213).
 - Si el proceso no se ejecutó algún día, la siguiente ejecución genera lo que
   faltaba entre `generado_hasta` y hoy (RN-029).

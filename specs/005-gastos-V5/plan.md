@@ -127,7 +127,8 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
   transacción, bloquea la fila de la persona (`FOR NO KEY UPDATE`, D-26) y
   cuenta los recurrentes vivos antes de insertar.
 - **Pausar y reanudar:** el `PATCH` con `enPausa`. Reanudar pone
-  `generado_hasta` en ayer, según la hora de España, y exige una categoría
+  `generado_hasta` en ayer, según la hora de España y sin que retroceda si ya
+  era posterior (`data-model.md` §5.5), y exige una categoría
   activa (RF-213).
 - **Eliminar:** pasa a `eliminado`, sin tocar sus movimientos.
 - **`fechas-que-tocan.ts`:** la función pura de D-47, sin `Date`, con su

@@ -532,7 +532,8 @@ comprobaciones que no se negocian.
   prueba con dos altas **simultáneas**
 - «Repetir» crea movimiento y recurrente en una transacción; con el límite
   superado no queda nada a medias
-- Editar no toca los generados ni `generado_hasta`; reanudar lo pone en ayer
+- Editar no toca los generados ni `generado_hasta`; reanudar lo pone en ayer,
+  sin que retroceda si ya era posterior (`data-model.md` §5.5)
 - Categorías: los cuatro casos de `data-model.md` §8, en la transacción de la
   rama y atómicos
 - **T279:** `SKIP LOCKED`, `ON CONFLICT DO NOTHING` y `generado_hasta`; **no hay
