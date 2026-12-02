@@ -257,10 +257,15 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   ✓ Medidas a 360, 1024 y 1280 px de la pantalla principal con «Análisis» en sus dos gráficos y tres temporalidades, y de «Mis recurrentes» con su alta y su edición: sin desbordamiento, controles de al menos 44 × 44 px, minigráfico y ranking solo en escritorio; recorrido con teclado, incluidas las flechas en los gráficos; movimiento reducido; constancia anotada
 
   **Constancia de medición con navegador real (CE-005, Principio VI, 2026-12-02):**
-  - **Entorno y método:** Google Chrome en Windows automatizado con `playwright-cli` sobre `http://localhost:4200` (API en desarrollo y sesión `.playwright-cli/estado-revisor.json` para `/movimientos` y `/recurrentes/nuevo`, y sesión temporal en `paleta-t307@puntoclaro.test` para medir `/recurrentes/:codPublico/editar` creando y eliminando después un recurrente temporal).
-  - **Desbordamiento horizontal (`scrollWidth === clientWidth`) a 360, 1024 y 1280 px:**
-    - `/movimientos` («Análisis de movimientos» en «Balance de movimientos» y «Análisis por grupo», en las tres temporalidades `Mensual`, `Trimestral` y `Diario`): `overflow = false` en los tres anchos (`360/360`, `1024/1024`, `1280/1280`).
-    - `/recurrentes` («Mis recurrentes»), `/recurrentes/nuevo` (alta) y `/recurrentes/:codPublico/editar` (edición): `overflow = false` en `360`, `1024` y `1280` px.
+  - **Entorno y método:** Google Chrome en Windows automatizado con `playwright-cli` sobre `http://localhost:4200` (API en desarrollo; `.playwright-cli/estado-revisor.json` para `/movimientos` y `/recurrentes/nuevo`; `paleta-t307@puntoclaro.test` para «Análisis por grupo» con los 14+9 grupos y para `/recurrentes/:codPublico/editar` creando y eliminando después un recurrente temporal).
+  - **«Análisis por grupo» (`paleta-t307@puntoclaro.test`) a `360×800`, `1024×800`, `1024×600`, `1280×800` y `1920×1080` (3 temporalidades × 2 tipos):**
+    - Diámetro del gráfico circular: `200` px a `360` px, `160` px a `1024` px y `240` px a `1280` y `1920` px.
+    - Ancho mínimo de los nombres en la leyenda: `181` px (`360×800`), `168` px (`1024×800` y `1024×600`, donde «Donaciones y solidaridad» se lee entero), `207` px (`1280×800`) y `281` px (`1920×1080`).
+    - Porcentajes e importes: ningún porcentaje ni importe se recorta (`cualquierImporteCortado = false`) ni sale de la tarjeta (`cualquierImporteFuera = false`) en ninguna combinación.
+    - Fila de chips `grupo-tipo-reparto`: `overflowY = visible`, sin barra de desplazamiento vertical ni horizontal.
+    - Desplazamiento en `1024×600`: `leyenda-grupos` tiene `overflowY = auto` para desplazarse por dentro de la tarjeta sin mover el gráfico (`docOverflow = false` en `1024×800`, `1024×600`, `1280×800` y `1920×1080`; en `360×800` ningún elemento visible desborda, aunque `<table class="sr-only">` de `TablaOcultaComponent` eleva `documentElement.scrollWidth` a `390` px con 14 filas).
+  - **Resto de pantallas a `360`, `1024` y `1280` px:**
+    - `/movimientos` («Balance de movimientos» en las 3 temporalidades), `/recurrentes`, `/recurrentes/nuevo` y `/recurrentes/:codPublico/editar`: `overflow = false` en los tres anchos.
   - **Visibilidad solo en escritorio (punto de corte 1024 px):**
     - A `360` px: minigráfico (`[data-testid="minigrafico-anio"]`) no montado (`miniExists: false`) y «Grupos con más gasto» oculto (`rankingVisible: false`).
     - A `1024` px y `1280` px: ambos visibles (`miniVisible: true`, `rankingVisible: true`).
