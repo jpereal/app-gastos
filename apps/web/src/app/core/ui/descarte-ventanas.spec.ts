@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
+import type { Movimiento, Recurrente, UsuarioPerfil } from '@gastos/shared';
 
 import { App } from '../../app.component';
 import { routes } from '../../app.routes';
@@ -14,6 +14,7 @@ import { AuthService } from '../auth/auth.service';
 import { ConfirmService } from './confirm.service';
 import { FormularioComponent } from '../../features/movimientos/formulario/formulario.component';
 import { CategoriaFormularioComponent } from '../../features/categorias/formulario/categoria-formulario.component';
+import { RecurrenteFormularioComponent } from '../../features/recurrentes/formulario/recurrente-formulario.component';
 import { PerfilComponent } from '../../features/perfil/perfil.component';
 import { CambioPasswordModalComponent } from '../../features/perfil/password/cambio-password-modal.component';
 import { BajaCuentaModalComponent } from '../../features/perfil/baja/baja-cuenta-modal.component';
@@ -53,6 +54,31 @@ const MOVIMIENTO_EDITABLE: Movimiento = {
   updatedAt: '2026-03-10T10:00:00.000Z',
 };
 
+const RECURRENTE_EDITABLE: Recurrente = {
+  codPublico: '44444444-4444-4444-4444-444444444444',
+  tipoMovimiento: 'gasto',
+  dscRecurrente: 'Alquiler',
+  valueRecurrente: '850.00',
+  codCategoria: 101,
+  categoria: {
+    codN1: 1,
+    dscN1: 'Hogar',
+    codN2: 101,
+    dscN2: 'Vivienda',
+    codN3: null,
+    dscN3: null,
+    codIcono: 1,
+    activa: true,
+  },
+  periodicidad: 'mensual',
+  fechaInicio: '2026-03-01',
+  fechaFin: null,
+  enPausa: false,
+  motivoPausa: null,
+  createdAt: '2026-03-01T10:00:00.000Z',
+  updatedAt: '2026-03-01T10:00:00.000Z',
+};
+
 describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-024, CE-012)', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
@@ -81,6 +107,8 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
         req.flush(PERFIL_PRUEBA);
       } else if (req.request.url.includes('33333333')) {
         req.flush(MOVIMIENTO_EDITABLE);
+      } else if (req.request.url.includes('/recurrentes')) {
+        req.flush([RECURRENTE_EDITABLE]);
       } else if (req.request.url.includes('/movimientos')) {
         req.flush({ datos: [], siguienteCursor: null });
       } else {
@@ -139,10 +167,24 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
     await fixture.whenStable();
   };
 
-  const pulsarBotonVolver = async (): Promise<void> => {
+  const pulsarBotonVolver = async (
+    ariaLabel = 'Volver a Mis categorías',
+  ): Promise<void> => {
     const ventana = obtenerVentana();
     const btn = ventana?.querySelector(
-      'button[aria-label="Volver a Mis categorías"]',
+      `button[aria-label="${ariaLabel}"]`,
+    ) as HTMLButtonElement | null;
+    expect(btn).toBeTruthy();
+    btn?.click();
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+  };
+
+  const pulsarBotonCancelarRecurrente = async (): Promise<void> => {
+    const ventana = obtenerVentana();
+    const btn = ventana?.querySelector(
+      '[data-testid="btn-cancelar-recurrente"]',
     ) as HTMLButtonElement | null;
     expect(btn).toBeTruthy();
     btn?.click();
@@ -259,6 +301,28 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
       // Caso 2: Descartar
       spyConfirmar.mockResolvedValueOnce(true);
       await retrocederAtras();
+
+      expect(router.url).toBe('/movimientos');
+      expect(obtenerVentana()).toBeNull();
+    });
+
+    it('vía Escape: encender «Repetir» como único cambio pide confirmación de descarte (T301, H-02)', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(FormularioComponent));
+      const formComp = debugComp.componentInstance as FormularioComponent;
+      formComp.alCambiarRepetir(true);
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarEscape();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/movimientos/nuevo');
+      expect(obtenerVentana()).toBeTruthy();
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarEscape();
 
       expect(router.url).toBe('/movimientos');
       expect(obtenerVentana()).toBeNull();
@@ -739,6 +803,256 @@ describe('Salidas de ventanas y cambios sin guardar (T244, RF-196, RF-197, RN-02
       expect(router.url).toBe('/movimientos');
       expect(obtenerVentana()).toBeNull();
       expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    });
+  });
+
+  describe('7. Ventana de alta de recurrente (/recurrentes/nuevo) (T300, CE-012, H-02)', () => {
+    beforeEach(async () => {
+      await router.navigateByUrl('/recurrentes');
+      await fixture.whenStable();
+      responderPeticionesPendientes();
+      await fixture.whenStable();
+
+      await router.navigateByUrl('/recurrentes/nuevo');
+      await fixture.whenStable();
+      responderPeticionesPendientes();
+      await fixture.whenStable();
+    });
+
+    it('sin cambios sale directamente sin preguntar', async () => {
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      await pulsarBotonCerrar();
+
+      expect(spyConfirmar).not.toHaveBeenCalled();
+      expect(router.url).toBe('/movimientos');
+    });
+
+    it('vía Cerrar: con cambios pide confirmación («Seguir editando» vs «Descartar»)', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Gimnasio' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonCerrar();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/recurrentes/nuevo');
+      expect(obtenerVentana()).toBeTruthy();
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonCerrar();
+
+      expect(router.url).toBe('/movimientos');
+      expect(obtenerVentana()).toBeNull();
+    });
+
+    it('vía Escape: con cambios pide confirmación', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ importe: '45,00' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarEscape();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/recurrentes/nuevo');
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarEscape();
+
+      expect(router.url).toBe('/movimientos');
+    });
+
+    it('vía Atrás: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.seleccionarPeriodicidad('semanal');
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await retrocederAtras();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/recurrentes/nuevo');
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await retrocederAtras();
+
+      expect(router.url).toBe('/recurrentes');
+    });
+
+    it('vía Volver: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Seguro' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonVolver('Volver a Mis recurrentes');
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/recurrentes/nuevo');
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonVolver('Volver a Mis recurrentes');
+
+      expect(router.url).toBe('/recurrentes');
+    });
+
+    it('vía Cancelar: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Seguro' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonCancelarRecurrente();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe('/recurrentes/nuevo');
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonCancelarRecurrente();
+
+      expect(router.url).toBe('/recurrentes');
+    });
+  });
+
+  describe('8. Ventana de edición de recurrente (/recurrentes/:codPublico/editar) (T300, CE-012, H-02)', () => {
+    beforeEach(async () => {
+      await router.navigateByUrl('/recurrentes');
+      await fixture.whenStable();
+      responderPeticionesPendientes();
+      await fixture.whenStable();
+
+      await router.navigateByUrl(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+      await fixture.whenStable();
+      responderPeticionesPendientes();
+      await Promise.resolve();
+      await Promise.resolve();
+      await fixture.whenStable();
+    });
+
+    it('sin cambios sale directamente sin preguntar', async () => {
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      await pulsarBotonCerrar();
+
+      expect(spyConfirmar).not.toHaveBeenCalled();
+      expect(router.url).toBe('/movimientos');
+    });
+
+    it('vía Cerrar: con cambios pide confirmación', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Alquiler nuevo' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonCerrar();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonCerrar();
+
+      expect(router.url).toBe('/movimientos');
+    });
+
+    it('vía Escape: con cambios pide confirmación', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ importe: '900,00' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarEscape();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarEscape();
+
+      expect(router.url).toBe('/movimientos');
+    });
+
+    it('vía Atrás: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.seleccionarPeriodicidad('semanal');
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await retrocederAtras();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await retrocederAtras();
+
+      expect(router.url).toBe('/recurrentes');
+    });
+
+    it('vía Volver: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Alquiler actualizado' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonVolver('Volver a Mis recurrentes');
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonVolver('Volver a Mis recurrentes');
+
+      expect(router.url).toBe('/recurrentes');
+    });
+
+    it('vía Cancelar: con cambios pide confirmación y al descartar vuelve a /recurrentes', async () => {
+      const debugComp = fixture.debugElement.query(By.directive(RecurrenteFormularioComponent));
+      const formComp = debugComp.componentInstance as RecurrenteFormularioComponent;
+      formComp.form.patchValue({ dscRecurrente: 'Alquiler actualizado' });
+      fixture.detectChanges();
+
+      const spyConfirmar = vi.spyOn(confirmService, 'confirmar');
+
+      spyConfirmar.mockResolvedValueOnce(false);
+      await pulsarBotonCancelarRecurrente();
+
+      expect(spyConfirmar).toHaveBeenCalled();
+      expect(router.url).toBe(`/recurrentes/${RECURRENTE_EDITABLE.codPublico}/editar`);
+
+      spyConfirmar.mockResolvedValueOnce(true);
+      await pulsarBotonCancelarRecurrente();
+
+      expect(router.url).toBe('/recurrentes');
     });
   });
 });
