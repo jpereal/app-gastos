@@ -80,6 +80,29 @@ export const routes: Routes = [
             './features/categorias/formulario/categoria-formulario.component'
           ).then((m) => m.CategoriaFormularioComponent),
       },
+      {
+        path: 'recurrentes',
+        loadComponent: () =>
+          import('./features/recurrentes/recurrentes.component').then(
+            (m) => m.RecurrentesComponent,
+          ),
+      },
+      {
+        path: 'recurrentes/nuevo',
+        canDeactivate: [descarteGuard],
+        loadComponent: () =>
+          import(
+            './features/recurrentes/formulario/recurrente-formulario.component'
+          ).then((m) => m.RecurrenteFormularioComponent),
+      },
+      {
+        path: 'recurrentes/:codPublico/editar',
+        canDeactivate: [descarteGuard],
+        loadComponent: () =>
+          import(
+            './features/recurrentes/formulario/recurrente-formulario.component'
+          ).then((m) => m.RecurrenteFormularioComponent),
+      },
     ],
   },
   {

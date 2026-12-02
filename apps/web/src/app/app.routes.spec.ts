@@ -12,6 +12,7 @@ import { App } from './app.component';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { ConfirmService } from './core/ui/confirm.service';
+import { NotificacionService } from './core/ui/notificacion.service';
 import { VistaService } from './core/ui/vista.service';
 import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
 
@@ -165,6 +166,8 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
         req.flush(MOVIMIENTO_GASTO_PRUEBA);
       } else if (req.request.url.includes('22222222')) {
         req.flush(MOVIMIENTO_INGRESO_PRUEBA);
+      } else if (req.request.url.includes('/recurrentes')) {
+        req.flush([]);
       } else if (req.request.url.includes('/movimientos')) {
         req.flush({ datos: [], siguienteCursor: null });
       } else {
@@ -218,6 +221,18 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     expect(pathsHijos).toContain('perfil');
     expect(pathsHijos).toContain('categorias');
     expect(pathsHijos).toContain('categorias/nueva');
+    expect(pathsHijos).toContain('recurrentes');
+    expect(pathsHijos).toContain('recurrentes/nuevo');
+    expect(pathsHijos).toContain('recurrentes/:codPublico/editar');
+
+    const rutaRecurrentesNuevo = rutaDiseno?.children?.find(
+      (c) => c.path === 'recurrentes/nuevo',
+    );
+    const rutaRecurrentesEditar = rutaDiseno?.children?.find(
+      (c) => c.path === 'recurrentes/:codPublico/editar',
+    );
+    expect(rutaRecurrentesNuevo?.canDeactivate?.length).toBeGreaterThan(0);
+    expect(rutaRecurrentesEditar?.canDeactivate?.length).toBeGreaterThan(0);
   });
 
   it('la pantalla principal no se destruye al abrir o cerrar una ventana (RF-193, RF-194)', async () => {
@@ -469,5 +484,61 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     const campoImporte = fixture.nativeElement.querySelector('#campo-importe');
     expect(campoImporte).toBeTruthy();
     expect(document.activeElement).toBe(campoImporte);
+  });
+
+  it('abrir /recurrentes y /recurrentes/nuevo directamente muestra la pantalla principal con la ventana (T298, RF-217, D-41)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/recurrentes');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/recurrentes');
+    expect(fixture.nativeElement.querySelector('app-dashboard')).toBeTruthy();
+    const ventanaLista = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventanaLista).toBeTruthy();
+    expect(ventanaLista.textContent).toContain('Mis recurrentes');
+
+    await router.navigateByUrl('/recurrentes/nuevo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/recurrentes/nuevo');
+    const ventanaAlta = fixture.nativeElement.querySelector('app-ventana');
+    expect(ventanaAlta).toBeTruthy();
+    expect(ventanaAlta.textContent).toContain('Nuevo recurrente');
+  });
+
+  it('un codPublico ajeno o inexistente en /recurrentes/:codPublico/editar redirige a /recurrentes con aviso (T298)', async () => {
+    const notificacion = TestBed.inject(NotificacionService);
+    const spyError = vi.spyOn(notificacion, 'mostrarError');
+
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/recurrentes/00000000-0000-0000-0000-000000000000/editar');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/recurrentes');
+    expect(spyError).toHaveBeenCalledWith(
+      'El recurrente solicitado no existe o no tienes acceso a él.',
+    );
+  });
+
+  it('el menú del avatar incluye «Mis recurrentes» entre «Mis categorías» y «Cerrar sesión» (T298, RF-035, DESIGN.md §8.1)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    const dashboardEl = fixture.debugElement.query(By.directive(DashboardComponent));
+    const dashboard = dashboardEl.componentInstance as DashboardComponent;
+    const ids = dashboard.opcionesMenuCuenta.map((o) => o.id);
+    expect(ids).toEqual(['perfil', 'categorias', 'recurrentes', 'cerrar-sesion']);
+    expect(dashboard.opcionesMenuCuenta[2].etiqueta).toBe('Mis recurrentes');
   });
 });

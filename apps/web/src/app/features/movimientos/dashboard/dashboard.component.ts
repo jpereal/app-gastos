@@ -46,7 +46,8 @@ function esRutaVentana(url: string): boolean {
   return (
     rutaBase.startsWith('/movimientos/') ||
     rutaBase.startsWith('/perfil') ||
-    rutaBase.startsWith('/categorias')
+    rutaBase.startsWith('/categorias') ||
+    rutaBase.startsWith('/recurrentes')
   );
 }
 
@@ -525,6 +526,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (url.startsWith('/categorias')) {
       return 'Mis categorías';
     }
+    if (url === '/recurrentes/nuevo') {
+      return 'Nuevo recurrente';
+    }
+    if (url.startsWith('/recurrentes/') && url.endsWith('/editar')) {
+      return 'Editar recurrente';
+    }
+    if (url.startsWith('/recurrentes')) {
+      return 'Mis recurrentes';
+    }
     if (url.startsWith('/perfil')) {
       return 'Mi perfil';
     }
@@ -562,21 +572,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly anchoVentana = computed<'normal' | 'ancho'>(() => {
     const url = (this.urlActual() || this.router.url || '').split('?')[0];
-    return url.startsWith('/categorias') ? 'ancho' : 'normal';
+    return url.startsWith('/categorias') || url.startsWith('/recurrentes') ? 'ancho' : 'normal';
   });
 
   readonly mostrarVolverVentana = computed<boolean>(() => {
     const url = (this.urlActual() || this.router.url || '').split('?')[0];
-    return url === '/categorias/nueva';
+    return (
+      url === '/categorias/nueva' ||
+      url === '/recurrentes/nuevo' ||
+      (url.startsWith('/recurrentes/') && url.endsWith('/editar'))
+    );
   });
 
   readonly textoVolverVentana = computed<string>(() => {
-    return 'Volver a Mis categorías';
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return url.startsWith('/recurrentes')
+      ? 'Volver a Mis recurrentes'
+      : 'Volver a Mis categorías';
   });
 
   readonly focoEnPrimerCampoVentana = computed<boolean>(() => {
     const url = (this.urlReconocida() || this.urlActual() || this.router.url || '').split('?')[0];
-    return url === '/movimientos/nuevo' || url === '/categorias/nueva';
+    return (
+      url === '/movimientos/nuevo' ||
+      url === '/categorias/nueva' ||
+      url === '/recurrentes/nuevo'
+    );
   });
 
   readonly vistaService = inject(VistaService);
@@ -600,6 +621,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       etiqueta: 'Mis categorías',
       icono: 'mis-categorias',
       accion: () => this.irAMisCategorias(),
+    },
+    {
+      id: 'recurrentes',
+      etiqueta: 'Mis recurrentes',
+      icono: 'recurrente',
+      accion: () => this.irAMisRecurrentes(),
     },
     {
       id: 'cerrar-sesion',
@@ -706,6 +733,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   volverVentana(): void {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    if (url.startsWith('/recurrentes')) {
+      void this.router.navigate(['/recurrentes']);
+      return;
+    }
     void this.router.navigate(['/categorias']);
   }
 
@@ -752,6 +784,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   irAMisCategorias(): void {
     this.cerrarMenuPerfil();
     void this.router.navigate(['/categorias']);
+  }
+
+  irAMisRecurrentes(): void {
+    this.cerrarMenuPerfil();
+    void this.router.navigate(['/recurrentes']);
   }
 
   cerrarSesion(): void {
