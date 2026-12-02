@@ -23,7 +23,7 @@
   <!-- Estado vacío (DESIGN.md §8.24, §11.3) -->
   @if (sinRecurrentes() && !store.cargando() && !store.error()) {
     <section
-      aria-label="Sin movimientos recurrentes"
+      aria-labelledby="titulo-estado-vacio-recurrentes"
       class="rounded-ventana bg-tarjeta p-8 border border-divisor flex flex-col items-center text-center gap-4 my-auto shadow-sm"
       data-testid="bloque-estado-vacio-recurrentes"
     >
@@ -34,7 +34,7 @@
         <app-icono nombre="recurrente" clase="size-10" />
       </div>
 
-      <h2 class="text-headline-sm text-tinta font-semibold">
+      <h2 id="titulo-estado-vacio-recurrentes" class="text-headline-sm text-tinta font-semibold">
         Apunta una vez lo que se repite
       </h2>
 

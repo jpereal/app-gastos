@@ -294,4 +294,20 @@ describe('RecurrenteFormularioComponent (T300)', () => {
     expect(comp.form.controls.dscRecurrente.valid).toBe(false);
     expect(comp.form.controls.dscRecurrente.hasError('maxlength')).toBe(true);
   });
+
+  it('muestra «La descripción no puede estar vacía.» como en el formulario de movimiento (M-30)', async () => {
+    configurarModulo();
+    const fixture = TestBed.createComponent(RecurrenteFormularioComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const comp = fixture.componentInstance;
+    comp.form.controls.dscRecurrente.markAsTouched();
+    comp.form.controls.dscRecurrente.setValue('');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const errorDesc = el.querySelector('[data-testid="error-descripcion-recurrente"]');
+    expect(errorDesc?.textContent?.trim()).toBe('La descripción no puede estar vacía.');
+  });
 });

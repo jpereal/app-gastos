@@ -254,4 +254,23 @@ describe('RecurrentesComponent (T299)', () => {
 
     expect(fixture.componentInstance.store.recurrentes()).toEqual([]);
   });
+
+  it('nombra la sección del estado vacío con su título oficial mediante aria-labelledby (M-30)', async () => {
+    const fixture = TestBed.createComponent(RecurrentesComponent);
+    fixture.detectChanges();
+    httpMock
+      .expectOne((r) => r.url.endsWith('/recurrentes'))
+      .flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const seccion = el.querySelector('[data-testid="bloque-estado-vacio-recurrentes"]');
+    expect(seccion?.getAttribute('aria-label')).toBeNull();
+    const labelledBy = seccion?.getAttribute('aria-labelledby');
+    expect(labelledBy).toBe('titulo-estado-vacio-recurrentes');
+    expect(el.querySelector(`#${labelledBy}`)?.textContent?.trim()).toBe(
+      'Apunta una vez lo que se repite',
+    );
+  });
 });
