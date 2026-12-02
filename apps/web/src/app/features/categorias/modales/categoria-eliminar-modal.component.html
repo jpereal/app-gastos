@@ -75,9 +75,16 @@
         </button>
       </div>
 
-      <p class="text-body-md text-texto-2 text-left">
-        Esta categoría o alguna de las que contiene tiene movimientos registrados. Puedes desactivarla para conservarlos en el historial o pasar todos sus movimientos a otra categoría y eliminarla definitivamente.
-      </p>
+      <div class="flex flex-col gap-1.5 text-left">
+        <p class="text-body-md text-texto-2" data-testid="texto-paso-1-eliminar">
+          {{ textoPaso1() }}
+        </p>
+        @if (categoria().tieneRecurrentesEnRama) {
+          <p class="text-body-sm text-texto-2" data-testid="aviso-pausa-recurrentes">
+            Si la desactivas, sus recurrentes se pondrán en pausa.
+          </p>
+        }
+      </div>
 
       <div class="flex flex-col gap-2.5 pt-2">
         <!-- Secundario primero: Desactivar y conservar -->
@@ -129,7 +136,7 @@
 
       <div class="flex flex-col gap-1.5 text-left">
         <label for="select-destino-recategorizar" class="text-label-sm font-semibold text-texto-2">
-          Pasar los movimientos a
+          {{ etiquetaSelectorDestino() }}
         </label>
         <app-selector
           idCampo="select-destino-recategorizar"

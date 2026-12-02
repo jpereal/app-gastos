@@ -240,4 +240,87 @@ describe('CategoriaEliminarModalComponent (T172, RF-165 a RF-169, DESIGN.md §12
       expect(event.defaultPrevented).toBe(true);
     });
   });
+
+  describe('Combinaciones de movimientos y recurrentes en rama (T303, RF-166 a RF-168, DESIGN.md §11.1)', () => {
+    it('sin movimientos ni recurrentes no terminados abre confirmación simple directamente', () => {
+      componentRef.setInput('categoria', {
+        ...CAT_SIN_MOVIMIENTOS,
+        tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: false,
+      });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.paso()).toBe('confirmacion-simple');
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.textContent).toContain('¿Seguro que quieres eliminar esta categoría y todo lo que contiene?');
+    });
+
+    it('solo movimientos muestra texto de movimientos sin aviso de pausa y etiqueta «Pasar los movimientos a»', () => {
+      componentRef.setInput('categoria', {
+        ...CAT_CON_MOVIMIENTOS,
+        tieneMovimientosEnRama: true,
+        tieneRecurrentesEnRama: false,
+      });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.paso()).toBe('eleccion-con-movimientos');
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="texto-paso-1-eliminar"]')?.textContent).toContain(
+        'Esta categoría o alguna de las que contiene tiene movimientos registrados.',
+      );
+      expect(el.querySelector('[data-testid="aviso-pausa-recurrentes"]')).toBeNull();
+
+      component.irARecategorizar();
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Pasar los movimientos a');
+    });
+
+    it('solo recurrentes muestra texto de recurrente, aviso de pausa y etiqueta «Pasar los recurrentes a»', () => {
+      componentRef.setInput('categoria', {
+        ...CAT_SIN_MOVIMIENTOS,
+        tieneMovimientosEnRama: false,
+        tieneRecurrentesEnRama: true,
+      });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.paso()).toBe('eleccion-con-movimientos');
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="texto-paso-1-eliminar"]')?.textContent).toContain(
+        'Esta categoría o alguna de las que contiene la usa un recurrente.',
+      );
+      expect(el.querySelector('[data-testid="aviso-pausa-recurrentes"]')?.textContent).toContain(
+        'Si la desactivas, sus recurrentes se pondrán en pausa.',
+      );
+
+      component.irARecategorizar();
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Pasar los recurrentes a');
+    });
+
+    it('movimientos y recurrentes muestra texto combinado, aviso de pausa y etiqueta «Pasar los movimientos y recurrentes a»', () => {
+      componentRef.setInput('categoria', {
+        ...CAT_CON_MOVIMIENTOS,
+        tieneMovimientosEnRama: true,
+        tieneRecurrentesEnRama: true,
+      });
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.paso()).toBe('eleccion-con-movimientos');
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="texto-paso-1-eliminar"]')?.textContent).toContain(
+        'Esta categoría o alguna de las que contiene la usan movimientos registrados y recurrentes.',
+      );
+      expect(el.querySelector('[data-testid="aviso-pausa-recurrentes"]')?.textContent).toContain(
+        'Si la desactivas, sus recurrentes se pondrán en pausa.',
+      );
+
+      component.irARecategorizar();
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Pasar los movimientos y recurrentes a');
+    });
+  });
 });

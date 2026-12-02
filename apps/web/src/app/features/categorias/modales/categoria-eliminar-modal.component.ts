@@ -49,12 +49,39 @@ export class CategoriaEliminarModalComponent implements OnInit {
   readonly errorMensaje = signal<string | null>(null);
 
   ngOnInit(): void {
-    if (this.categoria().tieneMovimientosEnRama) {
+    if (
+      this.categoria().tieneMovimientosEnRama ||
+      this.categoria().tieneRecurrentesEnRama
+    ) {
       this.paso.set('eleccion-con-movimientos');
     } else {
       this.paso.set('confirmacion-simple');
     }
   }
+
+  readonly textoPaso1 = computed<string>(() => {
+    const movs = this.categoria().tieneMovimientosEnRama;
+    const recs = this.categoria().tieneRecurrentesEnRama;
+    if (movs && recs) {
+      return 'Esta categoría o alguna de las que contiene la usan movimientos registrados y recurrentes.';
+    }
+    if (recs) {
+      return 'Esta categoría o alguna de las que contiene la usa un recurrente.';
+    }
+    return 'Esta categoría o alguna de las que contiene tiene movimientos registrados. Puedes desactivarla para conservarlos en el historial o pasar todos sus movimientos a otra categoría y eliminarla definitivamente.';
+  });
+
+  readonly etiquetaSelectorDestino = computed<string>(() => {
+    const movs = this.categoria().tieneMovimientosEnRama;
+    const recs = this.categoria().tieneRecurrentesEnRama;
+    if (movs && recs) {
+      return 'Pasar los movimientos y recurrentes a';
+    }
+    if (recs) {
+      return 'Pasar los recurrentes a';
+    }
+    return 'Pasar los movimientos a';
+  });
 
   @HostListener('window:keydown.escape', ['$event'])
   alPulsarEscape(event?: Event): void {
