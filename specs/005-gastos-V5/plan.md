@@ -288,24 +288,34 @@ fase de frontend (DP-92). **Revisión de la paleta de grupos con datos**
 
 ---
 
-## 8. Verificación contra la constitución (previa a la implementación)
+## 8. Verificación contra la constitución (post-implementación)
 
-Contra `specs/constitution.md` **1.3.0**. Se rehace con evidencias al cerrar la
-V5, como en la V4.
+Revisión de **T310** realizada el **2026-12-02** al término de la fase 33 de la V5.
+Se evalúan los nueve principios de `specs/constitution.md` (**versión 1.3.0**) con
+las evidencias reales obtenidas tras la implementación completa de la V5.
 
-| Principio | Estado previsto | Cómo se cumple |
+| Principio | Estado | Evidencias comprobadas |
 |---|---|---|
-| **I** · Aislamiento por usuario | Cumple | Las rutas nuevas filtran por el `sub` del token y buscan por `cod_publico` e `id_user`. El proceso programado cumple la ampliación 1.3.0: cada escritura toma la persona del propio dato y nunca cruza datos de dos personas. Lo prueban `aislamiento.spec.ts` y la prueba de dos personas del proceso |
-| **II** · Secretos fuera del repositorio | Cumple | La única variable nueva no es secreta y va a `.env.example` (D-48) |
-| **III** · Exactitud en los importes | Cumple, con una precisión escrita | Series, acumulados, repartos, «Resto» y porcentajes se calculan en SQL (D-46). El frontend convierte a número **solo para la geometría** de los gráficos; ningún importe que se muestra o se opera sale de esa conversión (D-44, revisión de D-24). CE-013 lo comprueba |
-| **IV** · Errores sin filtración | Cumple | `LIMITE_RECURRENTES` con la envoltura de siempre; el proceso registra con identificador de correlación y sin datos de personas |
-| **V** · Contrato compartido | Cumple | Tipos nuevos en `packages/shared` (§2.1); el contrato completo está en esta carpeta |
-| **VI** · Mobile-first | Cumple | Todo con vista móvil y de escritorio, comprobado a 360, 1024 y 1280 px. Los gráficos se usan con cursor, con dedo y con teclado (DP-102). El minigráfico y el ranking solo en escritorio son contenido, no acciones (RF-134) |
-| **VII** · Migraciones versionadas | Cumple | Migraciones 22 y 23, aplicables sobre base vacía y sobre la de desarrollo sin reset |
-| **VIII** · La especificación precede al código | Cumple | Cada pieza del §2 tiene su requisito (RF-200 a RF-218, RN-025 a RN-030) o su decisión (D-44 a D-48), y tendrá su tarea |
-| **IX** · Alcance registrado | Cumple | Lo aplazado está en `spec.md` §8 y en `pendientes-futuras-versiones.md` de esta carpeta, con lo que pasa a la V6 (DP-96) |
+| **I** · Aislamiento por usuario | Verificado | Toda ruta nueva (`/recurrentes`, `/analisis/balance`, `/analisis/grupos`) toma el usuario del `sub` del token verificado (`@Sujeto()`) y filtra por `id_user` y `cod_publico`, devolviendo `404` ante recursos ajenos. `apps/api/test/aislamiento.spec.ts` (**36 casos**) y `apps/api/test/analisis.spec.ts` (**27 casos**) verifican el aislamiento entre personas en recurrentes, análisis y categorías propias. En el proceso programado (ampliación 1.3.0), `generarPendientes` toma `id_user`, `cod_moneda` y `cod_categoria` del propio recurrente; `apps/api/test/recurrentes.spec.ts` (**40 casos**) prueba dos personas sin cruzarse y concurrencia sin duplicados (`SKIP LOCKED` y `ON CONFLICT DO NOTHING` sobre `uq_movimiento_generado`). |
+| **II** · Secretos fuera del repositorio | Verificado | `PROCESO_PROGRAMADO_ACTIVO` no es un secreto, tiene valor por defecto `true` en `env.ts` (`apps/api/test/env.spec.ts`, **37 casos**) y está documentada en `.env.example`. `.env` permanece ignorado por Git y no entra en el historial. |
+| **III** · Exactitud en los importes | Verificado | Series, acumulados, repartos, «Resto» y porcentajes se calculan en SQL (`AnalisisRepository`) y viajan como cadenas decimales; `importes.spec.ts` (**7 casos**) y `analisis.spec.ts` (CE-013, coherencia al céntimo entre balance y reparto con importes conflictivos en las 3 temporalidades) pasan completos. En el frontend, la conversión a `number` ocurre únicamente dentro de `GraficoComponent` (`conversor-geometria.ts`) para la geometría de ECharts; la etiqueta flotante, la leyenda y `TablaOcultaComponent` leen siempre la cadena de la API. |
+| **IV** · Errores sin filtración | Verificado | `ErrorFilter` devuelve `{ codigo, mensaje, idCorrelacion }` con identificador opaco y convierte `403` en `404`; `LIMITE_RECURRENTES` (`409`), `CATEGORIA_DESACTIVADA` (`409`) y `CATEGORIA_NO_VALIDA` (`400`) no revelan datos internos ni de otras personas. `ProcesoProgramadoService` (`proceso-programado.service.spec.ts`, **9 casos**) registra recuentos con identificador de correlación sin exponer datos personales. |
+| **V** · Contrato compartido | Verificado | `specs/005-gastos-V5/contracts/openapi.yaml` es el contrato completo vigente. Los tipos nuevos y modificados (`Recurrente`, `CrearRecurrente`, `ActualizarRecurrente`, `RespuestaBalanceAnalisis`, `RespuestaGruposAnalisis`, `generadoPorRecurrente`, `tieneRecurrentesEnRama`) viven en `packages/shared/src/` y los importan API y web sin duplicación. |
+| **VI** · Mobile-first | Medido en navegador real | Comprobado en Chrome real con `playwright-cli` (T305, CE-005) a **360, 1024, 1280 y 1920 px** (y `1024×600`): `scrollWidth === clientWidth` en todas las vistas, gráficos, temporalidades y tipos (tras envolver `TablaOcultaComponent` en `div.sr-only`), controles ≥ 44 × 44 px (`ChipComponent` ampliado a 46 px con `after:-inset-1.5`), minigráfico y ranking «Grupos con más gasto» visibles solo desde 1024 px, navegación por teclado con flechas en gráficos y `prefers-reduced-motion: reduce`. Ninguna acción depende de gestos táctiles exclusivos. |
+| **VII** · Migraciones versionadas | Verificado | Las migraciones 22 y 23 (`20261126000000_v5_recurrentes` y `20261126000001_v5_movimiento_recurrente`) solo añaden la tabla `f_recurrente`, las columnas anulables de `f_movimiento`, los índices parciales (`idx_recurrente_vivo`, `uq_movimiento_generado`) y el disparador de auditoría. `apps/api/test/esquema.spec.ts` (**41 casos**) verifica la aplicación reproducible de las 23 migraciones desde una base vacía. |
+| **VIII** · La especificación precede al código | Verificado | Todas las tareas de T270 a T311 enlazan con requisitos de `spec.md` (RF-200 a RF-218, RN-025 a RN-030) y decisiones (`DP-95` a `DP-113`, `D-44` a `D-48`). La paleta definitiva de grupos quedó aprobada el 2026-12-02 en `DESIGN.md` §3.3 y `DP-111` (T307), y los escenarios de aceptación de la V5 tienen correspondencia automatizada en T304 (CE-008). |
+| **IX** · Alcance fuera de versión registrado | Comprobado | Las exclusiones nuevas de la V5 están en `spec.md` §8 y el inventario de pendientes se actualiza en T311 retirando los seis puntos de la V5 (H-1 a H-6) y el ranking estático al pasar a `specs/006-gastos-V6/pendientes-futuras-versiones.md`. |
 
-**Excepción justificada:** ninguna.
+**Conclusión:** los nueve principios de la constitución 1.3.0 se cumplen tras la
+implementación de la V5. Pasan `pnpm lint`, `pnpm --filter api typecheck`,
+`pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs` (0 usos heredados),
+la suite completa de la API (**61 ficheros, 741 pruebas**) y la suite completa de la web
+(**64 ficheros, 883 pruebas**), junto con la auditoría final de diseño (T308) y el recorrido
+en la composición completa con `PROCESO_PROGRAMADO_ACTIVO=true` (T309).
+
+**Excepción justificada:** ninguna. **Limitación conocida documentada:** paleta de 14
+grupos aprobada con ΔE 5,5 en la pareja más justa para daltonismo, compensada por la
+leyenda nominal de `DESIGN.md` §8.6 y la tabla oculta (`DP-111`, T307).
 
 ---
 
