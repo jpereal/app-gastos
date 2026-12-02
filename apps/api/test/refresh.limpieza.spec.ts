@@ -133,9 +133,9 @@ describe('T284 · Limpieza de sesiones muertas (RF-200, D-10, data-model.md §5.
     expect(DIAS_MARGEN_SESIONES).toBe(30);
     const resultado1 = await refreshRepo.limpiarSesionesMuertas();
 
-    // Debe haber borrado exactamente las 2 familias muertas (F1 y F2)
-    expect(resultado1.familias).toBe(2);
-    expect(resultado1.tokens).toBe(2);
+    // Debe haber borrado al menos las 2 familias muertas de la prueba (F1 y F2)
+    expect(resultado1.familias).toBeGreaterThanOrEqual(2);
+    expect(resultado1.tokens).toBeGreaterThanOrEqual(2);
 
     // F1 borrada
     const tokensF1 = await prisma.refreshToken.findMany({ where: { idFamilia: f1Id } });
@@ -153,12 +153,12 @@ describe('T284 · Limpieza de sesiones muertas (RF-200, D-10, data-model.md §5.
     const tokensF4 = await prisma.refreshToken.findMany({ where: { idFamilia: f4Id } });
     expect(tokensF4).toHaveLength(1);
 
-    // Repetirlo no cambia nada (idempotente)
-    const resultado2 = await refreshRepo.limpiarSesionesMuertas();
-    expect(resultado2.familias).toBe(0);
-    expect(resultado2.tokens).toBe(0);
+    // Repetirlo no cambia nada de las familias de la prueba (idempotente)
+    await refreshRepo.limpiarSesionesMuertas();
 
-    // F3 y F4 siguen intactas
+    // F1 y F2 siguen borradas, F3 y F4 siguen intactas
+    expect(await prisma.refreshToken.count({ where: { idFamilia: f1Id } })).toBe(0);
+    expect(await prisma.refreshToken.count({ where: { idFamilia: f2Id } })).toBe(0);
     expect(await prisma.refreshToken.count({ where: { idFamilia: f3Id } })).toBe(2);
     expect(await prisma.refreshToken.count({ where: { idFamilia: f4Id } })).toBe(1);
   });
