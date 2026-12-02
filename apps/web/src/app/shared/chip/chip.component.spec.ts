@@ -1,7 +1,30 @@
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ChipComponent } from './chip.component';
+
+@Component({
+  standalone: true,
+  imports: [ChipComponent],
+  template: `
+    <div role="radiogroup" aria-label="Temporalidad">
+      @for (op of opciones; track op) {
+        <app-chip
+          rol="radio"
+          [seleccionado]="elegido() === op"
+          (pulsado)="elegido.set(op)"
+        >
+          {{ op }}
+        </app-chip>
+      }
+    </div>
+  `,
+})
+class RadioGroupHostComponent {
+  readonly opciones = ['Trimestral', 'Mensual', 'Diario'];
+  readonly elegido = signal('Mensual');
+}
 
 describe('ChipComponent (T236, DESIGN.md §8.11)', () => {
   let fixture: ComponentFixture<ChipComponent>;
@@ -96,5 +119,43 @@ describe('ChipComponent (T236, DESIGN.md §8.11)', () => {
     const button = element.querySelector('button')!;
     button.click();
     expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('en rol="radio" mantiene un solo punto de tabulación y navega con flechas dentro de radiogroup (M-24)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RadioGroupHostComponent],
+    }).compileComponents();
+
+    const hostFixture = TestBed.createComponent(RadioGroupHostComponent);
+    hostFixture.detectChanges();
+    await hostFixture.whenStable();
+
+    const hostEl = hostFixture.nativeElement as HTMLElement;
+    const radios = Array.from(hostEl.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    expect(radios).toHaveLength(3);
+
+    // Solo el seleccionado ('Mensual', índice 1) tiene tabindex="0"
+    expect(radios[0].getAttribute('tabindex')).toBe('-1');
+    expect(radios[1].getAttribute('tabindex')).toBe('0');
+    expect(radios[2].getAttribute('tabindex')).toBe('-1');
+
+    // ArrowRight pasa a 'Diario' (índice 2)
+    radios[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
+    hostFixture.detectChanges();
+    expect(hostFixture.componentInstance.elegido()).toBe('Diario');
+    expect(radios[1].getAttribute('tabindex')).toBe('-1');
+    expect(radios[2].getAttribute('tabindex')).toBe('0');
+
+    // ArrowRight en el último vuelve al primero ('Trimestral', índice 0)
+    radios[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
+    hostFixture.detectChanges();
+    expect(hostFixture.componentInstance.elegido()).toBe('Trimestral');
+    expect(radios[0].getAttribute('tabindex')).toBe('0');
+
+    // ArrowLeft en el primero vuelve al último ('Diario', índice 2)
+    radios[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', cancelable: true }));
+    hostFixture.detectChanges();
+    expect(hostFixture.componentInstance.elegido()).toBe('Diario');
+    expect(radios[2].getAttribute('tabindex')).toBe('0');
   });
 });

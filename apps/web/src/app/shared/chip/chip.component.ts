@@ -18,12 +18,14 @@ export type TipoChip = 'gasto' | 'ingreso' | null;
     <button
       type="button"
       [attr.role]="rol() === 'radio' ? 'radio' : null"
+      [attr.tabindex]="rol() === 'radio' ? (seleccionado() ? 0 : -1) : null"
       [disabled]="deshabilitado()"
       [attr.aria-pressed]="rol() === 'button' ? seleccionado() : null"
       [attr.aria-checked]="rol() === 'radio' ? seleccionado() : null"
       [attr.aria-label]="ariaLabel()"
       [class]="clases()"
       (click)="alPulsar()"
+      (keydown)="alPulsarTecla($event)"
     >
       @if (tipo() === 'ingreso') {
         <app-icono
@@ -73,5 +75,40 @@ export class ChipComponent {
     if (!this.deshabilitado()) {
       this.pulsado.emit(!this.seleccionado());
     }
+  }
+
+  protected alPulsarTecla(event: KeyboardEvent): void {
+    if (this.rol() !== 'radio' || this.deshabilitado()) {
+      return;
+    }
+
+    let delta = 0;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      delta = 1;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      delta = -1;
+    } else {
+      return;
+    }
+
+    const botonActual = event.currentTarget as HTMLElement | null;
+    const grupo = botonActual?.closest('[role="radiogroup"]');
+    if (!grupo || !botonActual) {
+      return;
+    }
+
+    const radios = Array.from(
+      grupo.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)'),
+    );
+    const indice = radios.indexOf(botonActual as HTMLButtonElement);
+    if (indice === -1 || radios.length <= 1) {
+      return;
+    }
+
+    event.preventDefault();
+    const siguienteIndice = (indice + delta + radios.length) % radios.length;
+    const siguiente = radios[siguienteIndice];
+    siguiente.focus();
+    siguiente.click();
   }
 }
