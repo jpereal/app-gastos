@@ -273,15 +273,15 @@ export function obtenerTituloFlotanteBalance(
           <!-- Estado con datos o sin datos (§8.6) -->
           @if (tieneDatosGrupos()) {
             <!-- Área de gráfico circular y leyenda: apilados en móvil, lado a lado en escritorio -->
-            <div class="flex-1 flex flex-col min-h-60 w-full relative">
+            <div class="flex-1 flex flex-col min-h-60 lg:min-h-0 w-full relative">
               @defer (on viewport) {
                 <div
-                  class="flex-1 flex flex-col lg:flex-row lg:items-center lg:gap-8 w-full"
+                  class="flex-1 flex flex-col lg:flex-row lg:items-center lg:gap-4 w-full min-h-0"
                   data-testid="contenedor-datos-grupos"
                 >
-                  <!-- Gráfico circular (200px en móvil, 240px en escritorio) -->
+                  <!-- Gráfico circular (200 px móvil, 160 px en 1024–1279 px, 240 px desde 1280 px) -->
                   <div
-                    class="w-[200px] h-[200px] lg:w-[240px] lg:h-[240px] shrink-0 mx-auto lg:mx-0 relative flex items-center justify-center"
+                    class="w-50 h-50 lg:w-40 lg:h-40 xl:w-60 xl:h-60 shrink-0 mx-auto lg:mx-0 relative flex items-center justify-center"
                     data-testid="contenedor-grafico-grupos"
                   >
                     <app-grafico
@@ -293,32 +293,36 @@ export function obtenerTituloFlotanteBalance(
 
                   <!-- Leyenda: una fila por sector (§8.6, §11.3) -->
                   <div
-                    class="flex-1 flex flex-col gap-2.5 w-full mt-4 lg:mt-0 min-w-0"
+                    class="flex-1 flex flex-col gap-2.5 w-full mt-4 lg:mt-0 min-w-0 lg:max-h-full lg:overflow-y-auto"
                     data-testid="leyenda-grupos"
                   >
                     @for (sector of sectoresReparto(); track sector.codCategoria) {
                       <div
-                        class="flex items-center gap-2 w-full text-left"
+                        class="flex items-center lg:items-start gap-2 w-full text-left"
                         [attr.data-testid]="'fila-leyenda-' + (sector.codCategoria === -1 ? 'resto' : sector.codCategoria)"
                       >
                         <!-- Muestra de 12 px (radio 3 px) -->
                         <span
-                          class="w-3 h-3 rounded-[3px] shrink-0"
+                          class="w-3 h-3 rounded-[3px] shrink-0 lg:mt-1"
                           [style.background-color]="sector.color"
                           aria-hidden="true"
                         ></span>
-                        <!-- Nombre en body-sm y tinta recortado en una línea -->
-                        <span class="text-body-sm text-tinta truncate flex-1 min-w-0 font-normal">
-                          {{ sector.nombre }}
-                        </span>
-                        <!-- Porcentaje en body-sm y texto-2 alineado a la derecha -->
-                        <span class="text-body-sm text-texto-2 text-right tabular-nums shrink-0 ml-2 font-normal">
-                          {{ formatearPorcentajeVista(sector.porcentaje) }}
-                        </span>
-                        <!-- Importe en numeric-md y tinta -->
-                        <span class="text-numeric-md text-tinta tabular-nums font-semibold shrink-0 ml-3">
-                          {{ formatearImporteVista(sector.importe) }}
-                        </span>
+                        <!-- 1 línea en móvil (porcentaje e importe a la derecha); 2 líneas en escritorio -->
+                        <div class="flex-1 min-w-0 flex items-center gap-2 lg:flex-col lg:items-start lg:gap-0.5">
+                          <!-- Nombre en body-sm y tinta recortado en una línea -->
+                          <span class="text-body-sm text-tinta truncate flex-1 min-w-0 lg:flex-none lg:w-full font-normal">
+                            {{ sector.nombre }}
+                          </span>
+                          <!-- Porcentaje e importe: nunca se recortan -->
+                          <div class="flex items-center gap-3 shrink-0 lg:gap-2">
+                            <span class="text-body-sm text-texto-2 tabular-nums shrink-0 font-normal">
+                              {{ formatearPorcentajeVista(sector.porcentaje) }}
+                            </span>
+                            <span class="text-numeric-md text-tinta tabular-nums font-semibold shrink-0 whitespace-nowrap">
+                              {{ formatearImporteVista(sector.importe) }}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     }
                   </div>

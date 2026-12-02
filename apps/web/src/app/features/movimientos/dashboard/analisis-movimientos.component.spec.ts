@@ -459,6 +459,23 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(filaResto?.textContent).toContain('20,00');
     });
 
+    it('adapta diámetro del gráfico (200/160/240 px) y leyenda en dos líneas con desplazamiento interno en escritorio (DESIGN.md §8.6)', () => {
+      const contenedorDatos = element.querySelector('[data-testid="contenedor-datos-grupos"]');
+      expect(contenedorDatos?.className).toContain('lg:gap-4');
+
+      const contenedorGrafico = element.querySelector('[data-testid="contenedor-grafico-grupos"]');
+      expect(contenedorGrafico?.className).toContain('w-50');
+      expect(contenedorGrafico?.className).toContain('lg:w-40');
+      expect(contenedorGrafico?.className).toContain('xl:w-60');
+
+      const leyenda = element.querySelector('[data-testid="leyenda-grupos"]');
+      expect(leyenda?.className).toContain('lg:max-h-full');
+      expect(leyenda?.className).toContain('lg:overflow-y-auto');
+
+      const filaHogar = element.querySelector('[data-testid="fila-leyenda-1"]');
+      expect(filaHogar?.querySelector('.lg\\:flex-col')).not.toBeNull();
+    });
+
     it('la tabla oculta accesible incluye TODOS los grupos (RF-205), no solo los 6 principales', () => {
       const filasTabla = component.filasTablaGrupos();
       // REPARTO_MOCK tiene 7 grupos en su array grupos
