@@ -140,7 +140,7 @@ export class RecurrenteFormularioComponent
     }),
     dscRecurrente: this.fb.control<string>('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100)],
+      validators: [Validators.required, Validators.maxLength(120)],
     }),
     codCategoria: this.fb.control<number | null>(null, {
       validators: [Validators.required],

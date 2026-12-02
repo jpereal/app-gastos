@@ -274,4 +274,24 @@ describe('RecurrenteFormularioComponent (T300)', () => {
     expect(spyNav).toHaveBeenCalledWith(['/recurrentes']);
     expect(TestBed.inject(RecurrentesStore).recurrentes()).toHaveLength(1);
   });
+
+  it('admite una descripción de hasta 120 caracteres según el contrato (H-01, RF-209)', async () => {
+    configurarModulo();
+    const fixture = TestBed.createComponent(RecurrenteFormularioComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const comp = fixture.componentInstance;
+    const descripcion120 = 'A'.repeat(120);
+    comp.form.patchValue({
+      dscRecurrente: descripcion120,
+    });
+    expect(comp.form.controls.dscRecurrente.valid).toBe(true);
+
+    comp.form.patchValue({
+      dscRecurrente: 'A'.repeat(121),
+    });
+    expect(comp.form.controls.dscRecurrente.valid).toBe(false);
+    expect(comp.form.controls.dscRecurrente.hasError('maxlength')).toBe(true);
+  });
 });
