@@ -349,7 +349,7 @@ export function obtenerTituloFlotanteBalance(
               data-testid="estado-sin-datos-grupos"
             >
               <app-icono
-                nombre="chart-pie-slice"
+                nombre="reparto-sin-datos"
                 clase="w-[30px] h-[30px] text-borde mb-3"
               />
               <p class="text-body-sm text-texto-2 max-w-sm">

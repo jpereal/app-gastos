@@ -406,22 +406,12 @@ export function obtenerIcono(codIcono?: number | null): IconoCategoria {
 export const obtenerIconoCategoria = obtenerIcono;
 
 /**
- * Iconos Phosphor regular incorporados en la V5 (DESIGN.md §12.2, T292, D-37).
- * Asociados a sus respectivos nombres técnicos Phosphor.
- */
-export const ICONOS_V5_PHOSPHOR: Readonly<Record<string, IconoInterfaz>> = {
-  'arrows-clockwise': ICONOS_INTERFAZ['recurrente'],
-  pause: ICONOS_INTERFAZ['pausar'],
-  play: ICONOS_INTERFAZ['reanudar'],
-  'chart-pie-slice': ICONOS_INTERFAZ['reparto-sin-datos'],
-};
-
-/**
- * Obtiene un icono de interfaz por su clave canónica en castellano o nombre Phosphor de la V5 (DESIGN.md §12.2).
- * Retorna null si la clave no existe en ICONOS_INTERFAZ ni en los iconos Phosphor de la V5.
+ * Obtiene un icono de interfaz por su clave canónica en castellano (DESIGN.md §12.2).
+ * No admite alias en inglés (M-01, M-33, M-18).
+ * Retorna null si la clave no existe en ICONOS_INTERFAZ.
  */
 export function obtenerIconoInterfaz(nombre: string): IconoInterfaz | null {
-  return ICONOS_INTERFAZ[nombre] ?? ICONOS_V5_PHOSPHOR[nombre] ?? null;
+  return ICONOS_INTERFAZ[nombre] ?? null;
 }
 
 /**

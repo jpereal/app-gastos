@@ -507,7 +507,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(component.captionTablaGrupos()).toBe('Ingresos por grupo de los últimos 12 meses');
     });
 
-    it('muestra el estado sin datos con icono chart-pie-slice y texto de §11.3 cuando no hay movimientos en la ventana', () => {
+    it('muestra el estado sin datos con icono reparto-sin-datos y texto de §11.3 cuando no hay movimientos en la ventana', () => {
       mockReparto.set({
         codMoneda: 'EUR',
         tipoMovimiento: 'gasto',
@@ -522,7 +522,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(estadoVacio).not.toBeNull();
       expect(estadoVacio?.textContent).toContain('No hay gastos en este periodo.');
 
-      const icono = estadoVacio?.querySelector('app-icono[nombre="chart-pie-slice"]');
+      const icono = estadoVacio?.querySelector('app-icono[nombre="reparto-sin-datos"]');
       expect(icono).not.toBeNull();
 
       // Los chips siguen activos
