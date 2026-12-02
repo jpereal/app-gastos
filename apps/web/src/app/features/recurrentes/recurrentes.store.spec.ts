@@ -149,4 +149,57 @@ describe('RecurrentesStore (T298)', () => {
     expect(store.recurrentes()).toEqual([]);
     expect(store.cargado()).toBe(false);
   });
+
+  it('si falla la recarga tras crear, no propaga el error y actualiza la lista local (M-29)', async () => {
+    const promesa = store.crear({
+      tipoMovimiento: 'gasto',
+      dscRecurrente: 'Alquiler',
+      valueRecurrente: '850.00',
+      codCategoria: 101,
+      periodicidad: 'mensual',
+      fechaInicio: '2026-01-01',
+      fechaFin: null,
+    });
+
+    const reqPost = httpMock.expectOne((r) => r.method === 'POST' && r.url.endsWith('/recurrentes'));
+    reqPost.flush(RECURRENTE_GASTO);
+
+    await Promise.resolve();
+    const reqGet = httpMock.expectOne((r) => r.method === 'GET' && r.url.endsWith('/recurrentes'));
+    reqGet.error(new ProgressEvent('Network error'));
+
+    const creado = await promesa;
+    expect(creado).toEqual(RECURRENTE_GASTO);
+    expect(store.error()).toBeNull();
+    expect(store.recurrentes()).toEqual([RECURRENTE_GASTO]);
+  });
+
+  it('si falla la recarga tras actualizar, no propaga el error y actualiza la lista local (M-29)', async () => {
+    const promesaCarga = store.cargar();
+    httpMock
+      .expectOne((r) => r.method === 'GET' && r.url.endsWith('/recurrentes'))
+      .flush([RECURRENTE_GASTO]);
+    await promesaCarga;
+
+    const actualizadoMock: Recurrente = { ...RECURRENTE_GASTO, dscRecurrente: 'Alquiler piso' };
+    const promesa = store.actualizar(RECURRENTE_GASTO.codPublico, {
+      dscRecurrente: 'Alquiler piso',
+    });
+
+    const reqPatch = httpMock.expectOne(
+      (r) =>
+        r.method === 'PATCH' &&
+        r.url.endsWith(`/recurrentes/${RECURRENTE_GASTO.codPublico}`),
+    );
+    reqPatch.flush(actualizadoMock);
+
+    await Promise.resolve();
+    const reqGet = httpMock.expectOne((r) => r.method === 'GET' && r.url.endsWith('/recurrentes'));
+    reqGet.error(new ProgressEvent('Network error'));
+
+    const actualizado = await promesa;
+    expect(actualizado).toEqual(actualizadoMock);
+    expect(store.error()).toBeNull();
+    expect(store.recurrentes()).toEqual([actualizadoMock]);
+  });
 });

@@ -107,6 +107,15 @@ export class RecurrentesStore {
     return this.recurrentesInterno().find((r) => r.codPublico === codPublico);
   }
 
+  private async recargarTrasEscritura(actualizarLocal: () => void): Promise<void> {
+    try {
+      await this.cargar();
+    } catch {
+      this.errorInterno.set(null);
+      actualizarLocal();
+    }
+  }
+
   /**
    * Crea un nuevo recurrente desde «Mis recurrentes» y recarga la lista para respetar el orden del servidor.
    */
@@ -114,7 +123,9 @@ export class RecurrentesStore {
     const creado = await firstValueFrom(
       this.http.post<Recurrente>(`${this.baseUrl}/recurrentes`, entrada),
     );
-    await this.cargar();
+    await this.recargarTrasEscritura(() => {
+      this.recurrentesInterno.update((lista) => [...lista, creado]);
+    });
     return creado;
   }
 
@@ -131,7 +142,11 @@ export class RecurrentesStore {
         datos,
       ),
     );
-    await this.cargar();
+    await this.recargarTrasEscritura(() => {
+      this.recurrentesInterno.update((lista) =>
+        lista.map((r) => (r.codPublico === codPublico ? actualizado : r)),
+      );
+    });
     return actualizado;
   }
 
