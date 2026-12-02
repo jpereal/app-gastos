@@ -55,6 +55,41 @@ export interface SectorReparto {
  */
 export type TipoGraficoAnalisis = 'balance' | 'grupos';
 
+type PeriodoBalanceParseado =
+  | { agrupar: 'trimestre'; anio: string; trimestre: string }
+  | { agrupar: 'mes'; anio: string; mesNum: number }
+  | { agrupar: 'dia'; anio: string; mesNum: number; diaNum: number };
+
+function parsearPeriodoBalance(
+  periodo: string,
+  agrupar: Agrupacion,
+): PeriodoBalanceParseado {
+  if (agrupar === 'trimestre') {
+    const match = /^(\d{4})-(T[1-4])$/.exec(periodo);
+    if (!match) {
+      throw new Error(`Periodo trimestral no válido: ${periodo}`);
+    }
+    return { agrupar, anio: match[1], trimestre: match[2] };
+  }
+
+  if (agrupar === 'mes') {
+    const match = /^(\d{4})-(\d{2})$/.exec(periodo);
+    const mesNum = match ? Number(match[2]) : NaN;
+    if (!match || mesNum < 1 || mesNum > 12) {
+      throw new Error(`Periodo mensual no válido: ${periodo}`);
+    }
+    return { agrupar, anio: match[1], mesNum };
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(periodo);
+  const mesNum = match ? Number(match[2]) : NaN;
+  const diaNum = match ? Number(match[3]) : NaN;
+  if (!match || mesNum < 1 || mesNum > 12 || diaNum < 1 || diaNum > 31) {
+    throw new Error(`Periodo diario no válido: ${periodo}`);
+  }
+  return { agrupar, anio: match[1], mesNum, diaNum };
+}
+
 /**
  * Formatea la etiqueta visible en el eje horizontal según DESIGN.md §8.6.
  * - Trimestral: «T1 2026», en los seis.
@@ -67,36 +102,28 @@ export function formatearEtiquetaXBalance(
   total: number,
   agrupar: Agrupacion,
 ): string {
-  if (agrupar === 'trimestre') {
-    const partes = periodo.periodo.split('-');
-    const anio = partes[0] || '2026';
-    const tStr = partes[1] || 'T1';
-    return `${tStr} ${anio}`;
+  const parsed = parsearPeriodoBalance(periodo.periodo, agrupar);
+
+  if (parsed.agrupar === 'trimestre') {
+    return `${parsed.trimestre} ${parsed.anio}`;
   }
 
-  if (agrupar === 'mes') {
-    const partes = periodo.periodo.split('-');
-    const anio = partes[0] || '2026';
-    const mesNum = parseInt(partes[1] || '1', 10);
-    const mesAbrev = MESES_ABREVIADOS[mesNum - 1] || '';
-    if (index === 0 || mesNum === 1) {
-      return `${mesAbrev}\n${anio}`;
+  if (parsed.agrupar === 'mes') {
+    const mesAbrev = MESES_ABREVIADOS[parsed.mesNum - 1];
+    if (index === 0 || parsed.mesNum === 1) {
+      return `${mesAbrev}\n${parsed.anio}`;
     }
     return mesAbrev;
   }
 
-  // agrupar === 'dia'
-  const partes = periodo.periodo.split('-');
-  const diaNum = parseInt(partes[2] || '1', 10);
-  const mesNum = parseInt(partes[1] || '1', 10);
-  const mesAbrev = MESES_ABREVIADOS[mesNum - 1] || '';
+  const mesAbrev = MESES_ABREVIADOS[parsed.mesNum - 1];
   const diasDesdeFin = total - 1 - index;
 
-  if (index === 0 || diaNum === 1) {
-    return `${diaNum}\n${mesAbrev}`;
+  if (index === 0 || parsed.diaNum === 1) {
+    return `${parsed.diaNum}\n${mesAbrev}`;
   }
   if (diasDesdeFin % 7 === 0) {
-    return `${diaNum}`;
+    return `${parsed.diaNum}`;
   }
   return '';
 }
@@ -109,29 +136,21 @@ export function obtenerTituloFlotanteBalance(
   periodo: PeriodoBalance,
   agrupar: Agrupacion,
 ): string {
-  if (agrupar === 'trimestre') {
-    const partes = periodo.periodo.split('-');
-    const anio = partes[0] || '2026';
-    const tStr = partes[1] || 'T1';
-    return `${tStr} ${anio}`;
+  const parsed = parsearPeriodoBalance(periodo.periodo, agrupar);
+
+  if (parsed.agrupar === 'trimestre') {
+    return `${parsed.trimestre} ${parsed.anio}`;
   }
 
-  if (agrupar === 'mes') {
-    const partes = periodo.periodo.split('-');
-    const anio = partes[0] || '2026';
-    const mesNum = parseInt(partes[1] || '1', 10);
+  if (parsed.agrupar === 'mes') {
     const nombreMes = obtenerNombreMes(
-      `${anio}-${String(mesNum).padStart(2, '0')}-01`,
+      `${parsed.anio}-${String(parsed.mesNum).padStart(2, '0')}-01`,
     );
-    return `${nombreMes} ${anio}`;
+    return `${nombreMes} ${parsed.anio}`;
   }
 
-  const partes = periodo.periodo.split('-');
-  const anio = partes[0] || '2026';
-  const mesNum = parseInt(partes[1] || '1', 10);
-  const diaNum = parseInt(partes[2] || '1', 10);
-  const mesAbrev = MESES_ABREVIADOS[mesNum - 1] || '';
-  return `${diaNum} ${mesAbrev} ${anio}`;
+  const mesAbrev = MESES_ABREVIADOS[parsed.mesNum - 1];
+  return `${parsed.diaNum} ${mesAbrev} ${parsed.anio}`;
 }
 
 /**

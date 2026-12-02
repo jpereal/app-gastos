@@ -38,10 +38,14 @@ export function calcularVentanaAnalisis(
   temporalidad: TemporalidadAnalisis,
   diaDispositivo: string = obtenerFechaHoy(),
 ): VentanaAnalisis {
+  const fechaObj = isoAFechaLocal(diaDispositivo);
+  if (!fechaObj) {
+    throw new Error(`Fecha de dispositivo no válida: ${diaDispositivo}`);
+  }
+
   const hasta = diaDispositivo;
-  const partes = diaDispositivo.split('-');
-  const anio = parseInt(partes[0] || '2026', 10);
-  const mes = parseInt(partes[1] || '1', 10); // 1 a 12
+  const anio = fechaObj.getFullYear();
+  const mes = fechaObj.getMonth() + 1; // 1 a 12
 
   if (temporalidad === 'trimestral' || temporalidad === 'trimestre') {
     const trimestreActual = Math.floor((mes - 1) / 3) + 1; // 1, 2, 3 o 4
@@ -77,7 +81,6 @@ export function calcularVentanaAnalisis(
   }
 
   // Diaria (los últimos 30 días = hoy - 29 días)
-  const fechaObj = isoAFechaLocal(diaDispositivo) ?? new Date();
   fechaObj.setDate(fechaObj.getDate() - 29);
   const desde = fechaLocalAIso(fechaObj);
 

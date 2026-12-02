@@ -64,16 +64,23 @@ export function obtenerFechaHoy(fecha: Date = new Date()): string {
  * Obtiene el nombre del mes capitalizado en castellano a partir de una fecha ISO 'YYYY-MM-DD' o actual (DESIGN.md §12.5).
  */
 export function obtenerNombreMes(fechaIso: string = obtenerFechaHoy()): string {
-  const partes = fechaIso.split('-');
-  const mesIndex = parseInt(partes[1] || '1', 10) - 1;
-  return NOMBRES_MESES[mesIndex] ?? 'Enero';
+  const match = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(fechaIso);
+  const mesNum = match ? Number(match[2]) : NaN;
+  if (!match || mesNum < 1 || mesNum > 12) {
+    throw new Error(`Fecha no válida para obtener el mes: ${fechaIso}`);
+  }
+  return NOMBRES_MESES[mesNum - 1];
 }
 
 /**
  * Obtiene el año como cadena a partir de una fecha ISO 'YYYY-MM-DD' o actual (DESIGN.md §12.5).
  */
 export function obtenerAnio(fechaIso: string = obtenerFechaHoy()): string {
-  return fechaIso.split('-')[0] || '2026';
+  const match = /^(\d{4})(?:-\d{2}-\d{2})?$/.exec(fechaIso);
+  if (!match) {
+    throw new Error(`Fecha no válida para obtener el año: ${fechaIso}`);
+  }
+  return match[1];
 }
 
 /**

@@ -18,7 +18,7 @@ import type {
 } from '@gastos/shared';
 
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
-import { obtenerFechaHoy } from '../../shared/fechas';
+import { isoAFechaLocal, obtenerAnio, obtenerFechaHoy } from '../../shared/fechas';
 import {
   calcularVentanaAnalisis,
   type Temporalidad,
@@ -223,6 +223,13 @@ export class AnalisisStore implements OnDestroy {
     }
   }
 
+  private extraerAnioValido(diaDispositivo: string): string {
+    if (!isoAFechaLocal(diaDispositivo)) {
+      throw new Error(`Fecha de dispositivo no válida: ${diaDispositivo}`);
+    }
+    return obtenerAnio(diaDispositivo);
+  }
+
   /**
    * Carga los datos acumulados del año para el minigráfico en escritorio (RF-206).
    */
@@ -231,7 +238,7 @@ export class AnalisisStore implements OnDestroy {
     this.cargandoMinigraficoInterno.set(true);
     this.errorMinigraficoInterno.set(null);
 
-    const anio = diaDispositivo.split('-')[0] || '2026';
+    const anio = this.extraerAnioValido(diaDispositivo);
     const desde = `${anio}-01-01`;
     const params = new HttpParams()
       .set('desde', desde)
@@ -264,7 +271,7 @@ export class AnalisisStore implements OnDestroy {
     this.cargandoRankingInterno.set(true);
     this.errorRankingInterno.set(null);
 
-    const anio = diaDispositivo.split('-')[0] || '2026';
+    const anio = this.extraerAnioValido(diaDispositivo);
     const desde = `${anio}-01-01`;
     const params = new HttpParams()
       .set('tipo', 'gasto')

@@ -316,6 +316,14 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       expect(store.errorBalance()).toBe('No se ha podido cargar el balance de movimientos.');
       expect(store.error()).toBe('No se ha podido cargar el balance de movimientos.');
     });
+
+    it('rechaza fechas inválidas sin inventar el año 2026 en minigráfico ni ranking (M-22, M-25)', async () => {
+      await expect(store.cargarMinigrafico('')).rejects.toThrow();
+      await expect(store.cargarMinigrafico('invalida')).rejects.toThrow();
+      await expect(store.cargarRanking('')).rejects.toThrow();
+      await expect(store.cargarRanking('2026-02-30')).rejects.toThrow();
+      httpMock.expectNone(() => true);
+    });
   });
 
   describe('Control de concurrencia y descarte de respuestas obsoletas (EM-031)', () => {

@@ -26,6 +26,13 @@ describe('fechas (EM-033, DESIGN.md §12.5)', () => {
     expect(obtenerAnio('2027-03-01')).toBe('2027');
   });
 
+  it('falla sin inventar año ni mes por defecto cuando la fecha es inválida (M-22)', () => {
+    expect(() => obtenerAnio('')).toThrow();
+    expect(() => obtenerAnio('invalida')).toThrow();
+    expect(() => obtenerNombreMes('')).toThrow();
+    expect(() => obtenerNombreMes('2026-13-01')).toThrow();
+  });
+
   describe('formatearCabeceraDia (T150, RF-068, D-28)', () => {
     it('formatea 2026-10-24 como "24 oct 2026" (criterio T150)', () => {
       expect(formatearCabeceraDia('2026-10-24')).toBe('24 oct 2026');

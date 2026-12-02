@@ -248,4 +248,12 @@ describe('ventanas-analisis (T290, RN-026, D-46)', () => {
       );
     });
   });
+
+  describe('Validación de fecha de entrada (M-22)', () => {
+    it('falla sin inventar año ni mes por defecto ante una fecha inválida', () => {
+      expect(() => calcularVentanaAnalisis('mensual', '')).toThrow();
+      expect(() => calcularVentanaAnalisis('trimestral', 'invalida')).toThrow();
+      expect(() => calcularVentanaAnalisis('diaria', '2026-02-30')).toThrow();
+    });
+  });
 });

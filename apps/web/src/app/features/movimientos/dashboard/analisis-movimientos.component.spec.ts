@@ -350,6 +350,15 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
         ),
       ).toBe('24 nov 2026');
     });
+
+    it('falla sin inventar año ni mes por defecto ante un periodo mal formado (M-22)', () => {
+      const invalido = { periodo: '', inicio: '', ingresos: '0', gastos: '0' };
+      expect(() => formatearEtiquetaXBalance(invalido, 0, 6, 'trimestre')).toThrow();
+      expect(() => formatearEtiquetaXBalance(invalido, 0, 12, 'mes')).toThrow();
+      expect(() => obtenerTituloFlotanteBalance(invalido, 'trimestre')).toThrow();
+      expect(() => obtenerTituloFlotanteBalance(invalido, 'mes')).toThrow();
+      expect(() => obtenerTituloFlotanteBalance(invalido, 'dia')).toThrow();
+    });
   });
 
   describe('«Análisis por grupo» (T295, RF-202, RF-203, RF-204, RF-205, DESIGN.md §8.6, §11.3)', () => {
