@@ -6,12 +6,12 @@ export interface ParametrosRecurrenteFechas {
   fechaFin?: string | null;
 }
 
-export function esBisiesto(year: number): boolean {
-  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+export function esBisiesto(anio: number): boolean {
+  return (anio % 4 === 0 && anio % 100 !== 0) || (anio % 400 === 0);
 }
 
-export function diasEnMes(year: number, month: number): number {
-  switch (month) {
+export function diasEnMes(anio: number, mes: number): number {
+  switch (mes) {
     case 1:
     case 3:
     case 5:
@@ -26,51 +26,51 @@ export function diasEnMes(year: number, month: number): number {
     case 11:
       return 30;
     case 2:
-      return esBisiesto(year) ? 29 : 28;
+      return esBisiesto(anio) ? 29 : 28;
     default:
-      throw new Error(`Mes inválido: ${month}`);
+      throw new Error(`Mes inválido: ${mes}`);
   }
 }
 
-function parsearFecha(fechaIso: string): { year: number; month: number; day: number } {
+function parsearFecha(fechaIso: string): { anio: number; mes: number; dia: number } {
   const partes = fechaIso.split('-');
   return {
-    year: parseInt(partes[0], 10),
-    month: parseInt(partes[1], 10),
-    day: parseInt(partes[2], 10),
+    anio: parseInt(partes[0], 10),
+    mes: parseInt(partes[1], 10),
+    dia: parseInt(partes[2], 10),
   };
 }
 
-function formatearFecha(year: number, month: number, day: number): string {
-  const y = String(year).padStart(4, '0');
-  const m = String(month).padStart(2, '0');
-  const d = String(day).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function formatearFecha(anio: number, mes: number, dia: number): string {
+  const a = String(anio).padStart(4, '0');
+  const m = String(mes).padStart(2, '0');
+  const d = String(dia).padStart(2, '0');
+  return `${a}-${m}-${d}`;
 }
 
 function diasAbsolutos(fechaIso: string): number {
-  const { year, month, day } = parsearFecha(fechaIso);
-  const y = year - 1;
-  let dias = y * 365 + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400);
-  for (let m = 1; m < month; m++) {
-    dias += diasEnMes(year, m);
+  const { anio, mes, dia } = parsearFecha(fechaIso);
+  const a = anio - 1;
+  let dias = a * 365 + Math.floor(a / 4) - Math.floor(a / 100) + Math.floor(a / 400);
+  for (let m = 1; m < mes; m++) {
+    dias += diasEnMes(anio, m);
   }
-  dias += day;
+  dias += dia;
   return dias;
 }
 
 function avanzarDias(fechaIso: string, diasASumar: number): string {
-  let { year, month, day } = parsearFecha(fechaIso);
-  day += diasASumar;
-  while (day > diasEnMes(year, month)) {
-    day -= diasEnMes(year, month);
-    month++;
-    if (month > 12) {
-      month = 1;
-      year++;
+  let { anio, mes, dia } = parsearFecha(fechaIso);
+  dia += diasASumar;
+  while (dia > diasEnMes(anio, mes)) {
+    dia -= diasEnMes(anio, mes);
+    mes++;
+    if (mes > 12) {
+      mes = 1;
+      anio++;
     }
   }
-  return formatearFecha(year, month, day);
+  return formatearFecha(anio, mes, dia);
 }
 
 /**
@@ -102,25 +102,25 @@ export function fechasQueTocan(
   const fechas: string[] = [];
 
   if (periodicidad === 'mensual') {
-    const { day: diaObjetivo } = parsearFecha(fechaInicio);
+    const { dia: diaObjetivo } = parsearFecha(fechaInicio);
 
-    let currentYear: number;
-    let currentMonth: number;
+    let anioActual: number;
+    let mesActual: number;
 
     if (desdeExclusive > fechaInicio) {
-      const parsedDesde = parsearFecha(desdeExclusive);
-      currentYear = parsedDesde.year;
-      currentMonth = parsedDesde.month;
+      const desdeParseado = parsearFecha(desdeExclusive);
+      anioActual = desdeParseado.anio;
+      mesActual = desdeParseado.mes;
     } else {
-      const parsedInicio = parsearFecha(fechaInicio);
-      currentYear = parsedInicio.year;
-      currentMonth = parsedInicio.month;
+      const inicioParseado = parsearFecha(fechaInicio);
+      anioActual = inicioParseado.anio;
+      mesActual = inicioParseado.mes;
     }
 
     while (true) {
-      const maxDias = diasEnMes(currentYear, currentMonth);
+      const maxDias = diasEnMes(anioActual, mesActual);
       const diaEfectivo = Math.min(diaObjetivo, maxDias);
-      const candidata = formatearFecha(currentYear, currentMonth, diaEfectivo);
+      const candidata = formatearFecha(anioActual, mesActual, diaEfectivo);
 
       if (candidata > hastaInclusive) {
         break;
@@ -133,10 +133,10 @@ export function fechasQueTocan(
         fechas.push(candidata);
       }
 
-      currentMonth++;
-      if (currentMonth > 12) {
-        currentMonth = 1;
-        currentYear++;
+      mesActual++;
+      if (mesActual > 12) {
+        mesActual = 1;
+        anioActual++;
       }
     }
   } else if (periodicidad === 'semanal') {
