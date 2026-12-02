@@ -65,6 +65,7 @@ import {
   host: {
     class: 'block w-full h-full',
     '[attr.aria-hidden]': 'conFoco() ? null : "true"',
+    '(window:resize)': 'alRedimensionar()',
   },
 })
 export class GraficoComponent {
@@ -118,6 +119,7 @@ export class GraficoComponent {
 
       baseTooltip = {
         renderMode: 'html' as const,
+        confine: true,
         className: 'grafico-tooltip',
         backgroundColor: this.tokens.tarjeta || undefined,
         borderColor: this.tokens.divisor || undefined,
@@ -235,6 +237,10 @@ export class GraficoComponent {
   }
 
   alPerderFoco(): void {
+    this.limpiarSeleccion();
+  }
+
+  alRedimensionar(): void {
     this.limpiarSeleccion();
   }
 

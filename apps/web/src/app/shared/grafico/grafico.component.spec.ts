@@ -325,6 +325,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
 
       expect(tooltip).toBeDefined();
       expect(tooltip['renderMode']).toBe('html');
+      expect(tooltip['confine']).toBe(true);
       expect(tooltip['className']).toBe('grafico-tooltip');
       expect(tooltip['padding']).toEqual([8, 10]);
       expect(typeof tooltip['formatter']).toBe('function');
@@ -442,6 +443,18 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       mockEcharts.dispatchAction.mockClear();
 
       graficoCmp.alPerderFoco();
+
+      expect(graficoCmp.indiceActual()).toBeNull();
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'downplay' });
+      expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'hideTip' });
+    });
+
+    it('al redimensionar la ventana cierra la etiqueta y quita el resaltado (M-27)', () => {
+      graficoCmp.seleccionarElemento(2);
+      expect(graficoCmp.indiceActual()).toBe(2);
+      mockEcharts.dispatchAction.mockClear();
+
+      window.dispatchEvent(new Event('resize'));
 
       expect(graficoCmp.indiceActual()).toBeNull();
       expect(mockEcharts.dispatchAction).toHaveBeenCalledWith({ type: 'downplay' });
