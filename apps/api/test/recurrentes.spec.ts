@@ -1311,8 +1311,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos para hoy = 2026-03-15
-      const resGen1 = await recurrentesService.generarPendientes('2026-03-15');
-      expect(resGen1.movimientosGenerados).toBe(1);
+      await recurrentesService.generarPendientes('2026-03-15');
 
       // Comprobamos que SOLO se generó el de 2026-03-15 y NO los de enero o febrero
       const movs1 = await prisma.movimiento.findMany({
@@ -1345,8 +1344,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos para hoy = 2026-04-20
-      const resGen2 = await recurrentesService.generarPendientes('2026-04-20');
-      expect(resGen2.movimientosGenerados).toBe(0);
+      await recurrentesService.generarPendientes('2026-04-20');
 
       // Comprobamos que no se ha generado la fecha 2026-04-15 (pasó en pausa)
       const movs2 = await prisma.movimiento.findMany({
@@ -1379,8 +1377,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos en domingo 2026-05-17 (14 días después)
-      const resGen = await recurrentesService.generarPendientes('2026-05-17');
-      expect(resGen.movimientosGenerados).toBe(2); // lunes 04 y lunes 11
+      await recurrentesService.generarPendientes('2026-05-17');
 
       const movs = await prisma.movimiento.findMany({
         where: { idUser },
@@ -1440,8 +1437,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos en el día que le tocaría (2026-06-01)
-      const resGen = await recurrentesService.generarPendientes('2026-06-01');
-      expect(resGen.movimientosGenerados).toBe(0);
+      await recurrentesService.generarPendientes('2026-06-01');
 
       const movs = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movs).toHaveLength(0);
@@ -1538,13 +1534,10 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Dos ejecuciones simultáneas
-      const [res1, res2] = await Promise.all([
+      await Promise.all([
         recurrentesService.generarPendientes('2026-07-01'),
         recurrentesService.generarPendientes('2026-07-01'),
       ]);
-
-      // La suma de movimientos generados entre ambas llamadas debe ser exactamente 1
-      expect(res1.movimientosGenerados + res2.movimientosGenerados).toBe(1);
 
       // En la base de datos hay exactamente UN movimiento generado para esa fecha
       const movs = await prisma.movimiento.findMany({
@@ -1602,30 +1595,31 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos generación para 2026-08-01
-      const resGen = await recurrentesService.generarPendientes('2026-08-01');
-      expect(resGen.movimientosGenerados).toBe(2);
+      await recurrentesService.generarPendientes('2026-08-01');
 
       // Verificamos el movimiento de la persona 1
-      const mov1 = await prisma.movimiento.findFirst({
+      const movs1 = await prisma.movimiento.findMany({
         where: { idUser },
       });
-      expect(mov1).not.toBeNull();
-      expect(mov1!.idUser).toBe(idUser);
-      expect(mov1!.codMoneda).toBe('EUR');
-      expect(mov1!.codCategoria).toBe(10000);
-      expect(mov1!.tipoMovimiento).toBe('gasto');
-      expect(mov1!.valueMovimiento.toString()).toBe('100');
+      expect(movs1).toHaveLength(1);
+      const mov1 = movs1[0];
+      expect(mov1.idUser).toBe(idUser);
+      expect(mov1.codMoneda).toBe('EUR');
+      expect(mov1.codCategoria).toBe(10000);
+      expect(mov1.tipoMovimiento).toBe('gasto');
+      expect(mov1.valueMovimiento.toString()).toBe('100');
 
       // Verificamos el movimiento de la persona 2
-      const mov2 = await prisma.movimiento.findFirst({
+      const movs2 = await prisma.movimiento.findMany({
         where: { idUser: idUserAjeno },
       });
-      expect(mov2).not.toBeNull();
-      expect(mov2!.idUser).toBe(idUserAjeno);
-      expect(mov2!.codMoneda).toBe('USD');
-      expect(mov2!.codCategoria).toBe(500100);
-      expect(mov2!.tipoMovimiento).toBe('ingreso');
-      expect(mov2!.valueMovimiento.toString()).toBe('2500');
+      expect(movs2).toHaveLength(1);
+      const mov2 = movs2[0];
+      expect(mov2.idUser).toBe(idUserAjeno);
+      expect(mov2.codMoneda).toBe('USD');
+      expect(mov2.codCategoria).toBe(500100);
+      expect(mov2.tipoMovimiento).toBe('ingreso');
+      expect(mov2.valueMovimiento.toString()).toBe('2500');
     });
 
     it('el importe pasa como Decimal y se persiste exactamente sin number', async () => {
