@@ -50,5 +50,12 @@ describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión meno
     expect(contenedor![1]).toContain('outline: 2px solid var(--color-tinta');
     expect(contenedor![1]).toContain('outline-offset: 2px');
   });
+
+  it('la regla CSS de .grafico-tooltip usa --radius-sm y --shadow-menu (DESIGN.md §8.6, M-13)', () => {
+    const bloque = /\.grafico-tooltip\s*\{([^}]*)\}/.exec(contenidoStylesCss);
+    expect(bloque).not.toBeNull();
+    expect(bloque![1]).toContain('var(--radius-sm)');
+    expect(bloque![1]).toContain('var(--shadow-menu)');
+  });
 });
 
