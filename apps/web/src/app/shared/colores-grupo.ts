@@ -79,8 +79,12 @@ export const GRUPOS_SISTEMA_INGRESO: Readonly<Record<number, TokenColorGrupo>> =
 
 /**
  * Datos de un grupo para la asignación de su color, derivados del contrato compartido (Principio V, M-20).
+ * dscCategoria se incluye solo para desempatar el orden de los grupos propios (DP-106, DP-111).
  */
-export type GrupoParaColor = Pick<GrupoReparto, 'codCategoria' | 'propia' | 'orden'>;
+export type GrupoParaColor = Pick<
+  GrupoReparto,
+  'codCategoria' | 'dscCategoria' | 'propia' | 'orden'
+>;
 
 /**
  * Asigna el token de color a cada grupo visible en el gráfico según DESIGN.md §3.3 y RF-203.
@@ -118,10 +122,19 @@ export function asignarColoresGrupos(
     }
   }
 
-  // Paso 2: Ordenar grupos propios por orden del catálogo (orden ASC, y luego por código)
-  gruposPropiosVisibles.sort((a, b) =>
-    a.orden !== b.orden ? a.orden - b.orden : a.codCategoria - b.codCategoria,
-  );
+  // Paso 2: Ordenar grupos propios por orden del catálogo (orden ASC, y en empate por nombre según DP-106 y DP-111)
+  gruposPropiosVisibles.sort((a, b) => {
+    if (a.orden !== b.orden) {
+      return a.orden - b.orden;
+    }
+    const cmpNombre = a.dscCategoria.localeCompare(b.dscCategoria, 'es', {
+      sensitivity: 'base',
+    });
+    if (cmpNombre !== 0) {
+      return cmpNombre;
+    }
+    return a.codCategoria - b.codCategoria;
+  });
 
   // Paso 3: Asignar a cada grupo propio el primer token libre de grupo-1 a grupo-14
   for (const grupoPropio of gruposPropiosVisibles) {
