@@ -1951,6 +1951,11 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
       expect(resAlta.status).toBe(201);
 
+      await prisma.recurrente.updateMany({
+        where: { idUser, dscRecurrente: 'Alquiler HU-8.1' },
+        data: { generadoHasta: new Date('2026-11-04') },
+      });
+
       await recurrentesService.generarPendientes('2026-11-05');
       let movs = await prisma.movimiento.findMany({
         where: { idUser },
@@ -1980,20 +1985,26 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
           valueRecurrente: '49.90',
           codCategoria: 10000,
           periodicidad: 'mensual',
-          fechaInicio: '2026-12-15',
+          fechaInicio: '2099-06-15',
         }),
       });
       expect(resAlta.status).toBe(201);
+      const creado = (await resAlta.json()) as Recurrente;
 
-      await recurrentesService.generarPendientes('2026-12-10');
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2099-06-09') },
+      });
+
+      await recurrentesService.generarPendientes('2099-06-10');
       let movs = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movs).toHaveLength(0);
 
-      await recurrentesService.generarPendientes('2026-12-15');
+      await recurrentesService.generarPendientes('2099-06-15');
       movs = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movs).toHaveLength(1);
       expect(movs[0].dscMovimiento).toBe('Cuota futura HU-8.2');
-      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-15');
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2099-06-15');
     });
   });
 });
