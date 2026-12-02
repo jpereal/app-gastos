@@ -560,7 +560,9 @@ comprobaciones que no se negocian.
 
 - **T287:** solo piezas de `echarts/core`; **ningún import de `echarts`
   entero**; colores leídos de las variables CSS, sin valores escritos en
-  TypeScript; sin animación; contenedor `aria-hidden`; flechas del teclado; la
+  TypeScript; sin animación; lienzo `aria-hidden`, pero no el contenedor con foco, que
+  tiene nombre; flechas del teclado, con Escape y la pérdida del foco cerrando la
+  etiqueta; la
   conversión a número no llega a ningún texto
 - ECharts fuera del paquete inicial: comprueba los tamaños anotados en T286 con
   un `ng build`

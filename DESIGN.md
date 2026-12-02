@@ -621,8 +621,8 @@ sus colores ni su leyenda por defecto.
     con «Balance de movimientos» y «Análisis por grupo». Etiqueta solo para
     lector de pantalla: «Gráfico».
   - **Temporalidad**, a la derecha: tres chips (§8.11), «Trimestral»,
-    «Mensual» y «Diario», agrupados con `role="group"` y `aria-label`
-    «Temporalidad».
+    «Mensual» y «Diario», agrupados con `role="radiogroup"` (§8.11) y
+    `aria-label` «Temporalidad».
 - En **móvil**, el desplegable ocupa el ancho entero y los chips van debajo.
 - Al entrar: «Balance de movimientos» y «Mensual». Cambiar de gráfico conserva
   la temporalidad y la opción Gastos | Ingresos (RF-189). Nada de esto se
@@ -694,14 +694,21 @@ sus colores ni su leyenda por defecto.
   la etiqueta.
 - Con teclado, el gráfico recibe el foco como un solo elemento y las flechas
   izquierda y derecha recorren los periodos o los sectores, mostrando su
-  etiqueta. Es una comodidad: los datos para lector de pantalla están en la
-  tabla oculta.
+  etiqueta. Ninguna otra tecla la mueve: arriba y abajo siguen desplazando la
+  página. **Escape la cierra, y también al perder el gráfico el foco**; en los
+  dos casos se quita el resaltado. Es una comodidad: los datos para lector de
+  pantalla están en la tabla oculta.
 
 **Tabla oculta** (RF-205): junto a cada gráfico, una `<table>` oculta a la vista
-(clase `sr-only`) con un `<caption>` que nombra el gráfico, la temporalidad y,
+(dentro de un contenedor `sr-only`) con un `<caption>` que nombra el gráfico, la temporalidad y,
 en el reparto, el tipo. En el balance, una fila por periodo con ingresos y
 gastos; en el reparto, una fila por grupo, todos y no solo los seis, con
-importe y porcentaje. El gráfico lleva `aria-hidden="true"`.
+importe y porcentaje.
+
+**El gráfico y el lector de pantalla:** el dibujo lleva `aria-hidden="true"`. El
+contenedor que recibe el foco no puede llevarlo ni estar dentro de un elemento
+que lo lleve: tiene `role="region"` y el nombre de §11.3, que remite a la tabla.
+El minigráfico, que no recibe foco, va oculto entero.
 
 **Medidas:**
 
@@ -1436,6 +1443,7 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Sitio | Texto |
 |---|---|
 | Etiqueta del selector de gráfico (solo lector) | Gráfico |
+| Nombre del gráfico al recibir el foco (solo lector) | Gráfico. Los datos están en la tabla siguiente. |
 | Opciones del gráfico | Balance de movimientos · Análisis por grupo |
 | Chips de temporalidad | Trimestral · Mensual · Diario |
 | `aria-label` del grupo de temporalidad | Temporalidad |

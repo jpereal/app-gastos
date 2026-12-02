@@ -153,7 +153,7 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
 
 - [ ] **T287** · Componente `Grafico`
   `apps/web/src/app/shared/grafico/` · Req: RF-204 · Dep: T286
-  ✓ Envoltorio de `ngx-echarts` según D-44: colores leídos de las variables CSS del tema (ninguno escrito en TypeScript), tipografía de `DESIGN.md` §4, `animation: false`, render SVG, etiqueta flotante con el estilo de §8.6, contenedor con `aria-hidden="true"`, recorrido con las flechas del teclado y `autoResize`; funciona sin zona con señales; pruebas de los tokens leídos, `aria-hidden` y teclado
+  ✓ Envoltorio de `ngx-echarts` según D-44: colores leídos de las variables CSS del tema (ninguno escrito en TypeScript), tipografía de `DESIGN.md` §4, `animation: false`, render SVG, etiqueta flotante con el estilo de §8.6, lienzo con `aria-hidden="true"` y contenedor con foco y nombre accesible, recorrido con las flechas del teclado y `autoResize`; funciona sin zona con señales; pruebas de los tokens leídos, `aria-hidden` y teclado
 
 - [ ] **T288** [P] · `TablaOculta`
   `apps/web/src/app/shared/tabla-oculta/` · Req: RF-205 · Dep: —

@@ -82,10 +82,12 @@ oculta de DP-104 y no traer su propia tipografía.
   textos de la etiqueta, la leyenda y la tabla oculta usan las cadenas de la
   API. Es la misma regla que en la V2: no calcular importes en el cliente.
 - **Teclado** (§8.6): el contenedor del gráfico tiene `tabindex="0"` y escucha
-  las flechas. Con `dispatchAction` (`highlight` y `showTip`) recorre los
-  periodos o los sectores.
-- **Accesibilidad:** el contenedor de ECharts lleva `aria-hidden="true"`, y la
-  tabla oculta (RF-205) la pinta Angular aparte. No se usa el componente
+  las flechas izquierda y derecha. Con `dispatchAction` (`highlight` y
+  `showTip`) recorre los periodos o los sectores; con Escape y al perder el
+  foco, `downplay` y `hideTip`.
+- **Accesibilidad:** el lienzo de ECharts lleva `aria-hidden="true"`, pero no el
+  contenedor que recibe el foco, que tiene nombre accesible (`DESIGN.md` §8.6 y
+  §11.3). La tabla oculta (RF-205) la pinta Angular aparte. No se usa el componente
   `aria` de ECharts.
 - **Separación entre sectores:** `itemStyle.borderColor` en `tarjeta` y
   `borderWidth: 2`.
