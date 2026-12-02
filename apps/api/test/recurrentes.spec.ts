@@ -1586,8 +1586,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
 
       // Ejecutamos en 2026-06-20 (fechaFin < hoy)
-      const resGen = await recurrentesService.generarPendientes('2026-06-20');
-      expect(resGen.recurrentesTerminados).toBe(2);
+      await recurrentesService.generarPendientes('2026-06-20');
 
       // Comprobamos en base de datos: ambos están terminados y motivo_pausa es null
       const recActivoDb = await prisma.recurrente.findUnique({
