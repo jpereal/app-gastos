@@ -1890,5 +1890,48 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(movs).toHaveLength(4);
       expect(movs.map((m) => m.dscMovimiento).sort()).toEqual(descripciones);
     });
+
+    it('al cambiar el importe de un recurrente, el movimiento ya generado conserva el suyo y el siguiente sale con el nuevo (HU-8.3, RF-212)', async () => {
+      const resAlta = await fetch(`${baseUrl}/api/recurrentes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscRecurrente: 'Alquiler HU-8.3',
+          valueRecurrente: '800.00',
+          codCategoria: 10000,
+          periodicidad: 'mensual',
+          fechaInicio: '2026-11-01',
+        }),
+      });
+      expect(resAlta.status).toBe(201);
+      const creado = (await resAlta.json()) as Recurrente;
+
+      await prisma.recurrente.update({
+        where: { codPublico: creado.codPublico },
+        data: { generadoHasta: new Date('2026-10-31') },
+      });
+
+      await recurrentesService.generarPendientes('2026-11-01');
+
+      const resPatch = await fetch(`${baseUrl}/api/recurrentes/${creado.codPublico}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookies },
+        body: JSON.stringify({ valueRecurrente: '850.00' }),
+      });
+      expect(resPatch.status).toBe(200);
+
+      await recurrentesService.generarPendientes('2026-12-01');
+
+      const movs = await prisma.movimiento.findMany({
+        where: { idUser },
+        orderBy: { fechaMovimiento: 'asc' },
+      });
+      expect(movs).toHaveLength(2);
+      expect(movs[0].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-11-01');
+      expect(movs[0].valueMovimiento.toFixed(2)).toBe('800.00');
+      expect(movs[1].fechaMovimiento.toISOString().slice(0, 10)).toBe('2026-12-01');
+      expect(movs[1].valueMovimiento.toFixed(2)).toBe('850.00');
+    });
   });
 });
