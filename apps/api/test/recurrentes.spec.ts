@@ -24,6 +24,7 @@ import { AppModule } from '../src/app.module';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { RecurrentesService } from '../src/recurrentes/recurrentes.service';
+import { RecurrentesRepository } from '../src/recurrentes/recurrentes.repository';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
@@ -45,6 +46,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
   let baseUrl: string;
   let prisma: PrismaService;
   let recurrentesService: RecurrentesService;
+  let recurrentesRepository: RecurrentesRepository;
 
   const timestamp = Date.now();
   const passwordComun = 'ClaveRecurrentes123!';
@@ -86,6 +88,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
 
     prisma = app.get(PrismaService);
     recurrentesService = app.get(RecurrentesService);
+    recurrentesRepository = app.get(RecurrentesRepository);
 
     // Registro del usuario principal
     const resReg = await fetch(`${baseUrl}/api/auth/register`, {
@@ -1951,19 +1954,23 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       });
       expect(resAlta.status).toBe(201);
 
-      await prisma.recurrente.updateMany({
+      const rec = await prisma.recurrente.findFirstOrThrow({
         where: { idUser, dscRecurrente: 'Alquiler HU-8.1' },
+      });
+
+      await prisma.recurrente.update({
+        where: { idRecurrente: rec.idRecurrente },
         data: { generadoHasta: new Date('2026-11-04') },
       });
 
-      await recurrentesService.generarPendientes('2026-11-05');
+      await recurrentesRepository.procesarRecurrente(rec.idRecurrente, '2026-11-05');
       let movs = await prisma.movimiento.findMany({
         where: { idUser },
         orderBy: { fechaMovimiento: 'asc' },
       });
       expect(movs).toHaveLength(1);
 
-      await recurrentesService.generarPendientes('2026-12-05');
+      await recurrentesRepository.procesarRecurrente(rec.idRecurrente, '2026-12-05');
       movs = await prisma.movimiento.findMany({
         where: { idUser },
         orderBy: { fechaMovimiento: 'asc' },
@@ -1991,16 +1998,20 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(resAlta.status).toBe(201);
       const creado = (await resAlta.json()) as Recurrente;
 
-      await prisma.recurrente.update({
+      const rec = await prisma.recurrente.findUniqueOrThrow({
         where: { codPublico: creado.codPublico },
+      });
+
+      await prisma.recurrente.update({
+        where: { idRecurrente: rec.idRecurrente },
         data: { generadoHasta: new Date('2099-06-09') },
       });
 
-      await recurrentesService.generarPendientes('2099-06-10');
+      await recurrentesRepository.procesarRecurrente(rec.idRecurrente, '2099-06-10');
       let movs = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movs).toHaveLength(0);
 
-      await recurrentesService.generarPendientes('2099-06-15');
+      await recurrentesRepository.procesarRecurrente(rec.idRecurrente, '2099-06-15');
       movs = await prisma.movimiento.findMany({ where: { idUser } });
       expect(movs).toHaveLength(1);
       expect(movs[0].dscMovimiento).toBe('Cuota futura HU-8.2');
