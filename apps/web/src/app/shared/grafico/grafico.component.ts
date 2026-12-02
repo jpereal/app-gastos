@@ -74,7 +74,7 @@ export class GraficoComponent {
   readonly autoResize = input<boolean>(true);
   readonly conFoco = input<boolean>(true);
   readonly etiquetaAccesible = input<string>(
-    'Gráfico interactivo. Los datos completos están en la tabla oculta siguiente.',
+    'Gráfico. Los datos están en la tabla siguiente.',
   );
   readonly totalElementos = input<number | null>(null);
   readonly moneda = input<string>('EUR');

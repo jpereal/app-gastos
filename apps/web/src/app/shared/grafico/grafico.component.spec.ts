@@ -278,7 +278,9 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(contenedor).not.toBeNull();
       expect(contenedor?.getAttribute('aria-hidden')).toBeNull();
       expect(contenedor?.getAttribute('role')).toBe('region');
-      expect(contenedor?.getAttribute('aria-label')).toBeTruthy();
+      expect(contenedor?.getAttribute('aria-label')).toBe(
+        'Gráfico. Los datos están en la tabla siguiente.',
+      );
       expect(lienzo?.getAttribute('aria-hidden')).toBe('true');
       expect(el.querySelector('[aria-hidden="true"] [tabindex="0"]')).toBeNull();
     });
