@@ -328,7 +328,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
       await fixture.whenStable();
 
       const opciones = document.querySelectorAll('button[role="menuitem"]');
-      expect(opciones.length).toBe(3);
+      expect(opciones.length).toBe(4);
 
       opciones.forEach((opcion) => {
         expect(opcion.classList.contains('min-h-11')).toBe(true);
