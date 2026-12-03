@@ -879,4 +879,18 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(formatter!(25000)).toBe('25.000 €');
     });
   });
+
+  describe('Barras pegadas en el balance (AJ-22, DESIGN.md §8.6)', () => {
+    it('fija barGap en "0%" en las tres temporalidades', () => {
+      for (const temp of ['trimestral', 'mensual', 'diaria'] as const) {
+        mockTemporalidad.set(temp);
+        fixture.detectChanges();
+
+        const opciones = component.opcionesBalance() as {
+          series?: Array<{ barGap?: string }>;
+        };
+        expect(opciones.series?.[0]?.barGap).toBe('0%');
+      }
+    });
+  });
 });

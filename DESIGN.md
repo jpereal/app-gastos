@@ -177,7 +177,7 @@ spacing:
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
 > movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
 > del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
-> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6) y eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6).
+> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6) y barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -648,7 +648,7 @@ sus colores ni su leyenda por defecto.
 **«Balance de movimientos»** (RF-201):
 
 - **Barras verticales agrupadas**: por cada periodo, la de ingresos (`ingreso`)
-  y, a su derecha, la de gastos (`gasto`), con 2 px entre ellas. Ancho de barra
+  y, a su derecha, la de gastos (`gasto`), pegadas, sin separación (AJ-22). Solo hay espacio entre un periodo y el siguiente. Ancho de barra
   hasta 14 px; en Diario, lo que dé el ancho, con un mínimo de 3 px. Esquinas
   superiores redondeadas a 3 px, base recta. Un periodo a cero no dibuja barra.
 - **Eje vertical** a la izquierda, con 4 o 5 valores redondos en `caption` y

@@ -94,9 +94,9 @@ oculta de DP-104 y no traer su propia tipografía.
   `aria` de ECharts.
 - **Separación entre sectores:** `itemStyle.borderColor` en `tarjeta` y
   `borderWidth: 2`.
-- **Barras:** `barMaxWidth: 14` y `barGap` en porcentaje. Si no se consiguen
-  los 2 px exactos de §8.6, se ajusta `DESIGN.md` antes de implementar
-  (§16).
+- **Barras:** `barMaxWidth: 14` y `barGap: '0%'` (AJ-22). `barGap` solo admite
+  porcentajes del ancho de barra: un valor en píxeles se lee como una
+  proporción.
 - **Sin zona:** los datos llegan por señales y el componente pasa a
   `ngx-echarts` la configuración como señal derivada (`computed`).
   `autoResize` cubre el cambio de anchura (§13.3).

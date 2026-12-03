@@ -748,7 +748,7 @@ export class AnalisisMovimientosComponent {
         {
           name: 'Ingresos',
           type: 'bar',
-          barGap: '2px',
+          barGap: '0%',
           barMaxWidth,
           ...(barMinWidth ? { barMinWidth } : {}),
           itemStyle: {
