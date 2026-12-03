@@ -6,9 +6,9 @@
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/plan.md` v4.0.0, que se apoya en los de la V3 y
 la V2
-**Documentos de referencia:** `spec.md` v5.3.0, `research.md` v5.0.0
+**Documentos de referencia:** `spec.md` v5.4.0, `research.md` v5.0.0
 (D-44 a D-48), `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.1.0 y
-`decisiones-previas.md` (DP-95 a DP-115) de esta carpeta, `DESIGN.md` 3.2.0 y
+`decisiones-previas.md` (DP-95 a DP-116) de esta carpeta, `DESIGN.md` 3.2.0 y
 `specs/constitution.md` 1.3.0
 
 > **Documento de cambios** (DP-70, DP-98). Recoge solo lo que la V5 cambia en

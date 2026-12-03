@@ -177,7 +177,7 @@ spacing:
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
 > movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
 > del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
-> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6) y año debajo del trimestre en el eje del balance (AJ-23, §8.6).
+> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6), año debajo del trimestre en el eje del balance (AJ-23, §8.6) y círculo más grande en «Análisis por grupo», con la leyenda de escritorio sin importes (AJ-24, §8.6 y §13).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -671,21 +671,26 @@ sus colores ni su leyenda por defecto.
 
 - Encima del gráfico, los chips «↗ Gastos» y «↙ Ingresos» (§8.11), con
   «Gastos» elegido al entrar.
-- **Gráfico circular** relleno, no anillo, de 200 px de diámetro en móvil,
-  160 px entre 1024 y 1279 px y 240 px desde 1280 px. Hasta seis sectores con el color de su grupo
+- **Gráfico circular** relleno, no anillo, de 220 px de diámetro en móvil,
+  176 px entre 1024 y 1279 px, 232 px entre 1280 y 1535 px y 280 px desde
+  1536 px (AJ-24). Es la medida del círculo dibujado, sin margen alrededor. Hasta seis sectores con el color de su grupo
   (§3.3) y, si hay más grupos, un séptimo, «Resto», en `grupo-resto`. Los
   sectores van de mayor a menor, empezando arriba y en el sentido de las
   agujas del reloj, y «Resto» siempre el último. Separación de 2 px en
   `tarjeta` entre sectores.
 - **Leyenda** al lado del gráfico en escritorio, a 16 px, y debajo en móvil:
   una fila por sector con muestra de 12 px (radio 3 px), nombre en `body-sm` y
-  `tinta` recortado en una línea, porcentaje en `body-sm` y `texto-2`, e importe
-  en `numeric-md` y `tinta`.
+  `tinta` recortado en una línea, y porcentaje en `body-sm` y `texto-2`. **Solo
+  en móvil**, también el importe, en `numeric-md` y `tinta` (AJ-24, RF-203).
   - En **móvil**, todo en una línea, con el porcentaje y el importe alineados a
     la derecha.
-  - En **escritorio**, en dos líneas: el nombre arriba, con todo el ancho de la
-    leyenda menos la muestra, y debajo el porcentaje y el importe, alineados a la
-    izquierda con el nombre.
+  - En **escritorio desde 1280 px**, en una línea, con los porcentajes alineados
+    a la derecha de la leyenda y al menos 12 px entre el nombre y el porcentaje.
+    La leyenda mide lo que su contenido, no el ancho que sobre.
+  - En **escritorio entre 1024 y 1279 px**, en dos líneas: el nombre arriba y
+    debajo el porcentaje, alineado a la izquierda con el nombre.
+  - En **escritorio**, el gráfico y la leyenda van juntos y centrados en el ancho
+    de la tarjeta. El importe se ve en la etiqueta flotante del sector.
   - El porcentaje y el importe **nunca se recortan**, y «Donaciones y
     solidaridad» se lee entero a 1024 px. La leyenda es lo que identifica cada
     sector cuando el color no basta (§3.3).
@@ -1640,7 +1645,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; ranking a la derecha del año, sobre «Análisis» (§8.2) |
 | Movimientos y análisis | Uno u otro, con el selector | Los dos a la vez |
 | Cabecera de «Análisis» | Desplegable de gráfico a todo el ancho y chips debajo | Desplegable y chips en una fila |
-| «Análisis por grupo» | Leyenda debajo del gráfico | Leyenda al lado del gráfico |
+| «Análisis por grupo» | Leyenda debajo del gráfico, con importes | Leyenda al lado del gráfico, sin importes (AJ-24) |
 | Mis recurrentes | Secciones apiladas; formulario en una columna | Gastos e Ingresos en dos columnas; formulario en dos columnas |
 | Botones flotantes | Fijos a la pantalla | Dentro de la tarjeta de la lista |
 | Ventanas | Hoja desde abajo | Centradas |

@@ -434,7 +434,8 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       bueno.
     - **Por debajo de 3:1 sobre blanco:** el 4, el 7, el 8 y el 10, admitidos
       por el mismo motivo.
-  - **Leyenda:** cada grupo con su muestra de color, su nombre, su porcentaje
+  - **Leyenda** (**modificada por DP-116**: en escritorio, sin importe): cada
+    grupo con su muestra de color, su nombre, su porcentaje
     y su importe, en `tinta` (`DESIGN.md` §3.2: el texto nunca va en el color
     de la serie). Así el color nunca va solo. El porcentaje lo calcula la API
     (D-24).
@@ -517,6 +518,17 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     ocupan dos quintas partes y el balance va centrado en las otras tres, con
     su etiqueta alineada a la izquierda de la cifra.
   - Retira RF-206 y modifica RF-033 y RF-134. El detalle, en `DESIGN.md` §8.2.
+- **DP-116 · «Análisis por grupo», más grande y sin importes en la leyenda de
+  escritorio (AJ-24)** (2026-12-03, en las pruebas de la responsable sobre la V5
+  construida). Modifica la leyenda de DP-111.
+  - **Motivo:** en escritorio, el importe ocupa demasiado y deja el círculo
+    pequeño.
+  - **En escritorio**, la leyenda lleva color, nombre y porcentaje. El importe se
+    ve al señalar el sector y sigue en la tabla oculta.
+  - **En móvil**, la leyenda no cambia: conserva el importe.
+  - **El círculo crece en las dos vistas.** Además, pasa a medir lo que dice
+    `DESIGN.md`: se dibujaba un 15 % más pequeño.
+  - Modifica RF-203. Las medidas, en `DESIGN.md` §8.6.
 
 ---
 

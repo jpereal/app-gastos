@@ -7,8 +7,8 @@
 Las dependencias de D-44 y D-45 ya están confirmadas (2026-11-27)
 **Base:** `specs/004-gastos-V4/research.md` v4.0.0, que se apoya en los de la
 V3 y la V2
-**Documentos de referencia:** `spec.md` v5.3.0, `decisiones-previas.md`
-(DP-95 a DP-115), `data-model.md` v5.0.0 y `contracts/openapi.yaml` v5.1.0 de
+**Documentos de referencia:** `spec.md` v5.4.0, `decisiones-previas.md`
+(DP-95 a DP-116), `data-model.md` v5.0.0 y `contracts/openapi.yaml` v5.1.0 de
 esta carpeta, y `DESIGN.md` 3.2.0
 
 > **Documento de cambios** (DP-70, DP-98). Recoge solo las decisiones técnicas
@@ -94,6 +94,10 @@ oculta de DP-104 y no traer su propia tipografía.
   `aria` de ECharts.
 - **Separación entre sectores:** `itemStyle.borderColor` en `tarjeta` y
   `borderWidth: 2`.
+- **Tamaño del círculo** (AJ-24): `radius: ['0%', '100%']`, para que el diámetro
+  sea el de su contenedor, que es el que fija §8.6. Por eso lleva
+  `emphasis.scale: false`: el sector señalado no crece, porque se cortaría en el
+  borde. Lo distingue la opacidad de los demás.
 - **Barras:** `barMaxWidth: 14` y `barGap: '0%'` (AJ-22). `barGap` solo admite
   porcentajes del ancho de barra: un valor en píxeles se lee como una
   proporción.

@@ -1,14 +1,18 @@
 # Especificación funcional — App de Control de Gastos, V5
 
 **Feature:** `005-gastos-v5`
-**Versión:** 5.3.0
+**Versión:** 5.4.0
 **Fecha:** 2026-11-26
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/spec.md` v4.1.2, que se apoya en
 `specs/003-gastos-V3/spec.md` v3.1.0 y este, en `specs/002-gastos-V2/spec.md`
 v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112, DP-114 y DP-115)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112 y DP-114 a DP-116)
 
+> **Cambios en 5.4.0** (2026-12-03, AJ-24): RF-203 se modifica. En la vista de
+> escritorio, la leyenda de «Análisis por grupo» deja de mostrar el importe. El
+> escenario 12 de HU-2 se ajusta (DP-116).
+>
 > **Cambios en 5.3.0** (2026-12-03, AJ-19): se retira RF-206, el minigráfico
 > del año. RF-033, RF-134 y el escenario 14 de HU-2 dejan de citarlo (DP-115).
 >
@@ -82,7 +86,8 @@ Los escenarios de esta historia llegan hasta el 10 en la V4.
     meses, y puedo cambiar a verlos por trimestres o por días.
 12. **Dado** que estoy viendo el análisis, **cuando** elijo el análisis por
     grupo, **entonces** veo en qué grupos se reparte mi gasto en el mismo
-    periodo, con su porcentaje y su importe, y puedo cambiar a ver mis ingresos.
+    periodo, con su porcentaje, y puedo cambiar a ver mis ingresos. En el móvil veo
+    también el importe de cada grupo; en el ordenador, al señalar su sector.
 13. **Dado** que toco una barra o un sector de un gráfico, **cuando** lo
     selecciono, **entonces** veo su importe exacto.
 14. **Dado** que estoy en el ordenador, **cuando** miro los indicadores del año,
@@ -153,7 +158,7 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 | **RF-189** | La pantalla principal DEBE incluir una sección **«Análisis de movimientos»** que muestra **un solo gráfico cada vez**. En su cabecera DEBE ofrecer dos selectores: el de **gráfico**, con «Balance de movimientos» (**RF-201**) y «Análisis por grupo» (**RF-202**), y el de **temporalidad**, con trimestral, mensual y diaria (**RN-026**), común a los dos gráficos. Al entrar en la pantalla DEBEN estar elegidos «Balance de movimientos» y mensual. Cambiar de gráfico NO DEBE cambiar la temporalidad ni el tipo elegidos (**RF-202**). | Se modifica · DP-101 |
 | **RF-201** | **«Balance de movimientos»** DEBE mostrar, para cada periodo de la ventana de la temporalidad elegida (**RN-026**), el total de ingresos y el total de gastos de la persona en barras separadas, distinguidas por su tipo. Un periodo sin movimientos de un tipo DEBE mostrar cero para ese tipo. | Nuevo · DP-101 |
 | **RF-202** | **«Análisis por grupo»** DEBE mostrar en un gráfico circular cómo se reparte, por grupos, el total de un tipo de movimiento en toda la ventana de la temporalidad elegida (**RN-026**, **RN-027**). DEBE ofrecer elegir **gastos** o **ingresos**, nunca los dos a la vez, con gastos elegido al entrar en la pantalla. DEBE mostrar un sector por cada uno de los seis grupos de mayor importe y, si hay más, un séptimo, **«Resto»**, con la suma de los demás. Si no hay movimientos del tipo elegido en la ventana, DEBE mostrar un texto en lugar del gráfico. | Nuevo · DP-101, DP-111 |
-| **RF-203** | Cada grupo del gráfico de **RF-202** DEBE tener un **color fijo**, el mismo en todas las temporalidades. Los grupos propios visibles DEBEN tomar colores que no use ningún otro grupo visible del mismo gráfico. Junto al gráfico DEBE mostrarse una leyenda con el color, el nombre, el porcentaje y el importe de cada sector, de modo que el color nunca sea la única forma de identificarlo. | Nuevo · DP-101, DP-111 |
+| **RF-203** | Cada grupo del gráfico de **RF-202** DEBE tener un **color fijo**, el mismo en todas las temporalidades. Los grupos propios visibles DEBEN tomar colores que no use ningún otro grupo visible del mismo gráfico. Junto al gráfico DEBE mostrarse una leyenda con el color, el nombre y el porcentaje de cada sector, de modo que el color nunca sea la única forma de identificarlo. En la **vista móvil**, la leyenda DEBE mostrar además el importe de cada sector; en la **vista de escritorio** NO DEBE mostrarlo, y el importe se consulta en el propio sector (**RF-204**). | Nuevo · DP-101, DP-111, DP-116 |
 | **RF-204** | Al pasar el cursor por una barra o un sector, o al tocarlo, DEBE mostrarse su importe exacto. Los gráficos NO DEBEN depender de la búsqueda ni de los filtros de la lista. | Nuevo · DP-102 |
 | **RF-205** | Cada gráfico de **RF-201** y **RF-202** DEBE ir acompañado de una tabla con los mismos datos, oculta a la vista y disponible para los lectores de pantalla, que DEBE corresponder siempre al gráfico, la temporalidad y el tipo elegidos. La tabla de **RF-202** DEBE incluir todos los grupos, también los que suma «Resto». | Nuevo · DP-104 |
 | **RF-206** | **Retirado** (5.3.0). Pedía un minigráfico del año en la vista de escritorio. El identificador no se reutiliza. | Se retira · DP-115 |

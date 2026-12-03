@@ -122,7 +122,7 @@ hace.
 | `spec.md` | V5, sobre la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V5; para lo que no cambia, la versión más reciente que lo tocó |
 | `plan.md` | V5, sobre la V4, la V3 y la V2 | Para saber dónde va cada cosa y con qué tecnología |
 | `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43) y V5 (D-44 a D-48) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V5 (DP-95 a DP-115), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `decisiones-previas.md` | V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
 | `data-model.md` | **V5, completo** | Para cualquier cosa que toque la base de datos. El de la V2 es histórico |
 | `contracts/openapi.yaml` | **V5, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. El de la V2 es histórico |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |

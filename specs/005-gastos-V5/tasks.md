@@ -4,7 +4,7 @@
 **Versión:** 5.0.0
 **Fecha:** 2026-11-27
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
-**Documentos de referencia:** `spec.md` v5.3.0, `research.md` v5.0.0,
+**Documentos de referencia:** `spec.md` v5.4.0, `research.md` v5.0.0,
 `plan.md` v5.0.0, `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.1.0 y
 `decisiones-previas.md` de esta carpeta; `DESIGN.md` 3.2.0;
 `specs/constitution.md` 1.3.0. Para lo que la V5 no cambia, los documentos de
