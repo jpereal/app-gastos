@@ -861,4 +861,22 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(marcadorInicial?.classList.contains('mt-4')).toBe(true);
     });
   });
+
+  describe('Eje vertical del balance (AJ-21, DESIGN.md §8.6)', () => {
+    it('fija minInterval en 1 y formatea miles con punto siempre («0 €», «5.000 €», «25.000 €»)', () => {
+      const opciones = component.opcionesBalance() as {
+        yAxis?: {
+          minInterval?: number;
+          axisLabel?: { formatter?: (val: number) => string };
+        };
+      };
+
+      expect(opciones.yAxis?.minInterval).toBe(1);
+      const formatter = opciones.yAxis?.axisLabel?.formatter;
+      expect(formatter).toBeDefined();
+      expect(formatter!(0)).toBe('0 €');
+      expect(formatter!(5000)).toBe('5.000 €');
+      expect(formatter!(25000)).toBe('25.000 €');
+    });
+  });
 });

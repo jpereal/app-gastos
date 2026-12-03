@@ -723,6 +723,7 @@ export class AnalisisMovimientosComponent {
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitNumber: 4,
         splitLine: {
           lineStyle: {
@@ -736,8 +737,9 @@ export class AnalisisMovimientosComponent {
           fontSize: 11,
           color: 'var(--color-texto-2)',
           formatter: (val: number) => {
-            if (val === 0) return `0 ${resolverSimboloMoneda(monedaActual)}`;
-            const entero = Math.round(val).toLocaleString('es-ES');
+            const redondeado = Math.round(val);
+            if (redondeado === 0) return `0 ${resolverSimboloMoneda(monedaActual)}`;
+            const entero = String(redondeado).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
             return `${entero} ${resolverSimboloMoneda(monedaActual)}`;
           },
         },
