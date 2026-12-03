@@ -288,7 +288,7 @@ export class AnalisisStore implements OnDestroy {
       this.rankingInterno.set(respuesta);
     } catch {
       if (generacion !== this.generacionRanking) return;
-      this.errorRankingInterno.set('No se ha podido cargar el ranking de grupos.');
+      this.errorRankingInterno.set('No se han podido cargar los grupos con más gasto.');
     } finally {
       if (generacion === this.generacionRanking) {
         this.cargandoRankingInterno.set(false);

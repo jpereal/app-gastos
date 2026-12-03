@@ -1177,12 +1177,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(el.querySelector('[data-testid="ranking-sin-gastos"]')).toBeNull();
 
       mockCargandoRanking.set(false);
-      mockErrorRanking.set('No se ha podido cargar el ranking de grupos.');
+      mockErrorRanking.set('No se han podido cargar los grupos con más gasto.');
       fixture.detectChanges();
 
       const errorEl = el.querySelector('[data-testid="error-ranking-grupos"]');
       expect(errorEl).not.toBeNull();
-      expect(errorEl?.textContent).toContain('No se ha podido cargar el ranking de grupos.');
+      expect(errorEl?.textContent).toContain('No se han podido cargar los grupos con más gasto.');
       expect(el.querySelector('[data-testid="ranking-sin-gastos"]')).toBeNull();
       (errorEl?.querySelector('button') as HTMLButtonElement).click();
       expect(mockCargarRanking).toHaveBeenCalledTimes(1);
