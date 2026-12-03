@@ -318,9 +318,30 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
   });
 
   describe('Formateadores puros de etiquetas y periodos (DESIGN.md §8.6, §11.3)', () => {
-    it('formatearEtiquetaXBalance formatea trimestre como «T1 2026»', () => {
-      const p = { periodo: '2026-T2', inicio: '2026-04-01', ingresos: '0', gastos: '0' };
-      expect(formatearEtiquetaXBalance(p, 1, 6, 'trimestre')).toBe('T2 2026');
+    it('formatearEtiquetaXBalance en trimestral muestra año solo en T1 y en el primer trimestre de la ventana', () => {
+      const ventanaT3 = [
+        { periodo: '2025-T3', inicio: '2025-07-01', ingresos: '0', gastos: '0' },
+        { periodo: '2025-T4', inicio: '2025-10-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T1', inicio: '2026-01-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T2', inicio: '2026-04-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T3', inicio: '2026-07-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T4', inicio: '2026-10-01', ingresos: '0', gastos: '0' },
+      ];
+      expect(
+        ventanaT3.map((p, i) => formatearEtiquetaXBalance(p, i, 6, 'trimestre')),
+      ).toEqual(['T3\n2025', 'T4', 'T1\n2026', 'T2', 'T3', 'T4']);
+
+      const ventanaT1 = [
+        { periodo: '2025-T1', inicio: '2025-01-01', ingresos: '0', gastos: '0' },
+        { periodo: '2025-T2', inicio: '2025-04-01', ingresos: '0', gastos: '0' },
+        { periodo: '2025-T3', inicio: '2025-07-01', ingresos: '0', gastos: '0' },
+        { periodo: '2025-T4', inicio: '2025-10-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T1', inicio: '2026-01-01', ingresos: '0', gastos: '0' },
+        { periodo: '2026-T2', inicio: '2026-04-01', ingresos: '0', gastos: '0' },
+      ];
+      expect(
+        ventanaT1.map((p, i) => formatearEtiquetaXBalance(p, i, 6, 'trimestre')),
+      ).toEqual(['T1\n2025', 'T2', 'T3', 'T4', 'T1\n2026', 'T2']);
     });
 
     it('formatearEtiquetaXBalance en mensual muestra año solo en enero y primer mes de la ventana', () => {

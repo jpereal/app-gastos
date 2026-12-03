@@ -93,7 +93,7 @@ function parsearPeriodoBalance(
 
 /**
  * Formatea la etiqueta visible en el eje horizontal según DESIGN.md §8.6.
- * - Trimestral: «T1 2026», en los seis.
+ * - Trimestral: «T1», «T2»…, con el año debajo solo en cada T1 y en el primer trimestre de la ventana.
  * - Mensual: mes abreviado en minúsculas («ene», «feb»…), con el año debajo solo en enero y en el primer mes de la ventana.
  * - Diario: número del día en uno de cada siete hacia atrás, y mes abreviado en el primero de la ventana y cada día 1.
  */
@@ -106,7 +106,10 @@ export function formatearEtiquetaXBalance(
   const parsed = parsearPeriodoBalance(periodo.periodo, agrupar);
 
   if (parsed.agrupar === 'trimestre') {
-    return `${parsed.trimestre} ${parsed.anio}`;
+    if (index === 0 || parsed.trimestre === 'T1') {
+      return `${parsed.trimestre}\n${parsed.anio}`;
+    }
+    return parsed.trimestre;
   }
 
   if (parsed.agrupar === 'mes') {

@@ -177,7 +177,7 @@ spacing:
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
 > movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
 > del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
-> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6) y barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6).
+> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6) y año debajo del trimestre en el eje del balance (AJ-23, §8.6).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -657,7 +657,7 @@ sus colores ni su leyenda por defecto.
   Los miles llevan siempre punto: «5.000 €». Líneas guía
   horizontales de 1 px en `divisor`. Sin líneas verticales.
 - **Eje horizontal** en `caption` y `texto-2`:
-  - Trimestral: «T1 2026», en los seis.
+  - Trimestral: «T1», «T2»…, con el año debajo solo en cada T1 y en el primer trimestre de la ventana (AJ-23).
   - Mensual: mes abreviado en minúsculas («ene», «feb»…), con el año debajo
     solo en enero y en el primer mes de la ventana.
   - Diario: el número del día, solo en uno de cada siete, empezando por hoy y
