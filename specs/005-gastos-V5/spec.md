@@ -1,14 +1,17 @@
 # Especificación funcional — App de Control de Gastos, V5
 
 **Feature:** `005-gastos-v5`
-**Versión:** 5.2.1
+**Versión:** 5.3.0
 **Fecha:** 2026-11-26
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/spec.md` v4.1.2, que se apoya en
 `specs/003-gastos-V3/spec.md` v3.1.0 y este, en `specs/002-gastos-V2/spec.md`
 v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112 y DP-114)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112, DP-114 y DP-115)
 
+> **Cambios en 5.3.0** (2026-12-03, AJ-19): se retira RF-206, el minigráfico
+> del año. RF-033, RF-134 y el escenario 14 de HU-2 dejan de citarlo (DP-115).
+>
 > **Cambios en 5.2.1** (2026-12-03, AJ-17): RF-041 se modifica. Sin ningún
 > movimiento, los selectores de «Análisis de movimientos» se deshabilitan y un
 > mensaje ocupa el lugar del gráfico. Cambia el caso límite correspondiente del
@@ -49,7 +52,6 @@ añade los movimientos recurrentes:
   «Balance de movimientos» muestra ingresos y gastos por periodo, y «Análisis
   por grupo», el reparto por grupo. Los dos tienen tres temporalidades:
   trimestral, mensual y diaria.
-- **Minigráfico del año** en escritorio, junto al balance anual.
 - **«Grupos con más gasto» real**, calculado para cada persona, en lugar de la
   lista fija de la V4.
 - **Movimientos recurrentes**, mensuales o semanales, que el sistema genera
@@ -84,8 +86,7 @@ Los escenarios de esta historia llegan hasta el 10 en la V4.
 13. **Dado** que toco una barra o un sector de un gráfico, **cuando** lo
     selecciono, **entonces** veo su importe exacto.
 14. **Dado** que estoy en el ordenador, **cuando** miro los indicadores del año,
-    **entonces** veo cómo han crecido mis ingresos y mis gastos a lo largo del
-    año, y los cinco grupos en los que más he gastado este año.
+    **entonces** veo los cinco grupos en los que más he gastado este año.
 
 ### HU-6 · Organizar mis movimientos con categorías propias — **P2**
 
@@ -155,9 +156,9 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 | **RF-203** | Cada grupo del gráfico de **RF-202** DEBE tener un **color fijo**, el mismo en todas las temporalidades. Los grupos propios visibles DEBEN tomar colores que no use ningún otro grupo visible del mismo gráfico. Junto al gráfico DEBE mostrarse una leyenda con el color, el nombre, el porcentaje y el importe de cada sector, de modo que el color nunca sea la única forma de identificarlo. | Nuevo · DP-101, DP-111 |
 | **RF-204** | Al pasar el cursor por una barra o un sector, o al tocarlo, DEBE mostrarse su importe exacto. Los gráficos NO DEBEN depender de la búsqueda ni de los filtros de la lista. | Nuevo · DP-102 |
 | **RF-205** | Cada gráfico de **RF-201** y **RF-202** DEBE ir acompañado de una tabla con los mismos datos, oculta a la vista y disponible para los lectores de pantalla, que DEBE corresponder siempre al gráfico, la temporalidad y el tipo elegidos. La tabla de **RF-202** DEBE incluir todos los grupos, también los que suma «Resto». | Nuevo · DP-104 |
-| **RF-206** | En la **vista de escritorio**, junto al balance del año, DEBE mostrarse un **minigráfico** con dos líneas, ingresos y gastos, que representan lo acumulado desde enero hasta cada mes del año en curso, incluido el mes en curso. Es decorativo: NO DEBE mostrar ejes ni valores, NO DEBE responder al cursor ni al tacto y NO DEBE anunciarse a los lectores de pantalla. NO DEBE mostrarse en la vista móvil. | Nuevo · DP-105 |
+| **RF-206** | **Retirado** (5.3.0). Pedía un minigráfico del año en la vista de escritorio. El identificador no se reutiliza. | Se retira · DP-115 |
 | **RF-192** | En la **vista de escritorio**, junto a los indicadores del año, DEBE mostrarse la lista **«Grupos con más gasto»**: los cinco grupos de gasto de mayor importe de la persona en el año en curso, de mayor a menor, numerados del 1 al 5, solo con su posición y su nombre, sin importes (**RN-027**). Si hay menos de cinco grupos con gasto, DEBEN mostrarse solo los que haya. Si no hay gastos en el año, DEBE mostrarse un texto en lugar de la lista. NO DEBE mostrarse en la vista móvil. | Se modifica · DP-106 |
-| **RF-033** | Los indicadores, los gráficos de «Análisis», el minigráfico y «Grupos con más gasto» DEBEN recalcularse tras cualquier alta, modificación, eliminación o duplicado de un movimiento, y reflejar los movimientos generados por los recurrentes (**RF-215**). | Se modifica · DP-101, DP-105, DP-106 |
+| **RF-033** | Los indicadores, los gráficos de «Análisis» y «Grupos con más gasto» DEBEN recalcularse tras cualquier alta, modificación, eliminación o duplicado de un movimiento, y reflejar los movimientos generados por los recurrentes (**RF-215**). | Se modifica · DP-101, DP-106, DP-115 |
 | **RF-035** | El menú de perfil DEBE ofrecer acceso a los datos personales, a «Mis categorías», a «Mis recurrentes» y al cierre de sesión. | Se modifica · DP-108 |
 
 ### 4.5 · Estado vacío
@@ -211,7 +212,7 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 
 | ID | Requisito | Origen |
 |---|---|---|
-| **RF-134** | Toda pantalla DEBE ser utilizable en anchuras de móvil y de escritorio. La aplicación DEBE presentar una **vista móvil** por debajo de 1024 px de anchura y una **vista de escritorio** desde 1024 px. La vista de escritorio solo reorganiza el contenido: NO DEBE ofrecer funciones que no tenga la móvil. Las únicas excepciones son **RF-192** y **RF-206**. | Se modifica · DP-105 |
+| **RF-134** | Toda pantalla DEBE ser utilizable en anchuras de móvil y de escritorio. La aplicación DEBE presentar una **vista móvil** por debajo de 1024 px de anchura y una **vista de escritorio** desde 1024 px. La vista de escritorio solo reorganiza el contenido: NO DEBE ofrecer funciones que no tenga la móvil. La única excepción es **RF-192**. | Se modifica · DP-105, DP-115 |
 
 ---
 
@@ -241,7 +242,6 @@ Se añaden a los de la V4, la V3 y la V2.
 | Hay exactamente seis grupos con gasto en la ventana | Se muestran los seis, sin sector «Resto» (**RF-202**). |
 | Dos grupos tienen el mismo gasto en el año | Se ordenan como en el catálogo (**RN-027**). |
 | El gasto de un grupo está en una categoría propia desactivada | Cuenta para su grupo (**RN-027**). |
-| En enero, el minigráfico del año | Tiene un solo punto por línea, el de enero (**RF-206**). |
 | Un recurrente mensual empieza el 31 | Toca el 31 en los meses que lo tienen y el último día en los demás (**RN-028**). |
 | Se activa «Repetir» en un alta con fecha de hace dos meses | Se registra ese movimiento y el recurrente empieza en esa fecha, pero no se generan los intermedios (**RN-028**). |
 | Se crea en «Mis recurrentes» un recurrente con fecha de inicio pasada | No se genera nada hasta la próxima fecha que toque a partir de hoy (**RF-211**, **RN-028**). |
@@ -298,8 +298,8 @@ Conforme al **Principio IX**, la tabla completa de exclusiones es la de los
 `spec.md` de la V4, la V3 y la V2, con estos cambios. El inventario detallado
 está en `pendientes-futuras-versiones.md` de esta carpeta.
 
-**Entran en la V5** y salen de la tabla: informes gráficos, minigráficos, «Grupos
-con más gasto» calculados para cada persona, y gastos e ingresos recurrentes.
+**Entran en la V5** y salen de la tabla: informes gráficos, «Grupos con más
+gasto» calculados para cada persona, y gastos e ingresos recurrentes.
 
 **Cambian de versión prevista**
 
@@ -318,7 +318,7 @@ con más gasto» calculados para cada persona, y gastos e ingresos recurrentes.
 | Cambiar el tipo de un recurrente | Se borra y se crea otro (DP-107) | — |
 | Zona horaria de cada persona para el proceso programado | Las personas usuarias están en España (S-10) | Por definir |
 | Avisar a la persona cuando se genera un movimiento | Las notificaciones siguen fuera del producto | — |
-| Minigráfico del mes y minigráficos en la vista móvil | Se decidió uno solo, del año y en escritorio (DP-105) | — |
+| Minigráficos en el módulo de indicadores | Se construyó el del año y se retiró: no aportaba nada a las cifras que tiene al lado (DP-115) | — |
 | «Grupos con más gasto» en la vista móvil | En móvil, el reparto se ve en «Análisis por grupo» (DP-106) | — |
 | Gráficos que dependan de los filtros de la lista | Se decidió que no dependan (DP-102) | — |
 | Recordar la temporalidad elegida entre visitas | Se abre siempre en mensual (DP-101) | Por definir |
@@ -333,7 +333,7 @@ con más gasto» calculados para cada persona, y gastos e ingresos recurrentes.
 
 | Historia | Requisitos de la V5 |
 |---|---|
-| HU-2 · Registrar movimientos y saber cómo voy | RF-033, RF-041, RF-189, RF-192, RF-201 a RF-206, RN-025 a RN-027 |
+| HU-2 · Registrar movimientos y saber cómo voy | RF-033, RF-041, RF-189, RF-192, RF-201 a RF-205, RN-025 a RN-027 |
 | HU-6 · Categorías propias | RF-166 a RF-169 |
 | HU-8 · No volver a apuntar lo que se repite | RF-035, RF-207 a RF-217, RN-028 a RN-030 |
 | HU-5 · Gestionar mis datos y mi cuenta | RF-218 |

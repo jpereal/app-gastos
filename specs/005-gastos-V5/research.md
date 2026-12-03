@@ -7,8 +7,8 @@
 Las dependencias de D-44 y D-45 ya están confirmadas (2026-11-27)
 **Base:** `specs/004-gastos-V4/research.md` v4.0.0, que se apoya en los de la
 V3 y la V2
-**Documentos de referencia:** `spec.md` v5.2.1, `decisiones-previas.md`
-(DP-95 a DP-113), `data-model.md` v5.0.0 y `contracts/openapi.yaml` v5.0.0 de
+**Documentos de referencia:** `spec.md` v5.3.0, `decisiones-previas.md`
+(DP-95 a DP-115), `data-model.md` v5.0.0 y `contracts/openapi.yaml` v5.1.0 de
 esta carpeta, y `DESIGN.md` 3.2.0
 
 > **Documento de cambios** (DP-70, DP-98). Recoge solo las decisiones técnicas
@@ -37,6 +37,10 @@ también serializa el límite de recurrentes. Ninguna queda sustituida.
 
 ## D-44 · Apache ECharts con `ngx-echarts`, en SVG y por piezas
 
+**Revisión del 2026-12-03 (AJ-19, DP-115).** Se retira el minigráfico y, con él,
+las líneas: `LineChart` deja de registrarse. El resto de la decisión sigue
+igual.
+
 **Contexto.** DP-103 pide una biblioteca de gráficos, no SVG propio, para
 «Balance de movimientos» (barras agrupadas), «Análisis por grupo» (circular) y,
 preferiblemente, el minigráfico (dos líneas, DP-105). Tiene que funcionar sin
@@ -55,14 +59,13 @@ oculta de DP-104 y no traer su propia tipografía.
 
 - **Dependencias exactas:** `echarts` 6.1.0 y `ngx-echarts` 21.0.0, solo en
   `apps/web`. **`ngx-echarts` 22 no**, porque exige Angular 22 (D-11).
-- **Por piezas** desde `echarts/core`: `BarChart`, `PieChart`, `LineChart`,
-  `GridComponent`, `TooltipComponent` y `SVGRenderer`, y nada más. Se registran
+- **Por piezas** desde `echarts/core`: `BarChart`, `PieChart`, `GridComponent`,
+  `TooltipComponent` y `SVGRenderer`, y nada más. Se registran
   con `provideEchartsCore({ echarts })` en la configuración de la aplicación.
 - **Render en SVG** (`renderer: 'svg'`): más nítido a cualquier escala y fácil
   de inspeccionar en las pruebas.
 - **Carga bajo demanda.** El componente del gráfico va dentro de un `@defer`
-  (al entrar en la vista) en la sección «Análisis» y en el minigráfico. Así
-  ECharts sale del paquete inicial, que tiene un presupuesto de 500 kB
+  (al entrar en la vista) en la sección «Análisis». Así ECharts sale del paquete inicial, que tiene un presupuesto de 500 kB
   (`angular.json`). Mientras carga, el marcador de `DESIGN.md` §8.6.
 - **Tokens.** ECharts no lee clases de Tailwind. El componente lee los valores
   de las variables CSS del tema de Tailwind 4 (`--color-tinta`,
@@ -94,8 +97,6 @@ oculta de DP-104 y no traer su propia tipografía.
 - **Barras:** `barMaxWidth: 14` y `barGap` en porcentaje. Si no se consiguen
   los 2 px exactos de §8.6, se ajusta `DESIGN.md` antes de implementar
   (§16).
-- **Minigráfico:** `LineChart` con los ejes ocultos, `silent: true`, sin
-  `tooltip` y con el símbolo solo en el último punto.
 - **Sin zona:** los datos llegan por señales y el componente pasa a
   `ngx-echarts` la configuración como señal derivada (`computed`).
   `autoResize` cubre el cambio de anchura (§13.3).
@@ -157,8 +158,8 @@ se queda y solo cambia quién la llama.
 
 ## D-46 · Consultas de análisis en SQL
 
-**Contexto.** RF-192, RF-201, RF-202 y RF-206 piden series por periodo,
-acumulados, repartos por grupo con porcentajes y un «Resto». El Principio III y
+**Contexto.** RF-192, RF-201 y RF-202 piden series por periodo,
+repartos por grupo con porcentajes y un «Resto». El Principio III y
 D-24 prohíben sumar importes en el cliente. El contrato fija dos rutas:
 `GET /analisis/balance` y `GET /analisis/grupos`.
 
@@ -173,7 +174,6 @@ D-24 prohíben sumar importes en el cliente. El contrato fija dos rutas:
     `COALESCE(…, 0)`.
   - La unidad (`quarter`, `month`, `day`) sale de una tabla cerrada en el
     servicio a partir de `agrupar`, nunca del texto del cliente.
-  - **Acumulado:** `SUM(…) OVER (ORDER BY periodo)` sobre la misma serie.
   - **Límites del contrato** (8 trimestres, 24 meses, 62 días) comprobados
     antes de consultar.
 - **Reparto por grupo:**
@@ -288,7 +288,7 @@ cada prueba e2e que levanta la aplicación entera.
 
 ### D-24 · Totales calculados en SQL — Revisión V5
 
-Se amplía a las series por periodo, los acumulados, los repartos por grupo, el
+Se amplía a las series por periodo, los repartos por grupo, el
 «Resto» y los porcentajes (D-46). El cliente solo convierte importes a número
 para dibujar la geometría de un gráfico (D-44), nunca para mostrar ni para
 operar.

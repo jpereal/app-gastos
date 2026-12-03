@@ -51,8 +51,8 @@ decide cómo resolverlo. Si la causa no es evidente, dilo en lugar de adivinar.
 ## Qué leer
 
 **Se está construyendo la V5.** Su documentación está en `specs/005-gastos-V5/`.
-La V5 añade **«Análisis de movimientos»** con sus gráficos, el **minigráfico del
-año**, **«Grupos con más gasto» real**, los **movimientos recurrentes** y el
+La V5 añade **«Análisis de movimientos»** con sus gráficos,
+**«Grupos con más gasto» real**, los **movimientos recurrentes** y el
 **primer proceso programado**, que también limpia las sesiones caducadas.
 **Toca la API, la base de datos, el contrato, `packages/shared` y la web.** No
 se despliega (DP-96). La constitución, común a todas las versiones, está en
@@ -115,8 +115,7 @@ dilo explícitamente como tal.
   colores, algunas parejas no llegan al mínimo de distinción para daltonismo:
   es una limitación anotada en §3.3, no un hallazgo, mientras la leyenda y la
   tabla oculta nombren cada sector.
-- **El minigráfico y el ranking solo en escritorio** son la excepción de
-  RF-134.
+- **El ranking solo en escritorio** es la excepción de RF-134.
 
 **Decisiones de la V4 que siguen vigentes:** `@spartan-ng/brain` sin su capa de
 estilos (D-40); pulsar en el velo no cierra una ventana, aunque la hoja de
@@ -219,7 +218,7 @@ bloqueante. Después, busca las consultas sobre `d_categoria` y
 - [ ] La columna es `NUMERIC(12,2)`, no un tipo de coma flotante
 - [ ] Totales y balance se calculan **en SQL**; el frontend no suma ni resta, y
       el signo del balance se añade sobre la cadena
-- [ ] **V5:** series, acumulados, reparto, «Resto» y porcentajes salen de la
+- [ ] **V5:** series, reparto, «Resto» y porcentajes salen de la
       API (D-46). La única conversión a número permitida está dentro de
       `Grafico`, para la geometría, y ningún texto visible sale de ella (D-44)
 - [ ] El importe de un recurrente pasa al movimiento generado como `Decimal`,
@@ -579,8 +578,7 @@ comprobaciones que no se negocian.
 - Barras, circular, leyenda, etiqueta flotante y tabla oculta como `DESIGN.md`
   §8.6; importes en `tinta`; colores de grupo solo en el circular
 - La constante estática del ranking de la V4 **ha desaparecido**
-- El minigráfico y el ranking solo en escritorio; el minigráfico no se anuncia
-  ni recibe el foco
+- El ranking solo en escritorio, y ningún minigráfico (retirado, AJ-19)
 - El almacén descarta respuestas viejas y se recarga tras cambios (RF-033)
 - Comprobado en navegador real a 360, 1024 y 1280 px, con teclado en los
   gráficos
@@ -619,7 +617,7 @@ comprobaciones que no se negocian.
 Por frecuencia esperada en la V5:
 
 1. **Un importe convertido a `number` fuera de la geometría de un gráfico**, o un
-   «Resto», un porcentaje o un acumulado calculado en el cliente
+   «Resto» o un porcentaje calculado en el cliente
 2. **Generar por huecos**, o comprobar «si existe» antes de insertar sin la
    restricción única: un generado borrado vuelve, o dos instancias duplican
 3. **Fechas con `Date`**, `toISOString()` o la zona del servidor en los
@@ -632,7 +630,7 @@ Por frecuencia esperada en la V5:
    `id_user` que no salen del propio recurrente
 7. **ECharts importado entero**, colores escritos en TypeScript, animación
    activa o un gráfico sin su tabla oculta
-8. **Funcionalidad que nadie pidió**: periodicidad anual, minigráfico del mes,
+8. **Funcionalidad que nadie pidió**: periodicidad anual, minigráficos,
    ranking en móvil, temporalidad guardada, avisos al generar. Compruébalo
    contra los cuatro `spec.md`
 9. **Una migración que no solo añade**, o un `prisma migrate reset` innecesario

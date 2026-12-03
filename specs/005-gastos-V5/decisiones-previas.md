@@ -189,6 +189,7 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
 ### 2.4 Minigráfico del módulo de indicadores
 
 - **DP-105 · Un solo minigráfico, del año, en escritorio** (2026-11-26).
+  **Retirada por DP-115** (2026-12-03).
   - **Dónde:** solo en el bloque del año y solo en escritorio, en la columna
     libre que reserva `DESIGN.md` §8.3, entre el balance y «Grupos con más
     gasto». **No hay minigráfico del mes**, y en móvil no aparece. Cambia lo
@@ -504,6 +505,18 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
   - El mensaje no es el de la lista: ese remite al botón de alta, que en móvil
     no está en «Análisis», y en escritorio se leería dos veces.
   - Modifica RF-041. Textos en `DESIGN.md` §11.3.
+- **DP-115 · Se retira el minigráfico del año (AJ-19)** (2026-12-03, en las
+  pruebas de la responsable sobre la V5 construida). Sustituye a DP-105.
+  - **Motivo:** es decorativo y no aporta nada a las cifras que tiene al lado.
+  - **Se elimina con todo lo que solo usaba él:** su petición, el parámetro y
+    el campo `acumulado` de `GET /analisis/balance`, sus consultas SQL y las
+    líneas de la biblioteca de gráficos. La V5 no está desplegada, así que el
+    cambio de contrato no rompe nada.
+  - **Colocación del bloque del año en escritorio:** «Grupos con más gasto»
+    empieza donde empieza la tarjeta de «Análisis». A su izquierda, las cifras
+    ocupan dos quintas partes y el balance va centrado en las otras tres, con
+    su etiqueta alineada a la izquierda de la cifra.
+  - Retira RF-206 y modifica RF-033 y RF-134. El detalle, en `DESIGN.md` §8.2.
 
 ---
 

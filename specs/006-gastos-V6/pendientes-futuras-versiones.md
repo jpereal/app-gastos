@@ -22,7 +22,7 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 > **Cierre de la V5 (2026-12-02, T311).** Salen del inventario, con fecha y
 > tarea, los seis puntos cerrados por la V5 (H-1 a H-6) y el ranking estático:
 > - **H-1 · Informes gráficos («Análisis de movimientos»):** cerrada el 2026-12-02 (T281, T282, T283, T286–T295, D-44, D-46, RF-189, RF-201 a RF-205, RN-026, RN-027; paleta definitiva aprobada en T307).
-> - **H-2 · Minigráficos del módulo de indicadores:** cerrada el 2026-12-02 (T281, T296, RF-206).
+> - **H-2 · Minigráficos del módulo de indicadores:** cerrada el 2026-12-02 (T281, T296, RF-206). **Retirado el 2026-12-03** (AJ-19, DP-115): no vuelve al inventario.
 > - **H-3 · Cinco grupos con más gasto del año (lógica) y ranking estático (RN-025):** cerrada el 2026-12-02 (T282, T297, RF-192, RN-025, RN-027). Sustituido el ranking estático de la V4 por la agregación real en SQL.
 > - **H-4 · Gastos e ingresos recurrentes:** cerrada el 2026-12-02 (T270–T280, T285, T289, T298–T303, D-45, D-47, D-48, RF-207 a RF-218, RN-028 a RN-030).
 > - **H-5 · Limpieza periódica de `refresh_token` (EM-022):** cerrada el 2026-12-02 (T284, T285, RF-200, D-45, D-48).

@@ -4,8 +4,8 @@
 **Versión:** 5.0.0
 **Fecha:** 2026-11-27
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
-**Documentos de referencia:** `spec.md` v5.2.1, `research.md` v5.0.0,
-`plan.md` v5.0.0, `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.0.0 y
+**Documentos de referencia:** `spec.md` v5.3.0, `research.md` v5.0.0,
+`plan.md` v5.0.0, `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.1.0 y
 `decisiones-previas.md` de esta carpeta; `DESIGN.md` 3.2.0;
 `specs/constitution.md` 1.3.0. Para lo que la V5 no cambia, los documentos de
 la V4, la V3 y la V2 (DP-70, DP-98).
@@ -191,7 +191,7 @@ Primero el esquema y los tipos, que usan todas las demás tareas.
   `apps/web/src/app/features/movimientos/dashboard/` · Req: RF-202, RF-203, RF-205 · Dep: T291, T294
   ✓ Chips Gastos | Ingresos con Gastos al entrar; circular con 6 sectores y «Resto», leyenda con nombre, porcentaje e importe, separación entre sectores y estado sin datos, como `DESIGN.md` §8.6 y §11.3; **cambiar de gráfico conserva la temporalidad y el tipo**, también al cruzar los 1024 px; tabla oculta con todos los grupos; pruebas de cada caso
 
-- [ ] **T296** [P] · Minigráfico del año
+- [ ] **T296** [P] · Minigráfico del año — **retirado después por AJ-19** (DP-115)
   `apps/web/src/app/features/movimientos/dashboard/` · Req: RF-206, RF-134 · Dep: T287, T293
   ✓ Dos líneas acumuladas del año en la columna libre del bloque del año, como `DESIGN.md` §8.22: sin ejes, valores ni interacción, `aria-hidden` y fuera del tabulador; solo con `esEscritorio`; en enero, un punto; pruebas de que no aparece en móvil ni se anuncia
 
@@ -373,7 +373,7 @@ pruebas, que tienen que seguir pasando en cada fase.
 | RF-201, RN-026 | Balance de movimientos | T281, T290, T294 |
 | RF-202, RF-203 | Análisis por grupo | T282, T291, T295, T307 |
 | RF-204, RF-205 | Detalle al tocar y tabla oculta | T287, T288, T294, T295 |
-| RF-206 | Minigráfico | T281, T296 |
+| RF-206 (retirado, AJ-19) | Minigráfico | T281, T296 |
 | RF-192, RN-025, RN-027 | Grupos con más gasto | T282, T297, T311 |
 | RF-033 | Recalcular tras cambios | T293 |
 | RF-035 | Menú del avatar | T298 |

@@ -168,14 +168,16 @@ spacing:
 > - «Análisis de movimientos» con un solo gráfico cada vez y sus selectores
 >   (§8.6).
 > - Colores de grupo, como excepción expresa a §3.2 (§3.3).
-> - «Grupos con más gasto» real (§8.3) y minigráfico del año (§8.22).
+> - «Grupos con más gasto» real (§8.3).
 > - Interruptor (§8.23), opción «Repetir» en el alta (§9.2) y ventana «Mis
 >   recurrentes» (§8.24, §9.7), con su icono de repetición en la lista (§8.5).
 > - Textos nuevos (§11.3), iconos (§12.2) y responsive (§13).
 >
 > Incluye los ajustes de las pruebas de la responsable sobre la V5 construida,
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
-> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3) y botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10).
+> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3) y botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10). Se retira
+> el minigráfico del año y se recoloca el bloque del año en escritorio (AJ-19,
+> §8.2 y §8.22).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -238,7 +240,7 @@ en una aplicación financiera. **Nada de esto forma parte del producto:**
 - Notificaciones fuera de la aplicación.
 - Barra de pestañas inferior o navegación lateral.
 - Modo oscuro.
-- Gráficos fuera de «Análisis» y del minigráfico del año (§8.6, §8.22).
+- Gráficos fuera de «Análisis» (§8.6).
 
 Si una pantalla necesita algo de esta lista, el problema está en la pantalla.
 
@@ -319,8 +321,8 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
   `gasto` solo aparecen en las flechas y en las palabras de tipo: la señal de
   cada movimiento, los chips de tipo, las píldoras del botón de alta, las
   etiquetas de los indicadores y la marca de tipo de una ventana. Desde la V5,
-  también en las barras de «Balance de movimientos» y en las líneas del
-  minigráfico, que distinguen el tipo (§8.6, §8.22). **Todos los importes van
+  también en las barras de «Balance de movimientos», que distinguen el tipo
+  (§8.6). **Todos los importes van
   en `tinta`**, también los balances y los de los gráficos.
 - **Excepción expresa: los colores de grupo** (§3.3) solo se usan en los
   sectores de «Análisis por grupo» y en las muestras de su leyenda (DP-101,
@@ -530,10 +532,18 @@ horizontal.
   Ingresos y gastos en `numeric-md`; balance en `numeric-lg`.
 - **Escritorio:** cada parte en fila: cifras | divisor vertical | balance. En
   el año, a la derecha y separada por otro divisor vertical, la lista **Grupos
-  con más gasto** (§8.3). Entre el balance y la lista va el **minigráfico del
-  año** (§8.22).
+  con más gasto** (§8.3).
+- **Reparto del ancho del año en escritorio** (AJ-19):
+  - Usa las mismas dos columnas que la lista y «Análisis» (1,15 : 1, con 20 px
+    entre ellas, §9.1). El divisor de los grupos queda en el borde izquierdo
+    de la tarjeta de «Análisis», y los grupos, alineados con su contenido.
+  - En la columna izquierda, las cifras ocupan dos quintas partes y el balance
+    tres, con el divisor entre ellos.
+  - El balance va **centrado en su espacio como un solo bloque**: la etiqueta
+    «Balance» sigue alineada a la izquierda de su cifra, no centrada sobre ella.
+  - La fila del mes no cambia.
 - **Móvil:** cifras a la izquierda y balance a la derecha, alineado a la
-  derecha. Sin ranking ni minigráfico. En el mes, cada cifra en una línea con
+  derecha. Sin ranking. En el mes, cada cifra en una línea con
   la etiqueta a la izquierda y el importe a la derecha.
 - Ingresos y gastos sin signo; el balance con el suyo (§3.2).
 
@@ -724,7 +734,6 @@ importe y porcentaje.
 **El gráfico y el lector de pantalla:** el dibujo lleva `aria-hidden="true"`. El
 contenedor que recibe el foco no puede llevarlo ni estar dentro de un elemento
 que lo lleve: tiene `role="region"` y el nombre de §11.3, que remite a la tabla.
-El minigráfico, que no recibe foco, va oculto entero.
 
 **Medidas:**
 
@@ -1027,19 +1036,7 @@ La página en móvil conserva la barra del sistema.
 
 ### 8.22 Minigráfico del año
 
-Solo en escritorio (RF-206), en la columna entre el balance del año y «Grupos
-con más gasto» (§8.2).
-
-- Dos líneas de 2 px, `ingreso` y `gasto`, con uniones y extremos
-  redondeados. Cada punto es lo acumulado desde enero hasta ese mes, del año en
-  curso. Un punto de 5 px, del color de su línea y con un anillo de 2 px en
-  `tarjeta`, marca el final de cada línea.
-- Mide 72 px de alto y ocupa el ancho de la columna, entre 160 y 260 px.
-- Las dos líneas comparten escala, que empieza en cero.
-- **Sin ejes, sin valores, sin leyenda y sin interacción.** Decorativo:
-  `aria-hidden="true"` y fuera del orden del tabulador.
-- En enero, un solo punto por línea.
-- Mismo dibujo y misma biblioteca que «Análisis» (DP-105).
+**Retirado** (AJ-19, DP-115). El número no se reutiliza.
 
 ### 8.23 Interruptor
 
@@ -1626,8 +1623,8 @@ El icono por defecto no lo pueden elegir las categorías propias.
 
 | Nombre | Anchura | Cambios |
 |---|---|---|
-| Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja, sin ranking ni minigráfico |
-| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento mientras quepa (columnas de 400 a 640 px), dos columnas, ranking y minigráfico, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
+| Móvil | < 1024 px | Una columna, página que se desplaza, selector «Movimientos · Análisis», botones flotantes fijos a la pantalla, ventanas como hojas, filtros en hoja, sin ranking |
+| Escritorio | ≥ 1024 px | Pantalla principal sin desplazamiento mientras quepa (columnas de 400 a 640 px), dos columnas, ranking, lista con desplazamiento propio, ventanas centradas, filtros en diálogo |
 
 Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
@@ -1635,7 +1632,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 
 | Elemento | Móvil | Escritorio |
 |---|---|---|
-| Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; minigráfico y ranking a la derecha del año |
+| Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; ranking a la derecha del año, sobre «Análisis» (§8.2) |
 | Movimientos y análisis | Uno u otro, con el selector | Los dos a la vez |
 | Cabecera de «Análisis» | Desplegable de gráfico a todo el ancho y chips debajo | Desplegable y chips en una fila |
 | «Análisis por grupo» | Leyenda debajo del gráfico | Leyenda al lado del gráfico |
@@ -1677,8 +1674,8 @@ el tipo elegidos en «Análisis» se conservan al cruzar.
 2. Usa los tokens por nombre: `tinta`, `texto-2`, `melocoton-suave`,
    `rounded-xl`, `label-md`…
 3. Empieza por la vista móvil y añade con `lg:` lo que cambia en escritorio.
-4. El color de tipo solo en flechas, palabras de tipo, barras del balance y
-   líneas del minigráfico; los importes, en `tinta`. Los colores de grupo
+4. El color de tipo solo en flechas, palabras de tipo, y barras del
+   balance; los importes, en `tinta`. Los colores de grupo
    (§3.3), solo en «Análisis por grupo».
 5. Un gráfico se viste con estos tokens, no con los valores por defecto de la
    biblioteca, y siempre lleva su leyenda y su tabla oculta (§8.6).
@@ -1696,7 +1693,7 @@ el tipo elegidos en «Análisis» se conservan al cruzar.
 - **Colores de grupo:** la paleta de §3.3 es provisional. Se revisa sobre la
   aplicación con datos reales antes de cerrar la V5 (DP-111).
 - **Biblioteca de gráficos:** la elige `research.md` (DP-103). Si no permite
-  algún valor de §8.6 o §8.22 (separación entre sectores, etiqueta flotante
+  algún valor de §8.6 (separación entre sectores, etiqueta flotante
   propia, foco con flechas), se ajusta aquí antes de implementar, no en el
   código.
 - **Controles propios:** se construyen sobre `@spartan-ng/brain` (D-40). Si

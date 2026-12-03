@@ -15,8 +15,7 @@ planificado siguiendo *spec-driven development*.
 **Se está construyendo la V5.** Su documentación está en `specs/005-gastos-V5/`
 y **es vinculante**, no orientativa. La V5 da contenido a lo que la V4 dejó
 reservado en la pantalla principal: **«Análisis de movimientos»** con sus
-gráficos, el **minigráfico del año** y **«Grupos con más gasto» real**. Añade
-además los **movimientos recurrentes**, con el **primer proceso programado** del
+gráficos, y **«Grupos con más gasto» real**. Añade además los **movimientos recurrentes**, con el **primer proceso programado** del
 proyecto, que también limpia las sesiones caducadas. **A diferencia de la V4,
 toca la API, la base de datos, el contrato y `packages/shared`.** La V5 no se
 despliega: el primer despliegue es la V6 (DP-96).
@@ -123,7 +122,7 @@ hace.
 | `spec.md` | V5, sobre la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V5; para lo que no cambia, la versión más reciente que lo tocó |
 | `plan.md` | V5, sobre la V4, la V3 y la V2 | Para saber dónde va cada cosa y con qué tecnología |
 | `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43) y V5 (D-44 a D-48) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V5 (DP-95 a DP-113), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `decisiones-previas.md` | V5 (DP-95 a DP-115), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
 | `data-model.md` | **V5, completo** | Para cualquier cosa que toque la base de datos. El de la V2 es histórico |
 | `contracts/openapi.yaml` | **V5, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. El de la V2 es histórico |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
@@ -154,7 +153,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Aceptar un identificador de usuario del cliente | Siempre el `sub` del token verificado |
 | Guardar tokens en `localStorage` o `sessionStorage` | Cookies `HttpOnly`, que el frontend nunca lee |
 | Usar `number` o `float` para un importe | `Decimal` en el backend, cadena en el API |
-| Sumar o restar importes en el frontend, también para el balance, el «Resto» o un porcentaje | Totales, balance, series, acumulados, repartos y porcentajes calculados en SQL (D-24, D-46); el signo se añade sobre la cadena |
+| Sumar o restar importes en el frontend, también para el balance, el «Resto» o un porcentaje | Totales, balance, series, repartos y porcentajes calculados en SQL (D-24, D-46); el signo se añade sobre la cadena |
 | Mostrar un importe salido de convertir la cadena a número | Solo el componente de gráficos convierte a número, y solo para la geometría; lo que se lee (etiqueta, leyenda, tabla) sale de la cadena (D-44) |
 | Devolver `403` ante un recurso ajeno | `404`, indistinguible de uno inexistente |
 | Exponer `id_movimiento` o `id_recurrente` en una URL o una respuesta | `codPublico`, UUID v4 (D-21) |

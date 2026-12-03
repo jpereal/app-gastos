@@ -1096,9 +1096,9 @@ model Categoria {
   `number` rompe el Principio III.
 - La vista, la búsqueda, los totales (D-24) y la paginación por cursor (D-20) se
   consultan con SQL parametrizado, no como modelos de Prisma. **En la V5, lo
-  mismo** para las series de «Análisis», el reparto por grupo, el acumulado del
-  minigráfico y el ranking (RF-192, RF-201, RF-202, RF-206), y para la
-  generación de los recurrentes y la limpieza de `refresh_token`.
+  mismo** para las series de «Análisis», el reparto por grupo y el ranking
+  (RF-192, RF-201, RF-202), y para la generación de los recurrentes y la
+  limpieza de `refresh_token`.
 - `value_recurrente` es `Decimal`, como `value_movimiento`, y pasa al
   movimiento generado sin convertirse nunca a `number`.
 - *A comprobar al implementar (V5):* que `Usuario` declara la relación inversa

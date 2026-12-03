@@ -6,9 +6,9 @@
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/plan.md` v4.0.0, que se apoya en los de la V3 y
 la V2
-**Documentos de referencia:** `spec.md` v5.2.1, `research.md` v5.0.0
-(D-44 a D-48), `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.0.0 y
-`decisiones-previas.md` (DP-95 a DP-113) de esta carpeta, `DESIGN.md` 3.2.0 y
+**Documentos de referencia:** `spec.md` v5.3.0, `research.md` v5.0.0
+(D-44 a D-48), `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.1.0 y
+`decisiones-previas.md` (DP-95 a DP-115) de esta carpeta, `DESIGN.md` 3.2.0 y
 `specs/constitution.md` 1.3.0
 
 > **Documento de cambios** (DP-70, DP-98). Recoge solo lo que la V5 cambia en
@@ -31,7 +31,7 @@ exacta:
 
 | Paquete | Versión | Dónde | Tipo | Para qué | Decisión |
 |---|---|---|---|---|---|
-| `echarts` | 6.1.0 | `apps/web` | ejecución | Gráficos de «Análisis» y minigráfico | D-44 |
+| `echarts` | 6.1.0 | `apps/web` | ejecución | Gráficos de «Análisis» | D-44 |
 | `ngx-echarts` | 21.0.0 | `apps/web` | ejecución | Directiva de Angular para ECharts, sin zona | D-44 |
 | `@nestjs/schedule` | 12.0.4 | `apps/api` | ejecución | Proceso programado diario y al arrancar | D-45 |
 
@@ -68,7 +68,7 @@ reset**.
 | Módulo | Dónde | Qué hace | Decisión |
 |---|---|---|---|
 | `recurrentes` (nuevo) | `apps/api/src/recurrentes/` | Controlador, servicio, repositorio y DTO de `/recurrentes`; límite de 50 con la fila de la persona bloqueada; `fechas-que-tocan.ts`, la función pura de RN-028; generación diaria | D-47, RF-209 a RF-217, RN-028 a RN-030 |
-| `analisis` (nuevo) | `apps/api/src/analisis/` | Controlador y repositorio de `/analisis/balance` y `/analisis/grupos`, con SQL parametrizado | D-46, RF-192, RF-201, RF-202, RF-206 |
+| `analisis` (nuevo) | `apps/api/src/analisis/` | Controlador y repositorio de `/analisis/balance` y `/analisis/grupos`, con SQL parametrizado | D-46, RF-192, RF-201, RF-202 |
 | `proceso-programado` (nuevo) | `apps/api/src/proceso-programado/` | `ScheduleModule.forRoot()` y `ProcesoProgramadoService` con las tareas de D-45; solo se registra con `PROCESO_PROGRAMADO_ACTIVO` | D-45, D-48 |
 | `movimientos` | `apps/api/src/movimientos/` | «Repetir» en el alta, en la misma transacción que el recurrente; `generadoPorRecurrente` en el mapeador; el duplicado no hereda el enlace | RF-207, RF-208 |
 | `categorias` | `apps/api/src/categorias/` | Los recurrentes cuentan como uso al eliminar; recategorizar, pasar los terminados a «Otros» y pausar al desactivar, en la transacción de la rama | RF-166 a RF-169, `data-model.md` §8 |
@@ -107,7 +107,7 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
 | Componente | Qué pasa |
 |---|---|
 | `dashboard`, sección «Análisis» | Pasa de dos huecos a la cabecera con selectores, «Balance de movimientos» y «Análisis por grupo» con sus chips, cada uno con su tabla oculta. El estado de los selectores vive en el componente, en señales, y no se guarda en la dirección |
-| `dashboard`, indicadores | Minigráfico en la columna libre del año (solo escritorio) y ranking real desde `/analisis/grupos`, sin la constante de la V4 |
+| `dashboard`, indicadores | Ranking real desde `/analisis/grupos`, sin la constante de la V4. El bloque del año reparte el ancho con la misma proporción que las dos columnas de debajo (`DESIGN.md` §8.2, AJ-19) |
 | Almacén de análisis (nuevo) | `features/movimientos/analisis.store.ts`, con señales: pide balance y reparto con las ventanas de RN-026 y descarta respuestas viejas con un contador de generación, como la lista (EM-031). Se recarga cuando el almacén de movimientos avisa de un cambio (RF-033) |
 | `formulario` | Interruptor «Repetir» solo en el alta, con periodicidad, fecha de fin y ayuda; cuenta para los cambios sin guardar; error `LIMITE_RECURRENTES` |
 | `lista` y detalle | Icono de repetición y línea «Registrado por un recurrente» |
@@ -140,8 +140,7 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
 ### 3.2 Análisis (D-46)
 
 - `GET /analisis/balance`: valida `agrupar` contra una lista cerrada, comprueba
-  el número de periodos y consulta con `generate_series`. Con `acumulado`, usa
-  la función de ventana.
+  el número de periodos y consulta con `generate_series`.
 - `GET /analisis/grupos`: agrupa por `cod_categoria_n1` de `v_categoria_plana`
   con las categorías de la persona, numera con `ROW_NUMBER`, suma el «Resto» y
   calcula los porcentajes, todo en la misma consulta.
@@ -180,8 +179,7 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
 - **Solo `Grafico` convierte a número**, y solo para la geometría de la serie
   (D-44, revisión de D-24). La etiqueta flotante, la leyenda y la tabla oculta
   salen de las cadenas, nunca del valor convertido.
-- `@defer (on viewport)` alrededor de la sección «Análisis» y del minigráfico,
-  con el marcador de `DESIGN.md` §8.6 como `@placeholder`.
+- `@defer (on viewport)` alrededor de la sección «Análisis», con el marcador de `DESIGN.md` §8.6 como `@placeholder`.
 - La tabla oculta y la leyenda se pintan con Angular, no con ECharts.
 - **Comprobar al cerrar la fase:** que el paquete inicial no crece con ECharts
   (el presupuesto de `angular.json` no avisa), y cuánto pesa el paquete
@@ -256,8 +254,8 @@ eliminación) se actualizan en la tarea que lo cambia.
   movimiento del día no se duplica al generar; el límite no deja nada a
   medias.
 - Eliminar categoría: los cuatro casos de `data-model.md` §8 con recurrentes.
-- `/analisis/balance`: todos los periodos con ceros, acumulado, límites y bordes
-  de trimestre.
+- `/analisis/balance`: todos los periodos con ceros, límites y bordes de
+  trimestre.
 - `/analisis/grupos`: orden y empates, grupos propios y desactivados, «Resto»,
   porcentajes, persona sin movimientos.
 - **CE-013:** por cada temporalidad, el total del reparto coincide al céntimo
@@ -276,7 +274,7 @@ eliminación) se actualizan en la tarea que lo cambia.
 - `Grafico`: tokens leídos, `aria-hidden`, teclado.
 - `Interruptor`: teclado, `aria-checked`, uso en formulario.
 - Pantalla principal: valores iniciales, conservación al cambiar de gráfico,
-  estados sin datos, tabla oculta, minigráfico y ranking solo en escritorio.
+  estados sin datos, tabla oculta y ranking solo en escritorio.
 - «Repetir»: solo en el alta, cuenta como cambio, error de límite.
 - «Mis recurrentes»: secciones, menú, pausa, reanudación con categoría
   desactivada y eliminación; descarte en alta y edición (CE-012).
@@ -301,7 +299,7 @@ las evidencias reales obtenidas tras la implementación completa de la V5.
 |---|---|---|
 | **I** · Aislamiento por usuario | Verificado | Toda ruta nueva (`/recurrentes`, `/analisis/balance`, `/analisis/grupos`) toma el usuario del `sub` del token verificado (`@Sujeto()`) y filtra por `id_user` y `cod_publico`, devolviendo `404` ante recursos ajenos. `apps/api/test/aislamiento.spec.ts` (**36 casos**) verifica el aislamiento entre personas en recurrentes y categorías propias, y `apps/api/test/analisis.spec.ts` (**29 casos**) lo verifica tanto para `/analisis/balance` como para `/analisis/grupos` (prueba de aislamiento de grupos añadida en M-08). En el proceso programado (ampliación 1.3.0), `generarPendientes` toma `id_user`, `cod_moneda` y `cod_categoria` del propio recurrente; `apps/api/test/recurrentes.spec.ts` prueba dos personas sin cruzarse y concurrencia sin duplicados (`SKIP LOCKED` y `ON CONFLICT DO NOTHING` sobre `uq_movimiento_generado`). |
 | **II** · Secretos fuera del repositorio | Verificado | `PROCESO_PROGRAMADO_ACTIVO` no es un secreto, tiene valor por defecto `true` en `env.ts` (`apps/api/test/env.spec.ts`, **37 casos**) y está documentada en `.env.example`. `.env` permanece ignorado por Git y no entra en el historial. |
-| **III** · Exactitud en los importes | Verificado | Series, acumulados, repartos, «Resto» y porcentajes se calculan en SQL (`AnalisisRepository`) y viajan como cadenas decimales; `importes.spec.ts` (**7 casos**) y `analisis.spec.ts` (CE-013, coherencia al céntimo entre balance y reparto con importes conflictivos en las 3 temporalidades) pasan completos. En el frontend, la conversión a `number` ocurre únicamente dentro de `GraficoComponent` (`conversor-geometria.ts`) para la geometría de ECharts; la etiqueta flotante, la leyenda y `TablaOcultaComponent` leen siempre la cadena de la API. |
+| **III** · Exactitud en los importes | Verificado | Series, repartos, «Resto» y porcentajes se calculan en SQL (`AnalisisRepository`) y viajan como cadenas decimales; `importes.spec.ts` (**7 casos**) y `analisis.spec.ts` (CE-013, coherencia al céntimo entre balance y reparto con importes conflictivos en las 3 temporalidades) pasan completos. En el frontend, la conversión a `number` ocurre únicamente dentro de `GraficoComponent` (`conversor-geometria.ts`) para la geometría de ECharts; la etiqueta flotante, la leyenda y `TablaOcultaComponent` leen siempre la cadena de la API. |
 | **IV** · Errores sin filtración | Verificado | `ErrorFilter` devuelve `{ codigo, mensaje, idCorrelacion }` con identificador opaco y convierte `403` en `404`; `LIMITE_RECURRENTES` (`409`), `CATEGORIA_DESACTIVADA` (`409`) y `CATEGORIA_NO_VALIDA` (`400`) no revelan datos internos ni de otras personas. `ProcesoProgramadoService` (`proceso-programado.service.spec.ts`, **9 casos**) registra recuentos con identificador de correlación sin exponer datos personales. |
 | **V** · Contrato compartido | Verificado | `specs/005-gastos-V5/contracts/openapi.yaml` es el contrato completo vigente. Los tipos nuevos y modificados (`Recurrente`, `CrearRecurrente`, `ActualizarRecurrente`, `RespuestaBalanceAnalisis`, `RespuestaGruposAnalisis`, `generadoPorRecurrente`, `tieneRecurrentesEnRama`) viven en `packages/shared/src/` y los importan API y web sin duplicación. |
 | **VI** · Mobile-first | Medido en navegador real | Comprobado en Chrome real con `playwright-cli` (T305, CE-005) a **360, 1024, 1280 y 1920 px** (y `1024×600`): `scrollWidth === clientWidth` en todas las vistas, gráficos, temporalidades y tipos (tras envolver `TablaOcultaComponent` en `div.sr-only`), controles ≥ 44 × 44 px (`ChipComponent` ampliado a 46 px con `after:-inset-1.5`), minigráfico y ranking «Grupos con más gasto» visibles solo desde 1024 px, navegación por teclado con flechas en gráficos y `prefers-reduced-motion: reduce`. Ninguna acción depende de gestos táctiles exclusivos. |

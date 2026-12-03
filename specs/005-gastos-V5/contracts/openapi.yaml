@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: API de Control de Gastos
-  version: 5.0.0
+  version: 5.1.0
   summary: Contrato de la V5
   description: |
     Contrato de la API de la aplicación de control de gastos e ingresos
@@ -13,12 +13,15 @@ info:
     (DP-98): sustituye al 2.0.1 de la V2, que queda como histórico con sus
     cambios respecto a la V1. Ni la V3 ni la V4 cambiaron el contrato.
 
+    **5.1.0** (2026-12-03, AJ-19, DP-115): `GET /analisis/balance` pierde el
+    parámetro y el campo `acumulado`, que solo usaba el minigráfico retirado.
+
     **Cambios respecto a la V2:**
 
     - Nuevas rutas de análisis: `GET /analisis/balance`, con ingresos y gastos
-      por trimestre, mes o día, y acumulados para el minigráfico; y
+      por trimestre, mes o día; y
       `GET /analisis/grupos`, con el reparto por grupo y el «Resto» ya sumado
-      (RF-192, RF-201, RF-202, RF-206).
+      (RF-192, RF-201, RF-202).
     - Nuevas rutas de recurrentes: `/recurrentes` y
       `/recurrentes/{codPublico}` (RF-209 a RF-217).
     - El alta de un movimiento admite `repetir` (RF-208), y el movimiento
@@ -72,7 +75,7 @@ tags:
   - name: movimientos
     description: Gastos, ingresos e indicadores
   - name: analisis
-    description: Series y repartos para «Análisis de movimientos», el minigráfico y el ranking (V5)
+    description: Series y repartos para «Análisis de movimientos» y el ranking (V5)
   - name: recurrentes
     description: Movimientos recurrentes de la persona autenticada (V5)
   - name: categorias
@@ -899,7 +902,7 @@ paths:
     get:
       tags: [analisis]
       operationId: balancePorPeriodo
-      summary: Ingresos y gastos de cada periodo de una ventana, o acumulados
+      summary: Ingresos y gastos de cada periodo de una ventana
       description: |
         Calculado en la base de datos con aritmética decimal exacta (D-24). **El
         cliente no suma ni resta importes** (Principio III).
@@ -917,18 +920,14 @@ paths:
         | «Balance de movimientos», Trimestral | `trimestre` | 1.er día del trimestre de hace 5 trimestres | Hoy |
         | «Balance de movimientos», Mensual | `mes` | Día 1 del mes de hace 11 meses | Hoy |
         | «Balance de movimientos», Diario | `dia` | Hoy menos 29 días | Hoy |
-        | Minigráfico del año (RF-206) | `mes`, con `acumulado=true` | 1 de enero | Hoy |
 
         Un periodo es natural: trimestre de enero a marzo, de abril a junio…,
         mes o día. El primero y el último solo suman los días que caen dentro de
         la ventana.
 
-        **`acumulado=true`:** cada periodo trae lo acumulado desde `desde` hasta
-        el final de ese periodo, no solo lo suyo.
-
         Límites para que la respuesta sea pequeña: como mucho 8 trimestres, 24
         meses o 62 días. Pasarse, o `desde` posterior a `hasta`, responde `400`.
-      x-requisitos: [RF-201, RF-204, RF-206, RF-033, RN-026, CE-013]
+      x-requisitos: [RF-201, RF-204, RF-033, RN-026, CE-013]
       parameters:
         - name: desde
           in: query
@@ -948,11 +947,6 @@ paths:
           schema:
             type: string
             enum: [trimestre, mes, dia]
-        - name: acumulado
-          in: query
-          schema:
-            type: boolean
-            default: false
       responses:
         '200':
           description: Un elemento por periodo de la ventana, en orden
@@ -2010,8 +2004,6 @@ components:
         agrupar:
           type: string
           enum: [trimestre, mes, dia]
-        acumulado:
-          type: boolean
         periodos:
           type: array
           description: Todos los periodos de la ventana, en orden, también los que van a cero.
@@ -2031,7 +2023,7 @@ components:
               gastos:
                 $ref: '#/components/schemas/Total'
             required: [periodo, inicio, ingresos, gastos]
-      required: [codMoneda, agrupar, acumulado, periodos]
+      required: [codMoneda, agrupar, periodos]
 
     RepartoPorGrupo:
       type: object
