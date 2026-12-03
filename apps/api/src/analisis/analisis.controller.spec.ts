@@ -46,18 +46,17 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
 
     it('acepta parámetros válidos de trimestre', async () => {
       const res = await pipe.transform(
-        { desde: '2025-01-01', hasta: '2026-10-01', agrupar: 'trimestre', acumulado: 'true' },
+        { desde: '2025-01-01', hasta: '2026-10-01', agrupar: 'trimestre' },
         metadata,
       );
       expect(res).toEqual({
         desde: '2025-01-01',
         hasta: '2026-10-01',
         agrupar: 'trimestre',
-        acumulado: true,
       });
     });
 
-    it('acepta parámetros válidos de mes sin acumulado (default undefined)', async () => {
+    it('acepta parámetros válidos de mes', async () => {
       const res = await pipe.transform(
         { desde: '2025-01-01', hasta: '2026-12-31', agrupar: 'mes' },
         metadata,
@@ -69,17 +68,25 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
       });
     });
 
-    it('acepta parámetros válidos de día con acumulado false', async () => {
+    it('acepta parámetros válidos de día', async () => {
       const res = await pipe.transform(
-        { desde: '2026-05-01', hasta: '2026-05-30', agrupar: 'dia', acumulado: 'false' },
+        { desde: '2026-05-01', hasta: '2026-05-30', agrupar: 'dia' },
         metadata,
       );
       expect(res).toEqual({
         desde: '2026-05-01',
         hasta: '2026-05-30',
         agrupar: 'dia',
-        acumulado: false,
       });
+    });
+
+    it('rechaza el parámetro acumulado retirado (AJ-19)', async () => {
+      await expect(
+        pipe.transform(
+          { desde: '2026-01-01', hasta: '2026-03-31', agrupar: 'mes', acumulado: 'true' },
+          metadata,
+        ),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('rechaza fecha inexistente en calendario', async () => {
@@ -215,13 +222,11 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
         desde: '2026-01-01',
         hasta: '2026-01-31',
         agrupar: 'mes',
-        acumulado: false,
       });
 
       expect(resultado).toEqual<BalancePorPeriodo>({
         codMoneda: 'EUR',
         agrupar: 'mes',
-        acumulado: false,
         periodos: [
           {
             periodo: '2026-01',
@@ -236,7 +241,6 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
         '2026-01-01',
         '2026-01-31',
         'mes',
-        false,
       );
     });
   });

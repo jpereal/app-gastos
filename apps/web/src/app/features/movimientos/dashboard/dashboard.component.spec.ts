@@ -78,15 +78,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
   const mockBalance = signal<BalancePorPeriodo | null>(null);
   const mockReparto = signal<RepartoPorGrupo | null>(null);
-  const mockMinigrafico = signal<BalancePorPeriodo | null>(null);
   const mockRanking = signal<RepartoPorGrupo | null>(null);
   const mockGruposRanking = signal<readonly GrupoReparto[]>([]);
   const mockCargandoBalance = signal<boolean>(false);
   const mockErrorBalance = signal<string | null>(null);
   const mockCargandoReparto = signal<boolean>(false);
   const mockErrorReparto = signal<string | null>(null);
-  const mockCargandoMinigrafico = signal<boolean>(false);
-  const mockErrorMinigrafico = signal<string | null>(null);
   const mockCargandoRanking = signal<boolean>(false);
   const mockErrorRanking = signal<string | null>(null);
   const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
@@ -127,8 +124,6 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     mockErrorBalance.set(null);
     mockCargandoReparto.set(false);
     mockErrorReparto.set(null);
-    mockCargandoMinigrafico.set(false);
-    mockErrorMinigrafico.set(null);
     mockCargandoRanking.set(false);
     mockErrorRanking.set(null);
     vi.clearAllMocks();
@@ -191,15 +186,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
           useValue: {
             balance: mockBalance,
             reparto: mockReparto,
-            minigrafico: mockMinigrafico,
             ranking: mockRanking,
             gruposRanking: mockGruposRanking,
             cargandoBalance: mockCargandoBalance,
             errorBalance: mockErrorBalance,
             cargandoReparto: mockCargandoReparto,
             errorReparto: mockErrorReparto,
-            cargandoMinigrafico: mockCargandoMinigrafico,
-            errorMinigrafico: mockErrorMinigrafico,
             cargandoRanking: mockCargandoRanking,
             errorRanking: mockErrorRanking,
             temporalidad: mockTemporalidad,
@@ -225,7 +217,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
           echarts: () =>
             import('echarts/core').then(async (echarts) => {
               const [
-                { BarChart, LineChart, PieChart },
+                { BarChart, PieChart },
                 { GridComponent, TooltipComponent },
                 { SVGRenderer },
               ] = await Promise.all([
@@ -236,7 +228,6 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
               echarts.use([
                 BarChart,
                 PieChart,
-                LineChart,
                 GridComponent,
                 TooltipComponent,
                 SVGRenderer,
@@ -263,34 +254,50 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(mockCargarPrimerBloque).toHaveBeenCalled();
   });
 
-  it('muestra el módulo de indicadores según DESIGN.md §8.2 con el año arriba y minigráfico en escritorio (T247, T296, RF-036, RF-206)', () => {
+  it('muestra el módulo de indicadores según DESIGN.md §8.2 con el bloque del año repartido en escritorio (T247, RF-036, AJ-19)', () => {
     mockEsEscritorio.set(true);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const modulo = el.querySelector('section[aria-label="Indicadores de movimientos"]');
     expect(modulo).not.toBeNull();
 
-    // Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22)
-    const minigrafico = el.querySelector('[data-testid="minigrafico-anio"]');
-    expect(minigrafico).not.toBeNull();
-    expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
-    expect(minigrafico?.className).toContain('hidden');
-    expect(minigrafico?.className).toContain('lg:flex');
-    expect(minigrafico?.className).toContain('h-18');
-    expect(minigrafico?.className).toContain('min-w-40');
-    expect(minigrafico?.className).toContain('max-w-65');
+    // Reparto del ancho del año en escritorio sobre el ancho entero de la tarjeta (AJ-19)
+    const bloqueAnio = modulo?.querySelector('.lg\\:grid-cols-\\[1\\.15fr_1fr\\]');
+    expect(bloqueAnio).not.toBeNull();
+    expect(bloqueAnio?.className).toContain('lg:p-0');
+    expect(bloqueAnio?.className).toContain('lg:gap-5');
 
-    // Importes en tinta
+    // Columna izquierda con proporción 2 a 3 entre cifras y balance
+    const filaCifrasBalance = bloqueAnio?.querySelector('.lg\\:grid-cols-\\[2fr_auto_3fr\\]');
+    expect(filaCifrasBalance).not.toBeNull();
+
+    // Importes en tinta y balance centrado como un solo bloque con etiqueta alineada a la izquierda
     const balanceAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
     const balanceMes = el.querySelector('[data-testid="indicador-balance-mes"]');
     expect(balanceAnio?.classList.contains('text-tinta')).toBe(true);
     expect(balanceMes?.classList.contains('text-tinta')).toBe(true);
+    expect(balanceAnio?.parentElement?.className).toContain('lg:items-start');
+    expect(balanceAnio?.parentElement?.parentElement?.className).toContain('lg:justify-center');
 
     // Flechas con su color respectivo
     const iconoIngreso = modulo?.querySelector('app-icono[nombre="ingreso"] svg');
     const iconoGasto = modulo?.querySelector('app-icono[nombre="gasto"] svg');
     expect(iconoIngreso?.classList.contains('text-ingreso')).toBe(true);
     expect(iconoGasto?.classList.contains('text-gasto')).toBe(true);
+  });
+
+  it('el minigráfico del año no existe ni en móvil ni en escritorio (AJ-19)', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+
+    mockEsEscritorio.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="minigrafico-anio"]')).toBeNull();
+
+    mockEsEscritorio.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="minigrafico-anio"]')).toBeNull();
   });
 
   it('muestra la lista Grupos con más gasto solo en escritorio según DESIGN.md §8.3 (T248, RF-192, RN-025)', () => {
@@ -992,114 +999,6 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(aside?.classList.contains('lg:bottom-4.5')).toBe(true);
 
       mockEsEscritorio.set(false);
-    });
-  });
-
-  describe('Minigráfico del año acumulado (T296, RF-206, RF-134, DESIGN.md §8.22)', () => {
-    it('devuelve null si no hay datos de minigráfico en el store', () => {
-      mockMinigrafico.set(null);
-      fixture.detectChanges();
-      expect(component.opcionesMinigrafico()).toBeNull();
-    });
-
-    it('configura dos líneas acumuladas de 2 px con colores de ingreso y gasto y punto final de 5 px (DESIGN.md §8.22)', () => {
-      mockMinigrafico.set({
-        codMoneda: 'EUR',
-        agrupar: 'mes',
-        acumulado: true,
-        periodos: [
-          { periodo: '2026-01', inicio: '2026-01-01', ingresos: '1200.00', gastos: '900.00' },
-          { periodo: '2026-02', inicio: '2026-02-01', ingresos: '2500.00', gastos: '1800.00' },
-          { periodo: '2026-03', inicio: '2026-03-01', ingresos: '3900.00', gastos: '2800.00' },
-        ],
-      });
-      fixture.detectChanges();
-
-      const ops = component.opcionesMinigrafico();
-      expect(ops).not.toBeNull();
-      expect(ops?.['animation']).toBe(false);
-
-      // Sin ejes, sin leyenda, sin tooltip
-      expect((ops?.['xAxis'] as Record<string, unknown>)?.['show']).toBe(false);
-      expect((ops?.['yAxis'] as Record<string, unknown>)?.['show']).toBe(false);
-      expect((ops?.['yAxis'] as Record<string, unknown>)?.['min']).toBe(0);
-      expect((ops?.['tooltip'] as Record<string, unknown>)?.['show']).toBe(false);
-
-      const series = (ops?.['series'] as Array<Record<string, unknown>>) ?? [];
-      expect(series.length).toBe(2);
-
-      // Línea de ingresos
-      const serieIngresos = series[0];
-      expect(serieIngresos['name']).toBe('Ingresos acumulados');
-      expect(serieIngresos['type']).toBe('line');
-      expect(serieIngresos['silent']).toBe(true);
-      const lineStyleIngresos = serieIngresos['lineStyle'] as Record<string, unknown>;
-      expect(lineStyleIngresos['width']).toBe(2);
-      expect(lineStyleIngresos['color']).toBe('var(--color-ingreso)');
-      expect(lineStyleIngresos['cap']).toBe('round');
-      expect(lineStyleIngresos['join']).toBe('round');
-
-      // Línea de gastos
-      const serieGastos = series[1];
-      expect(serieGastos['name']).toBe('Gastos acumulados');
-      expect(serieGastos['type']).toBe('line');
-      expect(serieGastos['silent']).toBe(true);
-      const lineStyleGastos = serieGastos['lineStyle'] as Record<string, unknown>;
-      expect(lineStyleGastos['width']).toBe(2);
-      expect(lineStyleGastos['color']).toBe('var(--color-gasto)');
-
-      // Punto final de 5 px con anillo de 2 px en tarjeta
-      const dataIngresos = serieIngresos['data'] as Array<Record<string, unknown>>;
-      expect(dataIngresos.length).toBe(3);
-      // Puntos intermedios sin símbolo
-      expect(dataIngresos[0]['symbolSize']).toBe(0);
-      expect(dataIngresos[1]['symbolSize']).toBe(0);
-      // Último punto con símbolo de 5 px y borde tarjeta
-      expect(dataIngresos[2]['symbolSize']).toBe(5);
-      expect(dataIngresos[2]['symbol']).toBe('circle');
-      const itemStyleFinal = dataIngresos[2]['itemStyle'] as Record<string, unknown>;
-      expect(itemStyleFinal['borderColor']).toBe('var(--color-tarjeta)');
-      expect(itemStyleFinal['borderWidth']).toBe(2);
-    });
-
-    it('en enero tiene un solo punto por línea con símbolo visible de 5 px (DESIGN.md §8.22)', () => {
-      mockMinigrafico.set({
-        codMoneda: 'EUR',
-        agrupar: 'mes',
-        acumulado: true,
-        periodos: [
-          { periodo: '2026-01', inicio: '2026-01-01', ingresos: '1200.00', gastos: '900.00' },
-        ],
-      });
-      fixture.detectChanges();
-
-      const ops = component.opcionesMinigrafico();
-      const series = (ops?.['series'] as Array<Record<string, unknown>>) ?? [];
-      const dataIngresos = series[0]['data'] as Array<Record<string, unknown>>;
-      expect(dataIngresos.length).toBe(1);
-      expect(dataIngresos[0]['symbolSize']).toBe(5);
-      expect(dataIngresos[0]['symbol']).toBe('circle');
-    });
-
-    it('es decorativo: no se monta en móvil y se condiciona a esEscritorio con aria-hidden="true" (RF-206, D-44, H-03)', async () => {
-      const el = fixture.nativeElement as HTMLElement;
-
-      // En móvil (esEscritorio=false), no se crea el contenedor ni app-grafico
-      mockEsEscritorio.set(false);
-      fixture.detectChanges();
-      await fixture.whenStable();
-      expect(el.querySelector('[data-testid="minigrafico-anio"]')).toBeNull();
-      expect(el.querySelector('app-grafico')).toBeNull();
-
-      // En escritorio (esEscritorio=true), se monta en DOM con aria-hidden="true"
-      mockEsEscritorio.set(true);
-      fixture.detectChanges();
-      await fixture.whenStable();
-      const minigrafico = el.querySelector('[data-testid="minigrafico-anio"]');
-      expect(minigrafico).not.toBeNull();
-      expect(minigrafico?.getAttribute('aria-hidden')).toBe('true');
-      expect(minigrafico?.classList.contains('hidden')).toBe(true);
-      expect(minigrafico?.classList.contains('lg:flex')).toBe(true);
     });
   });
 

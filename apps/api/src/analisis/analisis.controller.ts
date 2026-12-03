@@ -7,7 +7,7 @@ import { BalanceConsultaDto } from './dto/balance-consulta.dto';
 import { GruposConsultaDto } from './dto/grupos-consulta.dto';
 
 /**
- * Controlador de análisis (RF-192, RF-201 a RF-206).
+ * Controlador de análisis (RF-192, RF-201 a RF-205).
  * Rutas bajo /api/analisis protegidas por SesionGuard.
  */
 @Controller('analisis')
@@ -17,7 +17,7 @@ export class AnalisisController {
 
   /**
    * GET /api/analisis/balance
-   * Ingresos y gastos de cada periodo de una ventana, o acumulados (RF-201, RF-206).
+   * Ingresos y gastos de cada periodo de una ventana (RF-201).
    */
   @Get('balance')
   async balance(

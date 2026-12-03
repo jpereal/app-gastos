@@ -16,7 +16,6 @@ import {
 const BALANCE_MOCK: BalancePorPeriodo = {
   codMoneda: 'EUR',
   agrupar: 'mes',
-  acumulado: false,
   periodos: [
     {
       periodo: '2025-12',
@@ -189,7 +188,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
           echarts: () =>
             import('echarts/core').then(async (echarts) => {
               const [
-                { BarChart, LineChart, PieChart },
+                { BarChart, PieChart },
                 { GridComponent, TooltipComponent },
                 { SVGRenderer },
               ] = await Promise.all([
@@ -200,7 +199,6 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
               echarts.use([
                 BarChart,
                 PieChart,
-                LineChart,
                 GridComponent,
                 TooltipComponent,
                 SVGRenderer,
@@ -808,7 +806,6 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       mockBalance.set({
         codMoneda: 'EUR',
         agrupar: 'mes',
-        acumulado: false,
         periodos: [
           { periodo: '2026-11', inicio: '2026-11-01', ingresos: '0.00', gastos: '0.00' },
         ],

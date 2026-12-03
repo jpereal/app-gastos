@@ -177,7 +177,6 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
     const data = (await res.json()) as BalancePorPeriodo;
     expect(data.codMoneda).toBe('EUR');
     expect(data.agrupar).toBe('mes');
-    expect(data.acumulado).toBe(false);
     expect(data.periodos).toHaveLength(3);
 
     // 2026-01: ingresos 500.00, gastos 100.50
@@ -229,27 +228,12 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
     expect(data.periodos[2].inicio).toBe('2026-04-01');
   });
 
-  it('con acumulado=true acumula desde "desde"', async () => {
+  it('responde 400 si se envía el parámetro acumulado (AJ-19)', async () => {
     const res = await fetch(
       `${baseUrl}/analisis/balance?desde=2026-01-01&hasta=2026-03-31&agrupar=mes&acumulado=true`,
       { headers: { Cookie: cookiesA } },
     );
-    expect(res.status).toBe(200);
-
-    const data = (await res.json()) as BalancePorPeriodo;
-    expect(data.acumulado).toBe(true);
-
-    // Enero: ingresos 500.00, gastos 100.50
-    expect(data.periodos[0].ingresos).toBe('500.00');
-    expect(data.periodos[0].gastos).toBe('100.50');
-
-    // Febrero: sin movimientos nuevos -> mantiene acumulado
-    expect(data.periodos[1].ingresos).toBe('500.00');
-    expect(data.periodos[1].gastos).toBe('100.50');
-
-    // Marzo: +200.00 gastos -> 300.50 acumulado
-    expect(data.periodos[2].ingresos).toBe('500.00');
-    expect(data.periodos[2].gastos).toBe('300.50');
+    expect(res.status).toBe(400);
   });
 
   it('respeta el inicio dentro de la ventana cuando desde no coincide con el inicio del periodo', async () => {

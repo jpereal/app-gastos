@@ -45,9 +45,9 @@ import {
   template: `
     <div
       class="grafico-contenedor w-full h-full focus:outline-none focus-visible:outline-2 focus-visible:outline-tinta focus-visible:outline-offset-2 rounded-sm"
-      [attr.tabindex]="conFoco() ? 0 : null"
-      [attr.role]="conFoco() ? 'region' : null"
-      [attr.aria-label]="conFoco() ? etiquetaAccesible() : null"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="etiquetaAccesible()"
       (keydown)="manejarTeclado($event)"
       (blur)="alPerderFoco()"
     >
@@ -64,7 +64,6 @@ import {
   `,
   host: {
     class: 'block w-full h-full',
-    '[attr.aria-hidden]': 'conFoco() ? null : "true"',
     '(window:resize)': 'alRedimensionar()',
   },
 })
@@ -74,7 +73,6 @@ export class GraficoComponent {
 
   readonly opciones = input.required<EChartsCoreOption>();
   readonly autoResize = input<boolean>(true);
-  readonly conFoco = input<boolean>(true);
   readonly etiquetaAccesible = input<string>(
     'Gráfico. Los datos están en la tabla siguiente.',
   );

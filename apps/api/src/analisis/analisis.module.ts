@@ -6,7 +6,7 @@ import { AnalisisRepository } from './analisis.repository';
 import { AnalisisService } from './analisis.service';
 
 /**
- * Módulo del dominio de análisis (RF-192, RF-201 a RF-206, D-46).
+ * Módulo del dominio de análisis (RF-192, RF-201 a RF-205, D-46).
  */
 @Module({
   imports: [PrismaModule, AuthModule],

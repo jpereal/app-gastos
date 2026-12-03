@@ -30,7 +30,7 @@ export const appConfig: ApplicationConfig = {
       echarts: () =>
         import('echarts/core').then(async (echarts) => {
           const [
-            { BarChart, LineChart, PieChart },
+            { BarChart, PieChart },
             { GridComponent, TooltipComponent },
             { SVGRenderer },
           ] = await Promise.all([
@@ -41,7 +41,6 @@ export const appConfig: ApplicationConfig = {
           echarts.use([
             BarChart,
             PieChart,
-            LineChart,
             GridComponent,
             TooltipComponent,
             SVGRenderer,

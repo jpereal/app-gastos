@@ -21,12 +21,10 @@ import {
 import { filter, map } from 'rxjs';
 
 import type { TipoMovimiento } from '@gastos/shared';
-import type { EChartsCoreOption } from 'echarts/core';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
-import { GraficoComponent } from '../../../shared/grafico/grafico.component';
 import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
 import { LogoComponent } from '../../../shared/logo/logo.component';
@@ -56,7 +54,6 @@ function esRutaVentana(url: string): boolean {
   standalone: true,
   imports: [
     AnalisisMovimientosComponent,
-    GraficoComponent,
     IconoComponent,
     ImportePipe,
     ListaComponent,
@@ -114,93 +111,69 @@ function esRutaVentana(url: string): boolean {
               </button>
             </div>
           } @else {
-            <!-- Parte superior: Año (con más peso visual que el mes) -->
-            <div class="p-4 lg:py-4 lg:px-6 flex flex-col gap-2">
-              <span class="text-label-sm text-texto-2 font-semibold">{{ anioActual() }}</span>
+            <!-- Parte superior: Año (con más peso visual que el mes; en escritorio usa las mismas dos columnas que columnas-principales, AJ-19) -->
+            <div class="p-4 lg:p-0 flex flex-col gap-2 lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-5">
+              <!-- Columna izquierda: año, cifras, divisor y balance -->
+              <div class="flex flex-col gap-2 lg:py-4 lg:pl-6 min-w-0">
+                <span class="text-label-sm text-texto-2 font-semibold">{{ anioActual() }}</span>
 
-              <div class="flex items-center justify-between lg:justify-start lg:gap-6">
-                <!-- Cifras del año: Ingresos y Gastos -->
-                <div class="flex flex-col gap-2 lg:pr-6">
-                  <!-- Ingresos año -->
-                  <div class="flex flex-col">
-                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
-                      <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
-                      Ingresos
-                    </span>
-                    <span
-                      class="text-numeric-lg text-tinta tabular-nums font-semibold"
-                      data-testid="indicador-ingresos-anio"
-                    >
-                      {{ ingresosAnio() | importe: moneda() }}
-                    </span>
+                <div class="flex items-center justify-between lg:grid lg:grid-cols-[2fr_auto_3fr] lg:items-center">
+                  <!-- Cifras del año: Ingresos y Gastos -->
+                  <div class="flex flex-col gap-2 lg:pr-4 min-w-0">
+                    <!-- Ingresos año -->
+                    <div class="flex flex-col">
+                      <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                        <app-icono nombre="ingreso" clase="size-3.5 text-ingreso shrink-0" />
+                        Ingresos
+                      </span>
+                      <span
+                        class="text-numeric-lg text-tinta tabular-nums font-semibold"
+                        data-testid="indicador-ingresos-anio"
+                      >
+                        {{ ingresosAnio() | importe: moneda() }}
+                      </span>
+                    </div>
+
+                    <!-- Gastos año -->
+                    <div class="flex flex-col">
+                      <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
+                        <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
+                        Gastos
+                      </span>
+                      <span
+                        class="text-numeric-lg text-tinta tabular-nums font-semibold"
+                        data-testid="indicador-gastos-anio"
+                      >
+                        {{ gastosAnio() | importe: moneda() }}
+                      </span>
+                    </div>
                   </div>
 
-                  <!-- Gastos año -->
-                  <div class="flex flex-col">
-                    <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
-                      <app-icono nombre="gasto" clase="size-3.5 text-gasto shrink-0" />
-                      Gastos
-                    </span>
-                    <span
-                      class="text-numeric-lg text-tinta tabular-nums font-semibold"
-                      data-testid="indicador-gastos-anio"
-                    >
-                      {{ gastosAnio() | importe: moneda() }}
-                    </span>
+                  <!-- Divisor vertical en escritorio -->
+                  <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
+
+                  <!-- Balance año: centrado en su espacio como un solo bloque en escritorio (AJ-19) -->
+                  <div class="pl-4 lg:pl-4 lg:flex lg:items-center lg:justify-center min-w-0">
+                    <div class="flex flex-col items-end lg:items-start">
+                      <span class="text-label-sm text-texto-2 font-semibold">
+                        Balance
+                      </span>
+                      <span
+                        class="text-display-md lg:text-display-lg text-tinta tabular-nums font-bold text-right lg:text-left"
+                        data-testid="indicador-balance-anio"
+                      >
+                        {{ balanceAnio() | importe: moneda() : true }}
+                      </span>
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <!-- Divisor vertical en escritorio -->
-                <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
-
-                <!-- Balance año -->
-                <div class="flex flex-col items-end lg:items-start pl-4 lg:pl-0">
-                  <span class="text-label-sm text-texto-2 font-semibold">
-                    Balance
-                  </span>
-                  <span
-                    class="text-display-md lg:text-display-lg text-tinta tabular-nums font-bold text-right lg:text-left"
-                    data-testid="indicador-balance-anio"
-                  >
-                    {{ balanceAnio() | importe: moneda() : true }}
-                  </span>
-                </div>
-
-                <!-- Minigráfico del año (solo en escritorio, RF-206, DESIGN.md §8.22) -->
-                @if (vistaService.esEscritorio()) {
-                  <div
-                    class="hidden lg:flex items-center justify-center flex-1 min-w-40 max-w-65 h-18"
-                    data-testid="minigrafico-anio"
-                    aria-hidden="true"
-                  >
-                    @if (cargandoMinigrafico()) {
-                      <div
-                        class="w-full h-full bg-lienzo rounded-md border border-divisor/30"
-                        data-testid="marcador-minigrafico"
-                        aria-hidden="true"
-                      ></div>
-                    } @else if (!errorMinigrafico()) {
-                      @defer (on viewport) {
-                        @if (opcionesMinigrafico(); as opciones) {
-                          <app-grafico
-                            [opciones]="opciones"
-                            [conFoco]="false"
-                            class="w-full h-full"
-                          />
-                        }
-                      } @placeholder {
-                        <div class="w-full h-full" aria-hidden="true"></div>
-                      }
-                    }
-                  </div>
-                }
-
-                <!-- Divisor vertical en escritorio para el ranking (DESIGN.md §8.2, §8.3) -->
-                <div class="hidden lg:block w-px bg-divisor self-stretch"></div>
-
-                <!-- Grupos con más gasto (solo en escritorio, RF-192, RN-025, DESIGN.md §8.3) -->
+              <!-- Columna derecha: divisor en el borde izquierdo de «Análisis» y «Grupos con más gasto» (solo en escritorio, RF-192, RN-025, DESIGN.md §8.2, §8.3, AJ-19) -->
+              <div class="hidden lg:flex lg:py-4 lg:pr-6 min-w-0">
+                <div class="w-px bg-divisor self-stretch shrink-0"></div>
                 <div
-                  class="hidden lg:flex flex-col gap-2 justify-center pl-2"
+                  class="hidden lg:flex flex-col gap-2 justify-center pl-6 min-w-0 flex-1"
                   data-testid="ranking-grupos-gasto"
                 >
                   <h2 class="text-label-sm text-texto-2 font-semibold">Grupos con más gasto</h2>
@@ -224,7 +197,7 @@ function esRutaVentana(url: string): boolean {
                   } @else if (gruposMasGasto().length > 0) {
                     <ol class="flex flex-col gap-1.5" data-testid="lista-ranking-grupos">
                       @for (grupo of gruposMasGasto(); track grupo.posicion) {
-                        <li class="flex items-center gap-2.5">
+                        <li class="flex items-center gap-2.5 min-w-0">
                           <span
                             class="size-5.5 rounded-sm flex items-center justify-center text-caption font-bold text-tinta shrink-0"
                             [class.bg-melocoton]="grupo.posicion === 1"
@@ -684,8 +657,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly balanceAnio = this.movimientosStore.balanceAnio;
   readonly cargandoResumen = this.movimientosStore.cargandoResumen;
   readonly errorResumen = this.movimientosStore.errorResumen;
-  readonly cargandoMinigrafico = this.analisisStore.cargandoMinigrafico;
-  readonly errorMinigrafico = this.analisisStore.errorMinigrafico;
   readonly cargandoRanking = this.analisisStore.cargandoRanking;
   readonly errorRanking = this.analisisStore.errorRanking;
 
@@ -834,110 +805,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   reintentarRanking(): void {
     void this.analisisStore.cargarRanking();
   }
-
-  /**
-   * Configuración de ECharts para el minigráfico anual acumulado en escritorio (RF-206, DESIGN.md §8.22).
-   * Muestra dos líneas acumuladas (ingresos y gastos) desde enero hasta el mes en curso.
-   * Decorativo, sin ejes ni interacción. En enero, un punto por línea.
-   */
-  readonly opcionesMinigrafico = computed<EChartsCoreOption | null>(() => {
-    const datos = this.analisisStore.minigrafico();
-    const periodos = datos?.periodos ?? [];
-    if (periodos.length === 0) {
-      return null;
-    }
-
-    const serieIngresosData = periodos.map((p, idx) => {
-      const esUltimo = idx === periodos.length - 1;
-      if (esUltimo) {
-        return {
-          value: p.ingresos,
-          symbol: 'circle',
-          symbolSize: 5,
-          itemStyle: {
-            color: 'var(--color-ingreso)',
-            borderColor: 'var(--color-tarjeta)',
-            borderWidth: 2,
-          },
-        };
-      }
-      return {
-        value: p.ingresos,
-        symbol: 'none',
-        symbolSize: 0,
-      };
-    });
-
-    const serieGastosData = periodos.map((p, idx) => {
-      const esUltimo = idx === periodos.length - 1;
-      if (esUltimo) {
-        return {
-          value: p.gastos,
-          symbol: 'circle',
-          symbolSize: 5,
-          itemStyle: {
-            color: 'var(--color-gasto)',
-            borderColor: 'var(--color-tarjeta)',
-            borderWidth: 2,
-          },
-        };
-      }
-      return {
-        value: p.gastos,
-        symbol: 'none',
-        symbolSize: 0,
-      };
-    });
-
-    return {
-      animation: false,
-      tooltip: { show: false },
-      grid: {
-        top: 6,
-        bottom: 6,
-        left: 6,
-        right: 6,
-      },
-      xAxis: {
-        type: 'category',
-        data: periodos.map((p) => p.periodo),
-        show: false,
-      },
-      yAxis: {
-        type: 'value',
-        min: 0,
-        show: false,
-      },
-      series: [
-        {
-          name: 'Ingresos acumulados',
-          type: 'line',
-          silent: true,
-          showSymbol: true,
-          lineStyle: {
-            width: 2,
-            color: 'var(--color-ingreso)',
-            cap: 'round',
-            join: 'round',
-          },
-          data: serieIngresosData,
-        },
-        {
-          name: 'Gastos acumulados',
-          type: 'line',
-          silent: true,
-          showSymbol: true,
-          lineStyle: {
-            width: 2,
-            color: 'var(--color-gasto)',
-            cap: 'round',
-            join: 'round',
-          },
-          data: serieGastosData,
-        },
-      ],
-    };
-  });
 
   alCambiarVisibilidadCabecera(visible: boolean): void {
     this.cabeceraListaVisible.set(visible);

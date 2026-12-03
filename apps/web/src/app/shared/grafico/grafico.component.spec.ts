@@ -18,7 +18,6 @@ import { leerTokensGrafico, leerVariableCss } from './tokens-tema';
   template: `
     <app-grafico
       [opciones]="opciones"
-      [conFoco]="conFoco"
       [totalElementos]="totalElementos"
       [moneda]="moneda"
       (chartInit)="alInicializar($event)"
@@ -46,7 +45,6 @@ class ComponentePrueba {
       },
     ],
   };
-  conFoco = true;
   totalElementos: number | null = null;
   moneda = 'EUR';
   instanciaRecibida: ECharts | null = null;
@@ -242,7 +240,7 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
             echarts: () =>
               import('echarts/core').then(async (echarts) => {
                 const [
-                  { BarChart, LineChart, PieChart },
+                  { BarChart, PieChart },
                   { GridComponent, TooltipComponent },
                   { SVGRenderer },
                 ] = await Promise.all([
@@ -253,7 +251,6 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
                 echarts.use([
                   BarChart,
                   PieChart,
-                  LineChart,
                   GridComponent,
                   TooltipComponent,
                   SVGRenderer,
@@ -277,29 +274,13 @@ describe('GraficoComponent (T287, D-44, RF-204, DESIGN.md §8.6)', () => {
       expect(host?.getAttribute('aria-hidden')).toBeNull();
       expect(contenedor).not.toBeNull();
       expect(contenedor?.getAttribute('aria-hidden')).toBeNull();
+      expect(contenedor?.getAttribute('tabindex')).toBe('0');
       expect(contenedor?.getAttribute('role')).toBe('region');
       expect(contenedor?.getAttribute('aria-label')).toBe(
         'Gráfico. Los datos están en la tabla siguiente.',
       );
       expect(lienzo?.getAttribute('aria-hidden')).toBe('true');
       expect(el.querySelector('[aria-hidden="true"] [tabindex="0"]')).toBeNull();
-    });
-
-    it('tiene tabindex="0" si conFoco es true y null con aria-hidden en el anfitrión si conFoco es false (DESIGN.md §8.6, §8.22, M-14)', async () => {
-      const el = fixture.nativeElement as HTMLElement;
-      const host = el.querySelector('app-grafico');
-      const contenedor = el.querySelector('.grafico-contenedor');
-      expect(contenedor?.getAttribute('tabindex')).toBe('0');
-      expect(host?.getAttribute('aria-hidden')).toBeNull();
-
-      fixture.componentInstance.conFoco = false;
-      fixture.changeDetectorRef.markForCheck();
-      await fixture.whenStable();
-
-      expect(contenedor?.getAttribute('tabindex')).toBeNull();
-      expect(contenedor?.getAttribute('role')).toBeNull();
-      expect(contenedor?.getAttribute('aria-label')).toBeNull();
-      expect(host?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('aplica render SVG, animation: false y la tipografía de DESIGN.md §4 en opcionesResueltas (D-44)', () => {

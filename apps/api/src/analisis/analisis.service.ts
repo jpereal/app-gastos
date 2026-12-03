@@ -7,7 +7,7 @@ import type { BalanceConsultaDto } from './dto/balance-consulta.dto';
 import type { GruposConsultaDto } from './dto/grupos-consulta.dto';
 
 /**
- * Servicio del dominio de análisis (RF-192, RF-201 a RF-206, D-46).
+ * Servicio del dominio de análisis (RF-192, RF-201 a RF-205, D-46).
  */
 @Injectable()
 export class AnalisisService {
@@ -17,7 +17,7 @@ export class AnalisisService {
   ) {}
 
   /**
-   * Obtiene la serie de balance por periodo en una ventana (RF-201, RF-206, RN-026).
+   * Obtiene la serie de balance por periodo en una ventana (RF-201, RN-026).
    */
   async balance(idUser: string, consulta: BalanceConsultaDto): Promise<BalancePorPeriodo> {
     if (consulta.desde > consulta.hasta) {
@@ -86,19 +86,16 @@ export class AnalisisService {
       );
     }
 
-    const acumulado = consulta.acumulado ?? false;
     const periodos = await this.analisisRepository.obtenerBalance(
       idUser,
       consulta.desde,
       consulta.hasta,
       consulta.agrupar,
-      acumulado,
     );
 
     return {
       codMoneda: usuario.codMoneda,
       agrupar: consulta.agrupar,
-      acumulado,
       periodos,
     };
   }

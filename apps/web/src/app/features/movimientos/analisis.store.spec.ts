@@ -20,7 +20,6 @@ import { AnalisisStore } from './analisis.store';
 const BALANCE_MOCK_1: BalancePorPeriodo = {
   codMoneda: 'EUR',
   agrupar: 'mes',
-  acumulado: false,
   periodos: [
     {
       periodo: '2026-10',
@@ -40,33 +39,12 @@ const BALANCE_MOCK_1: BalancePorPeriodo = {
 const BALANCE_TRIMESTRAL_MOCK: BalancePorPeriodo = {
   codMoneda: 'EUR',
   agrupar: 'trimestre',
-  acumulado: false,
   periodos: [
     {
       periodo: '2026-T3',
       inicio: '2026-07-01',
       ingresos: '3600.00',
       gastos: '2500.00',
-    },
-  ],
-};
-
-const MINIGRAFICO_MOCK: BalancePorPeriodo = {
-  codMoneda: 'EUR',
-  agrupar: 'mes',
-  acumulado: true,
-  periodos: [
-    {
-      periodo: '2026-01',
-      inicio: '2026-01-01',
-      ingresos: '1000.00',
-      gastos: '800.00',
-    },
-    {
-      periodo: '2026-11',
-      inicio: '2026-11-01',
-      ingresos: '12000.00',
-      gastos: '9500.00',
     },
   ],
 };
@@ -221,7 +199,6 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       expect(store.tipo()).toBe('gasto');
       expect(store.balance()).toBeNull();
       expect(store.reparto()).toBeNull();
-      expect(store.minigrafico()).toBeNull();
       expect(store.ranking()).toBeNull();
       expect(store.gruposRanking()).toEqual([]);
       expect(store.cargando()).toBe(false);
@@ -229,7 +206,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
     });
   });
 
-  describe('Carga de datos con ventanas de T290 (RF-201, RF-202, RF-206, RF-192)', () => {
+  describe('Carga de datos con ventanas de T290 (RF-201, RF-202, RF-192)', () => {
     it('cargarBalance() realiza GET a /analisis/balance con la ventana mensual', async () => {
       const promesa = store.cargarBalance('mensual', '2026-11-24');
       expect(store.cargandoBalance()).toBe(true);
@@ -239,7 +216,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       expect(req.request.params.get('desde')).toBe('2025-12-01');
       expect(req.request.params.get('hasta')).toBe('2026-11-24');
       expect(req.request.params.get('agrupar')).toBe('mes');
-      expect(req.request.params.get('acumulado')).toBe('false');
+      expect(req.request.params.has('acumulado')).toBe(false);
 
       req.flush(BALANCE_MOCK_1);
       await promesa;
@@ -268,22 +245,36 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       expect(store.errorReparto()).toBeNull();
     });
 
-    it('cargarMinigrafico() realiza GET a /analisis/balance con acumulado=true desde el 1 de enero', async () => {
-      const promesa = store.cargarMinigrafico('2026-11-24');
-      expect(store.cargandoMinigrafico()).toBe(true);
+    it('cargarTodo() y recargar() solo realizan una petición a /analisis/balance, sin parámetro acumulado (AJ-19)', async () => {
+      const promesaInicial = store.cargarTodo('2026-11-24');
+      const reqsBalanceInicial = httpMock.match(
+        (r) => r.url === 'http://localhost:3000/api/analisis/balance',
+      );
+      expect(reqsBalanceInicial).toHaveLength(1);
+      expect(reqsBalanceInicial[0].request.params.has('acumulado')).toBe(false);
+      reqsBalanceInicial[0].flush(BALANCE_MOCK_1);
 
-      const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance');
-      expect(req.request.method).toBe('GET');
-      expect(req.request.params.get('desde')).toBe('2026-01-01');
-      expect(req.request.params.get('hasta')).toBe('2026-11-24');
-      expect(req.request.params.get('agrupar')).toBe('mes');
-      expect(req.request.params.get('acumulado')).toBe('true');
+      const reqsGruposInicial = httpMock.match(
+        (r) => r.url === 'http://localhost:3000/api/analisis/grupos',
+      );
+      expect(reqsGruposInicial).toHaveLength(2);
+      reqsGruposInicial.forEach((r) => r.flush(REPARTO_MOCK_1));
+      await promesaInicial;
 
-      req.flush(MINIGRAFICO_MOCK);
-      await promesa;
+      const promesaRecarga = store.recargar('2026-11-24');
+      const reqsBalanceRecarga = httpMock.match(
+        (r) => r.url === 'http://localhost:3000/api/analisis/balance',
+      );
+      expect(reqsBalanceRecarga).toHaveLength(1);
+      expect(reqsBalanceRecarga[0].request.params.has('acumulado')).toBe(false);
+      reqsBalanceRecarga[0].flush(BALANCE_MOCK_1);
 
-      expect(store.cargandoMinigrafico()).toBe(false);
-      expect(store.minigrafico()).toEqual(MINIGRAFICO_MOCK);
+      const reqsGruposRecarga = httpMock.match(
+        (r) => r.url === 'http://localhost:3000/api/analisis/grupos',
+      );
+      expect(reqsGruposRecarga).toHaveLength(2);
+      reqsGruposRecarga.forEach((r) => r.flush(REPARTO_MOCK_1));
+      await promesaRecarga;
     });
 
     it('cargarRanking() realiza GET a /analisis/grupos con tipo gasto y principales=5 desde el 1 de enero', async () => {
@@ -317,9 +308,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       expect(store.error()).toBe('No se ha podido cargar el balance de movimientos.');
     });
 
-    it('rechaza fechas inválidas sin inventar el año 2026 en minigráfico ni ranking (M-22, M-25)', async () => {
-      await expect(store.cargarMinigrafico('')).rejects.toThrow();
-      await expect(store.cargarMinigrafico('invalida')).rejects.toThrow();
+    it('rechaza fechas inválidas sin inventar el año 2026 en el ranking (M-22, M-25)', async () => {
       await expect(store.cargarRanking('')).rejects.toThrow();
       await expect(store.cargarRanking('2026-02-30')).rejects.toThrow();
       httpMock.expectNone(() => true);
@@ -499,7 +488,6 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
 
       expect(store.balance()).toBeNull();
       expect(store.reparto()).toBeNull();
-      expect(store.minigrafico()).toBeNull();
       expect(store.ranking()).toBeNull();
       expect(store.temporalidad()).toBe('mensual');
       expect(store.tipo()).toBe('gasto');

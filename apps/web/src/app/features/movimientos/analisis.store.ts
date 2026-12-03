@@ -26,7 +26,7 @@ import {
 import { MovimientosStore } from './movimientos.store';
 
 /**
- * Almacén de estado para análisis de movimientos, minigráfico anual y ranking de grupos (T293, RF-033, RF-189, RF-192, RF-201 a RF-206).
+ * Almacén de estado para análisis de movimientos y ranking de grupos (T293, RF-033, RF-189, RF-192, RF-201 a RF-205).
  * Utiliza ventanas temporales calculadas en frontend según RN-026 y descarta respuestas viejas mediante contador de generación (EM-031).
  * Se recarga automáticamente ante cualquier modificación en MovimientosStore (RF-033).
  */
@@ -47,11 +47,6 @@ export class AnalisisStore implements OnDestroy {
   private readonly cargandoRepartoInterno = signal<boolean>(false);
   private readonly errorRepartoInterno = signal<string | null>(null);
 
-  // Estado del minigráfico anual (RF-206)
-  private readonly minigraficoInterno = signal<BalancePorPeriodo | null>(null);
-  private readonly cargandoMinigraficoInterno = signal<boolean>(false);
-  private readonly errorMinigraficoInterno = signal<string | null>(null);
-
   // Estado del ranking de grupos con más gasto (RF-192, RN-025)
   private readonly rankingInterno = signal<RepartoPorGrupo | null>(null);
   private readonly cargandoRankingInterno = signal<boolean>(false);
@@ -64,7 +59,6 @@ export class AnalisisStore implements OnDestroy {
   // Contadores de generación para descarte de respuestas obsoletas (EM-031)
   private generacionBalance = 0;
   private generacionReparto = 0;
-  private generacionMinigrafico = 0;
   private generacionRanking = 0;
 
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
@@ -75,10 +69,6 @@ export class AnalisisStore implements OnDestroy {
   readonly reparto = this.repartoInterno.asReadonly();
   readonly cargandoReparto = this.cargandoRepartoInterno.asReadonly();
   readonly errorReparto = this.errorRepartoInterno.asReadonly();
-
-  readonly minigrafico = this.minigraficoInterno.asReadonly();
-  readonly cargandoMinigrafico = this.cargandoMinigraficoInterno.asReadonly();
-  readonly errorMinigrafico = this.errorMinigraficoInterno.asReadonly();
 
   readonly ranking = this.rankingInterno.asReadonly();
   readonly cargandoRanking = this.cargandoRankingInterno.asReadonly();
@@ -97,7 +87,6 @@ export class AnalisisStore implements OnDestroy {
     return (
       this.cargandoBalanceInterno() ||
       this.cargandoRepartoInterno() ||
-      this.cargandoMinigraficoInterno() ||
       this.cargandoRankingInterno()
     );
   });
@@ -106,7 +95,6 @@ export class AnalisisStore implements OnDestroy {
     return (
       this.errorBalanceInterno() ??
       this.errorRepartoInterno() ??
-      this.errorMinigraficoInterno() ??
       this.errorRankingInterno() ??
       null
     );
@@ -167,8 +155,7 @@ export class AnalisisStore implements OnDestroy {
     const params = new HttpParams()
       .set('desde', ventana.desde)
       .set('hasta', ventana.hasta)
-      .set('agrupar', ventana.agrupar)
-      .set('acumulado', 'false');
+      .set('agrupar', ventana.agrupar);
 
     try {
       const respuesta = await firstValueFrom(
@@ -231,39 +218,6 @@ export class AnalisisStore implements OnDestroy {
   }
 
   /**
-   * Carga los datos acumulados del año para el minigráfico en escritorio (RF-206).
-   */
-  async cargarMinigrafico(diaDispositivo: string = obtenerFechaHoy()): Promise<void> {
-    const generacion = ++this.generacionMinigrafico;
-    this.cargandoMinigraficoInterno.set(true);
-    this.errorMinigraficoInterno.set(null);
-
-    const anio = this.extraerAnioValido(diaDispositivo);
-    const desde = `${anio}-01-01`;
-    const params = new HttpParams()
-      .set('desde', desde)
-      .set('hasta', diaDispositivo)
-      .set('agrupar', 'mes')
-      .set('acumulado', 'true');
-
-    try {
-      const respuesta = await firstValueFrom(
-        this.http.get<BalancePorPeriodo>(`${this.apiBaseUrl}/analisis/balance`, { params }),
-      );
-
-      if (generacion !== this.generacionMinigrafico) return;
-      this.minigraficoInterno.set(respuesta);
-    } catch {
-      if (generacion !== this.generacionMinigrafico) return;
-      this.errorMinigraficoInterno.set('No se ha podido cargar el minigráfico del año.');
-    } finally {
-      if (generacion === this.generacionMinigrafico) {
-        this.cargandoMinigraficoInterno.set(false);
-      }
-    }
-  }
-
-  /**
    * Carga los 5 grupos de mayor gasto del año en curso para el ranking (RF-192, RN-025).
    */
   async cargarRanking(diaDispositivo: string = obtenerFechaHoy()): Promise<void> {
@@ -303,7 +257,6 @@ export class AnalisisStore implements OnDestroy {
     await Promise.all([
       this.cargarBalance(this.temporalidadInterno(), diaDispositivo),
       this.cargarReparto(this.temporalidadInterno(), this.tipoInterno(), diaDispositivo),
-      this.cargarMinigrafico(diaDispositivo),
       this.cargarRanking(diaDispositivo),
     ]);
   }
@@ -321,7 +274,6 @@ export class AnalisisStore implements OnDestroy {
   reiniciar(): void {
     ++this.generacionBalance;
     ++this.generacionReparto;
-    ++this.generacionMinigrafico;
     ++this.generacionRanking;
 
     this.balanceInterno.set(null);
@@ -331,10 +283,6 @@ export class AnalisisStore implements OnDestroy {
     this.repartoInterno.set(null);
     this.cargandoRepartoInterno.set(false);
     this.errorRepartoInterno.set(null);
-
-    this.minigraficoInterno.set(null);
-    this.cargandoMinigraficoInterno.set(false);
-    this.errorMinigraficoInterno.set(null);
 
     this.rankingInterno.set(null);
     this.cargandoRankingInterno.set(false);

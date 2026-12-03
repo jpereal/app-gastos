@@ -21,12 +21,11 @@ export interface PeriodoBalance {
 }
 
 /**
- * Respuesta de `GET /analisis/balance` (openapi.yaml, RF-201, RF-206).
+ * Respuesta de `GET /analisis/balance` (openapi.yaml, RF-201).
  */
 export interface BalancePorPeriodo {
   codMoneda: string;
   agrupar: Agrupacion;
-  acumulado: boolean;
   periodos: PeriodoBalance[];
 }
 
