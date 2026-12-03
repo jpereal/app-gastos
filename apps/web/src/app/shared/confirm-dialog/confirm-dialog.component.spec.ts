@@ -186,4 +186,20 @@ describe('ConfirmDialogComponent (DESIGN.md §8.10, RF-095, RF-130, RF-196)', ()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(cancelado).toBe(true);
   });
+
+  it('asigna sm:flex-1 y sm:min-w-max a los dos <app-boton> para llenar el ancho desde 640 px sin partir el texto (AJ-18)', async () => {
+    await crearComponente({
+      titulo: '¿Descartar los cambios?',
+      mensaje: 'Lo que has escrito no se guardará.',
+      textoCancelar: 'Seguir editando',
+      textoConfirmar: 'Descartar',
+    });
+
+    const hosts = (fixture.nativeElement as HTMLElement).querySelectorAll('app-boton');
+    expect(hosts.length).toBe(2);
+    for (const host of Array.from(hosts)) {
+      expect(host.classList.contains('sm:flex-1')).toBe(true);
+      expect(host.classList.contains('sm:min-w-max')).toBe(true);
+    }
+  });
 });

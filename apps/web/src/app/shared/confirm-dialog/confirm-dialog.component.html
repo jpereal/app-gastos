@@ -38,12 +38,14 @@
       <app-boton
         #botonCancelar
         variante="secundario"
+        class="sm:flex-1 sm:min-w-max"
         (pulsado)="alCancelar()"
       >
         {{ textoCancelar() }}
       </app-boton>
       <app-boton
         [variante]="tipo() === 'destructivo' ? 'destructivo-relleno' : 'primario'"
+        class="sm:flex-1 sm:min-w-max"
         (pulsado)="alConfirmar()"
       >
         {{ textoConfirmar() }}

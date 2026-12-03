@@ -15,3 +15,4 @@ autocomprobación y en navegador real a 360, 1024 y 1280 px.
 | Id | Fecha | Pantalla | Ajuste | Documentos | Estado |
 |---|---|---|---|---|---|
 | AJ-17 | 2026-12-03 | Pantalla principal, «Análisis de movimientos» | Sin ningún movimiento, el desplegable de gráfico y los chips de temporalidad se ven deshabilitados y un mensaje como el de la lista ocupa el lugar del gráfico, en móvil y en escritorio. Antes salía un balance con todo a cero | `spec.md` 5.2.1 (RF-041), DP-114, `plan.md` §4.2, `DESIGN.md` §8.6, §8.11, §8.18 y §11.3 | Hecho |
+| AJ-18 | 2026-12-03 | Diálogos de confirmación | Desde 640 px, los dos botones llenan el ancho del diálogo. Antes quedaban pegados a la izquierda. Afecta a eliminar un movimiento o un recurrente y a descartar cambios | `DESIGN.md` §8.10 | Hecho |

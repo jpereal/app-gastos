@@ -175,7 +175,7 @@ spacing:
 >
 > Incluye los ajustes de las pruebas de la responsable sobre la V5 construida,
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
-> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3).
+> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3) y botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -829,6 +829,7 @@ radio `rounded-ventana`, relleno 22 px, sombra de ventana, sobre un `velo`.
 - **Dos botones, siempre en el mismo orden:** el que no hace nada primero
   (izquierda o arriba) y la acción después (derecha o abajo). La acción
   irreversible nunca ocupa la posición por defecto.
+- **Ancho de los botones** (AJ-18): en fila, desde 640 px, llenan entre los dos el ancho del diálogo, a partes iguales y con 12 px entre ellos. Si un texto no cabe en su mitad, ese botón crece lo justo para no partirse. Por debajo de 640 px van apilados, a todo el ancho.
 - `role="alertdialog"`, foco inicial en el botón que no hace nada. Escape
   equivale a ese botón.
 - **Descartar cambios** (RF-196, DP-87):
