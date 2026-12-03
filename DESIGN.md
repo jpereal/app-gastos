@@ -177,7 +177,7 @@ spacing:
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
 > movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
 > del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
-> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6), año debajo del trimestre en el eje del balance (AJ-23, §8.6) y círculo más grande en «Análisis por grupo», con la leyenda de escritorio sin importes (AJ-24, §8.6 y §13).
+> §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6), año debajo del trimestre en el eje del balance (AJ-23, §8.6), círculo más grande en «Análisis por grupo», con la leyenda de escritorio sin importes (AJ-24, §8.6 y §13) y más espacio entre los selectores de «Análisis» en móvil (AJ-25, §8.6).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -643,7 +643,9 @@ sus colores ni su leyenda por defecto.
   la temporalidad y la opción Gastos | Ingresos (RF-189). Nada de esto se
   guarda en la dirección (§10.5).
 
-**Espacio entre bloques** (AJ-20), en móvil y en escritorio: 16 px entre los selectores y la leyenda del balance o los chips de tipo, y 20 px entre estos y el gráfico.
+**Espacio entre bloques** (AJ-20, AJ-25):
+- En **móvil**: 20 px entre el desplegable de gráfico y los chips de temporalidad; 24 px entre estos y lo que va debajo (la leyenda del balance, los chips de tipo o el mensaje de sin movimientos); 24 px entre los chips de tipo y el gráfico, y 20 px entre la leyenda del balance y el gráfico.
+- En **escritorio**: 12 px entre el desplegable y los chips de temporalidad si saltan de línea; 16 px entre los selectores y lo que va debajo, y 20 px entre esto y el gráfico.
 
 **«Balance de movimientos»** (RF-201):
 

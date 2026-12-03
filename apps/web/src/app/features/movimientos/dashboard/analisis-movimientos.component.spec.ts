@@ -897,32 +897,50 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     });
   });
 
-  describe('Espacio entre bloques (AJ-20, DESIGN.md §8.6)', () => {
-    it('aplica 16 px (mt-4) y 20 px (mt-5 / mb-5) en balance, grupos y marcador inicial', () => {
-      // Balance: mt-4 en la leyenda (sin mb-1) y mt-5 en el área del gráfico
+  describe('Espacio entre bloques (AJ-20, AJ-25, DESIGN.md §8.6)', () => {
+    it('aplica los márgenes de móvil (20/24/24/20 px) y escritorio (12/16/20 px) en cabecera, balance, grupos, vacío y marcador inicial', () => {
+      // Cabecera de controles: gap-5 (20 px) en móvil y lg:gap-3 (12 px) en escritorio
+      const cabecera = element.querySelector('[data-testid="cabecera-controles-analisis"]');
+      expect(cabecera?.classList.contains('gap-5')).toBe(true);
+      expect(cabecera?.classList.contains('lg:gap-3')).toBe(true);
+
+      // Balance: mt-6 lg:mt-4 en la leyenda (sin mb-1) y mt-5 en el área del gráfico
       const leyendaBalance = element.querySelector('[data-testid="leyenda-balance"]');
-      expect(leyendaBalance?.classList.contains('mt-4')).toBe(true);
+      expect(leyendaBalance?.classList.contains('mt-6')).toBe(true);
+      expect(leyendaBalance?.classList.contains('lg:mt-4')).toBe(true);
       expect(leyendaBalance?.classList.contains('mb-1')).toBe(false);
 
       const areaBalance = element.querySelector('[data-testid="area-grafico-balance"]');
       expect(areaBalance?.classList.contains('mt-5')).toBe(true);
 
-      // Análisis por grupo: mt-4 en el panel y mb-5 en los chips de tipo
+      // Análisis por grupo: mt-6 lg:mt-4 en el panel y mb-6 lg:mb-5 en los chips de tipo
       component.alCambiarGrafico('grupos');
       fixture.detectChanges();
 
       const panelGrupos = element.querySelector('[data-testid="panel-analisis-grupos"]');
-      expect(panelGrupos?.classList.contains('mt-4')).toBe(true);
+      expect(panelGrupos?.classList.contains('mt-6')).toBe(true);
+      expect(panelGrupos?.classList.contains('lg:mt-4')).toBe(true);
 
       const grupoTipo = element.querySelector('[data-testid="grupo-tipo-reparto"]');
-      expect(grupoTipo?.classList.contains('mb-5')).toBe(true);
+      expect(grupoTipo?.classList.contains('mb-6')).toBe(true);
+      expect(grupoTipo?.classList.contains('lg:mb-5')).toBe(true);
 
-      // Marcador de primera carga de la lista: mt-4
+      // Contenedor del estado vacío: mt-6 lg:mt-4
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+
+      const contenedorVacio = element.querySelector('[data-testid="contenedor-vacio-analisis"]');
+      expect(contenedorVacio?.classList.contains('mt-6')).toBe(true);
+      expect(contenedorVacio?.classList.contains('lg:mt-4')).toBe(true);
+
+      // Marcador de primera carga de la lista: mt-6 lg:mt-4
+      mockEstaVacio.set(false);
       mockListaCargada.set(false);
       fixture.detectChanges();
 
       const marcadorInicial = element.querySelector('[data-testid="marcador-grafico"]');
-      expect(marcadorInicial?.classList.contains('mt-4')).toBe(true);
+      expect(marcadorInicial?.classList.contains('mt-6')).toBe(true);
+      expect(marcadorInicial?.classList.contains('lg:mt-4')).toBe(true);
     });
   });
 

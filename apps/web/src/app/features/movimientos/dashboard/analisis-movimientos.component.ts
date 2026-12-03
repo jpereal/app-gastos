@@ -176,7 +176,10 @@ export function obtenerTituloFlotanteBalance(
   template: `
     <div class="flex-1 flex flex-col min-h-0 w-full" data-testid="seccion-analisis">
       <!-- Cabecera de controles de análisis: salta a dos líneas si no cabe (DESIGN.md §8.6) -->
-      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 shrink-0">
+      <div
+        class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-5 lg:gap-3 shrink-0"
+        data-testid="cabecera-controles-analisis"
+      >
         <!-- Selector de gráfico: hasta 260px en escritorio, ancho completo en móvil (§8.6) -->
         <div class="w-full sm:w-65 sm:max-w-65" data-testid="selector-tipo-grafico">
           <app-selector
@@ -229,12 +232,12 @@ export function obtenerTituloFlotanteBalance(
       <!-- Primera carga de la lista: marcador para evitar mostrar un gráfico a cero antes de saber si hay movimientos (AJ-17) -->
       @if (!listaCargada()) {
         <div
-          class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30 mt-4"
+          class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30 mt-6 lg:mt-4"
           data-testid="marcador-grafico"
         ></div>
       } @else if (estaVacio()) {
         <!-- Estado vacío sin ningún movimiento (RF-041, AJ-17, DESIGN.md §8.6, §8.18, §11.3) -->
-        <div class="mt-4 flex-1 flex flex-col justify-center min-h-0">
+        <div class="mt-6 lg:mt-4 flex-1 flex flex-col justify-center min-h-0" data-testid="contenedor-vacio-analisis">
           <app-movimientos-vacio
             icono="reparto-sin-datos"
             titulo="Aún no hay datos"
@@ -245,7 +248,7 @@ export function obtenerTituloFlotanteBalance(
       } @else if (graficoActivo() === 'balance') {
         <!-- Leyenda encima del gráfico (§8.6, §11.3) -->
         <div
-          class="flex items-center gap-4 mt-4 shrink-0"
+          class="flex items-center gap-4 mt-6 lg:mt-4 shrink-0"
           data-testid="leyenda-balance"
         >
           <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
@@ -306,12 +309,12 @@ export function obtenerTituloFlotanteBalance(
         </div>
       } @else {
         <!-- Vista: «Análisis por grupo» (T295, RF-202, RF-203, RF-205, DESIGN.md §8.6, §11.3) -->
-        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-4">
+        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-6 lg:mt-4">
           <!-- Chips de tipo encima del gráfico (§8.6, §8.11, §11.3: ↗ Gastos | ↙ Ingresos) -->
           <div
             role="radiogroup"
             aria-label="Tipo de movimiento"
-            class="flex items-center gap-2 flex-wrap shrink-0 mb-5"
+            class="flex items-center gap-2 flex-wrap shrink-0 mb-6 lg:mb-5"
             data-testid="grupo-tipo-reparto"
           >
             <app-chip
