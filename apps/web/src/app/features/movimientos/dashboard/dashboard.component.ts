@@ -117,7 +117,7 @@ function esRutaVentana(url: string): boolean {
               <div class="flex flex-col gap-2 lg:py-4 lg:pl-6 min-w-0">
                 <span class="text-label-sm text-texto-2 font-semibold">{{ anioActual() }}</span>
 
-                <div class="flex items-center justify-between lg:grid lg:grid-cols-[2fr_auto_3fr] lg:items-center">
+                <div class="flex items-center justify-between lg:flex-1 lg:grid lg:grid-cols-[2fr_auto_3fr] lg:items-center">
                   <!-- Cifras del año: Ingresos y Gastos -->
                   <div class="flex flex-col gap-2 lg:pr-4 min-w-0">
                     <!-- Ingresos año -->

@@ -541,6 +541,7 @@ horizontal.
     tres, con el divisor entre ellos.
   - El balance va **centrado en su espacio como un solo bloque**: la etiqueta
     «Balance» sigue alineada a la izquierda de su cifra, no centrada sobre ella.
+  - Las dos líneas divisorias terminan a la misma altura, y las cifras y el balance van centrados en vertical en el espacio que queda bajo el año.
   - La fila del mes no cambia.
 - **Móvil:** cifras a la izquierda y balance a la derecha, alineado a la
   derecha. Sin ranking. En el mes, cada cifra en una línea con

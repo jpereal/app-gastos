@@ -267,9 +267,10 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(bloqueAnio?.className).toContain('lg:p-0');
     expect(bloqueAnio?.className).toContain('lg:gap-5');
 
-    // Columna izquierda con proporción 2 a 3 entre cifras y balance
+    // Columna izquierda con proporción 2 a 3 entre cifras y balance y alto disponible ocupado
     const filaCifrasBalance = bloqueAnio?.querySelector('.lg\\:grid-cols-\\[2fr_auto_3fr\\]');
     expect(filaCifrasBalance).not.toBeNull();
+    expect(filaCifrasBalance?.className).toContain('lg:flex-1');
 
     // Importes en tinta y balance centrado como un solo bloque con etiqueta alineada a la izquierda
     const balanceAnio = el.querySelector('[data-testid="indicador-balance-anio"]');
