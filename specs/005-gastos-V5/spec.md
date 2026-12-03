@@ -1,14 +1,19 @@
 # Especificación funcional — App de Control de Gastos, V5
 
 **Feature:** `005-gastos-v5`
-**Versión:** 5.2.0
+**Versión:** 5.2.1
 **Fecha:** 2026-11-26
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/spec.md` v4.1.2, que se apoya en
 `specs/003-gastos-V3/spec.md` v3.1.0 y este, en `specs/002-gastos-V2/spec.md`
 v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-95 a DP-112 y DP-114)
 
+> **Cambios en 5.2.1** (2026-12-03, AJ-17): RF-041 se modifica. Sin ningún
+> movimiento, los selectores de «Análisis de movimientos» se deshabilitan y un
+> mensaje ocupa el lugar del gráfico. Cambia el caso límite correspondiente del
+> apartado 5 (DP-114).
+>
 > **Cambios en 5.2.0** (2026-11-27, al redactar el contrato): se añade RN-030,
 > un máximo de 50 recurrentes por persona (DP-107).
 >
@@ -155,6 +160,12 @@ V5 añade el apartado **4.15 · Movimientos recurrentes**.
 | **RF-033** | Los indicadores, los gráficos de «Análisis», el minigráfico y «Grupos con más gasto» DEBEN recalcularse tras cualquier alta, modificación, eliminación o duplicado de un movimiento, y reflejar los movimientos generados por los recurrentes (**RF-215**). | Se modifica · DP-101, DP-105, DP-106 |
 | **RF-035** | El menú de perfil DEBE ofrecer acceso a los datos personales, a «Mis categorías», a «Mis recurrentes» y al cierre de sesión. | Se modifica · DP-108 |
 
+### 4.5 · Estado vacío
+
+| ID | Requisito | Origen |
+|---|---|---|
+| **RF-041** | En estado vacío (**RF-040**), la búsqueda y todos los filtros, incluido el de tipo, DEBEN presentarse deshabilitados. En «Análisis de movimientos» (**RF-189**), los selectores de gráfico y de temporalidad DEBEN presentarse deshabilitados, y en lugar del gráfico, sea cual sea el elegido, DEBE mostrarse un mensaje que explique que aún no hay datos. Al registrar el primer movimiento, los selectores y el gráfico DEBEN aparecer sin recargar la página. Si hay algún movimiento, aunque quede fuera de la ventana elegida (**RN-026**), los selectores DEBEN seguir disponibles. | Se modifica · DP-114 |
+
 ### 4.6 · Lista de movimientos
 
 | ID | Requisito | Origen |
@@ -224,7 +235,8 @@ Se añaden a los de la V4, la V3 y la V2.
 | Situación | Comportamiento esperado |
 |---|---|
 | Se intenta crear el recurrente número 51, con «Repetir» en el alta | No se registra ni el movimiento ni el recurrente, y se informa del límite (**RN-030**). |
-| Una persona sin movimientos abre el análisis | «Balance de movimientos» muestra todos los periodos a cero, y «Análisis por grupo» muestra el texto de **RF-202**. |
+| Una persona sin ningún movimiento abre el análisis | Los selectores están deshabilitados y un mensaje ocupa el lugar del gráfico (**RF-041**). |
+| Hay movimientos, pero ninguno en la ventana elegida | Los selectores siguen disponibles. «Balance de movimientos» muestra todos los periodos a cero, y «Análisis por grupo», el texto de **RF-202**. |
 | En «Análisis por grupo» con ingresos elegido, se cambia a «Balance de movimientos» y se vuelve | Sigue con ingresos y con la misma temporalidad (**RF-189**). |
 | Hay exactamente seis grupos con gasto en la ventana | Se muestran los seis, sin sector «Resto» (**RF-202**). |
 | Dos grupos tienen el mismo gasto en el año | Se ordenan como en el catálogo (**RN-027**). |
@@ -321,7 +333,7 @@ con más gasto» calculados para cada persona, y gastos e ingresos recurrentes.
 
 | Historia | Requisitos de la V5 |
 |---|---|
-| HU-2 · Registrar movimientos y saber cómo voy | RF-033, RF-189, RF-192, RF-201 a RF-206, RN-025 a RN-027 |
+| HU-2 · Registrar movimientos y saber cómo voy | RF-033, RF-041, RF-189, RF-192, RF-201 a RF-206, RN-025 a RN-027 |
 | HU-6 · Categorías propias | RF-166 a RF-169 |
 | HU-8 · No volver a apuntar lo que se repite | RF-035, RF-207 a RF-217, RN-028 a RN-030 |
 | HU-5 · Gestionar mis datos y mi cuenta | RF-218 |

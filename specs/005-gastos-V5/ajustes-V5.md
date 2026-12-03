@@ -1,0 +1,17 @@
+# Ajustes tras la V5
+
+Cambios de interfaz que salen de las pruebas de la persona responsable sobre la
+V5 ya construida (después de la sesión 8). Continúan la numeración de
+`specs/004-gastos-V4/ajustes-V4.md` y siguen su forma de trabajo: primero
+cambian los documentos y después el código, con sus pruebas, en un commit que
+lleva su identificador (`AJ-NN: …`).
+
+**Cada ajuste de esta tabla tiene el valor de una tarea de `tasks.md`** a
+efectos de la regla número uno de `AGENTS.md`.
+
+No pasan por el ciclo del revisor uno a uno: se comprueban con la
+autocomprobación y en navegador real a 360, 1024 y 1280 px.
+
+| Id | Fecha | Pantalla | Ajuste | Documentos | Estado |
+|---|---|---|---|---|---|
+| AJ-17 | 2026-12-03 | Pantalla principal, «Análisis de movimientos» | Sin ningún movimiento, el desplegable de gráfico y los chips de temporalidad se ven deshabilitados y un mensaje como el de la lista ocupa el lugar del gráfico, en móvil y en escritorio. Antes salía un balance con todo a cero | `spec.md` 5.2.1 (RF-041), DP-114, `plan.md` §4.2, `DESIGN.md` §8.6, §8.11, §8.18 y §11.3 | Pendiente |

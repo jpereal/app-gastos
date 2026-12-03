@@ -7,7 +7,7 @@
 Las dependencias de D-44 y D-45 ya están confirmadas (2026-11-27)
 **Base:** `specs/004-gastos-V4/research.md` v4.0.0, que se apoya en los de la
 V3 y la V2
-**Documentos de referencia:** `spec.md` v5.2.0, `decisiones-previas.md`
+**Documentos de referencia:** `spec.md` v5.2.1, `decisiones-previas.md`
 (DP-95 a DP-113), `data-model.md` v5.0.0 y `contracts/openapi.yaml` v5.0.0 de
 esta carpeta, y `DESIGN.md` 3.2.0
 

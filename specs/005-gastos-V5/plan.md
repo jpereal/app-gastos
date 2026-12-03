@@ -6,7 +6,7 @@
 **Estado:** aprobado por la responsable del proyecto el 2026-11-27
 **Base:** `specs/004-gastos-V4/plan.md` v4.0.0, que se apoya en los de la V3 y
 la V2
-**Documentos de referencia:** `spec.md` v5.2.0, `research.md` v5.0.0
+**Documentos de referencia:** `spec.md` v5.2.1, `research.md` v5.0.0
 (D-44 a D-48), `data-model.md` v5.0.0, `contracts/openapi.yaml` v5.0.0 y
 `decisiones-previas.md` (DP-95 a DP-113) de esta carpeta, `DESIGN.md` 3.2.0 y
 `specs/constitution.md` 1.3.0
@@ -196,6 +196,9 @@ aviso de no encontrado, como el detalle de un movimiento (RF-194).
   reinicia. Cruzar los 1024 px tampoco.
 - **«Análisis por grupo»:** colores con `colores-grupo.ts` y estado sin datos
   con el texto de §11.3.
+- **Sin ningún movimiento** (RF-041, DP-114): se sabe por `estaVacio` de
+  `MovimientosStore`, el mismo estado que usa la lista, no por los datos de
+  `/analisis`, que solo cubren la ventana elegida.
 - **Ranking:** `/analisis/grupos` con el año en curso y `principales=5`; los
   nombres de los cinco primeros de `grupos`.
 

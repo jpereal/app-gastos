@@ -493,6 +493,17 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     Tocar la fila abre la edición.
   - El detalle visual y los textos están en `DESIGN.md` §8.6, §8.23, §8.24,
     §9.2, §9.7 y §11.3.
+- **DP-114 · «Análisis» sin ningún movimiento (AJ-17)** (2026-12-03, en las
+  pruebas de la responsable sobre la V5 construida).
+  - Sin ningún movimiento, «Análisis de movimientos» se comporta como la lista:
+    selectores visibles pero deshabilitados y un mensaje en lugar del gráfico,
+    en móvil y en escritorio. Antes mostraba un balance con todo a cero, que
+    parece un fallo.
+  - **Solo cuando no hay ningún movimiento.** Si los hay fuera de la ventana
+    elegida, los selectores siguen activos: son la forma de llegar a ellos.
+  - El mensaje no es el de la lista: ese remite al botón de alta, que en móvil
+    no está en «Análisis», y en escritorio se leería dos veces.
+  - Modifica RF-041. Textos en `DESIGN.md` §11.3.
 
 ---
 

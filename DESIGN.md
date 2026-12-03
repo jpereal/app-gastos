@@ -173,6 +173,10 @@ spacing:
 >   recurrentes» (§8.24, §9.7), con su icono de repetición en la lista (§8.5).
 > - Textos nuevos (§11.3), iconos (§12.2) y responsive (§13).
 >
+> Incluye los ajustes de las pruebas de la responsable sobre la V5 construida,
+> registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
+> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3).
+>
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
 > de la V5 (RF-200 en adelante, o los que la V5 modifica) son los de
@@ -680,6 +684,18 @@ sus colores ni su leyenda por defecto.
   leyenda, el texto de §11.3 centrado, con el icono de gráfico circular de
   30 px en `borde` encima. Los chips siguen activos.
 
+**Sin ningún movimiento** (RF-041, AJ-17), en móvil y en escritorio y con
+cualquiera de los dos gráficos elegido:
+
+- El desplegable de gráfico y los tres chips de temporalidad se quedan en su
+  sitio, deshabilitados (§3.2), con la opción que tengan elegida.
+- Debajo, en lugar de la leyenda, los chips de tipo y el gráfico, el mensaje de
+  §11.3 con el mismo aspecto que el de la lista (§8.18) y el icono de gráfico
+  circular. No hay tabla oculta.
+- No lleva botón de alta: el de la lista sigue en su sitio (§8.7).
+- Con movimientos fuera de la ventana elegida no se aplica: los controles
+  siguen activos.
+
 **Detalle al pasar o tocar** (RF-204):
 
 - Al pasar el cursor o tocar una barra o un sector, una etiqueta flotante con
@@ -840,7 +856,8 @@ flecha de tipo de 14 px cuando corresponde.
 - Un grupo de chips del que siempre hay uno elegido (temporalidad, tipo y
   periodicidad) usa `role="radiogroup"` y cada chip `role="radio"` con
   `aria-checked`, en lugar de `aria-pressed`.
-- En el estado sin movimientos se muestran deshabilitados (RF-041).
+- En el estado sin movimientos se muestran deshabilitados (RF-041), también los
+  de temporalidad de «Análisis» (§8.6).
 
 ### 8.12 Campos
 
@@ -971,6 +988,7 @@ recurrentes» (RF-210, §8.24).
 | Estado | Cuándo | Contenido |
 |---|---|---|
 | **Sin movimientos** | No hay ni gastos ni ingresos (RF-040) | Bienvenida: icono de 40 px en `melocoton-suave`, título, mensaje y el botón de alta con sus dos opciones. Búsqueda, filtros y chips deshabilitados, no ocultos (RF-041) |
+| **Sin movimientos, en «Análisis»** | El mismo caso, en «Análisis de movimientos» (RF-041, AJ-17) | Como el anterior, con el icono de gráfico circular, su propio título y mensaje (§11.3) y sin botón de alta. Selectores deshabilitados, no ocultos (§8.6) |
 | **Sin coincidencias** | La búsqueda o los filtros no devuelven nada (RF-059, RF-045) | Mensaje breve y botón de texto «Restablecer filtros». Sin ilustración |
 
 ### 8.19 Hoja de filtros
@@ -1452,6 +1470,8 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Sector de los demás grupos | Resto |
 | Reparto sin datos, gastos | No hay gastos en este periodo. |
 | Reparto sin datos, ingresos | No hay ingresos en este periodo. |
+| Sin ningún movimiento, título | Aún no hay datos |
+| Sin ningún movimiento, mensaje | Cuando registres tu primer movimiento, aquí verás los gráficos de tus ingresos y gastos. |
 | Error al cargar el balance | No se ha podido cargar el balance de movimientos. |
 | Error al cargar el reparto | No se ha podido cargar el análisis por grupo. |
 | Botón junto a un error de carga | Reintentar |
@@ -1593,7 +1613,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Mis recurrentes, recurrente, movimiento generado (V5) | `arrows-clockwise` |
 | Pausar (V5) | `pause` |
 | Reanudar (V5) | `play` |
-| Reparto sin datos (V5) | `chart-pie-slice` |
+| Reparto sin datos y «Análisis» sin ningún movimiento (V5) | `chart-pie-slice` |
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
 
