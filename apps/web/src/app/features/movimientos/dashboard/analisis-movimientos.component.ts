@@ -226,7 +226,7 @@ export function obtenerTituloFlotanteBalance(
       <!-- Primera carga de la lista: marcador para evitar mostrar un gráfico a cero antes de saber si hay movimientos (AJ-17) -->
       @if (!listaCargada()) {
         <div
-          class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30 mt-3"
+          class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30 mt-4"
           data-testid="marcador-grafico"
         ></div>
       } @else if (estaVacio()) {
@@ -242,7 +242,7 @@ export function obtenerTituloFlotanteBalance(
       } @else if (graficoActivo() === 'balance') {
         <!-- Leyenda encima del gráfico (§8.6, §11.3) -->
         <div
-          class="flex items-center gap-4 mt-3 mb-1 shrink-0"
+          class="flex items-center gap-4 mt-4 shrink-0"
           data-testid="leyenda-balance"
         >
           <span class="inline-flex items-center gap-1 text-label-sm text-texto-2 font-semibold">
@@ -256,7 +256,7 @@ export function obtenerTituloFlotanteBalance(
         </div>
 
         <!-- Área de gráfico con @defer (on viewport) y marcador de carga (§8.6, plan.md §4.1) -->
-        <div class="flex-1 flex flex-col min-h-60 w-full relative mt-1">
+        <div class="flex-1 flex flex-col min-h-60 w-full relative mt-5" data-testid="area-grafico-balance">
           @if (analisisStore.cargandoBalance()) {
             <div
               class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
@@ -303,12 +303,12 @@ export function obtenerTituloFlotanteBalance(
         </div>
       } @else {
         <!-- Vista: «Análisis por grupo» (T295, RF-202, RF-203, RF-205, DESIGN.md §8.6, §11.3) -->
-        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-3">
+        <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-4">
           <!-- Chips de tipo encima del gráfico (§8.6, §8.11, §11.3: ↗ Gastos | ↙ Ingresos) -->
           <div
             role="radiogroup"
             aria-label="Tipo de movimiento"
-            class="flex items-center gap-2 flex-wrap shrink-0 mb-3"
+            class="flex items-center gap-2 flex-wrap shrink-0 mb-5"
             data-testid="grupo-tipo-reparto"
           >
             <app-chip

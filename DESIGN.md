@@ -175,9 +175,9 @@ spacing:
 >
 > Incluye los ajustes de las pruebas de la responsable sobre la V5 construida,
 > registrados en `specs/005-gastos-V5/ajustes-V5.md`: «Análisis de
-> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3) y botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10). Se retira
-> el minigráfico del año y se recoloca el bloque del año en escritorio (AJ-19,
-> §8.2 y §8.22).
+> movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
+> del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
+> §8.2 y §8.22) y más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -642,6 +642,8 @@ sus colores ni su leyenda por defecto.
 - Al entrar: «Balance de movimientos» y «Mensual». Cambiar de gráfico conserva
   la temporalidad y la opción Gastos | Ingresos (RF-189). Nada de esto se
   guarda en la dirección (§10.5).
+
+**Espacio entre bloques** (AJ-20), en móvil y en escritorio: 16 px entre los selectores y la leyenda del balance o los chips de tipo, y 20 px entre estos y el gráfico.
 
 **«Balance de movimientos»** (RF-201):
 
