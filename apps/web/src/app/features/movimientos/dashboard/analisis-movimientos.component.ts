@@ -359,12 +359,12 @@ export function obtenerTituloFlotanteBalance(
             <div class="flex-1 flex flex-col min-h-60 lg:min-h-0 w-full relative">
               @defer (on viewport) {
                 <div
-                  class="flex-1 flex flex-col lg:flex-row lg:items-center lg:gap-4 w-full min-h-0"
+                  class="flex-1 flex flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-4 w-full min-h-0"
                   data-testid="contenedor-datos-grupos"
                 >
-                  <!-- Gráfico circular (200 px móvil, 160 px en 1024–1279 px, 240 px desde 1280 px) -->
+                  <!-- Gráfico circular (220 px móvil, 176 px en 1024–1279 px, 232 px en 1280–1535 px, 280 px desde 1536 px) -->
                   <div
-                    class="w-50 h-50 lg:w-40 lg:h-40 xl:w-60 xl:h-60 shrink-0 mx-auto lg:mx-0 relative flex items-center justify-center"
+                    class="w-55 h-55 lg:w-44 lg:h-44 xl:w-58 xl:h-58 2xl:w-70 2xl:h-70 shrink-0 mx-auto lg:mx-0 relative flex items-center justify-center"
                     data-testid="contenedor-grafico-grupos"
                   >
                     <app-grafico
@@ -376,32 +376,32 @@ export function obtenerTituloFlotanteBalance(
 
                   <!-- Leyenda: una fila por sector (§8.6, §11.3) -->
                   <div
-                    class="flex-1 flex flex-col gap-2.5 w-full mt-4 lg:mt-0 min-w-0 lg:max-h-full lg:overflow-y-auto"
+                    class="flex-1 lg:flex-initial flex flex-col gap-2.5 w-full lg:w-auto mt-4 lg:mt-0 min-w-0 lg:max-h-full lg:overflow-y-auto"
                     data-testid="leyenda-grupos"
                   >
                     @for (sector of sectoresReparto(); track sector.codCategoria) {
                       <div
-                        class="flex items-center lg:items-start gap-2 w-full text-left"
+                        class="flex items-center lg:items-start xl:items-center gap-2 w-full text-left"
                         [attr.data-testid]="'fila-leyenda-' + (sector.codCategoria === -1 ? 'resto' : sector.codCategoria)"
                       >
                         <!-- Muestra de 12 px; rounded-[3px]: radio de 3 px exigido por DESIGN.md §8.6 sin token equivalente en la escala -->
                         <span
-                          class="w-3 h-3 rounded-[3px] shrink-0 lg:mt-1"
+                          class="w-3 h-3 rounded-[3px] shrink-0 lg:mt-1 xl:mt-0"
                           [style.background-color]="sector.color"
                           aria-hidden="true"
                         ></span>
-                        <!-- 1 línea en móvil (porcentaje e importe a la derecha); 2 líneas en escritorio -->
-                        <div class="flex-1 min-w-0 flex items-center gap-2 lg:flex-col lg:items-start lg:gap-0.5">
+                        <!-- 1 línea en móvil (porcentaje e importe a la derecha); 2 líneas entre 1024 y 1279 px (sin importe); 1 línea desde 1280 px (sin importe) -->
+                        <div class="flex-1 min-w-0 flex items-center gap-2 lg:flex-col lg:items-start lg:gap-0.5 xl:flex-row xl:items-center xl:gap-3">
                           <!-- Nombre en body-sm y tinta recortado en una línea -->
-                          <span class="text-body-sm text-tinta truncate flex-1 min-w-0 lg:flex-none lg:w-full font-normal">
+                          <span class="text-body-sm text-tinta truncate flex-1 min-w-0 lg:flex-none lg:w-full xl:flex-1 xl:w-auto font-normal">
                             {{ sector.nombre }}
                           </span>
-                          <!-- Porcentaje e importe: nunca se recortan -->
+                          <!-- Porcentaje e importe (importe solo en móvil): nunca se recortan -->
                           <div class="flex items-center gap-3 shrink-0 lg:gap-2">
                             <span class="text-body-sm text-texto-2 tabular-nums shrink-0 font-normal">
                               {{ formatearPorcentajeVista(sector.porcentaje) }}
                             </span>
-                            <span class="text-numeric-md text-tinta tabular-nums font-semibold shrink-0 whitespace-nowrap">
+                            <span class="text-numeric-md text-tinta tabular-nums font-semibold shrink-0 whitespace-nowrap lg:hidden">
                               {{ formatearImporteVista(sector.importe) }}
                             </span>
                           </div>
@@ -409,15 +409,15 @@ export function obtenerTituloFlotanteBalance(
                       </div>
                     }
                   </div>
-
-                  <!-- Tabla oculta para lectores de pantalla con TODOS los grupos (RF-205) -->
-                  <app-tabla-oculta
-                    [caption]="captionTablaGrupos()"
-                    [columnas]="columnasTablaGrupos"
-                    [filas]="filasTablaGrupos()"
-                    [moneda]="moneda()"
-                  />
                 </div>
+
+                <!-- Tabla oculta para lectores de pantalla con TODOS los grupos (RF-205) -->
+                <app-tabla-oculta
+                  [caption]="captionTablaGrupos()"
+                  [columnas]="columnasTablaGrupos"
+                  [filas]="filasTablaGrupos()"
+                  [moneda]="moneda()"
+                />
               } @placeholder {
                 <div
                   class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30"
@@ -619,7 +619,7 @@ export class AnalisisMovimientosComponent {
         {
           name: tipoActual === 'ingreso' ? 'Ingresos' : 'Gastos',
           type: 'pie',
-          radius: ['0%', '85%'],
+          radius: ['0%', '100%'],
           center: ['50%', '50%'],
           startAngle: 90,
           clockwise: true,
@@ -631,6 +631,7 @@ export class AnalisisMovimientosComponent {
             borderWidth: 2,
           },
           emphasis: {
+            scale: false,
             focus: 'self',
             blurScope: 'coordinateSystem',
             itemStyle: {

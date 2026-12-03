@@ -481,12 +481,18 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
 
       const series = (opciones['series'] as Array<Record<string, unknown>>)[0];
       expect(series['type']).toBe('pie');
+      expect(series['radius']).toEqual(['0%', '100%']);
       expect(series['startAngle']).toBe(90);
       expect(series['clockwise']).toBe(true);
 
       const itemStyle = series['itemStyle'] as Record<string, unknown>;
       expect(itemStyle['borderColor']).toBe('var(--color-tarjeta)');
       expect(itemStyle['borderWidth']).toBe(2);
+
+      const emphasis = series['emphasis'] as Record<string, unknown>;
+      expect(emphasis['scale']).toBe(false);
+      expect(emphasis['focus']).toBe('self');
+      expect(emphasis['blurScope']).toBe('coordinateSystem');
 
       const blur = series['blur'] as Record<string, unknown>;
       const blurItemStyle = blur['itemStyle'] as Record<string, unknown>;
@@ -519,21 +525,45 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(filaResto?.textContent).toContain('20,00');
     });
 
-    it('adapta diámetro del gráfico (200/160/240 px) y leyenda en dos líneas con desplazamiento interno en escritorio (DESIGN.md §8.6)', () => {
+    it('adapta diámetro del gráfico (220/176/232/280 px), centra conjunto en escritorio y adapta la leyenda en dos líneas (1024–1279 px) y en una (≥1280 px) sin importe en escritorio (AJ-24, DESIGN.md §8.6)', () => {
       const contenedorDatos = element.querySelector('[data-testid="contenedor-datos-grupos"]');
       expect(contenedorDatos?.className).toContain('lg:gap-4');
+      expect(contenedorDatos?.className).toContain('lg:justify-center');
 
       const contenedorGrafico = element.querySelector('[data-testid="contenedor-grafico-grupos"]');
-      expect(contenedorGrafico?.className).toContain('w-50');
-      expect(contenedorGrafico?.className).toContain('lg:w-40');
-      expect(contenedorGrafico?.className).toContain('xl:w-60');
+      expect(contenedorGrafico?.className).toContain('w-55');
+      expect(contenedorGrafico?.className).toContain('h-55');
+      expect(contenedorGrafico?.className).toContain('lg:w-44');
+      expect(contenedorGrafico?.className).toContain('lg:h-44');
+      expect(contenedorGrafico?.className).toContain('xl:w-58');
+      expect(contenedorGrafico?.className).toContain('xl:h-58');
+      expect(contenedorGrafico?.className).toContain('2xl:w-70');
+      expect(contenedorGrafico?.className).toContain('2xl:h-70');
 
       const leyenda = element.querySelector('[data-testid="leyenda-grupos"]');
+      expect(leyenda?.className).toContain('lg:flex-initial');
+      expect(leyenda?.className).toContain('lg:w-auto');
+      expect(leyenda?.className).toContain('min-w-0');
       expect(leyenda?.className).toContain('lg:max-h-full');
       expect(leyenda?.className).toContain('lg:overflow-y-auto');
 
-      const filaHogar = element.querySelector('[data-testid="fila-leyenda-1"]');
+      const filas = leyenda?.querySelectorAll('[data-testid^="fila-leyenda-"]') ?? [];
+      expect(filas.length).toBe(7);
+
+      const filaHogar = element.querySelector('[data-testid="fila-leyenda-10000"]');
       expect(filaHogar?.querySelector('.lg\\:flex-col')).not.toBeNull();
+      expect(filaHogar?.querySelector('.xl\\:flex-row')).not.toBeNull();
+
+      for (const fila of Array.from(filas)) {
+        const spans = Array.from(fila.querySelectorAll('span'));
+        const spanNombre = spans.find((s) => s.classList.contains('truncate'));
+        const spanPorcentaje = spans.find((s) => s.classList.contains('text-texto-2'));
+        const spanImporte = spans.find((s) => s.classList.contains('text-numeric-md'));
+
+        expect(spanNombre?.classList.contains('lg:hidden')).toBe(false);
+        expect(spanPorcentaje?.classList.contains('lg:hidden')).toBe(false);
+        expect(spanImporte?.classList.contains('lg:hidden')).toBe(true);
+      }
     });
 
     it('la tabla oculta accesible incluye TODOS los grupos (RF-205), no solo los 6 principales', () => {
@@ -545,6 +575,19 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
 
       const caption = component.captionTablaGrupos();
       expect(caption).toBe('Gastos por grupo de los últimos 12 meses');
+    });
+
+    it('coloca la tabla oculta fuera de contenedor-datos-grupos para no añadir un tercer hijo con gap al flex (AJ-24)', () => {
+      const contenedorDatos = element.querySelector('[data-testid="contenedor-datos-grupos"]');
+      expect(contenedorDatos).not.toBeNull();
+      expect(contenedorDatos?.children.length).toBe(2);
+      expect(contenedorDatos?.children[0]?.getAttribute('data-testid')).toBe('contenedor-grafico-grupos');
+      expect(contenedorDatos?.children[1]?.getAttribute('data-testid')).toBe('leyenda-grupos');
+
+      const panelGrupos = element.querySelector('[data-testid="panel-analisis-grupos"]');
+      const tablaOculta = panelGrupos?.querySelector('app-tabla-oculta');
+      expect(tablaOculta).not.toBeNull();
+      expect(contenedorDatos?.querySelector('app-tabla-oculta')).toBeNull();
     });
 
     it('captionTablaGrupos genera el texto exacto según tipo y temporalidad (DESIGN.md §11.3)', () => {
