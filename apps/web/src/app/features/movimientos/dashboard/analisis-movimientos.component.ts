@@ -36,6 +36,7 @@ import {
 } from '../../../shared/tabla-oculta/tabla-oculta.component';
 import { type Temporalidad } from '../../../shared/ventanas-analisis';
 import { AnalisisStore } from '../analisis.store';
+import { VacioComponent } from '../lista/vacio.component';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
@@ -167,6 +168,7 @@ export function obtenerTituloFlotanteBalance(
     IconoComponent,
     SelectorComponent,
     TablaOcultaComponent,
+    VacioComponent,
   ],
   template: `
     <div class="flex-1 flex flex-col min-h-0 w-full" data-testid="seccion-analisis">
@@ -177,6 +179,7 @@ export function obtenerTituloFlotanteBalance(
           <app-selector
             [opciones]="opcionesGrafico"
             [valor]="graficoActivo()"
+            [estaDeshabilitado]="estaVacio()"
             (valorCambiado)="alCambiarGrafico($event)"
             ariaLabel="Gráfico"
             [anchoCompleto]="true"
@@ -193,6 +196,7 @@ export function obtenerTituloFlotanteBalance(
           <app-chip
             rol="radio"
             [seleccionado]="temporalidad() === 'trimestral'"
+            [deshabilitado]="estaVacio()"
             (pulsado)="alCambiarTemporalidad('trimestral')"
             data-testid="chip-temporalidad-trimestral"
           >
@@ -201,6 +205,7 @@ export function obtenerTituloFlotanteBalance(
           <app-chip
             rol="radio"
             [seleccionado]="temporalidad() === 'mensual'"
+            [deshabilitado]="estaVacio()"
             (pulsado)="alCambiarTemporalidad('mensual')"
             data-testid="chip-temporalidad-mensual"
           >
@@ -209,6 +214,7 @@ export function obtenerTituloFlotanteBalance(
           <app-chip
             rol="radio"
             [seleccionado]="temporalidad() === 'diaria'"
+            [deshabilitado]="estaVacio()"
             (pulsado)="alCambiarTemporalidad('diaria')"
             data-testid="chip-temporalidad-diaria"
           >
@@ -217,8 +223,23 @@ export function obtenerTituloFlotanteBalance(
         </div>
       </div>
 
-      <!-- Vista: Balance de movimientos (RF-201) -->
-      @if (graficoActivo() === 'balance') {
+      <!-- Primera carga de la lista: marcador para evitar mostrar un gráfico a cero antes de saber si hay movimientos (AJ-17) -->
+      @if (!listaCargada()) {
+        <div
+          class="h-60 lg:h-full lg:flex-1 w-full min-h-60 bg-lienzo rounded-md border border-divisor/30 mt-3"
+          data-testid="marcador-grafico"
+        ></div>
+      } @else if (estaVacio()) {
+        <!-- Estado vacío sin ningún movimiento (RF-041, AJ-17, DESIGN.md §8.6, §8.18, §11.3) -->
+        <div class="mt-4 flex-1 flex flex-col justify-center min-h-0">
+          <app-movimientos-vacio
+            icono="reparto-sin-datos"
+            titulo="Aún no hay datos"
+            mensaje="Cuando registres tu primer movimiento, aquí verás los gráficos de tus ingresos y gastos."
+            dataTestId="estado-vacio-analisis"
+          />
+        </div>
+      } @else if (graficoActivo() === 'balance') {
         <!-- Leyenda encima del gráfico (§8.6, §11.3) -->
         <div
           class="flex items-center gap-4 mt-3 mb-1 shrink-0"
@@ -433,6 +454,8 @@ export class AnalisisMovimientosComponent {
   readonly temporalidad = this.analisisStore.temporalidad;
   readonly tipo = this.analisisStore.tipo;
   readonly moneda = this.movimientosStore.codMoneda;
+  readonly estaVacio = this.movimientosStore.estaVacio;
+  readonly listaCargada = this.movimientosStore.listaCargada;
 
   // Opciones para el Selector propio de gráfico (DESIGN.md §8.6, §11.3)
   readonly opcionesGrafico: readonly OpcionSelector<TipoGraficoAnalisis>[] = [
@@ -751,6 +774,7 @@ export class AnalisisMovimientosComponent {
    * Cambia el tipo de gráfico mostrado. Conserva la temporalidad y tipo vigentes (RF-189).
    */
   alCambiarGrafico(nuevo: TipoGraficoAnalisis | null): void {
+    if (this.estaVacio()) return;
     if (nuevo) {
       this.graficoActivo.set(nuevo);
     }
@@ -760,6 +784,7 @@ export class AnalisisMovimientosComponent {
    * Cambia la temporalidad activa y recarga los datos correspondientes (RF-189).
    */
   alCambiarTemporalidad(temporalidad: Temporalidad): void {
+    if (this.estaVacio()) return;
     void this.analisisStore.setTemporalidad(temporalidad);
   }
 

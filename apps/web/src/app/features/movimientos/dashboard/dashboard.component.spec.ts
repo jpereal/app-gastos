@@ -164,6 +164,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             errorResumen: mockErrorResumen,
             movimientos: mockMovimientos,
             cargando: mockCargando,
+            listaCargada: signal<boolean>(true),
             tieneMas: mockTieneMas,
             estaVacio: mockEstaVacio,
             tieneFiltrosActivos: mockTieneFiltrosActivos,

@@ -129,6 +129,9 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
   const mockCargarBalance = vi.fn().mockResolvedValue(undefined);
   const mockCargarReparto = vi.fn().mockResolvedValue(undefined);
   const mockCodMoneda = signal<string>('EUR');
+  const mockEstaVacio = signal<boolean>(false);
+  const mockListaCargada = signal<boolean>(true);
+  const mockCargandoLista = signal<boolean>(false);
   const mockEsEscritorio = signal<boolean>(false);
 
   beforeEach(async () => {
@@ -141,6 +144,9 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     mockTemporalidad.set('mensual');
     mockTipo.set('gasto');
     mockCodMoneda.set('EUR');
+    mockEstaVacio.set(false);
+    mockListaCargada.set(true);
+    mockCargandoLista.set(false);
     mockEsEscritorio.set(false);
     vi.clearAllMocks();
 
@@ -168,6 +174,9 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
           provide: MovimientosStore,
           useValue: {
             codMoneda: mockCodMoneda,
+            estaVacio: mockEstaVacio,
+            listaCargada: mockListaCargada,
+            cargando: mockCargandoLista,
           },
         },
         {
@@ -639,6 +648,191 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(element.querySelector('[data-testid="estado-sin-datos-grupos"]')).toBeNull();
       (errorGruposEl?.querySelector('button') as HTMLButtonElement).click();
       expect(mockCargarReparto).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Estado sin ningún movimiento (AJ-17, RF-041, DP-114, DESIGN.md §8.6, §8.18, §11.3)', () => {
+    it('vacío con «Balance de movimientos»: controles deshabilitados, textos exactos y sin gráfico, leyenda ni tabla oculta', () => {
+      component.alCambiarGrafico('balance');
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+
+      const selectorBtn = element.querySelector(
+        '[data-testid="selector-tipo-grafico"] button',
+      ) as HTMLButtonElement;
+      expect(selectorBtn.disabled).toBe(true);
+      expect(selectorBtn.textContent).toContain('Balance de movimientos');
+
+      for (const temp of ['trimestral', 'mensual', 'diaria']) {
+        const chipBtn = element.querySelector(
+          `[data-testid="chip-temporalidad-${temp}"] button`,
+        ) as HTMLButtonElement;
+        expect(chipBtn.disabled).toBe(true);
+      }
+
+      const chipMensual = element.querySelector(
+        '[data-testid="chip-temporalidad-mensual"] button',
+      ) as HTMLButtonElement;
+      expect(chipMensual.getAttribute('aria-checked')).toBe('true');
+
+      const vacioEl = element.querySelector('[data-testid="estado-vacio-analisis"]');
+      expect(vacioEl).not.toBeNull();
+      expect(vacioEl?.querySelector('h3')?.textContent?.trim()).toBe('Aún no hay datos');
+      expect(vacioEl?.querySelector('p')?.textContent?.trim()).toBe(
+        'Cuando registres tu primer movimiento, aquí verás los gráficos de tus ingresos y gastos.',
+      );
+
+      expect(element.querySelector('[data-testid="leyenda-balance"]')).toBeNull();
+      expect(element.querySelector('[data-testid="grupo-tipo-reparto"]')).toBeNull();
+      expect(element.querySelector('[data-testid="contenedor-grafico-balance"]')).toBeNull();
+      expect(element.querySelector('app-grafico')).toBeNull();
+      expect(element.querySelector('app-tabla-oculta')).toBeNull();
+    });
+
+    it('vacío con «Análisis por grupo»: controles deshabilitados, textos exactos y sin gráfico, chips de tipo ni tabla oculta', () => {
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+
+      const selectorBtn = element.querySelector(
+        '[data-testid="selector-tipo-grafico"] button',
+      ) as HTMLButtonElement;
+      expect(selectorBtn.disabled).toBe(true);
+      expect(selectorBtn.textContent).toContain('Análisis por grupo');
+
+      for (const temp of ['trimestral', 'mensual', 'diaria']) {
+        const chipBtn = element.querySelector(
+          `[data-testid="chip-temporalidad-${temp}"] button`,
+        ) as HTMLButtonElement;
+        expect(chipBtn.disabled).toBe(true);
+      }
+
+      const vacioEl = element.querySelector('[data-testid="estado-vacio-analisis"]');
+      expect(vacioEl).not.toBeNull();
+      expect(vacioEl?.querySelector('h3')?.textContent?.trim()).toBe('Aún no hay datos');
+      expect(vacioEl?.querySelector('p')?.textContent?.trim()).toBe(
+        'Cuando registres tu primer movimiento, aquí verás los gráficos de tus ingresos y gastos.',
+      );
+
+      expect(element.querySelector('[data-testid="grupo-tipo-reparto"]')).toBeNull();
+      expect(element.querySelector('[data-testid="leyenda-grupos"]')).toBeNull();
+      expect(element.querySelector('[data-testid="contenedor-grafico-grupos"]')).toBeNull();
+      expect(element.querySelector('app-grafico')).toBeNull();
+      expect(element.querySelector('app-tabla-oculta')).toBeNull();
+    });
+
+    it('vacío con error del análisis: se ve el mensaje, no el error', () => {
+      mockEstaVacio.set(true);
+      mockErrorBalance.set('No se ha podido cargar el balance de movimientos.');
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="error-balance"]')).toBeNull();
+
+      component.graficoActivo.set('grupos');
+      mockErrorReparto.set('No se ha podido cargar el análisis por grupo.');
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="error-grupos"]')).toBeNull();
+    });
+
+    it('de vacío a con datos, y al revés: cambia sin recargar y conserva las opciones elegidas', async () => {
+      component.alCambiarGrafico('grupos');
+      component.alCambiarTemporalidad('trimestral');
+      mockTemporalidad.set('trimestral');
+      component.alCambiarTipo('ingreso');
+      fixture.detectChanges();
+
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).not.toBeNull();
+      expect(component.graficoActivo()).toBe('grupos');
+      expect(component.temporalidad()).toBe('trimestral');
+      expect(component.tipo()).toBe('ingreso');
+
+      mockEstaVacio.set(false);
+      fixture.detectChanges();
+      const deferBlocks = await fixture.getDeferBlocks();
+      if (deferBlocks.length > 0) {
+        await deferBlocks[0].render(DeferBlockState.Complete);
+      }
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).toBeNull();
+      expect(element.querySelector('[data-testid="panel-analisis-grupos"]')).not.toBeNull();
+      expect(component.graficoActivo()).toBe('grupos');
+      expect(component.temporalidad()).toBe('trimestral');
+      expect(component.tipo()).toBe('ingreso');
+
+      const selectorBtn = element.querySelector(
+        '[data-testid="selector-tipo-grafico"] button',
+      ) as HTMLButtonElement;
+      expect(selectorBtn.disabled).toBe(false);
+
+      mockEstaVacio.set(true);
+      fixture.detectChanges();
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="panel-analisis-grupos"]')).toBeNull();
+    });
+
+    it('con movimientos fuera de la ventana: controles activos y sin el mensaje nuevo', async () => {
+      mockEstaVacio.set(false);
+      mockReparto.set({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '0.00',
+        grupos: [],
+        resto: null,
+      });
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+
+      const selectorBtn = element.querySelector(
+        '[data-testid="selector-tipo-grafico"] button',
+      ) as HTMLButtonElement;
+      expect(selectorBtn.disabled).toBe(false);
+
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).toBeNull();
+      expect(element.querySelector('[data-testid="estado-sin-datos-grupos"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="estado-sin-datos-grupos"]')?.textContent).toContain(
+        'No hay gastos en este periodo.',
+      );
+    });
+
+    it('primera carga de la lista: se ve el marcador, no el gráfico a cero', () => {
+      mockListaCargada.set(false);
+      mockEstaVacio.set(false);
+      mockCargandoBalance.set(false);
+      mockBalance.set({
+        codMoneda: 'EUR',
+        agrupar: 'mes',
+        acumulado: false,
+        periodos: [
+          { periodo: '2026-11', inicio: '2026-11-01', ingresos: '0.00', gastos: '0.00' },
+        ],
+      });
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="marcador-grafico"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="contenedor-grafico-balance"]')).toBeNull();
+      expect(element.querySelector('[data-testid="estado-vacio-analisis"]')).toBeNull();
+      expect(element.querySelector('app-grafico')).toBeNull();
+    });
+
+    it('recarga de la lista por un filtro: el gráfico sigue en pantalla', () => {
+      mockListaCargada.set(true);
+      mockEstaVacio.set(false);
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="contenedor-grafico-balance"]')).not.toBeNull();
+
+      mockCargandoLista.set(true);
+      fixture.detectChanges();
+
+      expect(element.querySelector('[data-testid="contenedor-grafico-balance"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="marcador-grafico"]')).toBeNull();
     });
   });
 });

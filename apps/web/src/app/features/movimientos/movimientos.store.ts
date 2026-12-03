@@ -68,6 +68,7 @@ export class MovimientosStore {
   private readonly siguienteCursorInterno = signal<string | null>(null);
   private readonly limiteInterno = signal<number>(20);
   private readonly cargandoInterno = signal<boolean>(false);
+  private readonly listaCargadaInterno = signal<boolean>(false);
   private readonly errorInterno = signal<string | null>(null);
   private readonly errorSiguienteBloqueInterno = signal<string | null>(null);
 
@@ -108,6 +109,7 @@ export class MovimientosStore {
   readonly siguienteCursor = this.siguienteCursorInterno.asReadonly();
   readonly limite = this.limiteInterno.asReadonly();
   readonly cargando = this.cargandoInterno.asReadonly();
+  readonly listaCargada = this.listaCargadaInterno.asReadonly();
   readonly error = this.errorInterno.asReadonly();
   readonly errorSiguienteBloque = this.errorSiguienteBloqueInterno.asReadonly();
 
@@ -259,6 +261,7 @@ export class MovimientosStore {
     } finally {
       if (generacion === this.generacionLista) {
         this.cargandoInterno.set(false);
+        this.listaCargadaInterno.set(true);
       }
     }
   }
@@ -300,6 +303,7 @@ export class MovimientosStore {
     } finally {
       if (generacion === this.generacionLista) {
         this.cargandoInterno.set(false);
+        this.listaCargadaInterno.set(true);
       }
     }
   }
@@ -445,6 +449,7 @@ export class MovimientosStore {
     this.movimientosInterno.set([]);
     this.siguienteCursorInterno.set(null);
     this.cargandoInterno.set(false);
+    this.listaCargadaInterno.set(false);
     this.errorInterno.set(null);
     this.errorSiguienteBloqueInterno.set(null);
 

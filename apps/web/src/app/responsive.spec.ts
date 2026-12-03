@@ -84,6 +84,7 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
   const movimientosStoreMock = {
     movimientos: signal<readonly Movimiento[]>(movimientosMock),
     cargando: signal<boolean>(false),
+    listaCargada: signal<boolean>(true),
     error: signal<string | null>(null),
     total: signal<number>(1),
     tieneMas: signal<boolean>(false),

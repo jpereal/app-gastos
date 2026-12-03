@@ -91,6 +91,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
   describe('Carga inicial y paginación de lista (RF-050 a RF-053)', () => {
     it('cargarPrimerBloque() realiza una petición GET a /movimientos con límite 20 sin cursor', async () => {
+      expect(store.listaCargada()).toBe(false);
       const respuestaMock: ListaMovimientos = {
         datos: [MOVIMIENTO_PRUEBA_1, MOVIMIENTO_PRUEBA_2],
         siguienteCursor: null,
@@ -98,6 +99,7 @@ describe('MovimientosStore (T069, T129)', () => {
 
       const promesa = store.cargarPrimerBloque();
       expect(store.cargando()).toBe(true);
+      expect(store.listaCargada()).toBe(false);
 
       const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/movimientos');
       expect(req.request.method).toBe('GET');
@@ -108,6 +110,7 @@ describe('MovimientosStore (T069, T129)', () => {
       await promesa;
 
       expect(store.cargando()).toBe(false);
+      expect(store.listaCargada()).toBe(true);
       expect(store.movimientos()).toEqual(respuestaMock.datos);
       expect(store.siguienteCursor()).toBeNull();
       expect(store.tieneMas()).toBe(false);
