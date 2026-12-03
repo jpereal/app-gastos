@@ -1452,6 +1452,9 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Sector de los demás grupos | Resto |
 | Reparto sin datos, gastos | No hay gastos en este periodo. |
 | Reparto sin datos, ingresos | No hay ingresos en este periodo. |
+| Error al cargar el balance | No se ha podido cargar el balance de movimientos. |
+| Error al cargar el reparto | No se ha podido cargar el análisis por grupo. |
+| Botón junto a un error de carga | Reintentar |
 | Porcentaje muy pequeño | <1 % |
 | `caption` de la tabla oculta, balance | Ingresos y gastos por trimestre · por mes · por día, según la temporalidad |
 | `caption` de la tabla oculta, reparto | Gastos por grupo · Ingresos por grupo, y el periodo: «de los últimos 6 trimestres», «de los últimos 12 meses», «de los últimos 30 días» |
@@ -1462,6 +1465,7 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Sitio | Texto |
 |---|---|
 | «Grupos con más gasto» sin gastos en el año | Aún no hay gastos este año. |
+| Error al cargar «Grupos con más gasto», con «Reintentar» | No se han podido cargar los grupos con más gasto. |
 
 *Recurrentes (§8.24, §9.2, §9.7):*
 
@@ -1477,6 +1481,7 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Botón para vaciar la fecha de fin | Quitar |
 | Error de la fecha de fin | La fecha de fin no puede ser anterior a la de inicio. |
 | Etiqueta de la fecha de inicio | Fecha de inicio |
+| Error de la fecha de inicio vacía | Selecciona una fecha de inicio. |
 | Periodicidad en la lista, mensual | Cada mes, el día {d} |
 | Periodicidad en la lista, semanal | Cada semana, los {día de la semana} |
 | Insignia | En pausa |
