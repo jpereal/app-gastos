@@ -131,3 +131,20 @@ export interface MovimientosConsulta {
   desde?: string;
   hasta?: string;
 }
+
+/**
+ * Respuesta de `GET /movimientos/fecha-mas-antigua` (openapi.yaml, RF-226, RN-031).
+ */
+export interface FechaMasAntigua {
+  fecha: string | null;
+}
+
+/**
+ * Parámetros de consulta para `GET /movimientos/exportacion` (openapi.yaml, RF-226, RF-227).
+ * Reutiliza los filtros de la lista sin paginación y con periodo obligatorio.
+ */
+export interface ExportacionMovimientosConsulta
+  extends Omit<MovimientosConsulta, 'limite' | 'cursor' | 'desde' | 'hasta'> {
+  desde: string;
+  hasta: string;
+}

@@ -60,3 +60,31 @@ export interface RepartoPorGrupo {
   grupos: GrupoReparto[];
   resto: RestoGrupos | null;
 }
+
+/**
+ * Una categoría del tablón de detalle, de cualquier nivel (openapi.yaml, RN-032).
+ * Los `hijos` y `directo` suman su `importe`.
+ */
+export interface LineaDesglose {
+  codCategoria: number;
+  dscCategoria: string;
+  nivel: 1 | 2 | 3;
+  propia: boolean;
+  importe: Total;
+  porcentaje: Porcentaje;
+  directo: {
+    importe: Total;
+    porcentaje: Porcentaje;
+  } | null;
+  hijos: LineaDesglose[];
+}
+
+/**
+ * Respuesta de `GET /analisis/desglose` (openapi.yaml, RF-223, RF-224).
+ */
+export interface DesglosePorCategoria {
+  codMoneda: string;
+  tipoMovimiento: TipoMovimiento;
+  total: Total;
+  grupos: LineaDesglose[];
+}
