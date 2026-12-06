@@ -160,6 +160,14 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   `apps/api/Dockerfile`, `README.md` · Req: CE-018 (DP-124, D-53, EM-024) · Dep: —
   ✓ Etapa `migrador` a partir de `builder`, que ejecuta `prisma migrate deploy` y después `prisma db seed` y termina con código 0, o distinto de 0 si algo falla; la etapa final de la API no cambia y sigue sin la CLI de Prisma; el `README.md` describe construir el migrador, pasar las cadenas por variables de la terminal (nunca la agrupada para migrar), lanzarlo, comprobar el resultado y, para una base con datos reales, crear antes la rama de copia en Neon y cómo restaurarla (Principio X); **CE-018**: siguiendo solo el `README.md`, una base vacía de Docker queda migrada y sembrada, y la API arrancada contra ella responde sin errores a `/categorias`, `/iconos`, `/paises` y `/monedas`; lanzarlo dos veces seguidas no cambia nada
 
+  *Constancia CE-018 (2026-12-06):*
+  - Base vacía nueva en Docker (`postgres:17`, contenedor `pg-ce018` en red aislada `red-ce018`, sin usar la base de desarrollo), alcanzando la base por nombre de contenedor en la misma red con `DATABASE_URL` y `DATABASE_URL_UNPOOLED` pasadas por `-e`.
+  - Primera ejecución de `gastos-migrador`: código de salida `0`; aplicadas las 23 migraciones y sembrados `23 monedas, 249 países`.
+  - Segunda ejecución de `gastos-migrador` (idempotencia): código de salida `0`; `No pending migrations to apply` y siembra idempotente (`23 monedas, 249 países`).
+  - Ejecución de fallo (servidor inalcanzable): código de salida `1`.
+  - Comprobación con `prisma migrate status` desde `gastos-migrador`: `23 migrations found in prisma/migrations`, `Database schema is up to date!`.
+  - Contenedor `app-gastos-api:latest` arrancado contra `pg-ce018`: `/api/health`, `/api/categorias`, `/api/iconos`, `/api/paises` y `/api/monedas` respondieron `200`. Después se eliminaron los contenedores y la red temporales.
+
 - [ ] **T330** · Base de desarrollo de Neon
   Neon, rama de desarrollo · Req: CE-019, S-06 (DP-125, DP-126, D-54) · Dep: T319, T322, T323, T326, T327, T328, T329
   ✓ **Antes de tocarla:** consulta de solo lectura de las dos bases de Neon (personas usuarias, movimientos, migraciones aplicadas) e informe a la responsable (CA-V6-13); **con su confirmación expresa**, vaciado de la de desarrollo con el migrador (`prisma migrate reset --force`), y antes una rama de copia si la consulta muestra algo que conservar; las 23 migraciones aplicadas y los catálogos sembrados; la aplicación en local, con las cadenas en variables de la terminal, recorre el registro, el alta de movimientos, «Análisis» con un periodo elegido, el tablón y las dos exportaciones sin errores; el `.env` no se ha modificado; constancia anotada, sin cadenas de conexión
