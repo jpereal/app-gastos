@@ -872,6 +872,11 @@ V4 se quedó en la etapa 2: las etapas 5 y 1 no llegaron a aplicarse.
 | 27 a 29 | 5 · Leer menos, sobre la 2 | Las skills del revisor leen solo lo necesario. La 27 y la 28 las revisó la reserva, así que la medida sale de la 29 |
 | 30 en adelante | 1 · Modelo por tipo, sobre la 2 y la 5 | Sonnet 5.5 con esfuerzo medio solo en las verificaciones (de fase, de control y de menores); fases y controles siguen con Opus |
 
+**Calendario de la V6** (decidido el 2026-12-06, tras medir la V5 en 15.8). Se
+mantienen las etapas 2 y 5, y **se deshace la 1**: Sonnet en las verificaciones
+costó lo mismo que Opus y le denegaron más comandos. Todas las revisiones de la
+V6 van con Opus 5.5 y esfuerzo medio, sin `revisor.porTipo`.
+
 Si una etapa empeora la calidad, se deshace antes de seguir, como dice el
 párrafo siguiente.
 
