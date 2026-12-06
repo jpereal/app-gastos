@@ -427,6 +427,7 @@ import { MovimientosStore } from '../movimientos.store';
           variante="secundario"
           icono="descargar"
           [anchoCompleto]="!vistaService.esEscritorio()"
+          [class.w-full]="!vistaService.esEscritorio()"
           [enCurso]="exportando()"
           textoEnCurso="Exportando…"
           [estaDeshabilitado]="cargando() || !estadoTablon()"
