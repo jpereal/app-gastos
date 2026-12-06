@@ -249,4 +249,17 @@ export class MovimientosRepository {
 
     return resultado.count > 0;
   }
+
+  /**
+   * Devuelve la menor fecha_movimiento del usuario (de ambos tipos) en formato YYYY-MM-DD,
+   * o null si no tiene ningún movimiento (RF-226, RN-031, Principio I).
+   */
+  async obtenerFechaMasAntigua(idUser: string): Promise<string | null> {
+    const filas = await this.prisma.$queryRaw<{ fecha: string | null }[]>`
+      SELECT to_char(min(fecha_movimiento), 'YYYY-MM-DD') AS fecha
+      FROM f_movimiento
+      WHERE id_user = ${idUser}::uuid
+    `;
+    return filas[0]?.fecha ?? null;
+  }
 }

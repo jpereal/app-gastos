@@ -13,7 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
+import type { FechaMasAntigua, Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 
 import { MovimientosService } from './movimientos.service';
 import { CrearMovimientoDto } from './dto/crear-movimiento.dto';
@@ -66,6 +66,17 @@ export class MovimientosController {
     @Query() consulta: ResumenConsultaDto,
   ): Promise<Resumen> {
     return this.movimientosService.obtenerResumen(idUser, consulta);
+  }
+
+  /**
+   * GET /movimientos/fecha-mas-antigua
+   * Fecha del movimiento más antiguo de la persona (RF-226, RN-031).
+   */
+  @Get('fecha-mas-antigua')
+  async fechaMasAntigua(
+    @Sujeto() idUser: string,
+  ): Promise<FechaMasAntigua> {
+    return this.movimientosService.obtenerFechaMasAntigua(idUser);
   }
 
   /**

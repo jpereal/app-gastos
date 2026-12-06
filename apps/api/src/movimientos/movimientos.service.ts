@@ -1,5 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Movimiento, ListaMovimientos, Resumen, TipoMovimiento } from '@gastos/shared';
+import type {
+  FechaMasAntigua,
+  ListaMovimientos,
+  Movimiento,
+  Resumen,
+  TipoMovimiento,
+} from '@gastos/shared';
 
 import { MovimientosRepository, type DatosActualizarMovimiento } from './movimientos.repository';
 import { ResumenRepository } from './resumen.repository';
@@ -213,6 +219,14 @@ export class MovimientosService {
       codMoneda: usuario.codMoneda,
       periodos,
     };
+  }
+
+  /**
+   * Devuelve la fecha del movimiento más antiguo del usuario, o null si no tiene ninguno (RF-226, RN-031).
+   */
+  async obtenerFechaMasAntigua(idUser: string): Promise<FechaMasAntigua> {
+    const fecha = await this.movimientosRepository.obtenerFechaMasAntigua(idUser);
+    return { fecha };
   }
 
   /**
