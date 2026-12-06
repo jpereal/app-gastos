@@ -103,7 +103,8 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     muestra lo elegido en el gráfico.
   - **Al recargar la página con el tablón abierto se conservan el tipo y el
     periodo**, también en el gráfico de debajo. Van en la dirección del tablón,
-    que no lleva importes ni datos personales.
+    que no lleva importes ni datos personales. **En móvil, la pantalla principal
+    queda en la pestaña «Análisis»** (2026-12-06, revisión F37, M-13).
   - **Movimientos apuntados solo en un nivel superior:** van en una línea
     propia, «Sin categoría» o «Sin subcategoría», para que los importes del
     desglose sumen lo mismo que su nivel superior. **La línea solo aparece si

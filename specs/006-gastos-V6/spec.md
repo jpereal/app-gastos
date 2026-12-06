@@ -1,13 +1,18 @@
 # Especificación funcional — App de Control de Gastos, V6
 
 **Feature:** `006-gastos-v6`
-**Versión:** 6.0.0
+**Versión:** 6.0.1
 **Fecha:** 2026-12-04
 **Estado:** aprobado por la responsable del proyecto el 2026-12-04
 **Base:** `specs/005-gastos-V5/spec.md` v5.4.0, que se apoya en
 `specs/004-gastos-V4/spec.md` v4.1.2, este en `specs/003-gastos-V3/spec.md`
 v3.1.0 y este, en `specs/002-gastos-V2/spec.md` v2.0.0
 **Origen:** `decisiones-previas.md` de esta carpeta (DP-117 a DP-131)
+
+> **Cambios en 6.0.1** (2026-12-06, revisión F37, M-13): RF-225 precisa que, en
+> la vista móvil, al recargar o abrir directamente la dirección del tablón, la
+> pantalla principal queda en la pestaña «Análisis» (RF-190). Antes no se decía,
+> y quedaba en «Movimientos».
 
 > **Documento de cambios.** Este documento recoge **solo lo que la V6 cambia**
 > respecto a las versiones anteriores (DP-70, DP-131). Se lee así:
@@ -119,7 +124,7 @@ añade el apartado **4.16 · Exportación a Excel**.
 | **RF-222** | El filtro de periodo DEBE ofrecer restablecer el periodo por defecto de la temporalidad elegida. Cambiar de temporalidad DEBE proponer el periodo por defecto de la nueva. El periodo elegido NO DEBE recordarse al salir de la pantalla principal y volver a entrar, ni al recargarla, salvo con el tablón abierto (**RF-225**); abrir y cerrar una ventana sobre ella (**RF-193**) NO DEBE cambiarlo. | Nuevo · DP-121 |
 | **RF-223** | «Análisis por grupo» DEBE ofrecer **«Ver detalle»**, que abre el **tablón de detalle**: el reparto del mismo tipo y del mismo periodo que el gráfico, desglosado en Grupo, Categoría y Subcategoría (**RN-023**). Cada línea DEBE mostrar su nombre, su importe y su porcentaje sobre el total del tipo en el periodo. El tablón DEBE mostrar también ese total, el tipo y el periodo. Si no hay movimientos del tipo en el periodo, «Ver detalle» NO DEBE estar disponible. | Nuevo · DP-120 |
 | **RF-224** | El tablón DEBE incluir todos los grupos con importe en el periodo, también los que el gráfico suma en «Resto» (**RN-032**). Al abrirse DEBE mostrar solo los grupos. Cada grupo y cada categoría con algo que desglosar DEBEN poder desplegarse y plegarse por separado, con cursor, con dedo y con teclado, y los lectores de pantalla DEBEN poder saber si están desplegados. | Nuevo · DP-120 |
-| **RF-225** | El tablón DEBE mostrarse como una ventana sobre la pantalla principal, con su propia dirección y con las reglas de **RF-193** a **RF-195**. NO DEBE permitir cambiar el tipo ni el periodo. Su dirección DEBE llevar el tipo, la temporalidad y el periodo, y ningún otro dato. Si se recarga la página con el tablón abierto, o se abre su dirección directamente, el tablón DEBE mostrar ese tipo y ese periodo, y «Análisis de movimientos» DEBE quedar en «Análisis por grupo» con los mismos. Si la dirección no los lleva, o no cumplen **RN-031**, DEBEN usarse gastos y la temporalidad y el periodo por defecto. | Nuevo · DP-120 |
+| **RF-225** | El tablón DEBE mostrarse como una ventana sobre la pantalla principal, con su propia dirección y con las reglas de **RF-193** a **RF-195**. NO DEBE permitir cambiar el tipo ni el periodo. Su dirección DEBE llevar el tipo, la temporalidad y el periodo, y ningún otro dato. Si se recarga la página con el tablón abierto, o se abre su dirección directamente, el tablón DEBE mostrar ese tipo y ese periodo, y «Análisis de movimientos» DEBE quedar en «Análisis por grupo» con los mismos. En la **vista móvil**, el selector de **RF-190** DEBE quedar además en Análisis, para que al cerrar el tablón se vea ese gráfico. Si la dirección no los lleva, o no cumplen **RN-031**, DEBEN usarse gastos y la temporalidad y el periodo por defecto. | Nuevo · DP-120 |
 
 ### 4.5 · Estado vacío
 
@@ -168,7 +173,7 @@ Se añaden a los de las versiones anteriores.
 | La persona empezó a usar la aplicación hace dos meses | El periodo por defecto sigue siendo de 12 meses, con ceros en los anteriores, y no se puede retroceder más (**RN-031**). |
 | Se registra un movimiento más antiguo que todos los demás | Se puede retroceder hasta su periodo, y es la fecha inicial que propone la exportación (**RN-031**, **RF-226**). |
 | Con un periodo elegido en mensual, se cambia a diaria | Se propone el periodo por defecto de diaria (**RF-222**). |
-| Se recarga la página con el tablón abierto | El tablón y el gráfico de debajo conservan el tipo y el periodo (**RF-225**). |
+| Se recarga la página con el tablón abierto | El tablón y el gráfico de debajo conservan el tipo y el periodo, y en móvil la pantalla principal queda en Análisis (**RF-225**). |
 | Se abre la dirección del tablón con un periodo no válido | Se muestran gastos con el periodo por defecto, sin mensaje de error (**RF-225**). |
 | Todo el gasto de un grupo está apuntado solo en el grupo | El grupo aparece en el tablón y no se puede desplegar (**RN-032**). |
 | Un grupo tiene gastos en una categoría y otros apuntados solo en el grupo | Al desplegarlo aparecen la categoría y, al final, «Sin categoría» (**RN-032**). |

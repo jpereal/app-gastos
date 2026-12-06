@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.3.0
+version: 3.3.1
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,10 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.3.1** (2026-12-06, revisión F37, M-13): en móvil, al recargar o
+> abrir directamente la dirección del tablón, la pantalla principal queda en
+> «Análisis» (§8.26).
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -1247,6 +1251,9 @@ sin animación; si falla, el texto de error de §11.4 con «Reintentar».
 
 **Dirección:** lleva el tipo, la temporalidad y el periodo (RF-225). Es la única
 excepción a que los selectores de «Análisis» no vayan en la dirección (§10.5).
+Al recargar o abrir directamente esa dirección en **móvil**, el selector
+Movimientos | Análisis (§8.4) queda en «Análisis», de modo que al cerrar el
+tablón se ve el gráfico del que viene.
 
 ### 8.27 Exportar movimientos
 

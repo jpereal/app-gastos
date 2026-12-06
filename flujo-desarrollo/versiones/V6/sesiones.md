@@ -174,6 +174,16 @@ RF-229, RF-232 y RN-032 de la spec de la V6.
 **Leer:** `specs/006-gastos-V6/revisiones-v6/menores-V6.md` y, para cada fila,
 el informe de su columna Informe.
 
+**Decisiones de la persona sobre menores ya registrados:**
+
+- **M-03:** «No aplica · arreglo de la prueba de la V5 pedido por la
+  responsable el 2026-12-06».
+- **M-08:** «No aplica · documentación corregida en ad44e99»; el código no
+  cambia.
+- **M-13:** se corrige. En móvil, al recargar o abrir directamente
+  `analisis/detalle`, la pantalla principal queda en «Análisis» (RF-225 de la
+  spec 6.0.1, `DESIGN.md` 3.3.1 §8.26), con su prueba.
+
 - Solo después de que la sesión 6 haya quedado aprobada.
 - El procedimiento está en el apartado 8 de la skill `construir-sesion`.
 - Cada corrección en el commit de la tarea afectada, con `(revisión menores)`.
