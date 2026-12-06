@@ -1,0 +1,2541 @@
+openapi: 3.1.0
+
+info:
+  title: API de Control de Gastos
+  version: 6.0.0
+  summary: Contrato de la V6
+  description: |
+    Contrato de la API de la aplicación de control de gastos e ingresos
+    personales.
+
+    **Documentos de referencia:** `spec.md` v6.0.0 y `decisiones-previas.md`
+    de `specs/006-gastos-V6/`, y `data-model.md` v5.0.0 de
+    `specs/005-gastos-V5/`, que la V6 no cambia. Contrato completo (DP-131):
+    sustituye al 5.1.0 de la V5, que queda como histórico.
+
+    **Cambios en 6.0.0 respecto a la V5:**
+
+    - `GET /movimientos/fecha-mas-antigua`: la fecha del movimiento más
+      antiguo de la persona, para RN-031 y RF-226.
+    - `GET /movimientos/exportacion`: la lista en un fichero Excel, con la
+      búsqueda y los filtros de `GET /movimientos` (RF-226 a RF-230, RF-232).
+    - `GET /analisis/desglose`: el reparto por Grupo, Categoría y
+      Subcategoría del tablón de detalle (RF-223, RF-224, RN-032).
+    - `GET /analisis/desglose/exportacion`: ese desglose en un fichero Excel
+      (RF-229, RF-230).
+    - `GET /analisis/balance` y `GET /analisis/grupos` no cambian de forma: la
+      ventana pasa a elegirla la persona (RN-026, RN-031), dentro de los mismos
+      límites.
+    - Las dos exportaciones responden `204` si no hay nada que exportar
+      (RF-232).
+
+    **5.1.0** (2026-12-03, AJ-19, DP-115): `GET /analisis/balance` pierde el
+    parámetro y el campo `acumulado`, que solo usaba el minigráfico retirado.
+
+    **Cambios de la V5 respecto a la V2:**
+
+    - Nuevas rutas de análisis: `GET /analisis/balance`, con ingresos y gastos
+      por trimestre, mes o día; y
+      `GET /analisis/grupos`, con el reparto por grupo y el «Resto» ya sumado
+      (RF-192, RF-201, RF-202).
+    - Nuevas rutas de recurrentes: `/recurrentes` y
+      `/recurrentes/{codPublico}` (RF-209 a RF-217).
+    - El alta de un movimiento admite `repetir` (RF-208), y el movimiento
+      indica si lo generó un recurrente (RF-207).
+    - Las categorías propias cuentan sus recurrentes al eliminarse (RF-166 a
+      RF-169).
+    - Nuevo código de error `LIMITE_RECURRENTES` (RN-030).
+
+    ## Principios que gobiernan este contrato
+
+    **Ninguna ruta acepta un identificador de usuario.** Todas las rutas que
+    operan sobre datos personales usan `me` o actúan sobre el sujeto del token
+    verificado en el servidor (Principio I).
+
+    **Los importes viajan como cadena**, nunca como número. El cliente no suma
+    ni resta importes: los totales y el balance los calcula el servidor
+    (Principio III, D-24). **La única excepción son las celdas de los ficheros
+    Excel**, donde el importe es un número para que la persona pueda operar con
+    él (Principio III, constitución 1.4.0).
+
+    **No se devuelve `403` en ningún punto.** Un recurso ajeno responde `404`,
+    igual que uno inexistente. Una categoría ajena enviada en un cuerpo se
+    trata como una categoría inexistente.
+
+    **Los errores no revelan detalle técnico.** Toda respuesta de error usa la
+    misma envoltura, con un código estable, un mensaje para la persona usuaria y
+    un identificador de correlación.
+
+    **Datos personales sin caché.** Toda respuesta lleva
+    `Cache-Control: private, no-store`, salvo los catálogos públicos, que
+    declaran su propia política.
+
+    ## Sesión
+
+    Sin cambios respecto a la V1. Los tokens viajan en cookies `HttpOnly`,
+    `Secure` y `SameSite=Lax`; el cliente solo envía las peticiones con
+    credenciales incluidas y usa `GET /auth/me` para saber si hay sesión.
+
+servers:
+  - url: http://localhost:3000/api
+    description: Desarrollo local
+  - url: https://{host}/api
+    description: Entorno desplegado
+    variables:
+      host:
+        default: api.ejemplo.com
+
+tags:
+  - name: auth
+    description: Alta, autenticación y ciclo de sesión
+  - name: usuarios
+    description: Perfil de la persona autenticada
+  - name: movimientos
+    description: Gastos, ingresos e indicadores
+  - name: analisis
+    description: Series, repartos y desglose para «Análisis de movimientos» y el ranking (V5, V6)
+  - name: recurrentes
+    description: Movimientos recurrentes de la persona autenticada (V5)
+  - name: categorias
+    description: Categorías propias de la persona autenticada
+  - name: catalogos
+    description: Catálogos públicos. No requieren sesión
+  - name: sistema
+    description: Sondas de estado
+
+paths:
+
+  # ──────────────────────────────────────────────────────────── auth
+
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: registrar
+      summary: Da de alta una cuenta y abre sesión
+      description: |
+        Crea la cuenta y emite el par de tokens en la misma operación. El correo
+        se compara sin distinguir mayúsculas de minúsculas.
+
+        **Cambio en la V2:** desaparece `codSexo` (RF-011 retirado). Si llega,
+        la petición se rechaza con `400`, como cualquier campo no declarado.
+      x-requisitos: [RF-010, RF-012, RF-013, RF-014, RF-015, RF-016, RF-017]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroPeticion'
+      responses:
+        '201':
+          description: Cuenta creada y sesión iniciada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '409':
+          description: El correo ya está registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: EMAIL_YA_REGISTRADO
+                mensaje: Ya existe una cuenta con ese correo electrónico
+                idCorrelacion: a3f2c891
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: autenticar
+      summary: Inicia sesión
+      description: |
+        El error de credenciales es idéntico tanto si el correo no existe como si
+        la contraseña es incorrecta (RF-021). Un fallo del sistema usa un código
+        distinto (RF-022). La limitación de intentos se aplica antes de consultar
+        la base de datos.
+      x-requisitos: [RF-020, RF-021, RF-022, RF-023, RN-002]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginPeticion'
+      responses:
+        '200':
+          description: Sesión iniciada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          description: Credenciales incorrectas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: CREDENCIALES_INVALIDAS
+                mensaje: El correo o la contraseña no son correctos
+                idCorrelacion: a3f2c891
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refrescarSesion
+      summary: Renueva el par de tokens
+      description: |
+        Sin cambios respecto a la V1. Rotación con detección de reuso: un token
+        ya usado revoca la familia completa y responde `401`, igual que uno
+        caducado. El cliente comparte un único refresco en vuelo, también entre
+        pestañas (D-10).
+      x-requisitos: [RF-024, RF-025]
+      security: []
+      responses:
+        '204':
+          description: Par de tokens renovado
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieSesion'
+        '401':
+          description: Token de refresco ausente, caducado, revocado o ya utilizado
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: SESION_EXPIRADA
+                mensaje: La sesión ha caducado
+                idCorrelacion: a3f2c891
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: cerrarSesion
+      summary: Cierra la sesión
+      description: |
+        Sin cambios respecto a la V1. Actúa con la cookie `refresh_token`, sin
+        exigir token de acceso: revoca el token en base de datos y borra ambas
+        cookies. Responde `204` aunque no haya sesión.
+      x-requisitos: [RF-026]
+      security: []
+      responses:
+        '204':
+          description: Sesión cerrada
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: sesionActual
+      summary: Devuelve la persona autenticada
+      description: |
+        Las cookies son `HttpOnly` y el cliente no puede leer el token: pregunta
+        aquí si hay sesión. Un `401` lleva a la pantalla de autenticación.
+      x-requisitos: [RF-004]
+      responses:
+        '200':
+          description: Hay sesión activa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  # ──────────────────────────────────────────────────────────── usuarios
+
+  /usuarios/me:
+    get:
+      tags: [usuarios]
+      operationId: obtenerPerfil
+      summary: Datos del perfil
+      x-requisitos: [RF-100, RF-101]
+      responses:
+        '200':
+          description: Perfil de la persona autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    patch:
+      tags: [usuarios]
+      operationId: actualizarPerfil
+      summary: Modifica los datos editables del perfil
+      description: |
+        Solo admite nombre, apellidos y país (RF-104). El correo y la moneda no
+        son editables (RF-102, RF-103): si llegan en el cuerpo, la petición se
+        rechaza con `400` en lugar de ignorarlos.
+      x-requisitos: [RF-102, RF-103, RF-104, RF-105, RF-106]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilActualizacion'
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    delete:
+      tags: [usuarios]
+      operationId: eliminarCuenta
+      summary: Elimina la cuenta de forma definitiva
+      description: |
+        Borrado total e irreversible, en una única transacción: la cuenta, todos
+        sus movimientos, todas sus categorías propias y todas sus sesiones
+        (RF-122, RF-123). Requiere la contraseña actual. El correo queda libre
+        para un nuevo registro.
+
+        Más de 5 fallos de contraseña por minuto para la misma cuenta devuelven
+        `429` (RN-002).
+      x-requisitos: [RF-120, RF-121, RF-122, RF-123, RF-124, RF-125]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmacionPassword'
+      responses:
+        '204':
+          description: Cuenta y datos asociados eliminados
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          description: Sin sesión, o contraseña incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              example:
+                codigo: PASSWORD_INCORRECTA
+                mensaje: La contraseña no es correcta
+                idCorrelacion: a3f2c891
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
+
+  /usuarios/me/password:
+    patch:
+      tags: [usuarios]
+      operationId: cambiarPassword
+      summary: Cambia la contraseña
+      description: |
+        Sin cambios respecto a la V1. Verifica la contraseña actual, comprueba la
+        nueva y revoca todas las sesiones, incluida la que hace la operación.
+        Más de 5 fallos por minuto para la misma cuenta devuelven `429`.
+      x-requisitos: [RF-110, RF-111, RF-112, RF-113, RF-114, RN-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPassword'
+      responses:
+        '204':
+          description: Contraseña actualizada. Todas las sesiones quedan revocadas
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookieBorrado'
+        '400':
+          description: La nueva contraseña no cumple los requisitos o coincide con la actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+              examples:
+                noCumple:
+                  value:
+                    codigo: VALIDACION
+                    mensaje: La contraseña debe tener entre 8 y 64 caracteres e incluir una letra, un número y un carácter especial
+                    idCorrelacion: a3f2c891
+                repetida:
+                  value:
+                    codigo: PASSWORD_REPETIDA
+                    mensaje: La nueva contraseña debe ser distinta de la actual
+                    idCorrelacion: a3f2c891
+        '401':
+          description: Sin sesión, o contraseña actual incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '429':
+          $ref: '#/components/responses/DemasiadosIntentos'
+
+  # ──────────────────────────────────────────────────────────── movimientos
+
+  /movimientos:
+    get:
+      tags: [movimientos]
+      operationId: listarMovimientos
+      summary: Lista paginada por cursor de gastos e ingresos, con búsqueda y filtros
+      description: |
+        **Orden fijo:** fecha descendente, con desempate por momento de registro
+        y por `codPublico` (RF-050).
+
+        **Paginación por cursor** (D-20). La primera petición va sin `cursor`.
+        Cada respuesta trae `siguienteCursor`; para el bloque siguiente se repite
+        la petición con los mismos filtros y ese cursor. `null` significa que no
+        hay más. Registrar, duplicar o eliminar movimientos entre dos peticiones
+        no repite ni omite ninguno de los que existían (RF-067).
+
+        El cursor es una cadena opaca: el cliente no la interpreta ni la
+        construye. Un cursor mal formado responde `400`.
+
+        **Filtros.** El tipo, las fechas y las categorías se combinan con `AND`
+        y se aplican sobre la totalidad de los movimientos de la persona.
+        Filtrar por una categoría incluye sus descendientes (RF-062). Solo se
+        tienen en cuenta categorías del sistema o propias de la persona: una
+        categoría ajena se trata como inexistente y no devuelve resultados.
+
+        **Búsqueda** sin distinguir mayúsculas, minúsculas ni acentos, sobre la
+        descripción del movimiento y los nombres de su categoría y de sus
+        ascendientes, del sistema o propias, activas o desactivadas (RF-054).
+
+        La agrupación por día (RF-068) la hace el cliente: la lista ya llega
+        ordenada por fecha (D-28).
+      x-requisitos: [RF-050, RF-051, RF-052, RF-053, RF-054, RF-055, RF-056, RF-057, RF-058, RF-059, RF-062, RF-063, RF-064, RF-065, RF-067, RF-172]
+      parameters:
+        - name: limite
+          in: query
+          description: Número de elementos por bloque
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          description: Valor de `siguienteCursor` de la respuesta anterior. Se omite en la primera petición
+          schema:
+            type: string
+            maxLength: 300
+        - name: tipo
+          in: query
+          description: Filtro por tipo. Omitido, se devuelven los dos
+          schema:
+            $ref: '#/components/schemas/TipoMovimiento'
+        - name: busqueda
+          in: query
+          description: Texto libre sobre la descripción del movimiento y de sus categorías
+          schema:
+            type: string
+            maxLength: 120
+        - name: categoria_n1
+          in: query
+          description: Código de categoría de primer nivel
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: categoria_n2
+          in: query
+          description: Código de categoría de segundo nivel
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: categoria_n3
+          in: query
+          description: Código de categoría de tercer nivel
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: desde
+          in: query
+          description: Fecha mínima, inclusive
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          description: Fecha máxima, inclusive
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Bloque de resultados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaMovimientos'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      tags: [movimientos]
+      operationId: crearMovimiento
+      summary: Registra un gasto o un ingreso
+      description: |
+        La moneda no se envía: se hereda del perfil (RF-078).
+
+        La categoría tiene que ser del mismo tipo que el movimiento, estar
+        activa y ser del sistema o propia de la persona (RF-071, RN-014). Una
+        categoría inexistente, ajena o de otro tipo responde `400`
+        `CATEGORIA_NO_VALIDA`, sin distinguir los casos. Una categoría propia
+        desactivada responde `409` `CATEGORIA_DESACTIVADA`.
+
+        Un importe con más de dos decimales se redondea a dos (RN-012). Una
+        fecha futura en cualquier lugar del mundo se rechaza (RF-077).
+
+        **«Repetir» (V5, RF-208).** Si llega `repetir`, en una sola transacción
+        se registra el movimiento y se crea un recurrente con sus mismos datos,
+        cuya fecha de inicio es `fechaMovimiento`. El movimiento queda enlazado
+        al recurrente y vuelve con `generadoPorRecurrente: true`. Si la persona
+        ya tiene 50 recurrentes activos o pausados, responde `409`
+        `LIMITE_RECURRENTES` y no registra nada (RN-030). Una `fechaFin`
+        anterior a `fechaMovimiento` responde `400`.
+      x-requisitos: [RF-070, RF-071, RF-074, RF-075, RF-077, RF-078, RF-080, RF-081, RN-009, RN-012, RN-014, RF-208, RN-030]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoEntrada'
+      responses:
+        '201':
+          description: Movimiento registrado, y su recurrente si se pidió
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimiento'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          $ref: '#/components/responses/ConflictoAlta'
+
+  /movimientos/resumen:
+    get:
+      tags: [movimientos]
+      operationId: resumenMovimientos
+      summary: Ingresos, gastos y balance por periodo
+      description: |
+        Calculado en la base de datos con aritmética decimal exacta (D-24). El
+        balance es ingresos menos gastos y puede ser negativo (RN-015).
+
+        **El cliente no suma ni resta importes** (Principio III). La pantalla
+        principal hace una llamada por periodo con `agrupar=total`: una del 1
+        del mes en curso a hoy, y otra del 1 de enero a hoy (RF-030, RF-036).
+        «Hoy» es el día del dispositivo (RN-003).
+
+        Si no hay movimientos en el rango, cada periodo devuelve ceros. Nunca se
+        devuelve un error por ausencia de datos (RF-032).
+      x-requisitos: [RF-030, RF-031, RF-032, RF-033, RF-036, RF-038, RN-003, RN-015]
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: agrupar
+          in: query
+          schema:
+            type: string
+            enum: [mes, anio, total]
+            default: total
+      responses:
+        '200':
+          description: Totales del rango solicitado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resumen'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /movimientos/fecha-mas-antigua:
+    get:
+      tags: [movimientos]
+      operationId: fechaMasAntigua
+      summary: Fecha del movimiento más antiguo de la persona (V6)
+      description: |
+        La menor `fechaMovimiento` de los movimientos de la persona, de los dos
+        tipos. La usa el cliente para el límite de RN-031 y como fecha inicial
+        de la exportación de la lista (RF-226).
+
+        Sin movimientos, `fecha` es `null`. Nunca responde un error por
+        ausencia de datos.
+      x-requisitos: [RF-226, RN-031]
+      responses:
+        '200':
+          description: La fecha, o `null`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FechaMasAntigua'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /movimientos/exportacion:
+    get:
+      tags: [movimientos]
+      operationId: exportarMovimientos
+      summary: Movimientos de un periodo en un fichero Excel (V6)
+      description: |
+        Todos los movimientos de la persona entre `desde` y `hasta`, los dos
+        incluidos, que cumplen la búsqueda y los filtros, con las mismas reglas
+        que `GET /movimientos` (RF-227): las categorías incluyen sus
+        descendientes, una ajena no devuelve nada y la búsqueda no distingue
+        mayúsculas ni acentos. **Sin paginación ni límite de filas** (DP-122).
+
+        **El periodo es obligatorio** y sustituye al filtro de fechas de la
+        lista (RF-227). `desde` posterior a `hasta` responde `400`.
+
+        **Contenido** (RF-228, RF-230, `DESIGN.md` §11.4): una hoja,
+        «Movimientos», con una fila por movimiento en el orden de la lista
+        (RF-050) y las columnas Fecha, Tipo, Descripción, Grupo, Categoría,
+        Subcategoría, Importe y Moneda.
+
+        - El importe de los gastos va en negativo, y la suma de la columna es
+          el balance. El signo lo pone el servidor sobre la cadena decimal, y
+          solo al escribir la celda pasa a número (Principio III, 1.4.0).
+        - La fecha es una fecha de Excel y los textos de la persona son siempre
+          celdas de texto, nunca fórmulas. Los niveles que no usa un movimiento
+          quedan vacíos.
+
+        Nombre del fichero: `movimientos_{desde}_{hasta}.xlsx`.
+      x-requisitos: [RF-226, RF-227, RF-228, RF-230, RF-232, RF-133]
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          description: Fecha inicial, inclusive
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          description: Fecha final, inclusive
+          schema:
+            type: string
+            format: date
+        - name: tipo
+          in: query
+          description: Como en `GET /movimientos`
+          schema:
+            $ref: '#/components/schemas/TipoMovimiento'
+        - name: busqueda
+          in: query
+          description: Como en `GET /movimientos`
+          schema:
+            type: string
+            maxLength: 120
+        - name: categoria_n1
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: categoria_n2
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        - name: categoria_n3
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+      responses:
+        '200':
+          description: Fichero Excel con los movimientos
+          headers:
+            Content-Disposition:
+              $ref: '#/components/headers/DescargaExcel'
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '204':
+          description: No hay nada que exportar. Sin cuerpo; el cliente lo avisa y no descarga nada (RF-232)
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /movimientos/{codPublico}:
+    parameters:
+      - $ref: '#/components/parameters/CodPublico'
+
+    get:
+      tags: [movimientos]
+      operationId: obtenerMovimiento
+      summary: Detalle de un movimiento
+      description: |
+        Un movimiento de otra persona devuelve `404`, igual que uno inexistente
+        (RF-097). La dirección de la página de detalle usa este mismo
+        `codPublico` (RF-136).
+      x-requisitos: [RF-090, RF-097, RF-136, RF-171]
+      responses:
+        '200':
+          description: Movimiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimiento'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+    patch:
+      tags: [movimientos]
+      operationId: actualizarMovimiento
+      summary: Modifica un movimiento
+      description: |
+        Mismas validaciones que el alta (RF-092). Admite envío parcial.
+
+        **Cambio de tipo** (RF-098). Si se envía `tipoMovimiento` distinto del
+        actual, `codCategoria` es obligatorio y tiene que ser del nuevo tipo.
+
+        **Categoría desactivada** (RF-099). Si no se envía `codCategoria`, se
+        conserva la actual aunque esté desactivada. Si se envía una categoría
+        desactivada distinta de la actual, responde `409`.
+
+        Si ninguno de los valores enviados difiere de los almacenados, no se
+        escribe nada y `updatedAt` no cambia (RF-093).
+      x-requisitos: [RF-091, RF-092, RF-093, RF-098, RF-099]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoActualizacion'
+      responses:
+        '200':
+          description: Movimiento actualizado, o devuelto sin cambios si no había ninguno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimiento'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/CategoriaDesactivada'
+
+    delete:
+      tags: [movimientos]
+      operationId: eliminarMovimiento
+      summary: Elimina un movimiento
+      description: La confirmación es responsabilidad del cliente (RF-095).
+      x-requisitos: [RF-094, RF-096]
+      responses:
+        '204':
+          description: Movimiento eliminado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /movimientos/{codPublico}/duplicado:
+    parameters:
+      - $ref: '#/components/parameters/CodPublico'
+
+    post:
+      tags: [movimientos]
+      operationId: duplicarMovimiento
+      summary: Registra una copia del movimiento con otra fecha
+      description: |
+        Copia en el servidor el tipo, la descripción, el importe y la categoría
+        del movimiento guardado (RF-141, D-25). La copia tiene su propio
+        `codPublico` y su propio momento de registro. **Si el original lo generó
+        un recurrente, la copia no hereda el enlace** (V5): vuelve con
+        `generadoPorRecurrente: false`.
+
+        **La fecha la envía el cliente**: es el día actual del dispositivo, que
+        el servidor no conoce (RF-141, RN-003). Se valida como en el alta
+        (RF-077).
+
+        Si la categoría del original está desactivada, responde `409`
+        (RF-143). El cliente ya muestra la opción deshabilitada; esta respuesta
+        es la garantía del servidor.
+
+        No hay clave de idempotencia: el cliente ignora una segunda pulsación
+        mientras la primera está en curso (RF-144), y una pulsación posterior
+        debe crear otra copia.
+      x-requisitos: [RF-140, RF-141, RF-143, RF-144]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicadoEntrada'
+      responses:
+        '201':
+          description: Copia registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimiento'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/CategoriaDesactivada'
+
+  # ──────────────────────────────────────────────────────────── categorías propias
+
+  /categorias/propias:
+    get:
+      tags: [categorias]
+      operationId: listarCategoriasPropias
+      summary: Categorías propias de la persona, activas y desactivadas
+      description: |
+        Solo las de la persona autenticada; las del sistema se piden a
+        `GET /categorias`. El cliente une las dos listas para construir los
+        árboles de los selectores (RF-175).
+
+        La usan «Mis categorías» (RF-151), los selectores del alta y la edición
+        (solo las activas, RF-071) y los filtros de la lista (las activas y las
+        desactivadas con movimientos en su rama, RF-172).
+
+        Sin caché compartida: son datos personales.
+      x-requisitos: [RF-150, RF-151, RF-152, RF-172, RF-175, RF-176]
+      responses:
+        '200':
+          description: Categorías propias. Vacía si no hay ninguna (RF-152)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaPropia'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      tags: [categorias]
+      operationId: crearCategoriaPropia
+      summary: Crea una categoría propia, con sus subcategorías si las hay
+      description: |
+        Crea una rama entera en una sola operación y en una sola transacción:
+        o se crean todas las categorías o ninguna (RF-157, RF-158, D-26). Si una
+        no es válida, el mensaje indica cuál.
+
+        **Reglas** (RF-156, RN-004, RN-016, RN-017, RN-018):
+
+        - La madre, si se indica, tiene que ser una categoría activa del mismo
+          tipo, del sistema o propia. Una madre inexistente, ajena o de otro tipo
+          responde `400` `CATEGORIA_NO_VALIDA`; una desactivada, `409`
+          `CATEGORIA_DESACTIVADA`.
+        - La rama no puede pasar del nivel 3, contando desde la madre.
+        - `codIcono` es obligatorio si la categoría raíz queda en nivel 1 y no
+          se admite en otro caso. Las subcategorías nunca llevan icono.
+        - Nombres de hermanas únicos, sin distinguir mayúsculas ni acentos,
+          dentro de la rama y frente a las categorías existentes: `409`
+          `NOMBRE_REPETIDO`.
+        - Límite de 100 categorías propias por tipo, contando las desactivadas
+          y todas las de la rama: `409` `LIMITE_CATEGORIAS`.
+      x-requisitos: [RF-155, RF-156, RF-157, RF-158, RF-159, RN-004, RN-016, RN-017, RN-018]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaPropiaEntrada'
+      responses:
+        '201':
+          description: Categorías creadas, de la raíz a las hojas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaPropia'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          $ref: '#/components/responses/ConflictoCategoria'
+
+  /categorias/propias/{codCategoria}:
+    parameters:
+      - name: codCategoria
+        in: path
+        required: true
+        description: |
+          Código de una categoría propia. Una categoría del sistema o ajena
+          responde `404`, como una inexistente; por eso el parámetro no se
+          acota al rango de las propias. Un valor fuera del rango de `int32`
+          responde `400`.
+        schema:
+          type: integer
+          format: int32
+
+    patch:
+      tags: [categorias]
+      operationId: modificarCategoriaPropia
+      summary: Renombra, mueve o reactiva una categoría propia
+      description: |
+        Admite envío parcial. Se puede combinar renombrar con mover o con
+        reactivar en la misma petición.
+
+        **Renombrar** (RF-160): aplica la regla de nombres de hermanas.
+
+        **Mover** (RF-161, RN-019): `codPadre` es la nueva madre, o `null` para
+        pasar a nivel 1. La rama no puede pasar del nivel 3 ni cambiar de tipo,
+        y la nueva madre no puede estar desactivada ni ser de la propia rama.
+        Si pasa a nivel 1, `codIcono` es obligatorio; si deja de serlo, su icono
+        se descarta y no se admite `codIcono`. Los movimientos de la rama se
+        mueven con ella.
+
+        **Reactivar** (RF-173): `activo: true` reactiva la categoría y toda su
+        rama. Si su madre sigue desactivada, responde `409`
+        `CATEGORIA_DESACTIVADA`. Si un nombre de la rama choca con una hermana
+        activa, responde `409` `NOMBRE_REPETIDO`; el cliente pide renombrar y
+        repite la petición con `dscCategoria`.
+
+        Las categorías no se desactivan con esta ruta: la desactivación es el
+        resultado de eliminar una rama con movimientos (RF-168).
+      x-requisitos: [RF-160, RF-161, RF-162, RF-173, RN-016, RN-018, RN-019]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaPropiaActualizacion'
+      responses:
+        '200':
+          description: Categoría modificada, con su rama
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaPropia'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/ConflictoCategoria'
+
+    delete:
+      tags: [categorias]
+      operationId: eliminarCategoriaPropia
+      summary: Elimina una categoría propia y su rama, o la desactiva si tiene movimientos o recurrentes
+      description: |
+        La confirmación es responsabilidad del cliente (RF-165). El servidor
+        decide el resultado según el estado de la rama en ese momento, en una
+        sola transacción (D-26):
+
+        Desde la V5, **«con uso»** significa con movimientos o con recurrentes
+        activos o pausados en la rama. Los terminados y los eliminados no
+        cuentan (RF-166).
+
+        | Rama | `recategorizarEn` | Resultado |
+        |---|---|---|
+        | Sin uso | Se ignora | `borrada` (RF-166). Sus recurrentes terminados y eliminados pasan a «Otros gastos» u «Otros ingresos» |
+        | Con uso | Indicado | Todos los movimientos y todos los recurrentes de la rama, sea cual sea su estado, pasan a esa categoría, y la rama se borra: `borrada` (RF-167, RF-168, RF-169) |
+        | Con uso | Omitido | La rama se desactiva y sus recurrentes activos o pausados quedan pausados por la categoría: `desactivada` (RF-168) |
+
+        La categoría destino tiene que estar activa, ser del mismo tipo, ser del
+        sistema o propia, y no pertenecer a la rama. Si no, `400`
+        `CATEGORIA_NO_VALIDA` o `409` `CATEGORIA_DESACTIVADA`.
+
+        El cliente sabe de antemano qué ofrecer por `tieneMovimientosEnRama` y
+        `tieneRecurrentesEnRama`. Si la rama cambia entre medias, el resultado
+        lo dice.
+      x-requisitos: [RF-162, RF-165, RF-166, RF-167, RF-168, RF-169, RF-170, RN-020]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaPropiaEliminacion'
+      responses:
+        '200':
+          description: Resultado de la eliminación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoEliminacionCategoria'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/CategoriaDesactivada'
+
+  # ──────────────────────────────────────────────────────────── análisis (V5)
+
+  /analisis/balance:
+    get:
+      tags: [analisis]
+      operationId: balancePorPeriodo
+      summary: Ingresos y gastos de cada periodo de una ventana
+      description: |
+        Calculado en la base de datos con aritmética decimal exacta (D-24). **El
+        cliente no suma ni resta importes** (Principio III).
+
+        **Devuelve todos los periodos** entre `desde` y `hasta`, en orden y
+        también los que no tienen movimientos, con ceros (RF-201). Así se
+        distingue del `GET /movimientos/resumen`, que con `agrupar=mes` solo
+        devuelve los meses con movimientos.
+
+        **La ventana la elige la persona y la calcula el cliente** con el día
+        de su dispositivo (RN-026, RF-219), porque el servidor no lo conoce,
+        como en el resumen. Por defecto:
+
+        | Uso | `agrupar` | `desde` | `hasta` |
+        |---|---|---|---|
+        | «Balance de movimientos», Trimestral | `trimestre` | 1.er día del trimestre de hace 5 trimestres | Hoy |
+        | «Balance de movimientos», Mensual | `mes` | Día 1 del mes de hace 11 meses | Hoy |
+        | «Balance de movimientos», Diario | `dia` | Hoy menos 29 días | Hoy |
+
+        Con un periodo elegido (V6), `desde` es el primer día del primer
+        periodo y `hasta`, el último del último, o hoy si es el periodo en
+        curso.
+
+        Un periodo es natural: trimestre de enero a marzo, de abril a junio…,
+        mes o día. El primero y el último solo suman los días que caen dentro de
+        la ventana.
+
+        Límites para que la respuesta sea pequeña: como mucho 8 trimestres, 24
+        meses o 62 días. Pasarse, o `desde` posterior a `hasta`, responde `400`.
+        Los de RN-031 (8 trimestres, 12 meses y 31 días, y nada anterior al
+        movimiento más antiguo) son más estrictos y los aplica el cliente: el
+        servidor no los repite, porque no protegen ningún dato.
+      x-requisitos: [RF-201, RF-204, RF-033, RF-219, RN-026, RN-031, CE-013]
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: agrupar
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [trimestre, mes, dia]
+      responses:
+        '200':
+          description: Un elemento por periodo de la ventana, en orden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalancePorPeriodo'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /analisis/grupos:
+    get:
+      tags: [analisis]
+      operationId: repartoPorGrupo
+      summary: Importe de un tipo por grupo en una ventana, con el «Resto» ya sumado
+      description: |
+        Suma, por grupo (categoría de nivel 1), los movimientos del tipo pedido
+        clasificados en él o en cualquiera de sus descendientes (RN-027). Va
+        contra la columna de nivel 1 de `v_categoria_plana`, nunca contra
+        `cod_categoria`, y solo con los movimientos de la persona del token.
+
+        **Cuentan todos los grupos con importe**: del sistema o propios,
+        activos o desactivados (RN-027). Los grupos sin importe no aparecen.
+
+        **Orden:** de mayor a menor importe y, a igual importe, por el orden
+        del catálogo (`orden` y después el nombre, RN-027).
+
+        **`grupos` trae todos**, para la tabla oculta (RF-205). **`resto` es la
+        suma de los que van después de los `principales` primeros**, calculada
+        en el servidor, porque el cliente no suma importes (RF-202). Es `null`
+        si hay `principales` grupos o menos.
+
+        **Porcentajes:** de cada grupo y del resto sobre el total, calculados en
+        el servidor con dos decimales. El cliente solo los redondea al mostrar
+        (`DESIGN.md` §8.6).
+
+        Usos:
+
+        | Uso | `tipo` | `desde` | `hasta` | `principales` |
+        |---|---|---|---|---|
+        | «Análisis por grupo» | El elegido | El del periodo elegido (ver `GET /analisis/balance`) | El del periodo elegido | 6 |
+        | «Grupos con más gasto» (RF-192) | `gasto` | 1 de enero | Hoy | 5, y se muestran los nombres de `grupos` hasta el quinto |
+
+        Como mucho 731 días de ventana. Pasarse, o `desde` posterior a `hasta`,
+        responde `400`.
+      x-requisitos: [RF-192, RF-202, RF-203, RF-204, RF-205, RN-025, RN-027, CE-013]
+      parameters:
+        - name: tipo
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/TipoMovimiento'
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: principales
+          in: query
+          description: Cuántos grupos van sin agrupar antes del «Resto»
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 14
+            default: 6
+      responses:
+        '200':
+          description: Reparto del tipo pedido. Sin movimientos, `grupos` vacío, `resto` `null` y total `0.00`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepartoPorGrupo'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /analisis/desglose:
+    get:
+      tags: [analisis]
+      operationId: desglosePorCategoria
+      summary: Reparto de un tipo por Grupo, Categoría y Subcategoría (V6)
+      description: |
+        El tablón de detalle de «Análisis por grupo» (RF-223, RF-224). Mismo
+        tipo, mismo periodo y mismos movimientos que `GET /analisis/grupos`,
+        de modo que el `total` coincide al céntimo (CE-016).
+
+        **Cuentan** las categorías de los tres niveles con importe, del sistema
+        o propias de la persona, activas o desactivadas (RN-032). Va contra las
+        columnas de nivel de `v_categoria_plana`, nunca contra
+        `cod_categoria` solo, y solo con los movimientos de la persona del
+        token.
+
+        **Cada línea** trae su importe, que incluye el de sus descendientes, y
+        su porcentaje sobre el `total`, los dos calculados en el servidor. Si
+        además tiene movimientos clasificados directamente en ella y algo en
+        `hijos`, `directo` trae su importe y su porcentaje: es la línea «Sin
+        categoría» o «Sin subcategoría» del tablón. Así, los `hijos` y
+        `directo` suman siempre el importe de la línea, y el cliente no suma
+        nada (Principio III).
+
+        **Orden** de cada nivel: de mayor a menor importe y, a igual importe,
+        por el orden del catálogo y el nombre (RN-032).
+
+        Como mucho 731 días de ventana. Pasarse, o `desde` posterior a
+        `hasta`, responde `400`.
+      x-requisitos: [RF-223, RF-224, RN-032, CE-016]
+      parameters:
+        - name: tipo
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/TipoMovimiento'
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Desglose del tipo pedido. Sin movimientos, `grupos` vacío y total `0.00`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesglosePorCategoria'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /analisis/desglose/exportacion:
+    get:
+      tags: [analisis]
+      operationId: exportarDesglose
+      summary: El desglose del tablón en un fichero Excel (V6)
+      description: |
+        Los mismos datos que `GET /analisis/desglose`, con los mismos
+        parámetros y límites (RF-229).
+
+        **Contenido** (RF-229, RF-230, `DESIGN.md` §11.4): una hoja,
+        «Detalle», con las columnas Grupo, Categoría, Subcategoría, Importe y
+        Porcentaje. **Una fila por cada punto de la jerarquía con movimientos
+        clasificados directamente**, sin filas de subtotal ni de total: la suma
+        de la columna Importe es el `total`. Las celdas de los niveles que no se
+        usan quedan vacías. Importes en positivo.
+
+        El porcentaje es el número que da la API (`38.20`), con « %» como
+        formato de la celda: no se divide entre cien.
+
+        Nombre del fichero: `detalle-gastos_{desde}_{hasta}.xlsx` o
+        `detalle-ingresos_{desde}_{hasta}.xlsx`.
+      x-requisitos: [RF-229, RF-230, RF-232, RN-032]
+      parameters:
+        - name: tipo
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/TipoMovimiento'
+        - name: desde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Fichero Excel con el desglose
+          headers:
+            Content-Disposition:
+              $ref: '#/components/headers/DescargaExcel'
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '204':
+          description: No hay nada que exportar. Sin cuerpo; el cliente lo avisa y no descarga nada (RF-232)
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  # ──────────────────────────────────────────────────────────── recurrentes (V5)
+
+  /recurrentes:
+    get:
+      tags: [recurrentes]
+      operationId: listarRecurrentes
+      summary: Recurrentes activos y en pausa de la persona
+      description: |
+        Los terminados y los eliminados no se devuelven (RF-210, RF-214,
+        RF-216). Orden: primero los gastos y después los ingresos, cada tipo por
+        orden alfabético de descripción, sin distinguir mayúsculas ni acentos
+        (`DESIGN.md` §8.24).
+      x-requisitos: [RF-210, RF-216]
+      responses:
+        '200':
+          description: Recurrentes. Vacía si no hay ninguno
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items:
+                  $ref: '#/components/schemas/Recurrente'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      tags: [recurrentes]
+      operationId: crearRecurrente
+      summary: Crea un recurrente, sin registrar ningún movimiento
+      description: |
+        No registra ningún movimiento (RF-211). `fechaInicio` puede ser pasada,
+        de hoy o futura: lo pasado no se genera (RN-028).
+
+        La categoría sigue las reglas del alta de un movimiento: del mismo tipo,
+        activa, del sistema o propia de la persona (RF-209). Una inexistente,
+        ajena o de otro tipo responde `400` `CATEGORIA_NO_VALIDA`; una
+        desactivada, `409` `CATEGORIA_DESACTIVADA`.
+
+        Con 50 recurrentes activos o pausados, responde `409`
+        `LIMITE_RECURRENTES` (RN-030). La comprobación se hace con la fila de la
+        persona bloqueada, como en las categorías propias (D-26), para que dos
+        altas simultáneas no pasen del límite.
+      x-requisitos: [RF-209, RF-211, RN-028, RN-030]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurrenteEntrada'
+      responses:
+        '201':
+          description: Recurrente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurrente'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          $ref: '#/components/responses/ConflictoAlta'
+
+  /recurrentes/{codPublico}:
+    parameters:
+      - $ref: '#/components/parameters/CodPublicoRecurrente'
+
+    patch:
+      tags: [recurrentes]
+      operationId: modificarRecurrente
+      summary: Edita, pausa o reanuda un recurrente
+      description: |
+        Admite envío parcial. **El tipo no se cambia** (RF-212): no forma parte
+        de la entrada. Los cambios solo afectan a lo que se genere después;
+        los movimientos ya generados no cambian (RF-212).
+
+        **Pausar** (`enPausa: true`) y **reanudar** (`enPausa: false`) (RF-213).
+        Al reanudar no se generan las fechas que pasaron en pausa. Si la
+        categoría del recurrente está desactivada, reanudar exige enviar en la
+        misma petición un `codCategoria` activo del mismo tipo; si no, responde
+        `409` `CATEGORIA_DESACTIVADA`.
+
+        Las fechas se validan con los valores resultantes: una `fechaFin`
+        anterior a la `fechaInicio` responde `400`. `fechaFin: null` quita la
+        fecha de fin.
+
+        Un recurrente ajeno, inexistente, terminado o eliminado responde `404`
+        (RF-097).
+
+        Si ninguno de los valores enviados difiere de los almacenados, no se
+        escribe nada.
+      x-requisitos: [RF-209, RF-212, RF-213, RF-097]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurrenteActualizacion'
+      responses:
+        '200':
+          description: Recurrente modificado, o devuelto sin cambios si no había ninguno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurrente'
+        '400':
+          $ref: '#/components/responses/ErrorValidacion'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/CategoriaDesactivada'
+
+    delete:
+      tags: [recurrentes]
+      operationId: eliminarRecurrente
+      summary: Elimina un recurrente sin tocar los movimientos que generó
+      description: |
+        La confirmación es responsabilidad del cliente (RF-214). El recurrente
+        deja de generar y de devolverse, pero su registro se conserva marcado
+        como eliminado, y sus movimientos siguen con
+        `generadoPorRecurrente: true` (RF-214).
+      x-requisitos: [RF-214]
+      responses:
+        '204':
+          description: Recurrente eliminado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  # ──────────────────────────────────────────────────────────── catálogos
+
+  /categorias:
+    get:
+      tags: [catalogos]
+      operationId: listarCategorias
+      summary: Árbol completo de categorías del sistema, de gastos e ingresos
+      description: |
+        Solo las categorías del sistema, iguales para todo el mundo. Las propias
+        se piden a `GET /categorias/propias`. Separarlas permite seguir sirviendo
+        esta lista con caché pública y sin sesión.
+
+        Devuelve el árbol entero en una sola llamada. El cliente lo guarda en
+        memoria y resuelve los selectores en cascada filtrando por `codPadre` y
+        por `tipoMovimiento`.
+      x-requisitos: [RF-063, RF-071, RF-072, RN-004, RN-005]
+      security: []
+      responses:
+        '200':
+          description: Categorías del sistema, de los tres niveles y de los dos tipos
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  /iconos:
+    get:
+      tags: [catalogos]
+      operationId: listarIconos
+      summary: Lista cerrada de iconos
+      description: |
+        Iconos que puede elegir una categoría propia de nivel 1 (RN-018). El
+        dibujo no viaja: el cliente lo tiene en una constante indexada por
+        `codIcono` (D-23).
+      x-requisitos: [RF-155, RF-161, RN-018]
+      security: []
+      responses:
+        '200':
+          description: Iconos ordenados para el selector
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Icono'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  /paises:
+    get:
+      tags: [catalogos]
+      operationId: listarPaises
+      summary: Catálogo de países
+      description: Accesible sin sesión porque el formulario de alta lo necesita.
+      x-requisitos: [RF-017]
+      security: []
+      responses:
+        '200':
+          description: Países activos
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pais'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  /monedas:
+    get:
+      tags: [catalogos]
+      operationId: listarMonedas
+      summary: Catálogo de monedas
+      x-requisitos: [RF-017]
+      security: []
+      responses:
+        '200':
+          description: Monedas activas
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheCatalogo'
+            ETag:
+              $ref: '#/components/headers/ETagCatalogo'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Moneda'
+        '304':
+          description: Sin cambios respecto al ETag presentado
+
+  # ──────────────────────────────────────────────────────────── sistema
+
+  /health:
+    get:
+      tags: [sistema]
+      operationId: estado
+      summary: Sonda de vida
+      description: Responde mientras el proceso esté vivo. No consulta la base de datos.
+      security: []
+      responses:
+        '200':
+          description: El proceso está vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum: [ok]
+                required: [estado]
+
+  /health/ready:
+    get:
+      tags: [sistema]
+      operationId: disponibilidad
+      summary: Sonda de disponibilidad
+      description: Comprueba la conexión con la base de datos. `503` si no responde.
+      security: []
+      responses:
+        '200':
+          description: El servicio puede atender peticiones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum: [ok]
+                  bbdd:
+                    type: string
+                    enum: [ok]
+                required: [estado, bbdd]
+        '503':
+          $ref: '#/components/responses/ErrorInterno'
+
+components:
+
+  securitySchemes:
+    cookieSesion:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: |
+        Cookie `HttpOnly`, `Secure` y `SameSite=Lax`. El cliente no la lee ni la
+        escribe: el navegador la adjunta cuando la petición se envía con
+        credenciales incluidas.
+
+  parameters:
+    CodPublico:
+      name: codPublico
+      in: path
+      required: true
+      description: Identificador público del movimiento (D-21). No es el identificador interno
+      schema:
+        type: string
+        format: uuid
+
+    CodPublicoRecurrente:
+      name: codPublico
+      in: path
+      required: true
+      description: Identificador público del recurrente (D-21, V5). No es el identificador interno
+      schema:
+        type: string
+        format: uuid
+
+  headers:
+    DescargaExcel:
+      description: |
+        V6. `attachment`, con el nombre del fichero. Toda descarga lleva
+        además `Cache-Control: private, no-store`, porque son datos personales.
+      schema:
+        type: string
+      example: 'attachment; filename="movimientos_2024-03-14_2026-12-04.xlsx"'
+
+    SetCookieSesion:
+      description: |
+        Dos cabeceras: `access_token` (15 minutos) y `refresh_token` (7 días).
+        Ambas `HttpOnly`, `Secure` y `SameSite=Lax`.
+      schema:
+        type: string
+
+    SetCookieBorrado:
+      description: Ambas cookies con `Max-Age=0`, lo que las elimina del navegador.
+      schema:
+        type: string
+
+    CacheCatalogo:
+      description: '`public, max-age=3600, stale-while-revalidate=86400`. En desarrollo, `max-age=0`.'
+      schema:
+        type: string
+
+    ETagCatalogo:
+      description: Hash del contenido servido. Cambia solo cuando cambia el catálogo.
+      schema:
+        type: string
+
+  responses:
+    NoAutenticado:
+      description: No hay sesión válida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: NO_AUTENTICADO
+            mensaje: Debes iniciar sesión para continuar
+            idCorrelacion: a3f2c891
+
+    NoEncontrado:
+      description: |
+        El recurso no existe, o pertenece a otra persona. Ambos casos son
+        indistinguibles de forma deliberada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: NO_ENCONTRADO
+            mensaje: No se ha encontrado el movimiento solicitado
+            idCorrelacion: a3f2c891
+
+    ErrorValidacion:
+      description: |
+        Los datos enviados no son válidos. Incluye `CATEGORIA_NO_VALIDA` cuando
+        la categoría indicada no existe, es de otra persona o es de otro tipo,
+        sin distinguir los casos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          examples:
+            validacion:
+              value:
+                codigo: VALIDACION
+                mensaje: El importe debe ser mayor que cero
+                idCorrelacion: a3f2c891
+            categoria:
+              value:
+                codigo: CATEGORIA_NO_VALIDA
+                mensaje: La categoría elegida no es válida
+                idCorrelacion: a3f2c891
+
+    CategoriaDesactivada:
+      description: La categoría indicada, o la del movimiento original, está desactivada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: CATEGORIA_DESACTIVADA
+            mensaje: La categoría está desactivada. Elige otra o reactívala en «Mis categorías»
+            idCorrelacion: a3f2c891
+
+    ConflictoAlta:
+      description: |
+        V5. La categoría indicada está desactivada, o la persona ya tiene 50
+        recurrentes activos o pausados (RN-030).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          examples:
+            desactivada:
+              value:
+                codigo: CATEGORIA_DESACTIVADA
+                mensaje: La categoría está desactivada. Elige otra o reactívala en «Mis categorías»
+                idCorrelacion: a3f2c891
+            limite:
+              value:
+                codigo: LIMITE_RECURRENTES
+                mensaje: Has alcanzado el máximo de 50 recurrentes. Elimina alguno para crear otro
+                idCorrelacion: a3f2c891
+
+    ConflictoCategoria:
+      description: La operación choca con las reglas de nombres, de límite o de activación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          examples:
+            nombre:
+              value:
+                codigo: NOMBRE_REPETIDO
+                mensaje: Ya existe una categoría «Perfumería» en ese mismo lugar
+                idCorrelacion: a3f2c891
+            limite:
+              value:
+                codigo: LIMITE_CATEGORIAS
+                mensaje: Has alcanzado el máximo de 100 categorías propias de gasto
+                idCorrelacion: a3f2c891
+            desactivada:
+              value:
+                codigo: CATEGORIA_DESACTIVADA
+                mensaje: La categoría madre está desactivada
+                idCorrelacion: a3f2c891
+
+    DemasiadosIntentos:
+      description: Se ha superado el límite de intentos permitido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: DEMASIADOS_INTENTOS
+            mensaje: Demasiados intentos. Inténtalo de nuevo en unos minutos
+            idCorrelacion: a3f2c891
+
+    ErrorInterno:
+      description: |
+        Fallo del servidor. El detalle técnico queda en el registro asociado al
+        identificador de correlación; nunca se envía al cliente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: ERROR_INTERNO
+            mensaje: Ha ocurrido un error. Inténtalo de nuevo más tarde
+            idCorrelacion: a3f2c891
+
+  schemas:
+
+    ErrorRespuesta:
+      type: object
+      description: Envoltura única para todos los errores de la API.
+      properties:
+        codigo:
+          type: string
+          description: Código estable, apto para que el cliente decida qué hacer.
+          enum:
+            - VALIDACION
+            - CREDENCIALES_INVALIDAS
+            - EMAIL_YA_REGISTRADO
+            - NO_AUTENTICADO
+            - SESION_EXPIRADA
+            - NO_ENCONTRADO
+            - PASSWORD_INCORRECTA
+            - PASSWORD_REPETIDA
+            - DEMASIADOS_INTENTOS
+            - CATEGORIA_NO_VALIDA
+            - CATEGORIA_DESACTIVADA
+            - NOMBRE_REPETIDO
+            - LIMITE_CATEGORIAS
+            - LIMITE_RECURRENTES
+            - ERROR_INTERNO
+        mensaje:
+          type: string
+          description: Texto en castellano, apto para mostrar tal cual.
+        idCorrelacion:
+          type: string
+          description: Localiza la traza completa en el registro del servidor.
+      required: [codigo, mensaje, idCorrelacion]
+
+    TipoMovimiento:
+      type: string
+      enum: [gasto, ingreso]
+      description: Tipo de movimiento y árbol de categorías al que pertenece (RN-014).
+
+    Importe:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,9})\.[0-9]{2}$'
+      description: |
+        Importe de un movimiento: decimal exacto, positivo, con dos decimales y
+        **siempre como cadena**.
+      examples: ['12.34', '1250.00']
+
+    Total:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,15})\.[0-9]{2}$'
+      description: Suma de importes de un periodo. Sin signo; admite más dígitos que un importe.
+      examples: ['0.00', '18430.25']
+
+    Balance:
+      type: string
+      pattern: '^-?(0|[1-9][0-9]{0,15})\.[0-9]{2}$'
+      description: |
+        Ingresos menos gastos. Lleva `-` si es negativo y nada si es positivo
+        o cero. El `+` y el menos tipográfico de RF-039 los añade el cliente al
+        formatear, operando sobre la cadena (D-24).
+      examples: ['1250.00', '-312.40', '0.00']
+
+    RegistroPeticion:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Al menos una letra, un número y un carácter especial (RN-001).
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        apellidos:
+          type: [string, 'null']
+          maxLength: 120
+        codPais:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        codMoneda:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: Se fija en el alta y no es modificable (RN-007).
+      required: [email, password, nombre, codPais, codMoneda]
+
+    LoginPeticion:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    UsuarioPerfil:
+      type: object
+      description: No incluye el identificador de usuario ni el hash de la contraseña.
+      properties:
+        email:
+          type: string
+          format: email
+          description: No editable.
+        nombre:
+          type: string
+        apellidos:
+          type: [string, 'null']
+        codPais:
+          type: string
+        codMoneda:
+          type: string
+          description: No editable.
+        fechaRegistro:
+          type: string
+          format: date-time
+      required: [email, nombre, codPais, codMoneda, fechaRegistro]
+
+    PerfilActualizacion:
+      type: object
+      description: Solo campos editables. Enviar cualquier otro produce `400`.
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+        apellidos:
+          type: [string, 'null']
+          maxLength: 120
+        codPais:
+          type: string
+          pattern: '^[A-Z]{2}$'
+
+    CambioPassword:
+      type: object
+      properties:
+        passwordActual:
+          type: string
+        passwordNueva:
+          type: string
+          minLength: 8
+          maxLength: 64
+      required: [passwordActual, passwordNueva]
+
+    ConfirmacionPassword:
+      type: object
+      properties:
+        password:
+          type: string
+          description: Contraseña actual, como confirmación de una acción irreversible.
+      required: [password]
+
+    Movimiento:
+      type: object
+      description: |
+        Incluye la jerarquía de su categoría ya resuelta. No incluye el
+        identificador interno (RF-136).
+      properties:
+        codPublico:
+          type: string
+          format: uuid
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscMovimiento:
+          type: string
+        valueMovimiento:
+          $ref: '#/components/schemas/Importe'
+        codMoneda:
+          type: string
+          description: La vigente al registrar el movimiento (RN-008).
+        fechaMovimiento:
+          type: string
+          format: date
+        codCategoria:
+          type: integer
+          description: Categoría asignada, la más concreta seleccionada.
+        categoria:
+          $ref: '#/components/schemas/CategoriaResuelta'
+        generadoPorRecurrente:
+          type: boolean
+          description: |
+            V5. Si lo generó un recurrente, o se registró con «Repetir». Decide
+            el icono de la lista y la línea del detalle (RF-207). Se mantiene
+            aunque el recurrente termine o se elimine (RF-214, RF-216).
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [codPublico, tipoMovimiento, dscMovimiento, valueMovimiento, codMoneda, fechaMovimiento, codCategoria, categoria, generadoPorRecurrente, createdAt, updatedAt]
+
+    CategoriaResuelta:
+      type: object
+      description: |
+        Jerarquía de la categoría asignada, con los niveles no aplicables a
+        `null`. El detalle muestra solo los niveles con valor (RF-090).
+      properties:
+        codN1: { type: integer }
+        dscN1: { type: string }
+        codN2: { type: [integer, 'null'] }
+        dscN2: { type: [string, 'null'] }
+        codN3: { type: [integer, 'null'] }
+        dscN3: { type: [string, 'null'] }
+        codIcono:
+          type: integer
+          description: Icono de su categoría de nivel 1, que es el que se muestra (RN-018, RF-051).
+        activa:
+          type: boolean
+          description: |
+            Si la categoría asignada está activa. `false` deshabilita la opción
+            de duplicar (RF-143) y explica por qué no se ofrece al editar
+            (RF-099).
+      required: [codN1, dscN1, codIcono, activa]
+
+    MovimientoEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscMovimiento:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueMovimiento:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+          description: Admite hasta seis decimales en la entrada; se redondea a dos (RN-012).
+        fechaMovimiento:
+          type: string
+          format: date
+          description: No puede ser futura en ningún lugar del mundo (RF-077).
+        codCategoria:
+          type: integer
+          description: Categoría más concreta seleccionada, del mismo tipo y activa.
+        repetir:
+          $ref: '#/components/schemas/RepetirEntrada'
+      required: [tipoMovimiento, dscMovimiento, valueMovimiento, fechaMovimiento, codCategoria]
+
+    RepetirEntrada:
+      type: object
+      additionalProperties: false
+      description: |
+        V5. Presente solo con «Repetir» activado en el alta (RF-208). La fecha
+        de inicio del recurrente es `fechaMovimiento`, y sus demás datos son los
+        del movimiento.
+      properties:
+        periodicidad:
+          $ref: '#/components/schemas/Periodicidad'
+        fechaFin:
+          type: [string, 'null']
+          format: date
+          description: Opcional. No puede ser anterior a `fechaMovimiento`.
+      required: [periodicidad]
+
+    MovimientoActualizacion:
+      type: object
+      description: Modificación parcial. Solo se aplican los campos presentes.
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscMovimiento:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueMovimiento:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+        fechaMovimiento:
+          type: string
+          format: date
+        codCategoria:
+          type: integer
+      dependentRequired:
+        tipoMovimiento: [codCategoria]
+
+    DuplicadoEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        fechaMovimiento:
+          type: string
+          format: date
+          description: Día actual del dispositivo (RF-141). No puede ser futuro en ningún lugar del mundo.
+      required: [fechaMovimiento]
+
+    ListaMovimientos:
+      type: object
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movimiento'
+        siguienteCursor:
+          type: [string, 'null']
+          description: Cursor del bloque siguiente, o `null` si no hay más.
+      required: [datos, siguienteCursor]
+
+    Resumen:
+      type: object
+      properties:
+        codMoneda:
+          type: string
+        periodos:
+          type: array
+          description: |
+            Con `agrupar=total`, un único periodo, también si no hay
+            movimientos (con ceros). Con `mes` o `anio`, un periodo por cada mes
+            o año del rango con movimientos.
+          items:
+            type: object
+            properties:
+              periodo:
+                type: string
+                description: '`2026-09` al agrupar por mes, `2026` por año, `total` sin agrupar.'
+              ingresos:
+                $ref: '#/components/schemas/Total'
+              gastos:
+                $ref: '#/components/schemas/Total'
+              balance:
+                $ref: '#/components/schemas/Balance'
+            required: [periodo, ingresos, gastos, balance]
+      required: [codMoneda, periodos]
+
+    Categoria:
+      type: object
+      description: Nodo del árbol del sistema. El cliente reconstruye la jerarquía con `codPadre`.
+      properties:
+        codCategoria:
+          type: integer
+        codPadre:
+          type: [integer, 'null']
+          description: '`null` en las categorías de nivel 1.'
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        nivel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        dscCategoria:
+          type: string
+        orden:
+          type: integer
+          description: Orden de presentación. No tiene por qué coincidir con el código.
+        codIcono:
+          type: [integer, 'null']
+          description: Solo en las de nivel 1 (RN-018).
+      required: [codCategoria, codPadre, tipoMovimiento, nivel, dscCategoria, orden, codIcono]
+
+    CategoriaPropia:
+      description: Categoría propia de la persona. Mismos campos que una del sistema, más su estado.
+      allOf:
+        - $ref: '#/components/schemas/Categoria'
+        - type: object
+          properties:
+            codCategoria:
+              type: integer
+              minimum: 10000000
+            activo:
+              type: boolean
+              description: '`false` si está desactivada (RF-151, RF-171).'
+            tieneMovimientosEnRama:
+              type: boolean
+              description: |
+                Si ella o alguna descendiente tiene movimientos. Decide qué
+                ofrece el cliente al eliminarla (RF-166, RF-167) y si una
+                desactivada aparece en los filtros (RF-172).
+            tieneRecurrentesEnRama:
+              type: boolean
+              description: |
+                V5. Si ella o alguna descendiente la usa un recurrente activo o
+                en pausa. Junto con `tieneMovimientosEnRama`, decide qué ofrece
+                el cliente al eliminarla y qué textos muestra (RF-166, RF-167,
+                `DESIGN.md` §11.1).
+          required: [activo, tieneMovimientosEnRama, tieneRecurrentesEnRama]
+
+    CategoriaPropiaEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscCategoria:
+          type: string
+          minLength: 1
+          maxLength: 60
+        codPadre:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
+          description: Madre activa del mismo tipo, del sistema o propia. `null` u omitida, nivel 1.
+        codIcono:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
+          description: Obligatorio si la categoría queda en nivel 1; no se admite en otro caso.
+        subcategorias:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SubcategoriaEntrada'
+      required: [tipoMovimiento, dscCategoria]
+
+    SubcategoriaEntrada:
+      type: object
+      additionalProperties: false
+      description: Subcategoría creada en el mismo alta. Hereda el tipo; nunca lleva icono.
+      properties:
+        dscCategoria:
+          type: string
+          minLength: 1
+          maxLength: 60
+        subcategorias:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SubcategoriaEntrada'
+      required: [dscCategoria]
+
+    CategoriaPropiaActualizacion:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        dscCategoria:
+          type: string
+          minLength: 1
+          maxLength: 60
+        codPadre:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
+          description: Nueva madre, o `null` para pasar a nivel 1.
+        codIcono:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
+          description: Obligatorio si la categoría pasa a nivel 1.
+        activo:
+          type: boolean
+          enum: [true]
+          description: Solo admite `true`, para reactivar.
+
+    CategoriaPropiaEliminacion:
+      type: object
+      additionalProperties: false
+      properties:
+        recategorizarEn:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2147483647
+          description: Categoría destino de todos los movimientos y recurrentes de la rama. Omitida, la rama con uso se desactiva.
+
+    ResultadoEliminacionCategoria:
+      type: object
+      properties:
+        resultado:
+          type: string
+          enum: [borrada, desactivada]
+        movimientosRecategorizados:
+          type: integer
+          minimum: 0
+        recurrentesRecategorizados:
+          type: integer
+          minimum: 0
+          description: V5. Recurrentes activos o pausados pasados a la categoría destino.
+        recurrentesPausados:
+          type: integer
+          minimum: 0
+          description: V5. Recurrentes que quedan pausados porque la rama se desactiva (RF-168).
+      required: [resultado, movimientosRecategorizados, recurrentesRecategorizados, recurrentesPausados]
+
+    Periodicidad:
+      type: string
+      enum: [mensual, semanal]
+      description: |
+        V5. El día que toca sale de la fecha de inicio: el día del mes si es
+        mensual, el día de la semana si es semanal (RN-028).
+
+    Porcentaje:
+      type: string
+      pattern: '^(0|[1-9][0-9]?|100)\.[0-9]{2}$'
+      description: V5. Porcentaje sobre el total con dos decimales, calculado en el servidor.
+      examples: ['38.20', '0.45', '100.00']
+
+    FechaMasAntigua:
+      type: object
+      description: V6. Respuesta de `GET /movimientos/fecha-mas-antigua`.
+      properties:
+        fecha:
+          type: [string, 'null']
+          format: date
+          description: La menor fecha de movimiento de la persona, o `null` si no tiene ninguno.
+      required: [fecha]
+
+    LineaDesglose:
+      type: object
+      description: |
+        V6. Una categoría del tablón de detalle, de cualquier nivel (RN-032).
+        Los `hijos` y `directo` suman su `importe`.
+      properties:
+        codCategoria:
+          type: integer
+        dscCategoria:
+          type: string
+        nivel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        propia:
+          type: boolean
+        importe:
+          $ref: '#/components/schemas/Total'
+        porcentaje:
+          $ref: '#/components/schemas/Porcentaje'
+        directo:
+          type: [object, 'null']
+          description: |
+            Movimientos clasificados directamente en esta categoría, solo si
+            tiene también `hijos`. Es la línea «Sin categoría» (nivel 1) o «Sin
+            subcategoría» (nivel 2). `null` en los demás casos.
+          properties:
+            importe:
+              $ref: '#/components/schemas/Total'
+            porcentaje:
+              $ref: '#/components/schemas/Porcentaje'
+          required: [importe, porcentaje]
+        hijos:
+          type: array
+          description: Las categorías del nivel siguiente con importe, en el orden de RN-032. Vacío si no hay.
+          items:
+            $ref: '#/components/schemas/LineaDesglose'
+      required: [codCategoria, dscCategoria, nivel, propia, importe, porcentaje, directo, hijos]
+
+    DesglosePorCategoria:
+      type: object
+      description: V6. Respuesta de `GET /analisis/desglose`.
+      properties:
+        codMoneda:
+          type: string
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        total:
+          $ref: '#/components/schemas/Total'
+        grupos:
+          type: array
+          description: Los grupos con importe, en el orden de RN-032.
+          items:
+            $ref: '#/components/schemas/LineaDesglose'
+      required: [codMoneda, tipoMovimiento, total, grupos]
+
+    BalancePorPeriodo:
+      type: object
+      description: V5. Respuesta de `GET /analisis/balance`.
+      properties:
+        codMoneda:
+          type: string
+        agrupar:
+          type: string
+          enum: [trimestre, mes, dia]
+        periodos:
+          type: array
+          description: Todos los periodos de la ventana, en orden, también los que van a cero.
+          items:
+            type: object
+            properties:
+              periodo:
+                type: string
+                description: '`2026-T3` por trimestre, `2026-11` por mes, `2026-11-24` por día.'
+                examples: ['2026-T3', '2026-11', '2026-11-24']
+              inicio:
+                type: string
+                format: date
+                description: Primer día del periodo dentro de la ventana.
+              ingresos:
+                $ref: '#/components/schemas/Total'
+              gastos:
+                $ref: '#/components/schemas/Total'
+            required: [periodo, inicio, ingresos, gastos]
+      required: [codMoneda, agrupar, periodos]
+
+    RepartoPorGrupo:
+      type: object
+      description: V5. Respuesta de `GET /analisis/grupos`.
+      properties:
+        codMoneda:
+          type: string
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        total:
+          $ref: '#/components/schemas/Total'
+        grupos:
+          type: array
+          description: Todos los grupos con importe, en el orden de RN-027.
+          items:
+            type: object
+            properties:
+              codCategoria:
+                type: integer
+                description: Código del grupo (nivel 1).
+              dscCategoria:
+                type: string
+              propia:
+                type: boolean
+                description: Si es un grupo propio de la persona. El cliente le asigna un color libre (RF-203).
+              orden:
+                type: integer
+                description: Su posición en el catálogo, la que da su color fijo si es del sistema (`DESIGN.md` §3.3).
+              importe:
+                $ref: '#/components/schemas/Total'
+              porcentaje:
+                $ref: '#/components/schemas/Porcentaje'
+            required: [codCategoria, dscCategoria, propia, orden, importe, porcentaje]
+        resto:
+          type: [object, 'null']
+          description: Suma de los grupos que van después de los `principales` primeros. `null` si no hay más.
+          properties:
+            importe:
+              $ref: '#/components/schemas/Total'
+            porcentaje:
+              $ref: '#/components/schemas/Porcentaje'
+            numeroGrupos:
+              type: integer
+              minimum: 1
+          required: [importe, porcentaje, numeroGrupos]
+      required: [codMoneda, tipoMovimiento, total, grupos, resto]
+
+    Recurrente:
+      type: object
+      description: |
+        V5. Un recurrente activo o en pausa. No incluye el identificador interno
+        ni `generado_hasta`, que es del proceso.
+      properties:
+        codPublico:
+          type: string
+          format: uuid
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscRecurrente:
+          type: string
+        valueRecurrente:
+          $ref: '#/components/schemas/Importe'
+        codCategoria:
+          type: integer
+        categoria:
+          $ref: '#/components/schemas/CategoriaResuelta'
+        periodicidad:
+          $ref: '#/components/schemas/Periodicidad'
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: [string, 'null']
+          format: date
+        enPausa:
+          type: boolean
+        motivoPausa:
+          type: [string, 'null']
+          enum: [persona, categoria_desactivada, null]
+          description: Con `categoria_desactivada`, el cliente explica por qué está en pausa y pide otra categoría al reanudar (RF-210, RF-213).
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [codPublico, tipoMovimiento, dscRecurrente, valueRecurrente, codCategoria, categoria, periodicidad, fechaInicio, fechaFin, enPausa, motivoPausa, createdAt, updatedAt]
+
+    RecurrenteEntrada:
+      type: object
+      additionalProperties: false
+      description: V5. Alta desde «Mis recurrentes» (RF-211).
+      properties:
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        dscRecurrente:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueRecurrente:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+          description: Como en el alta de un movimiento; se redondea a dos decimales (RN-012).
+        codCategoria:
+          type: integer
+          description: Categoría más concreta, del mismo tipo y activa.
+        periodicidad:
+          $ref: '#/components/schemas/Periodicidad'
+        fechaInicio:
+          type: string
+          format: date
+          description: Puede ser pasada, de hoy o futura (RF-211).
+        fechaFin:
+          type: [string, 'null']
+          format: date
+          description: Opcional. No puede ser anterior a `fechaInicio`.
+      required: [tipoMovimiento, dscRecurrente, valueRecurrente, codCategoria, periodicidad, fechaInicio]
+
+    RecurrenteActualizacion:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: V5. Modificación parcial. El tipo no se admite (RF-212).
+      properties:
+        dscRecurrente:
+          type: string
+          minLength: 1
+          maxLength: 120
+        valueRecurrente:
+          type: string
+          pattern: '^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$'
+        codCategoria:
+          type: integer
+        periodicidad:
+          $ref: '#/components/schemas/Periodicidad'
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: [string, 'null']
+          format: date
+          description: '`null` quita la fecha de fin.'
+        enPausa:
+          type: boolean
+          description: '`true` pausa y `false` reanuda (RF-213).'
+
+    Icono:
+      type: object
+      properties:
+        codIcono:
+          type: integer
+        dscIcono:
+          type: string
+          description: Nombre legible, para el texto alternativo del selector.
+        orden:
+          type: integer
+      required: [codIcono, dscIcono, orden]
+
+    Pais:
+      type: object
+      properties:
+        codPais:
+          type: string
+          description: ISO 3166-1 alfa-2.
+        dscPais:
+          type: string
+          description: En castellano.
+      required: [codPais, dscPais]
+
+    Moneda:
+      type: object
+      properties:
+        codMoneda:
+          type: string
+          description: ISO 4217.
+        dscMoneda:
+          type: string
+        simbolo:
+          type: string
+      required: [codMoneda, dscMoneda, simbolo]
+
+security:
+  - cookieSesion: []

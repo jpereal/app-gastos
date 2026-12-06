@@ -12,25 +12,30 @@ móvil. Monorepo con tres paquetes: una API en NestJS, un frontend en Angular y
 un paquete de tipos compartidos. PostgreSQL alojado en Neon. El proyecto se ha
 planificado siguiendo *spec-driven development*.
 
-**Se está construyendo la V5.** Su documentación está en `specs/005-gastos-V5/`
-y **es vinculante**, no orientativa. La V5 da contenido a lo que la V4 dejó
-reservado en la pantalla principal: **«Análisis de movimientos»** con sus
-gráficos, y **«Grupos con más gasto» real**. Añade además los **movimientos recurrentes**, con el **primer proceso programado** del
-proyecto, que también limpia las sesiones caducadas. **A diferencia de la V4,
-toca la API, la base de datos, el contrato y `packages/shared`.** La V5 no se
-despliega: el primer despliegue es la V6 (DP-96).
+**Se está construyendo la V6.** Su documentación está en `specs/006-gastos-V6/`
+y **es vinculante**, no orientativa. La V6 mejora «Análisis de movimientos» con
+un **periodo personalizable** y un **tablón de detalle** por Grupo, Categoría y
+Subcategoría; **exporta a Excel** la lista de movimientos y el tablón; y
+**prepara el despliegue**: un migrador con su procedimiento y las dos bases de
+Neon, desarrollo y producción, listas. Cierra además tres deudas: el servicio
+`db` duplicado, las flechas en los grupos de opciones de los formularios y
+`number` en el resumen. **Toca la API, el contrato, `packages/shared`, la web,
+el `Dockerfile` de la API y las composiciones. No toca el esquema: no hay
+migraciones.** La V6 no se publica: el primer despliegue es la V7 (DP-117).
 
-**Los documentos de la V5 siguen dos formas** (DP-98):
+**Los documentos de la V6 siguen dos formas** (DP-131):
 
 - **`spec.md`, `research.md` y `plan.md` solo recogen lo que cambia** (DP-70).
-  Cada uno declara como base el de la V4 (`specs/004-gastos-V4/`), que se apoya
-  en el de la V3 y este en el de la V2. **Lo que la V5 no menciona sigue
-  vigente** en la versión más reciente que lo tocó, y es igual de vinculante.
-  **Donde la V5 dice algo, manda.**
-- **`data-model.md` y `contracts/openapi.yaml` son completos** y están en
-  `specs/005-gastos-V5/`. Son los vigentes; los de la V2 quedan como histórico.
-- **`DESIGN.md`** es uno solo, en la raíz y completo: la V5 lo deja en la
-  versión 3.2.0.
+  Cada uno declara como base el de la V5 (`specs/005-gastos-V5/`), que se apoya
+  en el de la V4, y así hasta la V2. **Lo que la V6 no menciona sigue vigente**
+  en la versión más reciente que lo tocó, y es igual de vinculante. **Donde la
+  V6 dice algo, manda.**
+- **`contracts/openapi.yaml` es completo** y está en `specs/006-gastos-V6/`. Es
+  el vigente; los de la V5 y la V2 quedan como histórico.
+- **`data-model.md` sigue siendo el de la V5** (`specs/005-gastos-V5/`),
+  completo y vigente: la V6 no cambia el esquema.
+- **`DESIGN.md`** es uno solo, en la raíz y completo: la V6 lo deja en la
+  versión 3.3.0.
 - Los catálogos JSON siguen siendo los de la V2.
 
 La de `specs/001-gastos-v1/` queda como histórico, salvo el diagrama de flujo de
@@ -61,6 +66,7 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Tipografía | **Plus Jakarta Sans**, servida por la aplicación | — |
 | Gráficos | **Apache ECharts** con **`ngx-echarts`**, en SVG, importado por piezas desde `echarts/core` y cargado bajo demanda | 6.1.0 / 21.0.0 |
 | Proceso programado | **`@nestjs/schedule`**, dentro de la API, en hora de España | 12.0.4 |
+| Ficheros Excel | **`write-excel-file`**, solo en la API, desde `write-excel-file/node` | 4.1.4 |
 | Pruebas | **Vitest** en ambos lados, más Supertest | — |
 | Hasheado | **argon2id** | — |
 | Empaquetado | Docker, multietapa | — |
@@ -85,6 +91,8 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Importar `echarts` entero, Chart.js, D3 u otra biblioteca de gráficos | Solo las piezas de `echarts/core` que fija D-44, a través del componente `Grafico` de `shared/` |
 | `ngx-echarts` 22 | Exige Angular 22; se usa la 21.0.0 (D-44) |
 | `setInterval`, `pg_cron` u otro planificador | `@nestjs/schedule` en `proceso-programado/` (D-45) |
+| `exceljs`, SheetJS (`xlsx`) u otra biblioteca de Excel, también para leer ficheros en las pruebas | `write-excel-file` para escribir (D-49); las pruebas leen el `.xlsx` con `node:zlib` (`plan.md` §7) |
+| Generar el Excel en el navegador | Lo genera la API y el navegador lo descarga (D-50) |
 
 ---
 
@@ -112,32 +120,34 @@ hace.
 
 ## Qué leer y cuándo
 
-«V5» es `specs/005-gastos-V5/`, «V4» es `specs/004-gastos-V4/`, «V3» es
-`specs/003-gastos-V3/` y «V2» es `specs/002-gastos-V2/`.
+«V6» es `specs/006-gastos-V6/`, «V5» es `specs/005-gastos-V5/`, «V4» es
+`specs/004-gastos-V4/`, «V3» es `specs/003-gastos-V3/` y «V2» es
+`specs/002-gastos-V2/`.
 
 | Documento | Dónde | Cuándo lo necesitas |
 |---|---|---|
-| `specs/constitution.md` | Común | **Siempre.** 9 principios no negociables, comunes a todas las versiones. **1.3.0:** el Principio I cubre también los procesos del sistema sin sesión, como el proceso programado |
-| `tasks.md` | V5 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
-| `spec.md` | V5, sobre la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V5; para lo que no cambia, la versión más reciente que lo tocó |
-| `plan.md` | V5, sobre la V4, la V3 y la V2 | Para saber dónde va cada cosa y con qué tecnología |
-| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43) y V5 (D-44 a D-48) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
-| `data-model.md` | **V5, completo** | Para cualquier cosa que toque la base de datos. El de la V2 es histórico |
-| `contracts/openapi.yaml` | **V5, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. El de la V2 es histórico |
+| `specs/constitution.md` | Común | **Siempre.** 10 principios no negociables, comunes a todas las versiones. **1.4.0:** el Principio III admite una única excepción, la celda de un importe en un fichero Excel, y el **Principio X** exige que las migraciones conserven los datos de las personas |
+| `tasks.md` | V6 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho |
+| `spec.md` | V6, sobre la V5, la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V6; para lo que no cambia, la versión más reciente que lo tocó |
+| `plan.md` | V6, sobre la V5, la V4, la V3 y la V2 | Para saber dónde va cada cosa y con qué tecnología |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48) y V6 (D-49 a D-55) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
+| `decisiones-previas.md` | V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `data-model.md` | **V5, completo** | Para cualquier cosa que toque la base de datos. La V6 no lo cambia. El de la V2 es histórico |
+| `contracts/openapi.yaml` | **V6, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. Los de la V5 y la V2 son histórico |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios desde la V1 |
 | `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
-| `DESIGN.md` | Raíz | **Versión 3.2.0, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), componentes (§8), pantallas (§9), accesibilidad (§10), **textos exactos de la interfaz (§11)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
-| `busqueda-marcas.md` | V5 | Solo como constancia: el nombre y el logotipo se mantienen |
-| `maquetas/`, `logotipo/` | V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código. No hay maquetas de la V5 |
+| `DESIGN.md` | Raíz | **Versión 3.3.0, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), componentes (§8; el filtro de periodo, el tablón y exportar en §8.25 a §8.27), pantallas (§9), accesibilidad (§10), **textos exactos de la interfaz (§11; los de la V6 en §11.4)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
+| `pendientes-futuras-versiones.md` | V6 | Solo como constancia de lo aplazado. No se implementa nada de ahí que no esté en `tasks.md` |
+| `maquetas/`, `logotipo/` | V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código. No hay maquetas de la V5 ni de la V6 |
 | `REVIEW.md` | Raíz | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
-48 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
-en el de la V2, D-29 a D-36 en el de la V3, D-37 a D-43 en el de la V4 y D-44 a
-D-48 en el de la V5. D-14 y D-17 están sustituidas por D-20 y D-23; D-13 y D-23
-tienen revisión en la V4, y D-24 y D-26, en la V5. Proponer la alternativa que
+55 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
+en el de la V2, D-29 a D-36 en el de la V3, D-37 a D-43 en el de la V4, D-44 a
+D-48 en el de la V5 y D-49 a D-55 en el de la V6. D-14 y D-17 están sustituidas
+por D-20 y D-23; D-13 y D-23 tienen revisión en la V4; D-24 y D-26, en la V5; y
+D-11, D-24, D-30, D-31 y D-46, en la V6. Proponer la alternativa que
 ya se descartó, sin argumento nuevo, es ruido.
 
 ---
@@ -152,8 +162,8 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 |---|---|
 | Aceptar un identificador de usuario del cliente | Siempre el `sub` del token verificado |
 | Guardar tokens en `localStorage` o `sessionStorage` | Cookies `HttpOnly`, que el frontend nunca lee |
-| Usar `number` o `float` para un importe | `Decimal` en el backend, cadena en el API |
-| Sumar o restar importes en el frontend, también para el balance, el «Resto» o un porcentaje | Totales, balance, series, repartos y porcentajes calculados en SQL (D-24, D-46); el signo se añade sobre la cadena |
+| Usar `number` o `float` para un importe | `Decimal` en el backend, cadena en el API. **Única excepción en la API:** `celdaImporte`, al escribir la celda de un Excel (constitución 1.4.0, D-50) |
+| Sumar o restar importes en el frontend o en un servicio, también para el balance, el «Resto», el «Sin categoría» del tablón o un porcentaje | Totales, balance, series, repartos, desglose y porcentajes calculados en SQL (D-24, D-46, D-51); el signo se añade sobre la cadena o en SQL |
 | Mostrar un importe salido de convertir la cadena a número | Solo el componente de gráficos convierte a número, y solo para la geometría; lo que se lee (etiqueta, leyenda, tabla) sale de la cadena (D-44) |
 | Devolver `403` ante un recurso ajeno | `404`, indistinguible de uno inexistente |
 | Exponer `id_movimiento` o `id_recurrente` en una URL o una respuesta | `codPublico`, UUID v4 (D-21) |
@@ -164,6 +174,8 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Distinguir "correo no existe" de "contraseña incorrecta" | Un único código para ambos |
 | Concatenar valores del cliente dentro de una cadena SQL | Siempre parámetros, incluso para números y para el cursor |
 | Escribir un secreto en el repositorio | Variable de entorno y `.env.example` |
+| Escribir una cadena de conexión de Neon en el repositorio, en el `.env`, en el `README.md` o en una constancia de `tasks.md` | Variables de la terminal, solo mientras dura T330 o T331 (D-54) |
+| Escribir en un Excel un texto de la persona como fórmula | Siempre celda de texto, aunque empiece por `=` (RF-230) |
 | Pedir, guardar o mostrar el sexo de la persona | Retirado en la V2 (DP-51) |
 
 ### Base de datos
@@ -171,9 +183,11 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Prohibido | En su lugar |
 |---|---|
 | Modificar el esquema desde la consola de Neon o con SQL suelto | Siempre una migración versionada |
-| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. **Las migraciones de la V5 se aplican sin reset**, sobre la base de desarrollo tal como esté (`data-model.md` §11.3) |
-| Una migración de la V5 que no sea solo de añadir | Las dos de la V5 (22 y 23) solo añaden una tabla y dos columnas que admiten nulos. Si una tarea parece necesitar cambiar o borrar algo existente, para y señálalo |
-| Tocar la rama de desarrollo de Neon | La V5 se desarrolla en local y no se despliega (DP-96); el reset de Neon queda para la V6 |
+| Ejecutar `prisma migrate reset` sin preguntar | **Pregunta siempre antes.** Borra todos los datos. En la V6 solo se usa en T330 y T331, contra Neon, con la confirmación expresa de la responsable para cada base |
+| Crear una migración o cambiar `schema.prisma` en la V6 | **La V6 no tiene migraciones.** Si una tarea parece necesitar una, para y señálalo |
+| Tocar Neon fuera de T330 y T331, o en ellas sin la confirmación expresa de la responsable | Todo lo demás se desarrolla y se prueba contra el PostgreSQL local (DP-126) |
+| Lanzar las pruebas automáticas contra Neon | Siempre contra la base local: crean y borran datos, y una crea y elimina una base entera (DP-126) |
+| Una migración que destruya, reasigne o altere datos de personas sin una decisión documentada | Principio X (1.4.0). Antes de migrar una base con datos reales, una copia desde la que restaurar |
 | Buscar huecos para generar movimientos de un recurrente | El proceso avanza desde `generado_hasta` (`data-model.md` §5.5): un movimiento que la persona borra no vuelve |
 | Borrar físicamente un recurrente terminado o eliminado | Se conserva con su estado; solo la baja de la cuenta lo borra (DP-107) |
 | Calcular «hoy» del proceso con la zona del servidor o con `Date` | `(now() AT TIME ZONE 'Europe/Madrid')::date` desde la base, y fechas como cadena `YYYY-MM-DD` (D-47) |
@@ -193,7 +207,8 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Actualizar Angular a la versión 22 | Se usa la 21 deliberadamente. Está en `research.md` D-11 |
 | Mover o renombrar ficheros copiándolos | `git mv`, para conservar el historial (`gastos/` pasa a `movimientos/`) |
 | Renombrar y reescribir un fichero en el mismo commit | El `git mv` va en un commit propio, sin tocar el contenido; la adaptación, en el siguiente commit de la misma tarea. Si no, Git no lo reconoce como renombrado y `git log --follow` pierde el historial |
-| Actualizar Spartan, el CDK, Tailwind, ECharts, `ngx-echarts` o `@nestjs/schedule` de pasada | Versiones exactas (D-39, D-40, D-44, D-45). Una actualización es una decisión propia, que se propone |
+| Actualizar Spartan, el CDK, Tailwind, ECharts, `ngx-echarts`, `@nestjs/schedule` o `write-excel-file` de pasada | Versiones exactas (D-39, D-40, D-44, D-45, D-49). Una actualización es una decisión propia, que se propone |
+| Devolver la CLI de Prisma a la imagen de la API, o migrar al arrancar la API | La etapa `migrador` aparte (D-31, D-53) |
 | Que el proceso programado se ejecute en las pruebas e2e | `PROCESO_PROGRAMADO_ACTIVO=false` en las pruebas; los métodos se prueban llamándolos con un «hoy» fijado (D-48) |
 
 ### Diseño
@@ -210,7 +225,9 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Cerrar una ventana al pulsar en el velo | Solo con cerrar, Escape o Atrás (RF-195) |
 | Convertir fechas con `toISOString()` | La conversión local de `shared/fechas.ts`, sin pasar por UTC (D-40) |
 | Mostrar «Cuentas claras» en cualquier sitio | «Punto Claro» (RF-188) |
-| Calcular en el cliente las ventanas de «Análisis» con `Date` y UTC | `shared/ventanas-analisis.ts`, con el día del dispositivo (RN-026, D-46) |
+| Calcular en el cliente las ventanas de «Análisis» con `Date` y UTC | `shared/ventanas-analisis.ts`, con el día del dispositivo (RN-026, D-46, D-52) |
+| Guardar el periodo de «Análisis» en la dirección, en `localStorage` o en `sessionStorage` | Solo el tablón lleva tipo y periodo en su dirección (RF-222, RF-225, D-52) |
+| Usar un color de grupo en el tablón de detalle | El tablón no lleva colores de grupo (`DESIGN.md` §8.26) |
 
 ---
 
@@ -243,10 +260,15 @@ pnpm --filter web start
 pnpm lint
 pnpm --filter api test
 pnpm --filter web test
+
+# Migrador (V6, D-53): migra y siembra la base de DATABASE_URL_UNPOOLED y termina.
+# Procedimiento completo en el README. Nunca contra Neon fuera de T330 y T331.
+docker build -f apps/api/Dockerfile --target migrador -t gastos-migrador .
 ```
 
 **Desde la V2 se desarrolla contra el PostgreSQL local**, no contra Neon. El
-único `.env` de la raíz apunta a la base de `docker-compose` (T110).
+único `.env` de la raíz apunta a la base de `docker-compose` (T110), y en la V6
+sigue así: las cadenas de Neon nunca entran en él (D-54).
 
 **Desde la V3 el frontend llama a la API por `/api`** (D-29). En desarrollo lo
 reenvía el proxy de `ng serve` y en la composición completa, nginx. No vuelvas a
@@ -264,7 +286,7 @@ la secuencia de categorías propias, los índices de nombres de hermanas, el
 disparador de jerarquía, la carga del catálogo y su verificación. De la V5: los
 índices parciales `idx_recurrente_vivo` y `uq_movimiento_generado`, y el
 disparador de auditoría de `f_recurrente`. El `data-model.md` de la V5, §11, dice
-qué lleva cada migración.
+qué lleva cada migración. La V6 no añade ninguna.
 
 **Antes de cada migración se actualiza `schema.prisma`** en lo que sea
 expresable. Si no, Prisma propone después una migración que deshace lo escrito a
@@ -279,14 +301,14 @@ mano.
 Antes de escribir código, lee en este orden:
 
 1. Este fichero, entero.
-2. `specs/constitution.md`. Son nueve principios: cabe.
-3. La tarea concreta en `specs/005-gastos-V5/tasks.md`, con su criterio de
+2. `specs/constitution.md`. Son diez principios: cabe.
+3. La tarea concreta en `specs/006-gastos-V6/tasks.md`, con su criterio de
    terminación.
-4. Los requisitos que esa tarea referencia: primero en el `spec.md` de la V5 y,
-   si no están ahí, en el de la V4, la V3 y la V2, por ese orden.
+4. Los requisitos que esa tarea referencia: primero en el `spec.md` de la V6 y,
+   si no están ahí, en el de la V5, la V4, la V3 y la V2, por ese orden.
 5. El documento específico que toque:
-   - en la API y la base de datos, el **`data-model.md`** y el **contrato** de
-     la V5;
+   - en la API y la base de datos, el **`data-model.md`** de la V5 y el
+     **contrato** de la V6;
    - en la web, **`DESIGN.md`**: el apartado de la pantalla (§9) y los
      componentes que usa (§8);
    - el diagrama de flujo de tokens si toca la sesión.
@@ -296,10 +318,10 @@ que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` de la V5 tiene 42 tareas, de **T270 a T311**, con sus dependencias.
+`tasks.md` de la V6 tiene 26 tareas, de **T312 a T337**, con sus dependencias.
 La numeración continúa la de la V1 (T001–T109), la V2 (T110–T191), la V3
-(T192–T225) y la V4 (T226–T269), y las fases también: la V5 va de la 27 a la
-33. Trabaja en la que se te indique, no en la siguiente que te parezca lógica.
+(T192–T225), la V4 (T226–T269) y la V5 (T270–T311), y las fases también: la V6
+va de la 34 a la 39. Trabaja en la que se te indique, no en la siguiente que te parezca lógica.
 
 Para cada tarea:
 
@@ -343,8 +365,8 @@ constitution.md  >  spec.md  >  contracts/  >  data-model.md  >  plan.md
 ```
 
 Dentro de cada documento, la versión más reciente manda sobre las anteriores en
-lo que cambia. El `data-model.md` y el contrato vigentes son los de la V5. Para
-la interfaz, `DESIGN.md` 3.2.0 manda sobre las maquetas.
+lo que cambia. El `data-model.md` vigente es el de la V5, y el contrato, el de la
+V6. Para la interfaz, `DESIGN.md` 3.3.0 manda sobre las maquetas.
 
 Si algo es ambiguo, pregunta. Una suposición tuya que resulte equivocada cuesta
 más que una pregunta.
@@ -447,11 +469,28 @@ técnica siguen hablando de «categoría» y de «nivel N». No renombres `nivel
 del frontend (D-36), y los textos exactos de cada sitio están en `DESIGN.md`
 §11.1: no los improvises.
 
-**Leer solo la V5.** El `spec.md`, el `research.md` y el `plan.md` de la V5 son
+**Leer solo la V6.** El `spec.md`, el `research.md` y el `plan.md` de la V6 son
 de cambios. Si un requisito, una decisión o una regla no aparece en ellos, no es
-que no exista: búscalo en la V4, la V3 y la V2 antes de suponer nada. Al revés,
-**no uses el `data-model.md` ni el contrato de la V2**: los vigentes son los de
-la V5.
+que no exista: búscalo en la V5, la V4, la V3 y la V2 antes de suponer nada. Al
+revés, **no uses el contrato de la V5 ni el de la V2**: el vigente es el de la V6.
+El `data-model.md` vigente sí es el de la V5.
+
+**Copiar la consulta de la lista para exportarla.** La exportación tiene que dar
+exactamente los mismos movimientos que la lista con la misma búsqueda y los
+mismos filtros. Por eso reutiliza sus fragmentos de filtro, búsqueda y orden
+(D-50). Una copia se desincroniza en cuanto alguien toca la lista.
+
+**Convertir un importe a número para el Excel antes de tiempo.** El importe viaja
+como cadena hasta `celdaImporte`, el signo de los gastos incluido, y solo ahí
+pasa a número. Un `Number()` en el servicio, aunque acabe en la misma celda, es
+el error del Principio III.
+
+**Escribir las fechas del Excel con `Date`.** Igual que en los recurrentes: la
+fecha `YYYY-MM-DD` pasa a número de serie con enteros (D-50). Un `new Date()`
+puede mover un día según la zona del servidor.
+
+**Sumar el «Sin categoría» en el cliente.** Lo trae la API en `directo`. Restar
+los hijos al importe de la línea es el mismo error que calcular el «Resto».
 
 **Generar por huecos, o dos veces.** El proceso de los recurrentes avanza desde
 `generado_hasta` y nunca rellena huecos: si lo hiciera, un movimiento que la
@@ -490,8 +529,9 @@ filtros y su desplazamiento (RF-193).
 
 ## Hay un revisor independiente
 
-Otro agente revisa este código en los siete cierres de fase de la V5 (27 a 33)
-y en cuatro tareas de control: **T274, T279, T282 y T287**. Al cerrar cada fase
+Otro agente revisa este código en los seis cierres de fase de la V6 (34 a 39)
+y en cuatro tareas de control: **T313, T316, T320 y T329**. T330 y T331, que
+preparan las bases de Neon, las revisa la responsable con la constancia anotada. Al cerrar cada fase
 de frontend pasa además la auditoría de web-design-guidelines sobre la
 aplicación real. **No escribe código: solo reporta hallazgos.**
 
@@ -516,9 +556,10 @@ mensaje sin identificador, le deja sin referencia.
 - [ ] El criterio ✓ de la tarea se cumple y lo he comprobado
 - [ ] No he implementado nada que no esté en el requisito
 - [ ] Ninguna línea roja de este documento se ha cruzado
-- [ ] Los tipos compartidos están en `packages/shared`, no duplicados, y coinciden con el contrato de la V5
-- [ ] Si he tocado la base de datos: migración nueva, `schema.prisma` actualizado antes y `prisma migrate dev` sin propuestas después
-- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.2.0, comprobado a 360, 1024 y 1280 px
+- [ ] Los tipos compartidos están en `packages/shared`, no duplicados, y coinciden con el contrato de la V6
+- [ ] No he creado ninguna migración ni he tocado `schema.prisma` (la V6 no los cambia)
+- [ ] Ninguna cadena de conexión de Neon ha quedado en un fichero del repositorio ni en el `.env`
+- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.3.0, comprobado a 360, 1024 y 1280 px
 - [ ] `pnpm lint` pasa
 - [ ] Las pruebas existentes siguen pasando
 - [ ] He dicho con claridad qué he hecho, qué no y qué he supuesto

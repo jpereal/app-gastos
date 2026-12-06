@@ -1,17 +1,19 @@
 # App de Control de Gastos
 
-Aplicación web para llevar el control de gastos personales. Pensada
-principalmente para el móvil, utilizable también desde el escritorio.
+Aplicación web para llevar el control de gastos e ingresos personales, con el
+nombre **Punto Claro**. Pensada principalmente para el móvil, utilizable también
+desde el escritorio.
 
-**Versión implementada: V1.** Alta de cuenta, autenticación, registro de gastos
-con categorización en tres niveles, indicadores de mes y año, búsqueda, filtros
-y gestión del perfil.
+**Versión implementada: V5.** Gastos e ingresos con categorías en tres niveles,
+categorías propias, indicadores del mes y del año, lista con búsqueda y filtros,
+«Análisis de movimientos» con sus gráficos, «Grupos con más gasto», movimientos
+recurrentes generados cada día y gestión del perfil. No está publicada.
 
-**En construcción: V2.** Ingresos con su propio árbol de categorías, panel con
-balance, categorías propias («Mis categorías»), duplicar un movimiento, lista con
-carga continua agrupada por día y retirada del campo de sexo. Está planificada en
-`specs/002-gastos-V2/` y se implementa siguiendo su `tasks.md`, de T110 a T191.
-Mientras no se complete, el código sigue siendo el de la V1.
+**En construcción: V6.** Periodo personalizable en «Análisis», tablón de detalle
+por Grupo, Categoría y Subcategoría, exportación a Excel y preparación del
+despliegue: un migrador para las bases desplegadas y las bases de Neon listas.
+Está planificada en `specs/006-gastos-V6/` y se implementa siguiendo su
+`tasks.md`, de T312 a T337. **La primera versión publicada será la V7.**
 
 ---
 
@@ -22,11 +24,15 @@ Mientras no se complete, el código sigue siendo el de la V1.
 | Monorepo | pnpm workspaces |
 | Backend | NestJS 11 + Prisma 6 |
 | Frontend | Angular 21, componentes independientes y zoneless, con Tailwind |
-| Base de datos | PostgreSQL 17 en Neon; en local con Docker durante el desarrollo de la V2 |
+| Base de datos | PostgreSQL 17 en Neon; en local con Docker durante el desarrollo |
+| Gráficos | Apache ECharts con `ngx-echarts` |
+| Proceso programado | `@nestjs/schedule` |
+| Ficheros Excel | `write-excel-file` (V6) |
 | Pruebas | Vitest + Supertest |
 
-Las razones de cada elección, con sus alternativas descartadas, están en
-`specs/002-gastos-V2/research.md`, que recoge también las de la V1.
+Las razones de cada elección, con sus alternativas descartadas, están en los
+`research.md` de cada versión, de `specs/002-gastos-V2/` a
+`specs/006-gastos-V6/`.
 
 ---
 
@@ -83,7 +89,7 @@ openssl rand -base64 48
 
 ### 3. Apuntar a la base de datos
 
-**En la V2 el desarrollo va contra el PostgreSQL local** que levanta el
+**Desde la V2 el desarrollo va contra el PostgreSQL local** que levanta el
 `docker-compose.yml` del repositorio:
 
 ```bash
@@ -95,10 +101,12 @@ escritas para una base sin movimientos, y la base local se limpia una sola vez
 con `prisma migrate reset` al empezar (T110). Ese reset borra todos los datos y
 **se confirma expresamente antes de lanzarlo**.
 
-**La rama `dev` de Neon no se usa en la V2.** Conserva el esquema de la V1, que
-fue donde se desarrolló, y necesitará el mismo reset antes de recibir las
-migraciones de la V2. Queda pendiente para la primera versión que se despliegue
-(`specs/006-gastos-V6/pendientes-futuras-versiones.md`).
+**Neon no se usa para el desarrollo diario ni para las pruebas.** Sus dos bases,
+desarrollo y producción, conservan el esquema de la V1 y se preparan al final de
+la V6 (T330 y T331), con el migrador y la confirmación expresa de la persona
+responsable para vaciar cada una. Sus cadenas de conexión **no van en el
+`.env`**: se pasan como variables de la terminal solo mientras se usan
+(`specs/006-gastos-V6/research.md`, D-54).
 
 ### 4. Aplicar migraciones y sembrar
 
@@ -245,21 +253,24 @@ gastos/
 
 ## Documentación
 
-La planificación vigente es la de la V2, en `specs/002-gastos-V2/`. **Es
-vinculante, no orientativa.** La de `specs/001-gastos-v1/` queda como histórico.
+La planificación vigente es la de la V6, en `specs/006-gastos-V6/`. **Es
+vinculante, no orientativa.** Desde la V3, `spec.md`, `research.md` y `plan.md`
+solo recogen los cambios sobre la versión anterior, y lo que no mencionan sigue
+vigente en la versión más reciente que lo tocó. La de `specs/001-gastos-v1/`
+queda como histórico.
 
-| Documento | Contenido |
-|---|---|
-| `specs/constitution.md` | Nueve principios no negociables, comunes a todas las versiones |
-| `spec.md` | Qué hace el sistema: historias, 131 requisitos funcionales, 22 reglas de negocio y 10 criterios de éxito |
-| `plan.md` | Cómo se construye: arquitectura, stack, decisiones estructurales |
-| `research.md` | Por qué: 28 decisiones con sus alternativas descartadas |
-| `data-model.md` | Esquema completo: tipos, claves, índices, vista, cascadas y migraciones |
-| `contracts/openapi.yaml` | Contrato de la API: 26 operaciones |
-| `tasks.md` | 82 tareas, de T110 a T191, con dependencias y criterios de terminación |
-| `decisiones-previas.md` | Las decisiones de producto de las que salen los requisitos |
-| `categorias_gastos.json`, `categorias_ingresos.json` | El catálogo de categorías del sistema |
-| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | Ciclo completo de la sesión, con todos sus caminos. Sin cambios en la V2 |
+| Documento | Dónde | Contenido |
+|---|---|---|
+| `specs/constitution.md` | Común | Diez principios no negociables, comunes a todas las versiones (1.4.0) |
+| `spec.md` | V6, sobre la V5 a la V2 | Qué hace el sistema: historias, requisitos, reglas de negocio y criterios de éxito |
+| `plan.md` | V6, sobre la V5 a la V2 | Cómo se construye: dónde va cada cambio, dependencias y verificación contra la constitución |
+| `research.md` | V2 a V6 | Por qué: 55 decisiones técnicas con sus alternativas descartadas |
+| `data-model.md` | **V5, completo** | Esquema completo: tablas, claves, índices, vista, cascadas y migraciones. La V6 no lo cambia |
+| `contracts/openapi.yaml` | **V6, completo** | Contrato de la API |
+| `tasks.md` | V6 | 26 tareas, de T312 a T337, con dependencias y criterios de terminación |
+| `decisiones-previas.md` | V2 a V6 | Las decisiones de producto de las que salen los requisitos |
+| `categorias_gastos.json`, `categorias_ingresos.json` | V2 | El catálogo de categorías del sistema |
+| `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Ciclo completo de la sesión, con todos sus caminos. Sin cambios desde la V1 |
 
 Lo que se ha pospuesto a versiones futuras, con su motivo, está en
 `specs/006-gastos-V6/pendientes-futuras-versiones.md`.
@@ -268,8 +279,8 @@ En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
-- **`DESIGN.md`** — valores de diseño: paleta, tipografía, componentes. Los
-  cambios de la V2 están en su §12 y los iconos en su §10.
+- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.3.0: tokens,
+  componentes, pantallas, accesibilidad y textos exactos.
 - **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
   construye. El revisor es de solo lectura: reporta, no arregla.
 

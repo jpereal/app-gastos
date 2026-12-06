@@ -1,8 +1,14 @@
 # Constitución del proyecto — App de Control de Gastos
 
-**Versión:** 1.3.0
+**Versión:** 1.4.0
 **Fecha de ratificación:** 2026-09-28
-**Última modificación:** 2026-11-26
+**Última modificación:** 2026-12-04
+
+> **Cambios en 1.4.0** — Revisión al empezar la planificación de la V6. Se añade
+> el principio X, sobre la conservación de los datos en las migraciones, antes de
+> que haya personas usuarias reales (DP-127 de la V6). El principio III admite
+> una única excepción, limitada a los ficheros Excel que exporta la aplicación
+> (DP-123 de la V6). Ningún principio se elimina.
 
 > **Cambios en 1.3.0** — Revisión al empezar la planificación de la V5. Se
 > amplía el principio I a los procesos del sistema que no responden a ninguna
@@ -96,6 +102,13 @@ aritmética decimal exacta. Está PROHIBIDO representar un importe con coma
 flotante en cualquier punto del sistema: base de datos, backend, contrato de API
 o frontend.
 
+**Única excepción: los ficheros Excel que exporta la aplicación.** Al escribir la
+celda de un importe, este puede convertirse a número, para que la persona pueda
+operar con él en su hoja. La conversión es el último paso: los importes, los
+totales y los porcentajes llegan ya calculados con aritmética decimal exacta, y
+el número convertido no se usa para ningún cálculo, respuesta de la API ni
+pantalla.
+
 **Por qué.** En coma flotante, sumar 0,1 y 0,2 no da 0,3. En una aplicación cuyo
 producto principal son sumas y restas de dinero, ese error se acumula en cada
 agregación y el usuario ve un total o un balance que no cuadra con sus
@@ -103,7 +116,9 @@ movimientos.
 
 **Cómo se verifica.** Existe un test que suma y resta un conjunto de importes
 con decimales conflictivos y comprueba que los totales y el balance, también
-cuando es negativo, son exactos al céntimo.
+cuando es negativo, son exactos al céntimo. Otro test lee el fichero Excel
+generado y comprueba que cada importe coincide al céntimo con el de la base de
+datos.
 
 ---
 
@@ -199,6 +214,22 @@ siguiente, con el motivo de la exclusión y la versión prevista.
 **Por qué.** Una decisión de posponer que no se registra es indistinguible de un
 olvido. Meses después nadie recuerda si algo falta porque se decidió o porque se
 pasó por alto.
+
+---
+
+## Principio X — Las migraciones conservan los datos de las personas
+
+**Regla.** Ninguna migración destruye, reasigna ni altera datos de las personas
+usuarias sin una decisión expresa y documentada. Antes de migrar una base con
+datos reales existe una copia desde la que se puede restaurar.
+
+**Por qué.** Mientras no hubo personas usuarias reales, vaciar la base era una
+salida válida. Con la aplicación publicada, una migración que borra o reasigna
+movimientos destruye información que nadie puede volver a escribir.
+
+**Cómo se verifica.** Toda migración que borra, reasigna o modifica filas de datos
+de usuario cita la decisión que lo autoriza. El procedimiento de despliegue
+incluye la copia previa y cómo restaurarla.
 
 ---
 

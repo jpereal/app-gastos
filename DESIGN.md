@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.2.0
+version: 3.3.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -178,6 +178,17 @@ spacing:
 > movimientos» sin ningún movimiento (AJ-17, §8.6, §8.11, §8.18 y §11.3), botones de los diálogos de confirmación a todo el ancho (AJ-18, §8.10), retirada
 > del minigráfico del año y recolocación del bloque del año en escritorio (AJ-19,
 > §8.2 y §8.22), más espacio entre los bloques de «Análisis de movimientos» (AJ-20, §8.6), eje vertical del balance sin valores repetidos y con punto en los miles (AJ-21, §8.6), barras de ingresos y gastos pegadas en el balance (AJ-22, §8.6), año debajo del trimestre en el eje del balance (AJ-23, §8.6), círculo más grande en «Análisis por grupo», con la leyenda de escritorio sin importes (AJ-24, §8.6 y §13) y más espacio entre los selectores de «Análisis» en móvil (AJ-25, §8.6).
+>
+> **Versión 3.3.0 (V6).** Recoge el diseño de la V6
+> (`specs/006-gastos-V6/spec.md` y `decisiones-previas.md`, DP-117 a DP-131):
+> - Filtro de periodo de «Análisis de movimientos», que sustituye a los chips
+>   de temporalidad (§8.6, §8.25).
+> - Tablón de detalle de «Análisis por grupo» (§8.26).
+> - Exportación a Excel desde la lista y desde el tablón (§8.5, §8.26, §8.27).
+> - Textos nuevos (§11.4), iconos (§12.2) y responsive (§13).
+>
+> Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
+> V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
 >
 > Retira de §1 los recurrentes, los gráficos con datos y la temporalidad de
 > «Análisis» como cosas que no se diseñan. Los requisitos citados con número
@@ -582,9 +593,11 @@ Solo en móvil (RF-190).
 **Cabecera de la lista:**
 
 - Título «Últimos movimientos» en `headline-md`.
-- A la derecha, dos botones redondos de 40 px con borde 1 px `borde`, fondo
-  `tarjeta` e icono de 19 px en `tinta`: **Buscar** (lupa) y **Filtros**
-  (deslizadores). Cada uno con su `aria-label`.
+- A la derecha, tres botones redondos de 40 px con borde 1 px `borde`, fondo
+  `tarjeta` e icono de 19 px en `tinta`, separados 8 px: **Exportar**
+  (descarga, §8.27), **Buscar** (lupa) y **Filtros** (deslizadores). Cada uno
+  con su `aria-label` (§11.4). El título no se recorta: si no cabe a 360 px,
+  pasa a dos líneas.
 - Debajo, los **chips de tipo** (§8.11): «Todos», «↙ Ingresos» y «↗ Gastos».
 
 **Grupos por día** (RF-068, RF-069):
@@ -635,17 +648,19 @@ sus colores ni su leyenda por defecto.
   - **Gráfico**, a la izquierda: desplegable propio (§8.13) de hasta 260 px,
     con «Balance de movimientos» y «Análisis por grupo». Etiqueta solo para
     lector de pantalla: «Gráfico».
-  - **Temporalidad**, a la derecha: tres chips (§8.11), «Trimestral»,
-    «Mensual» y «Diario», agrupados con `role="radiogroup"` (§8.11) y
-    `aria-label` «Temporalidad».
-- En **móvil**, el desplegable ocupa el ancho entero y los chips van debajo.
-- Al entrar: «Balance de movimientos» y «Mensual». Cambiar de gráfico conserva
-  la temporalidad y la opción Gastos | Ingresos (RF-189). Nada de esto se
-  guarda en la dirección (§10.5).
+  - **Periodo**, a la derecha: el botón del filtro de periodo (§8.25), que
+    dice la temporalidad y el periodo que se ven (RF-221). Sustituye a los
+    chips de temporalidad de la V5.
+- En **móvil**, el desplegable ocupa el ancho entero y el botón de periodo va
+  debajo.
+- Al entrar: «Balance de movimientos», «Mensual» y su periodo por defecto
+  (RN-026). Cambiar de gráfico conserva la temporalidad, el periodo y la opción
+  Gastos | Ingresos (RF-189). Nada de esto se guarda en la dirección (§10.5),
+  salvo con el tablón abierto (§8.26, RF-225).
 
 **Espacio entre bloques** (AJ-20, AJ-25):
-- En **móvil**: 20 px entre el desplegable de gráfico y los chips de temporalidad; 24 px entre estos y lo que va debajo (la leyenda del balance, los chips de tipo o el mensaje de sin movimientos); 24 px entre los chips de tipo y el gráfico, y 20 px entre la leyenda del balance y el gráfico.
-- En **escritorio**: 12 px entre el desplegable y los chips de temporalidad si saltan de línea; 16 px entre los selectores y lo que va debajo, y 20 px entre esto y el gráfico.
+- En **móvil**: 20 px entre el desplegable de gráfico y el botón de periodo; 24 px entre este y lo que va debajo (la leyenda del balance, los chips de tipo o el mensaje de sin movimientos); 24 px entre los chips de tipo y el gráfico, y 20 px entre la leyenda del balance y el gráfico.
+- En **escritorio**: 12 px entre el desplegable y el botón de periodo si saltan de línea; 16 px entre los selectores y lo que va debajo, y 20 px entre esto y el gráfico.
 
 **«Balance de movimientos»** (RF-201):
 
@@ -673,6 +688,10 @@ sus colores ni su leyenda por defecto.
 
 - Encima del gráfico, los chips «↗ Gastos» y «↙ Ingresos» (§8.11), con
   «Gastos» elegido al entrar.
+- **«Ver detalle»** (RF-223): botón secundario (§8.8) que abre el tablón
+  (§8.26). En **escritorio**, en la fila de los chips de tipo, alineado a la
+  derecha. En **móvil**, debajo de la leyenda, a todo el ancho y a 16 px de
+  ella. No se muestra cuando no hay datos del tipo elegido en el periodo.
 - **Gráfico circular** relleno, no anillo, de 220 px de diámetro en móvil,
   176 px entre 1024 y 1279 px, 232 px entre 1280 y 1535 px y 280 px desde
   1536 px (AJ-24). Es la medida del círculo dibujado, sin margen alrededor. Hasta seis sectores con el color de su grupo
@@ -709,13 +728,13 @@ sus colores ni su leyenda por defecto.
 **Sin ningún movimiento** (RF-041, AJ-17), en móvil y en escritorio y con
 cualquiera de los dos gráficos elegido:
 
-- El desplegable de gráfico y los tres chips de temporalidad se quedan en su
-  sitio, deshabilitados (§3.2), con la opción que tengan elegida.
+- El desplegable de gráfico y el botón de periodo se quedan en su sitio,
+  deshabilitados (§3.2), con la opción y el periodo que tengan.
 - Debajo, en lugar de la leyenda, los chips de tipo y el gráfico, el mensaje de
   §11.3 con el mismo aspecto que el de la lista (§8.18) y el icono de gráfico
   circular. No hay tabla oculta.
 - No lleva botón de alta: el de la lista sigue en su sitio (§8.7).
-- Con movimientos fuera de la ventana elegida no se aplica: los controles
+- Con movimientos fuera del periodo elegido no se aplica: los controles
   siguen activos.
 
 **Detalle al pasar o tocar** (RF-204):
@@ -738,8 +757,8 @@ cualquiera de los dos gráficos elegido:
   pantalla están en la tabla oculta.
 
 **Tabla oculta** (RF-205): junto a cada gráfico, una `<table>` oculta a la vista
-(dentro de un contenedor `sr-only`) con un `<caption>` que nombra el gráfico, la temporalidad y,
-en el reparto, el tipo. En el balance, una fila por periodo con ingresos y
+(dentro de un contenedor `sr-only`) con un `<caption>` que nombra el gráfico, la temporalidad, el
+periodo y, en el reparto, el tipo. En el balance, una fila por periodo con ingresos y
 gastos; en el reparto, una fila por grupo, todos y no solo los seis, con
 importe y porcentaje.
 
@@ -801,8 +820,9 @@ que lo lleve: tiene `role="region"` y el nombre de §11.3, que remite a la tabla
 
 ### 8.9 Ventana sobre la pantalla principal
 
-Alta, detalle y edición de un movimiento, «Mis categorías», «Mis recurrentes»
-y Mi perfil (RF-193, RF-197, RF-217). Se abre sobre la pantalla principal, que
+Alta, detalle y edición de un movimiento, «Mis categorías», «Mis recurrentes»,
+Mi perfil y, desde la V6, el tablón de detalle (RF-193, RF-197, RF-217,
+RF-225). Se abre sobre la pantalla principal, que
 queda detrás con el `velo`.
 
 **Estructura común:**
@@ -817,8 +837,8 @@ queda detrás con el `velo`.
   derecha. **Siempre visible**, aunque el cuerpo se desplace.
 
 **Escritorio:** centrada, radio `rounded-ventana`, sombra de ventana, alto
-máximo el de la pantalla menos 64 px. Anchura: 760 px (movimiento y perfil) y
-860 px («Mis categorías» y «Mis recurrentes»).
+máximo el de la pantalla menos 64 px. Anchura: 760 px (movimiento, perfil y
+tablón de detalle) y 860 px («Mis categorías» y «Mis recurrentes»).
 
 **Móvil:** **hoja** desde abajo, de ancho completo, que deja ver la cabecera de
 la pantalla principal atenuada (empieza a 112 px del borde superior más el área
@@ -872,14 +892,17 @@ flecha de tipo de 14 px cuando corresponde.
   `sobre-tinta`. `aria-pressed="true"`.
 - Se usan para el filtro de tipo de la lista (encima de la lista, fuera de la
   hoja de filtros, RF-055), para el tipo en la edición de un movimiento
-  (RF-098) y para el tipo en el alta de categoría. Desde la V5, también para la
-  temporalidad y el tipo de «Análisis» (§8.6), y para el tipo y la
-  periodicidad de un recurrente (§8.24, §9.2).
+  (RF-098) y para el tipo en el alta de categoría. Desde la V5, también para el
+  tipo de «Análisis» (§8.6) y para el tipo y la periodicidad de un recurrente
+  (§8.24, §9.2), y desde la V6, para la temporalidad dentro del filtro de
+  periodo (§8.25).
 - Un grupo de chips del que siempre hay uno elegido (temporalidad, tipo y
   periodicidad) usa `role="radiogroup"` y cada chip `role="radio"` con
-  `aria-checked`, en lugar de `aria-pressed`.
-- En el estado sin movimientos se muestran deshabilitados (RF-041), también los
-  de temporalidad de «Análisis» (§8.6).
+  `aria-checked`, en lugar de `aria-pressed`. Las flechas pasan de uno a otro
+  y lo eligen, y el tabulador se detiene una sola vez en el grupo (RF-231).
+  Desde la V6 vale también para el tipo y la periodicidad de un recurrente y la
+  periodicidad de «Repetir», que pasan a usar este componente.
+- En el estado sin movimientos se muestran deshabilitados (RF-041).
 
 ### 8.12 Campos
 
@@ -1012,6 +1035,7 @@ recurrentes» (RF-210, §8.24).
 | **Sin movimientos** | No hay ni gastos ni ingresos (RF-040) | Bienvenida: icono de 40 px en `melocoton-suave`, título, mensaje y el botón de alta con sus dos opciones. Búsqueda, filtros y chips deshabilitados, no ocultos (RF-041) |
 | **Sin movimientos, en «Análisis»** | El mismo caso, en «Análisis de movimientos» (RF-041, AJ-17) | Como el anterior, con el icono de gráfico circular, su propio título y mensaje (§11.3) y sin botón de alta. Selectores deshabilitados, no ocultos (§8.6) |
 | **Sin coincidencias** | La búsqueda o los filtros no devuelven nada (RF-059, RF-045) | Mensaje breve y botón de texto «Restablecer filtros». Sin ilustración |
+| **Nada que exportar** | El periodo, la búsqueda y los filtros elegidos no dejan ningún movimiento (RF-232) | Notificación (§8.20) con el texto de §11.4. La ventana de exportar sigue abierta para cambiar el periodo |
 
 ### 8.19 Hoja de filtros
 
@@ -1133,6 +1157,121 @@ categoría (§8.14):
 
 ---
 
+### 8.25 Filtro de periodo
+
+De «Análisis de movimientos» (RF-219 a RF-222). Opción A, elegida por la
+responsable el 2026-12-06 sobre una maqueta en móvil.
+
+**Botón:**
+
+- Píldora de 44 px de alto con borde 1 px `borde`, fondo `tarjeta`, relleno
+  horizontal 14 px e icono de deslizadores de 18 px en `tinta` a la izquierda,
+  separado 8 px.
+- Texto en `label-md` y `tinta`: la temporalidad y el periodo, con el formato
+  de §11.4 («Mensual · ene – jun 2026»). Es lo que cumple RF-221: no hay otro
+  sitio que diga el periodo.
+- En móvil puede ocupar el ancho entero si el texto no cabe; nunca se recorta.
+- `aria-label` con el periodo completo y la acción (§11.4), y
+  `aria-haspopup="dialog"`.
+- Deshabilitado sin ningún movimiento (§8.6, RF-041).
+
+**Panel:** con la forma de la hoja de filtros (§8.19): hoja desde abajo en
+móvil y diálogo centrado de 480 px en escritorio, con el título «Periodo» y el
+botón de cerrar.
+
+- **Temporalidad:** etiqueta en `label-sm` y `texto-2` y los chips
+  «Trimestral», «Mensual» y «Diario» en `role="radiogroup"` (§8.11). Cambiar
+  de chip pone en «Desde» y «Hasta» el periodo por defecto de esa temporalidad
+  (RF-222).
+- **Desde** y **Hasta**, en dos columnas con 12 px entre ellas:
+  - En trimestral y mensual, desplegables propios (§8.13) con los trimestres
+    («T3 2025») o los meses («Enero 2026»), del más reciente al más antiguo.
+  - En diario, el calendario propio (§8.13).
+  - Solo se ofrecen los periodos que permite RN-031: ninguno futuro ni
+    anterior al primero que se puede ver.
+- **Ayuda** debajo, en `body-sm` y `texto-2`: cuántos periodos se han elegido
+  y el máximo (§11.4). Si se pasa del máximo, o «Hasta» queda antes que
+  «Desde», el texto de error de §11.4 en `destructivo`, como un error de campo
+  (§8.12), y «Aplicar» no hace nada más que llevar el foco al error (RF-220).
+- **Pie:** «Restablecer» como botón de texto a la izquierda y «Aplicar» como
+  botón primario a la derecha. En móvil, «Aplicar» ocupa el ancho que sobra.
+- Los gráficos solo cambian al pulsar «Aplicar» (RF-219). Cerrar el panel de
+  cualquier forma, también tocando el velo, descarta lo elegido sin preguntar,
+  como en la hoja de filtros: no hay datos que perder.
+
+### 8.26 Tablón de detalle
+
+Desglose de «Análisis por grupo» en sus tres niveles (RF-223 a RF-225). Es una
+ventana (§8.9) de 760 px en escritorio y hoja en móvil, con el título «Detalle
+por grupo».
+
+**Cabecera del cuerpo:**
+
+- En una línea, la flecha y la palabra del tipo con su color (§3.2) y el
+  periodo, en `body-sm` y `texto-2` («↗ Gastos · ene – jun 2026»).
+- El total del tipo en el periodo en `numeric-lg` y `tinta`: a la derecha de
+  esa línea en escritorio, y debajo en móvil, a 2 px.
+- 12 px entre esto y la lista.
+
+**Lista:**
+
+- Un solo bloque con radio `rounded-lg` y borde `divisor`; filas separadas por
+  divisores de 1 px. Sin colores de grupo (§3.2).
+- **Fila:** alto mínimo 48 px y relleno 6 × 14 px.
+  - **Nombre**, recortado en una línea, con sangría de 24 px por nivel en
+    escritorio y de 14 px en móvil. El Grupo en `body-md` peso 600; Categoría
+    y Subcategoría, peso 400. Las filas de Subcategoría, con fondo `lienzo`.
+  - **Escritorio:** importe en `numeric-md` y `tinta` en una columna de 120 px,
+    y porcentaje en `body-sm` y `texto-2` en otra de 64 px, las dos alineadas a
+    la derecha.
+  - **Móvil:** el importe a la derecha y el porcentaje debajo, en `caption` y
+    `texto-2`, para que quepan los nombres largos.
+  - Porcentajes sin decimales y «<1 %» por debajo del 1 %, como en §8.6.
+- **Desplegar y plegar:** a la izquierda del nombre, un chevron de 16 px en
+  `texto-2`: `caret-right` plegado y `caret-down` desplegado. Una fila que se
+  puede desplegar es entera un `<button>` con `aria-expanded`; las demás
+  reservan el hueco del chevron, sin icono, para que los nombres se alineen.
+  Se abre con todo plegado.
+- **«Sin categoría» y «Sin subcategoría»** (RN-032): las últimas de su nivel,
+  con el nombre en `texto-2`.
+- La lista es una lista anidada (`<ul>` dentro de cada elemento desplegado),
+  para que el lector de pantalla diga el nivel y cuántos hay.
+
+**Pie:** botón secundario «Exportar a Excel» con el icono de descarga (§8.8), a
+la derecha en escritorio y a todo el ancho en móvil. Descarga directamente, con
+el tipo y el periodo del tablón (RF-229). Mientras se prepara, «Exportando…» y
+bloqueado.
+
+**Estados:** mientras carga, un rectángulo en `lienzo` en lugar de la lista,
+sin animación; si falla, el texto de error de §11.4 con «Reintentar».
+
+**Dirección:** lleva el tipo, la temporalidad y el periodo (RF-225). Es la única
+excepción a que los selectores de «Análisis» no vayan en la dirección (§10.5).
+
+### 8.27 Exportar movimientos
+
+Ventana para exportar la lista (RF-226, RF-227), con la forma de la hoja de
+filtros (§8.19): hoja desde abajo en móvil y diálogo centrado de 480 px en
+escritorio, con el título «Exportar movimientos» y el botón de cerrar. Se cierra
+también tocando el velo: no hay datos que perder.
+
+- **Desde** y **Hasta**, en dos columnas con 12 px entre ellas, con el
+  calendario propio (§8.13). Se abren con la fecha del movimiento más antiguo y
+  hoy. «Hasta» no admite días futuros, y si queda antes que «Desde», el error de
+  §11.4 bajo el campo (§8.12).
+- **Filtros que se aplican:** un bloque en `melocoton-suave` con radio
+  `rounded-md` y relleno 12 px. Título en `label-sm` peso 600 y debajo una línea
+  en `body-sm` por cada uno: tipo, grupo, categoría, subcategoría y búsqueda,
+  solo los que estén activos. El filtro de fechas de la lista no aparece,
+  porque lo sustituye el periodo. Sin filtros activos, el texto de §11.4 en
+  lugar de la lista.
+- **Pie:** botón primario «Descargar Excel» con el icono de descarga, a todo el
+  ancho en móvil y a la derecha en escritorio. Mientras se prepara,
+  «Preparando…» y bloqueado (RF-232). Al terminar, la ventana se cierra.
+- **Errores:** si no hay nada que exportar o la exportación falla, la
+  notificación de §11.4 (§8.20), y la ventana sigue abierta.
+- Deshabilitado, con la búsqueda y los filtros, sin ningún movimiento (RF-041).
+
 ## 9. Pantallas
 
 ### 9.1 Pantalla principal
@@ -1155,8 +1294,8 @@ El fondo de la pantalla es `fondo-escritorio` (AJ-15), y las tarjetas en
 
 - **Izquierda (algo más ancha, 1,15 : 1):** tarjeta de la lista, que se
   desplaza por dentro (RF-191), con los botones flotantes.
-- **Derecha:** tarjeta «Análisis de movimientos» con sus selectores y un solo
-  gráfico (§8.6).
+- **Derecha:** tarjeta «Análisis de movimientos» con sus selectores, el botón
+  de periodo y un solo gráfico (§8.6).
 
 ### 9.2 Alta, detalle y edición de un movimiento
 
@@ -1355,7 +1494,7 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 | Regla | Por qué no |
 |---|---|
 | Títulos y botones en estilo de título inglés | En castellano solo va mayúscula al principio (§2.3) |
-| Reflejar filtros y pestañas en la dirección | La búsqueda, los filtros, la pestaña Movimientos o Análisis y los selectores de «Análisis» no se guardan en la dirección por decisión de producto (RF-066, RF-190, RF-189) |
+| Reflejar filtros y pestañas en la dirección | La búsqueda, los filtros, la pestaña Movimientos o Análisis y los selectores de «Análisis» no se guardan en la dirección por decisión de producto (RF-066, RF-190, RF-189, RF-222). La única excepción es el tablón de detalle, que lleva su tipo y su periodo (RF-225) |
 | Aviso del navegador al salir con cambios (`beforeunload`) | Fuera de alcance: solo se confirma dentro de la aplicación (RF-196) |
 | Virtualizar listas largas | La lista carga bloques de 20 (RF-052) y el volumen por persona es bajo (S-03) |
 | Marcadores de campo terminados en `…` | Los marcadores de este proyecto son ejemplos o instrucciones («tu@correo.com», «Selecciona un grupo») |
@@ -1473,7 +1612,7 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Etiqueta del selector de gráfico (solo lector) | Gráfico |
 | Nombre del gráfico al recibir el foco (solo lector) | Gráfico. Los datos están en la tabla siguiente. |
 | Opciones del gráfico | Balance de movimientos · Análisis por grupo |
-| Chips de temporalidad | Trimestral · Mensual · Diario |
+| Chips de temporalidad (en el filtro de periodo desde la V6, §8.25) | Trimestral · Mensual · Diario |
 | `aria-label` del grupo de temporalidad | Temporalidad |
 | Leyenda del balance | ↙ Ingresos · ↗ Gastos |
 | Chips de tipo del reparto | ↗ Gastos · ↙ Ingresos |
@@ -1487,7 +1626,7 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 | Botón junto a un error de carga | Reintentar |
 | Porcentaje muy pequeño | <1 % |
 | `caption` de la tabla oculta, balance | Ingresos y gastos por trimestre · por mes · por día, según la temporalidad |
-| `caption` de la tabla oculta, reparto | Gastos por grupo · Ingresos por grupo, y el periodo: «de los últimos 6 trimestres», «de los últimos 12 meses», «de los últimos 30 días» |
+| `caption` de la tabla oculta, reparto | Gastos por grupo · Ingresos por grupo, y el periodo como en §11.4 («de enero a junio de 2026»). Sustituye en la V6 a «de los últimos 12 meses» |
 | Periodo en la etiqueta flotante | «T3 2026» · «Noviembre 2026» · «24 nov 2026» |
 
 *Indicadores (§8.2, §8.3):*
@@ -1536,6 +1675,71 @@ Botones de quitar: `aria-label` «Quitar categoría» o «Quitar subcategoría»
 Los días de la semana van en minúscula y en plural («los lunes», «los
 jueves»). Los nombres de mes en la etiqueta flotante, con mayúscula inicial y
 completos; en el eje, abreviados y en minúscula (§8.6).
+
+### 11.4 Nuevos en la V6
+
+*Filtro de periodo (§8.25):*
+
+| Sitio | Texto |
+|---|---|
+| Botón, mismo año | «Mensual · ene – jun 2026» · «Trimestral · T1 – T4 2026» · «Diario · 5 – 30 nov 2026» |
+| Botón, años distintos | «Mensual · nov 2025 – abr 2026» · «Trimestral · T3 2025 – T4 2026» · «Diario · 5 nov – 4 dic 2026» |
+| Botón, un solo periodo | «Mensual · jun 2026» · «Trimestral · T2 2026» · «Diario · 24 nov 2026» |
+| `aria-label` del botón | Periodo: {temporalidad en minúscula}, {periodo completo}. Cambiar periodo |
+| Periodo completo (lector y `caption`) | «de enero a junio de 2026» · «del tercer trimestre de 2025 al cuarto de 2026» · «del 5 de noviembre al 4 de diciembre de 2026» · «de junio de 2026» |
+| Título del panel | Periodo |
+| Etiquetas | Temporalidad · Desde · Hasta |
+| Opciones, trimestral y mensual | «T3 2025» · «Enero 2026» |
+| Ayuda | {n} trimestres. Puedes ver hasta 8. · {n} meses. Puedes ver hasta 12. · {n} días. Puedes ver hasta 31. (en singular con uno: «1 mes») |
+| Error, demasiado largo | Puedes ver hasta 8 trimestres. · Puedes ver hasta 12 meses. · Puedes ver hasta 31 días. |
+| Error, orden | «Hasta» no puede ser anterior a «Desde». |
+| Botones | Restablecer · Aplicar |
+
+*Tablón de detalle (§8.6, §8.26):*
+
+| Sitio | Texto |
+|---|---|
+| Botón en «Análisis por grupo» | Ver detalle |
+| Título de la ventana | Detalle por grupo |
+| Línea de tipo y periodo | «↗ Gastos · ene – jun 2026» · «↙ Ingresos · ene – jun 2026», con el periodo como en el botón |
+| `aria-label` del total | Total: {importe} |
+| Líneas sin desglose | Sin categoría · Sin subcategoría |
+| `aria-label` de una fila desplegable | {nombre}, {importe}, {porcentaje} (el estado lo dice `aria-expanded`) |
+| Botón del pie | Exportar a Excel · mientras se prepara, Exportando… |
+| Error al cargar, con «Reintentar» | No se ha podido cargar el detalle. |
+
+*Exportar movimientos (§8.5, §8.27):*
+
+| Sitio | Texto |
+|---|---|
+| `aria-label` del botón de la lista | Exportar movimientos |
+| Título de la ventana | Exportar movimientos |
+| Etiquetas | Desde · Hasta |
+| Error, orden | La fecha «Hasta» no puede ser anterior a «Desde». |
+| Título del bloque de filtros | Se aplican los filtros de la lista |
+| Líneas del bloque | Tipo: Gastos · Grupo: {nombre} · Categoría: {nombre} · Subcategoría: {nombre} · Búsqueda: «{texto}» |
+| Sin filtros activos | Se exportarán todos los movimientos del periodo. |
+| Botón del pie | Descargar Excel · mientras se prepara, Preparando… |
+
+*Notificaciones (§8.20):*
+
+| Sitio | Texto |
+|---|---|
+| Nada que exportar desde la lista | No hay movimientos que exportar en este periodo. |
+| Error al exportar | No se ha podido exportar. Inténtalo de nuevo. |
+
+*Ficheros Excel (RF-228 a RF-230):*
+
+| Sitio | Texto |
+|---|---|
+| Nombre, lista | `movimientos_{desde}_{hasta}.xlsx`, con fechas `AAAA-MM-DD` |
+| Nombre, tablón | `detalle-gastos_{desde}_{hasta}.xlsx` o `detalle-ingresos_…`, con el primer día del primer periodo y el último del último |
+| Hoja | Movimientos · Detalle |
+| Cabeceras, lista | Fecha · Tipo · Descripción · Grupo · Categoría · Subcategoría · Importe · Moneda |
+| Cabeceras, tablón | Grupo · Categoría · Subcategoría · Importe · Porcentaje |
+| Valores de tipo | Gasto · Ingreso |
+| Formatos | Fecha `dd/mm/aaaa`; importe con dos decimales y separador de miles; porcentaje con dos decimales y « %» como formato de la celda, sin dividir el valor |
+| Filas sin desglose del tablón | Las celdas del nivel que no se usa, vacías: no se escribe «Sin categoría» |
 
 ---
 
@@ -1608,12 +1812,13 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Volver | `arrow-left` |
 | Volver arriba | `arrow-up` |
 | Buscar | `magnifying-glass` |
-| Filtros | `sliders-horizontal` |
+| Filtros; filtro de periodo (V6) | `sliders-horizontal` |
 | Editar | `pencil-simple` |
 | Eliminar | `trash` |
 | Más acciones | `dots-three-vertical` |
 | Desplegar, abrir selector | `caret-down` |
-| Ir a | `caret-right` |
+| Ir a; fila plegada del tablón (V6) | `caret-right` |
+| Exportar, descargar (V6) | `download-simple` |
 | Opción elegida | `check` |
 | Fecha | `calendar` |
 | Cambiar contraseña | `key` |
@@ -1646,7 +1851,10 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 |---|---|---|
 | Indicadores | Cifras y balance enfrentados; mes en líneas | En fila, con divisores verticales; ranking a la derecha del año, sobre «Análisis» (§8.2) |
 | Movimientos y análisis | Uno u otro, con el selector | Los dos a la vez |
-| Cabecera de «Análisis» | Desplegable de gráfico a todo el ancho y chips debajo | Desplegable y chips en una fila |
+| Cabecera de «Análisis» | Desplegable de gráfico a todo el ancho y botón de periodo debajo | Desplegable y botón de periodo en una fila |
+| «Ver detalle» | Debajo de la leyenda, a todo el ancho | En la fila de los chips de tipo, a la derecha |
+| Filtro de periodo y exportar movimientos | Hoja desde abajo | Diálogo centrado de 480 px |
+| Tablón de detalle | Hoja; porcentaje debajo del importe | Ventana de 760 px; importe y porcentaje en columnas |
 | «Análisis por grupo» | Leyenda debajo del gráfico, con importes | Leyenda al lado del gráfico, sin importes (AJ-24) |
 | Mis recurrentes | Secciones apiladas; formulario en una columna | Gastos e Ingresos en dos columnas; formulario en dos columnas |
 | Botones flotantes | Fijos a la pantalla | Dentro de la tarjeta de la lista |
