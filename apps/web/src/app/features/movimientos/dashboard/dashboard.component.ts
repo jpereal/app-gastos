@@ -742,9 +742,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const conTablon = (this.router.url || '')
+      .split('?')[0]
+      .includes('/analisis/detalle');
     void this.movimientosStore.cargarResumen();
     void this.movimientosStore.cargarPrimerBloque();
-    void this.analisisStore.cargarTodo();
+    void this.analisisStore.cargarTodo(undefined, conTablon);
   }
 
   ngOnDestroy(): void {

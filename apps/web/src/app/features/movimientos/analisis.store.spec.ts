@@ -208,7 +208,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
 
   describe('Carga de datos con ventanas de T290 (RF-201, RF-202, RF-192)', () => {
     it('cargarBalance() realiza GET a /analisis/balance con la ventana mensual', async () => {
-      const promesa = store.cargarBalance('mensual', '2026-11-24');
+      const promesa = store.cargarBalance('mensual', undefined, '2026-11-24');
       expect(store.cargandoBalance()).toBe(true);
 
       const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance');
@@ -227,7 +227,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
     });
 
     it('cargarReparto() realiza GET a /analisis/grupos con principales=6', async () => {
-      const promesa = store.cargarReparto('mensual', 'gasto', '2026-11-24');
+      const promesa = store.cargarReparto('mensual', 'gasto', undefined, '2026-11-24');
       expect(store.cargandoReparto()).toBe(true);
 
       const req = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/analisis/grupos');
@@ -259,6 +259,10 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       );
       expect(reqsGruposInicial).toHaveLength(2);
       reqsGruposInicial.forEach((r) => r.flush(REPARTO_MOCK_1));
+      const reqAntiguaInicial = httpMock.expectOne(
+        'http://localhost:3000/api/movimientos/fecha-mas-antigua',
+      );
+      reqAntiguaInicial.flush({ fecha: '2025-01-10' });
       await promesaInicial;
 
       const promesaRecarga = store.recargar('2026-11-24');
@@ -274,6 +278,10 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       );
       expect(reqsGruposRecarga).toHaveLength(2);
       reqsGruposRecarga.forEach((r) => r.flush(REPARTO_MOCK_1));
+      const reqAntiguaRecarga = httpMock.expectOne(
+        'http://localhost:3000/api/movimientos/fecha-mas-antigua',
+      );
+      reqAntiguaRecarga.flush({ fecha: '2025-01-10' });
       await promesaRecarga;
     });
 
@@ -298,7 +306,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
     });
 
     it('gestiona errores en las consultas individuales', async () => {
-      const p1 = store.cargarBalance('mensual', '2026-11-24');
+      const p1 = store.cargarBalance('mensual', undefined, '2026-11-24');
       const req1 = httpMock.expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance');
       req1.error(new ProgressEvent('Network error'));
       await p1;
@@ -318,7 +326,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
   describe('Control de concurrencia y descarte de respuestas obsoletas (EM-031)', () => {
     it('descarta la respuesta de una consulta de balance si llega después de otra más reciente', async () => {
       // 1. Iniciar consulta lenta A (mensual)
-      const promesaA = store.cargarBalance('mensual', '2026-11-24');
+      const promesaA = store.cargarBalance('mensual', undefined, '2026-11-24');
       const reqA = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/analisis/balance' &&
@@ -326,7 +334,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       );
 
       // 2. Iniciar consulta rápida B (trimestral)
-      const promesaB = store.cargarBalance('trimestral', '2026-11-24');
+      const promesaB = store.cargarBalance('trimestral', undefined, '2026-11-24');
       const reqB = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/analisis/balance' &&
@@ -348,7 +356,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
 
     it('descarta la respuesta de una consulta de reparto si llega después de otra más reciente', async () => {
       // 1. Iniciar consulta lenta A (gasto)
-      const promesaA = store.cargarReparto('mensual', 'gasto', '2026-11-24');
+      const promesaA = store.cargarReparto('mensual', 'gasto', undefined, '2026-11-24');
       const reqA = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/analisis/grupos' &&
@@ -356,7 +364,7 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       );
 
       // 2. Iniciar consulta rápida B (ingreso)
-      const promesaB = store.cargarReparto('mensual', 'ingreso', '2026-11-24');
+      const promesaB = store.cargarReparto('mensual', 'ingreso', undefined, '2026-11-24');
       const reqB = httpMock.expectOne(
         (r) =>
           r.url === 'http://localhost:3000/api/analisis/grupos' &&
@@ -479,6 +487,102 @@ describe('AnalisisStore (T293, RF-033, RF-189)', () => {
       reqReparto.flush(REPARTO_INGRESOS_MOCK);
 
       await promesa;
+    });
+
+    it('setPeriodo() guarda temporalidad y periodo y recarga balance y reparto con ese periodo (T321)', async () => {
+      const promesa = store.setPeriodo('mensual', '2026-01', '2026-06', '2026-12-06');
+      expect(store.temporalidad()).toBe('mensual');
+      expect(store.periodo()).toEqual({ desde: '2026-01', hasta: '2026-06' });
+
+      const reqBalance = httpMock.expectOne(
+        (r) => r.url === 'http://localhost:3000/api/analisis/balance',
+      );
+      expect(reqBalance.request.params.get('desde')).toBe('2026-01-01');
+      expect(reqBalance.request.params.get('hasta')).toBe('2026-06-30');
+      reqBalance.flush(BALANCE_MOCK_1);
+
+      const reqReparto = httpMock.expectOne(
+        (r) => r.url === 'http://localhost:3000/api/analisis/grupos',
+      );
+      expect(reqReparto.request.params.get('desde')).toBe('2026-01-01');
+      expect(reqReparto.request.params.get('hasta')).toBe('2026-06-30');
+      reqReparto.flush(REPARTO_MOCK_1);
+
+      await promesa;
+    });
+
+    it('aplicarEstadoTablon() aplica tipo, temporalidad y periodo del tablón y los conserva en cargarTodo con tablón (T321)', async () => {
+      const pTablon = store.aplicarEstadoTablon(
+        {
+          tipo: 'ingreso',
+          temporalidad: 'trimestral',
+          desde: '2025-T3',
+          hasta: '2026-T2',
+        },
+        '2026-12-06',
+      );
+      expect(store.tipo()).toBe('ingreso');
+      expect(store.temporalidad()).toBe('trimestral');
+      expect(store.periodo()).toEqual({ desde: '2025-T3', hasta: '2026-T2' });
+
+      httpMock
+        .expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance')
+        .flush(BALANCE_TRIMESTRAL_MOCK);
+      httpMock
+        .expectOne((r) => r.url === 'http://localhost:3000/api/analisis/grupos')
+        .flush(REPARTO_INGRESOS_MOCK);
+      await pTablon;
+
+      // Al entrar en pantalla principal con tablón abierto, conserva estado
+      const pConTablon = store.cargarTodo('2026-12-06', true);
+      expect(store.tipo()).toBe('ingreso');
+      expect(store.temporalidad()).toBe('trimestral');
+      expect(store.periodo()).toEqual({ desde: '2025-T3', hasta: '2026-T2' });
+      httpMock
+        .expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance')
+        .flush(BALANCE_TRIMESTRAL_MOCK);
+      httpMock
+        .match((r) => r.url === 'http://localhost:3000/api/analisis/grupos')
+        .forEach((r) => r.flush(REPARTO_INGRESOS_MOCK));
+      httpMock
+        .expectOne('http://localhost:3000/api/movimientos/fecha-mas-antigua')
+        .flush({ fecha: '2025-07-01' });
+      await pConTablon;
+
+      // Al entrar sin tablón, vuelve a mensual y su periodo por defecto
+      const pSinTablon = store.cargarTodo('2026-12-06', false);
+      expect(store.tipo()).toBe('gasto');
+      expect(store.temporalidad()).toBe('mensual');
+      expect(store.periodo()).toEqual({ desde: '2026-01', hasta: '2026-12' });
+      httpMock
+        .expectOne((r) => r.url === 'http://localhost:3000/api/analisis/balance')
+        .flush(BALANCE_MOCK_1);
+      httpMock
+        .match((r) => r.url === 'http://localhost:3000/api/analisis/grupos')
+        .forEach((r) => r.flush(REPARTO_MOCK_1));
+      httpMock
+        .expectOne('http://localhost:3000/api/movimientos/fecha-mas-antigua')
+        .flush({ fecha: '2025-07-01' });
+      await pSinTablon;
+    });
+
+    it('cargarFechaMasAntigua() actualiza la señal y descarta respuestas viejas (EM-031)', async () => {
+      const p1 = store.cargarFechaMasAntigua();
+      const r1 = httpMock.expectOne(
+        'http://localhost:3000/api/movimientos/fecha-mas-antigua',
+      );
+      const p2 = store.cargarFechaMasAntigua();
+      const r2 = httpMock.expectOne(
+        'http://localhost:3000/api/movimientos/fecha-mas-antigua',
+      );
+
+      r2.flush({ fecha: '2025-05-01' });
+      await p2;
+      expect(store.fechaMasAntigua()).toBe('2025-05-01');
+
+      r1.flush({ fecha: '2020-01-01' });
+      await p1;
+      expect(store.fechaMasAntigua()).toBe('2025-05-01');
     });
   });
 

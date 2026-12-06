@@ -12,6 +12,7 @@ import { firstValueFrom, Subscription } from 'rxjs';
 
 import type {
   BalancePorPeriodo,
+  FechaMasAntigua,
   GrupoReparto,
   RepartoPorGrupo,
   TipoMovimiento,
@@ -20,14 +21,17 @@ import type {
 import { API_BASE_URL, AuthService } from '../../core/auth/auth.service';
 import { isoAFechaLocal, obtenerAnio, obtenerFechaHoy } from '../../shared/fechas';
 import {
-  calcularVentanaAnalisis,
+  calcularVentanaParaPeriodo,
+  type EstadoTablonParametros,
+  obtenerPeriodoPorDefecto,
+  type RangoPeriodo,
   type Temporalidad,
 } from '../../shared/ventanas-analisis';
 import { MovimientosStore } from './movimientos.store';
 
 /**
- * Almacén de estado para análisis de movimientos y ranking de grupos (T293, RF-033, RF-189, RF-192, RF-201 a RF-205).
- * Utiliza ventanas temporales calculadas en frontend según RN-026 y descarta respuestas viejas mediante contador de generación (EM-031).
+ * Almacén de estado para análisis de movimientos y ranking de grupos (T293, T321, RF-033, RF-189, RF-192, RF-201 a RF-205, RF-219, RF-222).
+ * Utiliza ventanas temporales calculadas en frontend según RN-026 y RN-031, y descarta respuestas viejas mediante contador de generación (EM-031).
  * Se recarga automáticamente ante cualquier modificación en MovimientosStore (RF-033).
  */
 @Injectable({ providedIn: 'root' })
@@ -52,14 +56,21 @@ export class AnalisisStore implements OnDestroy {
   private readonly cargandoRankingInterno = signal<boolean>(false);
   private readonly errorRankingInterno = signal<string | null>(null);
 
-  // Selectores de análisis activos (RF-189, RF-202)
+  // Fecha más antigua de los movimientos de la persona (RF-226, RN-031)
+  private readonly fechaMasAntiguaInterna = signal<string | null>(null);
+
+  // Selectores de análisis activos (RF-189, RF-202, RF-219)
   private readonly temporalidadInterno = signal<Temporalidad>('mensual');
+  private readonly periodoInterno = signal<RangoPeriodo>(
+    obtenerPeriodoPorDefecto('mensual'),
+  );
   private readonly tipoInterno = signal<TipoMovimiento>('gasto');
 
   // Contadores de generación para descarte de respuestas obsoletas (EM-031)
   private generacionBalance = 0;
   private generacionReparto = 0;
   private generacionRanking = 0;
+  private generacionFechaMasAntigua = 0;
 
   // Signals públicos de solo lectura (CONVENTIONS.md §7)
   readonly balance = this.balanceInterno.asReadonly();
@@ -74,7 +85,9 @@ export class AnalisisStore implements OnDestroy {
   readonly cargandoRanking = this.cargandoRankingInterno.asReadonly();
   readonly errorRanking = this.errorRankingInterno.asReadonly();
 
+  readonly fechaMasAntigua = this.fechaMasAntiguaInterna.asReadonly();
   readonly temporalidad = this.temporalidadInterno.asReadonly();
+  readonly periodo = this.periodoInterno.asReadonly();
   readonly tipo = this.tipoInterno.asReadonly();
 
   // Lista de grupos para el ranking (RF-192)
@@ -122,36 +135,111 @@ export class AnalisisStore implements OnDestroy {
   }
 
   /**
-   * Cambia la temporalidad activa y recarga balance y reparto (RF-189).
+   * Cambia la temporalidad activa al periodo por defecto de esa temporalidad y recarga balance y reparto (RF-189, RF-222).
    */
-  async setTemporalidad(temporalidad: Temporalidad, diaDispositivo?: string): Promise<void> {
+  async setTemporalidad(
+    temporalidad: Temporalidad,
+    diaDispositivo: string = obtenerFechaHoy(),
+  ): Promise<void> {
+    const periodo = obtenerPeriodoPorDefecto(temporalidad, diaDispositivo);
     this.temporalidadInterno.set(temporalidad);
+    this.periodoInterno.set(periodo);
     await Promise.all([
-      this.cargarBalance(temporalidad, diaDispositivo),
-      this.cargarReparto(temporalidad, this.tipoInterno(), diaDispositivo),
+      this.cargarBalance(temporalidad, periodo, diaDispositivo),
+      this.cargarReparto(temporalidad, this.tipoInterno(), periodo, diaDispositivo),
+    ]);
+  }
+
+  /**
+   * Aplica una temporalidad y un periodo elegido y recarga balance y reparto (RF-219).
+   */
+  async setPeriodo(
+    temporalidad: Temporalidad,
+    desde: string,
+    hasta: string,
+    diaDispositivo: string = obtenerFechaHoy(),
+  ): Promise<void> {
+    const periodo: RangoPeriodo = { desde, hasta };
+    this.temporalidadInterno.set(temporalidad);
+    this.periodoInterno.set(periodo);
+    await Promise.all([
+      this.cargarBalance(temporalidad, periodo, diaDispositivo),
+      this.cargarReparto(temporalidad, this.tipoInterno(), periodo, diaDispositivo),
+    ]);
+  }
+
+  /**
+   * Acepta un estado completo desde la dirección del tablón de detalle (RF-225, D-52).
+   */
+  async aplicarEstadoTablon(
+    estado: EstadoTablonParametros,
+    diaDispositivo: string = obtenerFechaHoy(),
+  ): Promise<void> {
+    const periodo: RangoPeriodo = { desde: estado.desde, hasta: estado.hasta };
+    this.tipoInterno.set(estado.tipo);
+    this.temporalidadInterno.set(estado.temporalidad);
+    this.periodoInterno.set(periodo);
+    await Promise.all([
+      this.cargarBalance(estado.temporalidad, periodo, diaDispositivo),
+      this.cargarReparto(estado.temporalidad, estado.tipo, periodo, diaDispositivo),
     ]);
   }
 
   /**
    * Cambia el tipo activo para el reparto por grupo y recarga el reparto (RF-202).
    */
-  async setTipo(tipo: TipoMovimiento, diaDispositivo?: string): Promise<void> {
+  async setTipo(
+    tipo: TipoMovimiento,
+    diaDispositivo: string = obtenerFechaHoy(),
+  ): Promise<void> {
     this.tipoInterno.set(tipo);
-    await this.cargarReparto(this.temporalidadInterno(), tipo, diaDispositivo);
+    await this.cargarReparto(
+      this.temporalidadInterno(),
+      tipo,
+      this.periodoInterno(),
+      diaDispositivo,
+    );
   }
 
   /**
-   * Carga el balance de movimientos para la temporalidad especificada (RF-201).
+   * Carga la fecha del movimiento más antiguo de la persona (RF-226, RN-031).
+   */
+  async cargarFechaMasAntigua(): Promise<void> {
+    const generacion = ++this.generacionFechaMasAntigua;
+
+    try {
+      const respuesta = await firstValueFrom(
+        this.http.get<FechaMasAntigua>(
+          `${this.apiBaseUrl}/movimientos/fecha-mas-antigua`,
+        ),
+      );
+      if (generacion !== this.generacionFechaMasAntigua) return;
+      this.fechaMasAntiguaInterna.set(respuesta.fecha);
+    } catch {
+      if (generacion !== this.generacionFechaMasAntigua) return;
+    }
+  }
+
+  /**
+   * Carga el balance de movimientos para la temporalidad y periodo especificados (RF-201, RF-219).
    */
   async cargarBalance(
     temporalidad: Temporalidad = this.temporalidadInterno(),
+    periodo?: RangoPeriodo,
     diaDispositivo: string = obtenerFechaHoy(),
   ): Promise<void> {
     const generacion = ++this.generacionBalance;
     this.cargandoBalanceInterno.set(true);
     this.errorBalanceInterno.set(null);
 
-    const ventana = calcularVentanaAnalisis(temporalidad, diaDispositivo);
+    const rango =
+      periodo ?? obtenerPeriodoPorDefecto(temporalidad, diaDispositivo);
+    const ventana = calcularVentanaParaPeriodo(
+      temporalidad,
+      rango.desde,
+      rango.hasta,
+      diaDispositivo,
+    );
     const params = new HttpParams()
       .set('desde', ventana.desde)
       .set('hasta', ventana.hasta)
@@ -159,14 +247,18 @@ export class AnalisisStore implements OnDestroy {
 
     try {
       const respuesta = await firstValueFrom(
-        this.http.get<BalancePorPeriodo>(`${this.apiBaseUrl}/analisis/balance`, { params }),
+        this.http.get<BalancePorPeriodo>(`${this.apiBaseUrl}/analisis/balance`, {
+          params,
+        }),
       );
 
       if (generacion !== this.generacionBalance) return;
       this.balanceInterno.set(respuesta);
     } catch {
       if (generacion !== this.generacionBalance) return;
-      this.errorBalanceInterno.set('No se ha podido cargar el balance de movimientos.');
+      this.errorBalanceInterno.set(
+        'No se ha podido cargar el balance de movimientos.',
+      );
     } finally {
       if (generacion === this.generacionBalance) {
         this.cargandoBalanceInterno.set(false);
@@ -175,18 +267,26 @@ export class AnalisisStore implements OnDestroy {
   }
 
   /**
-   * Carga el reparto por grupo para la temporalidad y tipo especificados (RF-202, RF-203).
+   * Carga el reparto por grupo para la temporalidad, tipo y periodo especificados (RF-202, RF-203, RF-219).
    */
   async cargarReparto(
     temporalidad: Temporalidad = this.temporalidadInterno(),
     tipo: TipoMovimiento = this.tipoInterno(),
+    periodo?: RangoPeriodo,
     diaDispositivo: string = obtenerFechaHoy(),
   ): Promise<void> {
     const generacion = ++this.generacionReparto;
     this.cargandoRepartoInterno.set(true);
     this.errorRepartoInterno.set(null);
 
-    const ventana = calcularVentanaAnalisis(temporalidad, diaDispositivo);
+    const rango =
+      periodo ?? obtenerPeriodoPorDefecto(temporalidad, diaDispositivo);
+    const ventana = calcularVentanaParaPeriodo(
+      temporalidad,
+      rango.desde,
+      rango.hasta,
+      diaDispositivo,
+    );
     const params = new HttpParams()
       .set('tipo', tipo)
       .set('desde', ventana.desde)
@@ -195,14 +295,18 @@ export class AnalisisStore implements OnDestroy {
 
     try {
       const respuesta = await firstValueFrom(
-        this.http.get<RepartoPorGrupo>(`${this.apiBaseUrl}/analisis/grupos`, { params }),
+        this.http.get<RepartoPorGrupo>(`${this.apiBaseUrl}/analisis/grupos`, {
+          params,
+        }),
       );
 
       if (generacion !== this.generacionReparto) return;
       this.repartoInterno.set(respuesta);
     } catch {
       if (generacion !== this.generacionReparto) return;
-      this.errorRepartoInterno.set('No se ha podido cargar el análisis por grupo.');
+      this.errorRepartoInterno.set(
+        'No se ha podido cargar el análisis por grupo.',
+      );
     } finally {
       if (generacion === this.generacionReparto) {
         this.cargandoRepartoInterno.set(false);
@@ -235,14 +339,18 @@ export class AnalisisStore implements OnDestroy {
 
     try {
       const respuesta = await firstValueFrom(
-        this.http.get<RepartoPorGrupo>(`${this.apiBaseUrl}/analisis/grupos`, { params }),
+        this.http.get<RepartoPorGrupo>(`${this.apiBaseUrl}/analisis/grupos`, {
+          params,
+        }),
       );
 
       if (generacion !== this.generacionRanking) return;
       this.rankingInterno.set(respuesta);
     } catch {
       if (generacion !== this.generacionRanking) return;
-      this.errorRankingInterno.set('No se han podido cargar los grupos con más gasto.');
+      this.errorRankingInterno.set(
+        'No se han podido cargar los grupos con más gasto.',
+      );
     } finally {
       if (generacion === this.generacionRanking) {
         this.cargandoRankingInterno.set(false);
@@ -251,20 +359,39 @@ export class AnalisisStore implements OnDestroy {
   }
 
   /**
-   * Recarga todos los datos de análisis con los filtros y temporalidad vigentes (RF-033).
+   * Recarga todos los datos de análisis con el periodo vigente y actualiza la fecha más antigua (RF-033).
    */
   async recargar(diaDispositivo?: string): Promise<void> {
     await Promise.all([
-      this.cargarBalance(this.temporalidadInterno(), diaDispositivo),
-      this.cargarReparto(this.temporalidadInterno(), this.tipoInterno(), diaDispositivo),
+      this.cargarBalance(
+        this.temporalidadInterno(),
+        this.periodoInterno(),
+        diaDispositivo,
+      ),
+      this.cargarReparto(
+        this.temporalidadInterno(),
+        this.tipoInterno(),
+        this.periodoInterno(),
+        diaDispositivo,
+      ),
       this.cargarRanking(diaDispositivo),
+      this.cargarFechaMasAntigua(),
     ]);
   }
 
   /**
-   * Carga inicial completa de todos los análisis.
+   * Carga inicial al entrar en la pantalla principal.
+   * Si no hay tablón abierto, vuelve a mensual, su periodo por defecto y gastos (RF-189, RF-222).
    */
-  cargarTodo(diaDispositivo?: string): Promise<void> {
+  cargarTodo(
+    diaDispositivo: string = obtenerFechaHoy(),
+    conTablon = false,
+  ): Promise<void> {
+    if (!conTablon) {
+      this.temporalidadInterno.set('mensual');
+      this.periodoInterno.set(obtenerPeriodoPorDefecto('mensual', diaDispositivo));
+      this.tipoInterno.set('gasto');
+    }
     return this.recargar(diaDispositivo);
   }
 
@@ -275,6 +402,7 @@ export class AnalisisStore implements OnDestroy {
     ++this.generacionBalance;
     ++this.generacionReparto;
     ++this.generacionRanking;
+    ++this.generacionFechaMasAntigua;
 
     this.balanceInterno.set(null);
     this.cargandoBalanceInterno.set(false);
@@ -288,7 +416,9 @@ export class AnalisisStore implements OnDestroy {
     this.cargandoRankingInterno.set(false);
     this.errorRankingInterno.set(null);
 
+    this.fechaMasAntiguaInterna.set(null);
     this.temporalidadInterno.set('mensual');
+    this.periodoInterno.set(obtenerPeriodoPorDefecto('mensual'));
     this.tipoInterno.set('gasto');
   }
 }
