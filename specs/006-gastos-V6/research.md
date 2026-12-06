@@ -101,7 +101,11 @@ la celda.
   representa Excel sin perder céntimos.
 - **Porcentajes:** el número que da la base (`38.20`), con formato `0.00" %"`.
   Los formatos de porcentaje de Excel multiplican por cien, y dividir antes
-  sería un cálculo fuera de la base.
+  sería un cálculo fuera de la base. Para que la celda sea un número, la cadena
+  pasa a `number` en una sola función, `celdaPorcentaje`, igual que el
+  importe en `celdaImporte`. Un porcentaje no es un importe, así que no
+  necesita la excepción del Principio III; se limita igualmente a escribir la
+  celda (revisión F35, 2026-12-06).
 - **Fechas sin `Date`** (D-06, D-47). La fecha `YYYY-MM-DD` se convierte en el
   número de serie de Excel (días desde el 30-12-1899) con una función pura que
   trabaja con año, mes y día como enteros, y se escribe como `Number` con

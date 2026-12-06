@@ -98,6 +98,8 @@ dilo explícitamente como tal.
 - **`write-excel-file` 4.1.4** es una dependencia aprobada, con versión exacta
   (D-49, `plan.md` §1). Cualquier otra dependencia nueva sí es un hallazgo,
   también un lector de Excel para las pruebas: se leen con `node:zlib`.
+- **`celdaPorcentaje` convierte un porcentaje a número**, solo para escribir
+  la celda de un Excel (D-50). Un porcentaje no es un importe: no es un hallazgo.
 - **`celdaImporte` convierte un importe a número** para escribir la celda de
   un Excel. Es la excepción del Principio III (1.4.0) y no es un hallazgo. **Sí
   lo es** cualquier otra conversión de un importe en la API, o que el número
@@ -239,9 +241,10 @@ bloqueante. Después, busca las consultas sobre `d_categoria` y
       API (D-46). En la web, la única conversión a número permitida está dentro
       de `Grafico`, para la geometría, y ningún texto visible sale de ella (D-44)
 - [ ] **V6:** el desglose, lo directo y sus porcentajes salen de SQL; el servicio
-      solo anida (D-51). En la API, la única conversión a número es
-      `celdaImporte`, al escribir una celda de Excel (1.4.0), y el signo de los
-      gastos se pone antes, en SQL o sobre la cadena
+      solo anida (D-51). En la API, las únicas conversiones a número son
+      `celdaImporte`, para un importe (excepción de 1.4.0), y
+      `celdaPorcentaje`, para un porcentaje, las dos solo al escribir una celda
+      de Excel; el signo de los gastos se pone antes, en SQL o sobre la cadena
 - [ ] `formatearImporte` es una sola, en `common/importes.ts`, y no admite
       `number`
 - [ ] El importe de un recurrente pasa al movimiento generado como `Decimal`,
@@ -249,7 +252,8 @@ bloqueante. Después, busca las consultas sobre `d_categoria` y
 
 **Cómo verificarlo:** busca `Number(`, `parseFloat`, `+ ` y `- ` aplicados a
 campos de importe o de balance. Fuera de `shared/grafico/` en la web y de
-`celdaImporte` en la API, cualquier aparición es un hallazgo. Dentro, comprueba que el valor convertido solo va a la serie de
+`celdaImporte` y `celdaPorcentaje` en la API, cualquier aparición es un
+hallazgo. Dentro, comprueba que el valor convertido solo va a la serie de
 ECharts y no al `formatter`, la leyenda ni la tabla. Este fallo no produce
 ningún error: se descubre cuando un total no cuadra. CE-013, CE-016 y CE-017 lo
 vigilan.

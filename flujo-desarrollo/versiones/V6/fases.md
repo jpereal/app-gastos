@@ -14,7 +14,8 @@ de cada fase están en `version.fases` de `flujo-desarrollo/flujo.config.json`.
   reportar algo como «sin requisito», búscalo también en los `spec.md` de la
   V5, la V4, la V3 y la V2.
 - Busca `Number(`, `parseFloat` y aritmética sobre importes: fuera de
-  `apps/web/src/app/shared/grafico/` y de `celdaImporte` es un hallazgo.
+  `apps/web/src/app/shared/grafico/`, de `celdaImporte` y de `celdaPorcentaje`
+  es un hallazgo.
 - Busca `toISOString()` y `new Date(` aplicados a fechas de negocio, también en
   el módulo de exportación.
 - Busca cadenas de conexión de Neon (`neon.tech`) en el rango. Cualquiera es un

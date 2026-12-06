@@ -56,7 +56,7 @@ pruebas que leen los ficheros generados **no** añaden un lector de Excel: un
 
 | Módulo | Dónde | Qué hace | Decisión |
 |---|---|---|---|
-| `exportacion` (nuevo) | `apps/api/src/exportacion/` | Escritor de celdas (`celdaImporte`, `celdaFecha`, `celdaTexto`), número de serie de Excel con enteros, armado de los dos ficheros y respuesta con sus cabeceras | D-49, D-50 |
+| `exportacion` (nuevo) | `apps/api/src/exportacion/` | Escritor de celdas (`celdaImporte`, `celdaPorcentaje`, `celdaFecha`, `celdaTexto`), número de serie de Excel con enteros, armado de los dos ficheros y respuesta con sus cabeceras | D-49, D-50 |
 | `movimientos` | `apps/api/src/movimientos/` | `GET /movimientos/fecha-mas-antigua` y `GET /movimientos/exportacion`. La exportación reutiliza los filtros de `lista.repository.ts`, sin cursor ni límite. Las dos rutas van antes de `:codPublico` en el controlador, como `resumen` | RF-226 a RF-228, RN-031 |
 | `analisis` | `apps/api/src/analisis/` | `GET /analisis/desglose` y `GET /analisis/desglose/exportacion`, con la consulta de D-51 | D-51, RF-223, RF-224, RF-229, RN-032 |
 | Importes | `apps/api/src/common/importes.ts` (nuevo) | Una sola `formatearImporte`, sin `number`, que usan `analisis.repository.ts` y `resumen.repository.ts` | DP-130, Principio III |
@@ -253,7 +253,7 @@ Se rehace con evidencias al cerrar la V6, en la tarea de verificación.
 |---|---|
 | **I** · Aislamiento | Las cuatro rutas nuevas toman la persona del token y filtran por ella; las categorías ajenas no cuentan. Pruebas de dos personas |
 | **II** · Secretos | Sin variables nuevas. Las cadenas de Neon, fuera del repositorio y del `.env` (D-54) |
-| **III** · Importes | Desglose y porcentajes en SQL. Única conversión a número, en `celdaImporte` (excepción de 1.4.0), con CE-017. `formatearImporte` sin `number` |
+| **III** · Importes | Desglose y porcentajes en SQL. Única conversión de un importe a número, en `celdaImporte` (excepción de 1.4.0), con CE-017. El porcentaje, que no es un importe, pasa a número solo en `celdaPorcentaje`, también al escribir la celda. `formatearImporte` sin `number` |
 | **IV** · Errores | Las rutas nuevas usan la envoltura de siempre; un fallo al generar un fichero no da detalles |
 | **V** · Contrato compartido | Tipos nuevos en `packages/shared` según el contrato 6.0.0 |
 | **VI** · Mobile-first | Panel, tablón y exportar en las dos vistas, a 360, 1024 y 1280 px |
