@@ -33,6 +33,7 @@ import { ConfirmService } from '../../../core/ui/confirm.service';
 import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { CampoFechaComponent } from '../../../shared/campo-fecha/campo-fecha.component';
+import { ChipComponent } from '../../../shared/chip/chip.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { IconoComponent } from '../../../shared/iconos';
@@ -171,6 +172,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     ReactiveFormsModule,
     CategoriaSelectorComponent,
     CampoFechaComponent,
+    ChipComponent,
     IconoComponent,
     InterruptorComponent,
     VentanaPieDirective,
@@ -401,38 +403,24 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                         Periodicidad
                       </span>
                       <div class="flex gap-2" role="radiogroup" aria-label="Periodicidad">
-                        <button
-                          type="button"
-                          role="radio"
-                          [attr.aria-checked]="periodicidadRepetir() === 'mensual'"
-                          (click)="seleccionarPeriodicidadRepetir('mensual')"
-                          class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-                          [class.bg-tinta]="periodicidadRepetir() === 'mensual'"
-                          [class.text-sobre-tinta]="periodicidadRepetir() === 'mensual'"
-                          [class.bg-tarjeta]="periodicidadRepetir() !== 'mensual'"
-                          [class.text-tinta]="periodicidadRepetir() !== 'mensual'"
-                          [class.border]="periodicidadRepetir() !== 'mensual'"
-                          [class.border-borde]="periodicidadRepetir() !== 'mensual'"
+                        <app-chip
+                          class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+                          rol="radio"
+                          [seleccionado]="periodicidadRepetir() === 'mensual'"
+                          (pulsado)="seleccionarPeriodicidadRepetir('mensual')"
                           data-testid="chip-repetir-mensual"
                         >
                           Mensual
-                        </button>
-                        <button
-                          type="button"
-                          role="radio"
-                          [attr.aria-checked]="periodicidadRepetir() === 'semanal'"
-                          (click)="seleccionarPeriodicidadRepetir('semanal')"
-                          class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-                          [class.bg-tinta]="periodicidadRepetir() === 'semanal'"
-                          [class.text-sobre-tinta]="periodicidadRepetir() === 'semanal'"
-                          [class.bg-tarjeta]="periodicidadRepetir() !== 'semanal'"
-                          [class.text-tinta]="periodicidadRepetir() !== 'semanal'"
-                          [class.border]="periodicidadRepetir() !== 'semanal'"
-                          [class.border-borde]="periodicidadRepetir() !== 'semanal'"
+                        </app-chip>
+                        <app-chip
+                          class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+                          rol="radio"
+                          [seleccionado]="periodicidadRepetir() === 'semanal'"
+                          (pulsado)="seleccionarPeriodicidadRepetir('semanal')"
                           data-testid="chip-repetir-semanal"
                         >
                           Semanal
-                        </button>
+                        </app-chip>
                       </div>
                     </div>
 

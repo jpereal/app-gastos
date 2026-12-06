@@ -310,4 +310,54 @@ describe('RecurrenteFormularioComponent (T300)', () => {
     const errorDesc = el.querySelector('[data-testid="error-descripcion-recurrente"]');
     expect(errorDesc?.textContent?.trim()).toBe('La descripción no puede estar vacía.');
   });
+
+  it('usa app-chip con una parada de tabulador y navegación por flechas en tipo y periodicidad (T323, RF-231)', async () => {
+    configurarModulo();
+    const fixture = TestBed.createComponent(RecurrenteFormularioComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const comp = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
+
+    // Grupo Tipo
+    const btnGasto = el.querySelector(
+      '[data-testid="chip-tipo-gasto-recurrente"] button',
+    ) as HTMLButtonElement;
+    const btnIngreso = el.querySelector(
+      '[data-testid="chip-tipo-ingreso-recurrente"] button',
+    ) as HTMLButtonElement;
+    expect(btnGasto.getAttribute('role')).toBe('radio');
+    expect(btnGasto.getAttribute('tabindex')).toBe('0');
+    expect(btnIngreso.getAttribute('tabindex')).toBe('-1');
+
+    btnGasto.focus();
+    btnGasto.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(comp.tipoActual()).toBe('ingreso');
+    expect(btnGasto.getAttribute('tabindex')).toBe('-1');
+    expect(btnIngreso.getAttribute('tabindex')).toBe('0');
+
+    // Grupo Periodicidad
+    const btnMensual = el.querySelector(
+      '[data-testid="chip-periodicidad-mensual"] button',
+    ) as HTMLButtonElement;
+    const btnSemanal = el.querySelector(
+      '[data-testid="chip-periodicidad-semanal"] button',
+    ) as HTMLButtonElement;
+    expect(btnMensual.getAttribute('role')).toBe('radio');
+    expect(btnMensual.getAttribute('tabindex')).toBe('0');
+    expect(btnSemanal.getAttribute('tabindex')).toBe('-1');
+
+    btnMensual.focus();
+    btnMensual.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(comp.periodicidadActual()).toBe('semanal');
+    expect(btnMensual.getAttribute('tabindex')).toBe('-1');
+    expect(btnSemanal.getAttribute('tabindex')).toBe('0');
+  });
 });

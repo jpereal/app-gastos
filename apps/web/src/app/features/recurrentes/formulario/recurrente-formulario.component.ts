@@ -31,6 +31,7 @@ import { CatalogosService } from '../../../core/catalogos.service';
 import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { CampoFechaComponent } from '../../../shared/campo-fecha/campo-fecha.component';
+import { ChipComponent } from '../../../shared/chip/chip.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
@@ -67,6 +68,7 @@ interface EstadoFormularioRecurrente {
     ReactiveFormsModule,
     CategoriaSelectorComponent,
     CampoFechaComponent,
+    ChipComponent,
     MensajeComponent,
     VentanaPieDirective,
   ],

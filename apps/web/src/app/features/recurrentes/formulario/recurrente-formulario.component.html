@@ -90,48 +90,26 @@
               Tipo
             </span>
             <div class="flex gap-2" role="radiogroup" aria-label="Tipo de movimiento">
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="tipoActual() === 'gasto'"
-                (click)="seleccionarTipo('gasto')"
-                class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-                [class.bg-tinta]="tipoActual() === 'gasto'"
-                [class.text-sobre-tinta]="tipoActual() === 'gasto'"
-                [class.bg-tarjeta]="tipoActual() !== 'gasto'"
-                [class.text-tinta]="tipoActual() !== 'gasto'"
-                [class.border]="tipoActual() !== 'gasto'"
-                [class.border-borde]="tipoActual() !== 'gasto'"
+              <app-chip
+                class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+                rol="radio"
+                tipo="gasto"
+                [seleccionado]="tipoActual() === 'gasto'"
+                (pulsado)="seleccionarTipo('gasto')"
                 data-testid="chip-tipo-gasto-recurrente"
               >
-                <span
-                  [class.text-sobre-tinta]="tipoActual() === 'gasto'"
-                  [class.text-gasto]="tipoActual() !== 'gasto'"
-                  class="font-bold"
-                >↗</span>
-                <span>Gasto</span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="tipoActual() === 'ingreso'"
-                (click)="seleccionarTipo('ingreso')"
-                class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-                [class.bg-tinta]="tipoActual() === 'ingreso'"
-                [class.text-sobre-tinta]="tipoActual() === 'ingreso'"
-                [class.bg-tarjeta]="tipoActual() !== 'ingreso'"
-                [class.text-tinta]="tipoActual() !== 'ingreso'"
-                [class.border]="tipoActual() !== 'ingreso'"
-                [class.border-borde]="tipoActual() !== 'ingreso'"
+                Gasto
+              </app-chip>
+              <app-chip
+                class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+                rol="radio"
+                tipo="ingreso"
+                [seleccionado]="tipoActual() === 'ingreso'"
+                (pulsado)="seleccionarTipo('ingreso')"
                 data-testid="chip-tipo-ingreso-recurrente"
               >
-                <span
-                  [class.text-sobre-tinta]="tipoActual() === 'ingreso'"
-                  [class.text-ingreso]="tipoActual() !== 'ingreso'"
-                  class="font-bold"
-                >↙</span>
-                <span>Ingreso</span>
-              </button>
+                Ingreso
+              </app-chip>
             </div>
           </div>
         }
@@ -207,38 +185,24 @@
             Periodicidad
           </span>
           <div class="flex gap-2" role="radiogroup" aria-label="Periodicidad">
-            <button
-              type="button"
-              role="radio"
-              [attr.aria-checked]="periodicidadActual() === 'mensual'"
-              (click)="seleccionarPeriodicidad('mensual')"
-              class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-              [class.bg-tinta]="periodicidadActual() === 'mensual'"
-              [class.text-sobre-tinta]="periodicidadActual() === 'mensual'"
-              [class.bg-tarjeta]="periodicidadActual() !== 'mensual'"
-              [class.text-tinta]="periodicidadActual() !== 'mensual'"
-              [class.border]="periodicidadActual() !== 'mensual'"
-              [class.border-borde]="periodicidadActual() !== 'mensual'"
+            <app-chip
+              class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+              rol="radio"
+              [seleccionado]="periodicidadActual() === 'mensual'"
+              (pulsado)="seleccionarPeriodicidad('mensual')"
               data-testid="chip-periodicidad-mensual"
             >
               Mensual
-            </button>
-            <button
-              type="button"
-              role="radio"
-              [attr.aria-checked]="periodicidadActual() === 'semanal'"
-              (click)="seleccionarPeriodicidad('semanal')"
-              class="flex-1 min-h-11 px-3.5 py-1.5 rounded-full text-label-md font-medium flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
-              [class.bg-tinta]="periodicidadActual() === 'semanal'"
-              [class.text-sobre-tinta]="periodicidadActual() === 'semanal'"
-              [class.bg-tarjeta]="periodicidadActual() !== 'semanal'"
-              [class.text-tinta]="periodicidadActual() !== 'semanal'"
-              [class.border]="periodicidadActual() !== 'semanal'"
-              [class.border-borde]="periodicidadActual() !== 'semanal'"
+            </app-chip>
+            <app-chip
+              class="flex-1 [&>button]:w-full [&>button]:min-h-11"
+              rol="radio"
+              [seleccionado]="periodicidadActual() === 'semanal'"
+              (pulsado)="seleccionarPeriodicidad('semanal')"
               data-testid="chip-periodicidad-semanal"
             >
               Semanal
-            </button>
+            </app-chip>
           </div>
         </div>
 

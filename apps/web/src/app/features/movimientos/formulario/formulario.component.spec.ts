@@ -2210,5 +2210,35 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         expect(el.querySelector('[data-testid="linea-registrado-por-recurrente"]')).toBeNull();
       });
     });
+
+    describe('Teclado en periodicidad de «Repetir» (T323, RF-231)', () => {
+      it('una sola parada de tabulador y las flechas pasan de una opción a otra y la eligen', () => {
+        component.modo.set('alta');
+        component.alCambiarRepetir(true);
+        fixture.detectChanges();
+
+        const el = fixture.nativeElement as HTMLElement;
+        const btnMensual = el.querySelector(
+          '[data-testid="chip-repetir-mensual"] button',
+        ) as HTMLButtonElement;
+        const btnSemanal = el.querySelector(
+          '[data-testid="chip-repetir-semanal"] button',
+        ) as HTMLButtonElement;
+
+        expect(btnMensual.getAttribute('role')).toBe('radio');
+        expect(btnMensual.getAttribute('tabindex')).toBe('0');
+        expect(btnSemanal.getAttribute('tabindex')).toBe('-1');
+
+        btnMensual.focus();
+        btnMensual.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+        );
+        fixture.detectChanges();
+
+        expect(component.periodicidadRepetir()).toBe('semanal');
+        expect(btnMensual.getAttribute('tabindex')).toBe('-1');
+        expect(btnSemanal.getAttribute('tabindex')).toBe('0');
+      });
+    });
   });
 });
