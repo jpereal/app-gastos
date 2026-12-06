@@ -28,7 +28,8 @@
     "dotenv": "^16.4.7",
     "jsonwebtoken": "^9.0.3",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "write-excel-file": "4.1.4"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.5",
