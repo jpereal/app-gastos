@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Prisma } from '@prisma/client';
-import { formatearImporte } from './analisis.repository';
+import { formatearImporte } from './importes';
 
-describe('AnalisisRepository · formatearImporte (Principio III)', () => {
+describe('formatearImporte (Principio III, T314)', () => {
   it('formatea Prisma.Decimal y cadenas con dos decimales sin usar number', () => {
     expect(formatearImporte(new Prisma.Decimal('12.3'))).toBe('12.30');
     expect(formatearImporte(new Prisma.Decimal('-0.00'))).toBe('0.00');

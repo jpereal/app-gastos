@@ -4,12 +4,13 @@ import { Prisma } from '@prisma/client';
 import type { ModoAgrupacion, PeriodoResumen } from '@gastos/shared';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { formatearImporte } from '../common/importes';
 
 interface FilaResumenDb {
   periodo: string;
-  ingresos: Prisma.Decimal | string | number | null;
-  gastos: Prisma.Decimal | string | number | null;
-  balance: Prisma.Decimal | string | number | null;
+  ingresos: Prisma.Decimal | string | null;
+  gastos: Prisma.Decimal | string | null;
+  balance: Prisma.Decimal | string | null;
 }
 
 /**
@@ -102,9 +103,9 @@ export class ResumenRepository {
     }
 
     return filas.map((f) => {
-      const ingresos = this.formatearImporte(f.ingresos);
-      const gastos = this.formatearImporte(f.gastos);
-      const balance = this.formatearImporte(f.balance);
+      const ingresos = formatearImporte(f.ingresos);
+      const gastos = formatearImporte(f.gastos);
+      const balance = formatearImporte(f.balance);
 
       return {
         periodo: f.periodo,
@@ -113,31 +114,5 @@ export class ResumenRepository {
         balance,
       };
     });
-  }
-
-  private formatearImporte(
-    valor: Prisma.Decimal | string | number | null | undefined,
-  ): string {
-    if (valor === null || valor === undefined) {
-      return '0.00';
-    }
-    let res: string;
-    if (typeof valor === 'object' && 'toFixed' in valor) {
-      res = (valor as Prisma.Decimal).toFixed(2);
-    } else if (typeof valor === 'number') {
-      res = valor.toFixed(2);
-    } else {
-      const s = String(valor).trim();
-      if (s.includes('.')) {
-        const [entera, decimal] = s.split('.');
-        res = `${entera}.${decimal.padEnd(2, '0').slice(0, 2)}`;
-      } else {
-        res = `${s}.00`;
-      }
-    }
-    if (res === '-0.00' || res === '-0') {
-      return '0.00';
-    }
-    return res;
   }
 }

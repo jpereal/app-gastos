@@ -2,36 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { Agrupacion, GrupoReparto, PeriodoBalance, RestoGrupos, TipoMovimiento } from '@gastos/shared';
 import { PrismaService } from '../prisma/prisma.service';
+import { formatearImporte } from '../common/importes';
 
 interface FilaBalanceDb {
   periodo: string;
   inicio: string;
   ingresos: Prisma.Decimal | string | null;
   gastos: Prisma.Decimal | string | null;
-}
-
-export function formatearImporte(
-  valor: Prisma.Decimal | string | null | undefined,
-): string {
-  if (valor === null || valor === undefined) {
-    return '0.00';
-  }
-  let res: string;
-  if (typeof valor === 'object' && 'toFixed' in valor) {
-    res = valor.toFixed(2);
-  } else {
-    const s = String(valor).trim();
-    if (s.includes('.')) {
-      const [entera, decimal] = s.split('.');
-      res = `${entera}.${decimal.padEnd(2, '0').slice(0, 2)}`;
-    } else {
-      res = `${s}.00`;
-    }
-  }
-  if (res === '-0.00' || res === '-0') {
-    return '0.00';
-  }
-  return res;
 }
 
 /**
