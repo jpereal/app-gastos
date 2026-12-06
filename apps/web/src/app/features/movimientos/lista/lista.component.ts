@@ -25,6 +25,7 @@ import { IconoComponent, obtenerIcono } from '../../../shared/iconos';
 import { ChipComponent } from '../../../shared/chip/chip.component';
 import { MenuComponent, type OpcionMenu } from '../../../shared/menu/menu.component';
 import { FiltrosComponent } from '../filtros/filtros.component';
+import { ExportarMovimientosComponent } from '../exportar/exportar-movimientos.component';
 import { mensajeDeError } from '../../../shared/errores';
 import { MovimientosStore } from '../movimientos.store';
 import { BuscadorComponent } from './buscador.component';
@@ -49,6 +50,7 @@ export interface GrupoMovimientosDia {
     ImportePipe,
     VacioComponent,
     FiltrosComponent,
+    ExportarMovimientosComponent,
     BuscadorComponent,
     IconoComponent,
     ChipComponent,
@@ -61,12 +63,25 @@ export interface GrupoMovimientosDia {
   template: `
     <section aria-label="Últimos movimientos" class="flex flex-col w-full lg:h-full lg:min-h-0">
       <div #bloqueCabecera class="flex flex-col w-full lg:shrink-0 lg:px-6 lg:pt-4 lg:pb-1">
-        <!-- Cabecera de la sección con acciones de búsqueda y filtros (DESIGN.md §8.5) -->
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-headline-md font-bold text-tinta">
+        <!-- Cabecera de la sección con acciones de exportación, búsqueda y filtros (DESIGN.md §8.5) -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 class="text-headline-md font-bold text-tinta min-w-0">
             Últimos movimientos
           </h2>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Exportar movimientos a Excel (T327, RF-226, RF-041, DESIGN.md §8.5, §8.27, §11.4) -->
+            <button
+              type="button"
+              aria-label="Exportar movimientos"
+              [disabled]="estaVacio()"
+              (click)="abrirExportar()"
+              [title]="estaVacio() ? 'Exportación no disponible en estado vacío' : 'Exportar movimientos'"
+              class="w-11 h-11 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-45 disabled:cursor-not-allowed border bg-tarjeta text-tinta border-borde"
+              [class.hover:bg-melocoton-suave]="!estaVacio()"
+              data-testid="btn-exportar-lista"
+            >
+              <app-icono nombre="descargar" clase="size-5" />
+            </button>
             <!-- Búsqueda textual (T089, RF-054, DESIGN.md §8.5) -->
             <button
               type="button"
@@ -347,6 +362,11 @@ export interface GrupoMovimientosDia {
       @if (mostrarFiltros()) {
         <app-filtros (alCerrar)="cerrarFiltros()" />
       }
+
+      <!-- Ventana de exportación a Excel (T327, RF-226, RF-227, DESIGN.md §8.27) -->
+      @if (mostrarExportar()) {
+        <app-exportar-movimientos (alCerrar)="cerrarExportar()" />
+      }
     </section>
   `,
 })
@@ -424,6 +444,7 @@ export class ListaComponent {
 
   readonly menuAbiertoCodPublico = signal<string | null>(null);
   readonly mostrarFiltros = signal<boolean>(false);
+  readonly mostrarExportar = signal<boolean>(false);
   readonly buscadorVisible = signal<boolean>(false);
 
   readonly tipo = this.movimientosStore.tipo;
@@ -534,6 +555,15 @@ export class ListaComponent {
 
   cerrarFiltros(): void {
     this.mostrarFiltros.set(false);
+  }
+
+  abrirExportar(): void {
+    if (this.estaVacio()) return;
+    this.mostrarExportar.set(true);
+  }
+
+  cerrarExportar(): void {
+    this.mostrarExportar.set(false);
   }
 
   irADetalle(codPublico: string): void {
