@@ -76,6 +76,24 @@ describe('PanelPeriodoComponent (T322, RF-219 a RF-222, DESIGN.md §8.25, §11.4
     expect(spyAplicar).not.toHaveBeenCalled();
   });
 
+  it('Escape con un desplegable abierto no cierra el panel entero (revisión F36, H-01)', () => {
+    const spyCerrar = vi.fn();
+    component.alCerrar.subscribe(spyCerrar);
+
+    const triggerDesde = element.querySelector('#periodo-desde') as HTMLButtonElement;
+    triggerDesde.click();
+    fixture.detectChanges();
+
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(spyCerrar).not.toHaveBeenCalled();
+  });
+
   it('cambiar de temporalidad y Restablecer proponen el periodo por defecto', () => {
     component.seleccionarTemporalidad('trimestral');
     fixture.detectChanges();

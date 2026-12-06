@@ -376,9 +376,30 @@ export class PanelPeriodoComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  @HostListener('document:keydown.escape')
-  alPulsarEscape(): void {
+  @HostListener('document:keydown.escape', ['$event'])
+  alPulsarEscape(event?: KeyboardEvent | Event): void {
+    if (
+      event?.defaultPrevented ||
+      (event as unknown as { _escapeTratado?: boolean })?._escapeTratado ||
+      this.hayCapaSuperiorAbierta()
+    ) {
+      return;
+    }
+    event?.preventDefault();
     this.cerrar();
+  }
+
+  private hayCapaSuperiorAbierta(): boolean {
+    if (typeof document === 'undefined') {
+      return false;
+    }
+    return (
+      document.querySelector('[role="listbox"]') !== null ||
+      document.querySelector('[brnselectcontent]') !== null ||
+      document.querySelector('[brnpopovercontent]') !== null ||
+      document.querySelector('[role="menu"]') !== null ||
+      document.querySelector('.cdk-overlay-container .cdk-overlay-pane:not(:empty)') !== null
+    );
   }
 
   seleccionarTemporalidad(temp: Temporalidad): void {
