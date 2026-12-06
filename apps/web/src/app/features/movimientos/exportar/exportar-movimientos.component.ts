@@ -170,6 +170,7 @@ import { MovimientosStore } from '../movimientos.store';
             variante="primario"
             icono="descargar"
             [anchoCompleto]="!vistaService.esEscritorio()"
+            [class.w-full]="!vistaService.esEscritorio()"
             [enCurso]="exportando()"
             textoEnCurso="Preparando…"
             [estaDeshabilitado]="!puedeDescargar()"
