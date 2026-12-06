@@ -1,17 +1,11 @@
-# Composición completa en local (D-30, DP-56).
-# Reutiliza el servicio db y el volumen postgres_data de docker-compose.yml sin publicar puertos internos.
+# Composición completa en local (D-30, D-55, DP-56, DP-128).
+# Hereda el servicio db de docker-compose.db.yml y reutiliza el volumen postgres_data sin publicar puertos internos.
 # Solo publica el puerto 8080 de la web. Para volver al entorno de desarrollo: docker compose up -d
 services:
   db:
-    image: postgres:17
-    container_name: app-gastos-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+    extends:
+      file: docker-compose.db.yml
+      service: db
 
   api:
     build:

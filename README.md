@@ -142,7 +142,7 @@ Permite comprobar la aplicación completa (PostgreSQL, API NestJS y frontend Ang
 
 **Cuándo usarla:** Para verificar el comportamiento empaquetado de producción, las cookies `SameSite=Lax` en el mismo origen y el proxy inverso local sin levantar los servidores de desarrollo de Node.
 
-**Requiere la base de desarrollo previamente migrada:** La composición completa reutiliza el servicio `db` y el volumen persistente `postgres_data` de `docker-compose.yml`. La imagen de la API no aplica migraciones ni siembra en el contenedor (EM-024). Por ello, la base debe haberse migrado y sembrado antes con los comandos de desarrollo habituales (paso 4).
+**Requiere la base de desarrollo previamente migrada:** Ambas composiciones (`docker-compose.yml` y `docker-compose.completo.yml`) heredan con `extends` el servicio `db` definido en `docker-compose.db.yml` (sin puertos publicados) y comparten el volumen persistente `postgres_data`. Solo `docker-compose.yml` publica el puerto de PostgreSQL hacia el anfitrión. La imagen de la API no aplica migraciones ni siembra en el contenedor (EM-024). Por ello, la base debe haberse migrado y sembrado antes con los comandos de desarrollo habituales (paso 4).
 
 ```bash
 # Levantar la aplicación completa detrás del proxy
@@ -246,7 +246,9 @@ gastos/
 ├── REVIEW.md               Instrucciones para el agente revisor
 ├── CONVENTIONS.md          Nomenclatura y estilo de código
 ├── DESIGN.md               Valores de diseño
-└── docker-compose.yml
+├── docker-compose.db.yml   Servicio db común (sin puertos)
+├── docker-compose.yml      Composición de desarrollo (publica el puerto de db)
+└── docker-compose.completo.yml
 ```
 
 ---
