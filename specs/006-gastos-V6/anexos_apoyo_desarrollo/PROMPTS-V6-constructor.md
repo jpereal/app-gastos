@@ -188,6 +188,9 @@ RF-223 a RF-230, RF-232 y RN-032 de su spec.md.
 
 Tareas T316 a T319.
 
+Antes de T317, corrige el menor M-01 de menores-V6.md (leer-xlsx.ts y las
+celdas vacías), como dice la sesión 2 de flujo-desarrollo/versiones/V6/sesiones.md.
+
 Cosas críticas en esta fase:
 - T316: GROUPING SETS sobre los niveles de v_categoria_plana. Importes, lo
   directo, porcentajes y orden en SQL. El servicio SOLO anida: no suma ni

@@ -72,6 +72,16 @@ V6, D-49 y D-50, y en el contrato de la V6 las rutas nuevas y los esquemas
 §7, `research.md` de la V6, D-50 y D-51, y RF-223 a RF-230, RF-232 y RN-032 de
 la spec de la V6.
 
+**Antes de T317: corrige el menor M-01** del registro
+`specs/006-gastos-V6/revisiones-v6/menores-V6.md` (decidido por la persona el
+2026-12-06, sin esperar a la sesión 7). `leer-xlsx.ts` tiene que reconocer las
+celdas autocerradas (`<c … />`) como vacías y colocar cada celda por la columna
+de su atributo `r`, no por su orden de aparición, con una prueba de la propia
+utilidad con una celda vacía en medio de una fila. Es lo que usan las pruebas de
+T317 y T318 para comprobar las celdas vacías. Commit propio:
+«T313: leer-xlsx reconoce las celdas vacías y las coloca por columna (revisión
+menores)», y en el registro su Estado pasa a «Corregido · <hash corto>».
+
 - **T316: `GROUPING SETS`** sobre los niveles de `v_categoria_plana`. Importes,
   lo directo, porcentajes y orden en SQL; **el servicio solo anida**. CE-016
   compara en SQL o con `Decimal`.
