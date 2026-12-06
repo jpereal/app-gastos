@@ -1031,6 +1031,12 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       ) as HTMLButtonElement;
       expect(btnEscritorio).not.toBeNull();
       expect(btnEscritorio.textContent?.trim()).toBe('Ver detalle');
+      expect(btnEscritorio.classList.contains('hidden')).toBe(false);
+      const envoltorioEscritorio = element.querySelector(
+        '[data-testid="btn-ver-detalle-escritorio"]',
+      )?.parentElement;
+      expect(envoltorioEscritorio?.classList.contains('hidden')).toBe(true);
+      expect(envoltorioEscritorio?.classList.contains('lg:block')).toBe(true);
 
       btnEscritorio.click();
       expect(navigateSpy).toHaveBeenCalledWith(['/analisis/detalle'], {

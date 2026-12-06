@@ -341,15 +341,16 @@ export function obtenerTituloFlotanteBalance(
             </div>
 
             @if (tieneDatosGrupos()) {
-              <app-boton
-                variante="secundario"
-                [anchoCompleto]="false"
-                clase="hidden lg:inline-flex shrink-0"
-                (pulsado)="abrirDetalleGrupo()"
-                data-testid="btn-ver-detalle-escritorio"
-              >
-                Ver detalle
-              </app-boton>
+              <div class="hidden lg:block shrink-0">
+                <app-boton
+                  variante="secundario"
+                  [anchoCompleto]="false"
+                  (pulsado)="abrirDetalleGrupo()"
+                  data-testid="btn-ver-detalle-escritorio"
+                >
+                  Ver detalle
+                </app-boton>
+              </div>
             }
           </div>
 
