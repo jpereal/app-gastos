@@ -53,6 +53,10 @@ RUN rm -rf /prod/api/node_modules/.bin/prisma \
            /prod/api/node_modules/.pnpm/typescript@* \
            /prod/api/node_modules/.pnpm/@prisma+engines@*
 
+# Etapa para migrar y sembrar un entorno desplegado (D-53); no se despliega como servicio
+FROM builder AS migrador
+CMD ["sh", "-c", "pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed"]
+
 # Etapa final de producción mínima
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app

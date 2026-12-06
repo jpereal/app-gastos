@@ -164,6 +164,57 @@ El script automatizado verifica que la poda de utillaje de desarrollo (`prisma`,
 bash scripts/comprobar-imagen-api.sh
 ```
 
+### 7. Migrar y sembrar un entorno desplegado (V6, D-53)
+
+La imagen de producción de la API no incluye la CLI de Prisma ni `ts-node` (D-31). Para migrar y sembrar una base de datos desplegada (por ejemplo, Neon) se usa la etapa `migrador` de `apps/api/Dockerfile`, que ejecuta `prisma migrate deploy` y después `prisma db seed`, y termina con código `0` (o distinto de `0` si falla algún paso). Nunca ejecuta `migrate reset`.
+
+#### Paso previo obligatorio con datos reales (Principio X)
+
+Antes de migrar una base que ya tenga datos reales:
+
+1. **Crea una rama de copia en Neon** desde la consola o con la CLI de Neon (por ejemplo, `backup-antes-<fecha>`) apuntando al estado actual de la rama que vas a migrar.
+2. **Anota el nombre o identificador de la rama de copia** antes de continuar.
+3. **Si la migración falla o deja datos en mal estado**, restaura la rama principal en Neon desde esa rama de copia (*Restore branch* en la consola de Neon, seleccionando la rama `backup-antes-<fecha>` y el instante previo a la migración) antes de reintentar.
+
+#### Procedimiento
+
+1. **Construir la imagen del migrador** desde la raíz del repositorio:
+
+   ```bash
+   docker build -f apps/api/Dockerfile --target migrador -t gastos-migrador .
+   ```
+
+2. **Pasar las cadenas de conexión en variables de la terminal**, nunca en `.env` ni en ningún fichero del repositorio (D-54). `DATABASE_URL_UNPOOLED` debe ser la conexión **directa** (sin `-pooler`); si usas la agrupada para migrar, Prisma fallará:
+
+   - En **bash**:
+     ```bash
+     export DATABASE_URL="postgresql://...pooler..."
+     export DATABASE_URL_UNPOOLED="postgresql://..."   # directa, sin -pooler
+     ```
+   - En **PowerShell**:
+     ```powershell
+     $env:DATABASE_URL = "postgresql://...pooler..."
+     $env:DATABASE_URL_UNPOOLED = "postgresql://..."   # directa, sin -pooler
+     ```
+
+3. **Lanzar el migrador** pasando ambas variables al contenedor:
+
+   ```bash
+   docker run --rm -e DATABASE_URL -e DATABASE_URL_UNPOOLED gastos-migrador
+   ```
+
+   El comando es idempotente: lanzarlo dos veces seguidas no modifica datos ni vuelve a aplicar migraciones ya registradas.
+
+4. **Comprobar el resultado:**
+   - Verifica que todas las migraciones están aplicadas y sin pendientes:
+     ```bash
+     docker run --rm -e DATABASE_URL -e DATABASE_URL_UNPOOLED gastos-migrador pnpm --filter api exec prisma migrate status
+     ```
+   - Con consultas de solo lectura (por ejemplo, desde `psql`), comprueba que `_prisma_migrations` tiene las migraciones esperadas y que los catálogos (`d_categoria`, `d_icono`, `d_pais`, `d_moneda`) están sembrados.
+   - Con la API arrancada contra esa base, comprueba que las rutas de catálogo (`/api/categorias`, `/api/iconos`, `/api/paises`, `/api/monedas`) responden `200`.
+
+5. **Limpiar las variables de la terminal** al terminar (o cerrar la sesión de terminal).
+
 ---
 
 ## Comandos
@@ -190,6 +241,7 @@ bash scripts/comprobar-imagen-api.sh
 pnpm --filter api exec prisma migrate dev --name <nombre>
 pnpm --filter api exec prisma migrate dev --create-only --name <nombre>
 pnpm --filter api exec prisma migrate deploy   # En entornos desplegados
+docker build -f apps/api/Dockerfile --target migrador -t gastos-migrador .
 
 # Compilación
 pnpm build
