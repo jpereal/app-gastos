@@ -195,7 +195,10 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
             cargandoRanking: mockCargandoRanking,
             errorRanking: mockErrorRanking,
             temporalidad: mockTemporalidad,
+            periodo: signal({ desde: '2026-01', hasta: '2026-12' }),
+            fechaMasAntigua: signal<string | null>('2025-01-01'),
             tipo: mockTipoAnalisis,
+            setPeriodo: vi.fn().mockResolvedValue(undefined),
             cargarTodo: mockCargarTodo,
             cargarBalance: mockCargarBalance,
             cargarReparto: mockCargarReparto,
@@ -704,7 +707,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       const seccion = panelAnalisis?.querySelector('[data-testid="seccion-analisis"]');
       expect(seccion).not.toBeNull();
       expect(seccion?.querySelector('[data-testid="selector-tipo-grafico"]')).not.toBeNull();
-      expect(seccion?.querySelector('[data-testid="grupo-temporalidad"]')).not.toBeNull();
+      expect(seccion?.querySelector('[data-testid="btn-periodo-analisis"]')).not.toBeNull();
+      expect(seccion?.querySelector('[data-testid="grupo-temporalidad"]')).toBeNull();
 
       mockEsEscritorio.set(false);
     });

@@ -34,10 +34,18 @@ import {
   ColumnaTablaOculta,
   TablaOcultaComponent,
 } from '../../../shared/tabla-oculta/tabla-oculta.component';
-import { type Temporalidad } from '../../../shared/ventanas-analisis';
+import {
+  formatearAriaLabelBotonPeriodo,
+  formatearEtiquetaBotonPeriodo,
+  formatearPeriodoCompleto,
+} from '../../../shared/ventanas-analisis';
 import { AnalisisStore } from '../analisis.store';
 import { VacioComponent } from '../lista/vacio.component';
 import { MovimientosStore } from '../movimientos.store';
+import {
+  PanelPeriodoComponent,
+  type PeriodoAplicado,
+} from './periodo/panel-periodo.component';
 
 /**
  * Representación de un sector para el gráfico circular y la leyenda (RF-202, RF-203, DESIGN.md §8.6).
@@ -169,19 +177,20 @@ export function obtenerTituloFlotanteBalance(
     ChipComponent,
     GraficoComponent,
     IconoComponent,
+    PanelPeriodoComponent,
     SelectorComponent,
     TablaOcultaComponent,
     VacioComponent,
   ],
   template: `
     <div class="flex-1 flex flex-col min-h-0 w-full" data-testid="seccion-analisis">
-      <!-- Cabecera de controles de análisis: salta a dos líneas si no cabe (DESIGN.md §8.6) -->
+      <!-- Cabecera de controles de análisis: salta a dos líneas si no cabe (DESIGN.md §8.6, §8.25) -->
       <div
-        class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-5 lg:gap-3 shrink-0"
+        class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-5 lg:gap-3 shrink-0"
         data-testid="cabecera-controles-analisis"
       >
         <!-- Selector de gráfico: hasta 260px en escritorio, ancho completo en móvil (§8.6) -->
-        <div class="w-full sm:w-65 sm:max-w-65" data-testid="selector-tipo-grafico">
+        <div class="w-full lg:w-65 lg:max-w-65" data-testid="selector-tipo-grafico">
           <app-selector
             [opciones]="opcionesGrafico"
             [valor]="graficoActivo()"
@@ -192,42 +201,30 @@ export function obtenerTituloFlotanteBalance(
           />
         </div>
 
-        <!-- Chips de temporalidad en radiogroup (§8.6, §8.11, §11.3) -->
-        <div
-          role="radiogroup"
-          aria-label="Temporalidad"
-          class="flex items-center gap-2 flex-wrap"
-          data-testid="grupo-temporalidad"
+        <!-- Botón del filtro de periodo (§8.6, §8.25, §11.4, RF-221, RF-041) -->
+        <button
+          type="button"
+          [disabled]="estaVacio()"
+          [attr.aria-label]="ariaLabelBotonPeriodo()"
+          aria-haspopup="dialog"
+          (click)="abrirPanelPeriodo()"
+          class="min-h-11 w-full lg:w-auto inline-flex items-center justify-center lg:justify-start gap-2 px-3.5 rounded-full border border-borde bg-tarjeta text-label-md font-medium text-tinta hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none"
+          data-testid="btn-periodo-analisis"
         >
-          <app-chip
-            rol="radio"
-            [seleccionado]="temporalidad() === 'trimestral'"
-            [deshabilitado]="estaVacio()"
-            (pulsado)="alCambiarTemporalidad('trimestral')"
-            data-testid="chip-temporalidad-trimestral"
-          >
-            Trimestral
-          </app-chip>
-          <app-chip
-            rol="radio"
-            [seleccionado]="temporalidad() === 'mensual'"
-            [deshabilitado]="estaVacio()"
-            (pulsado)="alCambiarTemporalidad('mensual')"
-            data-testid="chip-temporalidad-mensual"
-          >
-            Mensual
-          </app-chip>
-          <app-chip
-            rol="radio"
-            [seleccionado]="temporalidad() === 'diaria'"
-            [deshabilitado]="estaVacio()"
-            (pulsado)="alCambiarTemporalidad('diaria')"
-            data-testid="chip-temporalidad-diaria"
-          >
-            Diario
-          </app-chip>
-        </div>
+          <app-icono nombre="filtros" clase="size-4.5 text-tinta shrink-0" />
+          <span>{{ etiquetaBotonPeriodo() }}</span>
+        </button>
       </div>
+
+      @if (panelPeriodoAbierto()) {
+        <app-panel-periodo
+          [temporalidadInicial]="temporalidad()"
+          [periodoInicial]="periodo()"
+          [fechaMasAntigua]="analisisStore.fechaMasAntigua()"
+          (alCerrar)="cerrarPanelPeriodo()"
+          (alAplicar)="alAplicarPeriodo($event)"
+        />
+      }
 
       <!-- Primera carga de la lista: marcador para evitar mostrar un gráfico a cero antes de saber si hay movimientos (AJ-17) -->
       @if (!listaCargada()) {
@@ -455,13 +452,25 @@ export class AnalisisMovimientosComponent {
 
   // Gráfico actualmente visible ('balance' al entrar, RF-189)
   readonly graficoActivo = signal<TipoGraficoAnalisis>('balance');
+  readonly panelPeriodoAbierto = signal<boolean>(false);
 
   // Selectores de store
   readonly temporalidad = this.analisisStore.temporalidad;
+  readonly periodo = this.analisisStore.periodo;
   readonly tipo = this.analisisStore.tipo;
   readonly moneda = this.movimientosStore.codMoneda;
   readonly estaVacio = this.movimientosStore.estaVacio;
   readonly listaCargada = this.movimientosStore.listaCargada;
+
+  readonly etiquetaBotonPeriodo = computed<string>(() => {
+    const p = this.periodo();
+    return formatearEtiquetaBotonPeriodo(this.temporalidad(), p.desde, p.hasta);
+  });
+
+  readonly ariaLabelBotonPeriodo = computed<string>(() => {
+    const p = this.periodo();
+    return formatearAriaLabelBotonPeriodo(this.temporalidad(), p.desde, p.hasta);
+  });
 
   // Opciones para el Selector propio de gráfico (DESIGN.md §8.6, §11.3)
   readonly opcionesGrafico: readonly OpcionSelector<TipoGraficoAnalisis>[] = [
@@ -529,17 +538,12 @@ export class AnalisisMovimientosComponent {
   });
 
   /**
-   * Título accesible para la tabla oculta de grupos según el tipo y temporalidad (DESIGN.md §11.3).
+   * Título accesible para la tabla oculta de grupos según el tipo y periodo (DESIGN.md §11.3, §11.4).
    */
   readonly captionTablaGrupos = computed<string>(() => {
     const tipoTexto = this.tipo() === 'ingreso' ? 'Ingresos por grupo' : 'Gastos por grupo';
-    const temp = this.temporalidad();
-    let periodoTexto = 'de los últimos 12 meses';
-    if (temp === 'trimestral') {
-      periodoTexto = 'de los últimos 6 trimestres';
-    } else if (temp === 'diaria') {
-      periodoTexto = 'de los últimos 30 días';
-    }
+    const p = this.periodo();
+    const periodoTexto = formatearPeriodoCompleto(this.temporalidad(), p.desde, p.hasta);
     return `${tipoTexto} ${periodoTexto}`;
   });
 
@@ -789,12 +793,22 @@ export class AnalisisMovimientosComponent {
     }
   }
 
-  /**
-   * Cambia la temporalidad activa y recarga los datos correspondientes (RF-189).
-   */
-  alCambiarTemporalidad(temporalidad: Temporalidad): void {
+  abrirPanelPeriodo(): void {
     if (this.estaVacio()) return;
-    void this.analisisStore.setTemporalidad(temporalidad);
+    this.panelPeriodoAbierto.set(true);
+  }
+
+  cerrarPanelPeriodo(): void {
+    this.panelPeriodoAbierto.set(false);
+  }
+
+  alAplicarPeriodo(aplicado: PeriodoAplicado): void {
+    this.panelPeriodoAbierto.set(false);
+    void this.analisisStore.setPeriodo(
+      aplicado.temporalidad,
+      aplicado.desde,
+      aplicado.hasta,
+    );
   }
 
   /**
@@ -805,10 +819,14 @@ export class AnalisisMovimientosComponent {
   }
 
   reintentarBalance(): void {
-    void this.analisisStore.cargarBalance(this.temporalidad());
+    void this.analisisStore.cargarBalance(this.temporalidad(), this.periodo());
   }
 
   reintentarReparto(): void {
-    void this.analisisStore.cargarReparto(this.temporalidad(), this.tipo());
+    void this.analisisStore.cargarReparto(
+      this.temporalidad(),
+      this.tipo(),
+      this.periodo(),
+    );
   }
 }

@@ -119,8 +119,14 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
   const mockCargandoReparto = signal<boolean>(false);
   const mockErrorReparto = signal<string | null>(null);
   const mockTemporalidad = signal<'trimestral' | 'mensual' | 'diaria'>('mensual');
+  const mockPeriodo = signal<{ desde: string; hasta: string }>({
+    desde: '2026-01',
+    hasta: '2026-12',
+  });
+  const mockFechaMasAntigua = signal<string | null>('2025-01-01');
   const mockTipo = signal<TipoMovimiento>('gasto');
   const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
+  const mockSetPeriodo = vi.fn().mockResolvedValue(undefined);
   const mockSetTipo = vi.fn().mockImplementation((nuevoTipo: TipoMovimiento) => {
     mockTipo.set(nuevoTipo);
     return Promise.resolve();
@@ -141,6 +147,8 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     mockCargandoReparto.set(false);
     mockErrorReparto.set(null);
     mockTemporalidad.set('mensual');
+    mockPeriodo.set({ desde: '2026-01', hasta: '2026-12' });
+    mockFechaMasAntigua.set('2025-01-01');
     mockTipo.set('gasto');
     mockCodMoneda.set('EUR');
     mockEstaVacio.set(false);
@@ -162,8 +170,11 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
             cargandoReparto: mockCargandoReparto,
             errorReparto: mockErrorReparto,
             temporalidad: mockTemporalidad,
+            periodo: mockPeriodo,
+            fechaMasAntigua: mockFechaMasAntigua,
             tipo: mockTipo,
             setTemporalidad: mockSetTemporalidad,
+            setPeriodo: mockSetPeriodo,
             setTipo: mockSetTipo,
             cargarBalance: mockCargarBalance,
             cargarReparto: mockCargarReparto,
@@ -232,7 +243,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(marcador).not.toBeNull();
     });
 
-    it('al entrar tiene seleccionado «Balance de movimientos» y «Mensual»', () => {
+    it('al entrar tiene seleccionado «Balance de movimientos» y «Mensual» con botón de periodo (§8.25, §11.4)', () => {
       expect(component.graficoActivo()).toBe('balance');
       expect(component.temporalidad()).toBe('mensual');
 
@@ -243,16 +254,15 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(trigger?.getAttribute('aria-label')).toBe('Gráfico');
       expect(trigger?.textContent).toContain('Balance de movimientos');
 
-      // Chips de temporalidad en radiogroup con aria-label Temporalidad
-      const radiogroup = element.querySelector('[data-testid="grupo-temporalidad"]');
-      expect(radiogroup).not.toBeNull();
-      expect(radiogroup?.getAttribute('role')).toBe('radiogroup');
-      expect(radiogroup?.getAttribute('aria-label')).toBe('Temporalidad');
-
-      const chipMensual = element.querySelector('[data-testid="chip-temporalidad-mensual"] button');
-      expect(chipMensual?.getAttribute('role')).toBe('radio');
-      expect(chipMensual?.getAttribute('aria-checked')).toBe('true');
-      expect(chipMensual?.textContent?.trim()).toBe('Mensual');
+      // Los chips de temporalidad salen de la cabecera y en su lugar está el botón de periodo
+      expect(element.querySelector('[data-testid="grupo-temporalidad"]')).toBeNull();
+      const btnPeriodo = element.querySelector('[data-testid="btn-periodo-analisis"]') as HTMLButtonElement;
+      expect(btnPeriodo).not.toBeNull();
+      expect(btnPeriodo.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(btnPeriodo.textContent).toContain('Mensual · ene – dic 2026');
+      expect(btnPeriodo.getAttribute('aria-label')).toBe(
+        'Periodo: mensual, de enero a diciembre de 2026. Cambiar periodo',
+      );
     });
 
     it('muestra la leyenda de balance con «↙ Ingresos» y «↗ Gastos»', () => {
@@ -263,14 +273,34 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     });
   });
 
-  describe('Cambio de temporalidad y selectores (RF-189)', () => {
-    it('al pulsar un chip de temporalidad llama a store.setTemporalidad', () => {
-      const chipTrimestral = element.querySelector(
-        '[data-testid="chip-temporalidad-trimestral"] button',
+  describe('Panel de periodo y selectores (RF-189, RF-219)', () => {
+    it('al pulsar el botón de periodo abre el panel y solo aplica al pulsar «Aplicar»', () => {
+      const btnPeriodo = element.querySelector(
+        '[data-testid="btn-periodo-analisis"]',
       ) as HTMLButtonElement;
-      chipTrimestral.click();
+      btnPeriodo.click();
+      fixture.detectChanges();
 
-      expect(mockSetTemporalidad).toHaveBeenCalledWith('trimestral');
+      expect(element.querySelector('[data-testid="panel-periodo"]')).not.toBeNull();
+      expect(mockSetPeriodo).not.toHaveBeenCalled();
+
+      // Cerrar sin aplicar descarta
+      const btnCerrar = element.querySelector(
+        '[data-testid="btn-cerrar-periodo"]',
+      ) as HTMLButtonElement;
+      btnCerrar.click();
+      fixture.detectChanges();
+      expect(element.querySelector('[data-testid="panel-periodo"]')).toBeNull();
+      expect(mockSetPeriodo).not.toHaveBeenCalled();
+    });
+
+    it('al aplicar un periodo llama a store.setPeriodo y cierra el panel', () => {
+      component.alAplicarPeriodo({
+        temporalidad: 'trimestral',
+        desde: '2025-T3',
+        hasta: '2026-T2',
+      });
+      expect(mockSetPeriodo).toHaveBeenCalledWith('trimestral', '2025-T3', '2026-T2');
     });
 
     it('al cambiar de gráfico conserva la temporalidad vigente', () => {
@@ -574,7 +604,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(filasTabla[6].importe).toBe('20.00');
 
       const caption = component.captionTablaGrupos();
-      expect(caption).toBe('Gastos por grupo de los últimos 12 meses');
+      expect(caption).toBe('Gastos por grupo de enero a diciembre de 2026');
     });
 
     it('coloca la tabla oculta fuera de contenedor-datos-grupos para no añadir un tercer hijo con gap al flex (AJ-24)', () => {
@@ -590,24 +620,32 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(contenedorDatos?.querySelector('app-tabla-oculta')).toBeNull();
     });
 
-    it('captionTablaGrupos genera el texto exacto según tipo y temporalidad (DESIGN.md §11.3)', () => {
+    it('captionTablaGrupos genera el texto exacto según tipo y periodo (DESIGN.md §11.4)', () => {
       mockTipo.set('gasto');
       mockTemporalidad.set('mensual');
+      mockPeriodo.set({ desde: '2026-01', hasta: '2026-06' });
       fixture.detectChanges();
-      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 12 meses');
+      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de enero a junio de 2026');
 
       mockTemporalidad.set('trimestral');
+      mockPeriodo.set({ desde: '2025-T3', hasta: '2026-T4' });
       fixture.detectChanges();
-      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 6 trimestres');
+      expect(component.captionTablaGrupos()).toBe(
+        'Gastos por grupo del tercer trimestre de 2025 al cuarto de 2026',
+      );
 
       mockTemporalidad.set('diaria');
+      mockPeriodo.set({ desde: '2026-11-05', hasta: '2026-12-04' });
       fixture.detectChanges();
-      expect(component.captionTablaGrupos()).toBe('Gastos por grupo de los últimos 30 días');
+      expect(component.captionTablaGrupos()).toBe(
+        'Gastos por grupo del 5 de noviembre al 4 de diciembre de 2026',
+      );
 
       mockTipo.set('ingreso');
       mockTemporalidad.set('mensual');
+      mockPeriodo.set({ desde: '2026-01', hasta: '2026-12' });
       fixture.detectChanges();
-      expect(component.captionTablaGrupos()).toBe('Ingresos por grupo de los últimos 12 meses');
+      expect(component.captionTablaGrupos()).toBe('Ingresos por grupo de enero a diciembre de 2026');
     });
 
     it('muestra el estado sin datos con icono reparto-sin-datos y texto de §11.3 cuando no hay movimientos en la ventana', () => {
@@ -725,17 +763,10 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(selectorBtn.disabled).toBe(true);
       expect(selectorBtn.textContent).toContain('Balance de movimientos');
 
-      for (const temp of ['trimestral', 'mensual', 'diaria']) {
-        const chipBtn = element.querySelector(
-          `[data-testid="chip-temporalidad-${temp}"] button`,
-        ) as HTMLButtonElement;
-        expect(chipBtn.disabled).toBe(true);
-      }
-
-      const chipMensual = element.querySelector(
-        '[data-testid="chip-temporalidad-mensual"] button',
+      const btnPeriodo = element.querySelector(
+        '[data-testid="btn-periodo-analisis"]',
       ) as HTMLButtonElement;
-      expect(chipMensual.getAttribute('aria-checked')).toBe('true');
+      expect(btnPeriodo.disabled).toBe(true);
 
       const vacioEl = element.querySelector('[data-testid="estado-vacio-analisis"]');
       expect(vacioEl).not.toBeNull();
@@ -763,12 +794,10 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
       expect(selectorBtn.disabled).toBe(true);
       expect(selectorBtn.textContent).toContain('Análisis por grupo');
 
-      for (const temp of ['trimestral', 'mensual', 'diaria']) {
-        const chipBtn = element.querySelector(
-          `[data-testid="chip-temporalidad-${temp}"] button`,
-        ) as HTMLButtonElement;
-        expect(chipBtn.disabled).toBe(true);
-      }
+      const btnPeriodo = element.querySelector(
+        '[data-testid="btn-periodo-analisis"]',
+      ) as HTMLButtonElement;
+      expect(btnPeriodo.disabled).toBe(true);
 
       const vacioEl = element.querySelector('[data-testid="estado-vacio-analisis"]');
       expect(vacioEl).not.toBeNull();
@@ -802,7 +831,6 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
 
     it('de vacío a con datos, y al revés: cambia sin recargar y conserva las opciones elegidas', async () => {
       component.alCambiarGrafico('grupos');
-      component.alCambiarTemporalidad('trimestral');
       mockTemporalidad.set('trimestral');
       component.alCambiarTipo('ingreso');
       fixture.detectChanges();
