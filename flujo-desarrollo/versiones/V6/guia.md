@@ -73,8 +73,15 @@ abriendo la aplicación con ella.
 
 ## Si se agota el uso
 
+**Cambio de la reserva (2026-12-06):** en la verificación del cierre de la fase
+36 la cuenta de Claude llegó a su límite y la reserva falló, porque
+`google/gemini-4-argon` ya no está disponible en opencode. La responsable eligió
+`google/gemini-4-neon` con esfuerzo medio, que se pasa como variante del modelo
+(`google/gemini-4-neon#medium`). Probado con una llamada mínima el mismo día.
+
 **Se agota Claude (el revisor):** no tienes que hacer nada. El script lanza la
-reserva con opencode y `google/gemini-4-argon`, y el constructor sigue con su
+reserva con opencode y `google/gemini-4-neon` con esfuerzo medio
+(`#medium`), y el constructor sigue con su
 informe. Solo sale `VEREDICTO=LIMITE` si tampoco la reserva puede. Las
 revisiones de reserva se pagan por uso: su coste queda en `consumo.jsonl`.
 

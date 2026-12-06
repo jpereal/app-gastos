@@ -131,7 +131,9 @@ Procedente de `plan.md` §13 y de `research.md`.
 
 > **Revisor de reserva: sale del inventario el 2026-11-27**, antes de la V5
 > (flujo 0.14.0). Si la cuenta de Claude llega a su límite, `revisar.mjs` hace
-> la misma revisión con opencode y el modelo `google/gemini-4-argon`, pagado con
+> la misma revisión con opencode y el modelo `google/gemini-4-argon` (desde el
+> 2026-12-06, `google/gemini-4-neon` con esfuerzo medio, porque el anterior dejó
+> de estar disponible), pagado con
 > la clave de API de Google. Su informe vale igual y queda anotado como de la
 > reserva, con su coste (`flujo-desarrollo/README.md` §7). Si se agota
 > Antigravity, el constructor sigue con opencode y `google/gemini-3.8-flash`

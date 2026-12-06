@@ -63,7 +63,7 @@
     "esfuerzo": "medium",
     "reserva": {
       "paquete": "@opencode/cli",
-      "modelo": "google/gemini-4-argon",
+      "modelo": "google/gemini-4-neon#medium",
       "limiteMin": 40
     }
   }
