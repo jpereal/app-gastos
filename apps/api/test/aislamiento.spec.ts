@@ -34,7 +34,10 @@ import type {
   Categoria,
   Recurrente,
   ErrorRespuesta,
+  FechaMasAntigua,
+  DesglosePorCategoria,
 } from '@gastos/shared';
+import { leerXlsx } from './utilidades/leer-xlsx';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -1256,6 +1259,124 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       });
       const listaB = (await resB.json()) as Recurrente[];
       expect(listaB.some((r) => r.codPublico === codPublicoRecB)).toBe(true);
+    });
+  });
+
+  describe('18. T319 · Aislamiento de las rutas nuevas de la V6 (RF-133, Principio I)', () => {
+    beforeAll(async () => {
+      // Movimientos con categorías propias para A y B, con fecha más antigua distinta para B
+      const resMovPropioA = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesA },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto propio A V6',
+          valueMovimiento: '15.00',
+          fechaMovimiento: '2025-05-10',
+          codCategoria: codCatPropiaA,
+        }),
+      });
+      expect(resMovPropioA.status).toBe(201);
+
+      const resMovPropioB = await fetch(`${baseUrl}/movimientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookiesB },
+        body: JSON.stringify({
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto propio B V6',
+          valueMovimiento: '88.00',
+          fechaMovimiento: '2024-02-01',
+          codCategoria: codCatPropiaB,
+        }),
+      });
+      expect(resMovPropioB.status).toBe(201);
+    });
+
+    it('GET /movimientos/fecha-mas-antigua devuelve solo la fecha propia de cada persona', async () => {
+      const [resA, resB] = await Promise.all([
+        fetch(`${baseUrl}/movimientos/fecha-mas-antigua`, { headers: { Cookie: cookiesA } }),
+        fetch(`${baseUrl}/movimientos/fecha-mas-antigua`, { headers: { Cookie: cookiesB } }),
+      ]);
+      expect(resA.status).toBe(200);
+      expect(resB.status).toBe(200);
+
+      const fechaA = (await resA.json()) as FechaMasAntigua;
+      const fechaB = (await resB.json()) as FechaMasAntigua;
+
+      expect(fechaA.fecha).toBe('2025-05-10');
+      expect(fechaB.fecha).toBe('2024-02-01');
+    });
+
+    it('GET /analisis/desglose no muestra ni cuenta categorías ni movimientos ajenos', async () => {
+      const resA = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2025-05-01&hasta=2025-05-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(resA.status).toBe(200);
+      const desgloseA = (await resA.json()) as DesglosePorCategoria;
+      expect(desgloseA.total).toBe('15.00');
+      const codsA = desgloseA.grupos.flatMap((g) => [
+        g.codCategoria,
+        ...g.hijos.map((h) => h.codCategoria),
+      ]);
+      expect(codsA).toContain(codCatPropiaA);
+      expect(codsA).not.toContain(codCatPropiaB);
+
+      // A consulta el periodo donde solo B tiene movimientos -> 0.00 y grupos vacío
+      const resASinDatos = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2024-02-01&hasta=2024-02-29`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(resASinDatos.status).toBe(200);
+      const vacioA = (await resASinDatos.json()) as DesglosePorCategoria;
+      expect(vacioA.total).toBe('0.00');
+      expect(vacioA.grupos).toEqual([]);
+    });
+
+    it('GET /movimientos/exportacion solo exporta datos propios y filtrar por categoría ajena devuelve 204 (nunca 403)', async () => {
+      const resA = await fetch(
+        `${baseUrl}/movimientos/exportacion?desde=2024-01-01&hasta=2026-12-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(resA.status).toBe(200);
+      const hojaA = leerXlsx(Buffer.from(await resA.arrayBuffer()));
+      const descripcionesA = hojaA.filas.slice(1).map((f) => f[2].valor);
+      expect(descripcionesA).toContain('Gasto propio A V6');
+      expect(descripcionesA).not.toContain('Gasto propio B V6');
+      expect(descripcionesA).not.toContain('Gasto confidencial de B');
+
+      // Filtrar por categoría propia de B como nivel 1 o nivel 2 -> 204, nunca 403
+      const [resFiltroN1, resFiltroN2] = await Promise.all([
+        fetch(
+          `${baseUrl}/movimientos/exportacion?desde=2024-01-01&hasta=2026-12-31&categoria_n1=${codCatPropiaB}`,
+          { headers: { Cookie: cookiesA } },
+        ),
+        fetch(
+          `${baseUrl}/movimientos/exportacion?desde=2024-01-01&hasta=2026-12-31&categoria_n2=${codCatPropiaB}`,
+          { headers: { Cookie: cookiesA } },
+        ),
+      ]);
+      expect(resFiltroN1.status).toBe(204);
+      expect(resFiltroN1.status).not.toBe(403);
+      expect(resFiltroN2.status).toBe(204);
+      expect(resFiltroN2.status).not.toBe(403);
+    });
+
+    it('GET /analisis/desglose/exportacion solo contiene datos propios y devuelve 204 en periodos con datos solo ajenos', async () => {
+      const resA = await fetch(
+        `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2025-05-01&hasta=2025-05-31`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(resA.status).toBe(200);
+      const hojaA = leerXlsx(Buffer.from(await resA.arrayBuffer()));
+      expect(hojaA.filas).toHaveLength(2);
+      expect(hojaA.filas[1][3].valor).toBe('15');
+
+      const resASoloB = await fetch(
+        `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2024-02-01&hasta=2024-02-29`,
+        { headers: { Cookie: cookiesA } },
+      );
+      expect(resASoloB.status).toBe(204);
     });
   });
 });
