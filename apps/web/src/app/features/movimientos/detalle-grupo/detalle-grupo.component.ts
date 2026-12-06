@@ -13,6 +13,10 @@ import type { DesglosePorCategoria, LineaDesglose } from '@gastos/shared';
 import { firstValueFrom, Subscription } from 'rxjs';
 
 import { API_BASE_URL, AuthService } from '../../../core/auth/auth.service';
+import { DescargasService } from '../../../core/descargas.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
+import { VistaService } from '../../../core/ui/vista.service';
+import { BotonComponent } from '../../../shared/boton/boton.component';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import {
   formatearImporteCadena,
@@ -20,6 +24,7 @@ import {
 } from '../../../shared/grafico/conversor-geometria';
 import { IconoComponent } from '../../../shared/iconos';
 import { ImportePipe } from '../../../shared/importe.pipe';
+import { VentanaPieDirective } from '../../../shared/ventana/ventana-pie.directive';
 import {
   calcularVentanaParaPeriodo,
   type EstadoTablonParametros,
@@ -38,7 +43,7 @@ import { MovimientosStore } from '../movimientos.store';
   selector: 'app-detalle-grupo',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconoComponent, ImportePipe],
+  imports: [BotonComponent, IconoComponent, ImportePipe, VentanaPieDirective],
   template: `
     <div data-testid="tablon-detalle-grupo">
       <!-- Cabecera del cuerpo (DESIGN.md §8.26, §11.4) -->
@@ -415,6 +420,22 @@ import { MovimientosStore } from '../movimientos.store';
           </ul>
         }
       }
+
+      <!-- Pie fijo de la ventana (DESIGN.md §8.26, §11.4, RF-229, RF-232) -->
+      <ng-template appVentanaPie>
+        <app-boton
+          variante="secundario"
+          icono="descargar"
+          [anchoCompleto]="!vistaService.esEscritorio()"
+          [enCurso]="exportando()"
+          textoEnCurso="Exportando…"
+          [estaDeshabilitado]="cargando() || !estadoTablon()"
+          (pulsado)="exportar()"
+          data-testid="btn-exportar-detalle"
+        >
+          Exportar a Excel
+        </app-boton>
+      </ng-template>
     </div>
   `,
 })
@@ -423,6 +444,9 @@ export class DetalleGrupoComponent implements OnInit, OnDestroy {
   private readonly apiBaseUrl = inject(API_BASE_URL);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
+  private readonly descargasService = inject(DescargasService);
+  private readonly notificacionService = inject(NotificacionService);
+  protected readonly vistaService = inject(VistaService);
   private readonly analisisStore = inject(AnalisisStore);
   private readonly movimientosStore = inject(MovimientosStore);
 
@@ -430,6 +454,7 @@ export class DetalleGrupoComponent implements OnInit, OnDestroy {
   readonly estadoTablon = signal<EstadoTablonParametros | null>(null);
   readonly desglose = signal<DesglosePorCategoria | null>(null);
   readonly cargando = signal<boolean>(true);
+  readonly exportando = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly desplegados = signal<Set<number>>(new Set());
 
@@ -535,6 +560,44 @@ export class DetalleGrupoComponent implements OnInit, OnDestroy {
     if (!estado) return;
     const gen = ++this.generacion;
     void this.cargarDesglose(estado, obtenerFechaHoy(), gen);
+  }
+
+  async exportar(): Promise<void> {
+    const estado = this.estadoTablon();
+    if (!estado || this.exportando()) return;
+
+    this.exportando.set(true);
+    try {
+      const ventana = calcularVentanaParaPeriodo(
+        estado.temporalidad,
+        estado.desde,
+        estado.hasta,
+      );
+      const params = new HttpParams()
+        .set('tipo', estado.tipo)
+        .set('desde', ventana.desde)
+        .set('hasta', ventana.hasta);
+
+      const prefijo =
+        estado.tipo === 'ingreso' ? 'detalle-ingresos' : 'detalle-gastos';
+      const resultado = await this.descargasService.descargar(
+        '/analisis/desglose/exportacion',
+        params,
+        `${prefijo}_${ventana.desde}_${ventana.hasta}.xlsx`,
+      );
+
+      if (resultado.estado === 'sin_datos') {
+        this.notificacionService.mostrarError(
+          'No hay movimientos que exportar en este periodo.',
+        );
+      } else if (resultado.estado === 'error') {
+        this.notificacionService.mostrarError(
+          'No se ha podido exportar. Inténtalo de nuevo.',
+        );
+      }
+    } finally {
+      this.exportando.set(false);
+    }
   }
 
   estaDesplegada(codCategoria: number): boolean {

@@ -4,14 +4,17 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import type { DesglosePorCategoria } from '@gastos/shared';
 import { BehaviorSubject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_BASE_URL } from '../../../core/auth/auth.service';
+import { DescargasService } from '../../../core/descargas.service';
+import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { obtenerPeriodoPorDefecto } from '../../../shared/ventanas-analisis';
+import { VentanaPieService } from '../../../shared/ventana/ventana-pie.service';
 import { AnalisisStore } from '../analisis.store';
 import { DetalleGrupoComponent } from './detalle-grupo.component';
 
@@ -319,5 +322,105 @@ describe('DetalleGrupoComponent (T325)', () => {
         '[data-testid="lista-desglose-grupos"]',
       ),
     ).not.toBeNull();
+  });
+
+  describe('Exportar desde el tablón (T326, RF-229, RF-232)', () => {
+    async function prepararTablonCargado(): Promise<void> {
+      fixture.detectChanges();
+      await Promise.resolve();
+      responderCargaInicial();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      httpMock
+        .expectOne((r) => r.url.endsWith('/analisis/balance'))
+        .flush({ codMoneda: 'EUR', agrupar: 'mes', periodos: [] });
+      httpMock
+        .expectOne((r) => r.url.endsWith('/analisis/grupos'))
+        .flush({
+          codMoneda: 'EUR',
+          tipoMovimiento: 'gasto',
+          total: '350.00',
+          grupos: [],
+          resto: null,
+        });
+      httpMock
+        .expectOne((r) => r.url.endsWith('/analisis/desglose'))
+        .flush(DESGLOSE_EJEMPLO);
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('registra la plantilla de pie y descarga con el tipo y periodo del tablón manteniendo exportando mientras dura', async () => {
+      await prepararTablonCargado();
+
+      const pieService = TestBed.inject(VentanaPieService);
+      expect(pieService.plantillaPie()).not.toBeNull();
+
+      const descargasService = TestBed.inject(DescargasService);
+      let resolverDescarga!: (v: { estado: 'descargado' }) => void;
+      const descargarSpy = vi
+        .spyOn(descargasService, 'descargar')
+        .mockImplementation(
+          () =>
+            new Promise((resolve) => {
+              resolverDescarga = resolve;
+            }),
+        );
+
+      const promesaExportar = component.exportar();
+      expect(component.exportando()).toBe(true);
+
+      // No permite lanzar una segunda exportación mientras está en curso
+      await component.exportar();
+      expect(descargarSpy).toHaveBeenCalledTimes(1);
+      const [ruta, params] = descargarSpy.mock.calls[0]!;
+      expect(ruta).toBe('/analisis/desglose/exportacion');
+      expect(params?.get('tipo')).toBe('gasto');
+      expect(params?.get('desde')).toBe('2026-01-01');
+      expect(params?.get('hasta')).toBe('2026-06-30');
+
+      resolverDescarga({ estado: 'descargado' });
+      await promesaExportar;
+      expect(component.exportando()).toBe(false);
+    });
+
+    it('muestra la notificación de §11.4 cuando la API devuelve 204', async () => {
+      await prepararTablonCargado();
+
+      const descargasService = TestBed.inject(DescargasService);
+      const notificacionService = TestBed.inject(NotificacionService);
+      vi.spyOn(descargasService, 'descargar').mockResolvedValue({
+        estado: 'sin_datos',
+      });
+      const errorSpy = vi.spyOn(notificacionService, 'mostrarError');
+
+      await component.exportar();
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        'No hay movimientos que exportar en este periodo.',
+      );
+      expect(component.exportando()).toBe(false);
+    });
+
+    it('muestra la notificación de error de §11.4 cuando falla la descarga', async () => {
+      await prepararTablonCargado();
+
+      const descargasService = TestBed.inject(DescargasService);
+      const notificacionService = TestBed.inject(NotificacionService);
+      vi.spyOn(descargasService, 'descargar').mockResolvedValue({
+        estado: 'error',
+        error: new Error('fallo'),
+      });
+      const errorSpy = vi.spyOn(notificacionService, 'mostrarError');
+
+      await component.exportar();
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        'No se ha podido exportar. Inténtalo de nuevo.',
+      );
+      expect(component.exportando()).toBe(false);
+    });
   });
 });
