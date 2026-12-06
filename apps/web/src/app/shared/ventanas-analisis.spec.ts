@@ -139,17 +139,94 @@ describe('ventanas-analisis (T290, T320, RN-026, RN-031, D-46, D-52)', () => {
       });
     });
 
-    it('calcula correctamente en el último día de T1 (31 de marzo) y T3 (30 de septiembre)', () => {
-      expect(calcularVentanaAnalisis('trimestral', '2026-03-31')).toEqual<VentanaAnalisis>({
+    it('calcula correctamente en el último día de T1 (31 de marzo)', () => {
+      const ultimoMarzo = '2026-03-31';
+
+      expect(calcularVentanaAnalisis('trimestral', ultimoMarzo)).toEqual<VentanaAnalisis>({
         desde: '2024-10-01',
         hasta: '2026-03-31',
         agrupar: 'trimestre',
       });
-      expect(calcularVentanaAnalisis('trimestral', '2026-09-30')).toEqual<VentanaAnalisis>({
+      expect(calcularVentanaAnalisis('mensual', ultimoMarzo)).toEqual<VentanaAnalisis>({
+        desde: '2025-04-01',
+        hasta: '2026-03-31',
+        agrupar: 'mes',
+      });
+      expect(calcularVentanaAnalisis('diaria', ultimoMarzo)).toEqual<VentanaAnalisis>({
+        desde: '2026-03-02',
+        hasta: '2026-03-31',
+        agrupar: 'dia',
+      });
+    });
+
+    it('calcula correctamente en el último día de T3 (30 de septiembre)', () => {
+      const ultimoSeptiembre = '2026-09-30';
+
+      expect(calcularVentanaAnalisis('trimestral', ultimoSeptiembre)).toEqual<VentanaAnalisis>({
         desde: '2025-04-01',
         hasta: '2026-09-30',
         agrupar: 'trimestre',
       });
+      expect(calcularVentanaAnalisis('mensual', ultimoSeptiembre)).toEqual<VentanaAnalisis>({
+        desde: '2025-10-01',
+        hasta: '2026-09-30',
+        agrupar: 'mes',
+      });
+      expect(calcularVentanaAnalisis('diaria', ultimoSeptiembre)).toEqual<VentanaAnalisis>({
+        desde: '2026-09-01',
+        hasta: '2026-09-30',
+        agrupar: 'dia',
+      });
+    });
+  });
+
+  describe('Pruebas en días 31 de varios meses', () => {
+    it('calcula correctamente en 31 de mayo (seguido de mes de 30 días)', () => {
+      const fecha = '2026-05-31';
+
+      const trimestral = calcularVentanaAnalisis('trimestral', fecha);
+      expect(trimestral.desde).toBe('2025-01-01');
+      expect(trimestral.hasta).toBe('2026-05-31');
+
+      const mensual = calcularVentanaAnalisis('mensual', fecha);
+      expect(mensual.desde).toBe('2025-06-01');
+      expect(mensual.hasta).toBe('2026-05-31');
+
+      const diaria = calcularVentanaAnalisis('diaria', fecha);
+      expect(diaria.desde).toBe('2026-05-02');
+      expect(diaria.hasta).toBe('2026-05-31');
+    });
+
+    it('calcula correctamente en 31 de agosto (dos meses consecutivos de 31 días)', () => {
+      const fecha = '2026-08-31';
+
+      const trimestral = calcularVentanaAnalisis('trimestral', fecha);
+      expect(trimestral.desde).toBe('2025-04-01');
+      expect(trimestral.hasta).toBe('2026-08-31');
+
+      const mensual = calcularVentanaAnalisis('mensual', fecha);
+      expect(mensual.desde).toBe('2025-09-01');
+      expect(mensual.hasta).toBe('2026-08-31');
+
+      const diaria = calcularVentanaAnalisis('diaria', fecha);
+      expect(diaria.desde).toBe('2026-08-02');
+      expect(diaria.hasta).toBe('2026-08-31');
+    });
+
+    it('calcula correctamente en 31 de octubre', () => {
+      const fecha = '2026-10-31';
+
+      const trimestral = calcularVentanaAnalisis('trimestral', fecha);
+      expect(trimestral.desde).toBe('2025-07-01');
+      expect(trimestral.hasta).toBe('2026-10-31');
+
+      const mensual = calcularVentanaAnalisis('mensual', fecha);
+      expect(mensual.desde).toBe('2025-11-01');
+      expect(mensual.hasta).toBe('2026-10-31');
+
+      const diaria = calcularVentanaAnalisis('diaria', fecha);
+      expect(diaria.desde).toBe('2026-10-02');
+      expect(diaria.hasta).toBe('2026-10-31');
     });
   });
 
