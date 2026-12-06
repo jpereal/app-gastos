@@ -635,7 +635,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       const idRecurrente = recDbInicial!.idRecurrente;
 
       // 1. Generamos el movimiento de hoy y lo borramos
-      await recurrentesService.generarPendientes(hoy);
+      await recurrentesRepository.procesarRecurrente(idRecurrente, hoy);
       const movsGenerados = await prisma.movimiento.findMany({
         where: { idRecurrente },
       });
@@ -668,7 +668,7 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       expect(recTrasReanudar!.generadoHasta.toISOString().slice(0, 10)).toBe(hoy);
 
       // La ejecución siguiente no vuelve a crear el movimiento borrado
-      await recurrentesService.generarPendientes(hoy);
+      await recurrentesRepository.procesarRecurrente(idRecurrente, hoy);
       const movsTrasReanudar = await prisma.movimiento.findMany({
         where: { idRecurrente },
       });
