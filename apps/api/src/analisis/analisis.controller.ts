@@ -1,4 +1,5 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import type {
   BalancePorPeriodo,
   DesglosePorCategoria,
@@ -6,6 +7,7 @@ import type {
 } from '@gastos/shared';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
+import { construirRespuestaExcel } from '../exportacion/exportacion.service';
 import { AnalisisService } from './analisis.service';
 import { BalanceConsultaDto } from './dto/balance-consulta.dto';
 import { DesgloseConsultaDto } from './dto/desglose-consulta.dto';
@@ -54,5 +56,28 @@ export class AnalisisController {
     @Query() consulta: DesgloseConsultaDto,
   ): Promise<DesglosePorCategoria> {
     return this.analisisService.desglose(idUser, consulta);
+  }
+
+  /**
+   * GET /api/analisis/desglose/exportacion
+   * Exporta a Excel el desglose del tablón (RF-229, RF-230, RF-232).
+   */
+  @Get('desglose/exportacion')
+  async exportarDesglose(
+    @Sujeto() idUser: string,
+    @Query() consulta: DesgloseConsultaDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile | void> {
+    const buffer = await this.analisisService.exportarDesglose(idUser, consulta);
+    if (!buffer) {
+      res.status(HttpStatus.NO_CONTENT);
+      return;
+    }
+    const prefijo = consulta.tipo === 'gasto' ? 'detalle-gastos' : 'detalle-ingresos';
+    return construirRespuestaExcel(
+      res,
+      buffer,
+      `${prefijo}_${consulta.desde}_${consulta.hasta}.xlsx`,
+    );
   }
 }

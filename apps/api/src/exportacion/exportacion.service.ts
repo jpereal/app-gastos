@@ -1,8 +1,13 @@
 import { Injectable, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 import writeXlsxFile, { type CellObject, type SheetData } from 'write-excel-file/node';
-import type { TipoMovimiento } from '@gastos/shared';
-import { celdaFecha, celdaImporte, celdaTexto } from './escritor-celdas';
+import type { DesglosePorCategoria, LineaDesglose, TipoMovimiento } from '@gastos/shared';
+import {
+  celdaFecha,
+  celdaImporte,
+  celdaPorcentaje,
+  celdaTexto,
+} from './escritor-celdas';
 
 export interface FilaExportacionMovimiento {
   fechaMovimiento: string;
@@ -24,6 +29,14 @@ const ANCHOS_MOVIMIENTOS = [
   { width: 22 },
   { width: 14 },
   { width: 10 },
+];
+
+const ANCHOS_DESGLOSE = [
+  { width: 24 },
+  { width: 24 },
+  { width: 24 },
+  { width: 14 },
+  { width: 14 },
 ];
 
 const TIPO_MIME_EXCEL =
@@ -89,6 +102,72 @@ export class ExportacionService {
     return writeXlsxFile(datos, {
       sheet: 'Movimientos',
       columns: ANCHOS_MOVIMIENTOS,
+    }).toBuffer();
+  }
+
+  /**
+   * Genera el fichero Excel del desglose con hoja «Detalle» y sus 5 columnas (`DESIGN.md` §11.4, RF-229).
+   * Una fila por cada punto con movimientos clasificados directamente, sin subtotales ni totales.
+   */
+  async generarExcelDesglose(desglose: DesglosePorCategoria): Promise<Buffer> {
+    const cabecera: CellObject[] = [
+      celdaTexto('Grupo'),
+      celdaTexto('Categoría'),
+      celdaTexto('Subcategoría'),
+      celdaTexto('Importe'),
+      celdaTexto('Porcentaje'),
+    ];
+
+    const filas: CellObject[][] = [];
+    const vacia = null as unknown as CellObject;
+
+    const agregarFila = (
+      grupo: string,
+      categoria: string | null,
+      subcategoria: string | null,
+      importe: string,
+      porcentaje: string,
+    ): void => {
+      filas.push([
+        celdaTexto(grupo),
+        categoria ? celdaTexto(categoria) : vacia,
+        subcategoria ? celdaTexto(subcategoria) : vacia,
+        celdaImporte(importe),
+        celdaPorcentaje(porcentaje),
+      ]);
+    };
+
+    const recorrerCategoria = (grupoNombre: string, cat: LineaDesglose): void => {
+      if (cat.hijos.length === 0) {
+        agregarFila(grupoNombre, cat.dscCategoria, null, cat.importe, cat.porcentaje);
+        return;
+      }
+      for (const sub of cat.hijos) {
+        agregarFila(grupoNombre, cat.dscCategoria, sub.dscCategoria, sub.importe, sub.porcentaje);
+      }
+      if (cat.directo !== null) {
+        agregarFila(grupoNombre, cat.dscCategoria, null, cat.directo.importe, cat.directo.porcentaje);
+      }
+    };
+
+    for (const grupo of desglose.grupos) {
+      if (grupo.hijos.length === 0) {
+        agregarFila(grupo.dscCategoria, null, null, grupo.importe, grupo.porcentaje);
+        continue;
+      }
+      for (const cat of grupo.hijos) {
+        recorrerCategoria(grupo.dscCategoria, cat);
+      }
+      if (grupo.directo !== null) {
+        agregarFila(grupo.dscCategoria, null, null, grupo.directo.importe, grupo.directo.porcentaje);
+      }
+    }
+
+    const datos: SheetData = [cabecera, ...filas];
+
+    return writeXlsxFile(datos, {
+      sheet: 'Detalle',
+      columns: ANCHOS_DESGLOSE,
     }).toBuffer();
   }
 }

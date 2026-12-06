@@ -6,6 +6,7 @@ import type {
   RepartoPorGrupo,
 } from '@gastos/shared';
 import { AuthRepository } from '../auth/auth.repository';
+import { ExportacionService } from '../exportacion/exportacion.service';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { AnalisisRepository } from './analisis.repository';
 import type { BalanceConsultaDto } from './dto/balance-consulta.dto';
@@ -20,6 +21,7 @@ export class AnalisisService {
   constructor(
     private readonly authRepository: AuthRepository,
     private readonly analisisRepository: AnalisisRepository,
+    private readonly exportacionService: ExportacionService,
   ) {}
 
   /**
@@ -252,5 +254,20 @@ export class AnalisisService {
       total,
       grupos,
     };
+  }
+
+  /**
+   * Exporta a Excel el desglose por Grupo, Categoría y Subcategoría (RF-229, RF-230, RF-232, D-50).
+   * Devuelve null si no hay movimientos en el periodo para responder 204.
+   */
+  async exportarDesglose(
+    idUser: string,
+    consulta: DesgloseConsultaDto,
+  ): Promise<Buffer | null> {
+    const desglose = await this.desglose(idUser, consulta);
+    if (desglose.grupos.length === 0) {
+      return null;
+    }
+    return this.exportacionService.generarExcelDesglose(desglose);
   }
 }

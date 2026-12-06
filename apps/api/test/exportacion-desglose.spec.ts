@@ -1,0 +1,225 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as dotenv from 'dotenv';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+
+function buscarRaizMonorepo(desde: string): string {
+  let dir = desde;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(desde, '../../../');
+}
+
+dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
+process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
+
+import { Prisma } from '@prisma/client';
+import type { DesglosePorCategoria } from '@gastos/shared';
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { ErrorFilter } from '../src/common/error.filter';
+import { DecimalInterceptor } from '../src/common/decimal.interceptor';
+import { crearValidationPipe } from '../src/common/validation.pipe';
+import { leerXlsx } from './utilidades/leer-xlsx';
+
+function extraerCookies(res: Response): string {
+  const cabecerasSetCookie = res.headers.getSetCookie();
+  return cabecerasSetCookie.map((c) => c.split(';')[0]).join('; ');
+}
+
+describe('T318 · Exportación del desglose (RF-229, RF-230, RF-232, CE-017)', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let prisma: PrismaService;
+
+  const timestamp = Date.now();
+  const credenciales = {
+    email: `export_desglose_${timestamp}@ejemplo.com`,
+    password: 'ClaveSegura123!',
+    nombre: 'Usuario Export Desglose',
+    codPais: 'ES',
+    codMoneda: 'EUR',
+  };
+
+  let idUser: string;
+  let cookies: string;
+
+  beforeAll(async () => {
+    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
+    app.setGlobalPrefix('api');
+    app.use(cookieParser());
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(new DecimalInterceptor());
+    app.useGlobalPipes(crearValidationPipe());
+
+    await app.listen(0);
+    const server = app.getHttpServer();
+    const address = server.address();
+    baseUrl = `http://127.0.0.1:${address.port}/api`;
+
+    prisma = app.get(PrismaService);
+
+    const resReg = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credenciales),
+    });
+    expect(resReg.status).toBe(201);
+    cookies = extraerCookies(resReg);
+    const usuario = await prisma.usuario.findFirst({ where: { email: credenciales.email } });
+    idUser = usuario!.idUser;
+
+    // 1) Hogar (10000): 10.00 en N1 directo + 20.00 en N2 (10100) directo + 30.00 en N3 (10101)
+    //    -> 3 puntos con movimientos clasificados directamente
+    // 2) Alimentación (20000): 40.00 todo directo en N1 -> 1 punto
+    // 3) Trabajo (500000): 250.50 ingreso directo en N1 -> 1 punto
+    const movs = [
+      { tipo: 'gasto', imp: '10.00', fecha: '2026-07-01', cat: 10000 },
+      { tipo: 'gasto', imp: '20.00', fecha: '2026-07-02', cat: 10100 },
+      { tipo: 'gasto', imp: '30.00', fecha: '2026-07-03', cat: 10101 },
+      { tipo: 'gasto', imp: '40.00', fecha: '2026-07-04', cat: 20000 },
+      { tipo: 'ingreso', imp: '250.50', fecha: '2026-07-05', cat: 500000 },
+    ];
+
+    for (const m of movs) {
+      await prisma.movimiento.create({
+        data: {
+          idUser,
+          tipoMovimiento: m.tipo,
+          dscMovimiento: `Mov ${m.cat}`,
+          valueMovimiento: m.imp,
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date(`${m.fecha}T00:00:00Z`),
+          codCategoria: m.cat,
+        },
+      });
+    }
+  });
+
+  afterAll(async () => {
+    if (idUser) {
+      await prisma.movimiento.deleteMany({ where: { idUser } });
+      await prisma.usuario.delete({ where: { idUser } }).catch(() => {});
+    }
+    await app.close();
+  });
+
+  it('devuelve 204 sin cuerpo cuando no hay datos en el periodo', async () => {
+    const res = await fetch(
+      `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2020-01-01&hasta=2020-01-31`,
+      { headers: { Cookie: cookies } },
+    );
+    expect(res.status).toBe(204);
+    const cuerpo = await res.arrayBuffer();
+    expect(cuerpo.byteLength).toBe(0);
+  });
+
+  it('rechaza con 400 si desde es posterior a hasta o supera 731 días', async () => {
+    const resOrden = await fetch(
+      `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2026-07-31&hasta=2026-07-01`,
+      { headers: { Cookie: cookies } },
+    );
+    expect(resOrden.status).toBe(400);
+
+    const resDias = await fetch(
+      `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2024-01-01&hasta=2026-01-02`,
+      { headers: { Cookie: cookies } },
+    );
+    expect(resDias.status).toBe(400);
+  });
+
+  it('exporta gastos en hoja Detalle con una fila por punto directo, sin subtotales, celdas vacías y CE-017', async () => {
+    const [resDesglose, resExport] = await Promise.all([
+      fetch(`${baseUrl}/analisis/desglose?tipo=gasto&desde=2026-07-01&hasta=2026-07-31`, {
+        headers: { Cookie: cookies },
+      }),
+      fetch(
+        `${baseUrl}/analisis/desglose/exportacion?tipo=gasto&desde=2026-07-01&hasta=2026-07-31`,
+        { headers: { Cookie: cookies } },
+      ),
+    ]);
+
+    expect(resDesglose.status).toBe(200);
+    expect(resExport.status).toBe(200);
+    expect(resExport.headers.get('content-disposition')).toBe(
+      'attachment; filename="detalle-gastos_2026-07-01_2026-07-31.xlsx"',
+    );
+    expect(resExport.headers.get('cache-control')).toBe('private, no-store');
+
+    const desglose = (await resDesglose.json()) as DesglosePorCategoria;
+    const hoja = leerXlsx(Buffer.from(await resExport.arrayBuffer()));
+
+    expect(hoja.nombreHoja).toBe('Detalle');
+    expect(hoja.filas).toHaveLength(5); // 1 cabecera + 4 puntos directos
+
+    expect(hoja.filas[0].map((c) => c.valor)).toEqual([
+      'Grupo',
+      'Categoría',
+      'Subcategoría',
+      'Importe',
+      'Porcentaje',
+    ]);
+
+    const filasDatos = hoja.filas.slice(1);
+
+    // Orden del tablón: Hogar (60.00) primero -> subcat (30.00), cat directo (20.00), grupo directo (10.00);
+    // después Alimentación (40.00)
+    expect(filasDatos[0][0].valor).toBe('Hogar');
+    expect(filasDatos[0][1].valor).not.toBe('');
+    expect(filasDatos[0][2].valor).not.toBe('');
+    expect(new Prisma.Decimal(filasDatos[0][3].valor).toFixed(2)).toBe('30.00');
+    expect(new Prisma.Decimal(filasDatos[0][4].valor).toFixed(2)).toBe('30.00');
+
+    // Hogar > N2 directo: Subcategoría vacía (no "Sin subcategoría")
+    expect(filasDatos[1][0].valor).toBe('Hogar');
+    expect(filasDatos[1][1].valor).not.toBe('');
+    expect(filasDatos[1][2].valor).toBe('');
+    expect(new Prisma.Decimal(filasDatos[1][3].valor).toFixed(2)).toBe('20.00');
+    expect(new Prisma.Decimal(filasDatos[1][4].valor).toFixed(2)).toBe('20.00');
+
+    // Hogar directo: Categoría y Subcategoría vacías (no "Sin categoría")
+    expect(filasDatos[2][0].valor).toBe('Hogar');
+    expect(filasDatos[2][1].valor).toBe('');
+    expect(filasDatos[2][2].valor).toBe('');
+    expect(new Prisma.Decimal(filasDatos[2][3].valor).toFixed(2)).toBe('10.00');
+    expect(new Prisma.Decimal(filasDatos[2][4].valor).toFixed(2)).toBe('10.00');
+
+    // Alimentación directo: Categoría y Subcategoría vacías
+    expect(filasDatos[3][0].valor).toBe('Alimentación');
+    expect(filasDatos[3][1].valor).toBe('');
+    expect(filasDatos[3][2].valor).toBe('');
+    expect(new Prisma.Decimal(filasDatos[3][3].valor).toFixed(2)).toBe('40.00');
+    expect(new Prisma.Decimal(filasDatos[3][4].valor).toFixed(2)).toBe('40.00');
+
+    // CE-017: la columna de importes suma el total de /analisis/desglose al céntimo
+    const sumaImportes = filasDatos.reduce(
+      (acum, f) => acum.add(new Prisma.Decimal(f[3].valor)),
+      new Prisma.Decimal('0.00'),
+    );
+    expect(sumaImportes.equals(new Prisma.Decimal(desglose.total))).toBe(true);
+    expect(sumaImportes.toFixed(2)).toBe('100.00');
+  });
+
+  it('exporta ingresos con el nombre de fichero detalle-ingresos_...', async () => {
+    const res = await fetch(
+      `${baseUrl}/analisis/desglose/exportacion?tipo=ingreso&desde=2026-07-01&hasta=2026-07-31`,
+      { headers: { Cookie: cookies } },
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toBe(
+      'attachment; filename="detalle-ingresos_2026-07-01_2026-07-31.xlsx"',
+    );
+
+    const hoja = leerXlsx(Buffer.from(await res.arrayBuffer()));
+    expect(hoja.filas).toHaveLength(2);
+    expect(new Prisma.Decimal(hoja.filas[1][3].valor).toFixed(2)).toBe('250.50');
+    expect(new Prisma.Decimal(hoja.filas[1][4].valor).toFixed(2)).toBe('100.00');
+  });
+});

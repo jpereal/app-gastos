@@ -1,6 +1,7 @@
 import type { CellObject } from 'write-excel-file/node';
 
 const FORMATO_IMPORTE = '#,##0.00';
+const FORMATO_PORCENTAJE = '0.00" %"';
 const FORMATO_FECHA = 'dd/mm/yyyy';
 const DIAS_UNIX_A_EXCEL = 25569;
 const DIAS_POR_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
@@ -84,5 +85,23 @@ export function celdaTexto(valor: string): CellObject {
   return {
     type: String,
     value: valor,
+  };
+}
+
+/**
+ * Escribe un porcentaje en cadena (p. ej. "38.20") como número con formato `0.00" %"` sin dividir entre 100 (D-50).
+ */
+export function celdaPorcentaje(cadena: string): CellObject {
+  if (!/^-?\d+(\.\d+)?$/.test(cadena)) {
+    throw new Error(`Porcentaje inválido para Excel: ${cadena}`);
+  }
+  const numero = Number(cadena);
+  if (!Number.isFinite(numero)) {
+    throw new Error(`Porcentaje no finito para Excel: ${cadena}`);
+  }
+  return {
+    type: Number,
+    value: numero,
+    format: FORMATO_PORCENTAJE,
   };
 }

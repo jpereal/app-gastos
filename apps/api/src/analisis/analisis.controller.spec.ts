@@ -13,6 +13,7 @@ import { DesgloseConsultaDto } from './dto/desglose-consulta.dto';
 import { GruposConsultaDto } from './dto/grupos-consulta.dto';
 import type { AnalisisRepository } from './analisis.repository';
 import type { AuthRepository } from '../auth/auth.repository';
+import type { ExportacionService } from '../exportacion/exportacion.service';
 
 describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-202, RF-203, RN-026, RN-027)', () => {
   let controller: AnalisisController;
@@ -40,6 +41,7 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
     service = new AnalisisService(
       mockAuthRepo as unknown as AuthRepository,
       mockAnalisisRepo as unknown as AnalisisRepository,
+      { generarExcelDesglose: vi.fn() } as unknown as ExportacionService,
     );
     controller = new AnalisisController(service);
   });
