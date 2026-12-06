@@ -102,6 +102,28 @@ function extraerAtributo(atributos: string, nombre: string): string | undefined 
   return coincidencia ? coincidencia[1] : undefined;
 }
 
+function indiceColumnaDesdeRef(ref: string): number {
+  const match = /^([A-Z]+)\d+$/i.exec(ref);
+  if (!match) return -1;
+  const letras = match[1].toUpperCase();
+  let indice = 0;
+  for (let i = 0; i < letras.length; i += 1) {
+    indice = indice * 26 + (letras.charCodeAt(i) - 64);
+  }
+  return indice - 1;
+}
+
+function indiceAColumna(indice: number): string {
+  let n = indice + 1;
+  let res = '';
+  while (n > 0) {
+    const resto = (n - 1) % 26;
+    res = String.fromCharCode(65 + resto) + res;
+    n = Math.floor((n - 1) / 26);
+  }
+  return res;
+}
+
 /**
  * Lee un fichero `.xlsx` en memoria usando `node:zlib` sin dependencias externas (`plan.md` §7).
  */
@@ -131,17 +153,22 @@ export function leerXlsx(buffer: Buffer): HojaLeida {
 
   const sheetXml = sheetBuffer.toString('utf8');
   const filas: CeldaLeida[][] = [];
-  const regexFila = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+  const regexFila = /<row\b([^>]*)>([\s\S]*?)<\/row>/g;
   let matchFila: RegExpExecArray | null;
 
   while ((matchFila = regexFila.exec(sheetXml)) !== null) {
-    const celdas: CeldaLeida[] = [];
-    const regexCelda = /<c\b([^>]*)>([\s\S]*?)<\/c>/g;
+    const rowAttrs = matchFila[1];
+    const rowCuerpo = matchFila[2];
+    const celdasPorCol = new Map<number, CeldaLeida>();
+    let maxCol = -1;
+    let colFallback = 0;
+
+    const regexCelda = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
     let matchCelda: RegExpExecArray | null;
 
-    while ((matchCelda = regexCelda.exec(matchFila[1])) !== null) {
+    while ((matchCelda = regexCelda.exec(rowCuerpo)) !== null) {
       const attrs = matchCelda[1];
-      const cuerpo = matchCelda[2];
+      const cuerpo = matchCelda[2] ?? '';
       const ref = extraerAtributo(attrs, 'r') ?? '';
       const tipoRaw = extraerAtributo(attrs, 't');
       const tieneFormula = /<f\b[^>]*>/.test(cuerpo);
@@ -171,13 +198,37 @@ export function leerXlsx(buffer: Buffer): HojaLeida {
         !tieneFormula &&
         (tipoRaw === 'inlineStr' || tipoRaw === 's' || tipoRaw === 'str');
 
-      celdas.push({
+      const col = indiceColumnaDesdeRef(ref);
+      const colEfectiva = col >= 0 ? col : colFallback;
+      colFallback = colEfectiva + 1;
+      if (colEfectiva > maxCol) {
+        maxCol = colEfectiva;
+      }
+
+      celdasPorCol.set(colEfectiva, {
         ref,
         tipoRaw,
         esTexto,
         tieneFormula,
         valor,
       });
+    }
+
+    const numFila = extraerAtributo(rowAttrs, 'r') ?? String(filas.length + 1);
+    const celdas: CeldaLeida[] = [];
+    for (let c = 0; c <= maxCol; c += 1) {
+      const existente = celdasPorCol.get(c);
+      if (existente) {
+        celdas.push(existente);
+      } else {
+        celdas.push({
+          ref: `${indiceAColumna(c)}${numFila}`,
+          tipoRaw: undefined,
+          esTexto: false,
+          tieneFormula: false,
+          valor: '',
+        });
+      }
     }
 
     filas.push(celdas);
