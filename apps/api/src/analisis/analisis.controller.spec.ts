@@ -1,10 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ArgumentMetadata, BadRequestException, HttpStatus } from '@nestjs/common';
-import type { BalancePorPeriodo, RepartoPorGrupo } from '@gastos/shared';
+import type {
+  BalancePorPeriodo,
+  DesglosePorCategoria,
+  RepartoPorGrupo,
+} from '@gastos/shared';
 import { crearValidationPipe } from '../common/validation.pipe';
 import { AnalisisController } from './analisis.controller';
 import { AnalisisService } from './analisis.service';
 import { BalanceConsultaDto } from './dto/balance-consulta.dto';
+import { DesgloseConsultaDto } from './dto/desglose-consulta.dto';
 import { GruposConsultaDto } from './dto/grupos-consulta.dto';
 import type { AnalisisRepository } from './analisis.repository';
 import type { AuthRepository } from '../auth/auth.repository';
@@ -18,6 +23,7 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
   let mockAnalisisRepo: {
     obtenerBalance: ReturnType<typeof vi.fn>;
     obtenerReparto: ReturnType<typeof vi.fn>;
+    obtenerDesglose: ReturnType<typeof vi.fn>;
   };
 
   const idUser = '11111111-1111-1111-1111-111111111111';
@@ -29,6 +35,7 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
     mockAnalisisRepo = {
       obtenerBalance: vi.fn(),
       obtenerReparto: vi.fn(),
+      obtenerDesglose: vi.fn(),
     };
     service = new AnalisisService(
       mockAuthRepo as unknown as AuthRepository,
@@ -412,6 +419,202 @@ describe('AnalisisController & AnalisisService (T281, T282, RF-192, RF-201, RF-2
         '2026-01-31',
         6,
       );
+    });
+  });
+
+  describe('ValidationPipe sobre DesgloseConsultaDto', () => {
+    const pipe = crearValidationPipe();
+    const metadata: ArgumentMetadata = {
+      type: 'query',
+      metatype: DesgloseConsultaDto,
+    };
+
+    it('acepta parámetros válidos de desglose', async () => {
+      const res = await pipe.transform(
+        { tipo: 'gasto', desde: '2026-01-01', hasta: '2026-06-30' },
+        metadata,
+      );
+      expect(res).toEqual({
+        tipo: 'gasto',
+        desde: '2026-01-01',
+        hasta: '2026-06-30',
+      });
+    });
+
+    it('rechaza campos no permitidos en query', async () => {
+      await expect(
+        pipe.transform(
+          { tipo: 'gasto', desde: '2026-01-01', hasta: '2026-06-30', principales: '6' },
+          metadata,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('Reglas de negocio en AnalisisService.desglose', () => {
+    it('rechaza si desde es posterior a hasta con 400 VALIDACION', async () => {
+      await expect(
+        service.desglose(idUser, {
+          tipo: 'gasto',
+          desde: '2026-06-01',
+          hasta: '2026-01-01',
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          codigo: 'VALIDACION',
+          status: HttpStatus.BAD_REQUEST,
+        }),
+      );
+    });
+
+    it('rechaza si el rango supera 731 días con 400 VALIDACION', async () => {
+      await expect(
+        service.desglose(idUser, {
+          tipo: 'gasto',
+          desde: '2024-01-01',
+          hasta: '2026-01-10',
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          codigo: 'VALIDACION',
+          response: expect.objectContaining({
+            mensaje: expect.stringContaining('731 días'),
+          }),
+        }),
+      );
+    });
+
+    it('rechaza con 401 si el usuario no existe', async () => {
+      mockAuthRepo.buscarPorId.mockResolvedValue(null);
+
+      await expect(
+        service.desglose(idUser, {
+          tipo: 'gasto',
+          desde: '2026-01-01',
+          hasta: '2026-06-30',
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          codigo: 'NO_AUTENTICADO',
+          status: HttpStatus.UNAUTHORIZED,
+        }),
+      );
+    });
+
+    it('anida las filas y asigna directo solo cuando hay hijos', async () => {
+      mockAuthRepo.buscarPorId.mockResolvedValue({
+        idUser,
+        codMoneda: 'EUR',
+      });
+      mockAnalisisRepo.obtenerDesglose.mockResolvedValue({
+        total: '100.00',
+        filas: [
+          {
+            codCategoria: 10000,
+            codCategoriaN1: 10000,
+            codCategoriaN2: null,
+            dscCategoria: 'Hogar',
+            nivel: 1,
+            propia: false,
+            importe: '70.00',
+            porcentaje: '70.00',
+            directoImporte: '20.00',
+            directoPorcentaje: '20.00',
+          },
+          {
+            codCategoria: 20000,
+            codCategoriaN1: 20000,
+            codCategoriaN2: null,
+            dscCategoria: 'Alimentación',
+            nivel: 1,
+            propia: false,
+            importe: '30.00',
+            porcentaje: '30.00',
+            directoImporte: '30.00',
+            directoPorcentaje: '30.00',
+          },
+          {
+            codCategoria: 10100,
+            codCategoriaN1: 10000,
+            codCategoriaN2: 10100,
+            dscCategoria: 'Suministros',
+            nivel: 2,
+            propia: false,
+            importe: '50.00',
+            porcentaje: '50.00',
+            directoImporte: null,
+            directoPorcentaje: null,
+          },
+          {
+            codCategoria: 10101,
+            codCategoriaN1: 10000,
+            codCategoriaN2: 10100,
+            dscCategoria: 'Luz',
+            nivel: 3,
+            propia: false,
+            importe: '50.00',
+            porcentaje: '50.00',
+            directoImporte: null,
+            directoPorcentaje: null,
+          },
+        ],
+      });
+
+      const resultado = await controller.desglose(idUser, {
+        tipo: 'gasto',
+        desde: '2026-01-01',
+        hasta: '2026-01-31',
+      });
+
+      expect(resultado).toEqual<DesglosePorCategoria>({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '100.00',
+        grupos: [
+          {
+            codCategoria: 10000,
+            dscCategoria: 'Hogar',
+            nivel: 1,
+            propia: false,
+            importe: '70.00',
+            porcentaje: '70.00',
+            directo: { importe: '20.00', porcentaje: '20.00' },
+            hijos: [
+              {
+                codCategoria: 10100,
+                dscCategoria: 'Suministros',
+                nivel: 2,
+                propia: false,
+                importe: '50.00',
+                porcentaje: '50.00',
+                directo: null,
+                hijos: [
+                  {
+                    codCategoria: 10101,
+                    dscCategoria: 'Luz',
+                    nivel: 3,
+                    propia: false,
+                    importe: '50.00',
+                    porcentaje: '50.00',
+                    directo: null,
+                    hijos: [],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            codCategoria: 20000,
+            dscCategoria: 'Alimentación',
+            nivel: 1,
+            propia: false,
+            importe: '30.00',
+            porcentaje: '30.00',
+            directo: null,
+            hijos: [],
+          },
+        ],
+      });
     });
   });
 });

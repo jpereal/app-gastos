@@ -1,9 +1,14 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import type { BalancePorPeriodo, RepartoPorGrupo } from '@gastos/shared';
+import type {
+  BalancePorPeriodo,
+  DesglosePorCategoria,
+  RepartoPorGrupo,
+} from '@gastos/shared';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 import { AnalisisService } from './analisis.service';
 import { BalanceConsultaDto } from './dto/balance-consulta.dto';
+import { DesgloseConsultaDto } from './dto/desglose-consulta.dto';
 import { GruposConsultaDto } from './dto/grupos-consulta.dto';
 
 /**
@@ -37,5 +42,17 @@ export class AnalisisController {
     @Query() consulta: GruposConsultaDto,
   ): Promise<RepartoPorGrupo> {
     return this.analisisService.grupos(idUser, consulta);
+  }
+
+  /**
+   * GET /api/analisis/desglose
+   * Reparto de un tipo por Grupo, Categoría y Subcategoría en una ventana (RF-223, RF-224, RN-032).
+   */
+  @Get('desglose')
+  async desglose(
+    @Sujeto() idUser: string,
+    @Query() consulta: DesgloseConsultaDto,
+  ): Promise<DesglosePorCategoria> {
+    return this.analisisService.desglose(idUser, consulta);
   }
 }

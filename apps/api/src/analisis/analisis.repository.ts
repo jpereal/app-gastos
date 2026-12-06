@@ -244,4 +244,153 @@ export class AnalisisRepository {
       resto,
     };
   }
+
+  /**
+   * Obtiene las filas planas del desglose por Grupo, Categoría y Subcategoría usando GROUPING SETS
+   * sobre v_categoria_plana (D-51, RF-223, RF-224, RN-032).
+   * Importes, porcentajes, lo directo y el orden salen de SQL.
+   */
+  async obtenerDesglose(
+    idUser: string,
+    tipo: TipoMovimiento,
+    desde: string,
+    hasta: string,
+  ): Promise<{
+    total: string;
+    filas: Array<{
+      codCategoria: number;
+      codCategoriaN1: number;
+      codCategoriaN2: number | null;
+      dscCategoria: string;
+      nivel: 1 | 2 | 3;
+      propia: boolean;
+      importe: string;
+      porcentaje: string;
+      directoImporte: string | null;
+      directoPorcentaje: string | null;
+    }>;
+  }> {
+    interface FilaDesgloseDb {
+      cod_categoria: number;
+      cod_categoria_n1: number;
+      cod_categoria_n2: number | null;
+      dsc_categoria: string;
+      nivel: number;
+      propia: boolean;
+      importe: string;
+      porcentaje: string;
+      directo_importe: string | null;
+      directo_porcentaje: string | null;
+      total: string;
+    }
+
+    const filas = await this.prisma.$queryRaw<FilaDesgloseDb[]>`
+      WITH agrupado AS (
+        SELECT
+          v.cod_categoria_n1,
+          v.cod_categoria_n2,
+          CASE
+            WHEN GROUPING(v.cod_categoria_n2) = 1 AND GROUPING(v.cod_categoria_n3) = 1 THEN v.cod_categoria_n1
+            WHEN GROUPING(v.cod_categoria_n3) = 1 THEN v.cod_categoria_n2
+            ELSE v.cod_categoria_n3
+          END AS cod_categoria,
+          CASE
+            WHEN GROUPING(v.cod_categoria_n2) = 1 AND GROUPING(v.cod_categoria_n3) = 1 THEN 1
+            WHEN GROUPING(v.cod_categoria_n3) = 1 THEN 2
+            ELSE 3
+          END AS nivel,
+          SUM(m.value_movimiento) AS importe,
+          CASE
+            WHEN GROUPING(v.cod_categoria_n2) = 1 AND GROUPING(v.cod_categoria_n3) = 1
+              THEN SUM(m.value_movimiento) FILTER (WHERE v.nivel = 1)
+            WHEN GROUPING(v.cod_categoria_n3) = 1
+              THEN SUM(m.value_movimiento) FILTER (WHERE v.nivel = 2)
+            ELSE NULL::numeric
+          END AS directo_importe
+        FROM f_movimiento m
+        JOIN v_categoria_plana v ON m.cod_categoria = v.cod_categoria
+                                AND (v.id_user IS NULL OR v.id_user = ${idUser}::uuid)
+                                AND v.tipo_movimiento = ${tipo}
+        WHERE m.id_user = ${idUser}::uuid
+          AND m.tipo_movimiento = ${tipo}
+          AND m.fecha_movimiento >= ${desde}::date
+          AND m.fecha_movimiento <= ${hasta}::date
+        GROUP BY GROUPING SETS (
+          (v.cod_categoria_n1),
+          (v.cod_categoria_n1, v.cod_categoria_n2),
+          (v.cod_categoria_n1, v.cod_categoria_n2, v.cod_categoria_n3)
+        )
+        HAVING
+          (GROUPING(v.cod_categoria_n2) = 1 AND GROUPING(v.cod_categoria_n3) = 1)
+          OR (GROUPING(v.cod_categoria_n2) = 0 AND GROUPING(v.cod_categoria_n3) = 1 AND v.cod_categoria_n2 IS NOT NULL)
+          OR (GROUPING(v.cod_categoria_n3) = 0 AND v.cod_categoria_n3 IS NOT NULL)
+      ),
+      con_total_y_orden AS (
+        SELECT
+          a.cod_categoria,
+          a.cod_categoria_n1,
+          CASE WHEN a.nivel = 1 THEN NULL ELSE a.cod_categoria_n2 END AS cod_categoria_n2,
+          c.dsc_categoria,
+          a.nivel,
+          (c.id_user IS NOT NULL) AS propia,
+          a.importe,
+          a.directo_importe,
+          SUM(a.importe) FILTER (WHERE a.nivel = 1) OVER () AS total,
+          ROW_NUMBER() OVER (
+            PARTITION BY a.nivel
+            ORDER BY a.importe DESC, c.orden ASC, c.dsc_categoria ASC
+          ) AS fila
+        FROM agrupado a
+        JOIN d_categoria c ON c.cod_categoria = a.cod_categoria
+                          AND (c.id_user IS NULL OR c.id_user = ${idUser}::uuid)
+                          AND c.tipo_movimiento = ${tipo}
+      )
+      SELECT
+        cod_categoria,
+        cod_categoria_n1,
+        cod_categoria_n2,
+        dsc_categoria,
+        nivel,
+        propia,
+        to_char(importe, 'FM999999999990.00') AS importe,
+        to_char(ROUND(100.0 * importe / NULLIF(total, 0), 2), 'FM999999999990.00') AS porcentaje,
+        CASE
+          WHEN directo_importe IS NOT NULL AND directo_importe > 0
+            THEN to_char(directo_importe, 'FM999999999990.00')
+          ELSE NULL
+        END AS directo_importe,
+        CASE
+          WHEN directo_importe IS NOT NULL AND directo_importe > 0
+            THEN to_char(ROUND(100.0 * directo_importe / NULLIF(total, 0), 2), 'FM999999999990.00')
+          ELSE NULL
+        END AS directo_porcentaje,
+        to_char(total, 'FM999999999990.00') AS total
+      FROM con_total_y_orden
+      ORDER BY nivel ASC, fila ASC
+    `;
+
+    if (!filas || filas.length === 0) {
+      return {
+        total: '0.00',
+        filas: [],
+      };
+    }
+
+    return {
+      total: formatearImporte(filas[0].total),
+      filas: filas.map((f) => ({
+        codCategoria: f.cod_categoria,
+        codCategoriaN1: f.cod_categoria_n1,
+        codCategoriaN2: f.cod_categoria_n2,
+        dscCategoria: f.dsc_categoria,
+        nivel: f.nivel as 1 | 2 | 3,
+        propia: f.propia,
+        importe: formatearImporte(f.importe),
+        porcentaje: formatearImporte(f.porcentaje),
+        directoImporte: f.directo_importe !== null ? formatearImporte(f.directo_importe) : null,
+        directoPorcentaje:
+          f.directo_porcentaje !== null ? formatearImporte(f.directo_porcentaje) : null,
+      })),
+    };
+  }
 }

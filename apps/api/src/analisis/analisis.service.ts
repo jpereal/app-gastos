@@ -1,9 +1,15 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { BalancePorPeriodo, RepartoPorGrupo } from '@gastos/shared';
+import type {
+  BalancePorPeriodo,
+  DesglosePorCategoria,
+  LineaDesglose,
+  RepartoPorGrupo,
+} from '@gastos/shared';
 import { AuthRepository } from '../auth/auth.repository';
 import { ErrorAplicacionException } from '../common/error.filter';
 import { AnalisisRepository } from './analisis.repository';
 import type { BalanceConsultaDto } from './dto/balance-consulta.dto';
+import type { DesgloseConsultaDto } from './dto/desglose-consulta.dto';
 import type { GruposConsultaDto } from './dto/grupos-consulta.dto';
 
 /**
@@ -100,11 +106,8 @@ export class AnalisisService {
     };
   }
 
-  /**
-   * Obtiene el reparto por grupo de un tipo de movimiento en una ventana (RF-192, RF-202, RF-203, RN-027, D-46).
-   */
-  async grupos(idUser: string, consulta: GruposConsultaDto): Promise<RepartoPorGrupo> {
-    if (consulta.desde > consulta.hasta) {
+  private validarVentana731Dias(desde: string, hasta: string): void {
+    if (desde > hasta) {
       throw new ErrorAplicacionException(
         'VALIDACION',
         'La fecha inicial no puede ser posterior a la fecha final',
@@ -112,8 +115,8 @@ export class AnalisisService {
       );
     }
 
-    const [dAnio, dMes, dDia] = consulta.desde.split('-').map(Number);
-    const [hAnio, hMes, hDia] = consulta.hasta.split('-').map(Number);
+    const [dAnio, dMes, dDia] = desde.split('-').map(Number);
+    const [hAnio, hMes, hDia] = hasta.split('-').map(Number);
     const msPorDia = 86400000;
     const numDias =
       Math.round((Date.UTC(hAnio, hMes - 1, hDia) - Date.UTC(dAnio, dMes - 1, dDia)) / msPorDia) + 1;
@@ -125,6 +128,13 @@ export class AnalisisService {
         HttpStatus.BAD_REQUEST,
       );
     }
+  }
+
+  /**
+   * Obtiene el reparto por grupo de un tipo de movimiento en una ventana (RF-192, RF-202, RF-203, RN-027, D-46).
+   */
+  async grupos(idUser: string, consulta: GruposConsultaDto): Promise<RepartoPorGrupo> {
+    this.validarVentana731Dias(consulta.desde, consulta.hasta);
 
     const usuario = await this.authRepository.buscarPorId(idUser);
     if (!usuario) {
@@ -150,6 +160,97 @@ export class AnalisisService {
       total: resultado.total,
       grupos: resultado.grupos,
       resto: resultado.resto,
+    };
+  }
+
+  /**
+   * Obtiene el desglose por Grupo, Categoría y Subcategoría (RF-223, RF-224, RN-032, D-51).
+   * El servicio solo anida las filas devueltas por SQL.
+   */
+  async desglose(idUser: string, consulta: DesgloseConsultaDto): Promise<DesglosePorCategoria> {
+    this.validarVentana731Dias(consulta.desde, consulta.hasta);
+
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'NO_AUTENTICADO',
+        'Usuario no autenticado o no encontrado',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    const { total, filas } = await this.analisisRepository.obtenerDesglose(
+      idUser,
+      consulta.tipo,
+      consulta.desde,
+      consulta.hasta,
+    );
+
+    const mapaNivel1 = new Map<
+      number,
+      { linea: LineaDesglose; directoImporte: string | null; directoPorcentaje: string | null }
+    >();
+    const mapaNivel2 = new Map<
+      number,
+      { linea: LineaDesglose; directoImporte: string | null; directoPorcentaje: string | null }
+    >();
+    const grupos: LineaDesglose[] = [];
+
+    for (const f of filas) {
+      const linea: LineaDesglose = {
+        codCategoria: f.codCategoria,
+        dscCategoria: f.dscCategoria,
+        nivel: f.nivel,
+        propia: f.propia,
+        importe: f.importe,
+        porcentaje: f.porcentaje,
+        directo: null,
+        hijos: [],
+      };
+
+      if (f.nivel === 1) {
+        grupos.push(linea);
+        mapaNivel1.set(f.codCategoria, {
+          linea,
+          directoImporte: f.directoImporte,
+          directoPorcentaje: f.directoPorcentaje,
+        });
+      } else if (f.nivel === 2) {
+        const padre = mapaNivel1.get(f.codCategoriaN1);
+        if (padre) {
+          padre.linea.hijos.push(linea);
+        }
+        mapaNivel2.set(f.codCategoria, {
+          linea,
+          directoImporte: f.directoImporte,
+          directoPorcentaje: f.directoPorcentaje,
+        });
+      } else if (f.nivel === 3 && f.codCategoriaN2 !== null) {
+        const padre = mapaNivel2.get(f.codCategoriaN2);
+        if (padre) {
+          padre.linea.hijos.push(linea);
+        }
+      }
+    }
+
+    for (const nodo of [...mapaNivel1.values(), ...mapaNivel2.values()]) {
+      if (
+        nodo.linea.hijos.length > 0 &&
+        nodo.directoImporte !== null &&
+        nodo.directoPorcentaje !== null
+      ) {
+        nodo.linea.directo = {
+          importe: nodo.directoImporte,
+          porcentaje: nodo.directoPorcentaje,
+        };
+      }
+    }
+
+    return {
+      codMoneda: usuario.codMoneda,
+      tipoMovimiento: consulta.tipo,
+      total,
+      grupos,
     };
   }
 }

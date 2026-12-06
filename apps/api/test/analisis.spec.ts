@@ -26,7 +26,14 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { BalancePorPeriodo, ErrorRespuesta, RepartoPorGrupo, TipoMovimiento } from '@gastos/shared';
+import type {
+  BalancePorPeriodo,
+  DesglosePorCategoria,
+  ErrorRespuesta,
+  LineaDesglose,
+  RepartoPorGrupo,
+  TipoMovimiento,
+} from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();
@@ -860,5 +867,338 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
         });
       }
     }
+  });
+
+  describe('T316 · Desglose por Grupo, Categoría y Subcategoría (RF-223, RF-224, RN-032, CE-016)', () => {
+    const credencialesD = {
+      email: `analisis_desglose_${timestamp}@ejemplo.com`,
+      password: passwordComun,
+      nombre: 'Usuario Desglose D',
+      codPais: 'ES',
+      codMoneda: 'EUR',
+    };
+    let idUserD: string;
+    let cookiesD: string;
+
+    let grupoPropioActivo: number;
+    let grupoPropioDesactivado: number;
+    let catPropiaN2: number;
+    let subcatPropiaN3: number;
+    let grupoAjenoB: number;
+
+    beforeAll(async () => {
+      const resRegD = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credencialesD),
+      });
+      expect(resRegD.status).toBe(201);
+      cookiesD = extraerCookies(resRegD);
+      const usuarioD = await prisma.usuario.findFirst({ where: { email: credencialesD.email } });
+      idUserD = usuarioD!.idUser;
+
+      // Categorías propias para Usuario D
+      const gActivo = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserD,
+          nivel: 1,
+          dscCategoria: 'Grupo Propio Activo',
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+      grupoPropioActivo = gActivo.codCategoria;
+
+      const cN2 = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserD,
+          nivel: 2,
+          codPadre: grupoPropioActivo,
+          dscCategoria: 'Categoria Propia N2',
+          orden: 1,
+        },
+      });
+      catPropiaN2 = cN2.codCategoria;
+
+      const sN3 = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserD,
+          nivel: 3,
+          codPadre: catPropiaN2,
+          dscCategoria: 'Subcategoria Propia N3',
+          orden: 1,
+        },
+      });
+      subcatPropiaN3 = sN3.codCategoria;
+
+      const gDesact = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserD,
+          nivel: 1,
+          dscCategoria: 'Grupo Propio Desactivado',
+          activo: false,
+          orden: 1001,
+          codIcono: 1,
+        },
+      });
+      grupoPropioDesactivado = gDesact.codCategoria;
+
+      // Categoría propia de Usuario B (ajena a D)
+      const gB = await prisma.categoria.create({
+        data: {
+          tipoMovimiento: 'gasto',
+          idUser: idUserB,
+          nivel: 1,
+          dscCategoria: 'Grupo Ajeno B',
+          orden: 1000,
+          codIcono: 1,
+        },
+      });
+      grupoAjenoB = gB.codCategoria;
+
+      await prisma.movimiento.create({
+        data: {
+          idUser: idUserB,
+          tipoMovimiento: 'gasto',
+          dscMovimiento: 'Gasto ajeno B',
+          valueMovimiento: '999.99',
+          codMoneda: 'EUR',
+          fechaMovimiento: new Date('2026-08-10T00:00:00Z'),
+          codCategoria: grupoAjenoB,
+        },
+      });
+
+      // Movimientos de Usuario D en 2026-08 (periodo elegido) y fechas recientes para las 3 temporalidades
+      // 1) Hogar (10000): 10.00 directo en N1 + 20.00 en N2 (10100) + 30.00 en N3 (10101) -> total Hogar 60.00, directo 10.00; N2 10100 total 50.00, directo 20.00
+      // 2) Alimentación (20000): 40.00 todo directo en N1 -> sin hijos y directo: null
+      // 3) Ocio (30000) vs Transporte (60000): empate 15.00 cada uno -> orden catálogo (Ocio orden 3 < Transporte orden 6)
+      // 4) Grupo Propio Activo: 5.00 en N1 directo + 12.00 en N2 + 8.00 en N3 -> total 25.00
+      // 5) Grupo Propio Desactivado: 10.00 directo -> total 10.00
+      const movsD = [
+        { tipo: 'gasto', imp: '10.00', fecha: '2026-08-01', cat: 10000 },
+        { tipo: 'gasto', imp: '20.00', fecha: '2026-08-02', cat: 10100 },
+        { tipo: 'gasto', imp: '30.00', fecha: '2026-08-03', cat: 10101 },
+        { tipo: 'gasto', imp: '40.00', fecha: '2026-08-04', cat: 20000 },
+        { tipo: 'gasto', imp: '15.00', fecha: '2026-08-05', cat: 60000 },
+        { tipo: 'gasto', imp: '15.00', fecha: '2026-08-06', cat: 30000 },
+        { tipo: 'gasto', imp: '5.00', fecha: '2026-08-07', cat: grupoPropioActivo },
+        { tipo: 'gasto', imp: '12.00', fecha: '2026-08-08', cat: catPropiaN2 },
+        { tipo: 'gasto', imp: '8.00', fecha: '2026-08-09', cat: subcatPropiaN3 },
+        { tipo: 'gasto', imp: '10.00', fecha: '2026-08-10', cat: grupoPropioDesactivado },
+        // Movimientos en 2025 y 2026-11/12 para cubrir ventanas trimestral, mensual y diaria
+        { tipo: 'gasto', imp: '0.10', fecha: '2025-10-15', cat: 10000 },
+        { tipo: 'gasto', imp: '0.20', fecha: '2026-11-20', cat: 10100 },
+        { tipo: 'gasto', imp: '0.07', fecha: '2026-12-01', cat: 10101 },
+        { tipo: 'ingreso', imp: '100.10', fecha: '2026-08-15', cat: 500000 },
+        { tipo: 'ingreso', imp: '50.20', fecha: '2026-12-01', cat: 500100 },
+      ];
+
+      for (const m of movsD) {
+        await prisma.movimiento.create({
+          data: {
+            idUser: idUserD,
+            tipoMovimiento: m.tipo,
+            dscMovimiento: `Mov D ${m.imp}`,
+            valueMovimiento: m.imp,
+            codMoneda: 'EUR',
+            fechaMovimiento: new Date(`${m.fecha}T00:00:00Z`),
+            codCategoria: m.cat,
+          },
+        });
+      }
+    });
+
+    afterAll(async () => {
+      if (idUserD) {
+        await prisma.movimiento.deleteMany({ where: { idUser: idUserD } });
+        await prisma.categoria.deleteMany({
+          where: {
+            codCategoria: {
+              in: [subcatPropiaN3, catPropiaN2, grupoPropioActivo, grupoPropioDesactivado].filter(
+                Boolean,
+              ),
+            },
+          },
+        });
+        await prisma.usuario.delete({ where: { idUser: idUserD } }).catch(() => {});
+      }
+      if (grupoAjenoB) {
+        await prisma.movimiento.deleteMany({
+          where: { idUser: idUserB, codCategoria: grupoAjenoB },
+        });
+        await prisma.categoria.delete({ where: { codCategoria: grupoAjenoB } }).catch(() => {});
+      }
+    });
+
+    it('sin movimientos devuelve grupos vacío y total 0.00', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2020-01-01&hasta=2020-01-31`,
+        { headers: { Cookie: cookiesD } },
+      );
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as DesglosePorCategoria;
+      expect(data).toEqual<DesglosePorCategoria>({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '0.00',
+        grupos: [],
+      });
+    });
+
+    it('rechaza con 400 si desde es posterior a hasta o supera 731 días, y 401 sin sesión', async () => {
+      const resOrden = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2026-08-31&hasta=2026-08-01`,
+        { headers: { Cookie: cookiesD } },
+      );
+      expect(resOrden.status).toBe(400);
+
+      const resDias = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2024-01-01&hasta=2026-01-02`,
+        { headers: { Cookie: cookiesD } },
+      );
+      expect(resDias.status).toBe(400);
+
+      const resNoAuth = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2026-08-01&hasta=2026-08-31`,
+      );
+      expect(resNoAuth.status).toBe(401);
+    });
+
+    it('devuelve tres niveles, directo solo con hijos, empate por orden, propias y desactivadas, sin ajenas', async () => {
+      const res = await fetch(
+        `${baseUrl}/analisis/desglose?tipo=gasto&desde=2026-08-01&hasta=2026-08-31`,
+        { headers: { Cookie: cookiesD } },
+      );
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as DesglosePorCategoria;
+
+      // Total: 60 + 40 + 15 + 15 + 25 + 10 = 165.00
+      expect(data.total).toBe('165.00');
+      expect(data.grupos.map((g) => g.codCategoria)).toEqual([
+        10000, // 60.00
+        20000, // 40.00
+        grupoPropioActivo, // 25.00
+        30000, // 15.00 (orden 3 < orden 6)
+        60000, // 15.00
+        grupoPropioDesactivado, // 10.00
+      ]);
+
+      // Hogar: 3 niveles y directo en N1 y N2
+      const hogar = data.grupos[0];
+      expect(hogar.importe).toBe('60.00');
+      expect(hogar.directo).not.toBeNull();
+      expect(hogar.directo!.importe).toBe('10.00');
+      expect(hogar.hijos).toHaveLength(1);
+      expect(hogar.hijos[0].codCategoria).toBe(10100);
+      expect(hogar.hijos[0].importe).toBe('50.00');
+      expect(hogar.hijos[0].directo).not.toBeNull();
+      expect(hogar.hijos[0].directo!.importe).toBe('20.00');
+      expect(hogar.hijos[0].hijos).toHaveLength(1);
+      expect(hogar.hijos[0].hijos[0].codCategoria).toBe(10101);
+      expect(hogar.hijos[0].hijos[0].importe).toBe('30.00');
+      expect(hogar.hijos[0].hijos[0].directo).toBeNull();
+      expect(hogar.hijos[0].hijos[0].hijos).toEqual([]);
+
+      // Alimentación: todo directo -> sin hijos y directo: null
+      const alimentacion = data.grupos[1];
+      expect(alimentacion.importe).toBe('40.00');
+      expect(alimentacion.hijos).toEqual([]);
+      expect(alimentacion.directo).toBeNull();
+
+      // Grupo Propio Activo: propia: true y 3 niveles propios
+      const propio = data.grupos[2];
+      expect(propio.propia).toBe(true);
+      expect(propio.importe).toBe('25.00');
+      expect(propio.directo!.importe).toBe('5.00');
+      expect(propio.hijos[0].codCategoria).toBe(catPropiaN2);
+      expect(propio.hijos[0].propia).toBe(true);
+      expect(propio.hijos[0].importe).toBe('20.00');
+      expect(propio.hijos[0].directo!.importe).toBe('12.00');
+      expect(propio.hijos[0].hijos[0].codCategoria).toBe(subcatPropiaN3);
+      expect(propio.hijos[0].hijos[0].importe).toBe('8.00');
+
+      // Grupo Propio Desactivado: incluido aunque activo=false
+      const desactivado = data.grupos[5];
+      expect(desactivado.codCategoria).toBe(grupoPropioDesactivado);
+      expect(desactivado.importe).toBe('10.00');
+      expect(desactivado.directo).toBeNull();
+
+      // Grupo Ajeno B no aparece
+      expect(data.grupos.some((g) => g.codCategoria === grupoAjenoB)).toBe(false);
+    });
+
+    it('CE-016: en las tres temporalidades por defecto y en un periodo elegido, coincide al céntimo con /analisis/grupos y cada línea suma hijos + directo (comprobado en SQL con NUMERIC)', async () => {
+      const ventanasCE016 = [
+        { nombre: 'trimestral por defecto (6 trimestres)', desde: '2025-07-01', hasta: '2026-12-06' },
+        { nombre: 'mensual por defecto (12 meses)', desde: '2026-01-01', hasta: '2026-12-06' },
+        { nombre: 'diaria por defecto (30 días)', desde: '2026-11-07', hasta: '2026-12-06' },
+        { nombre: 'periodo elegido', desde: '2026-08-01', hasta: '2026-08-31' },
+      ];
+
+      const comprobarLineaEnSql = async (linea: LineaDesglose): Promise<void> => {
+        if (linea.hijos.length > 0) {
+          const sumandos = [
+            ...linea.hijos.map((h) => h.importe),
+            ...(linea.directo ? [linea.directo.importe] : ['0.00']),
+          ];
+          const [resSql] = await prisma.$queryRaw<Array<{ coincide: boolean }>>`
+            SELECT (
+              SELECT COALESCE(SUM(val::numeric), 0::numeric)
+              FROM unnest(${sumandos}::text[]) AS val
+            ) = ${linea.importe}::numeric AS coincide
+          `;
+          expect(resSql.coincide).toBe(true);
+          for (const hijo of linea.hijos) {
+            await comprobarLineaEnSql(hijo);
+          }
+        }
+      };
+
+      for (const ventana of ventanasCE016) {
+        for (const tipo of ['gasto', 'ingreso'] as const) {
+          const [resDesglose, resGrupos] = await Promise.all([
+            fetch(
+              `${baseUrl}/analisis/desglose?tipo=${tipo}&desde=${ventana.desde}&hasta=${ventana.hasta}`,
+              { headers: { Cookie: cookiesD } },
+            ),
+            fetch(
+              `${baseUrl}/analisis/grupos?tipo=${tipo}&desde=${ventana.desde}&hasta=${ventana.hasta}`,
+              { headers: { Cookie: cookiesD } },
+            ),
+          ]);
+          expect(resDesglose.status).toBe(200);
+          expect(resGrupos.status).toBe(200);
+
+          const desglose = (await resDesglose.json()) as DesglosePorCategoria;
+          const grupos = (await resGrupos.json()) as RepartoPorGrupo;
+
+          // Total coincide al céntimo con /analisis/grupos en SQL NUMERIC
+          const [resTotal] = await prisma.$queryRaw<Array<{ coincide: boolean }>>`
+            SELECT ${desglose.total}::numeric = ${grupos.total}::numeric AS coincide
+          `;
+          expect(resTotal.coincide).toBe(true);
+          expect(desglose.total).toBe(grupos.total);
+
+          // Suma de grupos igual al total en SQL NUMERIC
+          if (desglose.grupos.length > 0) {
+            const importesGrupos = desglose.grupos.map((g) => g.importe);
+            const [resSumaGrupos] = await prisma.$queryRaw<Array<{ coincide: boolean }>>`
+              SELECT (
+                SELECT SUM(val::numeric) FROM unnest(${importesGrupos}::text[]) AS val
+              ) = ${desglose.total}::numeric AS coincide
+            `;
+            expect(resSumaGrupos.coincide).toBe(true);
+          }
+
+          for (const g of desglose.grupos) {
+            await comprobarLineaEnSql(g);
+          }
+        }
+      }
+    });
   });
 });
