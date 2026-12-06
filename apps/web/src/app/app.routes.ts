@@ -37,6 +37,13 @@ export const routes: Routes = [
         children: [],
       },
       {
+        path: 'analisis/detalle',
+        loadComponent: () =>
+          import(
+            './features/movimientos/detalle-grupo/detalle-grupo.component'
+          ).then((m) => m.DetalleGrupoComponent),
+      },
+      {
         path: 'movimientos/nuevo',
         canDeactivate: [descarteGuard],
         loadComponent: () =>

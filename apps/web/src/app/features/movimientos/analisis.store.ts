@@ -60,6 +60,7 @@ export class AnalisisStore implements OnDestroy {
   private readonly fechaMasAntiguaInterna = signal<string | null>(null);
 
   // Selectores de análisis activos (RF-189, RF-202, RF-219)
+  private readonly graficoActivoInterno = signal<'balance' | 'grupos'>('balance');
   private readonly temporalidadInterno = signal<Temporalidad>('mensual');
   private readonly periodoInterno = signal<RangoPeriodo>(
     obtenerPeriodoPorDefecto('mensual'),
@@ -86,6 +87,7 @@ export class AnalisisStore implements OnDestroy {
   readonly errorRanking = this.errorRankingInterno.asReadonly();
 
   readonly fechaMasAntigua = this.fechaMasAntiguaInterna.asReadonly();
+  readonly graficoActivo = this.graficoActivoInterno.asReadonly();
   readonly temporalidad = this.temporalidadInterno.asReadonly();
   readonly periodo = this.periodoInterno.asReadonly();
   readonly tipo = this.tipoInterno.asReadonly();
@@ -169,6 +171,13 @@ export class AnalisisStore implements OnDestroy {
   }
 
   /**
+   * Cambia el gráfico activo de análisis (RF-189).
+   */
+  setGraficoActivo(grafico: 'balance' | 'grupos'): void {
+    this.graficoActivoInterno.set(grafico);
+  }
+
+  /**
    * Acepta un estado completo desde la dirección del tablón de detalle (RF-225, D-52).
    */
   async aplicarEstadoTablon(
@@ -176,6 +185,7 @@ export class AnalisisStore implements OnDestroy {
     diaDispositivo: string = obtenerFechaHoy(),
   ): Promise<void> {
     const periodo: RangoPeriodo = { desde: estado.desde, hasta: estado.hasta };
+    this.graficoActivoInterno.set('grupos');
     this.tipoInterno.set(estado.tipo);
     this.temporalidadInterno.set(estado.temporalidad);
     this.periodoInterno.set(periodo);
@@ -388,6 +398,7 @@ export class AnalisisStore implements OnDestroy {
     conTablon = false,
   ): Promise<void> {
     if (!conTablon) {
+      this.graficoActivoInterno.set('balance');
       this.temporalidadInterno.set('mensual');
       this.periodoInterno.set(obtenerPeriodoPorDefecto('mensual', diaDispositivo));
       this.tipoInterno.set('gasto');
@@ -417,6 +428,7 @@ export class AnalisisStore implements OnDestroy {
     this.errorRankingInterno.set(null);
 
     this.fechaMasAntiguaInterna.set(null);
+    this.graficoActivoInterno.set('balance');
     this.temporalidadInterno.set('mensual');
     this.periodoInterno.set(obtenerPeriodoPorDefecto('mensual'));
     this.tipoInterno.set('gasto');

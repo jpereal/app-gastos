@@ -45,7 +45,8 @@ function esRutaVentana(url: string): boolean {
     rutaBase.startsWith('/movimientos/') ||
     rutaBase.startsWith('/perfil') ||
     rutaBase.startsWith('/categorias') ||
-    rutaBase.startsWith('/recurrentes')
+    rutaBase.startsWith('/recurrentes') ||
+    rutaBase === '/analisis/detalle'
   );
 }
 
@@ -535,6 +536,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     if (url.startsWith('/perfil')) {
       return 'Mi perfil';
+    }
+    if (url === '/analisis/detalle') {
+      return 'Detalle por grupo';
     }
     if (url === '/movimientos/nuevo') {
       const esIngreso = params.includes('tipo=ingreso');

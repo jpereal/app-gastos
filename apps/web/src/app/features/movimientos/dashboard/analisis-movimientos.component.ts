@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import type { EChartsCoreOption } from 'echarts/core';
 import type {
   Agrupacion,
@@ -13,6 +15,7 @@ import type {
 } from '@gastos/shared';
 
 import { VistaService } from '../../../core/ui/vista.service';
+import { BotonComponent } from '../../../shared/boton/boton.component';
 import { ChipComponent } from '../../../shared/chip/chip.component';
 import {
   asignarColoresGrupos,
@@ -35,6 +38,7 @@ import {
   TablaOcultaComponent,
 } from '../../../shared/tabla-oculta/tabla-oculta.component';
 import {
+  escribirParametrosTablon,
   formatearAriaLabelBotonPeriodo,
   formatearEtiquetaBotonPeriodo,
   formatearPeriodoCompleto,
@@ -174,6 +178,7 @@ export function obtenerTituloFlotanteBalance(
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BotonComponent,
     ChipComponent,
     GraficoComponent,
     IconoComponent,
@@ -307,31 +312,45 @@ export function obtenerTituloFlotanteBalance(
       } @else {
         <!-- Vista: «Análisis por grupo» (T295, RF-202, RF-203, RF-205, DESIGN.md §8.6, §11.3) -->
         <div data-testid="panel-analisis-grupos" class="flex-1 flex flex-col min-h-0 w-full mt-6 lg:mt-4">
-          <!-- Chips de tipo encima del gráfico (§8.6, §8.11, §11.3: ↗ Gastos | ↙ Ingresos) -->
-          <div
-            role="radiogroup"
-            aria-label="Tipo de movimiento"
-            class="flex items-center gap-2 flex-wrap shrink-0 mb-6 lg:mb-5"
-            data-testid="grupo-tipo-reparto"
-          >
-            <app-chip
-              rol="radio"
-              tipo="gasto"
-              [seleccionado]="tipo() === 'gasto'"
-              (pulsado)="alCambiarTipo('gasto')"
-              data-testid="chip-tipo-gasto"
+          <!-- Chips de tipo encima del gráfico y botón «Ver detalle» en escritorio (§8.6, §8.11, §11.3, §11.4) -->
+          <div class="flex items-start justify-between gap-2 shrink-0">
+            <div
+              role="radiogroup"
+              aria-label="Tipo de movimiento"
+              class="flex items-center gap-2 flex-wrap mb-6 lg:mb-5"
+              data-testid="grupo-tipo-reparto"
             >
-              Gastos
-            </app-chip>
-            <app-chip
-              rol="radio"
-              tipo="ingreso"
-              [seleccionado]="tipo() === 'ingreso'"
-              (pulsado)="alCambiarTipo('ingreso')"
-              data-testid="chip-tipo-ingreso"
-            >
-              Ingresos
-            </app-chip>
+              <app-chip
+                rol="radio"
+                tipo="gasto"
+                [seleccionado]="tipo() === 'gasto'"
+                (pulsado)="alCambiarTipo('gasto')"
+                data-testid="chip-tipo-gasto"
+              >
+                Gastos
+              </app-chip>
+              <app-chip
+                rol="radio"
+                tipo="ingreso"
+                [seleccionado]="tipo() === 'ingreso'"
+                (pulsado)="alCambiarTipo('ingreso')"
+                data-testid="chip-tipo-ingreso"
+              >
+                Ingresos
+              </app-chip>
+            </div>
+
+            @if (tieneDatosGrupos()) {
+              <app-boton
+                variante="secundario"
+                [anchoCompleto]="false"
+                clase="hidden lg:inline-flex shrink-0"
+                (pulsado)="abrirDetalleGrupo()"
+                data-testid="btn-ver-detalle-escritorio"
+              >
+                Ver detalle
+              </app-boton>
+            }
           </div>
 
           <!-- Estado de carga, error, con datos o sin datos (§8.6) -->
@@ -411,6 +430,18 @@ export function obtenerTituloFlotanteBalance(
                   </div>
                 </div>
 
+                <!-- Botón «Ver detalle» en móvil: debajo de la leyenda, a todo el ancho y a 16 px (§8.6, §11.4) -->
+                <div class="mt-4 lg:hidden w-full">
+                  <app-boton
+                    variante="secundario"
+                    [anchoCompleto]="true"
+                    (pulsado)="abrirDetalleGrupo()"
+                    data-testid="btn-ver-detalle-movil"
+                  >
+                    Ver detalle
+                  </app-boton>
+                </div>
+
                 <!-- Tabla oculta para lectores de pantalla con TODOS los grupos (RF-205) -->
                 <app-tabla-oculta
                   [caption]="captionTablaGrupos()"
@@ -449,10 +480,20 @@ export class AnalisisMovimientosComponent {
   protected readonly analisisStore = inject(AnalisisStore);
   protected readonly movimientosStore = inject(MovimientosStore);
   protected readonly vistaService = inject(VistaService);
+  private readonly router = inject(Router);
 
   // Gráfico actualmente visible ('balance' al entrar, RF-189)
   readonly graficoActivo = signal<TipoGraficoAnalisis>('balance');
   readonly panelPeriodoAbierto = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      const grafico = this.analisisStore.graficoActivo?.();
+      if (grafico) {
+        this.graficoActivo.set(grafico);
+      }
+    });
+  }
 
   // Selectores de store
   readonly temporalidad = this.analisisStore.temporalidad;
@@ -790,7 +831,20 @@ export class AnalisisMovimientosComponent {
     if (this.estaVacio()) return;
     if (nuevo) {
       this.graficoActivo.set(nuevo);
+      this.analisisStore.setGraficoActivo?.(nuevo);
     }
+  }
+
+  abrirDetalleGrupo(): void {
+    const p = this.periodo();
+    void this.router.navigate(['/analisis/detalle'], {
+      queryParams: escribirParametrosTablon({
+        tipo: this.tipo(),
+        temporalidad: this.temporalidad(),
+        desde: p.desde,
+        hasta: p.hasta,
+      }),
+    });
   }
 
   abrirPanelPeriodo(): void {

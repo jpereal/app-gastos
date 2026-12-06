@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BalancePorPeriodo, RepartoPorGrupo, TipoMovimiento } from '@gastos/shared';
@@ -125,6 +126,10 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
   });
   const mockFechaMasAntigua = signal<string | null>('2025-01-01');
   const mockTipo = signal<TipoMovimiento>('gasto');
+  const mockGraficoActivo = signal<'balance' | 'grupos'>('balance');
+  const mockSetGraficoActivo = vi.fn().mockImplementation((g: 'balance' | 'grupos') => {
+    mockGraficoActivo.set(g);
+  });
   const mockSetTemporalidad = vi.fn().mockResolvedValue(undefined);
   const mockSetPeriodo = vi.fn().mockResolvedValue(undefined);
   const mockSetTipo = vi.fn().mockImplementation((nuevoTipo: TipoMovimiento) => {
@@ -150,6 +155,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
     mockPeriodo.set({ desde: '2026-01', hasta: '2026-12' });
     mockFechaMasAntigua.set('2025-01-01');
     mockTipo.set('gasto');
+    mockGraficoActivo.set('balance');
     mockCodMoneda.set('EUR');
     mockEstaVacio.set(false);
     mockListaCargada.set(true);
@@ -173,6 +179,8 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
             periodo: mockPeriodo,
             fechaMasAntigua: mockFechaMasAntigua,
             tipo: mockTipo,
+            graficoActivo: mockGraficoActivo,
+            setGraficoActivo: mockSetGraficoActivo,
             setTemporalidad: mockSetTemporalidad,
             setPeriodo: mockSetPeriodo,
             setTipo: mockSetTipo,
@@ -195,6 +203,7 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
             esEscritorio: mockEsEscritorio,
           },
         },
+        provideRouter([]),
         provideEchartsCore({
           echarts: () =>
             import('echarts/core').then(async (echarts) => {
@@ -1001,6 +1010,56 @@ describe('AnalisisMovimientosComponent (T294, T295, RF-189, RF-201, RF-202, RF-2
         };
         expect(opciones.series?.[0]?.barGap).toBe('0%');
       }
+    });
+  });
+
+  describe('Botón «Ver detalle» en «Análisis por grupo» (T325, RF-223)', () => {
+    it('se muestra con datos y navega a /analisis/detalle con tipo, temporalidad y periodo', async () => {
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+      const deferBlocks = await fixture.getDeferBlocks();
+      if (deferBlocks.length > 0) {
+        await deferBlocks[0].render(DeferBlockState.Complete);
+      }
+      fixture.detectChanges();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+      const btnEscritorio = element.querySelector(
+        '[data-testid="btn-ver-detalle-escritorio"] button',
+      ) as HTMLButtonElement;
+      expect(btnEscritorio).not.toBeNull();
+      expect(btnEscritorio.textContent?.trim()).toBe('Ver detalle');
+
+      btnEscritorio.click();
+      expect(navigateSpy).toHaveBeenCalledWith(['/analisis/detalle'], {
+        queryParams: {
+          tipo: 'gasto',
+          temporalidad: 'mensual',
+          desde: '2026-01',
+          hasta: '2026-12',
+        },
+      });
+    });
+
+    it('se oculta cuando no hay datos del tipo elegido en el periodo', () => {
+      mockReparto.set({
+        codMoneda: 'EUR',
+        tipoMovimiento: 'gasto',
+        total: '0.00',
+        grupos: [],
+        resto: null,
+      });
+      component.alCambiarGrafico('grupos');
+      fixture.detectChanges();
+
+      expect(
+        element.querySelector('[data-testid="btn-ver-detalle-escritorio"]'),
+      ).toBeNull();
+      expect(
+        element.querySelector('[data-testid="btn-ver-detalle-movil"]'),
+      ).toBeNull();
     });
   });
 });
