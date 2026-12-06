@@ -6,6 +6,7 @@ import type { ResumenRepository } from './resumen.repository';
 import type { ListaRepository } from './lista.repository';
 import type { AuthRepository } from '../auth/auth.repository';
 import type { CatalogosRepository } from '../catalogos/catalogos.repository';
+import type { ExportacionService } from '../exportacion/exportacion.service';
 import type { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
 import { ErrorAplicacionException } from '../common/error.filter';
 
@@ -70,6 +71,7 @@ describe('MovimientosService', () => {
       listaRepoMock as unknown as ListaRepository,
       authRepoMock as unknown as AuthRepository,
       catalogosRepoMock as unknown as CatalogosRepository,
+      { generarExcelMovimientos: vi.fn() } as unknown as ExportacionService,
     );
   });
 

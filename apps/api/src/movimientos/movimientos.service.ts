@@ -12,12 +12,14 @@ import { ResumenRepository } from './resumen.repository';
 import { ListaRepository } from './lista.repository';
 import { AuthRepository } from '../auth/auth.repository';
 import { CatalogosRepository } from '../catalogos/catalogos.repository';
+import { ExportacionService } from '../exportacion/exportacion.service';
 import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
 import type { CrearMovimientoDto } from './dto/crear-movimiento.dto';
 import type { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
 import type { DuplicarMovimientoDto } from './dto/duplicar-movimiento.dto';
 import type { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import type { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
+import type { ExportacionMovimientosConsultaDto } from './dto/exportacion-movimientos-consulta.dto';
 
 /**
  * Servicio de lógica de negocio del dominio de movimientos (RF-070 a RF-080).
@@ -102,6 +104,7 @@ export class MovimientosService {
     private readonly listaRepository: ListaRepository,
     private readonly authRepository: AuthRepository,
     private readonly catalogosRepository: CatalogosRepository,
+    private readonly exportacionService: ExportacionService,
   ) {}
 
   /**
@@ -255,6 +258,39 @@ export class MovimientosService {
       desde: consulta.desde,
       hasta: consulta.hasta,
     });
+  }
+
+  /**
+   * Exporta a Excel todos los movimientos que cumplen el periodo, búsqueda y filtros (RF-226 a RF-230, RF-232, D-50).
+   * Devuelve null si no hay filas para que el controlador responda 204.
+   */
+  async exportar(
+    idUser: string,
+    consulta: ExportacionMovimientosConsultaDto,
+  ): Promise<Buffer | null> {
+    if (consulta.desde > consulta.hasta) {
+      throw new ErrorAplicacionException(
+        'VALIDACION',
+        'La fecha desde no puede ser posterior a la fecha hasta',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const filas = await this.listaRepository.listarParaExportacion(idUser, {
+      tipo: consulta.tipo,
+      busqueda: consulta.busqueda,
+      categoriaN1: consulta.categoria_n1,
+      categoriaN2: consulta.categoria_n2,
+      categoriaN3: consulta.categoria_n3,
+      desde: consulta.desde,
+      hasta: consulta.hasta,
+    });
+
+    if (filas.length === 0) {
+      return null;
+    }
+
+    return this.exportacionService.generarExcelMovimientos(filas);
   }
 
   /**

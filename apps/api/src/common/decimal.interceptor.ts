@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Observable } from 'rxjs';
@@ -40,7 +41,11 @@ export function transformarDecimales(valor: unknown): unknown {
     return valor.map((item) => transformarDecimales(item));
   }
 
-  if (valor instanceof Date) {
+  if (
+    valor instanceof Date ||
+    valor instanceof StreamableFile ||
+    Buffer.isBuffer(valor)
+  ) {
     return valor;
   }
 

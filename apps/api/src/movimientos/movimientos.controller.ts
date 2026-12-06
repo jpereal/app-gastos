@@ -10,8 +10,11 @@ import {
   Patch,
   Post,
   Query,
+  Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 
 import type { FechaMasAntigua, Movimiento, ListaMovimientos, Resumen } from '@gastos/shared';
 
@@ -21,6 +24,8 @@ import { ActualizarMovimientoDto } from './dto/actualizar-movimiento.dto';
 import { DuplicarMovimientoDto } from './dto/duplicar-movimiento.dto';
 import { ResumenConsultaDto } from './dto/resumen-consulta.dto';
 import { ListaMovimientosConsultaDto } from './dto/lista-movimientos-consulta.dto';
+import { ExportacionMovimientosConsultaDto } from './dto/exportacion-movimientos-consulta.dto';
+import { construirRespuestaExcel } from '../exportacion/exportacion.service';
 import { SesionGuard } from '../auth/sesion.guard';
 import { Sujeto } from '../auth/sujeto.decorator';
 import { ErrorAplicacionException, MENSAJE_RECURSO_INEXISTENTE } from '../common/error.filter';
@@ -77,6 +82,29 @@ export class MovimientosController {
     @Sujeto() idUser: string,
   ): Promise<FechaMasAntigua> {
     return this.movimientosService.obtenerFechaMasAntigua(idUser);
+  }
+
+  /**
+   * GET /movimientos/exportacion
+   * Exporta a Excel los movimientos que cumplen periodo, búsqueda y filtros (RF-226 a RF-230, RF-232).
+   * Declarado antes de :codPublico.
+   */
+  @Get('exportacion')
+  async exportar(
+    @Sujeto() idUser: string,
+    @Query() consulta: ExportacionMovimientosConsultaDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile | void> {
+    const buffer = await this.movimientosService.exportar(idUser, consulta);
+    if (!buffer) {
+      res.status(HttpStatus.NO_CONTENT);
+      return;
+    }
+    return construirRespuestaExcel(
+      res,
+      buffer,
+      `movimientos_${consulta.desde}_${consulta.hasta}.xlsx`,
+    );
   }
 
   /**
