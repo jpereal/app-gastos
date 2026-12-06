@@ -108,10 +108,7 @@ describe('DetalleGrupoComponent (T325)', () => {
     httpMock.verify();
   });
 
-  function responderCargaInicial(
-    desglose: DesglosePorCategoria = DESGLOSE_EJEMPLO,
-    fechaAntigua = '2024-01-01',
-  ): void {
+  function responderCargaInicial(fechaAntigua = '2024-01-01'): void {
     const reqFecha = httpMock.expectOne(
       `${baseUrl}/movimientos/fecha-mas-antigua`,
     );
