@@ -100,7 +100,13 @@ export interface OpcionSelector<T = number | string | null> {
           <span brnSelectPlaceholder class="truncate text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
         @if (!modoConsulta()) {
-          <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
+          <app-icono
+            nombre="desplegar"
+            [clase]="
+              'w-4.5 h-4.5 text-texto-2 shrink-0 pointer-events-none ' +
+              (/\bpx-/.test(clase()) ? 'ml-1 lg:ml-2' : 'ml-2')
+            "
+          />
         }
       </button>
 
@@ -189,27 +195,34 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   }
 
   readonly clasesTrigger = computed(() => {
+    const extra = this.clase().trim();
+    const relleno = /\bpx-/.test(extra) ? '' : 'px-3';
+
     if (this.modoConsulta()) {
       const base = [
-        'flex items-center justify-between w-full h-11 px-3 rounded-md',
+        'flex items-center justify-between w-full h-11 rounded-md',
+        relleno,
         'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
-      ].join(' ');
-      const extra = this.clase().trim();
+      ]
+        .filter(Boolean)
+        .join(' ');
       return extra ? `${base} ${extra}` : base;
     }
 
     const base = [
-      'flex items-center justify-between w-full h-11 px-3 rounded-md',
+      'flex items-center justify-between w-full h-11 rounded-md',
+      relleno,
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
-    ].join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     const borde = this.tieneError()
       ? 'border border-destructivo focus:border-2 focus:border-destructivo'
       : 'border border-borde focus:border-2 focus:border-tinta';
 
-    const extra = this.clase().trim();
     return extra ? `${base} ${borde} ${extra}` : `${base} ${borde}`;
   });
 
