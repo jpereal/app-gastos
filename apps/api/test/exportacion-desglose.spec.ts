@@ -169,34 +169,83 @@ describe('T318 · Exportación del desglose (RF-229, RF-230, RF-232, CE-017)', (
 
     const filasDatos = hoja.filas.slice(1);
 
-    // Orden del tablón: Hogar (60.00) primero -> subcat (30.00), cat directo (20.00), grupo directo (10.00);
-    // después Alimentación (40.00)
-    expect(filasDatos[0][0].valor).toBe('Hogar');
-    expect(filasDatos[0][1].valor).not.toBe('');
-    expect(filasDatos[0][2].valor).not.toBe('');
-    expect(new Prisma.Decimal(filasDatos[0][3].valor).toFixed(2)).toBe('30.00');
-    expect(new Prisma.Decimal(filasDatos[0][4].valor).toFixed(2)).toBe('30.00');
+    // Recorre el árbol de /analisis/desglose en el mismo orden que el fichero:
+    // hijos primero y después el punto directo de cada nivel
+    const esperadas: Array<{
+      grupo: string;
+      categoria: string;
+      subcategoria: string;
+      importe: string;
+      porcentaje: string;
+    }> = [];
+    for (const g of desglose.grupos) {
+      if (g.hijos.length === 0) {
+        esperadas.push({
+          grupo: g.dscCategoria,
+          categoria: '',
+          subcategoria: '',
+          importe: g.importe,
+          porcentaje: g.porcentaje,
+        });
+        continue;
+      }
+      for (const c of g.hijos) {
+        if (c.hijos.length === 0) {
+          esperadas.push({
+            grupo: g.dscCategoria,
+            categoria: c.dscCategoria,
+            subcategoria: '',
+            importe: c.importe,
+            porcentaje: c.porcentaje,
+          });
+          continue;
+        }
+        for (const s of c.hijos) {
+          esperadas.push({
+            grupo: g.dscCategoria,
+            categoria: c.dscCategoria,
+            subcategoria: s.dscCategoria,
+            importe: s.importe,
+            porcentaje: s.porcentaje,
+          });
+        }
+        if (c.directo) {
+          esperadas.push({
+            grupo: g.dscCategoria,
+            categoria: c.dscCategoria,
+            subcategoria: '',
+            importe: c.directo.importe,
+            porcentaje: c.directo.porcentaje,
+          });
+        }
+      }
+      if (g.directo) {
+        esperadas.push({
+          grupo: g.dscCategoria,
+          categoria: '',
+          subcategoria: '',
+          importe: g.directo.importe,
+          porcentaje: g.directo.porcentaje,
+        });
+      }
+    }
 
-    // Hogar > N2 directo: Subcategoría vacía (no "Sin subcategoría")
-    expect(filasDatos[1][0].valor).toBe('Hogar');
-    expect(filasDatos[1][1].valor).not.toBe('');
-    expect(filasDatos[1][2].valor).toBe('');
-    expect(new Prisma.Decimal(filasDatos[1][3].valor).toFixed(2)).toBe('20.00');
-    expect(new Prisma.Decimal(filasDatos[1][4].valor).toFixed(2)).toBe('20.00');
-
-    // Hogar directo: Categoría y Subcategoría vacías (no "Sin categoría")
-    expect(filasDatos[2][0].valor).toBe('Hogar');
-    expect(filasDatos[2][1].valor).toBe('');
-    expect(filasDatos[2][2].valor).toBe('');
-    expect(new Prisma.Decimal(filasDatos[2][3].valor).toFixed(2)).toBe('10.00');
-    expect(new Prisma.Decimal(filasDatos[2][4].valor).toFixed(2)).toBe('10.00');
-
-    // Alimentación directo: Categoría y Subcategoría vacías
-    expect(filasDatos[3][0].valor).toBe('Alimentación');
-    expect(filasDatos[3][1].valor).toBe('');
-    expect(filasDatos[3][2].valor).toBe('');
-    expect(new Prisma.Decimal(filasDatos[3][3].valor).toFixed(2)).toBe('40.00');
-    expect(new Prisma.Decimal(filasDatos[3][4].valor).toFixed(2)).toBe('40.00');
+    expect(filasDatos).toHaveLength(esperadas.length);
+    for (let i = 0; i < esperadas.length; i += 1) {
+      expect(filasDatos[i][0].valor).toBe(esperadas[i].grupo);
+      expect(filasDatos[i][1].valor).toBe(esperadas[i].categoria);
+      expect(filasDatos[i][2].valor).toBe(esperadas[i].subcategoria);
+      expect(
+        new Prisma.Decimal(filasDatos[i][3].valor).equals(
+          new Prisma.Decimal(esperadas[i].importe),
+        ),
+      ).toBe(true);
+      expect(
+        new Prisma.Decimal(filasDatos[i][4].valor).equals(
+          new Prisma.Decimal(esperadas[i].porcentaje),
+        ),
+      ).toBe(true);
+    }
 
     // CE-017: la columna de importes suma el total de /analisis/desglose al céntimo
     const sumaImportes = filasDatos.reduce(
