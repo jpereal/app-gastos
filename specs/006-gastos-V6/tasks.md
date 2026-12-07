@@ -217,6 +217,24 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   `apps/web/` · Req: CE-005, CE-017, Principio VI · Dep: T327
   ✓ Medidas a 360, 1024 y 1280 px del botón y el panel de periodo, del tablón con grupos desplegados y de la ventana de exportar: sin desbordamiento, controles de al menos 44 × 44 px, título de la lista sin recortar; recorrido con teclado de los tres y de los chips de los formularios; movimiento reducido; una descarga real de cada fichero, abierta en una hoja de cálculo, con fechas como fechas, importes sumables y una descripción con `=` como texto; constancia anotada
 
+  **Constancia de medición en navegador real y descargas reales (CE-005, CE-017, Principio VI, 2026-12-07):**
+  - **Entorno y método:** Google Chrome en Windows automatizado con `playwright-cli` sobre `http://localhost:4200` (API y web en desarrollo, sesión `.playwright-cli/estado-revisor.json`) y apertura de los dos `.xlsx` descargados en Microsoft Excel (Office 16 vía COM en modo solo lectura).
+  - **Medidas a `360×800`, `1024×800` y `1280×800` px:**
+    - Sin desbordamiento horizontal (`scrollWidth === clientWidth`, `overflow: false`) en ningún corte ni en la pantalla principal, ni con el panel de periodo abierto, ni con la ventana de exportar, ni con el tablón con grupos y categorías desplegados.
+    - Botón de periodo (`btn-periodo-analisis`): `328×44` px (`360`), `218×44` px (`1024` y `1280`). En el panel de periodo: cerrar `44×44`, selectores Desde/Hasta `154×44` (`360`) / `214×44` (`1024`/`1280`), «Restablecer» `105×44`, «Aplicar» `215×44` (`360`) / `96×44` (`1024`/`1280`); chips de temporalidad `36` px de alto (altura de `app-chip` según `DESIGN.md` §8.11).
+    - Ventana de exportar: botón `btn-exportar-lista` `44×44` px en los tres cortes; dentro del diálogo, cerrar `44×44`, campos de fecha `154×44` (`360`) / `214×44` (`1024`/`1280`), «Descargar Excel» `320×44` (`360`) / `178×44` (`1024`/`1280`).
+    - Tablón de detalle con grupos y categorías desplegados: filas de desglose `314×48` (`360`) / `714×48` (`1024`/`1280`), «Exportar a Excel» `316×44` (`360`) / `177×44` (`1024`/`1280`), botón cerrar de `VentanaComponent` `38×38`.
+    - Título de la lista («Últimos movimientos»): `172×52` px (`360`), `191×26` px (`1024` y `1280`), `scrollWidth === clientWidth` (`recorte: false`) en los tres cortes.
+  - **Teclado y movimiento reducido:**
+    - Panel de periodo: apertura con `Enter`, cambio de temporalidad con `ArrowLeft` (`aria-checked="true"` en Trimestral), cierre con `Escape`.
+    - Exportar: apertura con `Enter` sobre `btn-exportar-lista`, cierre con `Escape`.
+    - Tablón: apertura con `Enter`, despliegue de grupo con `Enter` (`aria-expanded`: `false` → `true`).
+    - Chips de formularios (`/recurrentes/nuevo`): `tabIndex=0` en la opción activa y `-1` en la inactiva (una parada de `Tab` por grupo), `ArrowRight` pasa a la siguiente opción y la selecciona (`aria-checked="true"`).
+    - Movimiento reducido: `matchMedia('(prefers-reduced-motion: reduce)').matches === true` con `emulateMedia({ reducedMotion: 'reduce' })`.
+  - **Descargas reales abiertas en Microsoft Excel:**
+    - `movimientos_2025-10-05_2026-12-07.xlsx` (`5.783` B): hoja `Movimientos`, `53` filas, `A2` como fecha numérica con formato `dd/mm/aaaa` (`06/12/2026`), suma `SUM(G2:G53) = 10358.23` € exacta, fila 4 con descripción `=SUMA(A1:A2) ajuste ticket` y `HasFormula === false` (texto literal).
+    - `detalle-gastos_2026-01-01_2026-12-07.xlsx` (`3.964` B): hoja `Detalle`, `22` filas, suma `SUM(D2:D22) = 4326.37` € coincidente con el total del tablón.
+
 - [ ] **T334** · Auditoría final de diseño
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T333
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta; `node scripts/comprobar-tokens.mjs` sin usos heredados
