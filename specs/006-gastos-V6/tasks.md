@@ -156,6 +156,11 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   `docker-compose.db.yml`, `docker-compose.yml`, `docker-compose.completo.yml`, `README.md` · Req: — (DP-128, D-55) · Dep: —
   ✓ `docker-compose.db.yml` con el servicio `db` sin puertos; las otras dos lo heredan con `extends`, y solo `docker-compose.yml` publica el puerto; `docker compose config` de cada una muestra el mismo servicio `db` que antes salvo el puerto; tras `docker compose up -d`, la base de desarrollo conserva sus datos (mismo volumen); la composición completa arranca y la aplicación responde en `http://localhost:8080`; el `README.md` lo explica
 
+  *Constancia T328 (2026-12-06):*
+  - `docker compose config` y `docker compose -f docker-compose.completo.yml config` comparados antes y después del cambio: idénticos en el servicio `db` (misma imagen, `container_name`, variables y volumen `postgres_data`), publicando el puerto solo `docker-compose.yml`.
+  - Levantada la composición completa con imágenes reconstruidas (`docker compose -f docker-compose.completo.yml up -d --build`) sobre la base de desarrollo: `http://localhost:8080/`, `http://localhost:8080/api/health` y `http://localhost:8080/api/categorias` respondieron `200`.
+  - Tras `docker compose -f docker-compose.completo.yml down` y `docker compose up -d`, la base de desarrollo conservó sus datos (`36` usuarios, `697` movimientos en ese momento).
+
 - [ ] **T329** · Migrador y procedimiento de despliegue de la base
   `apps/api/Dockerfile`, `README.md` · Req: CE-018 (DP-124, D-53, EM-024) · Dep: —
   ✓ Etapa `migrador` a partir de `builder`, que ejecuta `prisma migrate deploy` y después `prisma db seed` y termina con código 0, o distinto de 0 si algo falla; la etapa final de la API no cambia y sigue sin la CLI de Prisma; el `README.md` describe construir el migrador, pasar las cadenas por variables de la terminal (nunca la agrupada para migrar), lanzarlo, comprobar el resultado y, para una base con datos reales, crear antes la rama de copia en Neon y cómo restaurarla (Principio X); **CE-018**: siguiendo solo el `README.md`, una base vacía de Docker queda migrada y sembrada, y la API arrancada contra ella responde sin errores a `/categorias`, `/iconos`, `/paises` y `/monedas`; lanzarlo dos veces seguidas no cambia nada
