@@ -271,4 +271,17 @@ describe('ExportarMovimientosComponent (T327, RF-226, RF-227, RF-232)', () => {
     expect(evento.defaultPrevented).toBe(true);
     expect(mockDescargar).toHaveBeenCalledTimes(1);
   });
+
+  it('coloca el error de orden dentro de la columna de Hasta bajo su campo', () => {
+    fixture.detectChanges();
+    component.controlDesde.setValue('2026-06-20');
+    component.controlHasta.setValue('2026-06-10');
+    fixture.detectChanges();
+
+    const columnaHasta = element.querySelector('[data-testid="columna-exportar-hasta"]') as HTMLElement;
+    const errorOrden = element.querySelector('[data-testid="error-exportar-orden"]') as HTMLElement;
+    expect(columnaHasta).not.toBeNull();
+    expect(errorOrden).not.toBeNull();
+    expect(columnaHasta.contains(errorOrden)).toBe(true);
+  });
 });

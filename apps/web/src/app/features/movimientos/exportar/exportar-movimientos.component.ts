@@ -110,7 +110,7 @@ import { MovimientosStore } from '../movimientos.store';
               />
             </div>
 
-            <div class="flex flex-col gap-1.5">
+            <div class="flex flex-col gap-1.5" data-testid="columna-exportar-hasta">
               <label
                 for="exportar-hasta"
                 class="text-label-sm font-semibold text-texto-2"
@@ -126,19 +126,18 @@ import { MovimientosStore } from '../movimientos.store';
                 marcador="Hasta"
                 data-testid="input-exportar-hasta"
               />
+              @if (hayErrorOrden()) {
+                <p
+                  id="error-exportar-orden"
+                  role="alert"
+                  class="text-body-sm text-destructivo font-medium"
+                  data-testid="error-exportar-orden"
+                >
+                  La fecha «Hasta» no puede ser anterior a «Desde».
+                </p>
+              }
             </div>
           </div>
-
-          @if (hayErrorOrden()) {
-            <p
-              id="error-exportar-orden"
-              role="alert"
-              class="text-body-sm text-destructivo font-medium"
-              data-testid="error-exportar-orden"
-            >
-              La fecha «Hasta» no puede ser anterior a «Desde».
-            </p>
-          }
         </section>
 
         <!-- Filtros que se aplican (§8.27, §11.4, RF-227) -->
