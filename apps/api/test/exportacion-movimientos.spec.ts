@@ -113,6 +113,35 @@ describe('T317 · Exportación de la lista de movimientos (RF-226 a RF-228, RF-2
         fecha: '2026-06-20',
         cat: 20000, // Nivel 1 (Alimentación)
       },
+      // En mayo para probar búsqueda sin acentos + filtro por grupo con subcategorías sin alterar los totales de junio
+      {
+        tipo: 'gasto',
+        dsc: 'Revisión calefacción',
+        imp: '25.00',
+        fecha: '2026-05-05',
+        cat: 10101, // Subcategoría del grupo 10000, con tilde
+      },
+      {
+        tipo: 'gasto',
+        dsc: 'Calefaccion gas',
+        imp: '35.00',
+        fecha: '2026-05-10',
+        cat: 10100, // Categoría del grupo 10000, sin tilde
+      },
+      {
+        tipo: 'gasto',
+        dsc: 'Mantenimiento calefacción',
+        imp: '15.00',
+        fecha: '2026-05-15',
+        cat: 10000, // Grupo 10000, con tilde
+      },
+      {
+        tipo: 'gasto',
+        dsc: 'Calefacción coche',
+        imp: '10.00',
+        fecha: '2026-05-20',
+        cat: 20000, // Otro grupo, debe quedar excluido por categoria_n1=10000
+      },
     ];
 
     for (const m of movimientosPrueba) {
@@ -254,12 +283,12 @@ describe('T317 · Exportación de la lista de movimientos (RF-226 a RF-228, RF-2
   });
 
   it('con búsqueda y filtros activos exporta exactamente los mismos movimientos y en el orden de la lista', async () => {
-    const query = 'tipo=gasto&busqueda=agua&categoria_n1=10000';
+    const query = 'tipo=gasto&busqueda=calefaccion&categoria_n1=10000';
     const [resLista, resExport] = await Promise.all([
-      fetch(`${baseUrl}/movimientos?${query}&desde=2026-06-01&hasta=2026-06-30`, {
+      fetch(`${baseUrl}/movimientos?${query}&desde=2026-05-01&hasta=2026-06-30`, {
         headers: { Cookie: cookies },
       }),
-      fetch(`${baseUrl}/movimientos/exportacion?${query}&desde=2026-06-01&hasta=2026-06-30`, {
+      fetch(`${baseUrl}/movimientos/exportacion?${query}&desde=2026-05-01&hasta=2026-06-30`, {
         headers: { Cookie: cookies },
       }),
     ]);
@@ -270,6 +299,7 @@ describe('T317 · Exportación de la lista de movimientos (RF-226 a RF-228, RF-2
     const lista = (await resLista.json()) as ListaMovimientos;
     const hoja = leerXlsx(Buffer.from(await resExport.arrayBuffer()));
 
+    expect(lista.datos.length).toBe(3);
     expect(hoja.filas.slice(1)).toHaveLength(lista.datos.length);
     expect(hoja.filas.slice(1).map((f) => f[2].valor)).toEqual(
       lista.datos.map((m) => m.dscMovimiento),
