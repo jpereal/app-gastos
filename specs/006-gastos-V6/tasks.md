@@ -249,6 +249,15 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T328, T327
   ✓ En la composición completa, sobre la base local: periodo elegido en «Análisis», tablón con recarga, exportación desde el tablón y desde la lista con filtros; constancia anotada
 
+  **Constancia de recorrido en la composición completa (T335, 2026-12-07):**
+  - `docker compose -f docker-compose.completo.yml up -d --build`: reconstruidas las imágenes `app-gastos-api:latest` y `app-gastos-web:latest` y levantados `app-gastos-db`, `app-gastos-api-1` y `app-gastos-web-1` en `http://localhost:8080` sobre el volumen local.
+  - Recorrido en Chrome (`playwright-cli` con `.playwright-cli/estado-revisor.json`):
+    - Periodo elegido en «Análisis»: cambio a temporalidad trimestral aplicado → botón de periodo `Trimestral · T3 2025 – T4 2026`.
+    - Tablón con recarga: apertura de `/analisis/detalle?tipo=gasto&temporalidad=trimestral&desde=2025-T3&hasta=2026-T4`, recarga completa de página → mantiene la URL, el tablón visible y el total `5.291,77 €`.
+    - Exportación desde el tablón: descarga `detalle-gastos_2025-07-01_2026-12-07.xlsx`.
+    - Exportación desde la lista con filtro `Tipo: Gastos` activo: el diálogo muestra el filtro aplicado y descarga `movimientos_2025-10-05_2026-12-07.xlsx`.
+  - Al terminar se detuvo la composición completa (`docker compose -f docker-compose.completo.yml down`) y se restauró el entorno de desarrollo (`docker compose up -d`).
+
 - [ ] **T336** · Verificación contra la constitución
   `specs/006-gastos-V6/plan.md` §8 · Req: Principios I a X · Dep: T331, T332 a T335
   ✓ `plan.md` §8 se rehace con evidencias posteriores a la implementación, principio por principio, contra la constitución 1.4.0, incluida la excepción del Principio III y el Principio X; las suites completas, `pnpm lint` y los dos `typecheck` pasan
