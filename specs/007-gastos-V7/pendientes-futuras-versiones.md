@@ -10,14 +10,31 @@ apartado 2); 2026-11-02 (observación humana de CE-001, apartado 2); 2026-11-03
 ARIA de la lista agrupada por día, apartado 2); 2026-11-04 (prueba intermitente
 de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 `plan.md` §5, apartado 4; alcance de la V3; el fichero pasa de
-`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2); 2026-11-18 (el fichero pasa de `specs/004-gastos-V4/` a `specs/005-gastos-V5/`); 2026-11-18 (alcance de la V5 en `specs/005-gastos-V5/decisiones-previas.md`: entran informes gráficos, minigráficos, ranking de grupos, recurrentes, limpieza de `refresh_token` y búsqueda de marcas; el despliegue pasa a la V6); 2026-11-18 (revisor de reserva para cuando el principal se queda sin uso, antes de la V5, apartado 2); 2026-11-19 (cierre de la V4, T269: salen del inventario con fecha y tarea BU-001 y «Copiar los iconos de una biblioteca libre»; se añade como deuda técnica el ranking estático RN-025, que impide publicar hasta la V5; la nota de alcance de la V4 queda actualizada); 2026-11-27 (sale el revisor de reserva, resuelto en el flujo 0.14.0, apartado 2); 2026-12-02 (cierre de la V5, T311: salen del inventario con fecha y tarea los seis puntos de la V5 —H-1 a H-6— y el ranking estático RN-025; el fichero pasa de `specs/005-gastos-V5/` a `specs/006-gastos-V6/`); 2026-12-03 (dos restos vistos al cerrar los menores de la V5: flechas en los grupos de opciones de los formularios y `number` en `resumen.repository.ts`, apartado 2); 2026-12-04 (alcance de la V6 en `specs/006-gastos-V6/decisiones-previas.md`: el despliegue pasa a la V7; entran la exportación, EM-024, las dos bases de Neon, la conservación de datos, el servicio `db`, las flechas y `number`; se añaden CORS, el dominio y el proceso programado en producción, apartado 2)
+`specs/003-gastos-V3/` a `specs/004-gastos-V4/`); 2026-11-09 (cierre de la V3, T225: salen del inventario con fecha y tarea los seis puntos cerrados por la V3: URL de la API fijada en el frontend, poda de la imagen, estructura ARIA de la lista, prueba del esquema, EM-006 y EM-019; la observación humana de CE-001 no sale y se actualiza tras la prueba en emulación de T223); 2026-11-11 (minigráficos y cinco grupos con más gasto del módulo de indicadores, aplazados a la V5 durante la exploración de diseño de la V4, apartado 1); 2026-11-11 (alcance de la V4 en `specs/004-gastos-V4/decisiones-previas.md`: entran los iconos de biblioteca libre y BU-001; la instalación como aplicación y el servicio `db` duplicado se consideran y se aplazan, apartados 1 y 2); 2026-11-16 (búsqueda de marcas del logotipo y del nombre, para la V5, apartado 2); 2026-11-18 (el fichero pasa de `specs/004-gastos-V4/` a `specs/005-gastos-V5/`); 2026-11-18 (alcance de la V5 en `specs/005-gastos-V5/decisiones-previas.md`: entran informes gráficos, minigráficos, ranking de grupos, recurrentes, limpieza de `refresh_token` y búsqueda de marcas; el despliegue pasa a la V6); 2026-11-18 (revisor de reserva para cuando el principal se queda sin uso, antes de la V5, apartado 2); 2026-11-19 (cierre de la V4, T269: salen del inventario con fecha y tarea BU-001 y «Copiar los iconos de una biblioteca libre»; se añade como deuda técnica el ranking estático RN-025, que impide publicar hasta la V5; la nota de alcance de la V4 queda actualizada); 2026-11-27 (sale el revisor de reserva, resuelto en el flujo 0.14.0, apartado 2); 2026-12-02 (cierre de la V5, T311: salen del inventario con fecha y tarea los seis puntos de la V5 —H-1 a H-6— y el ranking estático RN-025; el fichero pasa de `specs/005-gastos-V5/` a `specs/006-gastos-V6/`); 2026-12-03 (dos restos vistos al cerrar los menores de la V5: flechas en los grupos de opciones de los formularios y `number` en `resumen.repository.ts`, apartado 2); 2026-12-04 (alcance de la V6 en `specs/006-gastos-V6/decisiones-previas.md`: el despliegue pasa a la V7; entran la exportación, EM-024, las dos bases de Neon, la conservación de datos, el servicio `db`, las flechas y `number`; se añaden CORS, el dominio y el proceso programado en producción, apartado 2); 2026-12-07 (cierre de la V6, T337: salen del inventario con fecha y tarea los siete puntos cerrados por la V6 —exportación, EM-024, reset de Neon, conservación de datos, servicio `db`, flechas y `number` en el resumen—; el fichero pasa de `specs/006-gastos-V6/` a `specs/007-gastos-V7/`)
 
 > **Ubicación.** Hasta el 2026-11-05 este inventario estuvo en
 > `specs/003-gastos-V3/`, y los documentos de la V1 y la V2 lo citan con esa
 > ruta; del 2026-11-05 al 2026-11-18, en `specs/004-gastos-V4/`, y los de la V3
 > lo citan con esa ruta; del 2026-11-18 al 2026-12-02, en
-> `specs/005-gastos-V5/`, y los de la V4 y la V5 lo citan con esa ruta. Vive en
-> la carpeta de la versión siguiente a la que se construye.
+> `specs/005-gastos-V5/`, y los de la V4 y la V5 lo citan con esa ruta; del
+> 2026-12-02 al 2026-12-07, en `specs/006-gastos-V6/`, y los de la V6 lo citan
+> con esa ruta. Vive en la carpeta de la versión siguiente a la que se construye.
+
+> **Cierre de la V6 (2026-12-07, T337).** Salen del inventario, con fecha y
+> tarea, los siete puntos cerrados por la V6:
+> - **Exportación a Excel (lista y tablón):** cerrada el 2026-12-07 (T312, T313, T315, T317, T318, T326, T327, T333, D-49, D-50, RF-226 a RF-230, RF-232, CE-017).
+> - **EM-024 · Procedimiento para migrar y sembrar un entorno desplegado:** cerrada el 2026-12-07 (T329, D-53, CE-018; etapa `migrador` en `apps/api/Dockerfile` y procedimiento en `README.md`).
+> - **Reset y preparación de las bases de Neon (desarrollo y producción):** cerrada el 2026-12-07 (T330, T331, D-54, CE-019).
+> - **Principio de conservación de datos en las migraciones:** cerrada el 2026-12-07 (`specs/constitution.md` 1.4.0, Principio X, DP-127).
+> - **Servicio `db` duplicado en la composición completa:** cerrada el 2026-12-07 (T328, T335, D-55, DP-128; heredado desde `docker-compose.db.yml` con `extends`).
+> - **Flechas en los grupos de opciones de los formularios:** cerrada el 2026-12-07 (T323, T333, DP-129, RF-231; migrados a `app-chip`).
+> - **`number` en los importes de `resumen.repository.ts`:** cerrada el 2026-12-07 (T314, DP-130; `formatearImporte` única en `apps/api/src/common/importes.ts`).
+>
+> La **V6 no se despliega**: el primer despliegue pasa a la **V7** (DP-117), que
+> mantiene abiertos en este inventario la estrategia de despliegue y las sondas,
+> la instalación como aplicación, la observación de CE-001 en un teléfono físico,
+> CORS, el dominio y el proceso programado en producción. Angular 22 sigue
+> previsto para después de publicar (DP-119).
 
 > **Alcance de la V6 (2026-12-04).** **El despliegue pasa a la V7**, que solo se
 > ocupará de publicar (DP-117). De este inventario entran en la V6: la
@@ -120,7 +137,6 @@ las que salen del alcance de la V2.
 | Funcionamiento sin conexión y sincronización | V3+ | Requiere resolución de conflictos y colas de sincronización | — | `spec.md` §9 |
 | Presupuestos | Por definir | Fuera del núcleo funcional | — | `spec.md` §9 |
 | Adjuntos | Por definir | Fuera del núcleo funcional | — | `spec.md` §9 |
-| Exportación | Por definir | Fuera del núcleo funcional. **Entra en la V6** (2026-12-04) | A Excel, desde la lista y desde el tablón de detalle (DP-122, DP-123 de la V6) | `spec.md` §9 |
 | Roles, cuentas compartidas y administración | — (no previsto) | No forma parte del producto | Se registra solo para que conste como excluido | `spec.md` §9, S-01 |
 
 ---
@@ -143,13 +159,8 @@ Procedente de `plan.md` §13 y de `research.md`.
 |---|---|---|---|
 | Angular 21 fuera de soporte activo | Solo parches de seguridad desde junio de 2026, hasta junio de 2027. La migración a la 22 es `ng update`, sin cambio de arquitectura, y trae Signal Forms y Angular ARIA estables. `AGENTS.md` prohíbe hoy la actualización. La revisión prevista «antes de abrir la V2» se hizo el 2026-10-31: se mantiene la 21 durante la V2, que no se publica (DP-33) | **Después de publicar (V7) y antes de junio de 2027** (DP-119 de la V6, 2026-12-04) | `specs/002-gastos-V2/research.md` D-11 (Revisión V2), `specs/002-gastos-V2/decisiones-previas.md` DP-33, `specs/002-gastos-V2/plan.md` §13 |
 | Sonda de salud | Se corrige en la V1 (EM-039, bloque 3): `/api/health` pasa a ser sonda de vida y `/api/health/ready` de disponibilidad, con `503` si la base falla. Queda pendiente configurarlas en el orquestador (vida para reinicios, disponibilidad para tráfico). Considerada para la V3 y aplazada de nuevo el 2026-11-05: sin despliegue no hay orquestador que las consulte. La disponibilidad solo hace `SELECT 1` y no detecta una base sin migrar (EM-024) | **En la V7**, junto con la estrategia de despliegue | `plan.md` §13, `soluciones-EM-bloque-3.md` |
-| Reset de la rama de desarrollo de Neon | La V2 cambia el esquema y rehace el catálogo con migraciones escritas para una base sin movimientos (DP-48 de la V2). En local se limpia con un `prisma migrate reset`; la rama de desarrollo de Neon sigue con el esquema de la V1 y necesitará el mismo reset, con confirmación expresa, antes de aplicarle las migraciones de la V2. Borra también los usuarios de prueba | **En la V6**, ampliado a la base de producción (DP-125 de la V6) | `specs/002-gastos-V2/decisiones-previas.md` DP-48 |
-| Principio de conservación de datos en las migraciones | La constitución exige migraciones versionadas (Principio VII), pero no que conserven los datos existentes. La V2 lo descarta a propósito: sus migraciones 13 y 16 fallan si hay movimientos y la base local se limpia con un reset (D-27), porque no hay usuarios reales. Revisada la constitución el 2026-10-31 (1.1.0), se decide no enmendarla todavía y plantear entonces un principio nuevo, del tipo «una migración nunca destruye ni reasigna datos de usuario sin una decisión expresa», que sería una versión MENOR | **En la V6** (DP-127 de la V6) | `specs/constitution.md` 1.1.0, `specs/002-gastos-V2/research.md` D-27 |
 | Separar lo genérico de lo específico en el flujo de agentes | El flujo constructor-revisor (`flujo-desarrollo/README.md`) lleva escritas dentro del script `revisar.mjs` y de las skills de `.agents/skills/` y `.claude/skills/` las fases, los rangos de tareas, los puntos de control y las rutas de la V2. Para reutilizarlo en otra versión o en otro proyecto hay que cambiarlos en varios sitios a la vez. Decidido el 2026-11-01: la V2 se desarrolla entera con el flujo tal como está y, si funciona, se extrae lo específico a un fichero de configuración que lean el script y las skills, para que lo genérico se reutilice sin tocarlo. Se hace después de probarlo, cuando se sepa qué cambia de verdad entre usos. Junto con esto, decidir si el utillaje del flujo pasa a versionarse en git, que hoy está ignorado. **Hecho el 2026-11-03:** el utillaje se versiona (`2bb7d78`), salvo los informes del revisor, que se quedan en local (el registro de menores sí se versiona), y se separa en tres capas, genérica, del proyecto y de la versión, con `flujo-desarrollo/flujo.config.json` y `flujo-desarrollo/versiones/V2/` (README del flujo 0.8.0). Para la V3 basta con crear `versiones/V3/` y cambiar la versión activa | **Hecho** antes de empezar la V3 | `flujo-desarrollo/README.md` §1, §12 y §14 |
 | Observación humana de CE-001 | CE-001 pide que una persona sin cuenta previa registre su primer movimiento en menos de 2 minutos desde la presentación, sin ayuda externa. Hecha en emulación móvil el 2026-11-09 (T223), cumplida en 82 s; pendiente repetirla en un teléfono físico antes de la primera versión publicada | **En la V7**: repetir la observación en un teléfono físico | `specs/003-gastos-V3/observacion-ce-001.md`, `specs/003-gastos-V3/tasks.md` T223 |
-| Servicio `db` duplicado en la composición completa | `docker-compose.completo.yml` (V3, T201) no reutiliza el servicio `db` de `docker-compose.yml`: copia su definición, con el mismo `container_name` y el mismo volumen `postgres_data`. Los datos son los mismos, pero un cambio en la base de `docker-compose.yml` (imagen, variables, volumen) hay que repetirlo a mano en la otra. Además, como la copia no publica el puerto, las dos composiciones no pueden estar levantadas a la vez y hay que alternarlas (README). Considerada para la V4 y aplazada de nuevo el 2026-11-11: sin cambios en la base en la V4, se pospone. Solución propuesta: que la composición completa herede el servicio con `extends` (o `include`) en lugar de copiarlo | **En la V6**, con un fichero base sin puerto en lugar de heredar de `docker-compose.yml` (DP-128 de la V6) | `docker-compose.completo.yml`, `specs/003-gastos-V3/research.md` D-30, `specs/003-gastos-V3/tasks.md` T201 |
-| Flechas en los grupos de opciones de los formularios | Los chips de «Análisis» usan `app-chip`, con un solo punto de tabulación y recorrido con las flechas (M-24 de la V5). Los grupos con `role="radio"` del recurrente (tipo y periodicidad) y de «Repetir» en el alta de un movimiento (periodicidad) son botones propios y no lo tienen: se puede llegar a todos con Tab, pero no responden a las flechas que anuncia el lector de pantalla. Solución propuesta: usar `app-chip` también ahí | **En la V6** (DP-129 de la V6) | `specs/005-gastos-V5/revisiones-v5/menores-V5.md` M-24; `formulario.component.ts`, `recurrente-formulario.component.html` |
-| `number` en los importes de `resumen.repository.ts` | Los tipos de las filas y `formatearImporte` admiten todavía `number`, aunque la base devuelve `Decimal`. No se ha visto ningún importe mal. En `analisis.repository.ts` ya se retiró (M-09 de la V5, `14f8209`). Solución propuesta: hacer lo mismo aquí y compartir una sola función | **En la V6** (DP-130 de la V6) | Principio III; `apps/api/src/movimientos/resumen.repository.ts` |
 | Estrategia de despliegue en Kubernetes | Las decisiones ya lo contemplan: sesión sin estado, configuración por entorno, nada en disco | **En la V7** | `plan.md` §11, `research.md` decisiones aplazadas |
 | CORS en la API | Con el proxy, la web y la API comparten origen y el navegador no lo aplica. Se mantiene configurado hasta decidir si se retira | **En la V7** | `specs/003-gastos-V3/research.md`, decisiones aplazadas |
 | Dominio de la aplicación | Sin elegir: `puntoclaro.com` está ocupado | **En la V7** | `specs/005-gastos-V5/busqueda-marcas.md` |
@@ -191,7 +202,8 @@ decisión de especificación.
   - **EM-017**: los DTO usan la constante compartida y una prueba vigila la
     tabla. La ruta `/sexos` se aplazó, y quedó sin objeto el 2026-10-31 al
     eliminarse el sexo de la aplicación en la V2 (DP-51).
-- **Cerrados en la V3:** EM-006 (configuración inyectable, T195–T197) y EM-019 (`vitest.config.ts` sin uso, T194). Sigue **aplazado** por la responsable EM-024 (procedimiento de migración y siembra en despliegue, ver apartado 5).
+- **Cerrados en la V3:** EM-006 (configuración inyectable, T195–T197) y EM-019 (`vitest.config.ts` sin uso, T194).
+- **Cerrado en la V6:** EM-024 (procedimiento de migración y siembra en despliegue, T329, D-53, CE-018). No queda deuda pendiente del apartado 5.
 - **Errata en `plan.md` §5:** la nota sobre la paginación remitía al «apartado
   12», pero la deuda está en el §13. **Hecho el 2026-11-05:** corregida la
   referencia en `specs/001-gastos-V1/plan.md`.
@@ -213,35 +225,6 @@ EM-006 (configuración inyectable) y EM-019 (`vitest.config.ts` sin uso) saliero
 del inventario al cerrarse en la V3 el 2026-11-07 (T195–T197 y T194). BU-001
 (desplegables y calendarios nativos) salió del inventario al cerrarse en la V4 el
 2026-11-19 (T238, T239, T253, T254, T255, T257, T258, T260, T265, D-40, RF-199).
-
-| ID | Tipo | Sev. | Hallazgo | Por qué no bloquea | Cuándo abordarlo |
-|---|---|---|---|---|---|
-| EM-024 | Doc | Media | No hay procedimiento para migrar y sembrar un entorno desplegado | La aplicación solo se ejecuta en local, donde el README cubre migración y siembra | **En la V6** (DP-124 de la V6) |
-
-### EM-024 · No hay procedimiento para migrar y sembrar un entorno desplegado
-
-- **Dónde:** `apps/api/Dockerfile`, `README.md` (`prisma migrate deploy` sin más
-  detalle) y `plan.md` §11, que no lo trata. Relacionado con EM-015 y con la
-  estrategia de despliegue en Kubernetes (apartado 2).
-- **Situación:** tras `pnpm deploy --prod`, el `Dockerfile` borra a propósito la
-  CLI de Prisma y `@prisma/engines` (T107, N-01), y la imagen no incluye
-  `ts-node`; su `CMD` es solo `node dist/main`. Desde el contenedor no se puede
-  migrar ni sembrar, y no está escrito quién lo hace, desde dónde ni con qué
-  cadena de conexión.
-- **Consecuencia si se despliega sin resolverlo:** la API arranca, pero falla en
-  la primera consulta a una tabla que no existe, y `/api/health/ready` no lo
-  detecta porque solo ejecuta `SELECT 1`.
-- **Por qué se aplaza:** la aplicación no se despliega fuera del entorno local.
-- **Qué hará falta:**
-  1. Decidir desde dónde se migra y se siembra: una máquina de desarrollo con la
-     cadena directa del entorno, un paso de CI, o una imagen o etapa de
-     migración separada con la CLI de Prisma y la siembra compilada.
-  2. Documentar el procedimiento: `prisma migrate deploy` con
-     `DATABASE_URL_UNPOOLED` (nunca la cadena `-pooler` ni `migrate reset`),
-     `prisma db seed` (idempotente) y arrancar la imagen.
-  3. Si se elige la imagen de migración, añadirla a la estrategia de despliegue
-     (en Kubernetes, un `Job` o un `initContainer`).
-- **Criterio ✓ propuesto:** siguiendo solo lo escrito, una base vacía de un
-  entorno desplegado queda migrada y sembrada con los catálogos vigentes
-  (categorías de gasto e ingreso, iconos, países y monedas), y la API
-  responde sin errores a las rutas de catálogo.
+EM-024 (procedimiento para migrar y sembrar un entorno desplegado) salió del
+inventario al cerrarse en la V6 el 2026-12-07 (T329, D-53, CE-018). **No quedan
+puntos abiertos en este apartado.**
