@@ -203,6 +203,8 @@ Antes de migrar una base que ya tenga datos reales:
    docker run --rm -e DATABASE_URL -e DATABASE_URL_UNPOOLED gastos-migrador
    ```
 
+   - Si la base es un contenedor local de Docker (por ejemplo, una base vacía de prueba para CE-018), `localhost` dentro del contenedor apunta al propio contenedor, no al anfitrión. Conecta el migrador a la misma red de Docker (`--network <red>`) usando el nombre del contenedor de la base como host, o apunta a `host.docker.internal:<puerto>` si el puerto está publicado en el anfitrión.
+
    El comando es idempotente: lanzarlo dos veces seguidas no modifica datos ni vuelve a aplicar migraciones ya registradas.
 
 4. **Comprobar el resultado:**
@@ -211,7 +213,10 @@ Antes de migrar una base que ya tenga datos reales:
      docker run --rm -e DATABASE_URL -e DATABASE_URL_UNPOOLED gastos-migrador pnpm --filter api exec prisma migrate status
      ```
    - Con consultas de solo lectura (por ejemplo, desde `psql`), comprueba que `_prisma_migrations` tiene las migraciones esperadas y que los catálogos (`d_categoria`, `d_icono`, `d_pais`, `d_moneda`) están sembrados.
-   - Con la API arrancada contra esa base, comprueba que las rutas de catálogo (`/api/categorias`, `/api/iconos`, `/api/paises`, `/api/monedas`) responden `200`.
+   - Con la API arrancada contra esa base (usando las mismas variables de la terminal, sin modificar `.env`), comprueba que las rutas de catálogo (`/api/categorias`, `/api/iconos`, `/api/paises`, `/api/monedas`) responden `200`:
+     ```bash
+     pnpm --filter api start:dev
+     ```
 
 5. **Limpiar las variables de la terminal** al terminar (o cerrar la sesión de terminal).
 
