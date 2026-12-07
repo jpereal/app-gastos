@@ -182,6 +182,10 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   Neon, rama de producción · Req: CE-019 (DP-125, D-54) · Dep: T330
   ✓ **Con la confirmación expresa de la responsable**, distinta de la de T330, vaciado y preparación con el mismo migrador y el mismo procedimiento; **CE-019** comprobado solo con consultas de solo lectura: las 23 migraciones aplicadas, los catálogos con el mismo número de filas que en desarrollo, y cero personas usuarias, movimientos, recurrentes y sesiones; la aplicación no se arranca contra ella; constancia anotada, sin cadenas de conexión
 
+  *Constancia T331 (2026-12-07):*
+  - Con la confirmación expresa de la responsable para la rama de producción (distinta de la de T330), se ejecutó `prisma migrate reset --force` desde `gastos-migrador` con las variables de entorno de la terminal (sin tocar `.env` ni imprimir cadenas).
+  - Comprobación de **CE-019** únicamente con `prisma migrate status` y consultas de solo lectura (sin arrancar la aplicación contra producción): `23` migraciones aplicadas (`Database schema is up to date!`), catálogos idénticos a desarrollo (`d_categoria`: `222`, `d_icono`: `34`, `d_pais`: `249`, `d_moneda`: `23`), y `0` filas en `f_usuario`, `f_movimiento`, `f_recurrente` y `refresh_token`.
+
 ---
 
 ## Fase 39 · Cierre
