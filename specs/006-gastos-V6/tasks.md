@@ -239,6 +239,12 @@ frontend, el revisor pasa la auditoría de web-design-guidelines (DP-92).
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T333
   ✓ Auditoría con web-design-guidelines sobre la aplicación terminada; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta; `node scripts/comprobar-tokens.mjs` sin usos heredados
 
+  **Constancia de auditoría final de diseño (T334, DP-92, 2026-12-07):**
+  - **Tokens heredados (`node scripts/comprobar-tokens.mjs`):** `166` ficheros examinados en `apps/web/src`, `0` ficheros con tokens heredados, `0` usos heredados.
+  - **Auditoría contra `web-interface-guidelines` (excluidas las reglas de `DESIGN.md` §10.5):**
+    - Accesibilidad, foco y formularios: botones de icono con `aria-label`, foco visible global en `styles.css` sobre `:focus-visible`, etiquetas `<label>` asociadas, `aria-live="polite"` en notificaciones y errores, `tabular-nums` en todos los importes y porcentajes de `detalle-grupo.component.ts`, `overscroll-contain` en `ventana.component.ts`, `…` tipográfico en estados de espera («Preparando…»), cero `transition-all`, cero `user-scalable=no`, cero `autofocus`.
+    - Único elemento reseñable heredado de V4 (sin cambios en V6): `apps/web/src/app/shared/menu/menu.component.ts:63` envuelve el disparador con `<div (click)="alternar($event)">` (el disparador interno sigue siendo `<button>`). No requiere corrección en T334.
+
 - [ ] **T335** [P] · Recorrido en la composición completa
   `docker-compose.completo.yml` · Req: — (`plan.md` §5) · Dep: T328, T327
   ✓ En la composición completa, sobre la base local: periodo elegido en «Análisis», tablón con recarga, exportación desde el tablón y desde la lista con filtros; constancia anotada
