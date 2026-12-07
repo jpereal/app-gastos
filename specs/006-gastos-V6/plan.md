@@ -245,22 +245,22 @@ cálculo. Auditoría con web-design-guidelines en cada fase de frontend
 
 ---
 
-## 8. Verificación contra la constitución (previa a la implementación)
+## 8. Verificación contra la constitución (posterior a la implementación)
 
-Se rehace con evidencias al cerrar la V6, en la tarea de verificación.
+Comprobado al cierre de la V6 (2026-12-07) frente a la constitución **1.4.0**, con las suites completas en verde (`pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `pnpm --filter api test` con **67 ficheros / 791 pruebas**, `pnpm --filter web test` con **68 ficheros / 955 pruebas** y `node scripts/comprobar-tokens.mjs` con **0 usos heredados** en 166 ficheros):
 
-| Principio | Cómo lo cumple la V6 |
-|---|---|
-| **I** · Aislamiento | Las cuatro rutas nuevas toman la persona del token y filtran por ella; las categorías ajenas no cuentan. Pruebas de dos personas |
-| **II** · Secretos | Sin variables nuevas. Las cadenas de Neon, fuera del repositorio y del `.env` (D-54) |
-| **III** · Importes | Desglose y porcentajes en SQL. Única conversión de un importe a número, en `celdaImporte` (excepción de 1.4.0), con CE-017. El porcentaje, que no es un importe, pasa a número solo en `celdaPorcentaje`, también al escribir la celda. `formatearImporte` sin `number` |
-| **IV** · Errores | Las rutas nuevas usan la envoltura de siempre; un fallo al generar un fichero no da detalles |
-| **V** · Contrato compartido | Tipos nuevos en `packages/shared` según el contrato 6.0.0 |
-| **VI** · Mobile-first | Panel, tablón y exportar en las dos vistas, a 360, 1024 y 1280 px |
-| **VII** · Migraciones | Sin migraciones. El migrador aplica las 23 de siempre, también sobre Neon |
-| **VIII** · Especificación primero | Cada tarea cita su requisito o su decisión |
-| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8; el inventario se actualiza al cerrar |
-| **X** · Conservación de datos | La V6 no migra bases con datos reales. Los dos vaciados de Neon tienen confirmación expresa y se hacen antes de haber personas usuarias. El procedimiento escrito incluye la copia previa |
+| Principio | Estado | Evidencia posterior a la implementación |
+|---|---|---|
+| **I** · Aislamiento | Cumplido | Las cuatro rutas nuevas (`/movimientos/fecha-mas-antigua`, `/movimientos/exportacion`, `/analisis/desglose`, `/analisis/desglose/exportacion`) toman `sub` del token verificado y filtran por `id_usuario`; las categorías propias ajenas no cuentan. Verificado en `apps/api/test/aislamiento.spec.ts` (`40` pruebas, incluidas las 4 rutas nuevas con dos personas) y `apps/api/test/fecha-mas-antigua.spec.ts`. |
+| **II** · Secretos | Cumplido | Sin variables nuevas en `.env` ni cadenas de Neon en el repositorio o constancias (D-54). El `.env` raíz apunta solo al PostgreSQL local; en T330 y T331 las cadenas se pasaron por variables de entorno de la terminal. |
+| **III** · Importes (excepción 1.4.0) | Cumplido (con excepción) | Desglose, `directo`, totales y porcentajes se calculan en SQL (`GROUPING SETS` en `analisis.repository.ts`); `formatearImporte` es única en `apps/api/src/common/importes.ts` sin `number` (`src/common/importes.spec.ts`, `src/movimientos/resumen.repository.spec.ts`). **Única excepción en la API:** `celdaImporte` (`apps/api/src/common/excel.ts`) convierte la cadena ya calculada a número solo al escribir la celda Excel (constitución 1.4.0). Verificado al céntimo en `analisis.spec.ts` (`CE-016`), `exportacion-movimientos.spec.ts`, `exportacion-desglose.spec.ts` (`CE-017`) y con apertura real en Microsoft Excel en T333. En la web, solo `Grafico` convierte a número para la geometría (D-44). |
+| **IV** · Errores | Cumplido | Las rutas nuevas usan el filtro de errores y el identificador de correlación existentes; un fallo al generar el fichero Excel no expone trazas ni SQL (`error.filter.spec.ts`, `exportar-movimientos.component.spec.ts`, `detalle-grupo.component.spec.ts`). |
+| **V** · Contrato compartido | Cumplido | `FechaMasAntigua`, `LineaDesglose` y `DesglosePorCategoria` viven únicamente en `packages/shared`, alineados con `specs/006-gastos-V6/contracts/openapi.yaml` 6.0.0; ambos `typecheck` (`api` y `web`) pasan sin errores. |
+| **VI** · Mobile-first | Cumplido | Panel de periodo, tablón de detalle y ventana de exportar adaptados a móvil y escritorio, verificados en `apps/web/src/app/responsive.spec.ts` (`34` pruebas) y medidos en Chrome real a `360`, `1024` y `1280` px en T333 (sin desbordamiento, teclado y movimiento reducido). |
+| **VII** · Migraciones | Cumplido | La V6 no añade migraciones ni modifica `schema.prisma`. La etapa `migrador` (`apps/api/Dockerfile`) ejecuta `prisma migrate deploy` y `prisma db seed` sobre base vacía Docker (`CE-018`) y `esquema.spec.ts` (`41` pruebas) reconstruye las 23 migraciones desde cero. |
+| **VIII** · Especificación primero | Cumplido | Todas las tareas T312–T337 referencian requisitos o decisiones de `specs/006-gastos-V6/spec.md` (6.0.1) y `decisiones-previas.md`; los 9 escenarios nuevos (HU-2 15–18 y HU-9 1–5) quedan trazados y cubiertos en T332 (`CE-008`). |
+| **IX** · Fuera de alcance | Cumplido | Las exclusiones nuevas de la V6 figuran en `spec.md` §8 y el inventario de pendientes se actualiza y traslada a la carpeta de la V7 al cierre en T337. |
+| **X** · Conservación de datos | Cumplido | Sin migraciones destructivas. El procedimiento en `README.md` documenta la creación previa de rama de copia en Neon y su restauración antes de migrar datos reales. Los vaciados de T330 y T331 se realizaron sobre bases sin personas usuarias reales tras consulta previa de solo lectura y confirmación expresa independiente de la responsable para cada rama (`CE-019`). |
 
 ---
 
