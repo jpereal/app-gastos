@@ -151,4 +151,13 @@ describe('PanelPeriodoComponent (T322, RF-219 a RF-222, DESIGN.md §8.25, §11.4
     expect(spyAplicar).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(campoHasta);
   });
+
+  it('usa tamaño compacto en móvil para que no se recorte el año en los selectores', () => {
+    const desde = element.querySelector('#periodo-desde') as HTMLElement;
+    const hasta = element.querySelector('#periodo-hasta') as HTMLElement;
+    expect(desde.className).toContain('px-2.5');
+    expect(desde.className).toContain('text-body-sm');
+    expect(hasta.className).toContain('px-2.5');
+    expect(hasta.className).toContain('text-body-sm');
+  });
 });

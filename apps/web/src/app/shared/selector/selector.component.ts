@@ -96,8 +96,8 @@ export interface OpcionSelector<T = number | string | null> {
         (keydown.space)="alPulsarEspacio($event)"
       >
         <div class="flex items-center gap-2 truncate text-left flex-1 min-w-0">
-          <span brnSelectValue class="truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
-          <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
+          <span brnSelectValue class="truncate text-tinta font-normal data-[hidden]:hidden"></span>
+          <span brnSelectPlaceholder class="truncate text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
         @if (!modoConsulta()) {
           <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
