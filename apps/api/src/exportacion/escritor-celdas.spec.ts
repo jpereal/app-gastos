@@ -36,6 +36,31 @@ describe('escritor-celdas (T313)', () => {
     });
   });
 
+  describe('formatos y tipos de celda', () => {
+    it('asigna type Number y formato #,##0.00 en celdaImporte', () => {
+      expect(celdaImporte('1234.50')).toEqual({
+        type: Number,
+        value: 1234.5,
+        format: '#,##0.00',
+      });
+    });
+
+    it('asigna type Number y formato dd/mm/yyyy en celdaFecha', () => {
+      expect(celdaFecha('2024-02-29')).toEqual({
+        type: Number,
+        value: 45351,
+        format: 'dd/mm/yyyy',
+      });
+    });
+
+    it('asigna type String sin fórmula en celdaTexto', () => {
+      expect(celdaTexto('=SUMA(A1:A10)')).toEqual({
+        type: String,
+        value: '=SUMA(A1:A10)',
+      });
+    });
+  });
+
   describe('escritura y lectura real de .xlsx con leer-xlsx', () => {
     it('conserva exactamente un importe de 15 cifras significativas y uno negativo', async () => {
       const importe15Cifras = '1234567890123.45';
