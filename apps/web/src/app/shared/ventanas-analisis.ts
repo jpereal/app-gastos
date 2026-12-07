@@ -175,7 +175,13 @@ function indiceMes(anio: number, mes: number): number {
 }
 
 function indiceDia(anio: number, mes: number, dia: number): number {
-  return Math.floor(Date.UTC(anio, mes - 1, dia) / 86_400_000);
+  const y = mes <= 2 ? anio - 1 : anio;
+  const era = Math.floor(y / 400);
+  const yoe = y - era * 400;
+  const doy =
+    Math.floor((153 * (mes + (mes > 2 ? -3 : 9)) + 2) / 5) + dia - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
 }
 
 function formatearTrimestre(anio: number, trimestre: number): string {
