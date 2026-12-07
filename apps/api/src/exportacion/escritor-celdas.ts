@@ -45,6 +45,12 @@ export function fechaASerieExcel(fecha: string): number {
     throw new Error(`Fecha fuera de calendario para Excel: ${fecha}`);
   }
 
+  if (anio < 1900 || (anio === 1900 && mes < 3)) {
+    throw new Error(
+      `Fecha anterior al 1900-03-01 no soportada en Excel: ${fecha}`,
+    );
+  }
+
   return diasDesdeEpocaUnix(anio, mes, dia) + DIAS_UNIX_A_EXCEL;
 }
 

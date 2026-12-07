@@ -34,6 +34,12 @@ describe('escritor-celdas (T313)', () => {
       expect(() => fechaASerieExcel('2026-13-01')).toThrow();
       expect(() => fechaASerieExcel('2026-04-31')).toThrow();
     });
+
+    it('rechaza fechas anteriores a 1900-03-01', () => {
+      expect(() => fechaASerieExcel('1900-02-28')).toThrow();
+      expect(() => fechaASerieExcel('1900-01-01')).toThrow();
+      expect(() => fechaASerieExcel('1899-12-31')).toThrow();
+    });
   });
 
   describe('formatos y tipos de celda', () => {
