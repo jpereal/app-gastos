@@ -373,10 +373,15 @@ describe('ventanas-analisis (T290, T320, RN-026, RN-031, D-46, D-52)', () => {
     it('lista trimestres y meses del más reciente al más antiguo respetando RN-031', () => {
       const meses = listarPeriodosDisponibles('mensual', '2025-10-15', '2026-01-10');
       // Min = 2025-02 (por defecto 12 meses), Max = 2026-01 -> 12 opciones
-      expect(meses[0]).toEqual({ valor: '2026-01', etiqueta: 'Enero 2026' });
+      expect(meses[0]).toEqual({
+        valor: '2026-01',
+        etiqueta: 'Enero 2026',
+        etiquetaCorta: 'ene 2026',
+      });
       expect(meses[meses.length - 1]).toEqual({
         valor: '2025-02',
         etiqueta: 'Febrero 2025',
+        etiquetaCorta: 'feb 2025',
       });
       expect(meses).toHaveLength(12);
 

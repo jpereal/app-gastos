@@ -152,14 +152,36 @@ describe('PanelPeriodoComponent (T322, RF-219 a RF-222, DESIGN.md §8.25, §11.4
     expect(document.activeElement).toBe(campoHasta);
   });
 
-  it('usa tamaño compacto en móvil sin px-3 base para que no se recorte el año en los selectores', () => {
+  it('muestra mes abreviado en móvil, completo en escritorio y accesible, y sin cambios en trimestral', () => {
+    component.controlDesde.setValue('2026-09');
+    component.controlHasta.setValue('2026-01');
+    fixture.detectChanges();
+
     const desde = element.querySelector('#periodo-desde') as HTMLElement;
     const hasta = element.querySelector('#periodo-hasta') as HTMLElement;
-    expect(desde.className).toContain('px-2');
-    expect(desde.className).not.toMatch(/(^|\s)px-3(\s|$)/);
-    expect(desde.className).toContain('text-body-sm');
-    expect(hasta.className).toContain('px-2');
-    expect(hasta.className).not.toMatch(/(^|\s)px-3(\s|$)/);
-    expect(hasta.className).toContain('text-body-sm');
+
+    const cortaDesde = desde.querySelector('span[aria-hidden="true"]') as HTMLElement;
+    const cortaHasta = hasta.querySelector('span[aria-hidden="true"]') as HTMLElement;
+    expect(cortaDesde.textContent?.trim()).toBe('sep 2026');
+    expect(cortaDesde.className).toContain('lg:hidden');
+    expect(cortaHasta.textContent?.trim()).toBe('ene 2026');
+    expect(cortaHasta.className).toContain('lg:hidden');
+
+    const completoDesde = desde.querySelector('[brnselectvalue]') as HTMLElement;
+    const completoHasta = hasta.querySelector('[brnselectvalue]') as HTMLElement;
+    expect(completoDesde.textContent?.trim()).toBe('Septiembre 2026');
+    expect(completoDesde.className).toContain('sr-only');
+    expect(completoDesde.className).toContain('lg:not-sr-only');
+    expect(completoHasta.textContent?.trim()).toBe('Enero 2026');
+
+    // En trimestral no hay etiqueta abreviada
+    (
+      element.querySelector(
+        '[data-testid="chip-temporalidad-trimestral"] button',
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+    expect(desde.querySelector('span[aria-hidden="true"]')).toBeNull();
+    expect(hasta.querySelector('span[aria-hidden="true"]')).toBeNull();
   });
 });

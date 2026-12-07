@@ -33,6 +33,7 @@ import { IconoComponent } from '../iconos';
 export interface OpcionSelector<T = number | string | null> {
   valor: T;
   etiqueta: string;
+  etiquetaCorta?: string;
   deshabilitada?: boolean;
   subtexto?: string;
   icono?: string;
@@ -96,17 +97,16 @@ export interface OpcionSelector<T = number | string | null> {
         (keydown.space)="alPulsarEspacio($event)"
       >
         <div class="flex items-center gap-2 truncate text-left flex-1 min-w-0">
-          <span brnSelectValue class="truncate text-tinta font-normal data-[hidden]:hidden"></span>
-          <span brnSelectPlaceholder class="truncate text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
+          @if (etiquetaCortaSeleccionada(); as corta) {
+            <span aria-hidden="true" class="lg:hidden truncate text-body-md text-tinta font-normal">{{ corta }}</span>
+            <span brnSelectValue class="sr-only lg:not-sr-only lg:inline truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
+          } @else {
+            <span brnSelectValue class="truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
+          }
+          <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
         @if (!modoConsulta()) {
-          <app-icono
-            nombre="desplegar"
-            [clase]="
-              'w-4.5 h-4.5 text-texto-2 shrink-0 pointer-events-none ' +
-              (/\bpx-/.test(clase()) ? 'ml-1 lg:ml-2' : 'ml-2')
-            "
-          />
+          <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
         }
       </button>
 
@@ -161,7 +161,14 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
   readonly valorCambiado = output<T | null>();
 
   protected readonly controlInterno = new FormControl<T | null>(null);
+  private readonly valorActual = signal<T | null>(null);
   private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
+
+  protected readonly etiquetaCortaSeleccionada = computed(() => {
+    const val = this.valorActual();
+    if (val === null || val === undefined) return null;
+    return this.opciones().find((o) => o.valor === val)?.etiquetaCorta ?? null;
+  });
 
   protected readonly deshabilitado = computed(
     () => this.modoConsulta() || this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
@@ -190,34 +197,28 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
       const v = this.valor();
       if (v !== undefined && this.controlInterno.value !== v) {
         this.controlInterno.setValue(v, { emitEvent: false });
+        this.valorActual.set(v);
       }
     });
   }
 
   readonly clasesTrigger = computed(() => {
     const extra = this.clase().trim();
-    const relleno = /\bpx-/.test(extra) ? '' : 'px-3';
 
     if (this.modoConsulta()) {
       const base = [
-        'flex items-center justify-between w-full h-11 rounded-md',
-        relleno,
+        'flex items-center justify-between w-full h-11 px-3 rounded-md',
         'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
-      ]
-        .filter(Boolean)
-        .join(' ');
+      ].join(' ');
       return extra ? `${base} ${extra}` : base;
     }
 
     const base = [
-      'flex items-center justify-between w-full h-11 rounded-md',
-      relleno,
+      'flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    ].join(' ');
 
     const borde = this.tieneError()
       ? 'border border-destructivo focus:border-2 focus:border-destructivo'
@@ -241,6 +242,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
 
   ngOnInit(): void {
     this.controlInterno.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((valor) => {
+      this.valorActual.set(valor);
       this.onChange(valor);
       this.onTouched();
       this.valorCambiado.emit(valor);
@@ -253,6 +255,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
 
   writeValue(valor: T | null): void {
     this.controlInterno.setValue(valor, { emitEvent: false });
+    this.valorActual.set(valor);
   }
 
   registerOnChange(fn: (valor: T | null) => void): void {

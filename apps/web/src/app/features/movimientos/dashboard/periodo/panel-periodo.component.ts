@@ -165,7 +165,6 @@ export interface PeriodoAplicado {
                   [tieneError]="hayErrorEnCampos()"
                   [ariaDescribedby]="idMensajePeriodo()"
                   ariaLabel="Desde"
-                  clase="px-2 text-body-sm lg:px-3 lg:text-body-md"
                   data-testid="select-periodo-desde"
                 />
               }
@@ -194,7 +193,6 @@ export interface PeriodoAplicado {
                   [tieneError]="hayErrorEnCampos()"
                   [ariaDescribedby]="idMensajePeriodo()"
                   ariaLabel="Hasta"
-                  clase="px-2 text-body-sm lg:px-3 lg:text-body-md"
                   data-testid="select-periodo-hasta"
                 />
               }

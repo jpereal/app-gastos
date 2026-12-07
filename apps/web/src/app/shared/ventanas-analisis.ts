@@ -40,6 +40,7 @@ export interface RangoPeriodo {
 export interface OpcionPeriodo {
   valor: string;
   etiqueta: string;
+  etiquetaCorta?: string;
 }
 
 export type MotivoErrorPeriodo =
@@ -497,6 +498,7 @@ export function listarPeriodosDisponibles(
     opciones.push({
       valor: formatearMes(anio, mes),
       etiqueta: `${NOMBRES_MESES_CAPITALIZADOS[mes - 1]} ${anio}`,
+      etiquetaCorta: `${MESES_ABREVIADOS[mes - 1]} ${anio}`,
     });
   }
   return opciones;
