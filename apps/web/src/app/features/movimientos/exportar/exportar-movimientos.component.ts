@@ -15,7 +15,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { CategoriasService } from '../../../core/categorias.service';
 import { DescargasService } from '../../../core/descargas.service';
@@ -86,6 +86,7 @@ import { MovimientosStore } from '../movimientos.store';
 
       <!-- Cuerpo -->
       <form
+        [formGroup]="formulario"
         (ngSubmit)="descargar()"
         class="px-5 pt-4 pb-5 flex flex-col gap-5 overflow-y-auto max-h-[72vh]"
         data-testid="form-exportar-movimientos"
@@ -205,6 +206,10 @@ export class ExportarMovimientosComponent
   readonly hoy = obtenerFechaHoy();
   readonly controlDesde = new FormControl<string>('', { nonNullable: true });
   readonly controlHasta = new FormControl<string>('', { nonNullable: true });
+  readonly formulario = new FormGroup({
+    desde: this.controlDesde,
+    hasta: this.controlHasta,
+  });
 
   readonly desdeValor = signal<string>('');
   readonly hastaValor = signal<string>('');

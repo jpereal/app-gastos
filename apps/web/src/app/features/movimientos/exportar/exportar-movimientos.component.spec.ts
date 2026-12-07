@@ -258,4 +258,17 @@ describe('ExportarMovimientosComponent (T327, RF-226, RF-227, RF-232)', () => {
     );
     expect(cerrarSpy).not.toHaveBeenCalled();
   });
+
+  it('al enviar el formulario por DOM evita el submit nativo y llama a descargar', async () => {
+    fixture.detectChanges();
+    const form = element.querySelector(
+      '[data-testid="form-exportar-movimientos"]',
+    ) as HTMLFormElement;
+    const evento = new Event('submit', { bubbles: true, cancelable: true });
+    form.dispatchEvent(evento);
+    await fixture.whenStable();
+
+    expect(evento.defaultPrevented).toBe(true);
+    expect(mockDescargar).toHaveBeenCalledTimes(1);
+  });
 });
