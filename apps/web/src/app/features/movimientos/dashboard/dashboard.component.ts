@@ -749,6 +749,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const conTablon = (this.router.url || '')
       .split('?')[0]
       .includes('/analisis/detalle');
+    if (conTablon && !this.vistaService.esEscritorio()) {
+      this.pestanaMovil.set('analisis');
+    }
     void this.movimientosStore.cargarResumen();
     void this.movimientosStore.cargarPrimerBloque();
     void this.analisisStore.cargarTodo(undefined, conTablon);

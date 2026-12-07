@@ -683,6 +683,19 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       // Debe resetearse a 'movimientos' según DESIGN.md §13.3
       expect(component.pestanaMovil()).toBe('movimientos');
     });
+
+    it('al abrir o recargar en móvil con /analisis/detalle deja la pestaña principal en Análisis (RF-225, M-13)', () => {
+      mockEsEscritorio.set(false);
+      const urlSpy = vi
+        .spyOn(router, 'url', 'get')
+        .mockReturnValue('/analisis/detalle?tipo=gasto');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.pestanaMovil()).toBe('analisis');
+      urlSpy.mockRestore();
+    });
   });
 
   describe('T294 · Análisis de movimientos (RF-189, DESIGN.md §8.6)', () => {
