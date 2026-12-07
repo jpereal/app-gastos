@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.3.1
+version: 3.3.2
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,11 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.3.2** (2026-12-07, revisión de menores, M-10): en móvil, el campo
+> cerrado de «Desde» y «Hasta» del filtro de periodo muestra el mes abreviado
+> («sep 2026»); la lista desplegable y el escritorio siguen con el nombre
+> completo (§8.25, §11.4).
 >
 > **Versión 3.3.1** (2026-12-06, revisión F37, M-13): en móvil, al recargar o
 > abrir directamente la dirección del tablón, la pantalla principal queda en
@@ -1190,6 +1195,12 @@ botón de cerrar.
 - **Desde** y **Hasta**, en dos columnas con 12 px entre ellas:
   - En trimestral y mensual, desplegables propios (§8.13) con los trimestres
     («T3 2025») o los meses («Enero 2026»), del más reciente al más antiguo.
+  - En **móvil**, el campo cerrado muestra el mes **abreviado** con el formato
+    del botón («sep 2026», §11.4), para que el año nunca se recorte, tampoco
+    con el borde de 2 px del foco. La lista desplegable sigue mostrando el
+    nombre completo («Septiembre 2026»), y en escritorio el campo también. Los
+    trimestres no cambian. El nombre accesible del valor sigue siendo el
+    completo.
   - En diario, el calendario propio (§8.13).
   - Solo se ofrecen los periodos que permite RN-031: ninguno futuro ni
     anterior al primero que se puede ver.
@@ -1697,6 +1708,7 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 | Título del panel | Periodo |
 | Etiquetas | Temporalidad · Desde · Hasta |
 | Opciones, trimestral y mensual | «T3 2025» · «Enero 2026» |
+| Campo cerrado de un mes, solo en móvil | «ene 2026» · «sep 2026», con los meses abreviados del botón |
 | Ayuda | {n} trimestres. Puedes ver hasta 8. · {n} meses. Puedes ver hasta 12. · {n} días. Puedes ver hasta 31. (en singular con uno: «1 mes») |
 | Error, demasiado largo | Puedes ver hasta 8 trimestres. · Puedes ver hasta 12 meses. · Puedes ver hasta 31 días. |
 | Error, orden | «Hasta» no puede ser anterior a «Desde». |
