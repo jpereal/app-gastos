@@ -70,10 +70,9 @@ import { MovimientosStore } from '../movimientos.store';
           @if (desglose(); as datos) {
             <span
               class="text-numeric-lg font-bold text-tinta tabular-nums"
-              [attr.aria-label]="'Total: ' + formatearImporteAria(datos.total)"
               data-testid="total-detalle-grupo"
             >
-              {{ datos.total | importe: moneda() }}
+              <span class="sr-only">Total: </span>{{ datos.total | importe: moneda() }}
             </span>
           }
         </div>

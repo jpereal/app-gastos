@@ -419,5 +419,18 @@ describe('DetalleGrupoComponent (T325)', () => {
       );
       expect(component.exportando()).toBe(false);
     });
+
+    it('incluye Total: solo para lectores de pantalla sin aria-label en span genérico', async () => {
+      await prepararTablonCargado();
+
+      const totalEl = fixture.nativeElement.querySelector(
+        '[data-testid="total-detalle-grupo"]',
+      ) as HTMLElement;
+      expect(totalEl).not.toBeNull();
+      expect(totalEl.getAttribute('aria-label')).toBeNull();
+      const srOnly = totalEl.querySelector('.sr-only');
+      expect(srOnly?.textContent).toBe('Total: ');
+      expect(totalEl.textContent?.trim()).toContain('Total:');
+    });
   });
 });
