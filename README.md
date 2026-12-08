@@ -4,16 +4,17 @@ Aplicación web para llevar el control de gastos e ingresos personales, con el
 nombre **Punto Claro**. Pensada principalmente para el móvil, utilizable también
 desde el escritorio.
 
-**Versión implementada: V5.** Gastos e ingresos con categorías en tres niveles,
+**Versión implementada: V6.** Gastos e ingresos con categorías en tres niveles,
 categorías propias, indicadores del mes y del año, lista con búsqueda y filtros,
-«Análisis de movimientos» con sus gráficos, «Grupos con más gasto», movimientos
-recurrentes generados cada día y gestión del perfil. No está publicada.
+«Análisis de movimientos» con sus gráficos y periodo personalizable, «Grupos con
+más gasto», tablón de detalle, exportación a Excel, movimientos recurrentes
+generados cada día, gestión del perfil y migrador para entornos desplegados.
 
-**En construcción: V6.** Periodo personalizable en «Análisis», tablón de detalle
-por Grupo, Categoría y Subcategoría, exportación a Excel y preparación del
-despliegue: un migrador para las bases desplegadas y las bases de Neon listas.
-Está planificada en `specs/006-gastos-V6/` y se implementa siguiendo su
-`tasks.md`, de T312 a T337. **La primera versión publicada será la V7.**
+**En construcción: V7.** Primera publicación de Punto Claro en
+`https://puntoclaro.es` (Caddy con HTTPS, composición de producción, recuperación
+automática), instalación como aplicación en teléfonos y tabletas, y pie de
+página en las pantallas públicas. Está planificada en `specs/007-gastos-V7/` y
+se implementa siguiendo su `tasks.md`, de T338 a T366.
 
 ---
 
@@ -222,6 +223,369 @@ Antes de migrar una base que ya tenga datos reales:
 
 ---
 
+### 8. Publicar en producción (V7)
+
+Este procedimiento publica Punto Claro en `https://puntoclaro.es` con Docker
+Compose y Caddy en un VPS de Contabo (Ubuntu 24.04 LTS), contra la base de
+producción de Neon. **No incluye valores reales** salvo el dominio: sustituye
+cada marcador `<...>` directamente en tu terminal.
+
+> **Regla de oro de los secretos:** el fichero de secretos vive en
+> `/opt/puntoclaro/.env.produccion`, **fuera del clon del repositorio**
+> (`/opt/puntoclaro/app`), con permisos `600`. **Nunca** lo guardes dentro de
+> `/opt/puntoclaro/app` ni en el repositorio.
+
+Las tareas de preparación (pasos 1 a 4) se hacen **una sola vez**. Los pasos 5
+a 8 cubren cada publicación, la vuelta atrás, las copias y las comprobaciones.
+
+#### 1. Preparar el servidor (una sola vez)
+
+Conéctate al servidor recién contratado como `root` (`ssh root@<IP_DEL_VPS>`) y
+ejecuta en orden:
+
+1. **Crear el usuario `despliegue` con `sudo` y clave SSH** (`ed25519` generada en
+   tu equipo si aún no tienes una, con `ssh-keygen -t ed25519`):
+
+   ```bash
+   adduser despliegue
+   usermod -aG sudo despliegue
+   mkdir -p /home/despliegue/.ssh
+   chmod 700 /home/despliegue/.ssh
+   ```
+
+   Copia tu clave pública (`id_ed25519.pub`) en
+   `/home/despliegue/.ssh/authorized_keys` y ajusta permisos:
+
+   ```bash
+   chmod 600 /home/despliegue/.ssh/authorized_keys
+   chown -R despliegue:despliegue /home/despliegue/.ssh
+   ```
+
+   Comprueba en una **segunda terminal** que entras con
+   `ssh despliegue@<IP_DEL_VPS>` antes de tocar la configuración SSH.
+
+2. **Desactivar acceso por contraseña y acceso `root` por SSH:**
+
+   ```bash
+   sudo tee /etc/ssh/sshd_config.d/99-endurecimiento.conf > /dev/null <<'EOF'
+   PasswordAuthentication no
+   KbdInteractiveAuthentication no
+   PermitRootLogin no
+   EOF
+   sudo sshd -t && sudo systemctl reload ssh
+   ```
+
+   **Comprobación obligatoria antes de cerrar la primera sesión:** abre otra
+   terminal y comprueba que `ssh despliegue@<IP_DEL_VPS>` entra sin contraseña y
+   que `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>`
+   se rechaza. Solo entonces cierra la sesión de `root`.
+
+3. **Cortafuegos `ufw` (solo 22, 80 y 443):**
+
+   ```bash
+   sudo ufw default deny incoming
+   sudo ufw default allow outgoing
+   sudo ufw allow 22/tcp
+   sudo ufw allow 80/tcp
+   sudo ufw allow 443/tcp
+   sudo ufw allow 443/udp
+   sudo ufw enable
+   ```
+
+   Comprueba con `sudo ufw status verbose`.
+   *(Nota: Docker publica puertos saltándose `ufw`; por eso en
+   `docker-compose.produccion.yml` solo `caddy` publica puertos.)*
+
+4. **Actualizaciones de seguridad automáticas (sin reinicio automático):**
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y unattended-upgrades git curl
+   sudo dpkg-reconfigure -plow unattended-upgrades
+   ```
+
+   Comprueba en `/etc/apt/apt.conf.d/50unattended-upgrades` que
+   `Unattended-Upgrade::Automatic-Reboot` queda en `"false"`.
+
+5. **Instalar Docker, habilitarlo al arranque y añadir `despliegue` al grupo `docker`:**
+
+   ```bash
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo systemctl enable --now docker
+   sudo usermod -aG docker despliegue
+   ```
+
+   Cierra sesión y vuelve a entrar con `ssh despliegue@<IP_DEL_VPS>` para que el
+   grupo `docker` surta efecto. Comprueba con `docker --version`,
+   `docker compose version` y `systemctl is-enabled docker` (`enabled`).
+
+6. **Crear el directorio `/opt/puntoclaro`:**
+
+   ```bash
+   sudo mkdir -p /opt/puntoclaro
+   sudo chown despliegue:despliegue /opt/puntoclaro
+   ```
+
+7. **Temporizador de recuperación automática:** se instala justo después de
+   clonar el repositorio en el paso 3, porque apunta a
+   `/opt/puntoclaro/app/despliegue/reiniciar-unhealthy.sh`. Los tiempos vigentes
+   son: comprobación de salud de la API en Compose cada **15 s** (5 s de margen,
+   3 reintentos, 30 s de gracia) y temporizador de `systemd` cada **30 s**.
+
+#### 2. Configurar DNS en DonDominio (una sola vez)
+
+1. En el panel de DonDominio para `puntoclaro.es`, crea o actualiza:
+   - Registro `A` para `@` (`puntoclaro.es`) apuntando a `<IP_DEL_VPS>`.
+   - Registro `A` para `www` (`www.puntoclaro.es`) apuntando a `<IP_DEL_VPS>`.
+   - Si tu VPS tiene IPv6, añade los registros `AAAA` equivalentes con `<IPv6_DEL_VPS>`.
+2. **Comprueba que resuelven antes de continuar:**
+
+   ```bash
+   dig +short puntoclaro.es A
+   dig +short www.puntoclaro.es A
+   ```
+
+   Ambos deben devolver `<IP_DEL_VPS>`. Si no propagaron todavía, espera antes de
+   arrancar Caddy o Let's Encrypt fallará al emitir el certificado.
+
+#### 3. Clonar el repositorio y activar la recuperación automática (una sola vez)
+
+1. **Clonar en `/opt/puntoclaro/app`** (como `despliegue`):
+   - Si el repositorio es público:
+     ```bash
+     git clone <URL_HTTPS_DEL_REPOSITORIO> /opt/puntoclaro/app
+     ```
+   - Si es privado, usa una clave SSH de despliegue de solo lectura configurada en
+     GitHub y clona por SSH en `/opt/puntoclaro/app`.
+
+2. **Instalar y activar las unidades de `systemd`** que vigilan los contenedores
+   `unhealthy` cada **30 s**:
+
+   ```bash
+   sudo cp /opt/puntoclaro/app/despliegue/puntoclaro-salud.service /etc/systemd/system/
+   sudo cp /opt/puntoclaro/app/despliegue/puntoclaro-salud.timer /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now puntoclaro-salud.timer
+   ```
+
+3. **Comprobar:**
+
+   ```bash
+   systemctl status puntoclaro-salud.timer
+   systemctl list-timers --all | grep puntoclaro
+   ```
+
+   Debe aparecer `active (waiting)` y con la próxima ejecución en menos de 30 s.
+
+#### 4. Configurar secretos en `/opt/puntoclaro/.env.produccion` (una sola vez)
+
+1. **Copiar la plantilla fuera del clon** y restringir permisos a `600`:
+
+   ```bash
+   cp /opt/puntoclaro/app/.env.produccion.example /opt/puntoclaro/.env.produccion
+   chmod 600 /opt/puntoclaro/.env.produccion
+   ```
+
+2. **Generar una `JWT_SECRET` nueva para producción** (no reutilices la de local):
+
+   ```bash
+   openssl rand -base64 48
+   ```
+
+3. **Editar `/opt/puntoclaro/.env.produccion`** (`nano /opt/puntoclaro/.env.produccion`)
+   y rellenar los valores reales directamente en tu terminal:
+   - `DATABASE_URL`: cadena **agrupada** (`-pooler`) de Neon producción.
+   - `DATABASE_URL_UNPOOLED`: cadena **directa** (sin `-pooler`) de Neon producción.
+   - `JWT_SECRET`: la clave generada en el paso anterior.
+   - `CORREO_ACME`: `<TU_CORREO>` para avisos de Let's Encrypt.
+   - Verifica el resto: `CORS_ORIGIN=https://puntoclaro.es`, `TRUST_PROXY=2`,
+     `PROCESO_PROGRAMADO_ACTIVO=true`, `CATALOGOS_MAX_AGE=3600`,
+     `NODE_ENV=production`, `PORT=3000`, `DOMINIO=puntoclaro.es`.
+
+4. **Comprobar permisos y sintaxis de Compose** desde `/opt/puntoclaro/app`:
+
+   ```bash
+   ls -l /opt/puntoclaro/.env.produccion
+   cd /opt/puntoclaro/app
+   VERSION=comprobacion docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion config --quiet
+   ```
+
+   `ls -l` debe mostrar `-rw-------` perteneciente a `despliegue`, y `config --quiet`
+   debe terminar con código `0` sin errores.
+
+#### 5. Publicar una versión (en cada publicación)
+
+Las etiquetas (`v7.0.0-rc.1`, `v7.0.0-rc.2`, `v7.0.0`, etc.) se crean y suben
+desde tu equipo sobre `main`. Luego, en el servidor, entra en
+`/opt/puntoclaro/app` y lanza todas las órdenes de Compose con
+`--env-file /opt/puntoclaro/.env.produccion` y `VERSION=<etiqueta>`:
+
+```bash
+cd /opt/puntoclaro/app
+```
+
+1. **Situarse en la etiqueta:**
+
+   ```bash
+   git fetch --tags
+   git checkout <etiqueta>
+   ```
+
+2. **Construir las imágenes de la versión:**
+
+   ```bash
+   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion build
+   ```
+
+3. **Si la versión trae migraciones nuevas** (en la V7 no hay migraciones, pero
+   en la primera publicación se ensaya la copia igualmente), haz la **copia
+   antes de migrar** del paso 7.
+
+4. **Ejecutar el migrador** (`run --rm`, nunca `prisma migrate reset`):
+
+   ```bash
+   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion run --rm migrador
+   ```
+
+   Si falla, **detente aquí**: la versión anterior sigue en marcha. Si la
+   migración quedó a medias, restaura la copia del paso 7.
+
+5. **Levantar la nueva versión:**
+
+   ```bash
+   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion up -d
+   ```
+
+6. **Comprobar que está publicada** (hasta que `/api/health/ready` responda
+   `200`, la versión no se da por publicada):
+
+   ```bash
+   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion ps
+   curl -fsS https://puntoclaro.es/api/health/ready
+   ```
+
+7. **Limpiar imágenes antiguas** conservando las dos últimas versiones:
+
+   ```bash
+   docker image ls 'puntoclaro-*'
+   docker image rm puntoclaro-api:<etiqueta_antigua> puntoclaro-web:<etiqueta_antigua> puntoclaro-migrador:<etiqueta_antigua>
+   ```
+
+#### 6. Volver a la versión anterior
+
+Desde `/opt/puntoclaro/app`:
+
+1. **Si la versión nueva no cambió el esquema** (o la anterior es compatible):
+
+   ```bash
+   cd /opt/puntoclaro/app
+   git checkout <etiqueta_anterior>
+   VERSION=<etiqueta_anterior> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion up -d
+   ```
+
+2. **Si la versión nueva migró la base** y la versión anterior **no es compatible**
+   con el esquema nuevo, restaura primero la copia de D-61 (paso 7) antes de
+   levantar `<etiqueta_anterior>`.
+
+3. **Comprobar:**
+
+   ```bash
+   curl -fsS https://puntoclaro.es/api/health/ready
+   ```
+
+   **Nunca** ejecutes `prisma migrate reset`.
+
+#### 7. Copia antes de migrar y restauración (D-61, Principio X)
+
+> **Aviso de privacidad:** los volcados contienen datos personales reales de las
+> personas usuarias. Guárdalos cifrados o en un lugar con el mismo cuidado que
+> tu gestor de contraseñas, y bórralos cuando dejen de ser necesarios.
+
+**Antes de migrar producción:**
+
+1. **Rama de Neon:** en la consola de Neon, crea la rama
+   `copia-antes-<etiqueta>` desde la rama de producción. (Cuando publiques la
+   versión siguiente y todo funcione, borra la rama de copia anterior para no
+   acumular ramas.)
+2. **Volcado externo (`pg_dump -Fc`)** desde tu equipo (usando la cadena directa
+   en una variable temporal de tu terminal, nunca en el repositorio):
+
+   - En **bash**:
+     ```bash
+     export DATABASE_URL_UNPOOLED="<CADENA_DIRECTA_NEON_PRODUCCION>"
+     docker run --rm -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc "$DATABASE_URL_UNPOOLED"' > copia-antes-<etiqueta>.dump
+     unset DATABASE_URL_UNPOOLED
+     ```
+   - En **PowerShell**:
+     ```powershell
+     $env:DATABASE_URL_UNPOOLED = "<CADENA_DIRECTA_NEON_PRODUCCION>"
+     docker run --rm -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc "$DATABASE_URL_UNPOOLED"' > copia-antes-<etiqueta>.dump
+     Remove-Item Env:DATABASE_URL_UNPOOLED
+     ```
+
+**Cómo restaurar:**
+
+- **Con la rama de Neon:** en la consola de Neon, usa *Restore branch* sobre la
+  rama de producción eligiendo `copia-antes-<etiqueta>`.
+- **Con el volcado (`pg_restore --clean`)** sobre una base vacía (por ejemplo,
+  para comprobar la copia en el **PostgreSQL local de Docker**, nunca en Neon):
+
+  ```bash
+  docker run --rm -i --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" < copia-antes-<etiqueta>.dump
+  ```
+
+  Comprueba con `psql` que el número de filas en `_prisma_migrations`,
+  `d_categoria`, `f_usuario` y `f_movimiento` coincide con el de producción.
+
+#### 8. Comprobaciones desde fuera (CE-024 y RF-238)
+
+Desde tu equipo local (en PowerShell usa `curl.exe`):
+
+1. **Redirecciones (`http` → `https` y `www` → sin `www` conservando la ruta):**
+
+   ```bash
+   curl.exe -I http://puntoclaro.es/ruta-prueba
+   curl.exe -I https://www.puntoclaro.es/ruta-prueba
+   ```
+
+   Ambas deben responder `301` o `308` hacia `https://puntoclaro.es/ruta-prueba`.
+
+2. **Certificado, HSTS y ausencia de versiones (`Server`, `Via`, `X-Powered-By`):**
+
+   ```bash
+   curl.exe -I https://puntoclaro.es/
+   curl.exe -I https://puntoclaro.es/api/health
+   ```
+
+   La portada debe responder `200`, incluir `Strict-Transport-Security: max-age=31536000`
+   y **no** mostrar `Server`, `Via`, `X-Powered-By` ni versiones.
+
+3. **Puertos y SSH:** desde fuera solo deben responder los puertos `22`, `80` y
+   `443`, y un intento SSH con contraseña o como `root` debe rechazarse.
+
+#### 9. Qué hacer si…
+
+- **El certificado de Let's Encrypt no se emite:** verifica que `puntoclaro.es` y
+  `www.puntoclaro.es` resuelven a `<IP_DEL_VPS>`, que `ufw` permite `80/tcp` y
+  `443/tcp`, y que `DOMINIO` y `CORREO_ACME` son correctos en
+  `/opt/puntoclaro/.env.produccion`. Revisa los registros con:
+  `VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion logs caddy`.
+- **La migración falla:** si falló antes de aplicar cambios, la versión anterior
+  sigue en marcha; si quedó a medias, restaura la copia del paso 7 (rama de Neon
+  o volcado) y revisa la salida antes de reintentar. **Nunca** ejecutes
+  `prisma migrate reset`.
+- **La API no arranca:** revisa sus registros (`... logs api`); lo habitual es
+  que falte una variable obligatoria en `/opt/puntoclaro/.env.produccion` o que
+  `DATABASE_URL` sea incorrecta. Si ocurre tras actualizar de versión, vuelve a
+  la anterior (paso 6).
+- **El disco se llena:** comprueba el espacio con `df -h`, borra las imágenes
+  antiguas conservando las dos últimas versiones (`docker image ls 'puntoclaro-*'`
+  y `docker image rm ...`) y, si hace falta, limpia la caché de construcción
+  (`docker builder prune`). Los registros de los contenedores ya están acotados
+  a `10m` y 3 ficheros.
+
+---
+
 ## Comandos
 
 ```bash
@@ -303,16 +667,19 @@ gastos/
 ├── REVIEW.md               Instrucciones para el agente revisor
 ├── CONVENTIONS.md          Nomenclatura y estilo de código
 ├── DESIGN.md               Valores de diseño
-├── docker-compose.db.yml   Servicio db común (sin puertos)
-├── docker-compose.yml      Composición de desarrollo (publica el puerto de db)
-└── docker-compose.completo.yml
+├── docker-compose.db.yml         Servicio db común (sin puertos)
+├── docker-compose.yml            Composición de desarrollo (publica el puerto de db)
+├── docker-compose.completo.yml   Composición completa en local (V3)
+├── docker-compose.produccion.yml Composición de producción con Caddy (V7)
+├── .env.produccion.example       Plantilla de secretos de producción (V7)
+└── despliegue/                   Caddyfile y recuperación automática (V7)
 ```
 
 ---
 
 ## Documentación
 
-La planificación vigente es la de la V6, en `specs/006-gastos-V6/`. **Es
+La planificación vigente es la de la V7, en `specs/007-gastos-V7/`. **Es
 vinculante, no orientativa.** Desde la V3, `spec.md`, `research.md` y `plan.md`
 solo recogen los cambios sobre la versión anterior, y lo que no mencionan sigue
 vigente en la versión más reciente que lo tocó. La de `specs/001-gastos-v1/`
@@ -321,24 +688,24 @@ queda como histórico.
 | Documento | Dónde | Contenido |
 |---|---|---|
 | `specs/constitution.md` | Común | Diez principios no negociables, comunes a todas las versiones (1.4.0) |
-| `spec.md` | V6, sobre la V5 a la V2 | Qué hace el sistema: historias, requisitos, reglas de negocio y criterios de éxito |
-| `plan.md` | V6, sobre la V5 a la V2 | Cómo se construye: dónde va cada cambio, dependencias y verificación contra la constitución |
-| `research.md` | V2 a V6 | Por qué: 55 decisiones técnicas con sus alternativas descartadas |
-| `data-model.md` | **V5, completo** | Esquema completo: tablas, claves, índices, vista, cascadas y migraciones. La V6 no lo cambia |
-| `contracts/openapi.yaml` | **V6, completo** | Contrato de la API |
-| `tasks.md` | V6 | 26 tareas, de T312 a T337, con dependencias y criterios de terminación |
-| `decisiones-previas.md` | V2 a V6 | Las decisiones de producto de las que salen los requisitos |
+| `spec.md` | V7, sobre la V6 a la V2 | Qué hace el sistema: historias, requisitos, reglas de negocio y criterios de éxito |
+| `plan.md` | V7, sobre la V6 a la V2 | Cómo se construye: dónde va cada cambio, dependencias y verificación contra la constitución |
+| `research.md` | V2 a V7 | Por qué: 67 decisiones técnicas con sus alternativas descartadas |
+| `data-model.md` | **V5, completo** | Esquema completo: tablas, claves, índices, vista, cascadas y migraciones. Las V6 y V7 no lo cambian |
+| `contracts/openapi.yaml` | **V6, completo** | Contrato de la API. La V7 no lo cambia |
+| `tasks.md` | V7 | 29 tareas, de T338 a T366, con dependencias y criterios de terminación |
+| `decisiones-previas.md` | V2 a V7 | Las decisiones de producto de las que salen los requisitos |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | El catálogo de categorías del sistema |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Ciclo completo de la sesión, con todos sus caminos. Sin cambios desde la V1 |
 
 Lo que se ha pospuesto a versiones futuras, con su motivo, está en
-`specs/006-gastos-V6/pendientes-futuras-versiones.md`.
+`specs/007-gastos-V7/pendientes-futuras-versiones.md`.
 
 En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
-- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.3.0: tokens,
+- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.4.1: tokens,
   componentes, pantallas, accesibilidad y textos exactos.
 - **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
   construye. El revisor es de solo lectura: reporta, no arregla.
