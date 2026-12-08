@@ -94,6 +94,11 @@ referencia: manda `DESIGN.md`.
   existen tienen que seguir llegando donde llegaban**, probado en
   `app.routes.spec.ts`.
 - Los pasos de Apple y de Android con los textos **exactos** de §11.5.
+- **M-01 del registro de menores se resuelve en T345** (decidido por la persona
+  el 2026-12-08): `Ventana` admite un tercer ancho de 480 px para los pasos en
+  escritorio, con su prueba y sin cambiar las ventanas existentes. T345 ya
+  incluye `shared/ventana/` entre sus ficheros. En el registro, su Estado pasa a
+  «Corregido · <hash corto>» en el mismo commit de T345.
 
 ## Sesión 3 · Fase 42, ficheros de despliegue (T347–T349)
 
@@ -193,6 +198,11 @@ retomarla con la skill.
 
 **Leer:** `specs/007-gastos-V7/revisiones-v7/menores-V7.md` y, para cada fila,
 el informe de su columna Informe.
+
+**Decisiones de la persona sobre menores ya registrados:**
+
+- **M-01:** se resuelve en T345 (sesión 2). Si llega aquí sin corregir, es un
+  olvido de esa sesión.
 
 - Solo después de que la sesión 7 haya quedado aprobada.
 - El procedimiento está en el apartado 8 de la skill `construir-sesion`.
