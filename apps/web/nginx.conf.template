@@ -30,4 +30,9 @@ server {
     location = /index.html {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
     }
+
+    location = /site.webmanifest {
+        types { application/manifest+json webmanifest; }
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
 }
