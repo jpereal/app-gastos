@@ -215,6 +215,11 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
   académico.
   - **Texto:** «© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro»,
     con el nombre del producto como en el resto de la interfaz (RF-188).
+  - **En la vista móvil, texto corto** (2026-12-08, sobre maqueta): «© 2026
+    Jesús Pérez Algaba • Punto Claro», en una línea y con los iconos debajo.
+    En escritorio, el texto largo centrado y los iconos a la derecha. Sin línea
+    de separación y con el tamaño de «Tus datos solo tuyos.» (`DESIGN.md`
+    §8.28).
   - **Solo en las pantallas públicas:** Portada, inicio de sesión y alta de
     cuenta. Con la sesión iniciada no aparece: en móvil la barra de navegación
     inferior ya ocupa el pie.

@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.3.2
+version: 3.4.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -190,6 +190,19 @@ spacing:
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
 >
+> **Versión 3.4.0 (V7).** Recoge el diseño de la V7
+> (`specs/007-gastos-V7/spec.md` y `decisiones-previas.md`, DP-132 a DP-142):
+> - Manifiesto de aplicación instalado (§2.2).
+> - Botón «Instalar la aplicación» en la portada, solo en teléfonos y tabletas
+>   (§9.5), y ventana con los pasos de instalación del iPhone y el iPad (§8.29).
+> - Pie de página de las pantallas públicas (§8.28, §9.5, §9.6).
+> - Más espacio entre la cabecera y la ilustración de la portada en móvil (§9.5).
+> - Textos nuevos (§11.5), iconos (§12.2) y responsive (§13).
+>
+> Los requisitos citados con número de la V7 (RF-233 en adelante, o los que la
+> V7 modifica) son los de `specs/007-gastos-V7/spec.md`. Material de referencia,
+> no vinculante: `specs/007-gastos-V7/maquetas/instalar-y-pie.html`.
+>
 > **Versión 3.3.2** (2026-12-07, revisión de menores, M-10): en móvil, el campo
 > cerrado de «Desde» y «Hasta» del filtro de periodo muestra el mes abreviado
 > («sep 2026»); la lista desplegable y el escritorio siguen con el nombre
@@ -284,7 +297,7 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 | Símbolo | `punto-claro-simbolo.svg` | A partir de 48 px |
 | Horizontal | `punto-claro-horizontal.svg` | Teja y nombre, cuando el nombre va en trazos |
 | Nombre | `punto-claro-nombre.svg` | Solo el nombre |
-| Web | `web/` | Favicon, `apple-touch-icon` y color del tema (`#0E3F4A`) |
+| Web | `web/` | Favicon, `apple-touch-icon`, color del tema (`#0E3F4A`) y, desde la V7, manifiesto con sus iconos de 192, 512 y 512 adaptable |
 
 - **En la cabecera** el símbolo pequeño va seguido del texto «Punto Claro» en
   `headline-md` peso 700 y `tinta`, separado 8 px. Es texto vivo, no imagen:
@@ -294,8 +307,12 @@ teja redondeada `tinta` con una C abierta y un punto en `melocoton`.
 - El símbolo dentro de la interfaz es decorativo (`aria-hidden="true"`): el
   nombre escrito al lado es lo que se anuncia.
 - Se instalan el favicon (`.ico` y `.svg`), el `apple-touch-icon` y
-  `<meta name="theme-color" content="#0E3F4A">`. **No** se instala el
-  manifiesto de aplicación (V4, H-3).
+  `<meta name="theme-color" content="#0E3F4A">`.
+- **Desde la V7 se instala también el manifiesto** (`web/site.webmanifest`) con
+  sus iconos (RF-233, DP-140): nombre «Punto Claro», se abre sin la barra del
+  navegador (`standalone`) y con `tinta` como color del tema y del fondo de
+  arranque. Sin service worker. Los demás campos del manifiesto los fija
+  `plan.md`.
 
 ### 2.3 Tono de los textos
 
@@ -1290,6 +1307,59 @@ también tocando el velo: no hay datos que perder.
   notificación de §11.4 (§8.20), y la ventana sigue abierta.
 - Deshabilitado, con la búsqueda y los filtros, sin ningún movimiento (RF-041).
 
+### 8.28 Pie de página
+
+Pie de las pantallas públicas: la portada, el inicio de sesión y el alta de
+cuenta (RF-237, DP-142). **Nunca** en las pantallas con la sesión iniciada.
+
+- **Integrado en la página:** sin divisor, sin fondo propio y sin borde. Va al
+  final de la página, empujado hacia abajo cuando el contenido no la llena, y
+  después del contenido cuando la página se desplaza. Respeta el área segura
+  inferior.
+- **Texto** en `body-sm` y `texto-2`, el mismo tamaño que «Tus datos solo
+  tuyos.» (§9.5). Sin enlaces en el texto.
+- **Enlaces:** los iconos de LinkedIn y GitHub (§12.2), de 18 px en `texto-2`,
+  cada uno en un área de 44 × 44 px (§5.2) con `rounded-full`; al pasar por
+  encima, en `tinta` y con fondo `melocoton-suave`. Son enlaces reales, se
+  abren en una pestaña nueva con `rel="noopener noreferrer"` y llevan el
+  `aria-label` de §11.5. El icono es decorativo dentro del enlace.
+- **Vista móvil** (teléfono y tableta en vertical): el **texto corto** de §11.5
+  en una línea, centrado, y debajo los dos iconos, centrados y juntos. Relleno
+  de 16 px arriba y 12 px abajo, más el área segura.
+- **Vista de escritorio:** una sola fila a todo el ancho del contenido (hasta
+  1440 px, §5.3). El **texto largo** de §11.5, centrado en la página, y los
+  iconos a la derecha, alineados con el margen. Relleno vertical de 12 px
+  arriba y 16 px abajo.
+- Es un `<footer>` de la página, fuera del `<main>`.
+
+### 8.29 Pasos de instalación
+
+Ventana que explica cómo añadir la aplicación a la pantalla de inicio en el
+iPhone y el iPad, donde la página no puede lanzar la instalación (RF-235). Se
+abre con el botón «Instalar la aplicación» de la portada (§9.5).
+
+- **Tiene su propia dirección,** hija de la portada, para que el botón Atrás la
+  cierre y vuelva a la portada, como las demás ventanas (RF-194). La dirección
+  exacta la fija `plan.md`. Abierta directamente desde un ordenador o un
+  navegador que no la necesita, se muestra igual: no hace daño.
+- **Forma:** la estructura y el comportamiento de §8.9 (cabecera con título y
+  botón de cerrar, cuerpo y pie; foco, Escape y Atrás; el velo no la cierra),
+  sobre la portada en lugar de la pantalla principal. **Móvil:** hoja desde
+  abajo, con su alto natural, sin empezar a 112 px. **Escritorio** (el iPad en
+  horizontal): diálogo centrado de 480 px, como §8.27.
+- **Cuerpo:** una entrada en `body-md` y `texto-2` y tres pasos numerados,
+  separados 16 px. Cada paso lleva a la izquierda su número en un círculo de
+  28 px en `melocoton`, con la cifra en `label-md` peso 700 y `tinta`, y a la
+  derecha el texto en `body-md` y `tinta`, con 12 px entre ambos. Los textos
+  exactos, en §11.5.
+- **Iconos dentro del texto:** el botón al que se refiere cada paso (Compartir,
+  Más y Añadir a pantalla de inicio, §12.2) se dibuja a 15 px dentro de una
+  caja de 22 × 22 px con borde 1 px `divisor` y radio 6 px, alineada con la
+  línea de texto. Es ilustrativo: `aria-hidden="true"`, porque el texto ya
+  nombra el botón.
+- **Pie:** un solo botón primario «Entendido», que cierra la ventana; a todo el
+  ancho en móvil y a la derecha en escritorio.
+
 ## 9. Pantallas
 
 ### 9.1 Pantalla principal
@@ -1393,11 +1463,24 @@ Mismos textos y botones que ahora (DP-90).
   datos solo tuyos.» con un candado de 15 px, en `body-sm` y `texto-2`. Derecha:
   la ilustración de ejemplo sobre una tarjeta `melocoton` de radio 28 px.
 - **Móvil:** la ilustración arriba, el titular en 34 px y los botones apilados.
+- **Botón «Instalar la aplicación»** (RF-234 a RF-236, DP-140): botón de texto
+  (§8.8) con el icono de instalar (§12.2) a la izquierda, después de «Iniciar
+  sesión». **Solo en teléfonos y tabletas**, y solo cuando el navegador permite
+  instalarla o es un iPhone o un iPad; nunca en un ordenador, aunque se vea la
+  vista móvil. Cuando no se muestra, no deja hueco.
+  - **Móvil:** apilado bajo «Iniciar sesión», a todo el ancho y a **24 px** de
+    él (12 px más que entre los otros dos botones), de 44 px de alto.
+  - **Escritorio** (una tableta en horizontal): en la fila de botones, a 24 px
+    de «Iniciar sesión».
+  - Lanza la instalación del navegador o, en el iPhone y el iPad, abre los
+    pasos de instalación (§8.29).
+- **Pie de página** (§8.28) al final, en las dos vistas.
 - **Espacio (AJ-01):**
   - **Escritorio:** el contenido llega hasta 1440 px (§5.3) y se centra a partir
     de ahí, con 80 px entre las dos columnas, centradas en vertical.
   - **Móvil:** el contenido empieza bajo la cabecera, sin centrarse en
-    vertical, con 32 px de la ilustración al titular.
+    vertical, con **40 px entre la cabecera y la ilustración** (V7) y 32 px de
+    la ilustración al titular.
   - **Entre los textos (AJ-04), en móvil y en escritorio:** 28 y 36 px del
     titular al texto, 40 y 48 px del texto a los botones, y 24 y 32 px de los
     botones al candado. 12 px entre botones en las dos vistas. La tarjeta `melocoton` lleva 16 px de relleno en móvil y 32 px en
@@ -1450,6 +1533,8 @@ Mismos textos y campos que ahora (DP-90).
   centra en vertical: empieza 96 px por debajo de la cabecera (AJ-08).
 - Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
   ancho completo y el enlace para cambiar de pantalla debajo, centrado.
+- **Pie de página** (§8.28) al final de la página, en las dos vistas, fuera de
+  la caja de escritorio.
 
 ### 9.7 Mis recurrentes
 
@@ -1760,6 +1845,36 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 | Formatos | Fecha `dd/mm/aaaa`; importe con dos decimales y separador de miles; porcentaje con dos decimales y « %» como formato de la celda, sin dividir el valor |
 | Filas sin desglose del tablón | Las celdas del nivel que no se usa, vacías: no se escribe «Sin categoría» |
 
+### 11.5 Nuevos en la V7
+
+*Portada (§9.5):*
+
+| Sitio | Texto |
+|---|---|
+| Botón de instalar | Instalar la aplicación |
+
+*Pasos de instalación (§8.29):*
+
+| Sitio | Texto |
+|---|---|
+| Título de la ventana | Instalar Punto Claro |
+| Entrada | Añádela a tu pantalla de inicio para abrirla como una aplicación más. |
+| Paso 1 | Pulsa {icono} Compartir. Si no lo ves, está en el menú {icono}. |
+| Paso 2 | Elige {icono} «Añadir a pantalla de inicio». |
+| Paso 3 | Pulsa «Añadir». |
+| Botón del pie | Entendido |
+
+*Pie de página (§8.28):*
+
+| Sitio | Texto |
+|---|---|
+| Texto corto, vista móvil | © 2026 Jesús Pérez Algaba • Punto Claro |
+| Texto largo, vista de escritorio | © 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro |
+| `aria-label` del enlace a LinkedIn | LinkedIn de Jesús Pérez Algaba (se abre en una pestaña nueva) |
+| `aria-label` del enlace a GitHub | GitHub de Jesús Pérez Algaba (se abre en una pestaña nueva) |
+| Dirección de LinkedIn | `https://www.linkedin.com/in/jes%C3%BAs-p%C3%A9rez-algaba-006592143/` |
+| Dirección de GitHub | `https://github.com/jpereal` |
+
 ---
 
 ## 12. Iconografía
@@ -1850,6 +1965,12 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Reparto sin datos y «Análisis» sin ningún movimiento (V5) | `chart-pie-slice` |
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
+| Instalar la aplicación (V7) | `device-mobile` |
+| Compartir, en los pasos de instalación (V7) | `export` |
+| Más, en los pasos de instalación (V7) | `dots-three` |
+| Añadir a pantalla de inicio, en los pasos de instalación (V7) | `plus-square` |
+| LinkedIn, en el pie (V7) | `linkedin-logo` |
+| GitHub, en el pie (V7) | `github-logo` |
 
 ---
 
@@ -1882,7 +2003,9 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Mis categorías | Secciones apiladas | Gastos e Ingresos en dos columnas |
 | Mi perfil | Una columna | Dos columnas |
 | Alta de cuenta | Una columna | Campos de dos en dos |
-| Portada | Ilustración arriba, botones apilados | Dos columnas |
+| Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones |
+| Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
+| Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
 
 ### 13.3 Al cruzar los 1024 px
 

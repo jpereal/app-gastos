@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Maqueta V7 · Instalar y pie de página</title>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url("../../../apps/web/public/fuentes/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");font-weight:200 800;}
+:root{--lienzo:#FCFDFD;--fondo:#EEF2F2;--tarjeta:#FFF;--tinta:#0E3F4A;--sobre:#FCFDFD;--t2:#4D5E63;--borde:#7F8E92;--div:#E4EAEB;--melo:#F7DFD0;--melos:#FBEFE7;--gasto:#B23A48;--velo:rgba(14,63,74,.42)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9e0e1;color:var(--tinta);padding:32px;}
+h1.doc{font-size:24px;margin-bottom:6px}
+p.doc{color:var(--t2);font-size:14px;margin-bottom:28px;max-width:900px}
+.fila{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;margin-bottom:48px}
+.etq{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--tinta)}
+.etq small{display:block;font-weight:500;color:var(--t2);max-width:360px;margin-top:2px}
+.movil{width:360px;height:760px;background:var(--lienzo);border-radius:28px;border:8px solid #1c2b2f;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cont{padding:0 16px;display:flex;flex-direction:column;flex:1;overflow:hidden}
+.cab{display:flex;align-items:center;gap:8px;height:64px;font-weight:700;font-size:19px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--tinta);display:flex;align-items:center;justify-content:center}
+.logo i{width:14px;height:14px;border:3px solid var(--melo);border-right-color:transparent;border-radius:50%;position:relative}
+.ilus{background:var(--melo);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.ilus .t{background:#fff;border-radius:18px;padding:14px 16px}
+.ilus .t .a{font-size:12px;font-weight:600;color:var(--t2)} .ilus .t .b{font-size:30px;font-weight:700}
+.ilus .t .c{font-size:13px;color:var(--t2)}
+h2.tit{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.02em;margin-top:28px}
+p.txt{font-size:16px;line-height:24px;color:var(--t2);margin-top:20px}
+.btns{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.btn{height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+.pri{background:var(--tinta);color:var(--sobre)} .sec{background:#fff;color:var(--tinta);border:1px solid var(--tinta)}
+.txtb{color:var(--tinta);height:44px}
+.priv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);margin-top:20px}
+svg.i{width:17px;height:17px;fill:currentColor;flex-shrink:0}
+.pie{padding:16px 16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:18px;font-weight:400;color:var(--t2);margin-top:auto;white-space:nowrap}
+.pie .iconos{display:flex;gap:4px} .movil .pie .largo{display:none} .esc .pie .corto{display:none}
+.pie a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--t2)}
+.pie a svg{width:18px;height:18px;fill:currentColor}
+.aviso{background:var(--melos);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-top:20px}
+.aviso .ic{width:38px;height:38px;border-radius:11px;background:var(--melo);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.aviso .tx{flex:1;font-size:13px;line-height:18px;color:var(--t2)} .aviso .tx b{display:block;color:var(--tinta);font-size:15px;line-height:22px}
+.aviso .mini{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--tinta);font-size:13px;font-weight:600;display:flex;align-items:center;background:#fff;white-space:nowrap}
+.velo{position:absolute;inset:0;background:var(--velo)}
+.hoja{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(14,63,74,.2);display:flex;flex-direction:column}
+.hoja .hc{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--div);font-size:19px;font-weight:700}
+.cerrar{width:38px;height:38px;border-radius:999px;border:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
+.cerrar svg{width:18px;height:18px;fill:var(--tinta)}
+.hoja .hb{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.hoja .intro{font-size:15px;line-height:22px;color:var(--t2)}
+.paso{display:flex;gap:12px;align-items:flex-start}
+.num{width:28px;height:28px;border-radius:999px;background:var(--melo);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.paso p{font-size:15px;line-height:22px;padding-top:3px}
+.chip-ic{display:inline-flex;vertical-align:-4px;width:22px;height:22px;border-radius:6px;border:1px solid var(--div);align-items:center;justify-content:center;margin:0 2px}
+.chip-ic svg{width:15px;height:15px;fill:var(--tinta)}
+.hoja .hp{padding:14px 22px 30px;border-top:1px solid var(--div)}
+.esc{width:1280px;height:720px;background:var(--fondo);border-radius:14px;border:8px solid #1c2b2f;overflow:hidden;display:flex;flex-direction:column;transform:scale(.75);transform-origin:top left;margin-bottom:-180px;margin-right:-320px}
+.esc .w{padding:0 40px;flex:1;display:flex;flex-direction:column}
+.esc .cab{height:86px}
+.esc .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.esc h2.tit{font-size:52px;line-height:56px;margin:0}
+.esc .btns{flex-direction:row;margin-top:48px}
+.esc .btn{min-width:150px;padding:0 22px}
+.esc .ilus{border-radius:28px;padding:32px}
+.esc .pie{flex-direction:row;position:relative;padding:12px 40px 16px} .esc .pie .iconos{position:absolute;right:40px;top:50%;transform:translateY(-50%)}
+.nota{font-size:13px;color:var(--t2);max-width:360px;margin-top:10px;line-height:18px}
+.centro{flex:1 0 auto;padding:16px;display:flex;flex-direction:column} .centro>.bloque{margin:auto 0} .movil.scroll{overflow-y:auto} .movil.scroll .pie{margin-top:0} .movs{list-style:none;background:#fff;border-radius:18px;padding:0 8px} .movs li{display:flex;align-items:center;min-height:56px;padding:10px 4px;border-top:1px solid var(--div)} .movs li:first-child{border-top:0} .movs .cu{width:38px;height:38px;border-radius:11px;background:var(--melos);flex-shrink:0} .movs .d{flex:1;margin:0 12px;min-width:0} .movs b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .movs i,.movs .im i{display:block;font-style:normal;font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .movs .im{text-align:right;font-size:15px;font-weight:600} .movs .im i{font-size:11px;font-weight:600}
+</style>
+</head>
+<body>
+<h1 class="doc">Maqueta V7 · Botón de instalar, pasos de iOS y pie de página</h1>
+<p class="doc">Referencia para decidir la forma (CA-V7-10). Tokens y tipografía de DESIGN.md 3.3.2. El botón solo existe en teléfonos y tabletas; en el ordenador nunca aparece.</p>
+
+<svg style="display:none">
+ <symbol id="i-movil" viewBox="0 0 256 256"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></symbol>
+ <symbol id="i-compartir" viewBox="0 0 256 256"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></symbol>
+ <symbol id="i-mas" viewBox="0 0 256 256"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208Zm-32-80a8,8,0,0,1-8,8H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32A8,8,0,0,1,176,128Z"/></symbol>
+ <symbol id="i-puntos" viewBox="0 0 256 256"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></symbol>
+ <symbol id="i-in" viewBox="0 0 256 256"><path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z"/></symbol>
+ <symbol id="i-gh" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.880,43.880,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.830a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
+ <symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+ <symbol id="i-candado" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
+</svg>
+
+<div class="fila">
+ <!-- Opción A -->
+ <div><div class="etq">A · Portada móvil (elegida)<small>40 px entre la cabecera y la ilustración (antes 24). Botón de instalar a 24 px de «Iniciar sesión».</small></div><div class="movil"><div class="cont"><div class="cab"><span class="logo"><i></i></span>Punto Claro</div><div class="ilus" style="margin-top:40px"><div class="t"><div class="a">Este mes</div><div class="b">412,80 €</div><div class="c">24 gastos anotados</div></div></div><h2 class="tit">Sabes en qué se te va el dinero</h2><div class="btns"><div class="btn pri">Crear cuenta</div><div class="btn sec">Iniciar sesión</div><div class="btn txtb" style="margin-top:12px"><svg class="i"><use href="#i-movil"/></svg>Instalar la aplicación</div></div><div class="priv"><svg class="i" style="width:15px;height:15px"><use href="#i-candado"/></svg>Tus datos solo tuyos.</div></div><div class="pie"><span class="tx"><span class="corto">© 2026 Jesús Pérez Algaba • Punto Claro</span><span class="largo">© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro</span></span><div class="iconos"><a><svg><use href="#i-in"/></svg></a><a><svg><use href="#i-gh"/></svg></a></div></div></div></div>
+
+ <!-- Pasos iOS -->
+ <div>
+  <div class="etq">Pasos en iPhone y iPad<small>Hoja desde abajo, como el resto de ventanas en móvil. Se cierra con «Cerrar», «Entendido», Escape o Atrás.</small></div>
+  <div class="movil"><div class="cont">
+   <div class="cab"><span class="logo"><i></i></span>Punto Claro</div>
+   <div class="ilus"><div class="t"><div class="a">Este mes</div><div class="b">412,80 €</div><div class="c">24 gastos anotados</div></div></div>
+  </div>
+   <div class="velo"></div>
+   <div class="hoja">
+    <div class="hc">Instalar Punto Claro<span class="cerrar"><svg><use href="#i-x"/></svg></span></div>
+    <div class="hb">
+     <p class="intro">Añádela a tu pantalla de inicio para abrirla como una aplicación más.</p>
+     <div class="paso"><span class="num">1</span><p>Pulsa <span class="chip-ic"><svg><use href="#i-compartir"/></svg></span> Compartir. Si no lo ves, está en el menú <span class="chip-ic"><svg><use href="#i-puntos"/></svg></span>.</p></div>
+     <div class="paso"><span class="num">2</span><p>Elige <span class="chip-ic"><svg><use href="#i-mas"/></svg></span> «Añadir a pantalla de inicio».</p></div>
+     <div class="paso"><span class="num">3</span><p>Pulsa «Añadir».</p></div>
+    </div>
+    <div class="hp"><div class="btn pri">Entendido</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="fila">
+ <div>
+  <div class="etq">Escritorio (y tableta en horizontal) · Pie a lo ancho<small>En el ordenador no hay botón. En una tableta en horizontal (vista de escritorio), con la opción A iría como tercer botón de texto en la fila.</small></div>
+  <div class="esc"><div class="w">
+   <div class="cab"><span class="logo"><i></i></span>Punto Claro</div>
+   <div class="grid">
+    <div>
+     <h2 class="tit">Sabes en qué se te va el dinero</h2>
+     <p class="txt" style="margin-top:36px">Apunta cada gasto en segundos y mira cuánto llevas este mes. Sin bancos, sin permisos, sin complicaciones.</p>
+     <div class="btns"><div class="btn pri">Crear cuenta</div><div class="btn sec">Iniciar sesión</div></div>
+     <div class="priv" style="margin-top:32px"><svg class="i" style="width:15px;height:15px"><use href="#i-candado"/></svg>Tus datos solo tuyos.</div>
+    </div>
+    <div class="ilus"><div class="t"><div class="a">Este mes</div><div class="b">412,80 €</div><div class="c">24 gastos anotados</div></div></div>
+   </div>
+  </div>
+  <div class="pie"><span class="tx"><span class="corto">© 2026 Jesús Pérez Algaba • Punto Claro</span><span class="largo">© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro</span></span><div class="iconos"><a><svg><use href="#i-in"/></svg></a><a><svg><use href="#i-gh"/></svg></a></div></div>
+  </div>
+ </div>
+</div>
+<p class="nota">Pie sin línea ni fondo propio, integrado en la página. Texto en body-sm (13 px, como «Tus datos solo tuyos.») y texto-2. En la vista móvil (teléfono y tableta en vertical), texto corto en una línea y los iconos centrados debajo; en escritorio, texto largo centrado e iconos a la derecha. Iconos de 18 px en áreas de 44 × 44 px.</p>
+</body>
+</html>

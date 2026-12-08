@@ -1,7 +1,7 @@
 # Especificación funcional — App de Control de Gastos, V7
 
 **Feature:** `007-gastos-v7`
-**Versión:** 7.0.0
+**Versión:** 7.0.1
 **Fecha:** 2026-12-08
 **Estado:** aprobado por la responsable del proyecto el 2026-12-08
 **Base:** `specs/006-gastos-V6/spec.md` v6.0.1, que se apoya en
@@ -9,6 +9,11 @@
 v4.1.2, este en `specs/003-gastos-V3/spec.md` v3.1.0 y este, en
 `specs/002-gastos-V2/spec.md` v2.0.0
 **Origen:** `decisiones-previas.md` de esta carpeta (DP-132 a DP-142)
+
+> **Cambios en 7.0.1** (2026-12-08, al redactar `DESIGN.md` 3.4.0): RF-237
+> precisa que, en la vista móvil, el pie de página dice solo la autoría y el
+> nombre de la aplicación, sin «proyecto académico», por espacio. En la vista de
+> escritorio lo dice entero.
 
 > **Documento de cambios.** Este documento recoge **solo lo que la V7 cambia**
 > respecto a las versiones anteriores (DP-70). Se lee así:
@@ -99,7 +104,7 @@ añade el apartado **4.17 · Publicación**.
 | **RF-234** | En un **teléfono o una tableta**, la página de presentación DEBE ofrecer un botón para **instalar la aplicación** cuando el navegador permite lanzar la instalación desde la página y la aplicación no está instalada. Al pulsarlo, DEBE ofrecerse la instalación del propio navegador. Si la persona la rechaza, el botón DEBE seguir disponible. Una vez instalada, el botón NO DEBE mostrarse en ese navegador. Lo que decide es el dispositivo, no la anchura de la ventana: en un ordenador el botón NO DEBE mostrarse nunca, aunque se vea la vista móvil (**RF-134**). | Nuevo · DP-140 |
 | **RF-235** | En el iPhone y el iPad, donde el navegador no permite lanzar la instalación desde la página, el botón de **RF-234** DEBE llevar a una vista con los pasos para añadir la aplicación a la pantalla de inicio. Esa vista DEBE poder cerrarse para volver a la página de presentación. | Nuevo · DP-140 |
 | **RF-236** | El botón de **RF-234** NO DEBE mostrarse en un ordenador, ni cuando la aplicación se está usando instalada, ni en los navegadores que no permiten instalarla ni ofrecen otra forma de hacerlo (**RF-235**). | Nuevo · DP-140 |
-| **RF-237** | La página de presentación, la autenticación y el alta de cuenta DEBEN mostrar un **pie de página** que diga quién ha hecho la aplicación y que es un proyecto académico, con un enlace al perfil de LinkedIn y otro al de GitHub de su autor. Los enlaces DEBEN abrirse en una pestaña nueva, sin dar a la página de destino acceso a la de origen, y DEBEN poder identificarse con un lector de pantalla aunque solo se vea su icono. Las pantallas con la sesión iniciada NO DEBEN mostrarlo. | Nuevo · DP-142 |
+| **RF-237** | La página de presentación, la autenticación y el alta de cuenta DEBEN mostrar un **pie de página** que diga quién ha hecho la aplicación y, en la vista de escritorio, que es un proyecto académico; en la vista móvil, por espacio, basta con la autoría y el nombre de la aplicación. El pie DEBE llevar un enlace al perfil de LinkedIn y otro al de GitHub de su autor. Los enlaces DEBEN abrirse en una pestaña nueva, sin dar a la página de destino acceso a la de origen, y DEBEN poder identificarse con un lector de pantalla aunque solo se vea su icono. Las pantallas con la sesión iniciada NO DEBEN mostrarlo. | Nuevo · DP-142; se modifica en 7.0.1 |
 
 ### 4.17 · Publicación
 
