@@ -1,10 +1,11 @@
 import { of } from 'rxjs';
-import { Component, signal } from '@angular/core';
+import { Component, signal, type Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { LandingComponent } from './features/landing/landing.component';
+import { PasosInstalacionComponent } from './features/landing/pasos-instalacion/pasos-instalacion.component';
 import { LoginComponent } from './features/auth/login.component';
 import { RegistroComponent } from './features/auth/registro.component';
 import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
@@ -37,6 +38,9 @@ import { CatalogosService } from './core/catalogos.service';
 import { PerfilService } from './features/perfil/perfil.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
+import { VistaService } from './core/ui/vista.service';
+import { InstalacionService } from './core/instalacion/instalacion.service';
+import type { ModoInstalacion } from './core/instalacion/detectar-instalacion';
 import type { Categoria, CategoriaPropia, Movimiento, TipoMovimiento, UsuarioPerfil } from '@gastos/shared';
 
 describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135, CE-005, Principio VI)', () => {
@@ -802,5 +806,117 @@ describe('T105 · Revisión responsive completa a 360px y 1280px (RF-134, RF-135
         categoriasServiceMock.todas.set([]);
       }
     });
+  });
+
+  describe('8. Pantallas públicas V7 y ausencia de pie con sesión (T346, RF-237, DESIGN.md §8.28, §8.29, §9.5, §9.6)', () => {
+    it('la pantalla principal (sesión iniciada) nunca muestra el pie público (T346, RF-237)', async () => {
+      const fixtureDash = TestBed.createComponent(DashboardComponent);
+      fixtureDash.detectChanges();
+      await fixtureDash.whenStable();
+
+      const el = fixtureDash.nativeElement as HTMLElement;
+      expect(el.querySelector('app-pie-publico')).toBeNull();
+      expect(el.querySelector('[data-testid="pie-publico"]')).toBeNull();
+    });
+  });
+});
+
+describe('T346 · Pantallas públicas V7 en móvil (360 px) y escritorio (1024 y 1280 px)', () => {
+  let mockEsEscritorio: ReturnType<typeof signal<boolean>>;
+  let mockModo: ReturnType<typeof signal<ModoInstalacion>>;
+
+  beforeEach(async () => {
+    mockEsEscritorio = signal(false);
+    mockModo = signal<ModoInstalacion>('pasos-android');
+
+    await TestBed.configureTestingModule({
+      imports: [
+        LandingComponent,
+        PasosInstalacionComponent,
+        LoginComponent,
+        RegistroComponent,
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: VistaService, useValue: { esEscritorio: mockEsEscritorio } },
+        {
+          provide: InstalacionService,
+          useValue: { modo: mockModo, instalar: vi.fn().mockResolvedValue(undefined) },
+        },
+        { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
+        {
+          provide: AuthService,
+          useValue: { usuarioActual: signal(null), iniciarSesion: vi.fn(), registrarse: vi.fn() },
+        },
+        {
+          provide: CatalogosService,
+          useValue: {
+            paises: signal([{ codPais: 'ES', dscPais: 'España' }]),
+            monedas: signal([{ codMoneda: 'EUR', dscMoneda: 'Euro', simbolo: '€' }]),
+            cargados: signal(true),
+            errorCarga: signal(null),
+            cargarCatalogos: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('portada a 360 px (móvil) y a 1024/1280 px (escritorio): botón de instalar a 24 px, 40 px sobre ilustración y pie adaptado (§9.5, §8.28)', () => {
+    const fixture = TestBed.createComponent(LandingComponent);
+
+    // 360 px (móvil)
+    mockEsEscritorio.set(false);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('main')?.className).toContain('pt-10');
+    expect(el.querySelector('[data-testid="boton-instalar"] button')?.className).toContain('min-h-11');
+    expect(el.querySelector('[data-testid="pie-publico-texto"]')?.textContent?.trim()).toBe(
+      '© 2026 Jesús Pérez Algaba • Punto Claro',
+    );
+
+    // 1024 y 1280 px (escritorio)
+    mockEsEscritorio.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="portada-contenedor"]')?.className).toContain('lg:max-w-360');
+    expect(el.querySelector('[data-testid="pie-publico-texto"]')?.textContent?.trim()).toBe(
+      '© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro',
+    );
+  });
+
+  it('pasos de instalación a 360 px (alto natural móvil) y 1024/1280 px (480 px escritorio) (§8.29)', () => {
+    const fixture = TestBed.createComponent(PasosInstalacionComponent);
+    fixture.detectChanges();
+
+    const dialogo = (fixture.nativeElement as HTMLElement).querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialogo.className).toContain('max-h-dvh');
+    expect(dialogo.className).toContain('lg:max-w-120');
+
+    const btnEntendido = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="boton-entendido"] button',
+    ) as HTMLElement;
+    expect(btnEntendido.className).toContain('min-h-11');
+  });
+
+  it('inicio de sesión y alta a 360 px y 1024/1280 px: pie fuera de la caja de escritorio y adaptado (§9.6, §8.28)', () => {
+    const componentes: readonly Type<unknown>[] = [LoginComponent, RegistroComponent];
+    for (const comp of componentes) {
+      const fixture = TestBed.createComponent(comp);
+
+      mockEsEscritorio.set(false);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="pie-publico-texto"]')?.textContent?.trim()).toBe(
+        '© 2026 Jesús Pérez Algaba • Punto Claro',
+      );
+
+      mockEsEscritorio.set(true);
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="pie-publico-texto"]')?.textContent?.trim()).toBe(
+        '© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro',
+      );
+      const pie = el.querySelector('app-pie-publico footer');
+      expect(el.querySelector('.lg\\:bg-tarjeta')?.contains(pie ?? null)).toBe(false);
+    }
   });
 });

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { type Type } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { provideRouter, Router } from '@angular/router';
 
@@ -387,6 +388,27 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       fixtureReg.detectChanges();
       const triggerMoneda = (fixtureReg.nativeElement as HTMLElement).querySelector('#reg-moneda');
       expect(triggerMoneda?.getAttribute('aria-describedby')).toBe('reg-moneda-ayuda');
+    });
+
+    it('muestra el pie público al final de la página, fuera de <main> y de la caja de escritorio, tanto en login como en registro (T346, RF-237, DESIGN.md §9.6)', () => {
+      const componentes: readonly Type<unknown>[] = [LoginComponent, RegistroComponent];
+      for (const comp of componentes) {
+        const fixture = TestBed.createComponent(comp);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+
+        const raiz = el.querySelector('[data-testid="pantalla-acceso"]') as HTMLElement;
+        expect(raiz.className).toContain('min-h-dvh');
+        expect(raiz.className).toContain('flex-col');
+
+        const main = el.querySelector('main') as HTMLElement;
+        expect(main.className).toContain('flex-1');
+
+        const pie = el.querySelector('app-pie-publico footer') as HTMLElement | null;
+        expect(pie).not.toBeNull();
+        expect(main.contains(pie)).toBe(false);
+        expect(el.querySelector('.lg\\:bg-tarjeta')?.contains(pie ?? null)).toBe(false);
+      }
     });
   });
 });

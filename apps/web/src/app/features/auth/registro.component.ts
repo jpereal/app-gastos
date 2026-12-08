@@ -21,6 +21,7 @@ import {
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
+import { PiePublicoComponent } from '../../shared/pie-publico/pie-publico.component';
 import { SelectorComponent, type OpcionSelector } from '../../shared/selector/selector.component';
 import { debeMostrarError } from '../../shared/validacion';
 import { CabeceraAccesoComponent } from './cabecera-acceso.component';
@@ -85,13 +86,14 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
     FocoCampoDirective,
     SelectorComponent,
     CabeceraAccesoComponent,
+    PiePublicoComponent,
   ],
   template: `
     <div data-testid="pantalla-acceso" class="min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta flex flex-col">
       <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
       <app-cabecera-acceso />
 
-      <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-safe pb-8">
+      <main class="flex-1 flex flex-col justify-center items-center w-full px-margen-movil pb-8">
         <!-- Medida exacta de DESIGN.md §9.6: caja de 620 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
         <div
           class="w-full max-w-md lg:max-w-[620px] lg:w-[620px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"
@@ -301,6 +303,10 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
           </div>
         </div>
       </main>
+
+      <div class="w-full px-margen-movil lg:px-margen-escritorio">
+        <app-pie-publico />
+      </div>
     </div>
   `,
 })
