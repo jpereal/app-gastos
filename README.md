@@ -253,10 +253,16 @@ ejecuta en orden:
    chmod 700 /home/despliegue/.ssh
    ```
 
-   Copia tu clave pública (`id_ed25519.pub`) en
-   `/home/despliegue/.ssh/authorized_keys` y ajusta permisos:
+   Copia tu clave pública desde tu equipo (en **PowerShell**) a
+   `/home/despliegue/.ssh/authorized_keys` y ajusta permisos en el servidor:
+
+   ```powershell
+   # En tu equipo (PowerShell):
+   Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<IP_DEL_VPS> "cat >> /home/despliegue/.ssh/authorized_keys"
+   ```
 
    ```bash
+   # En el servidor (como root):
    chmod 600 /home/despliegue/.ssh/authorized_keys
    chown -R despliegue:despliegue /home/despliegue/.ssh
    ```
@@ -346,12 +352,24 @@ ejecuta en orden:
    - Si tu VPS tiene IPv6, añade los registros `AAAA` equivalentes con `<IPv6_DEL_VPS>`.
 2. **Comprueba que resuelven antes de continuar:**
 
-   ```bash
-   dig +short puntoclaro.es A
-   dig +short www.puntoclaro.es A
-   ```
+   - En **PowerShell** (Windows):
+     ```powershell
+     Resolve-DnsName -Name puntoclaro.es -Type A
+     Resolve-DnsName -Name www.puntoclaro.es -Type A
+     # Si el VPS tiene IPv6:
+     Resolve-DnsName -Name puntoclaro.es -Type AAAA
+     Resolve-DnsName -Name www.puntoclaro.es -Type AAAA
+     ```
+   - En **bash / Linux** (`dig`):
+     ```bash
+     dig +short puntoclaro.es A
+     dig +short www.puntoclaro.es A
+     # Si el VPS tiene IPv6:
+     dig +short puntoclaro.es AAAA
+     dig +short www.puntoclaro.es AAAA
+     ```
 
-   Ambos deben devolver `<IP_DEL_VPS>`. Si no propagaron todavía, espera antes de
+   Ambos deben devolver `<IP_DEL_VPS>` (y `<IPv6_DEL_VPS>` si aplica). Si no propagaron todavía, espera antes de
    arrancar Caddy o Let's Encrypt fallará al emitir el certificado.
 
 #### 3. Clonar el repositorio y activar la recuperación automática (una sola vez)
@@ -620,6 +638,20 @@ Desde tu equipo local (en PowerShell usa `curl.exe`):
 
 3. **Puertos y SSH:** desde fuera solo deben responder los puertos `22`, `80` y
    `443`, y un intento SSH con contraseña o como `root` debe rechazarse.
+
+   En **PowerShell** (Windows):
+
+   ```powershell
+   # Puertos que deben responder (TcpTestSucceeded : True)
+   22, 80, 443 | ForEach-Object { Test-NetConnection -ComputerName <IP_DEL_VPS> -Port $_ }
+
+   # Puertos habituales que deben estar cerrados (TcpTestSucceeded : False)
+   3000, 5432, 8080 | ForEach-Object { Test-NetConnection -ComputerName <IP_DEL_VPS> -Port $_ }
+
+   # SSH con contraseña o como root debe rechazarse (Permission denied)
+   ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes despliegue@<IP_DEL_VPS>
+   ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>
+   ```
 
 #### 9. Qué hacer si…
 
