@@ -557,7 +557,12 @@ Desde `/opt/puntoclaro/app`:
      docker run --rm -v "$(pwd):/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
      unset DATABASE_URL_UNPOOLED
      ```
-   - En **PowerShell**:
+   - En **PowerShell** (usando tu variable de entorno `NEON_PROD_URL_UNPOOLED`
+     sin pegar la cadena):
+     ```powershell
+     docker run --rm -v "${PWD}:/copia" -e DATABASE_URL_UNPOOLED=$env:NEON_PROD_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
+     ```
+     Alternativa con variable temporal en la sesión si no la tienes definida:
      ```powershell
      $env:DATABASE_URL_UNPOOLED = "<CADENA_DIRECTA_NEON_PRODUCCION>"
      docker run --rm -v "${PWD}:/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
