@@ -437,10 +437,10 @@ cd /opt/puntoclaro/app
    git checkout <etiqueta>
    ```
 
-2. **Construir las imágenes de la versión:**
+2. **Construir las tres imágenes de la versión** (`web`, `api` y `migrador`):
 
    ```bash
-   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion build
+   VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion --profile migracion build
    ```
 
 3. **Si la versión trae migraciones nuevas** (en la V7 no hay migraciones, pero
