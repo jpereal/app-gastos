@@ -129,17 +129,17 @@ import { VentanaComponent } from '../../../shared/ventana/ventana.component';
         }
       </div>
 
-      <div pie class="w-full lg:w-auto flex justify-end">
-        <app-boton
-          variante="primario"
-          [anchoCompleto]="false"
-          clase="w-full lg:w-auto"
-          data-testid="boton-entendido"
-          (pulsado)="cerrar()"
-        >
-          Entendido
-        </app-boton>
-      </div>
+      <app-boton
+        pie
+        class="w-full lg:w-auto"
+        variante="primario"
+        [anchoCompleto]="false"
+        clase="w-full lg:w-auto"
+        data-testid="boton-entendido"
+        (pulsado)="cerrar()"
+      >
+        Entendido
+      </app-boton>
     </app-ventana>
   `,
 })

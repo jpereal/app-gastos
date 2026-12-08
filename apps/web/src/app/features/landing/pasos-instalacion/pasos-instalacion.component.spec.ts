@@ -121,8 +121,14 @@ describe('PasosInstalacionComponent (T345, RF-234, RF-235, DESIGN.md §8.29, §1
     velo.click();
     expect(router.navigateByUrl).not.toHaveBeenCalled();
 
-    const btnEntendido = el.querySelector('[data-testid="boton-entendido"] button') as HTMLButtonElement;
+    const anfitrionEntendido = el.querySelector('[data-testid="boton-entendido"]') as HTMLElement;
+    expect(anfitrionEntendido.className).toContain('w-full');
+    expect(anfitrionEntendido.className).toContain('lg:w-auto');
+
+    const btnEntendido = anfitrionEntendido.querySelector('button') as HTMLButtonElement;
     expect(btnEntendido.textContent?.trim()).toBe('Entendido');
+    expect(btnEntendido.className).toContain('w-full');
+    expect(btnEntendido.className).toContain('lg:w-auto');
     btnEntendido.click();
     expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
