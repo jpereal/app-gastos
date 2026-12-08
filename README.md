@@ -421,10 +421,25 @@ ejecuta en orden:
 
 #### 5. Publicar una versión (en cada publicación)
 
-Las etiquetas (`v7.0.0-rc.1`, `v7.0.0-rc.2`, `v7.0.0`, etc.) se crean y suben
-desde tu equipo sobre `main`. Luego, en el servidor, entra en
-`/opt/puntoclaro/app` y lanza todas las órdenes de Compose con
-`--env-file /opt/puntoclaro/.env.produccion` y `VERSION=<etiqueta>`:
+El código de la V7 vive en `develop` y cada versión publicada se etiqueta
+sobre `main`. Antes de conectarte al servidor, desde tu equipo (en PowerShell)
+pasa `develop` a `main`, crea la etiqueta y súbela junto con `main`:
+
+```powershell
+git checkout main
+git merge --ff-only develop
+git tag <etiqueta>
+git push origin main <etiqueta>
+git checkout develop
+```
+
+> **Si `git merge --ff-only develop` falla** porque las ramas han divergido y
+> el avance rápido no es posible, **para y pregúntame** antes de hacer ningún
+> otro `merge` o `rebase`.
+
+Luego, en el servidor, entra en `/opt/puntoclaro/app` y lanza todas las
+órdenes de Compose con `--env-file /opt/puntoclaro/.env.produccion` y
+`VERSION=<etiqueta>`:
 
 ```bash
 cd /opt/puntoclaro/app
