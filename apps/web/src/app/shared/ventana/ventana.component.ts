@@ -57,7 +57,9 @@ let secuenciaIdVentana = 0;
         [attr.aria-labelledby]="idTitulo()"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="false"
-        class="pointer-events-auto flex flex-col w-full bg-tarjeta overflow-hidden rounded-t-hoja lg:rounded-ventana shadow-hoja lg:shadow-ventana max-h-hoja-movil lg:max-h-ventana animate-hoja-200 lg:animate-fundido-150"
+        class="pointer-events-auto flex flex-col w-full bg-tarjeta overflow-hidden rounded-t-hoja lg:rounded-ventana shadow-hoja lg:shadow-ventana lg:max-h-ventana animate-hoja-200 lg:animate-fundido-150"
+        [class.max-h-hoja-movil]="!altoNatural()"
+        [class.max-h-dvh]="altoNatural()"
         [class.lg:max-w-190]="ancho() === 'normal'"
         [class.lg:max-w-215]="ancho() === 'ancho'"
       >
@@ -146,6 +148,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly mostrarVolver = input<boolean>(false);
   readonly textoVolver = input<string>('Volver');
   readonly ancho = input<'normal' | 'ancho'>('normal');
+  readonly altoNatural = input<boolean>(false);
   readonly focoEnPrimerCampo = input<boolean>(false);
   readonly idTitulo = input<string>(`ventana-titulo-${++secuenciaIdVentana}`);
 

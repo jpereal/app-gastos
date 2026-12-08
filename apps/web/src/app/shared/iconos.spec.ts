@@ -95,9 +95,10 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
       'anterior', 'ir-a', 'opcion-elegida', 'fecha', 'cambiar-password', 'perfil', 'cerrar-sesion',
       'mis-categorias', 'grafico', 'datos-privados',
       'recurrente', 'pausar', 'reanudar', 'reparto-sin-datos', 'descargar',
+      'instalar-aplicacion', 'compartir', 'mas', 'anadir-pantalla-inicio', 'linkedin', 'github',
     ];
 
-    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(28);
+    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(34);
     expect(Object.keys(ICONOS_INTERFAZ).sort()).toEqual([...requeridos].sort());
 
     for (const clave of requeridos) {

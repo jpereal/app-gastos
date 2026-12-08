@@ -20,6 +20,7 @@ import { VentanaComponent, VentanaPieDirective } from './ventana.component';
         [mostrarVolver]="mostrarVolver()"
         [textoVolver]="textoVolver()"
         [ancho]="ancho()"
+        [altoNatural]="altoNatural()"
         [focoEnPrimerCampo]="focoEnPrimerCampo()"
         (cerrar)="alCerrar()"
         (volver)="alVolver()"
@@ -42,6 +43,7 @@ class TestHostComponent {
   readonly mostrarVolver = signal(false);
   readonly textoVolver = signal('Volver');
   readonly ancho = signal<'normal' | 'ancho'>('normal');
+  readonly altoNatural = signal(false);
   readonly focoEnPrimerCampo = signal(false);
 
   cerradoEmitido = false;
@@ -329,7 +331,62 @@ describe('VentanaComponent', () => {
     expect(btn).toBeTruthy();
     expect(btn.textContent).toBe('Acción fija');
   });
+
+  it('admite alto natural en móvil (altoNatural) sin cambiar el comportamiento por defecto (T342, DESIGN.md §8.29)', () => {
+    const marco = fixture.debugElement.query(By.css('[role="dialog"]'));
+    expect(marco.nativeElement.className).toContain('max-h-hoja-movil');
+    expect(marco.nativeElement.className).not.toContain('max-h-dvh');
+
+    host.altoNatural.set(true);
+    fixture.detectChanges();
+
+    expect(marco.nativeElement.className).toContain('max-h-dvh');
+    expect(marco.nativeElement.className).not.toContain('max-h-hoja-movil');
+  });
+
+  it('sobre una pantalla que no es la principal deja inert el contenido de detrás y devuelve el foco al cerrar (T342)', async () => {
+    const fixturePortada = TestBed.createComponent(TestHostPantallaNoPrincipalComponent);
+    fixturePortada.detectChanges();
+
+    const botonInstalar = fixturePortada.nativeElement.querySelector('#boton-instalar') as HTMLElement;
+    const seccionPortada = fixturePortada.nativeElement.querySelector('#portada-contenido') as HTMLElement;
+
+    botonInstalar.focus();
+    expect(document.activeElement).toBe(botonInstalar);
+
+    fixturePortada.componentInstance.abierta.set(true);
+    fixturePortada.detectChanges();
+    await fixturePortada.whenStable();
+
+    expect(seccionPortada.hasAttribute('inert')).toBe(true);
+
+    fixturePortada.componentInstance.abierta.set(false);
+    fixturePortada.detectChanges();
+    await fixturePortada.whenStable();
+
+    expect(seccionPortada.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(botonInstalar);
+  });
 });
+
+@Component({
+  standalone: true,
+  imports: [VentanaComponent],
+  template: `
+    <div id="portada-contenido">
+      <h1>Punto Claro</h1>
+      <button id="boton-instalar" type="button">Instalar la aplicación</button>
+    </div>
+    @if (abierta()) {
+      <app-ventana titulo="Instalar Punto Claro" [altoNatural]="true" (cerrar)="abierta.set(false)">
+        <p>Pasos de instalación</p>
+      </app-ventana>
+    }
+  `,
+})
+class TestHostPantallaNoPrincipalComponent {
+  readonly abierta = signal(false);
+}
 
 @Component({
   standalone: true,
