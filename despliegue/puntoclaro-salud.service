@@ -1,0 +1,8 @@
+[Unit]
+Description=Reinicia los contenedores unhealthy de Punto Claro
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/puntoclaro/app/despliegue/reiniciar-unhealthy.sh

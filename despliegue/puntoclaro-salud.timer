@@ -1,0 +1,10 @@
+[Unit]
+Description=Comprueba cada minuto si hay contenedores unhealthy de Punto Claro
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
