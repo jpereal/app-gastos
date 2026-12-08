@@ -267,18 +267,24 @@ ejecuta en orden:
 2. **Desactivar acceso por contraseña y acceso `root` por SSH:**
 
    ```bash
-   sudo tee /etc/ssh/sshd_config.d/99-endurecimiento.conf > /dev/null <<'EOF'
+   sudo tee /etc/ssh/sshd_config.d/01-endurecimiento.conf > /dev/null <<'EOF'
    PasswordAuthentication no
    KbdInteractiveAuthentication no
    PermitRootLogin no
    EOF
    sudo sshd -t && sudo systemctl reload ssh
+   sudo sshd -T | grep -E 'passwordauthentication|kbdinteractiveauthentication|permitrootlogin'
    ```
+
+   Se usa el prefijo `01-` para que prevalezca sobre `50-cloud-init.conf` (en
+   OpenSSH gana la primera directiva leída), y `sshd -T` debe mostrar `no` en
+   los tres parámetros.
 
    **Comprobación obligatoria antes de cerrar la primera sesión:** abre otra
    terminal y comprueba que `ssh despliegue@<IP_DEL_VPS>` entra sin contraseña y
-   que `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>`
-   se rechaza. Solo entonces cierra la sesión de `root`.
+   que tanto `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes despliegue@<IP_DEL_VPS>`
+   como `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>`
+   se rechazan. Solo entonces cierra la sesión de `root`.
 
 3. **Cortafuegos `ufw` (solo 22, 80 y 443):**
 
