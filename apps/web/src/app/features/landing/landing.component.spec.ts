@@ -1,25 +1,39 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { provideRouter, Router } from '@angular/router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ModoInstalacion } from '../../core/instalacion/detectar-instalacion';
+import { InstalacionService } from '../../core/instalacion/instalacion.service';
 import { LandingComponent } from './landing.component';
 
-describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
+describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, DESIGN.md §9.5)', () => {
   let fixture: ComponentFixture<LandingComponent>;
   let element: HTMLElement;
-  let router: { navigateByUrl: ReturnType<typeof vi.fn> };
+  let router: Router;
+  let mockModo: ReturnType<typeof signal<ModoInstalacion>>;
+  let mockInstalacion: {
+    modo: ReturnType<typeof signal<ModoInstalacion>>;
+    instalar: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
-    router = {
-      navigateByUrl: vi.fn(),
+    mockModo = signal<ModoInstalacion>('oculto');
+    mockInstalacion = {
+      modo: mockModo,
+      instalar: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({
       imports: [LandingComponent],
       providers: [
-        { provide: Router, useValue: router },
+        provideRouter([]),
+        { provide: InstalacionService, useValue: mockInstalacion },
       ],
     }).compileComponents();
+
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(LandingComponent);
     fixture.detectChanges();
@@ -74,11 +88,11 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     expect(contenedorBotones?.className).not.toContain('sm:flex-row');
   });
 
-  it('muestra «Tus datos solo tuyos.» con el candado de datos privados en el pie (§9.5)', () => {
-    const footer = element.querySelector('footer');
-    expect(footer?.textContent).toContain('Tus datos solo tuyos.');
+  it('muestra «Tus datos solo tuyos.» con el candado de datos privados (§9.5)', () => {
+    const privacidad = element.querySelector('[data-testid="portada-privacidad"]');
+    expect(privacidad?.textContent).toContain('Tus datos solo tuyos.');
 
-    const icono = footer?.querySelector('app-icono');
+    const icono = privacidad?.querySelector('app-icono');
     expect(icono).not.toBeNull();
     const svg = icono?.querySelector('svg');
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
@@ -140,6 +154,8 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     const main = element.querySelector('main');
     expect(main?.className).not.toMatch(/(^|\s)justify-center/);
     expect(main?.className).toContain('lg:justify-center');
+    expect(main?.className).toContain('pt-10');
+    expect(main?.className).toContain('lg:py-10');
 
     const grid = element.querySelector('.grid');
     expect(grid?.className).toContain('gap-8');
@@ -152,11 +168,58 @@ describe('LandingComponent (T259, RF-001, RF-188, DESIGN.md §9.5)', () => {
     const botones = element.querySelector('.flex.flex-col.lg\\:flex-row');
     expect(botones?.className).toContain('mt-10');
     expect(botones?.className).toContain('lg:mt-12');
-    expect(element.querySelector('footer')?.className).toContain('mt-6');
-    expect(element.querySelector('footer')?.className).toContain('lg:mt-8');
+    const privacidad = element.querySelector('[data-testid="portada-privacidad"]');
+    expect(privacidad?.className).toContain('mt-6');
+    expect(privacidad?.className).toContain('lg:mt-8');
 
     const melocoton = element.querySelector('.bg-melocoton');
     expect(melocoton?.className).toContain('p-4');
     expect(melocoton?.className).toContain('lg:p-8');
   });
+
+  it('muestra el pie público fuera de <main> y un <router-outlet> para la ventana (T344, RF-237)', () => {
+    const main = element.querySelector('main');
+    const pie = element.querySelector('app-pie-publico footer');
+    expect(pie).not.toBeNull();
+    expect(main?.contains(pie ?? null)).toBe(false);
+    expect(element.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('oculta el botón «Instalar la aplicación» sin dejar hueco cuando el modo es oculto (T344, RF-236)', () => {
+    mockModo.set('oculto');
+    fixture.detectChanges();
+
+    expect(element.querySelector('[data-testid="boton-instalar"]')).toBeNull();
+  });
+
+  it('cuando el modo es lanzar, muestra «Instalar la aplicación» a 24 px y lanza instalar() al pulsarlo (T344, RF-234)', () => {
+    mockModo.set('lanzar');
+    fixture.detectChanges();
+
+    const btnWrapper = element.querySelector('[data-testid="boton-instalar"]');
+    expect(btnWrapper).not.toBeNull();
+    expect(btnWrapper?.textContent).toContain('Instalar la aplicación');
+    expect(btnWrapper?.getAttribute('clase')).toContain('mt-3');
+    expect(btnWrapper?.getAttribute('clase')).toContain('lg:ml-3');
+
+    const boton = btnWrapper?.querySelector('button');
+    boton?.click();
+    expect(mockInstalacion.instalar).toHaveBeenCalledTimes(1);
+    expect(router.navigateByUrl).not.toHaveBeenCalledWith('/instalar');
+  });
+
+  it.each(['pasos-apple', 'pasos-android'] as const)(
+    'cuando el modo es %s, muestra el botón y navega a /instalar al pulsarlo (T344, RF-234, RF-235)',
+    (modo) => {
+      mockModo.set(modo);
+      fixture.detectChanges();
+
+      const boton = element.querySelector('[data-testid="boton-instalar"] button') as HTMLButtonElement | null;
+      expect(boton).not.toBeNull();
+      boton?.click();
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/instalar');
+      expect(mockInstalacion.instalar).not.toHaveBeenCalled();
+    },
+  );
 });

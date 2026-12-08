@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 
+import { InstalacionService } from '../../core/instalacion/instalacion.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
 import { IconoComponent } from '../../shared/iconos';
 import { LogoComponent } from '../../shared/logo/logo.component';
+import { PiePublicoComponent } from '../../shared/pie-publico/pie-publico.component';
 
 /** Movimiento de ejemplo de la ilustración de la portada (DESIGN.md §9.5, AJ-02). Texto fijo. */
 interface MovimientoEjemplo {
@@ -29,9 +31,9 @@ interface MovimientoEjemplo {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [BotonComponent, LogoComponent, IconoComponent],
+  imports: [BotonComponent, LogoComponent, IconoComponent, PiePublicoComponent, RouterOutlet],
   template: `
-    <div data-testid="portada" class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe pb-safe">
+    <div data-testid="portada" class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe">
       <div
         class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col min-h-dvh"
         data-testid="portada-contenedor"
@@ -41,8 +43,8 @@ interface MovimientoEjemplo {
           <app-logo />
         </header>
 
-        <!-- Contenido: en móvil empieza bajo la cabecera; en escritorio, centrado en vertical (§9.5, AJ-01) -->
-        <main class="flex-1 flex flex-col pt-6 pb-10 lg:justify-center lg:py-10">
+        <!-- Contenido: en móvil empieza bajo la cabecera con 40 px; en escritorio, centrado en vertical (§9.5, AJ-01) -->
+        <main class="flex-1 flex flex-col pt-10 pb-10 lg:justify-center lg:py-10">
           <div class="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-8 lg:gap-20">
             <!-- Columna izquierda en escritorio / debajo de la ilustración en móvil -->
             <div class="order-2 lg:order-1 flex flex-col">
@@ -58,7 +60,7 @@ interface MovimientoEjemplo {
               </section>
 
               <!-- Botones: 50 px de alto (§9.5), apilados en móvil y en fila en escritorio lg -->
-              <div class="flex flex-col lg:flex-row gap-3 mt-10 lg:mt-12">
+              <div class="flex flex-col lg:flex-row lg:items-center gap-3 mt-10 lg:mt-12">
                 <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
                 <app-boton
                   variante="primario"
@@ -76,14 +78,26 @@ interface MovimientoEjemplo {
                 >
                   Iniciar sesión
                 </app-boton>
+                @if (instalacion.modo() !== 'oculto') {
+                  <app-boton
+                    variante="texto"
+                    icono="instalar-aplicacion"
+                    [anchoCompleto]="false"
+                    clase="w-full lg:w-auto mt-3 lg:mt-0 lg:ml-3"
+                    data-testid="boton-instalar"
+                    (pulsado)="pulsarInstalar()"
+                  >
+                    Instalar la aplicación
+                  </app-boton>
+                }
               </div>
 
-              <!-- Pie de portada: «Tus datos solo tuyos.» con candado de 15 px (§9.5) -->
-              <footer class="flex items-center gap-1.5 mt-6 lg:mt-8 text-body-sm text-texto-2">
+              <!-- Privacidad en portada: «Tus datos solo tuyos.» con candado de 15 px (§9.5) -->
+              <p data-testid="portada-privacidad" class="flex items-center gap-1.5 mt-6 lg:mt-8 text-body-sm text-texto-2">
                 <!-- Medida exacta de DESIGN.md §9.5: candado de 15 px -->
                 <app-icono nombre="datos-privados" aria-hidden="true" clase="w-[15px] h-[15px] text-texto-2 shrink-0" />
                 <span>Tus datos solo tuyos.</span>
-              </footer>
+              </p>
             </div>
 
             <!-- Columna derecha en escritorio / arriba en móvil: ilustración de ejemplo (§9.5, AJ-02) -->
@@ -134,12 +148,16 @@ interface MovimientoEjemplo {
             </section>
           </div>
         </main>
+
+        <app-pie-publico />
       </div>
+      <router-outlet />
     </div>
   `,
 })
 export class LandingComponent {
   private readonly router = inject(Router);
+  protected readonly instalacion = inject(InstalacionService);
 
   /** Ejemplos fijos de DESIGN.md §9.5 (AJ-02); los iconos son los de su grupo. */
   protected readonly movimientosEjemplo: readonly MovimientoEjemplo[] = [
@@ -154,5 +172,13 @@ export class LandingComponent {
 
   irALogin(): void {
     void this.router.navigateByUrl('/login');
+  }
+
+  pulsarInstalar(): void {
+    if (this.instalacion.modo() === 'lanzar') {
+      void this.instalacion.instalar();
+      return;
+    }
+    void this.router.navigateByUrl('/instalar');
   }
 }
