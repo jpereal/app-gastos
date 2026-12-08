@@ -135,14 +135,22 @@ termina. La comprobación de salud por sí sola marca el estado, pero no actúa.
 **Decisión.**
 
 - **Comprobación de salud de la API** en Compose: `GET /api/health` con el
-  propio Node, porque la imagen no trae `curl` (D-31): cada 30 s, 5 s de
+  propio Node, porque la imagen no trae `curl` (D-31): cada 15 s, 5 s de
   margen, 3 reintentos y 30 s de gracia al arrancar.
 - Usa `/api/health`, **que no toca la base** (D-67).
-- **`despliegue/reiniciar-unhealthy.sh`**, lanzado cada minuto por un
+- **`despliegue/reiniciar-unhealthy.sh`**, lanzado cada 30 s por un
   temporizador de `systemd`: reinicia con `docker restart` los contenedores del
   proyecto en estado «unhealthy» y lo deja en el diario del sistema.
 - **Comprobación:** congelar la API desde fuera con `docker kill --signal=STOP` (desde dentro del contenedor no se puede: el núcleo no entrega `SIGSTOP` al proceso 1 desde su propio espacio de nombres)
   simula un cuelgue; antes de dos minutos la API vuelve a responder sola.
+- **Por qué esos tiempos** (2026-12-08, revisión F42): con la comprobación cada
+  30 s y el temporizador cada minuto, el peor caso superaba los tres minutos
+  (hasta 30 s hasta la siguiente comprobación, unos 95 s hasta quedar
+  «unhealthy», hasta 60 s hasta el temporizador y unos 15 s de reinicio). Con
+  15 s y 30 s queda por debajo de dos minutos. Comprobar más a menudo no tiene
+  coste: `/api/health` no consulta la base (D-67). Y hacen falta tres fallos
+  seguidos, unos 45 s sin respuesta, para reiniciar, así que un fallo pasajero
+  no basta.
 
 ---
 

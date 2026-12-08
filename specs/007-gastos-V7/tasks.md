@@ -124,7 +124,7 @@ valores (D-54, D-63).
 
 - [ ] **T348** · Recuperación automática de la API
   `docker-compose.produccion.yml`, `despliegue/reiniciar-unhealthy.sh`, `despliegue/puntoclaro-salud.service`, `despliegue/puntoclaro-salud.timer` · Req: RF-239 (D-58, D-67) · Dep: T347
-  ✓ Comprobación de salud de `api` con Node contra `/api/health` (no `/ready`): 30 s, 5 s, 3 reintentos y 30 s de gracia; el script reinicia con `docker restart` solo los contenedores del proyecto en estado `unhealthy` y lo registra; las dos unidades de `systemd` lo lanzan cada minuto; `shellcheck` sin avisos sobre el script, o, si no está disponible, revisión anotada
+  ✓ Comprobación de salud de `api` con Node contra `/api/health` (no `/ready`): cada 15 s, 5 s de margen, 3 reintentos y 30 s de gracia; el script reinicia con `docker restart` solo los contenedores del proyecto en estado `unhealthy` y lo registra; las dos unidades de `systemd` lo lanzan cada 30 s; `shellcheck` sin avisos sobre el script, o, si no está disponible, revisión anotada
 
   Revisión del script (2026-12-08, `shellcheck` no instalado en el equipo): `#!/bin/sh` con `set -eu`, `CDPATH=` y `--` en `cd`/`dirname`/`basename`, todas las expansiones entrecomilladas salvo `for id in $contenedores` (IDs hexadecimales separados por salto de línea), `printf` con formato literal en comillas simples.
 

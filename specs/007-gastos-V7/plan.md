@@ -122,7 +122,7 @@ para hospedar su ventana:
 | `docker-compose.produccion.yml` | `caddy`, `web`, `api` y `migrador` (perfil `migracion`), sin `db`; imágenes `puntoclaro-*:${VERSION}`; `restart: unless-stopped`; registro acotado; comprobación de salud de la API | D-57, D-58 |
 | `despliegue/Caddyfile` | `{$DOMINIO}`: `reverse_proxy web:8080`, `header -Server` y HSTS; `www.{$DOMINIO}`: redirección permanente | D-56 |
 | `despliegue/reiniciar-unhealthy.sh` | Reinicia los contenedores del proyecto en estado `unhealthy` y lo escribe en el diario | D-58 |
-| `despliegue/puntoclaro-salud.service` y `.timer` | Unidades de `systemd` que lanzan el script cada minuto | D-58 |
+| `despliegue/puntoclaro-salud.service` y `.timer` | Unidades de `systemd` que lanzan el script cada 30 s | D-58 |
 | `.env.produccion.example` | Nombres y valores ficticios de §6 | D-63 |
 
 - **El dominio es una variable (`DOMINIO`)**, para poder ensayar la composición
@@ -135,7 +135,7 @@ para hospedar su ventana:
   `api` y `migrador`, que necesitan la base, lo declaran como `env_file`.
 - **`.gitignore`** añade `.env.produccion`.
 - **Comprobación de salud** de la API en Compose: un `node -e` con `fetch` a
-  `http://127.0.0.1:3000/api/health`; cada 30 s, 5 s de margen, 3 reintentos y
+  `http://127.0.0.1:3000/api/health`; cada 15 s, 5 s de margen, 3 reintentos y
   30 s de gracia (D-58).
 
 ### 3.2 Ensayo local
