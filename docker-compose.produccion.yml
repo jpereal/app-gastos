@@ -1,0 +1,72 @@
+# Composición de producción (D-57, D-58, D-63).
+# Requiere VERSION=<etiqueta> al construir y levantar (sin valor por defecto).
+# Solo caddy publica puertos; la base de datos es externa (Neon).
+
+x-registro-acotado: &registro-acotado
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO}
+      CORREO_ACME: ${CORREO_ACME}
+    volumes:
+      - ./despliegue/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    logging: *registro-acotado
+
+  web:
+    image: puntoclaro-web:${VERSION}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://api:3000
+    depends_on:
+      - api
+    logging: *registro-acotado
+
+  api:
+    image: puntoclaro-api:${VERSION}
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    restart: unless-stopped
+    env_file:
+      - path: ../.env.produccion
+        required: false
+      - path: .env.produccion
+        required: false
+    logging: *registro-acotado
+
+  migrador:
+    image: puntoclaro-migrador:${VERSION}
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrador
+    profiles:
+      - migracion
+    env_file:
+      - path: ../.env.produccion
+        required: false
+      - path: .env.produccion
+        required: false
+
+volumes:
+  caddy_data:
+  caddy_config:

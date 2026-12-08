@@ -120,6 +120,8 @@ valores (D-54, D-63).
   `docker-compose.produccion.yml`, `despliegue/Caddyfile`, `.env.produccion.example`, `.gitignore` · Req: RF-238, RF-241 (D-56, D-57, D-60, D-63, D-65, D-67) · Dep: —
   ✓ Servicios `caddy`, `web`, `api` y `migrador` (perfil `migracion`) según D-57, sin `db`; **solo `caddy` publica puertos**; imágenes `puntoclaro-*:${VERSION}` sin valor por defecto; `restart: unless-stopped` y registro acotado en los tres servicios; `api` y `migrador` con `env_file`, `caddy` solo con `DOMINIO` y `CORREO_ACME` por interpolación; el `Caddyfile` con `{$DOMINIO}`, `header -Server`, HSTS sin `includeSubDomains` y la redirección de `www` conservando la ruta; **etiqueta exacta de `caddy:2.11.x-alpine` consultada en Docker Hub y anotada en la constancia, con la fecha**; `.env.produccion.example` con todas las variables de `plan.md` §4 y valores ficticios; `.gitignore` excluye `.env.produccion`; `docker compose -f docker-compose.produccion.yml --env-file .env.produccion.example config` es válido
 
+  Constancia (2026-12-08): etiqueta exacta `caddy:2.11.9-alpine` (consultada en Docker Hub, última actualización `2026-11-13T08:52:38.2183Z`).
+
 - [ ] **T348** · Recuperación automática de la API
   `docker-compose.produccion.yml`, `despliegue/reiniciar-unhealthy.sh`, `despliegue/puntoclaro-salud.service`, `despliegue/puntoclaro-salud.timer` · Req: RF-239 (D-58, D-67) · Dep: T347
   ✓ Comprobación de salud de `api` con Node contra `/api/health` (no `/ready`): 30 s, 5 s, 3 reintentos y 30 s de gracia; el script reinicia con `docker restart` solo los contenedores del proyecto en estado `unhealthy` y lo registra; las dos unidades de `systemd` lo lanzan cada minuto; `shellcheck` sin avisos sobre el script, o, si no está disponible, revisión anotada
