@@ -33,6 +33,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.disable('x-powered-by');
   const trustProxyEnv = config.TRUST_PROXY;
   if (trustProxyEnv) {
     const saltos = parseInt(trustProxyEnv, 10);
