@@ -382,6 +382,16 @@ ejecuta en orden:
    - Si es privado, usa una clave SSH de despliegue de solo lectura configurada en
      GitHub y clona por SSH en `/opt/puntoclaro/app`.
 
+   Si es la primera publicación y `main` aún no tiene los ficheros de la V7,
+   sitúate en `develop` antes de seguir (para tener `despliegue/`,
+   `.env.produccion.example` y `docker-compose.produccion.yml` disponibles en los
+   pasos 3.2 y 4):
+
+   ```bash
+   cd /opt/puntoclaro/app
+   git checkout develop
+   ```
+
 2. **Instalar y activar las unidades de `systemd`** que vigilan los contenedores
    `unhealthy` cada **30 s**:
 
