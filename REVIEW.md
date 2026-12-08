@@ -50,83 +50,96 @@ decide cómo resolverlo. Si la causa no es evidente, dilo en lugar de adivinar.
 
 ## Qué leer
 
-**Se está construyendo la V6.** Su documentación está en `specs/006-gastos-V6/`.
-La V6 añade a «Análisis de movimientos» un **periodo personalizable** y un
-**tablón de detalle** por Grupo, Categoría y Subcategoría; **exporta a Excel**
-la lista y el tablón; y **prepara el despliegue**: un migrador, su
-procedimiento y las dos bases de Neon listas. **Toca la API, el contrato,
-`packages/shared`, la web, el `Dockerfile` de la API y las composiciones. No
-toca el esquema.** No se publica: el despliegue es la V7 (DP-117). La
-constitución, común a todas las versiones, está en `specs/constitution.md`
-(**1.4.0**: el Principio III admite una única excepción, la celda de un importe
-en un fichero Excel, y hay un **Principio X** sobre la conservación de los datos
-en las migraciones).
+**Se está construyendo la V7.** Su documentación está en `specs/007-gastos-V7/`.
+**La V7 publica Punto Claro por primera vez** en `https://puntoclaro.es`
+(DP-132): Docker Compose con Caddy delante, en un VPS de Contabo, contra la base
+de producción de Neon. Añade la **instalación como aplicación** (manifiesto y un
+botón en la portada, solo en teléfonos y tabletas) y un **pie de página** en
+las pantallas públicas. **Toca una línea de la API, la web, la imagen web,
+ficheros de despliegue nuevos y el `README.md`. No toca el contrato ni el
+esquema.** La constitución, común a todas las versiones, está en
+`specs/constitution.md` (**1.4.0**, sin cambios en la V7).
 
-**Los documentos de la V6 siguen dos formas** (DP-131):
+**Parte de la V7 la ejecuta la responsable** en el servidor, en DonDominio, en
+Neon y con sus teléfonos: las tareas **[R]** (T351 a T359 y T366). El
+constructor no tiene acceso al servidor ni a los secretos, y tú tampoco. Lo que
+revisas de esas tareas es su constancia (más abajo).
 
-- **`spec.md`, `research.md` y `plan.md` son de cambios** sobre los de la V5,
-  la V4, la V3 y la V2. Lo que la V6 no menciona sigue vigente en la versión más
-  reciente que lo tocó. Antes de reportar algo como «sin requisito», búscalo en
-  los cinco `spec.md`.
-- **`contracts/openapi.yaml` es completo** y está en `specs/006-gastos-V6/`.
-  Es el vigente; el de la V5 es histórico.
-- **`data-model.md` sigue siendo el de la V5**, completo: la V6 no cambia el
-  esquema.
-- **`DESIGN.md` 3.3.0**, completo, en la raíz.
+**Los documentos de la V7 siguen dos formas** (DP-70):
+
+- **`spec.md`, `research.md` y `plan.md` son de cambios** sobre los de la V6,
+  la V5, la V4, la V3 y la V2. Lo que la V7 no menciona sigue vigente en la
+  versión más reciente que lo tocó. Antes de reportar algo como «sin requisito»,
+  búscalo en los seis `spec.md`.
+- **`contracts/openapi.yaml` sigue siendo el de la V6**, completo y vigente.
+- **`data-model.md` sigue siendo el de la V5**, completo.
+- **`DESIGN.md` 3.4.1**, completo, en la raíz.
 
 | Documento | Dónde | Para qué |
 |---|---|---|
 | `specs/constitution.md` | Común | **Siempre.** Diez principios no negociables, comunes a todas las versiones (1.4.0) |
-| `tasks.md` | V6 | Qué debía hacer cada commit y su criterio de terminación (T312–T337) |
-| `spec.md` | V6, sobre la V5, la V4, la V3 y la V2 | Los requisitos que cada tarea referencia |
-| `plan.md` | V6, sobre la V5, la V4, la V3 y la V2 | Dónde va cada cambio, dependencias, rutas y la verificación contra la constitución |
-| `data-model.md` | **V5, completo** | La base de datos. La V6 no la cambia |
-| `contracts/openapi.yaml` | **V6, completo** | El contrato de cada endpoint, con el desglose, la fecha más antigua y las dos exportaciones |
-| `DESIGN.md` | Raíz | **Versión 3.3.0, completo.** Tokens (y colores de grupo, §3.3), componentes (§8, con el filtro de periodo, el tablón y exportar en §8.25 a §8.27), pantallas (§9), accesibilidad (§10), textos exactos (§11, los de la V6 en §11.4), iconos (§12) y responsive (§13) |
-| `decisiones-previas.md` | V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `tasks.md` | V7 | Qué debía hacer cada commit y su criterio de terminación (T338–T366) |
+| `spec.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Los requisitos que cada tarea referencia |
+| `plan.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Dónde va cada cambio, los ficheros de despliegue, el ensayo local, quién hace qué y la verificación contra la constitución |
+| `data-model.md` | **V5, completo** | La base de datos. La V6 y la V7 no la cambian |
+| `contracts/openapi.yaml` | **V6, completo** | El contrato de cada endpoint. La V7 no lo cambia |
+| `DESIGN.md` | Raíz | **Versión 3.4.1, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
+| `README.md` | Raíz | Su apartado 8 es el procedimiento de publicación (T350): lo sigue la responsable sin el constructor delante |
+| `decisiones-previas.md` | V7 (DP-132 a DP-142), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
-| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48) y V6 (D-49 a D-55) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
-| `maquetas/`, `logotipo/` | V4 | **Referencia, no vinculante.** No hay maquetas de la V5 ni de la V6 |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-67) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+| `maquetas/`, `logotipo/` | V7 y V4 | **Referencia, no vinculante.** No hay maquetas de la V5 ni de la V6 |
 
-**Ese penúltimo importa.** Las 55 decisiones de `research.md` llevan su
+**Ese penúltimo importa.** Las 67 decisiones de `research.md` llevan su
 alternativa descartada y su motivo. Señalar que «sería mejor usar X» cuando X
 está documentado como descartado es ruido. Si tienes un argumento **nuevo**,
 dilo explícitamente como tal.
 
-**Decisiones de la V6 que parecen errores y no lo son:**
+**Decisiones de la V7 que parecen errores y no lo son:**
 
-- **`write-excel-file` 4.1.4** es una dependencia aprobada, con versión exacta
-  (D-49, `plan.md` §1). Cualquier otra dependencia nueva sí es un hallazgo,
-  también un lector de Excel para las pruebas: se leen con `node:zlib`.
-- **`celdaPorcentaje` convierte un porcentaje a número**, solo para escribir
-  la celda de un Excel (D-50). Un porcentaje no es un importe: no es un hallazgo.
-- **`celdaImporte` convierte un importe a número** para escribir la celda de
-  un Excel. Es la excepción del Principio III (1.4.0) y no es un hallazgo. **Sí
-  lo es** cualquier otra conversión de un importe en la API, o que el número
-  convertido se use para algo más que escribir la celda.
-- **El porcentaje del Excel va con formato `0.00" %"`** sobre el valor de la API
-  (`38.20`), sin dividir entre cien (D-50).
-- **Las fechas del Excel son números de serie** calculados con enteros, no
-  celdas de tipo `Date` (D-50).
-- **La API admite periodos más largos que el filtro** (62 días, 24 meses y 8
-  trimestres frente a los 31, 12 y 8 de RN-031). Los límites de RN-031 los
-  aplica el cliente (revisión de D-46).
-- **El tablón lleva su estado en la dirección**, la única excepción a que
-  «Análisis» no use la dirección (D-52, `DESIGN.md` §10.5).
-- **El migrador se construye a partir de `builder`** y ejecuta la siembra con
-  `ts-node`: no se compila aparte (D-53). La imagen de la API sigue sin la CLI
-  de Prisma.
-- **Las cadenas de Neon no van en el `.env`** (D-54): se pasan en la terminal.
+- **La imagen `caddy`** es una dependencia aprobada (D-56), con etiqueta
+  exacta `2.11.x-alpine` fijada en T347. Lo es solo esa: `caddy:2`,
+  `latest` o cualquier otra dependencia nueva sí son hallazgos.
+- **Docker Compose en un VPS, sin Kubernetes** (DP-134), y **las imágenes se
+  construyen en el propio VPS** desde una etiqueta de Git, sin CI ni registro
+  (D-59).
+- **CORS sigue configurado** aunque web y API compartan origen (D-60).
+- **`TRUST_PROXY=2` en producción** y `1` en la composición completa local
+  (D-65): en producción hay Caddy y nginx.
+- **La comprobación de salud de Docker usa `/api/health`**, que no consulta la
+  base, y no `/ready` (D-67): así Neon puede suspenderse.
+- **Un temporizador de `systemd` reinicia los contenedores «unhealthy»**, y no
+  `autoheal` ni la política de reinicio de Docker, que no actúa sobre ese
+  estado (D-58).
+- **HSTS sin `includeSubDomains` ni `preload`** (D-56).
+- **Sin service worker** (D-66): la instalación no lo necesita.
+- **La detección del dispositivo usa el agente de usuario** y
+  `maxTouchPoints` (el iPad se presenta como un Mac), no la anchura (D-66).
+- **En Android el botón de instalar sale siempre**: si Chrome aún no deja
+  lanzar la instalación, abre los pasos (RF-234, spec 7.0.2).
+- **En el iPhone el botón sigue saliendo en Safari después de instalar**, y la
+  aplicación instalada tiene su sesión aparte (RF-233, RF-236). Son
+  limitaciones aceptadas.
+- **La hoja de los pasos de instalación tiene su alto natural** (§8.29), no
+  empieza a 112 px como las demás.
+- **El pie de la vista móvil no dice «Proyecto académico»** (RF-237, 7.0.1).
+
+**Decisiones de la V6 que siguen vigentes:** `write-excel-file` 4.1.4 exacto
+(D-49); `celdaImporte` y `celdaPorcentaje` son las únicas conversiones a
+número en la API, solo al escribir una celda de Excel (D-50, constitución
+1.4.0); fechas del Excel como número de serie con enteros (D-50); los límites
+de RN-031 los aplica el cliente (revisión de D-46); el tablón lleva su estado en
+la dirección (D-52); el migrador sale de `builder` (D-53); las cadenas de Neon
+no van en el `.env` (D-54).
 
 **Decisiones de la V5 que siguen vigentes:** `echarts` 6.1.0, `ngx-echarts`
 21.0.0 y `@nestjs/schedule` 12.0.4 con versión exacta; `Grafico` convierte
 importes a número solo para la geometría (D-44); las ventanas de «Análisis» las
 calcula el cliente con el día del dispositivo (RN-026); el proceso programado
-corre dentro de la API, en cada instancia, también al arrancar (D-45), y
+corre dentro de la API, también en producción (D-45, D-67), y
 `PROCESO_PROGRAMADO_ACTIVO` lo apaga en las pruebas (D-48); los recurrentes
 terminados y eliminados no se borran (DP-107); los colores de grupo, solo en
-«Análisis por grupo» (no en el tablón), con la limitación de daltonismo anotada
-en `DESIGN.md` §3.3; el ranking solo en escritorio (RF-134).
+«Análisis por grupo»; el ranking solo en escritorio (RF-134).
 
 **Decisiones de la V4 que siguen vigentes:** `@spartan-ng/brain` sin su capa de
 estilos (D-40); pulsar en el velo no cierra una ventana, aunque la hoja de
@@ -134,12 +147,11 @@ filtros sí (RF-195, `DESIGN.md` §8.19); simulaciones de `ResizeObserver`,
 `scrollIntoView` y `matchMedia` en las pruebas (D-40, D-43); el guardián de
 descarte deja pasar la navegación a la autenticación (D-42, RF-028).
 
-**Decisiones de la V3 que siguen vigentes:** CORS configurado aunque el proxy lo
-haga innecesario (revisión de D-10); `TRUST_PROXY=1` solo en la composición
-completa; la imagen de la API no migra ni siembra (EM-024); el segundo selector
-de madre aparece al elegir grupo (DP-66); «Categoría» en los títulos genéricos
-(RF-182); la nomenclatura Grupo / Categoría / Subcategoría no llega al código
-(D-36); el origen de la edición viaja en el estado de la navegación (D-35).
+**Decisiones de la V3 que siguen vigentes:** la imagen de la API no migra ni
+siembra (EM-024); el segundo selector de madre aparece al elegir grupo (DP-66);
+«Categoría» en los títulos genéricos (RF-182); la nomenclatura Grupo /
+Categoría / Subcategoría no llega al código (D-36); el origen de la edición
+viaja en el estado de la navegación (D-35).
 
 **Decisiones de la V2 que parecen errores y no lo son, y siguen vigentes:**
 
@@ -152,30 +164,31 @@ de madre aparece al elegir grupo (DP-66); «Categoría» en los títulos genéri
 - `cod_publico` es **UUID v4, no v7** (D-21): el v7 revela el momento de
   creación.
 - Las migraciones 13 y 16 **fallan si hay movimientos** (D-27). Es deliberado.
-  Las de la V5, en cambio, se aplican sin reset. La V6 no tiene migraciones.
+  La V6 y la V7 no tienen migraciones.
 
 ---
 
 ## Cuándo revisar
 
-**En los seis cierres de fase de la V6** (fases 34 a 39), y además de inmediato
-en estas cuatro tareas, porque concentran el riesgo de la versión:
+**En los seis cierres de fase de la V7** (fases 40 a 45), y además de inmediato
+en estas tres tareas, porque concentran el riesgo de la versión:
 
 | Tarea | Por qué es punto de control |
 |---|---|
-| **T313** | El escritor de celdas: la única excepción al Principio III y las fechas sin `Date`. Un error da ficheros con importes o días equivocados sin que la aplicación lo muestre |
-| **T316** | El desglose: tiene que cuadrar al céntimo con «Análisis por grupo» en tres niveles, con lo directo y con categorías propias |
-| **T320** | Las ventanas con periodo elegido: de ellas salen todas las fechas de «Análisis» y los límites de RN-031 |
-| **T329** | El migrador y su procedimiento, que la V7 usará para publicar y que preparan las bases de Neon |
+| **T340** | La detección de la instalación decide qué ve cada dispositivo. Un error muestra el botón en un ordenador, lo esconde en un teléfono o confunde un iPad con un Mac |
+| **T349** | El ensayo local de la composición de producción: puertos, cabeceras, HSTS, proxy de confianza y recuperación automática, antes de que haya nada público |
+| **T350** | El procedimiento que la responsable seguirá sola, con acceso de administración a un servidor expuesto |
 
-**T330 y T331 no se revisan:** preparan las bases de Neon, a las que no tienes
-acceso. Las comprueba la responsable con la constancia anotada. En el cierre de
-la fase 38 sí revisas que la constancia exista, que no contenga cadenas de
-conexión y que el `.env` no aparezca en el rango.
+**Las tareas [R] no se revisan en sí:** se ejecutan en el servidor, en
+DonDominio, en Neon y en teléfonos, a los que no tienes acceso. Las comprueba la
+responsable. **En el cierre de las fases 44 y 45 sí revisas sus constancias:**
+que existan, que digan qué se comprobó y cómo, y que **no contengan** cadenas de
+conexión, claves, contraseñas, la IP del servidor, el correo de la responsable
+ni datos de la persona observada en CE-001.
 
-**Al cerrar cada fase de frontend (36 y 37) y en T334**, además de tu lista,
-pasa la auditoría de **web-design-guidelines** sobre la aplicación real (DP-92):
-descarga las reglas vigentes de
+**Al cerrar la fase 41 y en T362**, además de tu lista, pasa la auditoría de
+**web-design-guidelines** sobre la aplicación real (DP-92): descarga las reglas
+vigentes de
 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`
 y aplícalas a lo que la fase ha tocado. Descarta las reglas que `DESIGN.md`
 §10.5 no adopta. Lo que encuentres va a tu informe con la gravedad que
@@ -185,9 +198,16 @@ corresponda.
 teclado y con movimiento reducido, se hacen con **playwright-cli** (DP-92),
 contra la aplicación en modo desarrollo que deja en marcha el constructor y con
 la sesión de revisión guardada. Cómo usarlo está en el apartado «Navegador y
-capturas» de `flujo-desarrollo/proyecto/entorno.md`. No guardes ni borres datos
-desde el navegador. Si la aplicación no responde, anótalo en «Lo que no he
-podido comprobar»: no es un hallazgo.
+capturas» de `flujo-desarrollo/proyecto/entorno.md`. La portada, los pasos y
+el pie son pantallas sin sesión. **El botón de instalar depende del
+dispositivo:** compruébalo emulando un teléfono Android, un iPhone y un iPad
+(agente de usuario y pantalla táctil), y un ordenador con la ventana estrecha.
+No guardes ni borres datos desde el navegador. Si la aplicación no responde,
+anótalo en «Lo que no he podido comprobar»: no es un hallazgo.
+
+**No accedas a `https://puntoclaro.es` para comprobar nada** salvo que la tarea
+lo pida y la responsable lo haya autorizado: es producción, con datos reales.
+Nunca crees una cuenta allí.
 
 Una sesión por revisión, con contexto limpio. No encadenes la revisión de dos
 fases en la misma sesión.
@@ -220,6 +240,8 @@ aparentemente. Son los principios de la constitución.
 - [ ] **V6:** el desglose, la fecha más antigua y las dos exportaciones solo
       contienen datos de la persona del token; una categoría ajena en los
       filtros de la exportación no devuelve nada
+- [ ] **V7:** no hay rutas nuevas. CE-004 se comprueba también contra la
+      aplicación publicada (T358)
 - [ ] Toda consulta que toque categorías propias, la vista incluida, filtra por
       la dueña. Una categoría ajena se trata como inexistente en cualquier papel:
       categoría de un movimiento, madre, filtro o destino de recategorización
@@ -267,8 +289,16 @@ vigilan.
 - [ ] **V6:** ninguna cadena de conexión de Neon en el repositorio, en el
       `README.md`, en el `Dockerfile`, en las composiciones ni en las
       constancias de `tasks.md` (D-54). No abras el `.env`: no es tuyo
+- [ ] **V7:** `.env.produccion` está en `.gitignore` y no aparece en el
+      historial; `.env.produccion.example` solo tiene valores ficticios; el
+      `README.md`, `docker-compose.produccion.yml`, el `Caddyfile`, los
+      scripts y las constancias no contienen cadenas de conexión, claves,
+      contraseñas, la IP del servidor ni el correo de la responsable (D-63)
+- [ ] **V7:** Caddy no recibe el `.env.produccion` entero, solo `DOMINIO` y
+      `CORREO_ACME`; solo `api` y `migrador` lo declaran como `env_file`
 
-**Cómo verificarlo:** `git log --all --full-history -- .env` debe salir vacío.
+**Cómo verificarlo:** `git log --all --full-history -- .env .env.produccion` debe
+salir vacío.
 
 ### Errores sin filtración — Principio IV
 
@@ -280,6 +310,8 @@ vigilan.
       un `codPublico` mal formado responde igual que uno desconocido
 - [ ] La violación de una restricción de la base sale como `ERROR_INTERNO`, sin
       el nombre de la restricción
+- [ ] **V7:** ninguna respuesta lleva `X-Powered-By`, la versión de nginx ni la
+      cabecera `Server` de Caddy (D-64, CE-024)
 
 ### Contrato compartido — Principio V
 
@@ -288,7 +320,7 @@ vigilan.
 - [ ] `id_movimiento`, `id_recurrente` y `generado_hasta` no aparecen en ningún
       tipo compartido ni en ninguna respuesta
 - [ ] Los tipos de `packages/shared` coinciden con el `contracts/openapi.yaml` de
-      la **V6**, no con los de la V5 o la V2
+      la **V6**, que la V7 no cambia, no con los de la V5 o la V2
 
 ### Mobile-first — Principio VI
 
@@ -300,28 +332,32 @@ vigilan.
 - [ ] Los gráficos se usan con cursor, con dedo y con teclado (DP-102), y el
       tablón se despliega con los tres
 - [ ] Ninguna acción depende de un gesto: nada se cierra solo deslizando
+- [ ] **V7:** el botón de instalar lo decide el dispositivo, no la anchura: en
+      un ordenador con la ventana estrecha no sale (RF-234)
 
 ### Migraciones versionadas — Principio VII
 
 - [ ] Todo cambio de esquema está en una migración del repositorio
 - [ ] No hay señales de cambios aplicados a mano
 - [ ] Las migraciones aplicadas no se han editado después
-- [ ] **La V6 no tiene migraciones.** Siguen siendo 23. Cualquier migración
+- [ ] **La V7 no tiene migraciones.** Siguen siendo 23. Cualquier migración
       nueva, o un cambio en `schema.prisma`, es un hallazgo bloqueante
-- [ ] Los documentos de la V2 y la V5 que la V6 sustituye (el contrato de la V5,
-      el `data-model.md` y el contrato de la V2) no se han tocado: son
-      histórico. El `data-model.md` de la V5 sigue vigente y tampoco cambia
+- [ ] Los contratos de la V5 y la V2 y el `data-model.md` de la V2 no se han
+      tocado: son histórico. El contrato de la V6 y el `data-model.md` de la V5
+      siguen vigentes y tampoco cambian
 
 ### Conservación de los datos — Principio X
 
 - [ ] Ninguna migración destruye, reasigna ni altera datos de personas
       usuarias sin una decisión documentada
-- [ ] El procedimiento de despliegue del `README.md` incluye la copia previa
-      antes de migrar una base con datos reales y cómo restaurarla (T329)
+- [ ] El procedimiento de publicación del `README.md` incluye la copia previa
+      (rama de Neon y volcado) antes de migrar una base con datos reales y cómo
+      restaurarla (T350, D-61); la restauración de prueba se hace en el
+      PostgreSQL local, nunca en Neon (T356)
 - [ ] El migrador nunca ejecuta `migrate reset`; el `README.md` no lo propone
       para un entorno desplegado
-- [ ] **T330 y T331** dejan constancia de la confirmación expresa de la
-      responsable antes de cada vaciado
+- [ ] Ninguna orden del `README.md` ni de una tarea propone `migrate reset`
+      contra Neon: producción tiene datos reales desde T357
 
 ### La especificación precede al código — Principio VIII
 
@@ -332,8 +368,9 @@ vigilan.
       `DESIGN.md`, `REVIEW.md`, `flujo-desarrollo/` y las skills solo puede
       mostrar evidencias anotadas debajo de su tarea en `tasks.md` o el
       documento que una tarea nombra como su fichero, en lo que pide su
-      criterio (el `README.md` en T328 y T329; `plan.md` en T336; el
-      inventario en T337). Cualquier
+      criterio (el `README.md` en T350, T351 a T355 para corregir un paso que
+      no funcionó tal cual, y T365; `plan.md` en T363; el inventario en
+      T364). Cualquier
       otro cambio es un hallazgo `Corregir antes de la siguiente fase`, aunque
       el texto nuevo sea correcto: los documentos los cambia la persona
       responsable
@@ -347,7 +384,10 @@ vigilan.
       revisión. Vale también al revés: un criterio de la API que pide dos
       ejecuciones simultáneas no se acredita con dos ejecuciones seguidas. En la
       V6, una constancia de «descarga real abierta en una hoja de cálculo»
-      (T333) no se acredita leyendo el fichero con la utilidad de prueba
+      (T333) no se acredita leyendo el fichero con la utilidad de prueba. En la
+      V7, «en un teléfono físico» (T357, T359) no se acredita con la emulación
+      del navegador, ni «desde fuera» (T353, T354) con una orden lanzada en el
+      propio servidor
 - [ ] **Una comprobación sobre la composición completa se hizo con imágenes
       reconstruidas** (`--build`) después del último commit que toca código.
       Si la constancia no lo dice, pregúntalo en el informe: sin `--build`,
@@ -366,7 +406,7 @@ No necesitas ninguna herramienta adicional: `psql` con la cadena de conexión
 directa basta. **Desde la V2 la base de desarrollo es la local** de
 `docker-compose`.
 
-**La V6 no añade migraciones**: deben seguir siendo **23**. Las consultas de
+**La V6 y la V7 no añaden migraciones**: deben seguir siendo **23**. Las consultas de
 debajo comprueban lo heredado de la V2 y, al final, lo de la V5. Lo primero,
 cuántas hay:
 
@@ -535,100 +575,108 @@ creó, puedes repetirlo; si no, anótalo en «Lo que no he podido comprobar».
 ## Qué revisar en cada fase
 
 Las listas de las fases 0 a 7 de la V1, de las fases 8 a 14 de la V2, de las
-fases 15 a 19 de la V3, de las fases 20 a 26 de la V4 y de las fases 27 a 33 de
-la V5 están en el historial de este fichero. Lo que de ellas sigue valiendo para
-todo el código está en las comprobaciones que no se negocian.
+fases 15 a 19 de la V3, de las fases 20 a 26 de la V4, de las fases 27 a 33 de
+la V5 y de las fases 34 a 39 de la V6 están en el historial de este fichero. Lo
+que de ellas sigue valiendo para todo el código está en las comprobaciones que
+no se negocian.
 
-**En todas las fases de la V6:**
+**En todas las fases de la V7:**
 
-- Ninguna dependencia fuera de `write-excel-file` 4.1.4, con **versión
-  exacta**.
-- Los tipos de `packages/shared` coinciden con el contrato de la V6.
-- Lo tocado en la web usa los tokens de `DESIGN.md` 3.3.0, sin valores
+- Ninguna dependencia nueva salvo la imagen `caddy` con etiqueta exacta;
+  ningún paquete de npm.
+- Lo tocado en la web usa los tokens de `DESIGN.md` 3.4.1, sin valores
   arbitrarios ni tokens heredados.
-- Textos que coinciden con `DESIGN.md` §11, o con los de versiones anteriores
-  si §11 no los recoge.
+- Textos que coinciden con `DESIGN.md` §11.5, o con los de versiones
+  anteriores si §11 no los recoge.
 - Ninguna prueba borrada sin sustituto; el número de pruebas de la API y de la
   web no baja.
-- Ninguna migración ni cambio en `schema.prisma`.
+- Ninguna migración ni cambio en `schema.prisma` ni en el contrato.
+- Ningún secreto, IP ni correo en el rango (`git diff` y constancias).
 
-### Fase 34 · Base (T312–T315)
+### Fase 40 · Base (T338–T342)
 
-- Tipos de `packages/shared` contra el contrato, campo a campo, con importes y
-  porcentajes como cadena
-- `write-excel-file` 4.1.4 exacto, solo en `apps/api`
-- **T313:** `celdaImporte` es la única conversión de un importe en la API; el
-  número de serie de las fechas se calcula con enteros, sin `Date`; los casos
-  esperados de las fechas están escritos a mano; la utilidad `leer-xlsx.ts` no
-  usa ninguna biblioteca
-- `formatearImporte` única, sin `number`; el resumen y el análisis dan lo mismo
-  que antes
-- La fecha más antigua, antes de `:codPublico` en el controlador
+- **T338:** `X-Powered-By` desactivado y probado en respuestas de éxito y de
+  error; `server_tokens off`
+- **T339:** iconos copiados sin modificar; el manifiesto con todos los campos
+  de D-66, `related_applications` incluido; servido como
+  `application/manifest+json` y sin caché larga; la prueba lee el fichero real
+- **T340:** función pura, sin `window` ni `navigator` dentro; una prueba por
+  fila de D-66 y los casos de su criterio (iPad como Mac, Mac sin táctil,
+  Windows táctil, Chrome en iPhone, tableta Android); la anchura no interviene
+- **T341:** el servicio se crea al arrancar la aplicación, no al entrar en la
+  portada; `preventDefault` sobre `beforeinstallprompt`;
+  `getInstalledRelatedApps` solo si existe; sin `navigator.install()` ni
+  service worker
+- **T342:** iconos de Phosphor regular copiados, no una biblioteca; `Ventana`
+  con alto natural sin cambiar las ventanas existentes, con `inert` y foco
+  comprobados fuera de la pantalla principal
 
-### Fase 35 · API de desglose y exportación (T316–T319)
+### Fase 41 · Pantallas públicas (T343–T346)
 
-- SQL parametrizado, sin concatenar nada del cliente
-- **T316:** `GROUPING SETS` sobre los niveles de `v_categoria_plana`, nunca por
-  `cod_categoria` solo; lo directo con `FILTER`; orden y porcentajes en SQL; el
-  servicio no suma; **CE-016** compara cadenas o `Decimal`, no `number`
-- La exportación de la lista **reutiliza** los fragmentos de filtro, búsqueda y
-  orden de la lista, y la prueba lo demuestra con los mismos movimientos en el
-  mismo orden; las pruebas de la lista no cambian
-- Cabeceras de las descargas (`Content-Disposition`, `Cache-Control: private,
-  no-store`) y `204` sin filas
-- **CE-017** con los ficheros leídos de verdad, no con los datos antes de
-  escribirlos
-- `aislamiento.spec.ts` cubre las cuatro rutas nuevas
-
-### Fase 36 · Periodo y teclado en la web (T320–T323)
-
-- **T320:** sin `toISOString()` ni UTC; los límites de RN-031 con sus bordes
-  (12 meses justos y 13, 31 días justos y 32); los textos de §11.4 en el mismo
-  año y en años distintos; parámetros del tablón no válidos sustituidos sin
-  error
-- Los gráficos cambian solo al aplicar; cerrar descarta; nada del periodo se
-  guarda fuera de la dirección del tablón
-- El almacén descarta respuestas viejas y vuelve al periodo por defecto al
-  entrar sin el tablón
-- Los chips de los formularios mantienen su aspecto y sus `data-testid`; una
-  sola parada del tabulador por grupo
-- Comprobado en navegador real a 360, 1024 y 1280 px, con teclado
+- Pie: `<footer>` sin divisor ni fondo; texto corto en móvil (sin «Proyecto
+  académico») y largo en escritorio; enlaces con `target="_blank"`,
+  `rel="noopener noreferrer"`, `aria-label` de §11.5 y áreas de 44 × 44 px; no
+  aparece con la sesión iniciada
+- Portada: 40 px entre cabecera e ilustración en móvil; el botón a 24 px de
+  «Iniciar sesión»; sin hueco cuando no se muestra; el resto de la portada no
+  cambia
+- Rutas: `app.routes.spec.ts` demuestra que todas las direcciones existentes
+  llegan donde llegaban; `/instalar` es hija de la portada
+- Pasos: variante de Apple y de Android con los textos de §11.5; se cierran con
+  cerrar, «Entendido», Escape y Atrás, no con el velo
+- Comprobado en navegador real a 360, 1024 y 1280 px, con teclado y con los
+  dispositivos emulados de «Cuándo revisar»
 - Auditoría de web-design-guidelines
 
-### Fase 37 · Tablón y exportación en la web (T324–T327)
+### Fase 42 · Ficheros de despliegue (T347–T349)
 
-- Ruta `analisis/detalle` dentro de la ruta de diseño; abrirla directamente
-  muestra la pantalla principal con el tablón y el gráfico de debajo con el
-  mismo tipo y periodo
-- El tablón no calcula nada: importes y porcentajes de las cadenas de la API;
-  sin colores de grupo
-- Filas desplegables con `aria-expanded` y lista anidada
-- La descarga pasa por `HttpClient` y el interceptor de sesión; la URL de
-  objeto se libera
-- La ventana de exportar no muestra el filtro de fechas y no lo cambia
-- Textos de `DESIGN.md` §11.4, sin improvisar
-- Auditoría de web-design-guidelines
+- **Solo `caddy` publica puertos**; `web` y `api` no llevan `ports:`
+- Etiqueta exacta de Caddy anotada con su fecha; imágenes con `${VERSION}` sin
+  valor por defecto; `restart` y registro acotado
+- `Caddyfile`: `header -Server`, HSTS sin `includeSubDomains`, redirección de
+  `www` conservando la ruta, dominio por variable
+- La comprobación de salud va a `/api/health`, no a `/ready`; el script solo
+  reinicia contenedores del proyecto
+- **T349:** el ensayo se hizo contra el PostgreSQL local, **nunca contra Neon**;
+  la constancia cubre cada punto de su criterio, también el cuelgue simulado
+  con `docker kill --signal=STOP` y `TRUST_PROXY=2`; las imágenes se
+  construyeron después del último commit que toca código
 
-### Fase 38 · Preparación del despliegue (T328–T331)
+### Fase 43 · Procedimiento (T350)
 
-- `docker-compose.db.yml` sin puertos; solo `docker-compose.yml` publica el
-  puerto; el volumen es el mismo y la base de desarrollo conserva sus datos
-- **T329:** la etapa final de la API no cambia; el migrador termina con un
-  código distinto de 0 si algo falla; el `README.md` se puede seguir sin leer
-  el código; **CE-018** comprobado sobre una base vacía local
-- T330 y T331: la constancia existe, cita la confirmación de la responsable y
-  no contiene cadenas de conexión; el `.env` no está en el rango
+- Se puede seguir sin leer el código ni preguntar: cada paso con su orden
+  exacta y su comprobación
+- Ninguna orden con valores reales salvo el dominio; los secretos se introducen
+  en la terminal de la responsable
+- SSH: la comprobación en una segunda sesión **antes** de cerrar la primera
+- La copia de D-61 antes de migrar, con su restauración, y el aviso de que el
+  volcado tiene datos personales
+- Ningún `migrate reset`; volver atrás está escrito
+- La responsable lo ha dado por bueno (constancia)
 
-### Fase 39 · Cierre (T332–T337)
+### Fase 44 · Primera publicación (T351–T356)
 
-- Cada escenario nuevo (HU-2 15 a 18 y HU-9 1 a 5) tiene al menos una prueba
-  automatizada que pasa, con la correspondencia anotada
-- CE-005 medido **en navegador real**, y una descarga real de cada fichero
-  abierta en una hoja de cálculo
-- La composición completa se probó con imágenes reconstruidas
-- `plan.md` §8 se apoya en evidencias reales contra la constitución 1.4.0, con
+- Las constancias existen y siguen el criterio de cada tarea, **sin valores
+  secretos, IP ni correo**
+- Lo comprobado «desde fuera» se hizo desde fuera del servidor
+- Las correcciones del `README.md` hechas en estas tareas están en el rango y
+  son coherentes con lo que se ejecutó
+- Ningún `.env.produccion` ni volcado en el rango
+
+### Fase 45 · Validación y cierre (T357–T366)
+
+- **CE-001** acreditado con la medida de la persona que no conoce la
+  aplicación, en un teléfono físico; sin datos personales suyos en la
+  constancia
+- **CE-022**: el recurrente generado al día siguiente y las dos cuentas de
+  prueba dadas de baja
+- **CE-023**: en un Android y un iPhone reales, y el ordenador sin botón
+- Cada escenario de HU-10 tiene al menos una prueba automatizada que pasa, con
+  la correspondencia anotada
+- CE-005 medido **en navegador real**
+- `plan.md` §6 se apoya en evidencias reales contra la constitución 1.4.0, con
   los diez principios
-- El inventario retira los puntos de la V6 y pasa a la carpeta de la V7 con
+- El inventario retira los puntos de la V7 y pasa a la carpeta de la V8 con
   `git mv` en un commit propio
 - Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
   pendiente ni desactivada
@@ -637,28 +685,27 @@ todo el código está en las comprobaciones que no se negocian.
 
 ## Errores que vas a encontrar
 
-Por frecuencia esperada en la V6:
+Por frecuencia esperada en la V7:
 
-1. **Un importe convertido a número fuera de `celdaImporte`** en la API, o fuera
-   de la geometría de `Grafico` en la web, o un total, un «Sin categoría» o un
-   porcentaje calculado en el servicio o en el cliente
-2. **Fechas con `Date`**, `toISOString()` o la zona del servidor, en las celdas
-   del Excel o en los periodos de «Análisis»
-3. **Una exportación con filtros distintos de la lista**: consulta copiada en
-   lugar de reutilizada, búsqueda sin acentos o categoría sin sus
-   descendientes
-4. **Agrupar el desglose por `cod_categoria`** en lugar de por los niveles de la
-   vista, u olvidar filtrar las categorías propias por la persona
-5. **Una descripción escrita como fórmula** en el Excel
-6. **Una cadena de conexión de Neon** en un fichero del repositorio o en una
-   constancia
-7. **Funcionalidad que nadie pidió**: fechas sueltas en mensual, comparar
-   periodos, recordar el periodo, exportar a CSV o el balance, cambiar el tipo
-   dentro del tablón. Compruébalo contra los cinco `spec.md`
-8. **Una migración**, o un `migrate reset` fuera de T330 y T331
-9. **Una dependencia nueva o una versión sin fijar**, también solo para pruebas
-10. **Textos improvisados** que no coinciden con `DESIGN.md` §11
-11. **Mezcla de inglés y castellano** en los nombres. El dominio va en
+1. **Un secreto, la IP del servidor o el correo de la responsable** en un
+   fichero, en el `README.md` o en una constancia
+2. **Un puerto publicado** en `web` o en `api`, que Docker abre a internet
+   aunque `ufw` lo cierre
+3. **El botón de instalar decidido por la anchura**, con `esEscritorio` o una
+   media query, o un iPad tratado como ordenador
+4. **Un service worker** «para poder instalar», o `navigator.install()`
+5. **La comprobación de salud contra `/api/health/ready`**, que mantiene Neon
+   despierto
+6. **Ensayar contra Neon** en lugar del PostgreSQL local
+7. **`caddy:2`, `latest` u otra etiqueta móvil**, o una dependencia nueva
+8. **El pie con la sesión iniciada**, o «Proyecto académico» en el de móvil
+9. **Una ruta existente que deja de funcionar** al convertir la portada en ruta
+   de diseño
+10. **Funcionalidad que nadie pidió**: botón de instalar dentro de la aplicación,
+    funcionamiento sin conexión, avisos de caída, publicación automática.
+    Compruébalo contra los seis `spec.md`
+11. **Textos improvisados** que no coinciden con `DESIGN.md` §11.5
+12. **Mezcla de inglés y castellano** en los nombres. El dominio va en
     castellano; los sufijos de patrón del framework, en inglés
 
 ---
