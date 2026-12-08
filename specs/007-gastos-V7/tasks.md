@@ -142,6 +142,8 @@ valores (D-54, D-63).
   `README.md` · Req: CE-020, CE-021 (DP-139, D-59, D-61, D-62, D-63; `plan.md` §3.3) · Dep: T349
   ✓ Apartado «8. Publicar en producción (V7)» con los nueve puntos de `plan.md` §3.3; cada paso dice qué hace, la orden exacta y cómo se comprueba; ninguna orden lleva valores reales (dominio sí; cadenas, claves, contraseñas e IP, nunca); separa lo que se hace una vez de lo que se hace en cada versión; incluye volver atrás, la copia y su restauración (D-61) con el aviso de que el volcado tiene datos personales, y el apartado «Qué hacer si»; el resto del `README.md` dice que la V7 está en construcción y que la aplicación se publica en `https://puntoclaro.es`; **la responsable lo lee y lo da por bueno antes de T351**
 
+  Constancia (2026-12-08): la responsable ha leído el apartado «8. Publicar en producción (V7)» del `README.md` entero y lo ha dado por bueno.
+
 ---
 
 ## Fase 44 · Primera publicación
