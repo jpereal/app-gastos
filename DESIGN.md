@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.4.0
+version: 3.4.1
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,10 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.4.1** (2026-12-08, `research.md` de la V7, D-66): la ventana de
+> pasos de instalación tiene también los de Android, que se abren cuando el
+> navegador aún no deja lanzar la instalación (§8.29, §9.5, §11.5, §12.2).
 >
 > **Versión 3.4.0 (V7).** Recoge el diseño de la V7
 > (`specs/007-gastos-V7/spec.md` y `decisiones-previas.md`, DP-132 a DP-142):
@@ -1334,9 +1338,11 @@ cuenta (RF-237, DP-142). **Nunca** en las pantallas con la sesión iniciada.
 
 ### 8.29 Pasos de instalación
 
-Ventana que explica cómo añadir la aplicación a la pantalla de inicio en el
-iPhone y el iPad, donde la página no puede lanzar la instalación (RF-235). Se
-abre con el botón «Instalar la aplicación» de la portada (§9.5).
+Ventana que explica cómo añadir la aplicación a la pantalla de inicio cuando la
+página no puede lanzar la instalación: siempre en el iPhone y el iPad (RF-235),
+y en Android mientras el navegador aún no lo permite (RF-234). Se abre con el
+botón «Instalar la aplicación» de la portada (§9.5). Tiene dos juegos de pasos,
+**de Apple** y **de Android**, con la misma forma; muestra el del dispositivo.
 
 - **Tiene su propia dirección,** hija de la portada, para que el botón Atrás la
   cierre y vuelva a la portada, como las demás ventanas (RF-194). La dirección
@@ -1352,8 +1358,9 @@ abre con el botón «Instalar la aplicación» de la portada (§9.5).
   28 px en `melocoton`, con la cifra en `label-md` peso 700 y `tinta`, y a la
   derecha el texto en `body-md` y `tinta`, con 12 px entre ambos. Los textos
   exactos, en §11.5.
-- **Iconos dentro del texto:** el botón al que se refiere cada paso (Compartir,
-  Más y Añadir a pantalla de inicio, §12.2) se dibuja a 15 px dentro de una
+- **Iconos dentro del texto:** el botón al que se refiere cada paso (en Apple,
+  Compartir, Más y Añadir a pantalla de inicio; en Android, el menú del
+  navegador, §12.2) se dibuja a 15 px dentro de una
   caja de 22 × 22 px con borde 1 px `divisor` y radio 6 px, alineada con la
   línea de texto. Es ilustrativo: `aria-hidden="true"`, porque el texto ya
   nombra el botón.
@@ -1472,8 +1479,8 @@ Mismos textos y botones que ahora (DP-90).
     él (12 px más que entre los otros dos botones), de 44 px de alto.
   - **Escritorio** (una tableta en horizontal): en la fila de botones, a 24 px
     de «Iniciar sesión».
-  - Lanza la instalación del navegador o, en el iPhone y el iPad, abre los
-    pasos de instalación (§8.29).
+  - En Android lanza la instalación del navegador si ya la permite; si no, y
+    siempre en el iPhone y el iPad, abre los pasos de instalación (§8.29).
 - **Pie de página** (§8.28) al final, en las dos vistas.
 - **Espacio (AJ-01):**
   - **Escritorio:** el contenido llega hasta 1440 px (§5.3) y se centra a partir
@@ -1859,9 +1866,12 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 |---|---|
 | Título de la ventana | Instalar Punto Claro |
 | Entrada | Añádela a tu pantalla de inicio para abrirla como una aplicación más. |
-| Paso 1 | Pulsa {icono} Compartir. Si no lo ves, está en el menú {icono}. |
-| Paso 2 | Elige {icono} «Añadir a pantalla de inicio». |
-| Paso 3 | Pulsa «Añadir». |
+| Paso 1, Apple | Pulsa {icono} Compartir. Si no lo ves, está en el menú {icono}. |
+| Paso 2, Apple | Elige {icono} «Añadir a pantalla de inicio». |
+| Paso 3, Apple | Pulsa «Añadir». |
+| Paso 1, Android | Abre el menú {icono} del navegador. |
+| Paso 2, Android | Elige «Instalar aplicación» o «Añadir a pantalla de inicio». |
+| Paso 3, Android | Pulsa «Instalar». |
 | Botón del pie | Entendido |
 
 *Pie de página (§8.28):*
@@ -1949,7 +1959,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Filtros; filtro de periodo (V6) | `sliders-horizontal` |
 | Editar | `pencil-simple` |
 | Eliminar | `trash` |
-| Más acciones | `dots-three-vertical` |
+| Más acciones; menú del navegador, en los pasos de instalación de Android (V7) | `dots-three-vertical` |
 | Desplegar, abrir selector | `caret-down` |
 | Ir a; fila plegada del tablón (V6) | `caret-right` |
 | Exportar, descargar (V6) | `download-simple` |
@@ -1966,9 +1976,9 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
 | Instalar la aplicación (V7) | `device-mobile` |
-| Compartir, en los pasos de instalación (V7) | `export` |
-| Más, en los pasos de instalación (V7) | `dots-three` |
-| Añadir a pantalla de inicio, en los pasos de instalación (V7) | `plus-square` |
+| Compartir, en los pasos de instalación de Apple (V7) | `export` |
+| Más, en los pasos de instalación de Apple (V7) | `dots-three` |
+| Añadir a pantalla de inicio, en los pasos de instalación de Apple (V7) | `plus-square` |
 | LinkedIn, en el pie (V7) | `linkedin-logo` |
 | GitHub, en el pie (V7) | `github-logo` |
 

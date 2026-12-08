@@ -184,6 +184,13 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       la instalación en el móvil.
     - En los navegadores que permiten lanzar la instalación desde la página
       (Chrome y Edge en Android), el botón la lanza.
+    - **En Android, el botón se muestra siempre** (2026-12-08, `research.md`
+      D-66): Chrome solo deja lanzar la instalación tras un toque y 30 segundos
+      en la página, así que, mientras no lo permite, el botón abre los pasos de
+      Android desde el menú del navegador.
+    - **Limitaciones de iOS aceptadas** (2026-12-08): la página no puede saber
+      si la aplicación ya está instalada, así que en Safari el botón sigue
+      saliendo; y la aplicación instalada guarda su sesión aparte de Safari.
     - **En iOS y iPadOS no se puede lanzar:** el botón lleva a una vista con los pasos,
       «Compartir» y después «Añadir a pantalla de inicio» (CA-V7-04).
     - **No se muestra si la aplicación ya está instalada**, si se está usando

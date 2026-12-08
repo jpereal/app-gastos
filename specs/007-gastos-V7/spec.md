@@ -1,7 +1,7 @@
 # Especificación funcional — App de Control de Gastos, V7
 
 **Feature:** `007-gastos-v7`
-**Versión:** 7.0.1
+**Versión:** 7.0.2
 **Fecha:** 2026-12-08
 **Estado:** aprobado por la responsable del proyecto el 2026-12-08
 **Base:** `specs/006-gastos-V6/spec.md` v6.0.1, que se apoya en
@@ -9,6 +9,13 @@
 v4.1.2, este en `specs/003-gastos-V3/spec.md` v3.1.0 y este, en
 `specs/002-gastos-V2/spec.md` v2.0.0
 **Origen:** `decisiones-previas.md` de esta carpeta (DP-132 a DP-142)
+
+> **Cambios en 7.0.2** (2026-12-08, al redactar `research.md`, D-66): en
+> Android, el botón de instalar se muestra siempre y, si el navegador aún no
+> deja lanzar la instalación desde la página, lleva a los pasos (RF-234). Se
+> reconocen dos limitaciones de iOS: la página no puede saber si la aplicación
+> ya está instalada, y la aplicación instalada guarda su sesión aparte (RF-233,
+> RF-236). CA-V7-12 queda resuelta: sin service worker.
 
 > **Cambios en 7.0.1** (2026-12-08, al redactar `DESIGN.md` 3.4.0): RF-237
 > precisa que, en la vista móvil, el pie de página dice solo la autoría y el
@@ -100,10 +107,10 @@ añade el apartado **4.17 · Publicación**.
 
 | ID | Requisito | Origen |
 |---|---|---|
-| **RF-233** | La aplicación DEBE poder instalarse desde el navegador en teléfonos y tabletas como una aplicación independiente: abrirse desde la pantalla de inicio, sin la barra del navegador, con el nombre **Punto Claro** y su icono. Instalada, DEBE comportarse igual que en el navegador: mismas pantallas, mismas funciones y misma sesión. Los navegadores de ordenador que ofrecen instalarla desde sus propios menús PUEDEN hacerlo; la aplicación no lo impide ni lo promueve. | Nuevo · DP-140 |
-| **RF-234** | En un **teléfono o una tableta**, la página de presentación DEBE ofrecer un botón para **instalar la aplicación** cuando el navegador permite lanzar la instalación desde la página y la aplicación no está instalada. Al pulsarlo, DEBE ofrecerse la instalación del propio navegador. Si la persona la rechaza, el botón DEBE seguir disponible. Una vez instalada, el botón NO DEBE mostrarse en ese navegador. Lo que decide es el dispositivo, no la anchura de la ventana: en un ordenador el botón NO DEBE mostrarse nunca, aunque se vea la vista móvil (**RF-134**). | Nuevo · DP-140 |
+| **RF-233** | La aplicación DEBE poder instalarse desde el navegador en teléfonos y tabletas como una aplicación independiente: abrirse desde la pantalla de inicio, sin la barra del navegador, con el nombre **Punto Claro** y su icono. Instalada, DEBE comportarse igual que en el navegador: mismas pantallas y mismas funciones. En Android DEBE compartir la sesión con el navegador. En el iPhone y el iPad, la aplicación instalada guarda su sesión aparte de la del navegador, por limitación del sistema: PUEDE pedir iniciar sesión dentro de ella, y usar a la vez las dos PUEDE cerrar la sesión en ambas. Los navegadores de ordenador que ofrecen instalarla desde sus propios menús PUEDEN hacerlo; la aplicación no lo impide ni lo promueve. | Nuevo · DP-140; se modifica en 7.0.2 |
+| **RF-234** | En un **teléfono o una tableta**, Android o de Apple, la página de presentación DEBE ofrecer un botón para **instalar la aplicación**, salvo en los casos de **RF-236**. En Android, si el navegador permite lanzar la instalación desde la página, el botón DEBE ofrecer la instalación del propio navegador; si todavía no lo permite, DEBE llevar a una vista con los pasos para instalarla desde el menú del navegador. Si la persona rechaza la instalación, el botón DEBE seguir disponible. Lo que decide es el dispositivo, no la anchura de la ventana: en un ordenador el botón NO DEBE mostrarse nunca, aunque se vea la vista móvil (**RF-134**). | Nuevo · DP-140; se modifica en 7.0.2 |
 | **RF-235** | En el iPhone y el iPad, donde el navegador no permite lanzar la instalación desde la página, el botón de **RF-234** DEBE llevar a una vista con los pasos para añadir la aplicación a la pantalla de inicio. Esa vista DEBE poder cerrarse para volver a la página de presentación. | Nuevo · DP-140 |
-| **RF-236** | El botón de **RF-234** NO DEBE mostrarse en un ordenador, ni cuando la aplicación se está usando instalada, ni en los navegadores que no permiten instalarla ni ofrecen otra forma de hacerlo (**RF-235**). | Nuevo · DP-140 |
+| **RF-236** | El botón de **RF-234** NO DEBE mostrarse en un ordenador, ni cuando la aplicación se está usando instalada, ni en Android cuando el navegador indica que ya está instalada. En el iPhone y el iPad, donde la página no puede saberlo, el botón PUEDE seguir mostrándose en el navegador después de instalarla. | Nuevo · DP-140; se modifica en 7.0.2 |
 | **RF-237** | La página de presentación, la autenticación y el alta de cuenta DEBEN mostrar un **pie de página** que diga quién ha hecho la aplicación y, en la vista de escritorio, que es un proyecto académico; en la vista móvil, por espacio, basta con la autoría y el nombre de la aplicación. El pie DEBE llevar un enlace al perfil de LinkedIn y otro al de GitHub de su autor. Los enlaces DEBEN abrirse en una pestaña nueva, sin dar a la página de destino acceso a la de origen, y DEBEN poder identificarse con un lector de pantalla aunque solo se vea su icono. Las pantallas con la sesión iniciada NO DEBEN mostrarlo. | Nuevo · DP-142; se modifica en 7.0.1 |
 
 ### 4.17 · Publicación
@@ -130,7 +137,9 @@ Se añaden a los de las versiones anteriores.
 | Situación | Comportamiento esperado |
 |---|---|
 | La persona rechaza la instalación que ofrece el navegador | El botón sigue en la página de presentación (**RF-234**). |
-| La persona desinstala la aplicación | El navegador vuelve a permitir instalarla y el botón vuelve a mostrarse (**RF-234**). |
+| La persona desinstala la aplicación | El botón vuelve a mostrarse (**RF-234**). |
+| Se entra por primera vez en la portada desde Chrome en Android | Se muestra el botón. Chrome todavía no deja lanzar la instalación desde la página, así que el botón lleva a los pasos (**RF-234**). |
+| Se instala en el iPhone y se vuelve a abrir la portada en Safari | El botón sigue saliendo y lleva a los pasos (**RF-236**). |
 | La página de presentación se abre desde la aplicación instalada, por ejemplo tras cerrar sesión | No se muestra el botón de instalar (**RF-236**). |
 | Se abre en Chrome o Edge en un ordenador | No se muestra el botón (**RF-236**). El navegador puede ofrecer instalarla con su propio icono en la barra de direcciones (**RF-233**). |
 | Se abre en un ordenador con la ventana estrecha, en la vista móvil | No se muestra el botón: decide el dispositivo, no la anchura (**RF-234**). |
@@ -138,7 +147,8 @@ Se añaden a los de las versiones anteriores.
 | Se abre en un iPad, aunque su navegador se presente como el de un Mac | El botón lleva a la vista de pasos, como en el iPhone (**RF-235**). |
 | Se abre en una tableta Android | Se muestra el botón, como en un teléfono (**RF-234**). |
 | Se abre en Chrome en un iPhone | El botón lleva a la vista de pasos, como en Safari (**RF-235**). |
-| La persona se autentica dentro de la aplicación instalada | La sesión funciona igual que en el navegador (**RF-233**). |
+| La persona se autentica dentro de la aplicación instalada en Android | Comparte la sesión con Chrome (**RF-233**). |
+| La persona instala la aplicación en el iPhone con la sesión iniciada en Safari | La aplicación instalada empieza con esa sesión, que desde entonces va aparte. Si después usa Safari y la aplicación a la vez, una de las dos puede pedirle iniciar sesión de nuevo (**RF-233**). |
 | Se escribe `http://www.puntoclaro.es/` | Acaba en `https://puntoclaro.es/` (**RF-238**). |
 | Se publica una versión nueva mientras alguien usa la aplicación | Durante unos segundos la aplicación no responde. Al volver, la persona sigue con su sesión. |
 | La migración de una versión nueva falla | No se publica: sigue la versión anterior, con la base como estaba (**RF-240**). |
@@ -246,7 +256,7 @@ las dos vistas; el botón de instalar depende del navegador, no de la vista),
 
 | Ref. | Cuestión | Estado |
 |---|---|---|
-| CA-V7-12 | Si los navegadores actuales permiten lanzar la instalación desde la página (**RF-234**) sin un service worker. DP-140 lo descarta; si resulta imprescindible, hay que decidir si se añade uno mínimo, sin funcionamiento sin conexión. Y cómo distinguir de forma fiable un teléfono o una tableta de un ordenador (**RF-234**), incluido el iPad, que se presenta como un Mac | Para `research.md`; si cambia DP-140, vuelve a la responsable |
+| CA-V7-12 | Si los navegadores actuales permiten lanzar la instalación desde la página (**RF-234**) sin un service worker. DP-140 lo descarta; si resulta imprescindible, hay que decidir si se añade uno mínimo, sin funcionamiento sin conexión. Y cómo distinguir de forma fiable un teléfono o una tableta de un ordenador (**RF-234**), incluido el iPad, que se presenta como un Mac | **Resuelta** (2026-12-08, `research.md` D-66): sin service worker. En Android el botón se muestra siempre, con pasos si aún no se puede lanzar la instalación; la detección de dispositivos, en D-66 |
 | CA-V7-13 | Si la responsable dispone de un teléfono Android y de un iPhone para **CE-023** y **CE-001** | **Resuelta** (2026-12-08): dispone de los dos |
 
 **Resueltas:** CA-V7-01 a CA-V7-04, CA-V7-07, CA-V7-09 y CA-V7-11, en
