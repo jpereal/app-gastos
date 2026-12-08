@@ -374,7 +374,29 @@ ejecuta en orden:
 
 #### 3. Clonar el repositorio y activar la recuperación automática (una sola vez)
 
-1. **Clonar en `/opt/puntoclaro/app`** (como `despliegue`):
+> **Ramas y responsable:** en producción se despliega **siempre `main`**. Todos
+> los `merge`, `push` y etiquetas los hace la responsable desde su equipo. En las
+> tareas **[R]**, cuando toque uno de estos pasos, el agente se detiene y avisa
+> para que lo ejecutes tú, y no continúa hasta que confirmes que está hecho.
+
+1. **Actualizar GitHub desde tu equipo (en PowerShell)** antes de tocar el
+   servidor, para que `main` en GitHub tenga los ficheros de la V7:
+
+   ```powershell
+   git checkout develop
+   git push origin develop
+   git checkout main
+   git merge --ff-only develop
+   git push origin main
+   git checkout develop
+   ```
+
+   > **Si `git merge --ff-only develop` falla** porque las ramas han divergido y
+   > el avance rápido no es posible, **para y pregúntame** antes de hacer ningún
+   > otro `merge` o `rebase`.
+
+2. **Clonar `main` entero en `/opt/puntoclaro/app`** (en el servidor, como
+   `despliegue`):
    - Si el repositorio es público:
      ```bash
      git clone <URL_HTTPS_DEL_REPOSITORIO> /opt/puntoclaro/app
@@ -382,17 +404,7 @@ ejecuta en orden:
    - Si es privado, usa una clave SSH de despliegue de solo lectura configurada en
      GitHub y clona por SSH en `/opt/puntoclaro/app`.
 
-   Si es la primera publicación y `main` aún no tiene los ficheros de la V7,
-   sitúate en `develop` antes de seguir (para tener `despliegue/`,
-   `.env.produccion.example` y `docker-compose.produccion.yml` disponibles en los
-   pasos 3.2 y 4):
-
-   ```bash
-   cd /opt/puntoclaro/app
-   git checkout develop
-   ```
-
-2. **Instalar y activar las unidades de `systemd`** que vigilan los contenedores
+3. **Instalar y activar las unidades de `systemd`** que vigilan los contenedores
    `unhealthy` cada **30 s**:
 
    ```bash
@@ -402,7 +414,7 @@ ejecuta en orden:
    sudo systemctl enable --now puntoclaro-salud.timer
    ```
 
-3. **Comprobar:**
+4. **Comprobar:**
 
    ```bash
    systemctl status puntoclaro-salud.timer
@@ -450,10 +462,16 @@ ejecuta en orden:
 #### 5. Publicar una versión (en cada publicación)
 
 El código de la V7 vive en `develop` y cada versión publicada se etiqueta
-sobre `main`. Antes de conectarte al servidor, desde tu equipo (en PowerShell)
+sobre `main`. Todos los `merge`, `push` y etiquetas los hace la responsable
+(en las tareas **[R]**, el agente para y avisa hasta que confirmes que está
+hecho).
+
+Antes de conectarte al servidor, desde tu equipo (en PowerShell) sube `develop`,
 pasa `develop` a `main`, crea la etiqueta y súbela junto con `main`:
 
 ```powershell
+git checkout develop
+git push origin develop
 git checkout main
 git merge --ff-only develop
 git tag <etiqueta>
