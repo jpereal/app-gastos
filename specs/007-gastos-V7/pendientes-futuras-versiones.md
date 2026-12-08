@@ -20,6 +20,16 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 > 2026-12-02 al 2026-12-07, en `specs/006-gastos-V6/`, y los de la V6 lo citan
 > con esa ruta. Vive en la carpeta de la versión siguiente a la que se construye.
 
+> **Alcance de la V7 (2026-12-08).** La V7 publica la aplicación en
+> `puntoclaro.es`, con Docker Compose en un VPS de Contabo. Entran todos los
+> puntos previstos para ella: la estrategia de despliegue (sin Kubernetes) y
+> las sondas, la instalación como aplicación (manifiesto y botón en la
+> Portada), la observación de CE-001 en un teléfono físico, CORS, el dominio y
+> el proceso programado en producción. Se añade un punto nuevo: un pie de página con la autoría en las pantallas públicas (DP-142). Saldrán al cerrar la V7. **Se añade al
+> apartado 1, sin versión, el botón de instalación dentro de la aplicación con
+> la sesión iniciada.** Angular 22 sigue para después de publicar (DP-119).
+> Detalle en `specs/007-gastos-V7/decisiones-previas.md`.
+
 > **Cierre de la V6 (2026-12-07, T337).** Salen del inventario, con fecha y
 > tarea, los siete puntos cerrados por la V6:
 > - **Exportación a Excel (lista y tablón):** cerrada el 2026-12-07 (T312, T313, T315, T317, T318, T326, T327, T333, D-49, D-50, RF-226 a RF-230, RF-232, CE-017).
@@ -133,6 +143,7 @@ las que salen del alcance de la V2.
 | Modificación del correo electrónico | V2 | Requiere verificar la nueva dirección | Depende de tener proveedor de correo, igual que la recuperación de contraseña | `spec.md` §9, RN-006 |
 | Instalación como aplicación en el dispositivo | V2 | No aporta a la lógica funcional. Considerada para la V3 y aplazada de nuevo el 2026-11-05. Considerada para la V4 y aplazada el 2026-11-11: no se puede comprobar en un teléfono sin desplegar (DP-73 y H-3 de la V4). **Prevista para la V7** | Basta un manifiesto web con iconos y las etiquetas `<meta>` de iOS, sin service worker ni dependencias nuevas. **El icono ya está hecho** (V4, 2026-11-11): manifiesto, iconos y etiquetas en `specs/004-gastos-V4/logotipo/web/`. La V4 instala el favicon, el `apple-touch-icon` y el color del tema, pero no el manifiesto. Queda por decidir si se ofrece un botón propio «Instalar». El service worker iría con el funcionamiento sin conexión | `spec.md` §9, `plan.md` §13 |
 | Varias monedas por persona y conversión de divisa | V2+ | Requiere servicio externo de tipos de cambio y definir cómo se suman los acumulados | Cada gasto guarda `cod_moneda` como fotografía histórica: no hay que tocar el esquema (D-08, RN-008). Los catálogos usan ISO 4217, que es lo que hablan los servicios externos (D-16). Servicio de tipos de cambio sin elegir | `spec.md` §9, RN-007, RN-008, `research.md` D-08 y D-16 |
+| Botón de instalación dentro de la aplicación, con la sesión iniciada | — (añadido el 2026-12-08) | La V7 pone el botón solo en la Portada | El manifiesto y el botón de la Portada (V7, DP-140) | `specs/007-gastos-V7/decisiones-previas.md` DP-140 |
 | Pulsación larga como atajo en la lista | V2/V3 | Comodidad; el menú de acciones ya lo cubre | — | `spec.md` §9, diagrama de flujo V1 |
 | Funcionamiento sin conexión y sincronización | V3+ | Requiere resolución de conflictos y colas de sincronización | — | `spec.md` §9 |
 | Presupuestos | Por definir | Fuera del núcleo funcional | — | `spec.md` §9 |
