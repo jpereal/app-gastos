@@ -4,7 +4,6 @@ import * as dotenv from 'dotenv';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
-import cookieParser from 'cookie-parser';
 
 function buscarRaizMonorepo(desde: string): string {
   let dir = desde;
@@ -21,23 +20,17 @@ dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
 
 import { AppModule } from '../src/app.module';
-import { ErrorFilter } from '../src/common/error.filter';
-import { DecimalInterceptor } from '../src/common/decimal.interceptor';
-import { crearValidationPipe } from '../src/common/validation.pipe';
+import { validarEntorno } from '../src/config/env';
+import { configurarAplicacion } from '../src/config/aplicacion';
 
 describe('T338 · Cabeceras sin tecnología ni versiones (CE-024, D-64)', () => {
   let app: INestApplication;
   let originUrl: string;
 
   beforeAll(async () => {
-    app = await NestFactory.create(AppModule.forRoot(), { logger: false });
-    const expressApp = app.getHttpAdapter().getInstance();
-    expressApp.disable('x-powered-by');
-    app.use(cookieParser());
-    app.setGlobalPrefix('api');
-    app.useGlobalFilters(new ErrorFilter());
-    app.useGlobalInterceptors(new DecimalInterceptor());
-    app.useGlobalPipes(crearValidationPipe());
+    const config = validarEntorno();
+    app = await NestFactory.create(AppModule.forRoot(config), { logger: false });
+    configurarAplicacion(app, config);
 
     await app.listen(0);
     const servidor = app.getHttpServer() as { address: () => { port: number } };
