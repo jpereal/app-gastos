@@ -177,9 +177,14 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
     aplazado.
   - **Nivel 2, un botón en la Portada** (`DESIGN.md` §9.5), la pantalla
     pública anterior al inicio de sesión (CA-V7-03).
+    - **Solo en teléfonos y tabletas** (2026-12-08). En el ordenador no hay
+      botón, aunque se vea la vista móvil: decide el dispositivo, no la
+      anchura. Los navegadores de ordenador pueden seguir ofreciendo instalarla
+      desde su propia barra de direcciones; eso no se puede evitar sin perder
+      la instalación en el móvil.
     - En los navegadores que permiten lanzar la instalación desde la página
-      (Chrome y Edge, en Android y escritorio), el botón la lanza.
-    - **En iOS no se puede lanzar:** el botón lleva a una vista con los pasos,
+      (Chrome y Edge en Android), el botón la lanza.
+    - **En iOS y iPadOS no se puede lanzar:** el botón lleva a una vista con los pasos,
       «Compartir» y después «Añadir a pantalla de inicio» (CA-V7-04).
     - **No se muestra si la aplicación ya está instalada**, si se está usando
       como aplicación instalada o si el navegador no permite instalarla.
