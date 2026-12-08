@@ -574,17 +574,18 @@ Desde `/opt/puntoclaro/app`:
    `copia-antes-<etiqueta>` desde la rama de producción. (Cuando publiques la
    versión siguiente y todo funcione, borra la rama de copia anterior para no
    acumular ramas.)
-2. **Volcado externo (`pg_dump -Fc`)** desde tu equipo (montando el directorio
-   actual como `/copia` para escribir el fichero binario sin redirecciones de
-   shell, y pasando la cadena directa en una variable temporal de tu terminal,
-   nunca en el repositorio):
+2. **Volcado externo (`pg_dump -Fc`)** desde tu equipo (fuera del repositorio).
 
-   - En **bash**:
-     ```bash
-     export DATABASE_URL_UNPOOLED="<CADENA_DIRECTA_NEON_PRODUCCION>"
-     docker run --rm -v "$(pwd):/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
-     unset DATABASE_URL_UNPOOLED
-     ```
+   > **Aviso:** el fichero `.dump` contiene **datos personales de producción** y
+   > **nunca debe crearse dentro de la carpeta del repositorio**. Crea y entra
+   > primero en una carpeta aparte:
+   >
+   > ```powershell
+   > New-Item -ItemType Directory -Force "$env:USERPROFILE\copias-puntoclaro"
+   > Set-Location "$env:USERPROFILE\copias-puntoclaro"
+   > ```
+   > *(En bash: `mkdir -p ~/copias-puntoclaro && cd ~/copias-puntoclaro`.)*
+
    - En **PowerShell** (usando tu variable de entorno `NEON_PROD_URL_UNPOOLED`
      sin pegar la cadena):
      ```powershell
@@ -595,6 +596,12 @@ Desde `/opt/puntoclaro/app`:
      $env:DATABASE_URL_UNPOOLED = "<CADENA_DIRECTA_NEON_PRODUCCION>"
      docker run --rm -v "${PWD}:/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
      Remove-Item Env:DATABASE_URL_UNPOOLED
+     ```
+   - En **bash**:
+     ```bash
+     export DATABASE_URL_UNPOOLED="<CADENA_DIRECTA_NEON_PRODUCCION>"
+     docker run --rm -v "$(pwd):/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
+     unset DATABASE_URL_UNPOOLED
      ```
 
 **Cómo restaurar:**
@@ -616,9 +623,11 @@ Desde `/opt/puntoclaro/app`:
      docker exec app-gastos-db sh -c 'createdb -U "$POSTGRES_USER" copia_prueba'
      ```
 
-  2. **Restaurar el volcado en `copia_prueba`:**
+  2. **Situarse en la carpeta de copias y restaurar el volcado en `copia_prueba`:**
 
-     ```bash
+     ```powershell
+     New-Item -ItemType Directory -Force "$env:USERPROFILE\copias-puntoclaro"
+     Set-Location "$env:USERPROFILE\copias-puntoclaro"
      docker cp copia-antes-<etiqueta>.dump app-gastos-db:/tmp/copia.dump
      docker exec app-gastos-db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d copia_prueba /tmp/copia.dump'
      ```
