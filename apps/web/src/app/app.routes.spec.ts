@@ -119,8 +119,43 @@ describe('Rutas de acceso (T051)', () => {
     expect(router.url).toBe('/');
   });
 
+  it('navega a /instalar como ventana hija de la portada y vuelve a / al cerrar o ir atrás (T345, RF-234, RF-235)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/instalar');
+    await fixture.whenStable();
+    expect(router.url).toBe('/instalar');
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-landing')).not.toBeNull();
+    expect(el.querySelector('app-pasos-instalacion')).not.toBeNull();
+    expect(el.textContent).toContain('Instalar Punto Claro');
+
+    const btnEntendido = el.querySelector('[data-testid="boton-entendido"] button') as HTMLButtonElement;
+    btnEntendido.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/');
+    expect(el.querySelector('app-landing')).not.toBeNull();
+    expect(el.querySelector('app-pasos-instalacion')).toBeNull();
+  });
+
+  it('redirige una dirección inexistente a la portada (T345)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/ruta-inexistente');
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/');
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-landing')).not.toBeNull();
+  });
+
   it('declara la ruta movimientos/:codPublico como hija protegida por sesionGuard (C2, T080, T242, RF-136, RF-194)', () => {
-    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaDiseno = routes.find(
+      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+    );
     expect(rutaDiseno).toBeDefined();
     expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);
 
@@ -130,14 +165,18 @@ describe('Rutas de acceso (T051)', () => {
   });
 
   it('declara la ruta movimientos/:codPublico/editar como hija protegida por sesionGuard (T204, T242, RF-180, RF-194)', () => {
-    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaDiseno = routes.find(
+      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+    );
     const rutaEdicion = rutaDiseno?.children?.find((r) => r.path === 'movimientos/:codPublico/editar');
     expect(rutaEdicion).toBeDefined();
     expect(typeof rutaEdicion?.loadComponent).toBe('function');
   });
 
   it('declara la ruta categorias con carga perezosa como hija protegida por sesionGuard (T166, T242, RF-035, RF-197)', () => {
-    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaDiseno = routes.find(
+      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+    );
     const rutaCategorias = rutaDiseno?.children?.find((r) => r.path === 'categorias');
     expect(rutaCategorias).toBeDefined();
     expect(typeof rutaCategorias?.loadComponent).toBe('function');
@@ -208,7 +247,9 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
   });
 
   it('cumple el árbol de rutas de plan.md §2.3 con todas las ventanas hijas', () => {
-    const rutaDiseno = routes.find((r) => r.path === '' && Array.isArray(r.children));
+    const rutaDiseno = routes.find(
+      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+    );
     expect(rutaDiseno).toBeDefined();
     expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof rutaDiseno?.loadComponent).toBe('function');
@@ -540,5 +581,30 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     const ids = dashboard.opcionesMenuCuenta.map((o) => o.id);
     expect(ids).toEqual(['perfil', 'categorias', 'recurrentes', 'cerrar-sesion']);
     expect(dashboard.opcionesMenuCuenta[2].etiqueta).toBe('Mis recurrentes');
+  });
+
+  it('con sesión iniciada, /movimientos, /perfil y /analisis/detalle llegan donde deben (T345)', async () => {
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/movimientos');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
+    expect(fixture.nativeElement.querySelector('app-dashboard')).not.toBeNull();
+
+    await router.navigateByUrl('/perfil');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/perfil');
+    expect(fixture.nativeElement.querySelector('app-perfil')).not.toBeNull();
+
+    await router.navigateByUrl('/analisis/detalle');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/analisis/detalle');
+    expect(fixture.nativeElement.querySelector('app-detalle-grupo')).not.toBeNull();
   });
 });

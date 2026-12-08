@@ -42,7 +42,7 @@ class TestHostComponent {
   readonly titulo = signal('Nueva categoría');
   readonly mostrarVolver = signal(false);
   readonly textoVolver = signal('Volver');
-  readonly ancho = signal<'normal' | 'ancho'>('normal');
+  readonly ancho = signal<'normal' | 'ancho' | 'estrecho'>('normal');
   readonly altoNatural = signal(false);
   readonly focoEnPrimerCampo = signal(false);
 
@@ -366,6 +366,21 @@ describe('VentanaComponent', () => {
 
     expect(seccionPortada.hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(botonInstalar);
+  });
+
+  it('admite un tercer ancho estrecho de 480 px en escritorio sin cambiar los anchos existentes (T345, M-01, DESIGN.md §8.29)', () => {
+    const marco = fixture.debugElement.query(By.css('[role="dialog"]')).nativeElement as HTMLElement;
+    expect(marco.className).toContain('lg:max-w-190');
+
+    host.ancho.set('ancho');
+    fixture.detectChanges();
+    expect(marco.className).toContain('lg:max-w-215');
+
+    host.ancho.set('estrecho');
+    fixture.detectChanges();
+    expect(marco.className).toContain('lg:max-w-120');
+    expect(marco.className).not.toContain('lg:max-w-190');
+    expect(marco.className).not.toContain('lg:max-w-215');
   });
 });
 

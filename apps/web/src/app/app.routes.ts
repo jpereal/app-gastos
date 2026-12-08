@@ -11,9 +11,22 @@ import { descarteGuard } from './core/ui/descarte.guard';
 export const routes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
     loadComponent: () =>
       import('./features/landing/landing.component').then((m) => m.LandingComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        children: [],
+      },
+      {
+        path: 'instalar',
+        loadComponent: () =>
+          import('./features/landing/pasos-instalacion/pasos-instalacion.component').then(
+            (m) => m.PasosInstalacionComponent,
+          ),
+      },
+    ],
   },
   {
     path: 'login',

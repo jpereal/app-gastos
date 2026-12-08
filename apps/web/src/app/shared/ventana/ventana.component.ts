@@ -60,6 +60,7 @@ let secuenciaIdVentana = 0;
         class="pointer-events-auto flex flex-col w-full bg-tarjeta overflow-hidden rounded-t-hoja lg:rounded-ventana shadow-hoja lg:shadow-ventana lg:max-h-ventana animate-hoja-200 lg:animate-fundido-150"
         [class.max-h-hoja-movil]="!altoNatural()"
         [class.max-h-dvh]="altoNatural()"
+        [class.lg:max-w-120]="ancho() === 'estrecho'"
         [class.lg:max-w-190]="ancho() === 'normal'"
         [class.lg:max-w-215]="ancho() === 'ancho'"
       >
@@ -147,7 +148,7 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly marcaTipo = input<{ tipo: 'gasto' | 'ingreso'; texto?: string } | null>(null);
   readonly mostrarVolver = input<boolean>(false);
   readonly textoVolver = input<string>('Volver');
-  readonly ancho = input<'normal' | 'ancho'>('normal');
+  readonly ancho = input<'normal' | 'ancho' | 'estrecho'>('normal');
   readonly altoNatural = input<boolean>(false);
   readonly focoEnPrimerCampo = input<boolean>(false);
   readonly idTitulo = input<string>(`ventana-titulo-${++secuenciaIdVentana}`);
