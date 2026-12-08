@@ -77,11 +77,16 @@ export class InstalacionService {
       return;
     }
 
-    await evento.prompt();
-    const eleccion = await evento.userChoice;
-    if (eleccion.outcome === 'accepted') {
-      this.eventoDiferido.set(null);
-      this.constaInstalada.set(true);
+    this.eventoDiferido.set(null);
+
+    try {
+      await evento.prompt();
+      const eleccion = await evento.userChoice;
+      if (eleccion.outcome === 'accepted') {
+        this.constaInstalada.set(true);
+      }
+    } catch {
+      // Si prompt() falla, el evento queda descartado y el botón pasa a pasos-android
     }
   }
 

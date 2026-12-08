@@ -117,7 +117,7 @@ describe('T341 · InstalacionService (RF-234, RF-236, D-66)', () => {
     expect(servicio.modo()).toBe('lanzar');
   });
 
-  it('instalar() lanza prompt() y, si la persona rechaza, deja el botón como estaba (lanzar)', async () => {
+  it('instalar() lanza prompt() y, si la persona rechaza, descarta el evento consumido y deja el botón disponible (pasos-android)', async () => {
     const { servicio, win } = configurarServicio({ userAgent: UA_ANDROID });
     const { evento, prompt } = crearEventoBeforeInstallPrompt('dismissed');
 
@@ -127,7 +127,21 @@ describe('T341 · InstalacionService (RF-234, RF-236, D-66)', () => {
     await servicio.instalar();
 
     expect(prompt).toHaveBeenCalledTimes(1);
-    expect(servicio.modo()).toBe('lanzar');
+    expect(servicio.modo()).toBe('pasos-android');
+
+    // Una segunda pulsación no reutiliza el evento consumido
+    await servicio.instalar();
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('instalar() tolera que prompt() falle sin dejar un rechazo sin manejar', async () => {
+    const { servicio, win } = configurarServicio({ userAgent: UA_ANDROID });
+    const { evento, prompt } = crearEventoBeforeInstallPrompt('dismissed');
+    prompt.mockRejectedValueOnce(new Error('InvalidStateError'));
+
+    win.despachar('beforeinstallprompt', evento);
+    await expect(servicio.instalar()).resolves.toBeUndefined();
+    expect(servicio.modo()).toBe('pasos-android');
   });
 
   it('instalar() lanza prompt() y, si la persona acepta, oculta el botón', async () => {
