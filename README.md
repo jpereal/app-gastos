@@ -507,19 +507,21 @@ Desde `/opt/puntoclaro/app`:
    `copia-antes-<etiqueta>` desde la rama de producción. (Cuando publiques la
    versión siguiente y todo funcione, borra la rama de copia anterior para no
    acumular ramas.)
-2. **Volcado externo (`pg_dump -Fc`)** desde tu equipo (usando la cadena directa
-   en una variable temporal de tu terminal, nunca en el repositorio):
+2. **Volcado externo (`pg_dump -Fc`)** desde tu equipo (montando el directorio
+   actual como `/copia` para escribir el fichero binario sin redirecciones de
+   shell, y pasando la cadena directa en una variable temporal de tu terminal,
+   nunca en el repositorio):
 
    - En **bash**:
      ```bash
      export DATABASE_URL_UNPOOLED="<CADENA_DIRECTA_NEON_PRODUCCION>"
-     docker run --rm -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc "$DATABASE_URL_UNPOOLED"' > copia-antes-<etiqueta>.dump
+     docker run --rm -v "$(pwd):/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
      unset DATABASE_URL_UNPOOLED
      ```
    - En **PowerShell**:
      ```powershell
      $env:DATABASE_URL_UNPOOLED = "<CADENA_DIRECTA_NEON_PRODUCCION>"
-     docker run --rm -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc "$DATABASE_URL_UNPOOLED"' > copia-antes-<etiqueta>.dump
+     docker run --rm -v "${PWD}:/copia" -e DATABASE_URL_UNPOOLED postgres:17 sh -c 'pg_dump -Fc -f "/copia/copia-antes-<etiqueta>.dump" "$DATABASE_URL_UNPOOLED"'
      Remove-Item Env:DATABASE_URL_UNPOOLED
      ```
 
@@ -528,14 +530,27 @@ Desde `/opt/puntoclaro/app`:
 - **Con la rama de Neon:** en la consola de Neon, usa *Restore branch* sobre la
   rama de producción eligiendo `copia-antes-<etiqueta>`.
 - **Con el volcado (`pg_restore --clean`)** sobre una base vacía (por ejemplo,
-  para comprobar la copia en el **PostgreSQL local de Docker**, nunca en Neon):
+  para comprobar la copia en el **PostgreSQL local de Docker**, nunca en Neon).
+  Primero obtén el nombre de la red local de Compose (`docker network ls`,
+  habitualmente `app-gastos_default`) y ejecuta:
 
-  ```bash
-  docker run --rm -i --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" < copia-antes-<etiqueta>.dump
+  - En **bash**:
+    ```bash
+    docker run --rm -v "$(pwd):/copia" --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" /copia/copia-antes-<etiqueta>.dump
+    ```
+  - En **PowerShell**:
+    ```powershell
+    docker run --rm -v "${PWD}:/copia" --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" /copia/copia-antes-<etiqueta>.dump
+    ```
+
+  Comprueba con `psql` que el número de filas coincide con el de producción:
+
+  ```sql
+  SELECT 'migraciones' AS tabla, count(*) FROM _prisma_migrations
+  UNION ALL SELECT 'categorias', count(*) FROM d_categoria
+  UNION ALL SELECT 'usuarios', count(*) FROM f_usuario
+  UNION ALL SELECT 'movimientos', count(*) FROM f_movimiento;
   ```
-
-  Comprueba con `psql` que el número de filas en `_prisma_migrations`,
-  `d_categoria`, `f_usuario` y `f_movimiento` coincide con el de producción.
 
 #### 8. Comprobaciones desde fuera (CE-024 y RF-238)
 
