@@ -1,9 +1,9 @@
 [Unit]
-Description=Comprueba cada minuto si hay contenedores unhealthy de Punto Claro
+Description=Comprueba cada 30 segundos si hay contenedores unhealthy de Punto Claro
 
 [Timer]
-OnBootSec=1min
-OnUnitActiveSec=1min
+OnBootSec=30s
+OnUnitActiveSec=30s
 AccuracySec=1s
 
 [Install]
