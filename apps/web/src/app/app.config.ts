@@ -13,6 +13,7 @@ import { AuthService } from './core/auth/auth.service';
 import { credencialesInterceptor } from './core/auth/credenciales.interceptor';
 import { refrescoInterceptor } from './core/auth/refresco.interceptor';
 import { CatalogosService } from './core/catalogos.service';
+import { InstalacionService } from './core/instalacion/instalacion.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,6 +25,9 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideHttpClient(withInterceptors([credencialesInterceptor, refrescoInterceptor])),
+    provideAppInitializer(() => {
+      inject(InstalacionService);
+    }),
     provideAppInitializer(() => inject(AuthService).cargarSesionInicial()),
     provideAppInitializer(() => inject(CatalogosService).cargarCatalogos()),
     provideEchartsCore({
