@@ -2,9 +2,20 @@
 	email {$CORREO_ACME}
 }
 
+http://{$DOMINIO} {
+	header -Server
+	redir https://{$DOMINIO}{uri} permanent
+}
+
+http://www.{$DOMINIO} {
+	header -Server
+	redir https://{$DOMINIO}{uri} permanent
+}
+
 {$DOMINIO} {
 	header {
 		-Server
+		-Via
 		Strict-Transport-Security "max-age=31536000"
 	}
 	reverse_proxy web:8080
