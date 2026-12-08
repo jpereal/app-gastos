@@ -177,7 +177,7 @@ en estas tres tareas, porque concentran el riesgo de la versión:
 |---|---|
 | **T340** | La detección de la instalación decide qué ve cada dispositivo. Un error muestra el botón en un ordenador, lo esconde en un teléfono o confunde un iPad con un Mac |
 | **T349** | El ensayo local de la composición de producción: puertos, cabeceras, HSTS, proxy de confianza y recuperación automática, antes de que haya nada público |
-| **T350** | El procedimiento que la responsable seguirá sola, con acceso de administración a un servidor expuesto |
+| **T350** | El procedimiento que la responsable seguirá sin ayuda, con acceso de administración a un servidor expuesto |
 
 **Las tareas [R] no se revisan en sí:** se ejecutan en el servidor, en
 DonDominio, en Neon y en teléfonos, a los que no tienes acceso. Las comprueba la
