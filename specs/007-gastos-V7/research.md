@@ -141,7 +141,7 @@ termina. La comprobación de salud por sí sola marca el estado, pero no actúa.
 - **`despliegue/reiniciar-unhealthy.sh`**, lanzado cada minuto por un
   temporizador de `systemd`: reinicia con `docker restart` los contenedores del
   proyecto en estado «unhealthy» y lo deja en el diario del sistema.
-- **Comprobación:** detener el proceso de la API con `docker exec … kill -STOP`
+- **Comprobación:** congelar la API desde fuera con `docker kill --signal=STOP` (desde dentro del contenedor no se puede: el núcleo no entrega `SIGSTOP` al proceso 1 desde su propio espacio de nombres)
   simula un cuelgue; antes de dos minutos la API vuelve a responder sola.
 
 ---

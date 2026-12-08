@@ -1,0 +1,254 @@
+# Tareas — App de Control de Gastos, V7
+
+**Feature:** `007-gastos-V7`
+**Versión:** 7.0.0
+**Fecha:** 2026-12-08
+**Estado:** aprobado por la responsable del proyecto el 2026-12-08
+**Documentos de referencia:** `spec.md` v7.0.2, `research.md` v7.0.0,
+`plan.md` v7.0.0 y `decisiones-previas.md` de esta carpeta;
+`specs/006-gastos-V6/contracts/openapi.yaml` v6.0.0;
+`specs/005-gastos-V5/data-model.md` v5.0.0; `DESIGN.md` 3.4.1;
+`specs/constitution.md` 1.4.0. Para lo que la V7 no cambia, los documentos de
+la V6, la V5, la V4, la V3 y la V2 (DP-70).
+
+---
+
+## Cómo leer este documento
+
+Cada tarea tiene la forma de las versiones anteriores:
+
+```
+- [ ] **T338** [P] · Título de la tarea
+  `ruta/al/fichero.ts` · Req: RF-XXX · Dep: T000
+  ✓ Criterio comprobable de que está terminada
+```
+
+- **[P]** señala que la tarea no depende de la inmediatamente anterior y puede
+  abordarse en paralelo o en otro orden dentro de su fase.
+- **Req** es el requisito de `spec.md` que satisface. Una tarea sin requisito es
+  infraestructura, y cita entre paréntesis la decisión que la justifica
+  (Principio VIII).
+- **Dep** son las tareas que deben estar terminadas antes. Las de la V1 a la V6
+  (T001–T337) se dan por terminadas.
+- **✓** es el criterio de terminación.
+- **[R]** señala una tarea que **ejecuta la responsable** en el servidor, en
+  DonDominio, en Neon o con un teléfono. El agente prepara las órdenes,
+  comprueba desde fuera lo que se puede y anota la constancia que ella le dé.
+  Nunca tiene acceso al servidor ni a los secretos (S-09).
+
+**La numeración continúa la de la V6** (DP-133): tareas desde T338 y fases desde
+la 40.
+
+| Fase | Al terminarla tienes | Tareas |
+|---|---|---|
+| 40 · Base | Respuestas sin versiones, manifiesto, detección de la instalación, iconos y `Ventana` con alto natural | T338–T342 |
+| 41 · Pantallas públicas | Portada con botón de instalar y pie, ventana de pasos, pie en el inicio de sesión y el alta | T343–T346 |
+| 42 · Ficheros de despliegue | Composición de producción con Caddy y recuperación automática, ensayada en local | T347–T349 |
+| 43 · Procedimiento | El apartado de publicación del `README.md` | T350 |
+| 44 · Primera publicación | La aplicación en `https://puntoclaro.es`, con versión nueva, vuelta atrás y copia comprobadas | T351–T356 |
+| 45 · Validación y cierre | V7 validada en producción y cerrada | T357–T366 |
+
+**29 tareas.** Ninguna está bloqueada por documentación: el diseño, los textos y
+las decisiones técnicas están cerrados.
+
+**Entorno.** Se desarrolla y se prueba contra el PostgreSQL local de
+`docker-compose.yml`, también el ensayo de la composición de producción (T349).
+**La V7 no tiene migraciones** ni cambia el contrato. Neon solo se toca desde
+el servidor de producción, a partir de T353, y en T356 para la copia. Las
+pruebas automáticas no se lanzan nunca contra Neon (DP-126).
+
+**Dependencias:** solo la imagen oficial de Docker `caddy`, ya aprobada
+(D-56), con etiqueta exacta en T347. Ningún paquete de npm. Cualquier otra, se
+para y se propone (`AGENTS.md`).
+
+**Secretos.** Ninguna cadena de conexión, clave, contraseña ni IP del servidor
+se escribe en el repositorio, en una constancia ni en la conversación con el
+agente. Las constancias de la fase 44 dicen qué se hizo y qué se comprobó, sin
+valores (D-54, D-63).
+
+**Pushes y etiquetas** los hace la responsable. El agente no hace push.
+
+---
+
+## Fase 40 · Base
+
+- [ ] **T338** [P] · Respuestas sin tecnología ni versiones
+  `apps/api/src/main.ts`, `apps/api/test/`, `apps/web/nginx.conf.template` · Req: CE-024 (D-64, Principio IV) · Dep: —
+  ✓ `expressApp.disable('x-powered-by')` en `main.ts`; una prueba de la API comprueba que una respuesta de éxito, un `404` y un `401` no llevan `X-Powered-By`; `server_tokens off;` en la plantilla de nginx; en la composición completa, `curl -I http://localhost:8080/` y `/api/health` no muestran la versión de nginx ni `X-Powered-By`; las suites existentes pasan
+
+- [ ] **T339** [P] · Manifiesto e iconos de instalación
+  `apps/web/public/site.webmanifest`, `apps/web/public/icon-192.png`, `icon-512.png`, `maskable-512.png`, `apps/web/src/index.html`, `apps/web/nginx.conf.template` · Req: RF-233 (D-66; `DESIGN.md` §2.2) · Dep: —
+  ✓ Iconos copiados de `specs/004-gastos-V4/logotipo/web/` sin modificar; el manifiesto con `id`, `start_url` y `scope` `/`, `display: standalone`, `lang: es`, `name` y `short_name` «Punto Claro», los tres iconos (el adaptable con `purpose: maskable`), `theme_color` y `background_color` `#0E3F4A`, `prefer_related_applications: false` y `related_applications` con `platform: webapp` y la dirección del propio manifiesto; `<link rel="manifest">` en `index.html`; nginx sirve el manifiesto como `application/manifest+json` y sin caché larga; una prueba lee el manifiesto, comprueba esos campos y que cada icono existe; en Chrome, el panel Application de DevTools no muestra errores del manifiesto
+
+- [ ] **T340** · Detección de la instalación
+  `apps/web/src/app/core/instalacion/detectar-instalacion.ts` · Req: RF-234, RF-235, RF-236 (D-66) · Dep: —
+  ✓ Función pura que recibe el agente de usuario, `maxTouchPoints`, si se está usando instalada, si hay una instalación disponible del navegador y si consta instalada, y devuelve `oculto`, `lanzar`, `pasos-apple` o `pasos-android` según la tabla de D-66; **sin** leer `window` ni `navigator` dentro; una prueba por fila de la tabla, y además: iPad que se presenta como Mac (`pasos-apple`), Mac sin pantalla táctil (`oculto`), ordenador táctil con Windows (`oculto`), Chrome y Firefox en iPhone (`pasos-apple`), tableta Android (`lanzar` o `pasos-android`), Android ya instalada (`oculto`) y cualquier dispositivo usándose instalada (`oculto`); la anchura de la ventana no interviene
+
+- [ ] **T341** · Servicio de instalación
+  `apps/web/src/app/core/instalacion/instalacion.service.ts` · Req: RF-234, RF-236 (D-66) · Dep: T339, T340
+  ✓ Se crea al arrancar la aplicación, para no perder `beforeinstallprompt`, que se guarda con `preventDefault`; consulta `getInstalledRelatedApps()` solo si existe; escucha `appinstalled`; expone una señal con el resultado de T340 y `instalar()`, que lanza `prompt()` y, si la persona lo rechaza, deja el botón como estaba; pruebas con eventos simulados para: evento recibido, sin evento, rechazo, aceptación, `appinstalled`, `getInstalledRelatedApps` con y sin resultado, y modo instalado; no usa `navigator.install()` (D-66)
+
+- [ ] **T342** [P] · Iconos de interfaz y `Ventana` con alto natural
+  `apps/web/src/app/shared/iconos.ts`, `apps/web/src/app/shared/ventana/` · Req: RF-235, RF-237 (`DESIGN.md` §8.29, §12.2) · Dep: —
+  ✓ `device-mobile`, `export`, `dots-three`, `plus-square`, `linkedin-logo` y `github-logo` copiados de Phosphor regular en la constante, con su prueba de que existen; `Ventana` admite que la hoja móvil tenga su alto natural en lugar de empezar a 112 px, sin cambiar las ventanas existentes; una prueba comprueba las dos formas y que, sobre una pantalla que no es la principal, deja `inert` el contenido de detrás y devuelve el foco al cerrar
+
+---
+
+## Fase 41 · Pantallas públicas
+
+- [ ] **T343** [P] · Pie de las pantallas públicas
+  `apps/web/src/app/shared/pie-publico/` · Req: RF-237 (`DESIGN.md` §8.28, §11.5) · Dep: T342
+  ✓ Componente `<footer>` sin divisor ni fondo, texto en `body-sm` y `texto-2`; en la vista móvil (`esEscritorio` falso, D-43) el texto corto de §11.5 en una línea y los dos iconos centrados debajo; en la de escritorio el texto largo centrado y los iconos a la derecha; enlaces reales con las direcciones de §11.5, `target="_blank"`, `rel="noopener noreferrer"`, `aria-label` de §11.5, áreas de 44 × 44 px y hover de §8.28; icono `aria-hidden`; pruebas de las dos vistas, los atributos de los enlaces y que el texto corto no contiene «Proyecto académico»; sin valores arbitrarios salvo los justificados como en el resto del código
+
+- [ ] **T344** · Portada con botón de instalar y pie
+  `apps/web/src/app/features/landing/` · Req: RF-234, RF-236, RF-237 (`DESIGN.md` §9.5) · Dep: T341, T343
+  ✓ 40 px entre la cabecera y la ilustración en móvil, sin cambiar el escritorio; el botón de texto «Instalar la aplicación» con su icono, a 24 px de «Iniciar sesión» (apilado en móvil, en la fila en escritorio), visible según el servicio de T341: oculto, lanza `instalar()` o navega a `/instalar`; cuando no se muestra no deja hueco; el pie al final; un `<router-outlet>` para la ventana; pruebas de las cuatro salidas de la detección, de la navegación y del pie; la ilustración y los textos existentes no cambian
+
+- [ ] **T345** · Ruta y ventana de los pasos de instalación
+  `apps/web/src/app/app.routes.ts`, `apps/web/src/app/features/landing/pasos-instalacion/` · Req: RF-234, RF-235 (D-66; `DESIGN.md` §8.29, §11.5) · Dep: T342, T344
+  ✓ La portada como ruta de diseño con un hijo vacío e `instalar`, sin `pathMatch: 'full'`; `app.routes.spec.ts` comprueba que `/`, `/instalar`, `/login`, `/registro`, `/movimientos`, `/perfil`, `/analisis/detalle` y una dirección inexistente llegan donde deben; la ventana usa `Ventana` con alto natural en móvil y 480 px en escritorio, título «Instalar Punto Claro», la entrada y los tres pasos de Apple o de Android según T340 (Android si se abre desde un ordenador), con los iconos en su caja de 22 px `aria-hidden`, y «Entendido»; se cierra con cerrar, «Entendido», Escape y Atrás, y no con el velo; pruebas de las dos variantes, el cierre, el foco y `inert`
+
+- [ ] **T346** [P] · Pie en el inicio de sesión y el alta
+  `apps/web/src/app/features/auth/` · Req: RF-237 (`DESIGN.md` §9.6) · Dep: T343
+  ✓ El pie al final de la página en las dos pantallas, fuera de la caja de escritorio, empujado abajo cuando el contenido no llena la pantalla; los formularios, sus textos y su conducta no cambian; ninguna pantalla con sesión muestra el pie (prueba sobre la pantalla principal); `responsive.spec.ts` amplía portada, pasos, inicio de sesión y alta a 360, 1024 y 1280 px
+
+---
+
+## Fase 42 · Ficheros de despliegue
+
+- [ ] **T347** · Composición de producción y `Caddyfile`
+  `docker-compose.produccion.yml`, `despliegue/Caddyfile`, `.env.produccion.example`, `.gitignore` · Req: RF-238, RF-241 (D-56, D-57, D-60, D-63, D-65, D-67) · Dep: —
+  ✓ Servicios `caddy`, `web`, `api` y `migrador` (perfil `migracion`) según D-57, sin `db`; **solo `caddy` publica puertos**; imágenes `puntoclaro-*:${VERSION}` sin valor por defecto; `restart: unless-stopped` y registro acotado en los tres servicios; `api` y `migrador` con `env_file`, `caddy` solo con `DOMINIO` y `CORREO_ACME` por interpolación; el `Caddyfile` con `{$DOMINIO}`, `header -Server`, HSTS sin `includeSubDomains` y la redirección de `www` conservando la ruta; **etiqueta exacta de `caddy:2.11.x-alpine` consultada en Docker Hub y anotada en la constancia, con la fecha**; `.env.produccion.example` con todas las variables de `plan.md` §4 y valores ficticios; `.gitignore` excluye `.env.produccion`; `docker compose -f docker-compose.produccion.yml --env-file .env.produccion.example config` es válido
+
+- [ ] **T348** · Recuperación automática de la API
+  `docker-compose.produccion.yml`, `despliegue/reiniciar-unhealthy.sh`, `despliegue/puntoclaro-salud.service`, `despliegue/puntoclaro-salud.timer` · Req: RF-239 (D-58, D-67) · Dep: T347
+  ✓ Comprobación de salud de `api` con Node contra `/api/health` (no `/ready`): 30 s, 5 s, 3 reintentos y 30 s de gracia; el script reinicia con `docker restart` solo los contenedores del proyecto en estado `unhealthy` y lo registra; las dos unidades de `systemd` lo lanzan cada minuto; `shellcheck` sin avisos sobre el script, o, si no está disponible, revisión anotada
+
+- [ ] **T349** · Ensayo local de la composición de producción
+  `docker-compose.produccion.yml` · Req: RF-238, RF-239, RF-240, CE-024 (`plan.md` §3.2) · Dep: T338, T339, T344, T345, T346, T348
+  ✓ Con `DOMINIO=localhost`, `VERSION=ensayo` y un `.env.produccion` de ensayo **contra el PostgreSQL local** (nunca Neon): las tres imágenes se construyen; el migrador se lanza con `run --rm` y termina con código 0; `https://localhost` sirve la portada y `http://localhost` redirige a `https`; `/api/health` y `/api/health/ready` responden `200`; ninguna respuesta lleva `Server`, `X-Powered-By` ni versión; la cabecera HSTS está; `TRUST_PROXY=2` da límites de intento independientes a dos `X-Forwarded-For` distintos; con la API congelada desde fuera (`docker kill --signal=STOP`) pasa a `unhealthy` y el script, lanzado a mano, la devuelve a `healthy`; volver a otra `VERSION` ya construida funciona; los contenedores, imágenes de ensayo y el fichero de ensayo se borran al terminar; constancia anotada
+
+---
+
+## Fase 43 · Procedimiento
+
+- [ ] **T350** · Procedimiento de publicación en el `README.md`
+  `README.md` · Req: CE-020, CE-021 (DP-139, D-59, D-61, D-62, D-63; `plan.md` §3.3) · Dep: T349
+  ✓ Apartado «8. Publicar en producción (V7)» con los nueve puntos de `plan.md` §3.3; cada paso dice qué hace, la orden exacta y cómo se comprueba; ninguna orden lleva valores reales (dominio sí; cadenas, claves, contraseñas e IP, nunca); separa lo que se hace una vez de lo que se hace en cada versión; incluye volver atrás, la copia y su restauración (D-61) con el aviso de que el volcado tiene datos personales, y el apartado «Qué hacer si»; el resto del `README.md` dice que la V7 está en construcción y que la aplicación se publica en `https://puntoclaro.es`; **la responsable lo lee y lo da por bueno antes de T351**
+
+---
+
+## Fase 44 · Primera publicación
+
+- [ ] **T351** [R] · Preparar el servidor
+  VPS de Contabo · Req: CE-024 (D-62; `README.md` §8) · Dep: T350
+  ✓ La responsable sigue el `README.md`: usuario `despliegue` con clave SSH, SSH sin contraseña ni `root` comprobado en una segunda sesión antes de cerrar la primera, `ufw` con 22, 80 y 443, `unattended-upgrades`, Docker con arranque automático, Git y el temporizador de T348 activo; **desde fuera**, el agente comprueba (con el visto bueno de la responsable para sondear su servidor) que una conexión SSH sin clave se rechaza y que los puertos habituales distintos de 22, 80 y 443 no responden; cualquier paso del `README.md` que no funcione tal cual se corrige en el `README.md`; constancia sin IP ni valores
+
+- [ ] **T352** [R] · DNS y secretos
+  DonDominio, `/opt/puntoclaro/.env.produccion` · Req: RF-238 (D-56, D-63) · Dep: T351
+  ✓ Registros `A` (y `AAAA` si hay IPv6) de `puntoclaro.es` y `www.puntoclaro.es` hacia el VPS, y el agente comprueba desde fuera que resuelven; `.env.produccion` creado por la responsable desde el ejemplo, con permisos `600`, las cadenas de Neon producción y una `JWT_SECRET` nueva; ningún valor pasa por la conversación ni por el repositorio; constancia sin valores
+
+- [ ] **T353** [R] · Primera publicación, `v7.0.0-rc.1`
+  Servidor · Req: RF-238, RF-240, RF-241 (D-59, D-61) · Dep: T352
+  ✓ La responsable crea y sube la etiqueta; en el servidor: clonado, imágenes construidas, **copia de ensayo** de D-61 (rama de Neon y volcado, aunque la base solo tenga catálogos), migrador sin migraciones pendientes, `up -d`, y `https://puntoclaro.es/api/health/ready` responde `200`; **desde fuera**, el agente comprueba: certificado válido de Let's Encrypt, `http://` y `www` redirigen conservando la ruta, HSTS presente, sin `Server` ni `X-Powered-By`, y la portada carga; el registro de la API muestra el proceso programado activo; nadie crea todavía una cuenta (CE-001, T357); constancia anotada
+
+- [ ] **T354** [R] · Recuperación automática en producción
+  Servidor · Req: RF-239, CE-024 (D-58, D-62) · Dep: T353
+  ✓ Con la API congelada (`docker kill --signal=STOP`), el temporizador la reinicia en menos de dos minutos sin intervención; tras reiniciar el servidor, la aplicación vuelve a responder sola; **CE-024** completo desde fuera: solo 22, 80 y 443, SSH con contraseña o como `root` rechazado, y cabeceras sin versiones; constancia anotada
+
+- [ ] **T355** [R] · Versión nueva y vuelta atrás (CE-020)
+  Servidor · Req: CE-020, RF-240 (D-59; `plan.md` §3.5) · Dep: T354
+  ✓ Siguiendo solo el `README.md`: se publica `v7.0.0-rc.2` (con, al menos, la constancia de las tareas anteriores), se vuelve a `v7.0.0-rc.1` y se sube otra vez a `rc.2`; en cada paso `https://puntoclaro.es/api/health/ready` responde y la portada carga; las imágenes se limpian dejando las dos últimas; cualquier paso que no funcione tal cual se corrige en el `README.md`; constancia anotada
+
+- [ ] **T356** [R] · Copia y restauración comprobadas (CE-021)
+  Neon, equipo de la responsable · Req: CE-021 (D-61, Principio X) · Dep: T353
+  ✓ Rama `copia-antes-v7.0.0-rc.1` creada en Neon; el volcado de T353 se restaura con `pg_restore` en el **PostgreSQL local de Docker** (nunca en Neon) y las cuentas de migraciones, catálogos, personas usuarias y movimientos coinciden con las de producción en ese momento; se anota cómo se restauraría la rama; el volcado se borra o se guarda con el cuidado de D-61; constancia anotada, sin valores
+
+---
+
+## Fase 45 · Validación y cierre
+
+- [ ] **T357** [R] · Observación de CE-001 en teléfonos físicos
+  Aplicación publicada · Req: CE-001 (DP-141) · Dep: T355
+  ✓ Dos observaciones, cada una en un teléfono físico, desde la portada de `https://puntoclaro.es`, sin cuenta previa y sin ayuda: la responsable, con su cuenta real, que se queda; y una persona que no conoce la aplicación, observada sin ayudarla, que da de baja su cuenta al terminar; de cada una se anotan el tiempo hasta el primer movimiento registrado, el dispositivo y las dificultades; **CE-001 se acredita con la medida de la persona que no conoce la aplicación**; la limitación de la de la responsable queda anotada; sin datos personales de la otra persona en la constancia
+
+- [ ] **T358** [R] · Recorrido completo en producción (CE-022)
+  Aplicación publicada · Req: CE-022, CE-004, CE-007 (DP-141) · Dep: T357
+  ✓ Con dos cuentas de prueba creadas para esto: alta, inicio de sesión, renovación de la sesión sin volver a pedir la contraseña, alta y consulta de movimientos, exportación a Excel, un recurrente que genera su movimiento **al día siguiente** por el proceso programado, y **CE-004**: una cuenta no puede leer ni modificar un movimiento de la otra (`404`); **CE-007**: los errores que se ven no contienen información técnica; al terminar, las dos cuentas se dan de baja y se comprueba que no queda nada suyo; constancia anotada
+
+- [ ] **T359** [R] · Instalación en Android y en iPhone (CE-023)
+  Aplicación publicada · Req: CE-023, RF-233 a RF-236, HU-10 · Dep: T355
+  ✓ En un teléfono Android con Chrome: primera visita a la portada (el botón abre los pasos de Android) y, tras interactuar, el botón lanza la instalación; instalada, se abre desde la pantalla de inicio sin barra del navegador, con nombre e icono, y la portada ya no muestra el botón; en un iPhone: el botón abre los pasos de Apple, siguiéndolos se instala y se abre igual; dentro de la aplicación instalada en el iPhone, iniciar sesión funciona; en un ordenador, la portada no muestra el botón; constancia anotada con modelos y versiones de sistema y navegador
+
+- [ ] **T360** · Escenarios de aceptación de la V7 automatizados
+  `apps/web/src/` · Req: CE-008 · Dep: T346
+  ✓ Los cuatro escenarios de HU-10 tienen al menos una prueba automatizada que pasa, con su correspondencia anotada debajo de esta tarea, como en T332
+
+- [ ] **T361** [P] · CE-005 en navegador real
+  `apps/web/` · Req: CE-005, Principio VI · Dep: T346
+  ✓ Medidas a 360, 1024 y 1280 px de la portada (con y sin botón), la ventana de pasos (las dos variantes) y el inicio de sesión y el alta con el pie: sin desbordamiento, controles de al menos 44 × 44 px, texto corto del pie en una sola línea a 360 px; recorrido con teclado de la portada, los pasos y los enlaces del pie; movimiento reducido; constancia anotada
+
+- [ ] **T362** · Auditoría final de diseño
+  `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T361
+  ✓ Auditoría con web-design-guidelines sobre lo nuevo de la V7; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta; `node scripts/comprobar-tokens.mjs` sin usos heredados
+
+- [ ] **T363** · Verificación contra la constitución
+  `specs/007-gastos-V7/plan.md` §6 · Req: Principios I a X · Dep: T356, T358, T359, T360, T362
+  ✓ `plan.md` §6 se rehace con evidencias posteriores a la implementación y a la publicación, principio por principio, contra la constitución 1.4.0; las suites completas, `pnpm lint` y los dos `typecheck` pasan
+
+- [ ] **T364** · Inventario de pendientes actualizado
+  `specs/007-gastos-V7/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T363
+  ✓ Salen del inventario, con fecha y tarea, los puntos de la V7 (estrategia de despliegue y sondas, instalación como aplicación, CE-001 en un teléfono, CORS, dominio y proceso programado en producción); se añaden las decisiones aplazadas de `research.md` que no estén ya; el inventario pasa a `specs/008-gastos-V8/` con `git mv` en un commit propio, con su nota de alcance
+
+- [ ] **T365** · Documentación de cierre
+  `README.md` · Req: — (DP-132) · Dep: T364
+  ✓ El `README.md` dice que la versión implementada y publicada es la V7, en `https://puntoclaro.es`; el procedimiento refleja las correcciones de T351 a T355
+
+- [ ] **T366** [R] · Publicación de `v7.0.0`
+  Servidor · Req: RF-240, CE-020 (D-59) · Dep: T365
+  ✓ La responsable crea y sube la etiqueta `v7.0.0` sobre el commit final y la publica siguiendo el `README.md`; `https://puntoclaro.es/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras y las redirecciones; constancia anotada
+
+---
+
+## Puntos de control propuestos
+
+Tareas que el revisor independiente revisa en cuanto se terminan, además de los
+cierres de fase. Se configuran al preparar el flujo de agentes de la V7.
+
+| Tarea | Por qué |
+|---|---|
+| **T340** | Decide qué ve cada dispositivo. Un error muestra el botón en un ordenador, lo esconde en un teléfono o confunde un iPad con un Mac, y solo se nota con el dispositivo en la mano |
+| **T349** | Es lo que se va a ejecutar en el servidor: puertos, cabeceras, HSTS, proxy de confianza y recuperación automática se comprueban aquí antes de que haya algo público |
+| **T350** | La responsable seguirá el procedimiento sin el agente delante, con acceso de administración a un servidor expuesto. Un paso ambiguo o una orden equivocada se paga en producción |
+
+Las tareas **[R]** (T351 a T359 y T366) no son puntos de control: el revisor es
+de solo lectura y no accede al servidor, a DonDominio ni a Neon. **Las revisa
+la responsable** con la constancia anotada, como T330 y T331 en la V6.
+
+---
+
+## Trazabilidad
+
+Cada requisito nuevo o modificado de la V7 tiene tareas asignadas. Los que no
+cambian los cubren las tareas de versiones anteriores y los vigilan sus
+pruebas, que tienen que seguir pasando en cada fase.
+
+| Requisitos | Grupo | Tareas |
+|---|---|---|
+| RF-233 | Instalable | T339, T359 |
+| RF-234 a RF-236 | Botón y pasos de instalación | T340, T341, T344, T345, T359 |
+| RF-237 | Pie de página | T342, T343, T344, T346 |
+| RF-238 | HTTPS y redirecciones | T347, T349, T352, T353 |
+| RF-239 | Recuperación automática | T348, T349, T354 |
+| RF-240 | Publicar con la base migrada y volver atrás | T349, T353, T355, T366 |
+| RF-241 | Proceso programado en producción | T347, T353, T358 |
+| HU-10 | Escenarios | T359, T360 |
+| CE-001 | Observación en teléfonos | T357 |
+| CE-020 | Procedimiento de publicación | T350, T355, T366 |
+| CE-021 | Copia y restauración | T350, T353, T356 |
+| CE-022 | Recorrido en producción | T358 |
+| CE-023 | Instalación en Android e iPhone | T359 |
+| CE-024 | Servidor y cabeceras | T338, T349, T351, T354 |
+| CE-004, CE-007 | Contra la aplicación publicada | T358 |
+| CE-005, CE-008 | Criterios de las versiones anteriores | T360, T361 |
+| Principio X | Constitución | T356, T363 |

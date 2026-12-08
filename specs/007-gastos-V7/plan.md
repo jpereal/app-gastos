@@ -148,7 +148,7 @@ que apunta al **PostgreSQL local** (nunca a Neon, DP-126). Se comprueba:
 - `/api/health` y `/api/health/ready` responden;
 - ninguna respuesta lleva `Server` ni `X-Powered-By`;
 - el migrador se lanza con `run --rm` y termina;
-- **RF-239:** con la API detenida (`kill -STOP`), el script de §3.1 la reinicia
+- **RF-239:** con la API congelada desde fuera (`docker kill --signal=STOP`), el script de §3.1 la reinicia
   y vuelve a responder;
 - `TRUST_PROXY=2`: dos peticiones con `X-Forwarded-For` distinto tienen
   límites de intento distintos.
