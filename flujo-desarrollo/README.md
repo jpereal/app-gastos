@@ -877,6 +877,11 @@ mantienen las etapas 2 y 5, y **se deshace la 1**: Sonnet en las verificaciones
 costó lo mismo que Opus y le denegaron más comandos. Todas las revisiones de la
 V6 van con Opus 5.5 y esfuerzo medio, sin `revisor.porTipo`.
 
+**Calendario de la V7** (2026-12-08). Igual que la V6: etapas 2 y 5, todas las
+revisiones con Opus 5.5 y esfuerzo medio. Las fases 44 y 45 revisan sobre todo
+constancias de tareas que ejecuta la persona en el servidor, y se espera que
+cuesten menos.
+
 Si una etapa empeora la calidad, se deshace antes de seguir, como dice el
 párrafo siguiente.
 

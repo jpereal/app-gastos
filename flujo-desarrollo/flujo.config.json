@@ -20,7 +20,8 @@
       "pnpm --filter api exec prisma validate",
       "pnpm --filter api exec prisma migrate status",
       "pnpm --filter api exec prisma migrate diff",
-      "playwright-cli"
+      "playwright-cli",
+      "docker compose -f docker-compose.produccion.yml --env-file .env.produccion.example config"
     ],
     "dominiosRevisor": ["raw.githubusercontent.com"],
     "conexionBaseDatos": "DATABASE_URL_UNPOOLED",
@@ -29,20 +30,20 @@
     }
   },
   "version": {
-    "id": "V6",
-    "specs": "specs/006-gastos-V6",
-    "informes": "specs/006-gastos-V6/revisiones-v6",
-    "registroMenores": "menores-V6.md",
-    "detalle": "flujo-desarrollo/versiones/V6",
+    "id": "V7",
+    "specs": "specs/007-gastos-V7",
+    "informes": "specs/007-gastos-V7/revisiones-v7",
+    "registroMenores": "menores-V7.md",
+    "detalle": "flujo-desarrollo/versiones/V7",
     "fases": {
-      "34": "T312-T315",
-      "35": "T316-T319",
-      "36": "T320-T323",
-      "37": "T324-T327",
-      "38": "T328-T331",
-      "39": "T332-T337"
+      "40": "T338-T342",
+      "41": "T343-T346",
+      "42": "T347-T349",
+      "43": "T350-T350",
+      "44": "T351-T356",
+      "45": "T357-T366"
     },
-    "controles": ["T313", "T316", "T320", "T329"],
+    "controles": ["T340", "T349", "T350"],
     "autocomprobacion": [
       "pnpm lint",
       "pnpm --filter api typecheck",
@@ -55,7 +56,7 @@
       "url": "http://localhost:4200",
       "sesion": ".playwright-cli/estado-revisor.json"
     },
-    "sesionMenores": 7
+    "sesionMenores": 8
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",
