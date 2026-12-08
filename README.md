@@ -550,28 +550,50 @@ Desde `/opt/puntoclaro/app`:
 
 - **Con la rama de Neon:** en la consola de Neon, usa *Restore branch* sobre la
   rama de producción eligiendo `copia-antes-<etiqueta>`.
-- **Con el volcado (`pg_restore --clean`)** sobre una base vacía (por ejemplo,
-  para comprobar la copia en el **PostgreSQL local de Docker**, nunca en Neon).
-  Primero obtén el nombre de la red local de Compose (`docker network ls`,
-  habitualmente `app-gastos_default`) y ejecuta:
+- **Con el volcado (`pg_restore --clean`)** en una base nueva y vacía creada
+  solo para la prueba dentro del contenedor local `app-gastos-db` (nunca en
+  Neon).
 
-  - En **bash**:
-    ```bash
-    docker run --rm -v "$(pwd):/copia" --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" /copia/copia-antes-<etiqueta>.dump
-    ```
-  - En **PowerShell**:
-    ```powershell
-    docker run --rm -v "${PWD}:/copia" --network <red_local_compose> postgres:17 pg_restore --clean --if-exists --no-owner -d "<CADENA_DESTINO>" /copia/copia-antes-<etiqueta>.dump
-    ```
+  > **Aviso:** restaurar con `--clean` sobre tu base de desarrollo (`gastos`)
+  > **borra sus datos**. Usa siempre una base aparte (`copia_prueba`) y
+  > bórrala al terminar.
 
-  Comprueba con `psql` que el número de filas coincide con el de producción:
+  1. **Crear la base de prueba vacía** (en el contenedor `app-gastos-db` de
+     `docker compose up -d`):
 
-  ```sql
-  SELECT 'migraciones' AS tabla, count(*) FROM _prisma_migrations
-  UNION ALL SELECT 'categorias', count(*) FROM d_categoria
-  UNION ALL SELECT 'usuarios', count(*) FROM f_usuario
-  UNION ALL SELECT 'movimientos', count(*) FROM f_movimiento;
-  ```
+     ```bash
+     docker exec app-gastos-db sh -c 'createdb -U "$POSTGRES_USER" copia_prueba'
+     ```
+
+  2. **Restaurar el volcado en `copia_prueba`:**
+
+     ```bash
+     docker cp copia-antes-<etiqueta>.dump app-gastos-db:/tmp/copia.dump
+     docker exec app-gastos-db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d copia_prueba /tmp/copia.dump'
+     ```
+
+  3. **Comprobar las cuentas en la copia local** y ejecutar **la misma consulta
+     en producción desde el editor SQL de la consola de Neon** para comparar:
+
+     ```bash
+     docker exec app-gastos-db sh -c 'psql -U "$POSTGRES_USER" -d copia_prueba -c "SELECT count(*) AS migraciones FROM _prisma_migrations; SELECT count(*) AS categorias FROM d_categoria; SELECT count(*) AS usuarios FROM f_usuario; SELECT count(*) AS movimientos FROM f_movimiento;"'
+     ```
+
+     Consulta equivalente para el editor SQL de Neon:
+
+     ```sql
+     SELECT count(*) AS migraciones FROM _prisma_migrations;
+     SELECT count(*) AS categorias FROM d_categoria;
+     SELECT count(*) AS usuarios FROM f_usuario;
+     SELECT count(*) AS movimientos FROM f_movimiento;
+     ```
+
+  4. **Borrar la base de prueba y el fichero temporal del contenedor:**
+
+     ```bash
+     docker exec app-gastos-db rm -f /tmp/copia.dump
+     docker exec app-gastos-db sh -c 'dropdb -U "$POSTGRES_USER" copia_prueba'
+     ```
 
 #### 8. Comprobaciones desde fuera (CE-024 y RF-238)
 
