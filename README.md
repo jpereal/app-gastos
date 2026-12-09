@@ -260,6 +260,10 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    chmod 700 /home/despliegue/.ssh
    ```
 
+   La contraseña que pide `adduser` para `despliegue` **no** sirve para entrar
+   por SSH (cuando se desactive el acceso por contraseña), pero **sí** te la
+   pedirá cada orden con `sudo`; guárdala en tu gestor de contraseñas.
+
    Copia tu clave pública desde tu equipo (en **PowerShell**) a
    `/home/despliegue/.ssh/authorized_keys` y ajusta permisos en el servidor:
 
@@ -295,7 +299,11 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    `ssh-add $env:USERPROFILE\.ssh\id_ed25519_VPS`.)*
 
    Comprueba en una **segunda terminal** que entras con `ssh puntoclaro` antes
-   de tocar la configuración SSH.
+   de tocar la configuración SSH:
+   - Si pide `Enter passphrase for key ...id_ed25519_VPS`, está usando tu clave
+     y es lo correcto.
+   - Si pide `despliegue@<IP>'s password:`, **NO** está usando la clave:
+     cancela (`Ctrl+C`) y revisa antes de seguir.
 
 2. **Desactivar acceso por contraseña y acceso `root` por SSH:**
 
@@ -757,7 +765,11 @@ T354):
    curl.exe -6 --resolve puntoclaro.es:443:[<IPv6_CONCRETA_DEL_VPS>] -I https://puntoclaro.es/
    ```
 
-   Debe responder `200` con certificado válido.
+   Debe responder `200` con certificado válido. Si tu conexión actual no tiene
+   IPv6, `curl.exe -6` fallará con `Couldn't connect` y eso **no** indica un
+   fallo del servidor; puedes probar compartiendo los datos del móvil si tu
+   operador da IPv6. Si no hay ninguna red con IPv6 disponible, **no crees** los
+   registros `AAAA` y déjalo como pendiente.
 
 5. **Solo si todo lo anterior sale bien:**
    - Crea en DonDominio los registros `AAAA` para `@` (`puntoclaro.es`) y `www`
