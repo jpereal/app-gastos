@@ -373,17 +373,17 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
 
 #### 2. Configurar DNS en DonDominio (una sola vez)
 
-1. En el panel de DonDominio para `puntoclaro.es`, crea o actualiza:
+1. En el panel de DonDominio para `puntoclaro.es`, crea o actualiza **solo**
+   registros `A` (**sin** registros `AAAA`; IPv6 se comprueba y activa aparte al
+   final de T354):
    - Registro `A` para `@` (`puntoclaro.es`) apuntando a `<IP_DEL_VPS>`.
    - Registro `A` para `www` (`www.puntoclaro.es`) apuntando a `<IP_DEL_VPS>`.
-   - Si tu VPS tiene IPv6, añade los registros `AAAA` equivalentes con `<IPv6_DEL_VPS>`.
-2. **Comprueba que resuelven antes de continuar:**
+2. **Comprueba que los `A` resuelven y que no existe ningún `AAAA` antes de continuar:**
 
    - En **PowerShell** (Windows):
      ```powershell
      Resolve-DnsName -Name puntoclaro.es -Type A
      Resolve-DnsName -Name www.puntoclaro.es -Type A
-     # Si el VPS tiene IPv6:
      Resolve-DnsName -Name puntoclaro.es -Type AAAA
      Resolve-DnsName -Name www.puntoclaro.es -Type AAAA
      ```
@@ -391,13 +391,14 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
      ```bash
      dig +short puntoclaro.es A
      dig +short www.puntoclaro.es A
-     # Si el VPS tiene IPv6:
      dig +short puntoclaro.es AAAA
      dig +short www.puntoclaro.es AAAA
      ```
 
-   Ambos deben devolver `<IP_DEL_VPS>` (y `<IPv6_DEL_VPS>` si aplica). Si no propagaron todavía, espera antes de
-   arrancar Caddy o Let's Encrypt fallará al emitir el certificado.
+   Los registros `A` deben devolver `<IP_DEL_VPS>`, y las consultas `AAAA` no
+   deben devolver ningún registro `AAAA` (salida vacía o sin registros `AAAA`).
+   Si los `A` no propagaron todavía, espera antes de arrancar Caddy o Let's
+   Encrypt fallará al emitir el certificado.
 
 #### 3. Clonar el repositorio y activar la recuperación automática (una sola vez)
 
@@ -716,7 +717,65 @@ Desde tu equipo local (en PowerShell usa `curl.exe`):
    ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>
    ```
 
-#### 9. Qué hacer si…
+#### 9. Activar IPv6 (al final de T354)
+
+Solo después de tener la aplicación publicada y comprobada en IPv4 (al final de
+T354):
+
+1. **Comprobar la dirección IPv6 en el servidor** (`ssh puntoclaro`):
+
+   ```bash
+   ip -6 addr
+   ```
+
+   Identifica **una dirección IPv6 global concreta** (`scope global`, sin
+   `/64` al escribirla en DNS).
+
+2. **Comprobar que `ufw` cubre IPv6:**
+
+   ```bash
+   grep '^IPV6=' /etc/default/ufw
+   sudo ufw status verbose
+   ```
+
+   Debe mostrar `IPV6=yes` y reglas `ALLOW IN` para `22/tcp`, `80/tcp`, `443/tcp`
+   y `443/udp` también en `(v6)`.
+
+3. **Comprobar que Caddy escucha en IPv6 (`[::]:80` y `[::]:443`):**
+
+   ```bash
+   sudo ss -tlnp | grep -E ':80|:443'
+   ```
+
+   Debe aparecer escuchando en `[::]:80` y `[::]:443` (o `*:80` y `*:443` con
+   soporte dual).
+
+4. **Comprobar que se llega desde una red con IPv6** (por ejemplo, desde una red
+   con conectividad IPv6 antes de tocar el DNS):
+
+   ```powershell
+   curl.exe -6 --resolve puntoclaro.es:443:[<IPv6_CONCRETA_DEL_VPS>] -I https://puntoclaro.es/
+   ```
+
+   Debe responder `200` con certificado válido.
+
+5. **Solo si todo lo anterior sale bien:**
+   - Crea en DonDominio los registros `AAAA` para `@` (`puntoclaro.es`) y `www`
+     (`www.puntoclaro.es`) apuntando a **esa dirección IPv6 concreta** (no el
+     bloque `/64`) con **TTL de 10 minutos**.
+   - Comprueba la resolución y de nuevo la web con candado por IPv6:
+
+     ```powershell
+     Resolve-DnsName -Name puntoclaro.es -Type AAAA
+     Resolve-DnsName -Name www.puntoclaro.es -Type AAAA
+     curl.exe -6 -I https://puntoclaro.es/
+     ```
+
+   - **Si algo falla** en cualquiera de los pasos anteriores, **no crees** los
+     registros `AAAA` (o **bórralos** si ya los habías creado) y déjalo como
+     pendiente.
+
+#### 10. Qué hacer si…
 
 - **El certificado de Let's Encrypt no se emite:** verifica que `puntoclaro.es` y
   `www.puntoclaro.es` resuelven a `<IP_DEL_VPS>`, que `ufw` permite `80/tcp` y
