@@ -154,7 +154,7 @@ valores (D-54, D-63).
 
 - [ ] **T352** [R] · DNS y secretos
   DonDominio, `/opt/puntoclaro/.env.produccion` · Req: RF-238 (D-56, D-63) · Dep: T351
-  ✓ Registros `A` (y `AAAA` si hay IPv6) de `puntoclaro.es` y `www.puntoclaro.es` hacia el VPS, y el agente comprueba desde fuera que resuelven; `.env.produccion` creado por la responsable desde el ejemplo, con permisos `600`, las cadenas de Neon producción y una `JWT_SECRET` nueva; ningún valor pasa por la conversación ni por el repositorio; constancia sin valores
+  ✓ Registros `A` de `puntoclaro.es` y `www.puntoclaro.es` hacia el VPS, **sin `AAAA`** (se decide en T354), y el agente comprueba desde fuera que resuelven y que no hay ningún `AAAA`; `.env.produccion` creado por la responsable desde el ejemplo, con permisos `600`, las cadenas de Neon producción y una `JWT_SECRET` nueva; ningún valor pasa por la conversación ni por el repositorio; constancia sin valores
 
 - [ ] **T353** [R] · Primera publicación, `v7.0.0-rc.1`
   Servidor · Req: RF-238, RF-240, RF-241 (D-59, D-61) · Dep: T352
@@ -162,7 +162,7 @@ valores (D-54, D-63).
 
 - [ ] **T354** [R] · Recuperación automática en producción
   Servidor · Req: RF-239, CE-024 (D-58, D-62) · Dep: T353
-  ✓ Con la API congelada (`docker kill --signal=STOP`), el temporizador la reinicia en menos de dos minutos sin intervención; tras reiniciar el servidor, la aplicación vuelve a responder sola; **CE-024** completo desde fuera: solo 22, 80 y 443, SSH con contraseña o como `root` rechazado, y cabeceras sin versiones; constancia anotada
+  ✓ Con la API congelada (`docker kill --signal=STOP`), el temporizador la reinicia en menos de dos minutos sin intervención; tras reiniciar el servidor, la aplicación vuelve a responder sola; **CE-024** completo desde fuera: solo 22, 80 y 443, SSH con contraseña o como `root` rechazado, y cabeceras sin versiones; **IPv6, al final** (decidido el 2026-12-09): se comprueba que el servidor tiene su dirección IPv6, que `ufw` la cubre, que Caddy escucha en `[::]:80` y `[::]:443` y que se llega desde una red con IPv6; solo si todo sale bien se crean los `AAAA` de `puntoclaro.es` y `www` y se comprueba de nuevo la web con candado por IPv6; si algo falla, no se crean (o se borran) y queda como pendiente; constancia anotada
 
 - [ ] **T355** [R] · Versión nueva y vuelta atrás (CE-020)
   Servidor · Req: CE-020, RF-240 (D-59; `plan.md` §3.5) · Dep: T354
