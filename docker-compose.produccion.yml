@@ -49,8 +49,6 @@ services:
     env_file:
       - path: ../.env.produccion
         required: false
-      - path: .env.produccion
-        required: false
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
       interval: 15s
@@ -69,8 +67,6 @@ services:
       - migracion
     env_file:
       - path: ../.env.produccion
-        required: false
-      - path: .env.produccion
         required: false
 
 volumes:
