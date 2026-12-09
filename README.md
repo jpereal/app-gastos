@@ -240,11 +240,18 @@ a 8 cubren cada publicación, la vuelta atrás, las copias y las comprobaciones.
 
 #### 1. Preparar el servidor (una sola vez)
 
-Conéctate al servidor recién contratado como `root` (`ssh root@<IP_DEL_VPS>`) y
-ejecuta en orden:
+Conéctate al servidor recién contratado como `root` (`ssh root@<IP_DEL_VPS>`),
+comprueba que es Ubuntu 24.04 y después ejecuta las órdenes siguientes en orden:
 
-1. **Crear el usuario `despliegue` con `sudo` y clave SSH** (`ed25519` generada en
-   tu equipo si aún no tienes una, con `ssh-keygen -t ed25519`):
+```bash
+lsb_release -a
+```
+
+Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
+
+1. **Crear el usuario `despliegue` con `sudo` y clave SSH** (`ed25519`
+   `id_ed25519_VPS` con frase de paso en tu equipo; si aún no existe, créala con
+   `ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\id_ed25519_VPS`):
 
    ```bash
    adduser despliegue
@@ -258,7 +265,7 @@ ejecuta en orden:
 
    ```powershell
    # En tu equipo (PowerShell):
-   Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<IP_DEL_VPS> "cat >> /home/despliegue/.ssh/authorized_keys"
+   Get-Content $env:USERPROFILE\.ssh\id_ed25519_VPS.pub | ssh root@<IP_DEL_VPS> "cat >> /home/despliegue/.ssh/authorized_keys"
    ```
 
    ```bash
@@ -267,8 +274,28 @@ ejecuta en orden:
    chown -R despliegue:despliegue /home/despliegue/.ssh
    ```
 
-   Comprueba en una **segunda terminal** que entras con
-   `ssh despliegue@<IP_DEL_VPS>` antes de tocar la configuración SSH.
+   Justo después, **añade** (no sustituyas; créalo si no existe) este bloque a
+   `C:\Users\Usuario\.ssh\config` en tu equipo:
+
+   > **Aviso:** si `C:\Users\Usuario\.ssh\config` ya tiene un bloque `Host *`,
+   > **para y pregúntame** antes de añadir nada.
+
+   ```sshconfig
+   Host puntoclaro
+       HostName <IP_DEL_VPS>
+       User despliegue
+       IdentityFile ~/.ssh/id_ed25519_VPS
+       IdentitiesOnly yes
+   ```
+
+   *(Opcional, para no teclear la frase de paso de `id_ed25519_VPS` en cada
+   conexión: activa el agente SSH de Windows en PowerShell como administrador
+   con `Set-Service -Name ssh-agent -StartupType Automatic; Start-Service ssh-agent`
+   y carga tu clave en una PowerShell normal con
+   `ssh-add $env:USERPROFILE\.ssh\id_ed25519_VPS`.)*
+
+   Comprueba en una **segunda terminal** que entras con `ssh puntoclaro` antes
+   de tocar la configuración SSH.
 
 2. **Desactivar acceso por contraseña y acceso `root` por SSH:**
 
@@ -287,8 +314,8 @@ ejecuta en orden:
    los tres parámetros.
 
    **Comprobación obligatoria antes de cerrar la primera sesión:** abre otra
-   terminal y comprueba que `ssh despliegue@<IP_DEL_VPS>` entra sin contraseña y
-   que tanto `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes despliegue@<IP_DEL_VPS>`
+   terminal y comprueba que `ssh puntoclaro` entra sin pedir contraseña del
+   servidor y que tanto `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes despliegue@<IP_DEL_VPS>`
    como `ssh -o PubkeyAuthentication=no -o PasswordAuthentication=yes root@<IP_DEL_VPS>`
    se rechazan. Solo entonces cierra la sesión de `root`.
 
@@ -327,7 +354,7 @@ ejecuta en orden:
    sudo usermod -aG docker despliegue
    ```
 
-   Cierra sesión y vuelve a entrar con `ssh despliegue@<IP_DEL_VPS>` para que el
+   Cierra sesión y vuelve a entrar con `ssh puntoclaro` para que el
    grupo `docker` surta efecto. Comprueba con `docker --version`,
    `docker compose version` y `systemctl is-enabled docker` (`enabled`).
 
@@ -380,29 +407,25 @@ ejecuta en orden:
 > para que lo ejecutes tú, y no continúa hasta que confirmes que está hecho.
 
 1. **Actualizar GitHub desde tu equipo (en PowerShell)** antes de tocar el
-   servidor, para que `main` en GitHub tenga los ficheros de la V7:
+   servidor, sin cambiar de rama, para que `main` en GitHub tenga los ficheros
+   de la V7:
 
    ```powershell
-   git checkout develop
    git push origin develop
-   git checkout main
-   git merge --ff-only develop
-   git push origin main
-   git checkout develop
+   git push origin develop:main
    ```
 
-   > **Si `git merge --ff-only develop` falla** porque las ramas han divergido y
-   > el avance rápido no es posible, **para y pregúntame** antes de hacer ningún
-   > otro `merge` o `rebase`.
+   > **Si GitHub rechaza el push a `main`** por no ser avance rápido, **para y
+   > pregúntame** antes de hacer ningún otro `merge` o `rebase`. Si alguna vez
+   > necesitas poner al día tu `main` local sin cambiar de rama:
+   > `git fetch origin main:main`.
 
 2. **Clonar `main` entero en `/opt/puntoclaro/app`** (en el servidor, como
-   `despliegue`):
-   - Si el repositorio es público:
-     ```bash
-     git clone <URL_HTTPS_DEL_REPOSITORIO> /opt/puntoclaro/app
-     ```
-   - Si es privado, usa una clave SSH de despliegue de solo lectura configurada en
-     GitHub y clona por SSH en `/opt/puntoclaro/app`.
+   `despliegue` mediante `ssh puntoclaro`):
+
+   ```bash
+   git clone https://github.com/jpereal/app-gastos.git /opt/puntoclaro/app
+   ```
 
 3. **Instalar y activar las unidades de `systemd`** que vigilan los contenedores
    `unhealthy` cada **30 s**:
@@ -466,22 +489,20 @@ sobre `main`. Todos los `merge`, `push` y etiquetas los hace la responsable
 (en las tareas **[R]**, el agente para y avisa hasta que confirmes que está
 hecho).
 
-Antes de conectarte al servidor, desde tu equipo (en PowerShell) sube `develop`,
-pasa `develop` a `main`, crea la etiqueta y súbela junto con `main`:
+Antes de conectarte al servidor (`ssh puntoclaro`), desde tu equipo (en
+PowerShell, sin cambiar de rama) sube `develop`, actualiza `main` en GitHub,
+crea la etiqueta sobre `develop` y súbela:
 
 ```powershell
-git checkout develop
 git push origin develop
-git checkout main
-git merge --ff-only develop
-git tag <etiqueta>
-git push origin main <etiqueta>
-git checkout develop
+git push origin develop:main
+git tag <etiqueta> develop
+git push origin <etiqueta>
 ```
 
-> **Si `git merge --ff-only develop` falla** porque las ramas han divergido y
-> el avance rápido no es posible, **para y pregúntame** antes de hacer ningún
-> otro `merge` o `rebase`.
+> **Si GitHub rechaza el push a `main`** por no ser avance rápido, **para y
+> pregúntame** antes de hacer ningún otro `merge` o `rebase`. Para poner al día
+> tu `main` local sin cambiar de rama: `git fetch origin main:main`.
 
 Luego, en el servidor, entra en `/opt/puntoclaro/app` y lanza todas las
 órdenes de Compose con `--env-file /opt/puntoclaro/.env.produccion` y
