@@ -195,11 +195,16 @@ se comprueba:
 
 ### 3.5 Etiquetas y versiones
 
-- La primera publicación es **`v7.0.0-rc.1`**. Para CE-020 hace falta publicar
-  una versión nueva y volver atrás: se publica **`v7.0.0-rc.2`** con lo que haya
+- **Numeración propia de producción** (decisión de la responsable,
+  2026-12-10): las versiones publicadas siguen `vX.Y.Z` desde `v1.0.0`, la
+  primera pública, y **no coinciden** con el número de versión de las
+  especificaciones (la V7). Una corrección es `v1.0.1`; una versión con
+  funciones nuevas, `v1.1.0`.
+- La primera publicación es **`v1.0.0-rc.1`**. Para CE-020 hace falta publicar
+  una versión nueva y volver atrás: se publica **`v1.0.0-rc.2`** con lo que haya
   cambiado entre medias (como mínimo, la constancia de la primera), se vuelve a
   `rc.1` y se sube otra vez a `rc.2`.
-- Al cerrar la V7, la etiqueta **`v7.0.0`** sobre el commit final, que se
+- Al cerrar la V7, la etiqueta **`v1.0.0`** sobre el commit final, que se
   publica igual.
 - **Las etiquetas las crea y las sube la responsable**, como el resto de pushes.
   El agente no hace push.
@@ -317,8 +322,8 @@ T338.
 | **41** · Pantallas públicas | Pie, botón de instalar, ruta y ventana de pasos, inicio de sesión y alta | Depende de la fase 40 |
 | **42** · Ficheros de despliegue | Composición de producción, `Caddyfile`, comprobación de salud y temporizador, `.env.produccion.example`, ensayo local | Se ensaya todo antes de tocar el servidor |
 | **43** · Procedimiento | Apartado 8 del `README.md`, completo y revisado | La responsable lo sigue en la fase 44 |
-| **44** · Primera publicación | Servidor, DNS, secretos, `v7.0.0-rc.1`, comprobaciones desde fuera, `rc.2` y vuelta atrás, copia y restauración | El servidor solo se toca con todo lo anterior revisado |
-| **45** · Validación y cierre | CE-022, CE-023, CE-001, escenarios, CE-005, auditoría, constitución, inventario, `v7.0.0` | Al final, sobre la aplicación publicada |
+| **44** · Primera publicación | Servidor, DNS, secretos, `v1.0.0-rc.1`, comprobaciones desde fuera, `rc.2` y vuelta atrás, copia y restauración | El servidor solo se toca con todo lo anterior revisado |
+| **45** · Validación y cierre | CE-022, CE-023, CE-001, escenarios, CE-005, auditoría, constitución, inventario, `v1.0.0` | Al final, sobre la aplicación publicada |
 
 **Puntos de control propuestos:** la detección de la instalación (decide qué ve
 cada dispositivo y es lo más fácil de equivocar), la composición de producción

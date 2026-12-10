@@ -160,7 +160,7 @@ valores (D-54, D-63).
 
   Constancia (2026-12-09): registros `A` de `puntoclaro.es` y `www.puntoclaro.es` configurados en DonDominio hacia el VPS y comprobados desde fuera con `Resolve-DnsName` (ambos resuelven a la IP del VPS confirmada por la responsable; consultas `AAAA` sin registros `AAAA`). Fichero `/opt/puntoclaro/.env.produccion` creado desde `.env.produccion.example` con permisos `-rw-------` (`600`) de `despliegue`, cadenas de Neon producción, `JWT_SECRET` nueva y correo ACME sin pasar ningún valor por la conversación ni por el repositorio.
 
-- [ ] **T353** [R] · Primera publicación, `v7.0.0-rc.1`
+- [ ] **T353** [R] · Primera publicación, `v1.0.0-rc.1`
   Servidor · Req: RF-238, RF-240, RF-241 (D-59, D-61) · Dep: T352
   ✓ La responsable crea y sube la etiqueta; en el servidor: clonado, imágenes construidas, **copia de ensayo** de D-61 (rama de Neon y volcado, aunque la base solo tenga catálogos), migrador sin migraciones pendientes, `up -d`, y `https://puntoclaro.es/api/health/ready` responde `200`; **desde fuera**, el agente comprueba: certificado válido de Let's Encrypt, `http://` y `www` redirigen conservando la ruta, HSTS presente, sin `Server` ni `X-Powered-By`, y la portada carga; el registro de la API muestra el proceso programado activo; nadie crea todavía una cuenta (CE-001, T357); constancia anotada
 
@@ -174,13 +174,13 @@ valores (D-54, D-63).
 
 - [ ] **T355** [R] · Versión nueva y vuelta atrás (CE-020)
   Servidor · Req: CE-020, RF-240 (D-59; `plan.md` §3.5) · Dep: T354
-  ✓ Siguiendo solo el `README.md`: se publica `v7.0.0-rc.2` (con, al menos, la constancia de las tareas anteriores), se vuelve a `v7.0.0-rc.1` y se sube otra vez a `rc.2`; en cada paso `https://puntoclaro.es/api/health/ready` responde y la portada carga; las imágenes se limpian dejando las dos últimas; cualquier paso que no funcione tal cual se corrige en el `README.md`; constancia anotada
+  ✓ Siguiendo solo el `README.md`: se publica `v1.0.0-rc.2` (con, al menos, la constancia de las tareas anteriores), se vuelve a `v1.0.0-rc.1` y se sube otra vez a `rc.2`; en cada paso `https://puntoclaro.es/api/health/ready` responde y la portada carga; las imágenes se limpian dejando las dos últimas; cualquier paso que no funcione tal cual se corrige en el `README.md`; constancia anotada
 
   Constancia (2026-12-10): siguiendo `README.md` §8.5 y §8.6 con las etiquetas `v1.0.0-rc.2` y `v1.0.0-rc.1` (decididas en T353), se publicó `v1.0.0-rc.2` (con las constancias de T353 y T354), se volvió a `v1.0.0-rc.1` y se volvió a subir a `v1.0.0-rc.2`. En los tres pasos `https://puntoclaro.es/api/health/ready` respondió `{"estado":"ok","bbdd":"ok"}` (`200`) y la portada cargó (`HTTP/1.1 200 OK`, `<title>Punto Claro</title>`). `docker image ls 'puntoclaro-*'` conserva las dos últimas versiones (`v1.0.0-rc.1` y `v1.0.0-rc.2`). El procedimiento funcionó sin correcciones necesarias en el `README.md`.
 
 - [ ] **T356** [R] · Copia y restauración comprobadas (CE-021)
   Neon, equipo de la responsable · Req: CE-021 (D-61, Principio X) · Dep: T353
-  ✓ Rama `copia-antes-v7.0.0-rc.1` creada en Neon; el volcado de T353 se restaura con `pg_restore` en el **PostgreSQL local de Docker** (nunca en Neon) y las cuentas de migraciones, catálogos, personas usuarias y movimientos coinciden con las de producción en ese momento; se anota cómo se restauraría la rama; el volcado se borra o se guarda con el cuidado de D-61; constancia anotada, sin valores
+  ✓ Rama `copia-antes-v1.0.0-rc.1` creada en Neon; el volcado de T353 se restaura con `pg_restore` en el **PostgreSQL local de Docker** (nunca en Neon) y las cuentas de migraciones, catálogos, personas usuarias y movimientos coinciden con las de producción en ese momento; se anota cómo se restauraría la rama; el volcado se borra o se guarda con el cuidado de D-61; constancia anotada, sin valores
 
   Constancia (2026-12-10): rama `copia-antes-v1.0.0-rc.1` creada en Neon desde `production`. El volcado `copia-antes-v1.0.0-rc.1.dump` (50 637 bytes) se restauró en la base `copia_prueba` del PostgreSQL local (`app-gastos-db`, nunca en Neon) filtrando el parámetro `pg_attver` propio de Neon (`pg_restore ... | grep -v pg_attver | psql -v ON_ERROR_STOP=1`) y se corrigieron las órdenes en `README.md` §8.7 para evitar `pg_attver` y el anidado de comillas en PowerShell 5.1. Las cuentas en `copia_prueba` y en el editor SQL de Neon (`production`) coincidieron: `23` migraciones, `222` categorías, `0` personas usuarias y `0` movimientos. Restauración de la rama en Neon: en la consola de Neon, *Restore branch* sobre `production` eligiendo `copia-antes-v1.0.0-rc.1`. Base `copia_prueba` y `/tmp/copia.dump` eliminados de `app-gastos-db`; volcado local gestionado según D-61.
 
@@ -224,9 +224,9 @@ valores (D-54, D-63).
   `README.md` · Req: — (DP-132) · Dep: T364
   ✓ El `README.md` dice que la versión implementada y publicada es la V7, en `https://puntoclaro.es`; el procedimiento refleja las correcciones de T351 a T355
 
-- [ ] **T366** [R] · Publicación de `v7.0.0`
+- [ ] **T366** [R] · Publicación de `v1.0.0`
   Servidor · Req: RF-240, CE-020 (D-59) · Dep: T365
-  ✓ La responsable crea y sube la etiqueta `v7.0.0` sobre el commit final y la publica siguiendo el `README.md`; `https://puntoclaro.es/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras y las redirecciones; constancia anotada
+  ✓ La responsable crea y sube la etiqueta `v1.0.0` sobre el commit final y la publica siguiendo el `README.md`; `https://puntoclaro.es/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras y las redirecciones; constancia anotada
 
 ---
 

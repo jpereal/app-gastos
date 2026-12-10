@@ -148,7 +148,7 @@ D-63, D-65 y D-67, y RF-238, RF-239 y RF-241 de la spec de la V7.
   **Antes de sondear puertos o SSH, pide permiso.**
 - Si un paso del `README.md` no funciona tal cual, corrígelo en el
   `README.md` en la misma tarea.
-- Las etiquetas `v7.0.0-rc.1` y `rc.2` las crea y las sube la persona.
+- Las etiquetas `v1.0.0-rc.1` y `rc.2` las crea y las sube la persona.
 - Cada tarea, un commit con su constancia y las correcciones del `README.md`:
   **sin valores secretos, IP ni correo**.
 - **No se crea ninguna cuenta en producción** en esta sesión (CE-001 va en la
@@ -190,7 +190,7 @@ retomarla con la skill.
   contra la constitución 1.4.0, con los diez principios.
 - T364: el inventario pasa a `specs/008-gastos-V8/` con `git mv`, en un commit
   propio, y después se actualiza.
-- **T366 es [R]:** la persona crea y publica `v7.0.0` siguiendo el `README.md`;
+- **T366 es [R]:** la persona crea y publica `v1.0.0` siguiendo el `README.md`;
   tú compruebas desde fuera.
 - Al terminar, el cierre de la fase 45 cubre `T357-T366`.
 
@@ -213,7 +213,7 @@ el informe de su columna Informe.
 - Los de formato de commit se marcan «No aplica · el historial no se
   reescribe».
 - **Si alguna corrección toca código, díselo a la persona al terminar:** hay
-  que publicarla como una versión nueva (`v7.0.1`) siguiendo el `README.md`.
+  que publicarla como una versión nueva (`v1.0.1`) siguiendo el `README.md`.
 - Si el registro es largo, se parte en bloques por zonas, cada uno en una
   conversación nueva, y solo el último lanza `verificacion menores`. Los
   bloques se añaden aquí antes de empezar.

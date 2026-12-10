@@ -47,7 +47,7 @@ constancia.
   comprometida.
 - **El revisor no ve estas tareas.** En los cierres de las fases 44 y 45 solo
   revisa sus constancias. Las compruebas tú.
-- **Las etiquetas** (`v7.0.0-rc.1`, `rc.2` y `v7.0.0`) y los pushes los haces
+- **Las etiquetas** (`v1.0.0-rc.1`, `rc.2` y `v1.0.0`) y los pushes los haces
   tú.
 - **Nadie crea una cuenta en producción antes de CE-001** (T357, sesión 6).
 
@@ -132,9 +132,9 @@ Además de lo común del README (10.3):
   copia en Neon y el volcado guardado o borrado.
 - **Sesión 6:** la persona observada dio de baja su cuenta; las cuentas de
   prueba ya no existen; tu cuenta real sigue ahí.
-- **Sesión 7:** producción sirve `v7.0.0`; el inventario en la carpeta de la
+- **Sesión 7:** producción sirve `v1.0.0`; el inventario en la carpeta de la
   V8.
-- **Sesión 8:** si una corrección toca código, publícala como `v7.0.1`.
+- **Sesión 8:** si una corrección toca código, publícala como `v1.0.1`.
 
 ## Lo que no delegues, propio de la V7
 

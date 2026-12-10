@@ -39,7 +39,7 @@ que construye.
 - **Una dependencia nueva, ya aprobada:** la imagen de Docker `caddy`, con
   etiqueta exacta (T347). Ningún paquete de npm.
 - **Los pushes y las etiquetas los haces tú**, también las de publicación
-  (`v7.0.0-rc.1`, `rc.2`, `v7.0.0`).
+  (`v1.0.0-rc.1`, `rc.2`, `v1.0.0`).
 
 ---
 
@@ -57,7 +57,7 @@ día siguiente).
 | 4 | T350 | Fase 43: el procedimiento de publicación del `README.md`, **que lees tú antes de seguir** | **Al cerrar T350** (punto de control y cierre de fase 43) |
 | 5 | T351–T356 | Fase 44: **contigo**. Servidor, DNS y secretos, `rc.1`, recuperación, `rc.2` y vuelta atrás, copia y restauración | Cierre de fase 44 (solo constancias) |
 | 6 | T357–T359 | Fase 45, primera parte: **contigo y en tus teléfonos**. CE-001, recorrido en producción, instalación | — |
-| 7 | T360–T366 | Fase 45, segunda parte: escenarios, CE-005, auditoría, constitución, inventario, `README.md` y `v7.0.0` | Cierre de fase 45, con auditoría (T362) |
+| 7 | T360–T366 | Fase 45, segunda parte: escenarios, CE-005, auditoría, constitución, inventario, `README.md` y `v1.0.0` | Cierre de fase 45, con auditoría (T362) |
 | 8 | Registro de menores | Los hallazgos menores de toda la V7, corregidos | Verificación de menores |
 
 **Una parada de revisión significa que el constructor se detiene** al hacer el
@@ -316,7 +316,7 @@ Cómo vamos a trabajar:
   cabeceras), compruébalo tú y enséñame el resultado.
 - Si un paso del README.md no funciona tal cual, corrígelo en el README.md en
   la misma tarea.
-- Las etiquetas v7.0.0-rc.1 y rc.2 las creo y las subo yo.
+- Las etiquetas v1.0.0-rc.1 y rc.2 las creo y las subo yo.
 - Constancia de cada tarea sin valores secretos, sin IP y sin mi correo.
 
 Una tarea cada vez, con su commit (constancia y correcciones del README.md).
@@ -326,7 +326,7 @@ Una tarea cada vez, con su commit (constancia y correcciones del README.md).
 - `https://puntoclaro.es` desde tu móvil y tu ordenador, con candado
 - `http://puntoclaro.es` y `www.puntoclaro.es` acaban en `https://puntoclaro.es`
 - En las constancias de `tasks.md`: ninguna IP, cadena, clave ni correo
-- La rama `copia-antes-v7.0.0-rc.1` en la consola de Neon y el volcado
+- La rama `copia-antes-v1.0.0-rc.1` en la consola de Neon y el volcado
   guardado o borrado con cuidado
 
 ---
@@ -381,14 +381,14 @@ Cosas críticas:
   la constitución 1.4.0, con los diez principios.
 - T364: el inventario pasa a specs/008-gastos-V8/ con git mv, en un commit
   propio.
-- T366 es [R]: la etiqueta v7.0.0 la creo y la publico yo siguiendo el
+- T366 es [R]: la etiqueta v1.0.0 la creo y la publico yo siguiendo el
   README.md; tú compruebas desde fuera.
 
 Una tarea cada vez, con su commit.
 ```
 
 **Al terminar, comprueba tú:**
-- Que `https://puntoclaro.es` sirve `v7.0.0`
+- Que `https://puntoclaro.es` sirve `v1.0.0`
 - Que el inventario está en `specs/008-…/` y dice lo que tiene que decir
 
 ---
@@ -420,7 +420,7 @@ rondas de corrección.
 - que en el registro no queda ninguna fila «Pendiente»;
 - que los «No aplica» tienen un motivo que te convence;
 - **si una corrección toca código, publícala** como una versión nueva
-  (`v7.0.1`) siguiendo el `README.md`: producción tiene que llevar lo
+  (`v1.0.1`) siguiendo el `README.md`: producción tiene que llevar lo
   corregido.
 
 ---

@@ -171,7 +171,9 @@ para compilar Angular y la API.
 - El repositorio se clona en el servidor (`/opt/puntoclaro/app`). Si es
   privado, con una **clave de despliegue de solo lectura**; si es público, por
   `https`, sin credenciales.
-- **Cada publicación es una etiqueta de Git** (`v7.0.0`, `v7.0.1`…) en `main`.
+- **Cada publicación es una etiqueta de Git** (`v1.0.0`, `v1.0.1`…) en `main`,
+  con numeración propia de producción, distinta de la de las especificaciones
+  (`plan.md` §3.5, decisión de la responsable del 2026-12-10).
   Las imágenes se etiquetan con ella: `puntoclaro-api`, `puntoclaro-web` y
   `puntoclaro-migrador`.
 - **Publicar una versión** (RF-240), en este orden:

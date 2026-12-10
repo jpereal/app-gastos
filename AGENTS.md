@@ -236,7 +236,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Actualizar Spartan, el CDK, Tailwind, ECharts, `ngx-echarts`, `@nestjs/schedule` o `write-excel-file` de pasada | Versiones exactas (D-39, D-40, D-44, D-45, D-49). Una actualización es una decisión propia, que se propone |
 | Devolver la CLI de Prisma a la imagen de la API, o migrar al arrancar la API | La etapa `migrador` aparte (D-31, D-53) |
 | Que el proceso programado se ejecute en las pruebas e2e | `PROCESO_PROGRAMADO_ACTIVO=false` en las pruebas; los métodos se prueban llamándolos con un «hoy» fijado (D-48) |
-| Hacer `git push` o crear y subir etiquetas | Los hace la responsable, también las de publicación (`v7.0.0-rc.1`…) |
+| Hacer `git push` o crear y subir etiquetas | Los hace la responsable, también las de publicación (`v1.0.0-rc.1`…) |
 | Que la comprobación de salud de Docker consulte la base (`/api/health/ready`) | `/api/health`, para que Neon pueda suspenderse (D-67). `/ready` solo al publicar |
 | Simular el cuelgue de la API con `kill` desde dentro del contenedor | `docker kill --signal=STOP` desde fuera: el núcleo no entrega la señal al proceso 1 desde dentro (D-58) |
 | Cambiar `TRUST_PROXY` en la composición completa local | Sigue en `1`; en producción, `2` (D-65) |
