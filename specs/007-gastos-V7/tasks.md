@@ -176,6 +176,8 @@ valores (D-54, D-63).
   Servidor · Req: CE-020, RF-240 (D-59; `plan.md` §3.5) · Dep: T354
   ✓ Siguiendo solo el `README.md`: se publica `v7.0.0-rc.2` (con, al menos, la constancia de las tareas anteriores), se vuelve a `v7.0.0-rc.1` y se sube otra vez a `rc.2`; en cada paso `https://puntoclaro.es/api/health/ready` responde y la portada carga; las imágenes se limpian dejando las dos últimas; cualquier paso que no funcione tal cual se corrige en el `README.md`; constancia anotada
 
+  Constancia (2026-12-10): siguiendo `README.md` §8.5 y §8.6 con las etiquetas `v1.0.0-rc.2` y `v1.0.0-rc.1` (decididas en T353), se publicó `v1.0.0-rc.2` (con las constancias de T353 y T354), se volvió a `v1.0.0-rc.1` y se volvió a subir a `v1.0.0-rc.2`. En los tres pasos `https://puntoclaro.es/api/health/ready` respondió `{"estado":"ok","bbdd":"ok"}` (`200`) y la portada cargó (`HTTP/1.1 200 OK`, `<title>Punto Claro</title>`). `docker image ls 'puntoclaro-*'` conserva las dos últimas versiones (`v1.0.0-rc.1` y `v1.0.0-rc.2`). El procedimiento funcionó sin correcciones necesarias en el `README.md`.
+
 - [ ] **T356** [R] · Copia y restauración comprobadas (CE-021)
   Neon, equipo de la responsable · Req: CE-021 (D-61, Principio X) · Dep: T353
   ✓ Rama `copia-antes-v7.0.0-rc.1` creada en Neon; el volcado de T353 se restaura con `pg_restore` en el **PostgreSQL local de Docker** (nunca en Neon) y las cuentas de migraciones, catálogos, personas usuarias y movimientos coinciden con las de producción en ese momento; se anota cómo se restauraría la rama; el volcado se borra o se guarda con el cuidado de D-61; constancia anotada, sin valores
