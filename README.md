@@ -653,20 +653,22 @@ Desde `/opt/puntoclaro/app`:
      docker exec app-gastos-db sh -c 'createdb -U "$POSTGRES_USER" copia_prueba'
      ```
 
-  2. **Situarse en la carpeta de copias y restaurar el volcado en `copia_prueba`:**
+  2. **Situarse en la carpeta de copias y restaurar el volcado en `copia_prueba`**
+     (se filtra `pg_attver`, un parámetro interno de Neon que el `postgres:17`
+     estándar no usa, y se evita anidar comillas para que funcione en PowerShell 5.1):
 
      ```powershell
      New-Item -ItemType Directory -Force "$env:USERPROFILE\copias-puntoclaro"
      Set-Location "$env:USERPROFILE\copias-puntoclaro"
      docker cp copia-antes-<etiqueta>.dump app-gastos-db:/tmp/copia.dump
-     docker exec app-gastos-db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d copia_prueba /tmp/copia.dump'
+     docker exec app-gastos-db sh -c 'pg_restore --clean --if-exists --no-owner -f - /tmp/copia.dump | grep -v pg_attver | psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d copia_prueba'
      ```
 
   3. **Comprobar las cuentas en la copia local** y ejecutar **la misma consulta
      en producción desde el editor SQL de la consola de Neon** para comparar:
 
-     ```bash
-     docker exec app-gastos-db sh -c 'psql -U "$POSTGRES_USER" -d copia_prueba -c "SELECT count(*) AS migraciones FROM _prisma_migrations; SELECT count(*) AS categorias FROM d_categoria; SELECT count(*) AS usuarios FROM f_usuario; SELECT count(*) AS movimientos FROM f_movimiento;"'
+     ```powershell
+     "SELECT (SELECT count(*) FROM _prisma_migrations) AS migraciones, (SELECT count(*) FROM d_categoria) AS categorias, (SELECT count(*) FROM f_usuario) AS usuarios, (SELECT count(*) FROM f_movimiento) AS movimientos;" | docker exec -i app-gastos-db sh -c 'psql -U $POSTGRES_USER -d copia_prueba'
      ```
 
      Consulta equivalente para el editor SQL de Neon:
