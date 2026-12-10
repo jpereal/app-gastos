@@ -203,6 +203,11 @@ el informe de su columna Informe.
 
 - **M-01:** se resuelve en T345 (sesión 2). Si llega aquí sin corregir, es un
   olvido de esa sesión.
+- **M-11:** «Corregido · 7c8861f» (documentos actualizados a `v1.0.x` por la
+  persona el 2026-12-10).
+- **M-12:** la dirección real del repositorio en el `README.md` es correcta
+  (repositorio público, decisión de la persona); solo se cambia la ruta fija
+  `C:\Users\Usuario\.ssh\config` por `$env:USERPROFILE\.ssh\config`.
 
 - Solo después de que la sesión 7 haya quedado aprobada.
 - El procedimiento está en el apartado 8 de la skill `construir-sesion`.
