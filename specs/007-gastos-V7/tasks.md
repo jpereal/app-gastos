@@ -202,6 +202,8 @@ valores (D-54, D-63).
   Aplicación publicada · Req: CE-023, RF-233 a RF-236, HU-10 · Dep: T355
   ✓ En un teléfono Android con Chrome: primera visita a la portada (el botón abre los pasos de Android) y, tras interactuar, el botón lanza la instalación; instalada, se abre desde la pantalla de inicio sin barra del navegador, con nombre e icono, y la portada ya no muestra el botón; en un iPhone: el botón abre los pasos de Apple, siguiéndolos se instala y se abre igual; dentro de la aplicación instalada en el iPhone, iniciar sesión funciona; en un ordenador, la portada no muestra el botón; constancia anotada con modelos y versiones de sistema y navegador
 
+  Constancia (2026-12-14): comprobado **CE-023** sobre `https://puntoclaro.es` sin incidencias. Android (Samsung A36, Chrome): en primera visita a la portada el botón abre los pasos de Android; tras interactuar lanza la instalación nativa; instalada, se abre desde la pantalla de inicio sin barra del navegador, con nombre («Punto Claro») e icono, y la portada deja de mostrar el botón. iPhone (iPhone 16 Pro, Safari): el botón abre los pasos de Apple, se instala siguiendo los pasos, se abre sin barra del navegador con nombre e icono, y el inicio de sesión dentro de la app instalada funciona. Ordenador (navegador Brave): la portada no muestra el botón de instalar. *(Versiones concretas de sistema y navegador no especificadas por la responsable.)*
+
 - [ ] **T360** · Escenarios de aceptación de la V7 automatizados
   `apps/web/src/` · Req: CE-008 · Dep: T346
   ✓ Los cuatro escenarios de HU-10 tienen al menos una prueba automatizada que pasa, con su correspondencia anotada debajo de esta tarea, como en T332
