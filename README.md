@@ -4,17 +4,15 @@ Aplicación web para llevar el control de gastos e ingresos personales, con el
 nombre **Punto Claro**. Pensada principalmente para el móvil, utilizable también
 desde el escritorio.
 
-**Versión implementada: V6.** Gastos e ingresos con categorías en tres niveles,
-categorías propias, indicadores del mes y del año, lista con búsqueda y filtros,
-«Análisis de movimientos» con sus gráficos y periodo personalizable, «Grupos con
-más gasto», tablón de detalle, exportación a Excel, movimientos recurrentes
-generados cada día, gestión del perfil y migrador para entornos desplegados.
-
-**En construcción: V7.** Primera publicación de Punto Claro en
-`https://puntoclaro.es` (Caddy con HTTPS, composición de producción, recuperación
-automática), instalación como aplicación en teléfonos y tabletas, y pie de
-página en las pantallas públicas. Está planificada en `specs/007-gastos-V7/` y
-se implementa siguiendo su `tasks.md`, de T338 a T366.
+**Versión implementada y publicada: V7** (`https://puntoclaro.es`). Gastos e
+ingresos con categorías en tres niveles, categorías propias, indicadores del mes
+y del año, lista con búsqueda y filtros, «Análisis de movimientos» con sus
+gráficos y periodo personalizable, «Grupos con más gasto», tablón de detalle,
+exportación a Excel, movimientos recurrentes generados cada día, gestión del
+perfil, migrador para entornos desplegados, publicación en producción (Caddy con
+HTTPS, composición de producción y recuperación automática), instalación como
+aplicación en teléfonos y tabletas, y pie de página en las pantallas públicas.
+La documentación de esta versión está en `specs/007-gastos-V7/`.
 
 ---
 
@@ -29,11 +27,12 @@ se implementa siguiendo su `tasks.md`, de T338 a T366.
 | Gráficos | Apache ECharts con `ngx-echarts` |
 | Proceso programado | `@nestjs/schedule` |
 | Ficheros Excel | `write-excel-file` (V6) |
+| HTTPS y proxy en producción | Caddy (`2.11.x-alpine`) en Docker Compose (V7) |
 | Pruebas | Vitest + Supertest |
 
 Las razones de cada elección, con sus alternativas descartadas, están en los
 `research.md` de cada versión, de `specs/002-gastos-V2/` a
-`specs/006-gastos-V6/`.
+`specs/007-gastos-V7/`.
 
 ---
 
