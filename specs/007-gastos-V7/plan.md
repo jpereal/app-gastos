@@ -278,20 +278,22 @@ Auditoría con web-design-guidelines en la fase de frontend (DP-92).
 
 ---
 
-## 6. Verificación contra la constitución (previa a la implementación)
+## 6. Verificación contra la constitución (posterior a la implementación y publicación)
 
-| Principio | Cómo lo cumple la V7 |
+Comprobación contra `specs/constitution.md` 1.4.0 tras completar T338–T362 y validar en producción (T351–T359). Comandos verificados en verde: `pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs` (`175` ficheros, `0` usos heredados), `pnpm --filter api test` (`68` ficheros, `798` pruebas) y `pnpm --filter web test` (`73` ficheros, `1010` pruebas).
+
+| Principio | Cómo lo cumple la V7 (evidencias) |
 |---|---|
-| **I** · Aislamiento | No hay rutas nuevas. Producción usa el mismo código. CE-004 se comprueba también contra la aplicación publicada |
-| **II** · Secretos | `.env.produccion` solo en el servidor, con permisos `600`; en el repositorio, solo su ejemplo; `.gitignore` lo excluye. Las cadenas de Neon y la clave de sesión no pasan por el agente (D-63, S-09) |
-| **III** · Importes | Sin cambios en importes |
-| **IV** · Errores | Se quitan `X-Powered-By` y las versiones de nginx y Caddy (D-64, CE-024) |
-| **V** · Contrato compartido | Sin tipos nuevos que crucen la frontera: la detección de la instalación es solo del frontend |
-| **VI** · Mobile-first | Botón, pasos y pie diseñados primero para móvil y comprobados a 360, 1024 y 1280 px; el botón decide por el dispositivo, no por la anchura (RF-234) |
-| **VII** · Migraciones | Sin migraciones. El migrador de la V6 se usa en producción (D-53, D-59) |
-| **VIII** · Especificación primero | Todas las piezas de §2 y §3 tienen requisito (RF-233 a RF-241) o decisión (D-56 a D-67) |
-| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8 y decisiones aplazadas en `research.md` |
-| **X** · Conservación de datos | Rama de Neon y volcado antes de cada migración con datos reales, con la restauración comprobada (D-61, CE-021) |
+| **I** · Aislamiento | Sin rutas nuevas ni cambios en aislamiento. Pasan `test/aislamiento.spec.ts` (`40` pruebas), `test/categorias.propias.spec.ts` (`37`) y `test/recurrentes.spec.ts` (`42`). En `https://puntoclaro.es`, **CE-004** comprobado en T358 con dos cuentas de prueba (`404` al acceder a un movimiento ajeno; baja de ambas cuentas sin restos en BD) |
+| **II** · Secretos | `.gitignore` excluye `.env` y `.env.produccion`; el repo solo contiene `.env.produccion.example` con valores ficticios (T347). `/opt/puntoclaro/.env.produccion` creado en el VPS por la responsable con permisos `600`, sin pasar secretos ni IP por conversación o repo (T352). Caddy recibe solo `DOMINIO` y `CORREO_ACME` por interpolación |
+| **III** · Importes | Sin cambios en cálculo ni formato de importes. Pasan `test/importes.spec.ts` (`7`), `test/exportacion-movimientos.spec.ts` (`4`), `test/exportacion-desglose.spec.ts` (`4`) y `test/analisis.spec.ts` (`33`). Alta, consulta y exportación `.xlsx` comprobadas en producción en T358 |
+| **IV** · Errores | `expressApp.disable('x-powered-by')` en `apps/api/src/main.ts`, `server_tokens off;` en `apps/web/nginx.conf.template` (T338) y `header -Server` / `-Via` en `despliegue/Caddyfile` (T347, T349). Verificado en ensayo local (T349), en producción (T353, T354, **CE-024**) y en **CE-007** en producción (T358) |
+| **V** · Contrato compartido | Sin cambios en `packages/shared` ni en `specs/006-gastos-V6/contracts/openapi.yaml`. `pnpm --filter api typecheck`, `pnpm --filter web typecheck` y `pnpm lint` pasan sin errores |
+| **VI** · Mobile-first | Pie público, botón de instalar y ventana de pasos siguen `DESIGN.md` 3.4.1 (`0` tokens heredados). `detectarInstalacion` decide por dispositivo y nunca por anchura (T340, `11` pruebas). Comprobado en Chrome real a `360`, `1024` y `1280 px` (T361, **CE-005**), en teléfonos físicos (T357, **CE-001**: `1:37` sin conocimiento previo) y en Android/iPhone reales (T359, **CE-023**) |
+| **VII** · Migraciones | Sin migraciones nuevas ni cambios en `prisma/schema.prisma`. El `migrador` de la V6 (`apps/api/Dockerfile`) se comprobó en ensayo local (T349) y en producción (T353: `23` migraciones aplicadas, `0` pendientes, siembra idempotente) |
+| **VIII** · Especificación primero | Todas las tareas T338–T366 trazan a `specs/007-gastos-V7/spec.md` (`RF-233` a `RF-241`, `HU-10`, `CE-001`, `CE-004`, `CE-005`, `CE-007`, `CE-008`, `CE-020` a `CE-024`) o a `research.md` (`D-56` a `D-67`) y `decisiones-previas.md` (`DP-132` a `DP-142`). Los 4 escenarios de `HU-10` tienen `46` pruebas pasando en `5` ficheros (T360) |
+| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, decisiones aplazadas en `research.md` e inventario en `pendientes-futuras-versiones.md` (actualizado y movido a `specs/008-gastos-V8/` en T364) |
+| **X** · Conservación de datos | Copia previa (rama Neon + `pg_dump -Fc`) y restauración documentadas en `README.md` §8.7 (T350) y comprobadas en T353 y T356 (**CE-021**): rama `copia-antes-v1.0.0-rc.1` en Neon y restauración en PostgreSQL local (`23` migraciones, `222` categorías, `0` usuarios, `0` movimientos) |
 
 ---
 
