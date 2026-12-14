@@ -47,14 +47,14 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
 
 5. **Con la sesión activa, la portada y el inicio de sesión no llevan dentro de la aplicación**
    - **Descripción:** al volver a la aplicación tras un rato sin usarla, en Safari o abriendo la aplicación instalada, se muestra la portada con «Crear cuenta» e «Iniciar sesión», como si la sesión se hubiera perdido. Al pulsar «Iniciar sesión» se pide la contraseña de nuevo.
-   - **Observado en:**
+   - **Observado en:** **todos los navegadores y sistemas** (confirmado por la responsable el 2026-12-15). Pasa siempre que se entra por `https://puntoclaro.es/`:
      - iPhone (Safari y aplicación instalada)
      - Samsung A36 (aplicación instalada)
-     - En Chrome de escritorio no se reproduce con la pestaña en `/movimientos`.
+     - Chrome de escritorio, al entrar por la portada (con la pestaña en `/movimientos` no se nota, porque esa página exige sesión y la renueva)
    - **Análisis:** la sesión **no se pierde**. En los registros de nginx del 14/12 a las 23:19 (UTC), desde la portada (`/`) de Safari en el iPhone: `GET /api/auth/me` responde `401` (la credencial de acceso, de 15 minutos, había caducado), `POST /api/auth/refresh` responde `204` y `GET /api/auth/me` responde `200`. Las cookies se crean con la duración correcta (`access_token` 15 minutos, `refresh_token` 7 días, comprobado en las herramientas de Chrome). La causa está en la web:
      - la portada (`features/landing/`) no comprueba si hay sesión y se muestra siempre;
      - el inicio de sesión tampoco redirige a quien ya la tiene;
      - la aplicación instalada arranca siempre en la portada (`start_url: "/"` del manifiesto), por eso al cerrarla y abrirla parece que se ha perdido la sesión;
-     - en Chrome no se nota porque la pestaña estaba en `/movimientos`, que exige sesión y la renueva.
+     - no depende del navegador: en cualquiera, entrar por la portada muestra la portada aunque haya sesión.
    - **Propuesta (2026-12-15):** si hay sesión activa, al entrar en la portada, en el inicio de sesión o en el alta, llevar directamente a la pantalla principal (`/movimientos`); sin sesión, todo sigue igual. Necesita un requisito nuevo en `spec.md` (RF-001 y RF-002 solo dicen que la portada se ve sin sesión, no qué pasa con ella), su reflejo en `DESIGN.md` (§9.5 y §9.6) y el cambio en las rutas o en las pantallas, con sus pruebas. Hay que decidir qué pasa con `/instalar` con sesión activa.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
