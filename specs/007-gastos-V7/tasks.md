@@ -235,6 +235,12 @@ valores (D-54, D-63).
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T361
   ✓ Auditoría con web-design-guidelines sobre lo nuevo de la V7; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta; `node scripts/comprobar-tokens.mjs` sin usos heredados
 
+  **Constancia de auditoría final de diseño (T362, DP-92, 2026-12-14):**
+  - **Tokens heredados (`node scripts/comprobar-tokens.mjs`):** `175` ficheros examinados en `apps/web/src`, `0` ficheros con tokens heredados, `0` usos heredados.
+  - **Fuente y ámbito:** reglas vigentes de `web-interface-guidelines` (`https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`, consultadas el 2026-12-14) pasadas sobre lo nuevo y modificado en la V7 (`pie-publico.component.ts`, `landing.component.ts`, `pasos-instalacion.component.ts`, `ventana.component.ts`, `login.component.ts`, `registro.component.ts`, `index.html`).
+  - **Reglas excluidas por `DESIGN.md` §10.5:** títulos y botones en estilo de título inglés (§2.3), reflejar filtros y pestañas en la dirección (salvo el tablón de detalle, RF-225), aviso del navegador `beforeunload` al salir con cambios (RF-196), virtualización de listas largas (RF-052, S-03) y marcadores de campo terminados en `…`.
+  - **Resultado de la auditoría:** sin hallazgos nuevos que corregir en la V7. `PiePublicoComponent` usa `<footer>` semántico, enlaces `<a>` reales con `target="_blank"`, `rel="noopener noreferrer"`, `aria-label` descriptivos, áreas `44 × 44 px` (`size-11`), foco `:focus-visible`, `transition-colors` (sin `transition-all`) y `env(safe-area-inset-bottom)`; `PasosInstalacionComponent` usa `<ol>`, `aria-hidden="true"` en iconos decorativos, comillas tipográficas `« »` y `VentanaComponent` (`role="dialog"`, `overscroll-contain`, `inert` y retorno de foco); `LandingComponent` mantiene `[text-wrap:balance]` en `h1`, `tabular-nums`, `min-w-0` + `truncate` y `pt-safe`.
+
 - [ ] **T363** · Verificación contra la constitución
   `specs/007-gastos-V7/plan.md` §6 · Req: Principios I a X · Dep: T356, T358, T359, T360, T362
   ✓ `plan.md` §6 se rehace con evidencias posteriores a la implementación y a la publicación, principio por principio, contra la constitución 1.4.0; las suites completas, `pnpm lint` y los dos `typecheck` pasan
