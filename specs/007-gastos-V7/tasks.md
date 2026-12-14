@@ -221,6 +221,16 @@ valores (D-54, D-63).
   `apps/web/` · Req: CE-005, Principio VI · Dep: T346
   ✓ Medidas a 360, 1024 y 1280 px de la portada (con y sin botón), la ventana de pasos (las dos variantes) y el inicio de sesión y el alta con el pie: sin desbordamiento, controles de al menos 44 × 44 px, texto corto del pie en una sola línea a 360 px; recorrido con teclado de la portada, los pasos y los enlaces del pie; movimiento reducido; constancia anotada
 
+  **Constancia de medición en navegador real (CE-005, Principio VI, 2026-12-14):**
+  - **Entorno y método:** Google Chrome en Windows automatizado con `playwright-cli` (`run-code`) sobre `http://localhost:4200` (API y web en desarrollo), emulando escritorio, Android (Pixel 8) e iPhone (iOS 18.1) a `360×800`, `1024×800` y `1280×800` px.
+  - **Sin desbordamiento:** `scrollWidth === clientWidth` (`overflow: false`) en los tres cortes en `/` (sin botón en escritorio y con botón en Android/iPhone), `/instalar` (variantes `pasos-android` y `pasos-apple`), `/login` y `/registro`.
+  - **Medidas de controles (≥ 44 × 44 px):**
+    - Portada (`/`): «Crear cuenta» e «Iniciar sesión» `328×50` (`360`) / `150×50` (`1024`/`1280`); botón «Instalar la aplicación» (en Android/iPhone) `328×44` (`360`), `139×58` (`1024`), `205×44` (`1280`); enlaces LinkedIn y GitHub del pie `44×44` en los tres cortes.
+    - Ventana de pasos (`/instalar`, variantes `pasos-android` y `pasos-apple`): diálogo de `360` px (`360`) y `480` px (`1024`/`1280`); botón «Cerrar» `38×38` visible con área táctil efectiva `46×46` px (`::after` absoluto); «Entendido» `316×44` (`360`) / `116×44` (`1024`/`1280`).
+    - `/login` y `/registro` con pie: «Volver» `44×44` (`360`), enlace logotipo `146×44`, «Mostrar u ocultar contraseña» `44×44`, «Entrar» `328×48` (`360`) / `358×48` (`1024`/`1280`), «Crear una» `73×44`, selectores País/Moneda `328×44` (`360`) / `271×44` (`1024`/`1280`), «Crear cuenta» `328×48` (`360`) / `558×48` (`1024`/`1280`), «Entrar» (enlace) `49×44`, enlaces del pie `44×44`.
+  - **Pie de página:** a `360` px muestra el texto corto (`© 2026 Jesús Pérez Algaba • Punto Claro`) en una sola línea (`getClientRects().length === 1`); a `1024` y `1280` px muestra el texto largo (`© 2026 Jesús Pérez Algaba • Proyecto académico Punto Claro`) en una sola línea.
+  - **Teclado y movimiento reducido:** `Tab` en portada recorre «Crear cuenta» → «Iniciar sesión» → «Instalar la aplicación» → enlace LinkedIn → enlace GitHub; `Enter` sobre «Instalar la aplicación» abre `/instalar` con foco inicial en `H2` («Instalar Punto Claro»), `Tab` recorre «Cerrar» y «Entendido», y `Escape` cierra la ventana y devuelve a `/`. Con `emulateMedia({ reducedMotion: 'reduce' })`, `matchMedia('(prefers-reduced-motion: reduce)').matches === true`.
+
 - [ ] **T362** · Auditoría final de diseño
   `apps/web/` · Req: — (DP-92; `DESIGN.md` §10) · Dep: T361
   ✓ Auditoría con web-design-guidelines sobre lo nuevo de la V7; cada hallazgo, corregido o anotado con su motivo, salvo las reglas que `DESIGN.md` §10.5 no adopta; `node scripts/comprobar-tokens.mjs` sin usos heredados
