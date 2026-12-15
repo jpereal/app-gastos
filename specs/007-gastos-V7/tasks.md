@@ -259,6 +259,8 @@ valores (D-54, D-63).
   Servidor · Req: RF-240, CE-020 (D-59) · Dep: T365
   ✓ La responsable crea y sube la etiqueta `v1.0.0` sobre el commit final y la publica siguiendo el `README.md`; `https://puntoclaro.es/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras y las redirecciones; constancia anotada
 
+  Constancia (2026-12-15): la responsable creó y subió la etiqueta `v1.0.0` y la publicó en el servidor siguiendo `README.md` §8.5. Comprobado desde fuera por el agente: `https://puntoclaro.es/api/health/ready` responde `200` (`{"estado":"ok","bbdd":"ok"}`), `https://puntoclaro.es/api/health` responde `200` (`{"estado":"ok"}`), `https://puntoclaro.es/` carga (`200`, `<title>Punto Claro</title>`), `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301` hacia `https://puntoclaro.es/ruta-prueba`, y las respuestas incluyen `Strict-Transport-Security: max-age=31536000` sin `Server`, `Via` ni `X-Powered-By`.
+
 ---
 
 ## Puntos de control propuestos
