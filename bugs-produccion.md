@@ -58,3 +58,31 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - no depende del navegador: en cualquiera, entrar por la portada muestra la portada aunque haya sesión.
    - **Propuesta (2026-12-15):** si hay sesión activa, al entrar en la portada, en el inicio de sesión o en el alta, llevar directamente a la pantalla principal (`/movimientos`); sin sesión, todo sigue igual. Necesita un requisito nuevo en `spec.md` (RF-001 y RF-002 solo dicen que la portada se ve sin sesión, no qué pasa con ella), su reflejo en `DESIGN.md` (§9.5 y §9.6) y el cambio en las rutas o en las pantallas, con sus pruebas. Hay que decidir qué pasa con `/instalar` con sesión activa.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
+
+---
+
+## Zoom con los dedos en la aplicación instalada (2026-12-15)
+
+6. **La aplicación instalada deja ampliar la pantalla con los dedos, como una página web**
+   - **Descripción:** abierta desde el icono de inicio, la aplicación se puede ampliar pellizcando la pantalla, igual que en el navegador. En una aplicación instalada no se espera ese comportamiento.
+   - **Observado en:** aplicación instalada en el móvil (detectado por la responsable el 2026-12-15).
+   - **Análisis:** no es un fallo del código, sino una regla de diseño. `DESIGN.md` §10.4 dice: «Nunca se desactiva el zoom (`user-scalable=no` ni `maximum-scale=1`)», y la etiqueta `viewport` de `apps/web/src/index.html` lo cumple. La regla viene de las guías de accesibilidad (WCAG 1.4.4, texto ampliable hasta el 200 %) y de la auditoría de web-design-guidelines, que señala como error desactivar el zoom. Una aplicación nativa no necesita el zoom porque sigue el tamaño de letra del sistema; una aplicación web no lo sigue, así que el zoom es la única forma de ampliar para quien ve mal.
+     - Se puede desactivar **solo en la aplicación instalada**: al arrancar, si `display-mode` es `standalone`, se cambia la etiqueta `viewport` para añadir `maximum-scale=1, user-scalable=no`. En el navegador seguiría habiendo zoom.
+     - Android lo respeta, salvo que la persona active «Forzar zoom» en la accesibilidad del sistema. En iOS no está garantizado: Safari ignora `user-scalable=no` desde iOS 10, y hay que comprobar en un iPhone si la aplicación instalada lo respeta.
+     - Parte de la sensación de «página web» viene de zooms involuntarios: el del foco en iOS (incidencia 2) y el doble toque fuera de los controles (`touch-action: manipulation` solo está en los controles, §10.4). Corregirlos no requiere desactivar el zoom.
+   - **Opciones:**
+     - **A (recomendada):** mantener el zoom con los dedos y quitar solo los involuntarios: la incidencia 2 (letra de 16 px en los campos) y `touch-action: manipulation` en toda la página. Sin cambios de especificación.
+     - **B:** desactivar el zoom solo en la aplicación instalada. Necesita una excepción expresa en `DESIGN.md` §10.4 (y en §10.5, como regla de las guías que no se adopta), una decisión en `research.md`, el cambio al arrancar la aplicación con su prueba, y aceptar que la auditoría lo marque.
+   - **Decisión (2026-12-15):** opción A. Se mantiene el zoom con los dedos, también en la aplicación instalada, y se quitan los involuntarios: el del foco en iOS (incidencia 2) y el del doble toque, extendiendo `touch-action: manipulation` a toda la página. Hay que ajustar la línea de `DESIGN.md` §10.4, que hoy lo limita a los controles.
+   - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
+
+---
+
+## Mensaje de error del inicio de sesión descentrado (2026-12-15)
+
+7. **El mensaje de error del inicio de sesión no sale centrado**
+   - **Descripción:** al fallar el inicio de sesión, el mensaje «El correo o la contraseña no son correctos» aparece pegado a la izquierda del formulario, ocupando solo el ancho del texto, mientras que los campos y el botón «Entrar» ocupan todo el ancho.
+   - **Observado en:** inicio de sesión, vista de escritorio (captura de la responsable del 2026-12-15).
+   - **Análisis:** los formularios reutilizan el componente de notificación (`shared/mensaje/mensaje.component.ts`, `DESIGN.md` §8.20), pensado para mostrarse flotando abajo en la pantalla. Lleva `inline-flex`, así que dentro del formulario se ajusta a su texto y queda alineado a la izquierda. `DESIGN.md` §9.6 no dice cómo se coloca el error dentro del formulario. Pasa igual en el alta, que lo usa en dos sitios (error del servidor y error al cargar los catálogos): `features/auth/login.component.ts` y `features/auth/registro.component.ts`.
+   - **Propuesta:** centrar el mensaje en el formulario del inicio de sesión y del alta, sin cambiar el componente (que sigue sirviendo para las notificaciones flotantes). Hay que indicar en `DESIGN.md` §9.6 que el error del formulario va centrado y comprobarlo a 360, 1024 y 1280 px.
+   - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
