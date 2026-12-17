@@ -14,7 +14,7 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 - **El contrato vigente es el de la V6** (`specs/006-gastos-V6/contracts/`),
   completo. La V7 no lo cambia.
 - **`data-model.md` vigente es el de la V5**, completo. La V7 no lo cambia.
-- **`DESIGN.md` 3.4.1**, completo, es la referencia de todo lo visual, textos
+- **`DESIGN.md` 3.4.2**, completo, es la referencia de todo lo visual, textos
   incluidos (§11; los de la V7, en §11.5).
 
 **En toda la V7:**
@@ -38,7 +38,7 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 - **Sin push ni etiquetas**: los hace la persona.
 - **Neon no se toca desde tu equipo.** El ensayo de T349 va contra el
   PostgreSQL local. Las pruebas, nunca contra Neon.
-- Lo que tocas en la web sigue `DESIGN.md` 3.4.1, sin valores arbitrarios, y se
+- Lo que tocas en la web sigue `DESIGN.md` 3.4.2, sin valores arbitrarios, y se
   comprueba a 360, 1024 y 1280 px, con teclado y con movimiento reducido. El
   botón de instalar, además, emulando un teléfono Android, un iPhone, un iPad y
   un ordenador con la ventana estrecha.
@@ -208,6 +208,14 @@ el informe de su columna Informe.
 - **M-12:** la dirección real del repositorio en el `README.md` es correcta
   (repositorio público, decisión de la persona); solo se cambia la ruta fija
   `C:\Users\Usuario\.ssh\config` por `$env:USERPROFILE\.ssh\config`.
+- **M-02** (decidido el 2026-12-17, tras `verificacion-menores-r1.md`): en una
+  tableta en horizontal, «Instalar la aplicación» va en la fila de botones, a
+  24 px de «Iniciar sesión», si cabe en la columna; si no cabe (como a 1024 px),
+  pasa a una segunda línea debajo, sin partir la etiqueta y a 24 px de la fila.
+  Recogido en `DESIGN.md` 3.4.2 (§9.5 y §13).
+- **M-05** (decidido el 2026-12-17): `../.env.produccion` sigue siendo opcional en
+  la composición, para que el `config` del revisor funcione con el ejemplo; el
+  `README.md`, apartado 8, explica por qué y cómo se reconoce que falta.
 
 - Solo después de que la sesión 7 haya quedado aprobada.
 - El procedimiento está en el apartado 8 de la skill `construir-sesion`.

@@ -41,7 +41,7 @@ secretos de producción**, y no debes pedirlos. En `tasks.md` esas tareas llevan
 - **`data-model.md` sigue siendo el de la V5** (`specs/005-gastos-V5/`),
   completo y vigente: la V7 no cambia el esquema.
 - **`DESIGN.md`** es uno solo, en la raíz y completo: la V7 lo deja en la
-  versión 3.4.1.
+  versión 3.4.2.
 - Los catálogos JSON siguen siendo los de la V2.
 
 La de `specs/001-gastos-v1/` queda como histórico, salvo el diagrama de flujo de
@@ -153,7 +153,7 @@ hace.
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios desde la V1 |
 | `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
-| `DESIGN.md` | Raíz | **Versión 3.4.1, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; el pie de página en §8.28 y los pasos de instalación en §8.29), pantallas (§9; la portada en §9.5), accesibilidad (§10), **textos exactos de la interfaz (§11; los de la V7 en §11.5)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
+| `DESIGN.md` | Raíz | **Versión 3.4.2, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; el pie de página en §8.28 y los pasos de instalación en §8.29), pantallas (§9; la portada en §9.5), accesibilidad (§10), **textos exactos de la interfaz (§11; los de la V7 en §11.5)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
 | `README.md` | Raíz | **Desde la V7, su apartado 8 es el procedimiento de publicación** que sigue la responsable. Lo escribe T350 |
 | `pendientes-futuras-versiones.md` | V7 | Solo como constancia de lo aplazado. No se implementa nada de ahí que no esté en `tasks.md` |
 | `maquetas/` | V7 (`instalar-y-pie.html`) y V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código. No hay maquetas de la V5 ni de la V6 |
@@ -416,7 +416,7 @@ constitution.md  >  spec.md  >  contracts/  >  data-model.md  >  plan.md
 
 Dentro de cada documento, la versión más reciente manda sobre las anteriores en
 lo que cambia. El `data-model.md` vigente es el de la V5, y el contrato, el de la
-V6. Para la interfaz, `DESIGN.md` 3.4.1 manda sobre las maquetas.
+V6. Para la interfaz, `DESIGN.md` 3.4.2 manda sobre las maquetas.
 
 Si algo es ambiguo, pregunta. Una suposición tuya que resulte equivocada cuesta
 más que una pregunta.
@@ -644,7 +644,7 @@ mensaje sin identificador, le deja sin referencia.
 - [ ] No he creado ninguna migración ni he tocado `schema.prisma` (la V7 no los cambia)
 - [ ] Ninguna cadena de conexión, clave, contraseña ni IP del servidor ha quedado en un fichero del repositorio, en el `.env` ni en una constancia
 - [ ] No he hecho push ni he creado etiquetas, y no he accedido al servidor
-- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.4.1, comprobado a 360, 1024 y 1280 px
+- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.4.2, comprobado a 360, 1024 y 1280 px
 - [ ] `pnpm lint` pasa
 - [ ] Las pruebas existentes siguen pasando
 - [ ] He dicho con claridad qué he hecho, qué no y qué he supuesto

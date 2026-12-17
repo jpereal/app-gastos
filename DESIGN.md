@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.4.1
+version: 3.4.2
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,11 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.4.2** (2026-12-17, revisión de menores, M-02): en una tableta en
+> horizontal, «Instalar la aplicación» va en la fila de botones si cabe en la
+> columna y, si no (como a 1024 px), en una segunda línea debajo, sin partir la
+> etiqueta y a 24 px de la fila; decidido por la responsable (§9.5, §13).
 >
 > **Versión 3.4.1** (2026-12-08, `research.md` de la V7, D-66): la ventana de
 > pasos de instalación tiene también los de Android, que se abren cuando el

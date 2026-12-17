@@ -73,7 +73,7 @@ revisas de esas tareas es su constancia (más abajo).
   búscalo en los seis `spec.md`.
 - **`contracts/openapi.yaml` sigue siendo el de la V6**, completo y vigente.
 - **`data-model.md` sigue siendo el de la V5**, completo.
-- **`DESIGN.md` 3.4.1**, completo, en la raíz.
+- **`DESIGN.md` 3.4.2**, completo, en la raíz.
 
 | Documento | Dónde | Para qué |
 |---|---|---|
@@ -83,7 +83,7 @@ revisas de esas tareas es su constancia (más abajo).
 | `plan.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Dónde va cada cambio, los ficheros de despliegue, el ensayo local, quién hace qué y la verificación contra la constitución |
 | `data-model.md` | **V5, completo** | La base de datos. La V6 y la V7 no la cambian |
 | `contracts/openapi.yaml` | **V6, completo** | El contrato de cada endpoint. La V7 no lo cambia |
-| `DESIGN.md` | Raíz | **Versión 3.4.1, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
+| `DESIGN.md` | Raíz | **Versión 3.4.2, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
 | `README.md` | Raíz | Su apartado 8 es el procedimiento de publicación (T350): lo sigue la responsable sin el constructor delante |
 | `decisiones-previas.md` | V7 (DP-132 a DP-142), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
@@ -584,7 +584,7 @@ no se negocian.
 
 - Ninguna dependencia nueva salvo la imagen `caddy` con etiqueta exacta;
   ningún paquete de npm.
-- Lo tocado en la web usa los tokens de `DESIGN.md` 3.4.1, sin valores
+- Lo tocado en la web usa los tokens de `DESIGN.md` 3.4.2, sin valores
   arbitrarios ni tokens heredados.
 - Textos que coinciden con `DESIGN.md` §11.5, o con los de versiones
   anteriores si §11 no los recoge.
