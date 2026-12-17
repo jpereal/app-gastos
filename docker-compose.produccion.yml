@@ -28,7 +28,7 @@ services:
     logging: *registro-acotado
 
   web:
-    image: puntoclaro-web:${VERSION}
+    image: puntoclaro-web:${VERSION:?Falta la variable VERSION}
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -40,7 +40,7 @@ services:
     logging: *registro-acotado
 
   api:
-    image: puntoclaro-api:${VERSION}
+    image: puntoclaro-api:${VERSION:?Falta la variable VERSION}
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -58,7 +58,7 @@ services:
     logging: *registro-acotado
 
   migrador:
-    image: puntoclaro-migrador:${VERSION}
+    image: puntoclaro-migrador:${VERSION:?Falta la variable VERSION}
     build:
       context: .
       dockerfile: apps/api/Dockerfile
