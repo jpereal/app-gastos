@@ -192,15 +192,21 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     expect(element.querySelector('[data-testid="boton-instalar"]')).toBeNull();
   });
 
-  it('cuando el modo es lanzar, muestra «Instalar la aplicación» a 24 px y lanza instalar() al pulsarlo (T344, RF-234)', () => {
+  it('cuando el modo es lanzar, muestra «Instalar la aplicación» sin partir el texto, en segunda línea a 1024 px y en fila a 1280 px (T344, RF-234)', () => {
     mockModo.set('lanzar');
     fixture.detectChanges();
+
+    const contenedorBotones = element.querySelector('.flex.flex-col.lg\\:flex-row');
+    expect(contenedorBotones?.className).toContain('lg:flex-wrap');
+    expect(contenedorBotones?.className).toContain('xl:flex-nowrap');
 
     const btnWrapper = element.querySelector('[data-testid="boton-instalar"]');
     expect(btnWrapper).not.toBeNull();
     expect(btnWrapper?.textContent).toContain('Instalar la aplicación');
+    expect(btnWrapper?.getAttribute('clase')).toContain('whitespace-nowrap');
     expect(btnWrapper?.getAttribute('clase')).toContain('mt-3');
-    expect(btnWrapper?.getAttribute('clase')).toContain('lg:ml-3');
+    expect(btnWrapper?.getAttribute('clase')).toContain('xl:mt-0');
+    expect(btnWrapper?.getAttribute('clase')).toContain('xl:ml-3');
 
     const boton = btnWrapper?.querySelector('button');
     boton?.click();
