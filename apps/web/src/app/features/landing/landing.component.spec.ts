@@ -199,13 +199,15 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     const contenedorBotones = element.querySelector('.flex.flex-col.lg\\:flex-row');
     expect(contenedorBotones?.className).toContain('lg:flex-wrap');
     expect(contenedorBotones?.className).toContain('xl:flex-nowrap');
+    expect(contenedorBotones?.className).toContain('lg:gap-y-6');
+    expect(contenedorBotones?.className).toContain('xl:gap-y-3');
 
     const btnWrapper = element.querySelector('[data-testid="boton-instalar"]');
     expect(btnWrapper).not.toBeNull();
     expect(btnWrapper?.textContent).toContain('Instalar la aplicación');
     expect(btnWrapper?.getAttribute('clase')).toContain('whitespace-nowrap');
     expect(btnWrapper?.getAttribute('clase')).toContain('mt-3');
-    expect(btnWrapper?.getAttribute('clase')).toContain('xl:mt-0');
+    expect(btnWrapper?.getAttribute('clase')).toContain('lg:mt-0');
     expect(btnWrapper?.getAttribute('clase')).toContain('xl:ml-3');
 
     const boton = btnWrapper?.querySelector('button');

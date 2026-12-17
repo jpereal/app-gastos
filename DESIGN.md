@@ -1478,7 +1478,9 @@ Mismos textos y botones que ahora (DP-90).
   - **Móvil:** apilado bajo «Iniciar sesión», a todo el ancho y a **24 px** de
     él (12 px más que entre los otros dos botones), de 44 px de alto.
   - **Escritorio** (una tableta en horizontal): en la fila de botones, a 24 px
-    de «Iniciar sesión».
+    de «Iniciar sesión», si cabe en la columna; si no cabe (como ocurre a
+    1024 px), pasa a una segunda línea debajo, sin partir la etiqueta, y a
+    24 px del borde inferior de la fila.
   - En Android lanza la instalación del navegador si ya la permite; si no, y
     siempre en el iPhone y el iPad, abre los pasos de instalación (§8.29).
 - **Pie de página** (§8.28) al final, en las dos vistas.
@@ -2013,7 +2015,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Mis categorías | Secciones apiladas | Gastos e Ingresos en dos columnas |
 | Mi perfil | Una columna | Dos columnas |
 | Alta de cuenta | Una columna | Campos de dos en dos |
-| Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones |
+| Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
 

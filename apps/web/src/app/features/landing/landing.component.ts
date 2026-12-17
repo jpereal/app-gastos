@@ -60,7 +60,7 @@ interface MovimientoEjemplo {
               </section>
 
               <!-- Botones: 50 px de alto (§9.5), apilados en móvil, dos líneas en tableta lg y en fila en xl -->
-              <div class="flex flex-col lg:flex-row lg:flex-wrap xl:flex-nowrap lg:items-center gap-3 mt-10 lg:mt-12">
+              <div class="flex flex-col lg:flex-row lg:flex-wrap xl:flex-nowrap lg:items-center gap-3 lg:gap-y-6 xl:gap-y-3 mt-10 lg:mt-12">
                 <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
                 <app-boton
                   variante="primario"
@@ -83,7 +83,7 @@ interface MovimientoEjemplo {
                     variante="texto"
                     icono="instalar-aplicacion"
                     [anchoCompleto]="false"
-                    clase="w-full lg:w-auto whitespace-nowrap mt-3 xl:mt-0 xl:ml-3"
+                    clase="w-full lg:w-auto whitespace-nowrap mt-3 lg:mt-0 xl:ml-3"
                     data-testid="boton-instalar"
                     (pulsado)="pulsarInstalar()"
                   >
