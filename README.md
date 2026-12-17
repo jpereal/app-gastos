@@ -493,9 +493,9 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    > **Por qué `../.env.produccion` es opcional en Compose:** `docker-compose.produccion.yml`
    > declara `env_file` con `required: false` para que `docker compose ... --env-file .env.produccion.example config`
    > funcione también fuera del servidor sin que exista el fichero real de secretos.
-   > Si en el servidor faltara `/opt/puntoclaro/.env.produccion`, `api` arrancaría sin
-   > variables y fallaría al instante con
-   > `La variable de DATABASE_URL es requerida y debe ser una cadena no vacía`.
+   > Con las órdenes del procedimiento, que pasan `--env-file /opt/puntoclaro/.env.produccion`,
+   > si falta el fichero Compose se detiene antes de arrancar nada; si se arrancara
+   > sin esa opción, la API se detendría con `Faltan variables de entorno obligatorias: …`.
    > Comprueba siempre antes que existe con `ls -l /opt/puntoclaro/.env.produccion`.
 
 #### 5. Publicar una versión (en cada publicación)
