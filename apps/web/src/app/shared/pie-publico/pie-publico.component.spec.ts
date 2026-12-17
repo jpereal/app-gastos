@@ -66,6 +66,20 @@ describe('PiePublicoComponent (T343, RF-237, DESIGN.md §8.28, §11.5)', () => {
     expect(contenedorIconos.className).toContain('justify-self-end');
   });
 
+  it('respeta el área segura inferior en móvil y en escritorio (M-03, DESIGN.md §8.28)', () => {
+    mockEsEscritorio.set(false);
+    fixture.detectChanges();
+    const footerMovil = fixture.debugElement.query(By.css('footer'))?.nativeElement as HTMLElement;
+    expect(footerMovil.className).toContain('pt-4');
+    expect(footerMovil.className).toContain('pb-pie-publico-movil');
+
+    mockEsEscritorio.set(true);
+    fixture.detectChanges();
+    const footerEscritorio = fixture.debugElement.query(By.css('footer'))?.nativeElement as HTMLElement;
+    expect(footerEscritorio.className).toContain('pt-3');
+    expect(footerEscritorio.className).toContain('pb-pie-publico-escritorio');
+  });
+
   it('contiene los enlaces reales de LinkedIn y GitHub con target, rel, aria-label, tamaño 44x44, hover y SVG aria-hidden', () => {
     const enlaces = fixture.debugElement
       .queryAll(By.css('a'))

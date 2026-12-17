@@ -326,6 +326,15 @@
     padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Relleno inferior del pie público con área segura en móvil (12 px) y escritorio (16 px) (DESIGN.md §8.28, T343) */
+  .pb-pie-publico-movil {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pb-pie-publico-escritorio {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Capas de apilamiento z-index del sistema modal (DESIGN.md §8.9, §8.10, §8.20, H-03) */
   .z-ventana-velo {
     z-index: 40;

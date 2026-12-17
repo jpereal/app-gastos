@@ -22,8 +22,8 @@ import { IconoComponent } from '../iconos';
       class="w-full max-w-360 mx-auto text-body-sm text-texto-2"
       [class]="
         esEscritorio()
-          ? 'pt-3 pb-4'
-          : 'pt-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))]'
+          ? 'pt-3 pb-pie-publico-escritorio'
+          : 'pt-4 pb-pie-publico-movil'
       "
     >
       @if (esEscritorio()) {
