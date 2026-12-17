@@ -490,6 +490,14 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    `ls -l` debe mostrar `-rw-------` perteneciente a `despliegue`, y `config --quiet`
    debe terminar con código `0` sin errores.
 
+   > **Por qué `../.env.produccion` es opcional en Compose:** `docker-compose.produccion.yml`
+   > declara `env_file` con `required: false` para que `docker compose ... --env-file .env.produccion.example config`
+   > funcione también fuera del servidor sin que exista el fichero real de secretos.
+   > Si en el servidor faltara `/opt/puntoclaro/.env.produccion`, `api` arrancaría sin
+   > variables y fallaría al instante con
+   > `La variable de DATABASE_URL es requerida y debe ser una cadena no vacía`.
+   > Comprueba siempre antes que existe con `ls -l /opt/puntoclaro/.env.produccion`.
+
 #### 5. Publicar una versión (en cada publicación)
 
 El código de la V7 vive en `develop` y cada versión publicada se etiqueta
