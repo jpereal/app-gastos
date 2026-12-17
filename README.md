@@ -278,9 +278,9 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    ```
 
    Justo después, **añade** (no sustituyas; créalo si no existe) este bloque a
-   `C:\Users\Usuario\.ssh\config` en tu equipo:
+   `$env:USERPROFILE\.ssh\config` en tu equipo:
 
-   > **Aviso:** si `C:\Users\Usuario\.ssh\config` ya tiene un bloque `Host *`,
+   > **Aviso:** si `$env:USERPROFILE\.ssh\config` ya tiene un bloque `Host *`,
    > **para y pregúntame** antes de añadir nada.
 
    ```sshconfig
