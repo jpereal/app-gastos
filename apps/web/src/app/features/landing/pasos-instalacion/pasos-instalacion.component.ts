@@ -42,6 +42,7 @@ import { VentanaComponent } from '../../../shared/ventana/ventana.component';
               </span>
               <p class="text-body-md text-tinta">
                 Pulsa
+                <!-- Medida exacta de DESIGN.md §8.29: caja de 22 × 22 px con radio 6 px e icono de 15 px -->
                 <span
                   class="inline-flex items-center justify-center size-5.5 rounded-[6px] border border-divisor bg-tarjeta align-middle mx-0.5"
                   aria-hidden="true"
@@ -49,6 +50,7 @@ import { VentanaComponent } from '../../../shared/ventana/ventana.component';
                   <app-icono nombre="compartir" clase="w-[15px] h-[15px] text-tinta" />
                 </span>
                 Compartir. Si no lo ves, está en el menú
+                <!-- Medida exacta de DESIGN.md §8.29: caja de 22 × 22 px con radio 6 px e icono de 15 px -->
                 <span
                   class="inline-flex items-center justify-center size-5.5 rounded-[6px] border border-divisor bg-tarjeta align-middle mx-0.5"
                   aria-hidden="true"
@@ -66,6 +68,7 @@ import { VentanaComponent } from '../../../shared/ventana/ventana.component';
               </span>
               <p class="text-body-md text-tinta">
                 Elige
+                <!-- Medida exacta de DESIGN.md §8.29: caja de 22 × 22 px con radio 6 px e icono de 15 px -->
                 <span
                   class="inline-flex items-center justify-center size-5.5 rounded-[6px] border border-divisor bg-tarjeta align-middle mx-0.5"
                   aria-hidden="true"
@@ -96,6 +99,7 @@ import { VentanaComponent } from '../../../shared/ventana/ventana.component';
               </span>
               <p class="text-body-md text-tinta">
                 Abre el menú
+                <!-- Medida exacta de DESIGN.md §8.29: caja de 22 × 22 px con radio 6 px e icono de 15 px -->
                 <span
                   class="inline-flex items-center justify-center size-5.5 rounded-[6px] border border-divisor bg-tarjeta align-middle mx-0.5"
                   aria-hidden="true"
