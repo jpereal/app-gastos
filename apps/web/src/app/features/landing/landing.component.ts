@@ -59,31 +59,33 @@ interface MovimientoEjemplo {
                 </p>
               </section>
 
-              <!-- Botones: 50 px de alto (§9.5), apilados en móvil, dos líneas en tableta lg y en fila en xl -->
-              <div class="flex flex-col lg:flex-row lg:flex-wrap xl:flex-nowrap lg:items-center gap-3 lg:gap-y-6 xl:gap-y-3 mt-10 lg:mt-12">
-                <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
-                <app-boton
-                  variante="primario"
-                  [anchoCompleto]="false"
-                  clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
-                  (pulsado)="irARegistro()"
-                >
-                  Crear cuenta
-                </app-boton>
-                <app-boton
-                  variante="secundario"
-                  [anchoCompleto]="false"
-                  clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
-                  (pulsado)="irALogin()"
-                >
-                  Iniciar sesión
-                </app-boton>
+              <!-- Botones: 50 px de alto (§9.5); 12 px entre Crear cuenta e Iniciar sesión, y 24 px hasta Instalar la aplicación en ambas direcciones -->
+              <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-6 mt-10 lg:mt-12" data-testid="portada-botones">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                  <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
+                  <app-boton
+                    variante="primario"
+                    [anchoCompleto]="false"
+                    clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
+                    (pulsado)="irARegistro()"
+                  >
+                    Crear cuenta
+                  </app-boton>
+                  <app-boton
+                    variante="secundario"
+                    [anchoCompleto]="false"
+                    clase="w-full lg:w-auto lg:min-w-37.5 min-h-12.5 text-label-md"
+                    (pulsado)="irALogin()"
+                  >
+                    Iniciar sesión
+                  </app-boton>
+                </div>
                 @if (instalacion.modo() !== 'oculto') {
                   <app-boton
                     variante="texto"
                     icono="instalar-aplicacion"
                     [anchoCompleto]="false"
-                    clase="w-full lg:w-auto whitespace-nowrap mt-3 lg:mt-0 xl:ml-3"
+                    clase="w-full lg:w-auto whitespace-nowrap"
                     data-testid="boton-instalar"
                     (pulsado)="pulsarInstalar()"
                   >

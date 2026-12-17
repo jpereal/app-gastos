@@ -83,9 +83,11 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
   });
 
   it('apila los botones en móvil y los pone en fila a partir de lg (§9.5, §13.2, M-50)', () => {
-    const contenedorBotones = element.querySelector('.flex.flex-col.lg\\:flex-row');
-    expect(contenedorBotones).not.toBeNull();
-    expect(contenedorBotones?.className).not.toContain('sm:flex-row');
+    const grupoBotones = element.querySelector('[data-testid="portada-botones"] > div');
+    expect(grupoBotones?.className).toContain('flex-col');
+    expect(grupoBotones?.className).toContain('lg:flex-row');
+    expect(grupoBotones?.className).toContain('gap-3');
+    expect(grupoBotones?.className).not.toContain('sm:flex-row');
   });
 
   it('muestra «Tus datos solo tuyos.» con el candado de datos privados (§9.5)', () => {
@@ -165,7 +167,7 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     expect(textos?.className).toContain('gap-7');
     expect(textos?.className).toContain('lg:gap-9');
 
-    const botones = element.querySelector('.flex.flex-col.lg\\:flex-row');
+    const botones = element.querySelector('[data-testid="portada-botones"]');
     expect(botones?.className).toContain('mt-10');
     expect(botones?.className).toContain('lg:mt-12');
     const privacidad = element.querySelector('[data-testid="portada-privacidad"]');
@@ -192,23 +194,19 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     expect(element.querySelector('[data-testid="boton-instalar"]')).toBeNull();
   });
 
-  it('cuando el modo es lanzar, muestra «Instalar la aplicación» sin partir el texto, en segunda línea a 1024 px y en fila a 1280 px (T344, RF-234)', () => {
+  it('cuando el modo es lanzar, muestra «Instalar la aplicación» sin partir el texto y a 24 px en ambas direcciones (T344, RF-234)', () => {
     mockModo.set('lanzar');
     fixture.detectChanges();
 
-    const contenedorBotones = element.querySelector('.flex.flex-col.lg\\:flex-row');
+    const contenedorBotones = element.querySelector('[data-testid="portada-botones"]');
     expect(contenedorBotones?.className).toContain('lg:flex-wrap');
-    expect(contenedorBotones?.className).toContain('xl:flex-nowrap');
-    expect(contenedorBotones?.className).toContain('lg:gap-y-6');
-    expect(contenedorBotones?.className).toContain('xl:gap-y-3');
+    expect(contenedorBotones?.className).toContain('gap-6');
 
     const btnWrapper = element.querySelector('[data-testid="boton-instalar"]');
     expect(btnWrapper).not.toBeNull();
     expect(btnWrapper?.textContent).toContain('Instalar la aplicación');
     expect(btnWrapper?.getAttribute('clase')).toContain('whitespace-nowrap');
-    expect(btnWrapper?.getAttribute('clase')).toContain('mt-3');
-    expect(btnWrapper?.getAttribute('clase')).toContain('lg:mt-0');
-    expect(btnWrapper?.getAttribute('clase')).toContain('xl:ml-3');
+    expect(btnWrapper?.getAttribute('clase')).not.toContain('ml-');
 
     const boton = btnWrapper?.querySelector('button');
     boton?.click();
