@@ -1,13 +1,14 @@
 # Tareas — App de Control de Gastos, V7
 
 **Feature:** `007-gastos-V7`
-**Versión:** 7.0.0
-**Fecha:** 2026-12-08
-**Estado:** aprobado por la responsable del proyecto el 2026-12-08
-**Documentos de referencia:** `spec.md` v7.0.2, `research.md` v7.0.0,
-`plan.md` v7.0.0 y `decisiones-previas.md` de esta carpeta;
+**Versión:** 7.1.0
+**Fecha:** 2026-12-18
+**Estado:** T338 a T366, aprobadas por la responsable del proyecto el 2026-12-08 y
+terminadas; T367 a T381 (7.1.0), aprobadas el 2026-12-18
+**Documentos de referencia:** `spec.md` v7.1.0, `research.md` v7.1.0,
+`plan.md` v7.1.0 y `decisiones-previas.md` de esta carpeta;
 `specs/006-gastos-V6/contracts/openapi.yaml` v6.0.0;
-`specs/005-gastos-V5/data-model.md` v5.0.0; `DESIGN.md` 3.4.1;
+`specs/005-gastos-V5/data-model.md` v5.0.0; `DESIGN.md` 3.5.0 (3.4.1 hasta T366);
 `specs/constitution.md` 1.4.0. Para lo que la V7 no cambia, los documentos de
 la V6, la V5, la V4, la V3 y la V2 (DP-70).
 
@@ -47,8 +48,10 @@ la 40.
 | 43 · Procedimiento | El apartado de publicación del `README.md` | T350 |
 | 44 · Primera publicación | La aplicación en `https://puntoclaro.es`, con versión nueva, vuelta atrás y copia comprobadas | T351–T356 |
 | 45 · Validación y cierre | V7 validada en producción y cerrada | T357–T366 |
+| 46 · Incidencias de producción | Las siete incidencias de `bugs-produccion.md`, resueltas en `develop` | T367–T378 |
+| 47 · Publicación de `v1.1.0` | Las correcciones publicadas y comprobadas en los teléfonos | T379–T381 |
 
-**29 tareas.** Ninguna está bloqueada por documentación: el diseño, los textos y
+**44 tareas**, 29 de la 7.0 y 15 de la 7.1.0. Ninguna está bloqueada por documentación: el diseño, los textos y
 las decisiones técnicas están cerrados.
 
 **Entorno.** Se desarrolla y se prueba contra el PostgreSQL local de
@@ -263,6 +266,80 @@ valores (D-54, D-63).
 
 ---
 
+## Fase 46 · Incidencias de producción
+
+Especificación 7.1.0. Solo se toca la web y la documentación: **ni la API, ni el
+contrato, ni el esquema, ni los ficheros de despliegue.** Sin dependencias
+nuevas. El análisis de cada incidencia está en `bugs-produccion.md`.
+
+- [ ] **T367** [R] · Diagnóstico del difuminado en el iPhone
+  Aplicación en desarrollo, en la red de casa · Req: RF-245 (D-70, DP-149) · Dep: —
+  ✓ El agente prepara la prueba sin dejar código en `develop` y da a la responsable las órdenes para servir la web en su red y abrirla en el iPhone; la responsable la instala en la pantalla de inicio y confirma que **sin cambios se reproduce el difuminado**; se prueban las variantes de D-70 en su orden y una cada vez, en la portada y en el inicio de sesión, sin desplazar y desplazando; se elige la primera con la cabecera nítida y el logotipo sin tapar; la constancia dice qué se probó, el resultado de cada variante y la versión de iOS, sin IP ni datos personales; si ninguna funciona, se para y decide la responsable. Al terminar, la responsable borra el icono de prueba y deja de servir la web en la red
+
+- [ ] **T368** · Franja superior de la aplicación instalada
+  `apps/web/src/app/app.component.*`, `apps/web/src/styles.css` · Req: RF-245 (D-70; `DESIGN.md` §8.30) · Dep: T367
+  ✓ Se implementa la variante elegida en T367, y solo esa; existe únicamente con `display-mode: standalone` y en el navegador no cambia nada; opaca y de todo el ancho; no tapa el logotipo, la flecha de volver ni el avatar sin desplazar; queda por debajo del velo, las ventanas y las notificaciones; si la forma difiere de `DESIGN.md` §8.30, se corrige allí en la misma tarea; con pruebas
+
+- [ ] **T369** [P] · Letra de los campos y doble toque
+  `apps/web/src/app/shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `features/movimientos/formulario/`, `features/movimientos/lista/`, `apps/web/src/styles.css` · Req: RF-244 (D-69; `DESIGN.md` §8.12, §8.13, §10.4) · Dep: —
+  ✓ En navegador real, **todos** los campos de texto miden 16 px o más a 360 px y conservan su tamaño de antes a 1280 px, también el marcador, la descripción del movimiento, el buscador y los de las ventanas de contraseña, baja y categorías; los desplegables y las fechas, igual; sin desbordamiento ni texto cortado a 360 px, con atención al filtro de periodo (§8.25); `touch-action: manipulation` en `html` y `body`; la etiqueta `viewport` no cambia; con pruebas
+
+- [ ] **T370** · Tecla de acción del teclado
+  `apps/web/src/app/shared/form-field/tecla-accion.directive.ts` y los formularios de `DESIGN.md` §8.12 · Req: RF-243 (D-68) · Dep: T369
+  ✓ Cada campo de la tabla de §8.12 lleva su `enterkeyhint` y su conducta en la vista móvil: `siguiente` enfoca el campo de texto siguiente sin enviar, `cerrar` y `buscar` quitan el foco sin enviar y `enviar` envía una sola vez; **la baja de cuenta no se envía con Intro en la vista móvil**; en la de escritorio no hay `enterkeyhint` e Intro sigue como antes en todos los formularios; no actúa durante la composición de texto; una prueba por conducta y por formulario
+
+- [ ] **T371** · Las pantallas públicas con sesión activa
+  `apps/web/src/app/core/auth/sin-sesion.guard.ts`, `apps/web/src/app/app.routes.ts` · Req: RF-242 (D-71) · Dep: —
+  ✓ Con sesión, `/`, `/instalar`, `/login` y `/registro` llevan a `/movimientos` sin que la pantalla pública llegue a verse, también con la credencial de acceso caducada y la sesión renovable; sin sesión o con la comprobación fallida, se muestran como antes; sin peticiones nuevas a la API; cerrar sesión, cambiar la contraseña, dar de baja la cuenta y una renovación fallida terminan en la misma pantalla pública que antes, sin bucles; el resto de direcciones llega donde llegaba (`app.routes.spec.ts`); una prueba por caso
+
+- [ ] **T372** · Detección del navegador
+  `apps/web/src/app/core/instalacion/` · Req: RF-234 a RF-236 (D-66, revisión 7.1.0) · Dep: —
+  ✓ `detectarInstalacion` sigue siendo una **función pura** y devuelve los siete modos según la tabla revisada, en su orden; una prueba por fila con agentes de usuario reales, y además: Chrome, Firefox y Edge en iPhone; Chrome en un iPad que se presenta como Mac; un navegador dentro de otra aplicación en iPhone y en Android; Samsung Internet con y sin instalación disponible; Firefox, Edge y Opera en Android; Xiaomi; y Windows táctil (oculto); los casos de T340 siguen pasando
+
+- [ ] **T373** · Pasos de instalación por navegador
+  `apps/web/src/app/shared/pasos-instalacion/` (nuevo), `apps/web/src/app/features/landing/pasos-instalacion/` · Req: RF-235 (D-66 y D-72; `DESIGN.md` §8.29, §11.5) · Dep: T371, T372
+  ✓ Cinco variantes con los textos exactos de §11.5, cada una solo en su navegador; Samsung Internet, con su entrada y sus dos pasos; las de Safari y Chrome no cambian de texto ni de aspecto; el contenido va en un componente compartido, separado de la ventana; abierta directamente en un ordenador se comporta como antes; con pruebas
+
+- [ ] **T374** · Instalar desde el menú de la cuenta
+  `apps/web/src/app/features/movimientos/dashboard/`, `apps/web/src/app/app.routes.ts` · Req: RF-246, RF-236 (D-72; `DESIGN.md` §8.1) · Dep: T373
+  ✓ «Instalar la aplicación» aparece entre «Mis recurrentes» y «Cerrar sesión» cuando el modo no es `oculto`, y en un ordenador o en la aplicación instalada el menú queda como antes; con instalación disponible, la lanza; si no, abre `/instalar-aplicacion` sobre la pantalla principal, que sigue viva detrás; una sola ventana, con su título, el ancho estrecho y el alto natural, **sin marca de «Gasto»**; cerrar, «Entendido», Escape y Atrás vuelven a `/movimientos`; sin sesión, la dirección lleva al inicio de sesión; las demás ventanas no cambian; con pruebas
+
+- [ ] **T375** [P] · Mensaje de error centrado
+  `apps/web/src/app/features/auth/login.component.ts`, `registro.component.ts` · Req: RF-130 (DP-150; `DESIGN.md` §9.6) · Dep: —
+  ✓ El mensaje sale centrado en el inicio de sesión y, en el alta, en sus dos sitios (error del servidor y carga de los catálogos), a 360, 1024 y 1280 px, medido en navegador real; las notificaciones flotantes no cambian; se sigue anunciando con un lector de pantalla
+
+- [ ] **T376** · Escenarios de aceptación de la 7.1.0
+  `apps/web/src/` · Req: CE-008 · Dep: T368, T370, T374, T375
+  ✓ Los seis escenarios de HU-10 y cada requisito de RF-242 a RF-246 tienen al menos una prueba automatizada que pasa, salvo lo que solo se puede ver en un teléfono, que se dice y se deja para T380; correspondencia anotada debajo de esta tarea, como en T360
+
+- [ ] **T377** · CE-005 en navegador real y auditoría de diseño
+  `apps/web/` · Req: CE-005, Principio VI (DP-92) · Dep: T376
+  ✓ Medidas a 360, 1024 y 1280 px de las cinco variantes de pasos en sus dos direcciones, el menú de la cuenta con y sin la opción, el inicio de sesión y el alta con error, y los formularios con la letra nueva: sin desbordamiento y con controles de al menos 44 × 44 px; recorrido con teclado y movimiento reducido; auditoría con web-design-guidelines sobre lo cambiado; `node scripts/comprobar-tokens.mjs` sin usos heredados; constancia anotada
+
+- [ ] **T378** · Documentos de la 7.1.0
+  `specs/007-gastos-V7/plan.md` §6, `specs/008-gastos-V8/pendientes-futuras-versiones.md`, `README.md`, `bugs-produccion.md` · Req: Principios I a X, IX (DP-143) · Dep: T377
+  ✓ `plan.md` §6 recoge las evidencias de la 7.1.0 sin borrar las de la 7.0; salen del inventario, con fecha y tarea, el botón de instalar dentro de la aplicación y las incidencias de producción; cada incidencia de `bugs-produccion.md` dice qué tarea la resolvió y que falta comprobarla en producción; el `README.md` refleja lo que cambia para quien usa la aplicación; las suites, `pnpm lint` y los dos `typecheck` pasan
+
+---
+
+## Fase 47 · Publicación de `v1.1.0`
+
+Empieza con la fase 46 aprobada y sus menores corregidos.
+
+- [ ] **T379** [R] · Publicar `v1.1.0-rc.1`
+  Servidor · Req: RF-240 (D-59) · Dep: T378
+  ✓ La responsable crea y sube la etiqueta y la publica siguiendo el `README.md`, apartado 8, paso 5; no hay migraciones; el agente comprueba desde fuera `/api/health/ready`, la portada, las redirecciones, las cabeceras y que se sirve el código nuevo; constancia anotada
+
+- [ ] **T380** [R] · Comprobación en los teléfonos (CE-025)
+  Aplicación publicada · Req: CE-025, RF-242 a RF-246, RF-235 · Dep: T379
+  ✓ En un iPhone y un Android físicos, cada punto de CE-025, con modelo, sistema, navegador y resultado de cada uno; además: en el importe, qué tecla ofrece el teclado del iPhone; que «Siguiente» no se salta ningún campo en el Android; ampliar con los dedos en la aplicación instalada; la opción del menú en el navegador y su ausencia en la aplicación instalada; y cerrar sesión desde la aplicación instalada. Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia sin datos personales
+
+- [ ] **T381** [R] · Publicación de `v1.1.0`
+  Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380
+  ✓ La responsable crea, sube y publica la etiqueta `v1.1.0`; el agente comprueba desde fuera lo mismo que en T379; las siete incidencias de `bugs-produccion.md` quedan marcadas como comprobadas en producción, o con lo que falte; constancia anotada
+
+---
+
 ## Puntos de control propuestos
 
 Tareas que el revisor independiente revisa en cuanto se terminan, además de los
@@ -273,8 +350,10 @@ cierres de fase. Se configuran al preparar el flujo de agentes de la V7.
 | **T340** | Decide qué ve cada dispositivo. Un error muestra el botón en un ordenador, lo esconde en un teléfono o confunde un iPad con un Mac, y solo se nota con el dispositivo en la mano |
 | **T349** | Es lo que se va a ejecutar en el servidor: puertos, cabeceras, HSTS, proxy de confianza y recuperación automática se comprueban aquí antes de que haya algo público |
 | **T350** | La responsable seguirá el procedimiento sin el agente delante, con acceso de administración a un servidor expuesto. Un paso ambiguo o una orden equivocada se paga en producción |
+| **T371** | Decide quién ve cada pantalla según su sesión. Un error deja a alguien en un bucle o le impide llegar al inicio de sesión |
+| **T372** | Como T340: decide qué pasos ve cada navegador, y un error solo se nota con ese teléfono en la mano |
 
-Las tareas **[R]** (T351 a T359 y T366) no son puntos de control: el revisor es
+Las tareas **[R]** (T351 a T359, T366, T367 y T379 a T381) no son puntos de control: el revisor es
 de solo lectura y no accede al servidor, a DonDominio ni a Neon. **Las revisa
 la responsable** con la constancia anotada, como T330 y T331 en la V6.
 
@@ -289,13 +368,20 @@ pruebas, que tienen que seguir pasando en cada fase.
 | Requisitos | Grupo | Tareas |
 |---|---|---|
 | RF-233 | Instalable | T339, T359 |
-| RF-234 a RF-236 | Botón y pasos de instalación | T340, T341, T344, T345, T359 |
+| RF-234 a RF-236 | Botón y pasos de instalación | T340, T341, T344, T345, T359, T372, T373, T374 |
+| RF-242 | Pantallas públicas con sesión | T371, T380 |
+| RF-243 | Tecla de acción del teclado | T370, T380 |
+| RF-244 | Sin ampliaciones involuntarias | T369, T380 |
+| RF-245 | Cabecera nítida en la aplicación instalada | T367, T368, T380 |
+| RF-246 | Instalar desde el menú de la cuenta | T374, T380 |
+| RF-130 | Mensaje de error centrado | T375 |
 | RF-237 | Pie de página | T342, T343, T344, T346 |
 | RF-238 | HTTPS y redirecciones | T347, T349, T352, T353 |
 | RF-239 | Recuperación automática | T348, T349, T354 |
 | RF-240 | Publicar con la base migrada y volver atrás | T349, T353, T355, T366 |
 | RF-241 | Proceso programado en producción | T347, T353, T358 |
-| HU-10 | Escenarios | T359, T360 |
+| HU-10 | Escenarios | T359, T360, T376 |
+| CE-025 | Comprobación en teléfonos de la 7.1.0 | T380 |
 | CE-001 | Observación en teléfonos | T357 |
 | CE-020 | Procedimiento de publicación | T350, T355, T366 |
 | CE-021 | Copia y restauración | T350, T353, T356 |
@@ -303,5 +389,5 @@ pruebas, que tienen que seguir pasando en cada fase.
 | CE-023 | Instalación en Android e iPhone | T359 |
 | CE-024 | Servidor y cabeceras | T338, T349, T351, T354 |
 | CE-004, CE-007 | Contra la aplicación publicada | T358 |
-| CE-005, CE-008 | Criterios de las versiones anteriores | T360, T361 |
+| CE-005, CE-008 | Criterios de las versiones anteriores | T360, T361, T376, T377 |
 | Principio X | Constitución | T356, T363 |

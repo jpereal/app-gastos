@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.4.2
+version: 3.5.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,16 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.5.0** (2026-12-18, `spec.md` 7.1.0 de la V7, incidencias vistas en
+> producción):
+> - Campos de la vista móvil con letra de 16 px (§8.12, §8.13) y tecla de acción
+>   del teclado (§8.12).
+> - Mensaje de error centrado en el inicio de sesión y el alta (§9.6).
+> - «Instalar la aplicación» en el menú de la cuenta (§8.1) y cinco variantes de
+>   los pasos de instalación (§8.29, §11.5).
+> - Franja superior de la aplicación instalada (§8.30).
+> - `touch-action: manipulation` en toda la página (§10.4).
 >
 > **Versión 3.4.2** (2026-12-17, revisión de menores, M-02): en una tableta en
 > horizontal, «Instalar la aplicación» va en la fila de botones si cabe en la
@@ -448,7 +458,7 @@ sirve la propia aplicación, sin pedirla a Google Fonts (DP-78). Su licencia
 | `display-md` | Balance del año en móvil; título de la caja de autenticación y alta de cuenta |
 | `headline-md` | Título de ventana; título de la lista y de «Análisis de movimientos»; nombre de la marca en la cabecera (AJ-03) |
 | `headline-sm` | Saludo, títulos de diálogo |
-| `body-lg` | Texto de la portada |
+| `body-lg` | Texto de la portada; valor y marcador de los campos en móvil (§8.12) |
 | `body-md` | Texto general, descripciones, opciones |
 | `body-sm` | Metadatos, rutas de categoría, ayudas |
 | `label-md` | Botones, chips, pestañas |
@@ -560,8 +570,13 @@ Todos viven en `shared/` y se construyen antes que las pantallas (§14).
 - **Avatar:** círculo de 40 px (36 px en móvil), fondo `melocoton`, inicial en
   `label-md` peso 700 y `tinta`. Es un `<button>` con `aria-label` «Menú de la
   cuenta» que abre el menú: **Mi perfil**, **Mis categorías**, **Mis
-  recurrentes** y **Cerrar sesión**, en ese orden, con el estilo de menú
-  desplegable (§8.15) (RF-035).
+  recurrentes**, **Instalar la aplicación** y **Cerrar sesión**, en ese orden,
+  con el estilo de menú desplegable (§8.15) (RF-035, RF-246).
+  - **«Instalar la aplicación»** lleva el icono de la portada (§12.2) y sigue su
+    misma regla (§9.5): solo en teléfonos y tabletas y desde el navegador, nunca
+    en un ordenador ni en la aplicación instalada. Cuando no se muestra, el menú
+    queda como antes, sin hueco. Lanza la instalación si el navegador lo permite;
+    si no, abre los pasos (§8.29) sobre la pantalla principal.
 
 ### 8.2 Módulo de indicadores
 
@@ -943,7 +958,10 @@ flecha de tipo de 14 px cuando corresponde.
 
 - **Campo de texto:** alto 44 px (48 px en la autenticación), fondo `tarjeta`,
   borde 1 px `borde`, radio `rounded-md`, relleno horizontal 12 px, texto
-  `body-md`. Etiqueta encima en `label-sm` y `texto-2`, asociada al campo.
+  **`body-lg` (16 px) en móvil** y `body-md` en escritorio, también el marcador.
+  Etiqueta encima en `label-sm` y `texto-2`, asociada al campo. Con menos de
+  16 px, iOS amplía la página al enfocar el campo (RF-244). Vale también para la
+  descripción del movimiento y el buscador.
 - **Foco:** borde de 2 px en `tinta` (§10.2).
 - **Campos compuestos (AJ-09):** cuando la caja de texto va dentro de un
   contenedor que hace de campo (el importe, la descripción del movimiento y el
@@ -960,6 +978,30 @@ flecha de tipo de 14 px cuando corresponde.
   `rounded-lg`, relleno 16 × 18 px; etiqueta «Importe del gasto» o «Importe del
   ingreso» en `label-sm` y `texto-2`; cifra en `numeric-hero` con el símbolo de
   la moneda como sufijo en 20 px y `texto-2`. Teclado decimal.
+- **Tecla de acción del teclado, en móvil** (RF-243): `enterkeyhint` según lo que
+  sigue al campo. El teclado pone la palabra o el icono («Siguiente», «Ir»,
+  «Hecho», «Buscar»…).
+
+  | Formulario | Campo | Conducta | `enterkeyhint` |
+  |---|---|---|---|
+  | Inicio de sesión | Correo | Pasa a la contraseña | `next` |
+  | | Contraseña | Envía | `go` |
+  | Alta de cuenta | Correo, contraseña y nombre | Pasa al siguiente | `next` |
+  | | Apellidos (sigue País) | Cierra el teclado | `done` |
+  | Movimiento | Importe | Pasa a la descripción | `next` |
+  | | Descripción (sigue la fecha) | Cierra el teclado | `done` |
+  | Recurrente | Importe | Cierra el teclado si sigue el tipo (alta); pasa a la descripción si no (edición) | `done` o `next` |
+  | | Descripción | Cierra el teclado | `done` |
+  | Editar mis datos | Nombre | Pasa a los apellidos | `next` |
+  | | Apellidos (sigue País) | Cierra el teclado | `done` |
+  | Cambiar contraseña | Actual | Pasa a la nueva | `next` |
+  | | Nueva | Envía | `go` |
+  | Renombrar y reactivar una categoría | Nombre | Envía | `go` |
+  | Nueva categoría | Todos menos el último | Pasa al siguiente | `next` |
+  | | El último | Cierra el teclado: se puede seguir añadiendo | `done` |
+  | Eliminar mi cuenta | Contraseña | **Cierra el teclado, nunca envía** | `done` |
+  | Buscador | Búsqueda | Cierra el teclado | `search` |
+
 - **Atributos:** `autocomplete` y `name` en todos los campos; `type="email"` y
   sin corrector en el correo; nunca se bloquea pegar.
 
@@ -968,7 +1010,8 @@ flecha de tipo de 14 px cuando corresponde.
 Sustituyen a los nativos (RF-199, DP-91). Se construyen sobre
 `@spartan-ng/brain`, sin sus estilos (`research.md` D-40).
 
-- **Campo cerrado:** como el campo de texto (§8.12), con un chevron de 18 px en
+- **Campo cerrado:** como el campo de texto (§8.12), también en el tamaño de la
+  letra de cada vista, con un chevron de 18 px en
   `texto-2` a la derecha. El marcador va en `texto-2`.
 - **Panel de opciones:** con el estilo de menú desplegable (§8.15), del ancho del
   campo, alto máximo 280 px con desplazamiento. Opción en `body-md`, alto
@@ -1346,31 +1389,51 @@ cuenta (RF-237, DP-142). **Nunca** en las pantallas con la sesión iniciada.
 Ventana que explica cómo añadir la aplicación a la pantalla de inicio cuando la
 página no puede lanzar la instalación: siempre en el iPhone y el iPad (RF-235),
 y en Android mientras el navegador aún no lo permite (RF-234). Se abre con el
-botón «Instalar la aplicación» de la portada (§9.5). Tiene dos juegos de pasos,
-**de Apple** y **de Android**, con la misma forma; muestra el del dispositivo.
+botón «Instalar la aplicación» de la portada (§9.5) o con la opción del menú de
+la cuenta (§8.1). Tiene **cinco variantes** con la misma forma y muestra solo la
+del navegador que se usa (RF-235): Safari, otro navegador de Apple, Chrome,
+Samsung Internet y otro navegador de Android.
 
-- **Tiene su propia dirección,** hija de la portada, para que el botón Atrás la
-  cierre y vuelva a la portada, como las demás ventanas (RF-194). La dirección
-  exacta la fija `plan.md`. Abierta directamente desde un ordenador o un
+- **Tiene su propia dirección,** hija de la pantalla desde la que se abre, para
+  que el botón Atrás la cierre y vuelva a ella, como las demás ventanas
+  (RF-194): una en la portada y otra en la pantalla principal. Las direcciones
+  exactas las fija `plan.md`. Abierta directamente desde un ordenador o un
   navegador que no la necesita, se muestra igual: no hace daño.
 - **Forma:** la estructura y el comportamiento de §8.9 (cabecera con título y
   botón de cerrar, cuerpo y pie; foco, Escape y Atrás; el velo no la cierra),
-  sobre la portada en lugar de la pantalla principal. **Móvil:** hoja desde
+  sobre la portada o sobre la pantalla principal. **Móvil:** hoja desde
   abajo, con su alto natural, sin empezar a 112 px. **Escritorio** (el iPad en
   horizontal): diálogo centrado de 480 px, como §8.27.
-- **Cuerpo:** una entrada en `body-md` y `texto-2` y tres pasos numerados,
-  separados 16 px. Cada paso lleva a la izquierda su número en un círculo de
+- **Cuerpo:** una entrada en `body-md` y `texto-2` y los pasos numerados (tres;
+  dos en Samsung Internet), separados 16 px. Cada paso lleva a la izquierda su número en un círculo de
   28 px en `melocoton`, con la cifra en `label-md` peso 700 y `tinta`, y a la
   derecha el texto en `body-md` y `tinta`, con 12 px entre ambos. Los textos
   exactos, en §11.5.
 - **Iconos dentro del texto:** el botón al que se refiere cada paso (en Apple,
-  Compartir, Más y Añadir a pantalla de inicio; en Android, el menú del
-  navegador, §12.2) se dibuja a 15 px dentro de una
+  Compartir, Más y Añadir a pantalla de inicio; en Chrome, el menú del
+  navegador, §12.2; en las demás variantes, los que indica §11.5) se dibuja a 15 px dentro de una
   caja de 22 × 22 px con borde 1 px `divisor` y radio 6 px, alineada con la
   línea de texto. Es ilustrativo: `aria-hidden="true"`, porque el texto ya
   nombra el botón.
 - **Pie:** un solo botón primario «Entendido», que cierra la ventana; a todo el
   ancho en móvil y a la derecha en escritorio.
+
+### 8.30 Franja superior de la aplicación instalada
+
+iOS difumina lo que hay junto a la barra de estado en una aplicación instalada
+si no encuentra nada sólido y fijo arriba del todo, y ese difuminado alcanza a la
+cabecera (RF-245; `research.md` de la V7, D-70). Se evita con una franja:
+
+- **Solo en la aplicación instalada.** En el navegador no existe.
+- Fija arriba, de todo el ancho, opaca, del color del fondo de la página (`lienzo`
+  en móvil y `fondo-escritorio` en escritorio), sin borde, sombra ni
+  transparencia. Alto: la zona segura superior más 12 px.
+- No se distingue del fondo y no tapa el logotipo ni ningún control con la
+  pantalla sin desplazar. Al desplazar, el contenido pasa por debajo.
+- Por debajo del velo, de las ventanas y de las notificaciones. Decorativa:
+  `aria-hidden="true"` y sin interacción.
+- **Provisional hasta T367:** la forma definitiva es la que funcione en el
+  iPhone de la responsable. Si cambia, se corrige aquí.
 
 ## 9. Pantallas
 
@@ -1547,6 +1610,11 @@ Mismos textos y campos que ahora (DP-90).
   centra en vertical: empieza 96 px por debajo de la cabecera (AJ-08).
 - Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
   ancho completo y el enlace para cambiar de pantalla debajo, centrado.
+- **Mensaje de error del formulario** (incidencia 7): el componente de §8.20
+  dentro del formulario, encima del botón, **centrado en horizontal** en las dos
+  vistas. Si ocupa más de una línea, el texto también va centrado. En el alta
+  vale para el error del servidor y para el de carga de los catálogos. Las
+  notificaciones flotantes no cambian.
 - **Pie de página** (§8.28) al final de la página, en las dos vistas, fuera de
   la caja de escritorio.
 
@@ -1598,11 +1666,13 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 
 ### 10.4 Tacto e interacción
 
-- `touch-action: manipulation` en los controles.
+- `touch-action: manipulation` en toda la página: tocar dos veces no amplía y
+  ampliar con los dedos sigue funcionando (RF-244).
 - `overscroll-behavior: contain` en ventanas, hojas, menús y en la lista de
   escritorio.
 - Ningún gesto es la única vía: no se cierra nada deslizando.
-- Nunca se desactiva el zoom (`user-scalable=no` ni `maximum-scale=1`).
+- Nunca se desactiva el zoom (`user-scalable=no` ni `maximum-scale=1`), tampoco
+  en la aplicación instalada.
 - Nada recibe el foco solo al cargar, salvo el primer campo al abrir un alta en
   escritorio.
 
@@ -1865,20 +1935,29 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 
 | Sitio | Texto |
 |---|---|
-| Botón de instalar | Instalar la aplicación |
+| Botón de instalar, y opción del menú de la cuenta (§8.1) | Instalar la aplicación |
 
 *Pasos de instalación (§8.29):*
 
 | Sitio | Texto |
 |---|---|
 | Título de la ventana | Instalar Punto Claro |
-| Entrada | Añádela a tu pantalla de inicio para abrirla como una aplicación más. |
-| Paso 1, Apple | Pulsa {icono} Compartir. Si no lo ves, está en el menú {icono}. |
-| Paso 2, Apple | Elige {icono} «Añadir a pantalla de inicio». |
-| Paso 3, Apple | Pulsa «Añadir». |
-| Paso 1, Android | Abre el menú {icono} del navegador. |
-| Paso 2, Android | Elige «Instalar aplicación» o «Añadir a pantalla de inicio». |
-| Paso 3, Android | Pulsa «Instalar». |
+| Entrada, salvo en Samsung Internet | Añádela a tu pantalla de inicio para abrirla como una aplicación más. |
+| Paso 1, Safari | Pulsa {icono} Compartir. Si no lo ves, está en el menú {icono}. |
+| Paso 2, Safari | Elige {icono} «Añadir a pantalla de inicio». |
+| Paso 3, Safari | Pulsa «Añadir». |
+| Paso 1, otro navegador de Apple | Pulsa {icono} Compartir en tu navegador. |
+| Paso 2, otro navegador de Apple | Elige {icono} «Añadir a pantalla de inicio». |
+| Paso 3, otro navegador de Apple | Pulsa «Añadir». |
+| Paso 1, Chrome | Abre el menú {icono} del navegador. |
+| Paso 2, Chrome | Elige «Instalar aplicación» o «Añadir a pantalla de inicio». |
+| Paso 3, Chrome | Pulsa «Instalar». |
+| Entrada, Samsung Internet | Samsung Internet no permite instalar esta aplicación. Hazlo desde Chrome: |
+| Paso 1, Samsung Internet | Abre puntoclaro.es en Chrome. |
+| Paso 2, Samsung Internet | Pulsa «Instalar la aplicación». |
+| Paso 1, otro navegador de Android | Abre el menú de tu navegador. |
+| Paso 2, otro navegador de Android | Busca «Instalar aplicación» o «Añadir a pantalla de inicio». |
+| Paso 3, otro navegador de Android | Confirma para añadirla. |
 | Botón del pie | Entendido |
 
 *Pie de página (§8.28):*

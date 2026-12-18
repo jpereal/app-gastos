@@ -1,7 +1,8 @@
 # Investigación y decisiones técnicas — App de Control de Gastos, V7
 
 **Feature:** `007-gastos-v7`
-**Versión:** 7.0.0
+**Versión:** 7.1.0 (D-68 a D-72 y revisión de D-66, 2026-12-18, aprobadas
+por la responsable)
 **Fecha:** 2026-12-08
 **Estado:** aprobado por la responsable el 2026-12-08. Las cuatro decisiones de la responsable (Caddy, imágenes en
 el VPS, botón siempre en Android y limitaciones de iOS) se tomaron el
@@ -36,6 +37,12 @@ V5, la V4, la V3 y la V2
 | D-65 | Proxy de confianza | `TRUST_PROXY=2` (Caddy y nginx) | Dejar `1` | RF-238 |
 | D-66 | Instalación como aplicación | Manifiesto sin service worker; detección de Android, iPhone/iPad y modo instalado; en Android, `beforeinstallprompt` o pasos | `navigator.install()`; un service worker | DP-140, CA-V7-12 |
 | D-67 | Proceso programado y Neon | Dentro de la API, una réplica; la comprobación de salud no toca la base, para que Neon pueda suspenderse | Un `cron` del servidor | DP-137, RF-241 |
+
+**Añadidas en 7.1.0** (2026-12-18, `bugs-produccion.md`): **D-68** tecla de
+acción del teclado, **D-69** sin ampliaciones involuntarias, **D-70** franja
+superior contra el difuminado de iOS, **D-71** redirección con sesión activa,
+**D-72** instalación desde el menú de la cuenta, y la **revisión de D-66** con las
+variantes por navegador.
 
 **Revisiones de decisiones anteriores:** D-29 (CORS), D-30 (composición
 completa), D-45 (proceso programado), D-53 (migrador) y D-54 (cadenas de Neon).
@@ -403,7 +410,168 @@ tienen límites independientes.
 
 ---
 
+## D-68 · Tecla de acción del teclado
+
+**Contexto.** RF-243, DP-144. Ningún campo lleva `enterkeyhint`, y hoy Intro
+envía el formulario desde cualquier campo, porque es la conducta nativa de un
+`<form>` con botón de enviar.
+
+**Decisión.** Una directiva en `shared/form-field/` con cuatro conductas:
+`siguiente`, `enviar`, `cerrar` y `buscar`.
+
+- Pone `enterkeyhint` (`next`, `go`, `done`, `search`) y trata Intro.
+- **Solo en la vista móvil** (`esEscritorio`, D-43): es un cambio de conducta. En
+  la de escritorio no pone el atributo ni toca Intro.
+- `siguiente` evita el envío y enfoca el siguiente campo de texto habilitado del
+  formulario; `cerrar` y `buscar` evitan el envío y quitan el foco; `enviar` deja
+  actuar al navegador. No hace nada durante la composición de texto
+  (`isComposing`).
+- **`enterkeyhint` solo cambia la etiqueta de la tecla**: sin tratar Intro,
+  «Siguiente» enviaría el formulario.
+
+**Límites.** La palabra la decide el teclado. El teclado numérico del iPhone
+(`inputmode="decimal"`) no suele mostrar tecla de acción; no se ha confirmado en
+una fuente primaria y se comprueba en T380. Algunos teclados de Android pueden
+mover el foco por su cuenta con `next`: hay que comprobar en el teléfono que no
+se salta un campo. La emulación no reproduce el teclado.
+
+**Descartado:** cambiar el importe a un teclado con tecla de acción (perdería los
+números grandes) y enviar desde la baja de cuenta.
+
+## D-69 · Sin ampliaciones involuntarias
+
+**Contexto.** RF-244, DP-145, DP-148.
+
+**Decisión.**
+
+- **Al enfocar:** iOS amplía la página si la letra del campo mide menos de 16 px.
+  Los campos usan `body-md` (15 px). Pasan a `body-lg` en la vista móvil y siguen
+  en `body-md` desde `lg:`. Se cambia en las clases compartidas
+  (`obtenerClasesControlFormulario`, `Selector`, `CampoFecha`) y en los campos con
+  clases propias (la descripción del movimiento y el buscador), no pantalla a
+  pantalla. Los desplegables y las fechas no son campos de texto, pero cambian
+  también para que los campos de un formulario midan lo mismo.
+- **Al tocar dos veces:** `touch-action: manipulation` en `html` y `body`, además
+  de en los controles.
+- La etiqueta `viewport` no cambia.
+
+**Límite:** un iPad en horizontal ve la vista de escritorio, con 15 px. No consta
+que ahí se amplíe y no se ha podido comprobar.
+
+**Descartado:** `maximum-scale=1`, que también evitaría la ampliación al enfocar,
+porque quita a quien ve mal la única forma de agrandar el texto (DP-148).
+
+## D-70 · Difuminado de iOS en la aplicación instalada
+
+**Contexto.** RF-245, DP-149. En el iPhone de la responsable (iOS 27.2.1), una
+banda borrosa baja desde la barra de estado hasta la cabecera. Pasa en la
+aplicación instalada, también sin desplazar, y no en Safari.
+
+**Hallazgos.** No hay documentación oficial de Apple. Dos fuentes de la comunidad
+([análisis de WebKit con pruebas en iOS 26 y 27][ios-blur], [experimento en iOS
+26][ios-blur-2]) coinciden en lo esencial: iOS pinta ese efecto en las
+aplicaciones instaladas **salvo que haya arriba del todo un elemento fijo (o
+`sticky`), opaco y de casi todo el ancho**. Nuestra cabecera se desplaza con la
+página, así que no lo cumple. Según esas fuentes:
+
+| Cambio | ¿Lo quita? |
+|---|---|
+| Elemento fijo, opaco y de todo el ancho arriba del todo | Sí |
+| `theme-color`, o `theme_color` del manifiesto | No |
+| `apple-mobile-web-app-status-bar-style` (`default` es lo que ya hay sin la etiqueta) | No |
+| Más separación entre la barra de estado y la cabecera | No |
+| Quitar `viewport-fit=cover` | No hay acuerdo |
+| Franja con alto `env(safe-area-inset-top)` y nada más | No: ese valor puede ser 0 |
+| Franja de 1 a 4 px | No |
+
+Esto corrige la lista de pruebas de `bugs-produccion.md`, anterior a consultarlas.
+
+**Decisión.** La franja de `DESIGN.md` §8.30: `position: fixed`, alto
+`calc(env(safe-area-inset-top) + 12px)`, solo con `display-mode: standalone`. **Se
+prueba antes en el iPhone (T367)**, porque ninguna fuente cubre esta versión de
+iOS con nuestra aplicación. Orden de prueba:
+
+1. La franja de 12 px.
+2. La franja más alta, de 44 px, si la primera no basta y el diseño lo admite.
+3. La cabecera entera `sticky`, opaca y de todo el ancho, en móvil.
+
+Si ninguna funciona, se para y se decide con la responsable.
+
+**Cómo se prueba.** La aplicación en desarrollo, servida desde el PC en la red de
+casa e instalada en el iPhone. Basta con la portada y el inicio de sesión, sin
+cuenta. Un cambio de estilos no exige reinstalar; uno en las etiquetas de
+`index.html`, sí.
+
+[ios-blur]: https://github.com/rexdotsh/ios-pwa-top-blur
+[ios-blur-2]: https://quran-app.online/en/blog/ios-status-bar-blur
+
+## D-71 · Redirección con sesión activa
+
+**Contexto.** RF-242, DP-147.
+
+**Hallazgo.** La sesión ya se comprueba al arrancar: `provideAppInitializer` llama
+a `cargarSesionInicial()`, que renueva la credencial si ha caducado. Las pantallas
+públicas no miran el resultado.
+
+**Decisión.** Un guardián nuevo, `sinSesionGuard`, gemelo de `sesionGuard`, en las
+rutas de la portada (con su hija `instalar`), `login` y `registro`: con sesión,
+redirige a `/movimientos`. No añade peticiones ni espera, porque el resultado ya
+está cargado. Si la comprobación falló, no hay persona cargada y la pantalla
+pública se muestra.
+
+- `start_url` del manifiesto sigue en `/`: cambiarlo no llega bien a quien ya la
+  tiene instalada, y no hace falta.
+- **Punto delicado:** cerrar sesión, cambiar la contraseña, dar de baja la cuenta y
+  una renovación fallida navegan a una pantalla pública. La sesión tiene que
+  estar limpia **antes** de navegar, o el guardián devolvería a la principal. Hoy
+  los cuatro casos la limpian antes; se fija con pruebas.
+
+**Descartado:** redirigir desde cada pantalla, que la dejaría ver un instante.
+
+## D-72 · Instalar desde el menú de la cuenta
+
+**Contexto.** RF-246, DP-147.
+
+**Decisión.** La pantalla principal lee el mismo `InstalacionService` que la
+portada. La opción aparece cuando `modo()` no es `oculto`, así que las opciones del
+menú pasan a ser un valor calculado.
+
+- **Dirección de los pasos con sesión: `/instalar-aplicacion`**, hija de la
+  pantalla principal, como `/perfil`. No va bajo `/movimientos/`, donde chocaría
+  con `movimientos/:codPublico` y heredaría la marca de «Gasto» de la ventana.
+- El contenido de los pasos se separa de su ventana: la pantalla principal ya
+  aporta la suya (D-41) y no puede haber una dentro de otra.
+
 ## Revisiones de decisiones anteriores
+
+### D-66 · Instalación como aplicación — Revisión 7.1.0
+
+La tabla de detección distingue el navegador (RF-235, DP-146). `ModoInstalacion`
+pasa a tener siete valores. **El orden importa:** la primera fila que se cumple
+decide.
+
+| Situación | Cómo se detecta | Modo |
+|---|---|---|
+| Usándose instalada | Sin cambios | `oculto` |
+| iPhone o iPad, otro navegador | Dispositivo de Apple con `CriOS/`, `FxiOS/`, `EdgiOS/`, `OPT/`, `OPiOS/` o `DuckDuckGo/`, o sin `Version/` (navegador dentro de otra aplicación) | `pasos-apple-otro` |
+| iPhone o iPad, Safari | Los demás de Apple | `pasos-apple` |
+| Android, instalada | Sin cambios | `oculto` |
+| Android, instalación disponible | Sin cambios, **en cualquier navegador** | `lanzar` |
+| Android, Samsung Internet | `SamsungBrowser/` | `pasos-samsung` |
+| Android, otro navegador | Sin `Chrome/`, o con `Firefox/`, `EdgA/`, `OPR/`, `DuckDuckGo/`, `Vivaldi/`, `YaBrowser/`, `MiuiBrowser/`, `HuaweiBrowser/`, `HeyTapBrowser/` o `; wv)` | `pasos-android-otro` |
+| Android, Chrome | Los demás de Android | `pasos-android` |
+| Cualquier otro (ordenador) | Sin cambios | `oculto` |
+
+- **Brave se presenta como Chrome o Safari**, y recibe sus pasos: se acepta.
+- **Samsung Internet no ofrece instalarla** (versión 27.0.9.7, comprobado por la
+  responsable). Su [documentación][samsung-criteria] exige un service worker. Es
+  la causa más probable; no se ha probado con uno.
+- **Sigue sin service worker, también mínimo.** El motivo de Samsung Internet
+  (3,7 % del uso en móvil en España, noviembre de 2026) no compensa el riesgo de
+  dejar a la gente con una versión antigua, ni hay garantía de que funcione.
+
+[samsung-criteria]: https://samsunginternet.github.io/docs/ambient-badging
+
 
 ### D-29 · CORS — Revisión V7
 

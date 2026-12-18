@@ -242,6 +242,38 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
       página de origen (`rel="noopener noreferrer"`).
   - Su forma y su texto exacto se añaden a `DESIGN.md` (§8 y §11).
 
+### Decisiones de la 7.1.0 (2026-12-18)
+
+Tomadas por la responsable sobre las incidencias vistas con la aplicación
+publicada. El análisis y las evidencias están en `bugs-produccion.md`.
+
+- **DP-143 · Organización.** Las siete incidencias se resuelven dentro de la V7,
+  antes de empezar la V8, con especificación y el mismo flujo, y se publican
+  juntas como `v1.1.0`. La **fase 46** las construye; la **47** las publica y
+  las comprueba en los teléfonos (la separación en dos fases es una propuesta
+  del plan, para que el revisor cierre el código antes de publicarlo).
+- **DP-144 · Teclado** (incidencia 1). Siguiente, enviar o cerrar, según lo que
+  sigue al campo.
+- **DP-145 · Ampliación al enfocar** (incidencia 2). Letra de 16 px en los campos
+  de la vista móvil; 15 px en la de escritorio.
+- **DP-146 · Pasos según el navegador** (incidencia 4). Cinco variantes: Safari,
+  Chrome en Android, Samsung Internet y dos genéricas. Samsung Internet no
+  ofrece instalar la aplicación (comprobado en la versión 27.0.9.7): se avisa y
+  se indica Chrome. Sigue descartado el service worker, también mínimo.
+- **DP-147 · Sesión activa** (incidencia 5). La presentación, el inicio de sesión,
+  el alta y `/instalar` llevan a la pantalla principal. Para no perder la
+  instalación, el **menú de la cuenta** la ofrece con las mismas reglas que el
+  botón de la portada: solo en teléfonos y tabletas, desde el navegador. No va
+  dentro de «Mi perfil».
+- **DP-148 · Ampliar con los dedos** (incidencia 6). Se mantiene, también en la
+  aplicación instalada. Solo se quita la ampliación del doble toque.
+- **DP-149 · Difuminado en iOS** (incidencia 3). Se diagnostica primero con la
+  responsable probando en su iPhone y se aplica lo que funcione.
+- **DP-150 · Mensaje de error** (incidencia 7). Centrado en el inicio de sesión y
+  en el alta de cuenta.
+- **DP-151 · Duración de las notificaciones** (decidido el 2026-12-15). Siguen en
+  4 segundos las confirmaciones y 5 los errores.
+
 ---
 
 ## 3. Requisitos y documentos afectados

@@ -1,7 +1,8 @@
 # Plan técnico — App de Control de Gastos, V7
 
 **Feature:** `007-gastos-v7`
-**Versión:** 7.0.0
+**Versión:** 7.1.0 (§2.6, §5.1 y fases 46 y 47, 2026-12-18, aprobados
+por la responsable)
 **Fecha:** 2026-12-08
 **Estado:** aprobado por la responsable del proyecto el 2026-12-08
 **Base:** `specs/006-gastos-V6/plan.md` v6.0.0, que se apoya en los de la V5,
@@ -110,6 +111,35 @@ para hospedar su ventana:
 | Portada (`features/landing/`) | 40 px entre la cabecera y la ilustración en móvil. Botón de texto «Instalar la aplicación» según el servicio de §2.3: oculto, lanza la instalación o navega a `/instalar`. El pie al final. Un `<router-outlet>` para la ventana |
 | Pasos de instalación (nuevo) | `features/landing/pasos-instalacion/`: `Ventana` con alto natural, la variante de Apple o de Android según la detección, y «Entendido», que cierra |
 | Inicio de sesión y alta | `features/auth/`: el pie al final de la página, fuera de la caja de escritorio |
+
+### 2.6 Cambios de la 7.1.0 (fase 46)
+
+Solo la web. **Ni la API, ni el contrato, ni el esquema, ni los ficheros de
+despliegue cambian.** Sin dependencias nuevas.
+
+| Pieza | Dónde | Qué cambia | Decisión |
+|---|---|---|---|
+| Franja superior | `app.component` y `styles.css` | La franja de §8.30, o lo que resulte de T367 | D-70 |
+| Letra de los campos | `shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `movimientos/formulario/`, `movimientos/lista/buscador` | `text-body-lg lg:text-body-md` en el valor y en el marcador | D-69 |
+| Doble toque | `styles.css` | `touch-action: manipulation` en `html` y `body` | D-69 |
+| Tecla de acción | `shared/form-field/tecla-accion.directive.ts` (nuevo) y los formularios de la tabla de `DESIGN.md` §8.12 | Directiva con cuatro conductas, solo en la vista móvil | D-68 |
+| Guardián | `core/auth/sin-sesion.guard.ts` (nuevo) y `app.routes.ts` | Con sesión, a `/movimientos` | D-71 |
+| Detección | `core/instalacion/detectar-instalacion.ts` | Siete modos; sigue siendo una función pura | D-66, revisión |
+| Pasos | `features/landing/pasos-instalacion/` y un componente de contenido en `shared/pasos-instalacion/` (nuevo) | Cinco variantes; el contenido sirve a las dos ventanas | D-66, D-72 |
+| Ventana de la pantalla principal | `movimientos/dashboard/` | Admite el ancho estrecho y el alto natural para `/instalar-aplicacion`, sin marca de tipo | D-72 |
+| Menú de la cuenta | `movimientos/dashboard/` | Opciones calculadas, con «Instalar la aplicación» antes de «Cerrar sesión» | D-72 |
+| Mensaje de error | `features/auth/` | Centrado, en tres sitios. **`MensajeComponent` no cambia** para las notificaciones | `DESIGN.md` §9.6 |
+
+**Rutas:**
+
+```
+''           → portada (sinSesionGuard)
+  └─ 'instalar'             → pasos, sin sesión
+'login'      → sinSesionGuard
+'registro'   → sinSesionGuard
+''           → pantalla principal (sesionGuard)
+  └─ 'instalar-aplicacion'  → pasos, con sesión
+```
 
 ---
 
@@ -276,6 +306,24 @@ se comprueba:
 
 Auditoría con web-design-guidelines en la fase de frontend (DP-92).
 
+### 5.1 Pruebas de la 7.1.0
+
+- **Detección:** una prueba por fila de la tabla revisada, con agentes de usuario
+  reales, y las de antes que siguen valiendo.
+- **Pasos:** las cinco variantes con los textos de §11.5, en las dos direcciones;
+  cerrar vuelve a la pantalla de origen.
+- **Guardián:** con y sin sesión en las cuatro direcciones; cerrar sesión, cambiar
+  la contraseña, dar de baja la cuenta y una renovación fallida acaban en la
+  pantalla pública.
+- **Menú:** la opción en cada modo, su posición, y el menú sin ella en un ordenador
+  y en la aplicación instalada.
+- **Tecla de acción:** cada conducta, la vista de escritorio sin cambios, y que
+  la baja de cuenta no se envía con Intro en la vista móvil.
+- **Letra:** 16 px calculados en todos los campos a 360 px, y 15 px a 1280 px, **en
+  navegador real**.
+- **En teléfonos físicos (T380):** lo que la emulación no reproduce: la ampliación
+  de iOS, el teclado, el difuminado y los menús de cada navegador.
+
 ---
 
 ## 6. Verificación contra la constitución (posterior a la implementación y publicación)
@@ -304,7 +352,8 @@ estrategia de despliegue y sondas, instalación como aplicación, observación d
 CE-001 en un teléfono, CORS, dominio y proceso programado en producción.
 
 **Sigue abierta:** Angular 22, después de la V7 y antes de junio de 2027
-(DP-119); el botón de instalar con la sesión iniciada.
+(DP-119). El botón de instalar con la sesión iniciada se cierra en la 7.1.0
+(T374).
 
 **Nueva:** la imagen de Caddy con versión fija, que se actualiza a propósito;
 las actualizaciones de seguridad del sistema del servidor, automáticas, y las
@@ -326,6 +375,11 @@ T338.
 | **43** · Procedimiento | Apartado 8 del `README.md`, completo y revisado | La responsable lo sigue en la fase 44 |
 | **44** · Primera publicación | Servidor, DNS, secretos, `v1.0.0-rc.1`, comprobaciones desde fuera, `rc.2` y vuelta atrás, copia y restauración | El servidor solo se toca con todo lo anterior revisado |
 | **45** · Validación y cierre | CE-022, CE-023, CE-001, escenarios, CE-005, auditoría, constitución, inventario, `v1.0.0` | Al final, sobre la aplicación publicada |
+| **46** · Incidencias de producción (7.1.0) | Diagnóstico en el iPhone, franja, campos, teclado, redirección, pasos por navegador, menú, mensaje de error, comprobación y documentos | El diagnóstico va primero porque es lo único incierto |
+| **47** · Publicación de `v1.1.0` | `v1.1.0-rc.1`, comprobación en los teléfonos (CE-025) y `v1.1.0` | El código se revisa entero antes de publicarlo |
+
+**Puntos de control de la 7.1.0:** T371 (el guardián: un error deja a alguien fuera
+o en un bucle) y T372 (la detección, como T340).
 
 **Puntos de control propuestos:** la detección de la instalación (decide qué ve
 cada dispositivo y es lo más fácil de equivocar), la composición de producción
