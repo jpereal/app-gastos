@@ -938,7 +938,7 @@ En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
-- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.4.2: tokens,
+- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.5.0: tokens,
   componentes, pantallas, accesibilidad y textos exactos.
 - **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
   construye. El revisor es de solo lectura: reporta, no arregla.

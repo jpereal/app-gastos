@@ -41,9 +41,11 @@
       "42": "T347-T349",
       "43": "T350-T350",
       "44": "T351-T356",
-      "45": "T357-T366"
+      "45": "T357-T366",
+      "46": "T367-T378",
+      "47": "T379-T381"
     },
-    "controles": ["T340", "T349", "T350"],
+    "controles": ["T340", "T349", "T350", "T371", "T372"],
     "autocomprobacion": [
       "pnpm lint",
       "pnpm --filter api typecheck",
@@ -56,7 +58,7 @@
       "url": "http://localhost:4200",
       "sesion": ".playwright-cli/estado-revisor.json"
     },
-    "sesionMenores": 8
+    "sesionMenores": 13
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",

@@ -2,7 +2,7 @@
 
 Lo lee la skill `construir-sesion` (apartado 1), con la V7 como versión activa
 en `flujo-desarrollo/flujo.config.json`. Las rutas son relativas al
-repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
+repositorio. Las fases van de la 40 a la 47 y las tareas de T338 a T381
 (`specs/007-gastos-V7/tasks.md`).
 
 **Formas de los documentos** (DP-70):
@@ -14,7 +14,7 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 - **El contrato vigente es el de la V6** (`specs/006-gastos-V6/contracts/`),
   completo. La V7 no lo cambia.
 - **`data-model.md` vigente es el de la V5**, completo. La V7 no lo cambia.
-- **`DESIGN.md` 3.4.2**, completo, es la referencia de todo lo visual, textos
+- **`DESIGN.md` 3.5.0**, completo, es la referencia de todo lo visual, textos
   incluidos (§11; los de la V7, en §11.5).
 
 **En toda la V7:**
@@ -27,7 +27,7 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 - Dependencias: solo la imagen de Docker `caddy`, con etiqueta exacta, en
   T347. Ningún paquete de npm.
 - **No tienes acceso al servidor ni a los secretos de producción, y no los
-  pides.** Las tareas **[R]** (T351 a T359 y T366) las ejecuta la persona:
+  pides.** Las tareas **[R]** (T351 a T359, T366, T367 y T379 a T381) las ejecuta la persona:
   tú preparas las órdenes del `README.md`, compruebas desde fuera lo que se
   pueda y anotas la constancia que ella te dé.
 - **Ningún secreto, IP del servidor ni correo de la persona** en un fichero,
@@ -38,7 +38,7 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 - **Sin push ni etiquetas**: los hace la persona.
 - **Neon no se toca desde tu equipo.** El ensayo de T349 va contra el
   PostgreSQL local. Las pruebas, nunca contra Neon.
-- Lo que tocas en la web sigue `DESIGN.md` 3.4.2, sin valores arbitrarios, y se
+- Lo que tocas en la web sigue `DESIGN.md` 3.5.0, sin valores arbitrarios, y se
   comprueba a 360, 1024 y 1280 px, con teclado y con movimiento reducido. El
   botón de instalar, además, emulando un teléfono Android, un iPhone, un iPad y
   un ordenador con la ventana estrecha.
@@ -52,7 +52,15 @@ repositorio. Las fases van de la 40 a la 45 y las tareas de T338 a T366
 | 5 | T351–T356 | 44 | — | **Sí, fase 44** · todas [R], con la persona |
 | 6 | T357–T359 | 45 (primera parte) | — | No · todas [R], durante varios días |
 | 7 | T360–T366 | 45 (segunda parte) | — | **Sí, fase 45** · T366 es [R] |
-| 8 | Registro de menores | — | — | Cierra la V7 |
+| 8 | Registro de menores de las fases 40 a 45 | — | — | Cerrada |
+| 9 | T367–T368 | 46 (diagnóstico) | — | No · T367 es [R], con la persona y su iPhone |
+| 10 | T369–T371 | 46 (campos y sesión) | T371 | No |
+| 11 | T372–T375 | 46 (instalación y mensaje) | T372 | No |
+| 12 | T376–T378 | 46 (comprobación y documentos) | — | **Sí, fase 46** |
+| 13 | Registro de menores de la fase 46 | — | — | Antes de publicar |
+| 14 | T379–T381 | 47 | — | **Sí, fase 47** · todas [R]. Cierra la V7 |
+
+Las sesiones 1 a 8 están terminadas: la aplicación está publicada en `v1.0.1`.
 
 ---
 
@@ -230,3 +238,80 @@ el informe de su columna Informe.
 - Si el registro es largo, se parte en bloques por zonas, cada uno en una
   conversación nueva, y solo el último lanza `verificacion menores`. Los
   bloques se añaden aquí antes de empezar.
+
+---
+
+## Fase 46 · Lo común a las sesiones 9 a 12
+
+- Especificación **7.1.0**. Origen: `bugs-produccion.md`; si contradice a
+  `spec.md`, `research.md` o `DESIGN.md`, mandan estos.
+- **Solo la web y la documentación.** Ni API, ni contrato, ni esquema, ni
+  ficheros de despliegue, ni dependencias, ni service worker.
+- No se toca la etiqueta `viewport` para quitar el zoom.
+- La aplicación publicada no se usa para probar hasta la sesión 14.
+
+## Sesión 9 · Fase 46, diagnóstico y franja (T367–T368)
+
+**Leer:** RF-245, D-70, `DESIGN.md` §8.30 y la incidencia 3 de
+`bugs-produccion.md`.
+
+- **T367 es [R]** y va paso a paso con la persona. Tú preparas cada variante en el
+  árbol de trabajo, **sin commit**, y ella mira el iPhone. La web se sirve en la
+  red de casa con `pnpm --filter web start --host 0.0.0.0`; la dirección la busca
+  ella y **no te la dice ni la escribes**. Si Windows pregunta por el cortafuegos,
+  solo redes privadas, y lo decide ella.
+- Primero, reproducir el fallo **sin cambios**. Si no se reproduce así, para.
+- Una variante cada vez y en el orden de D-70. No mezcles dos.
+- Con la portada y `/login` basta: no hace falta la API ni una cuenta.
+- T368: solo la variante elegida. Retira lo que quede de las otras.
+- **Cuidado con el logotipo:** en el iPhone empieza muy cerca del borde superior.
+  La franja no puede taparlo.
+
+## Sesión 10 · Fase 46, campos y sesión (T369–T371)
+
+**Leer:** RF-242 a RF-244, D-68, D-69 y D-71, y `DESIGN.md` §8.12, §8.13, §8.25 y
+§10.4.
+
+- T369: en las clases compartidas, no pantalla a pantalla. Busca después los campos
+  con clases propias.
+- T370: `enterkeyhint` solo cambia la etiqueta; sin tratar Intro, «Siguiente»
+  **envía el formulario**. La tabla de §8.12 es la lista completa.
+- **T371, punto de control:** la sesión tiene que estar limpia antes de navegar a una
+  pantalla pública. Prueba los cuatro caminos de salida.
+
+## Sesión 11 · Fase 46, instalación y mensaje (T372–T375)
+
+**Leer:** RF-234 a RF-236 y RF-246, D-66 con su **revisión 7.1.0**, D-72 y
+`DESIGN.md` §8.1, §8.29, §9.6 y §11.5.
+
+- **T372, punto de control:** el orden de las filas decide. Casi todos los
+  navegadores de Android llevan `Chrome/` en su agente de usuario, y los de Apple,
+  `Safari/`.
+- T373: los textos, los de §11.5, sin improvisar.
+- T374: la pantalla principal **ya pone su ventana**; no metas otra dentro.
+  `/instalar-aplicacion` no va bajo `/movimientos/`.
+- T375: `MensajeComponent` lo usan también las notificaciones flotantes. Se centra
+  en el formulario, no en el componente.
+
+## Sesión 12 · Fase 46, comprobación y documentos (T376–T378)
+
+**Leer:** `plan.md` §5.1 y §6, y CE-005, CE-008 y CE-025.
+
+- T376: lo que solo se ve en un teléfono se dice, no se da por probado.
+- T378: no borres las evidencias de la 7.0 en `plan.md` §6.
+- Al terminar, cierre de la fase 46.
+
+## Sesión 13 · Menores de la fase 46
+
+Como la sesión 8, con las filas nuevas de `menores-V7.md`. Se hace **antes** de
+publicar, para no necesitar otra versión. Los menores que salgan de la fase 47 se
+resuelven en esa misma sesión.
+
+## Sesión 14 · Fase 47, publicación (T379–T381)
+
+**Leer:** `README.md`, apartado 8, pasos 5, 6 y 8, y CE-025.
+
+- Todo lo ejecuta la persona. **Para antes de cada push y de cada etiqueta.**
+- Antes de `v1.1.0-rc.1`, `menores-V7.md` tiene que estar en un commit.
+- T380: pide el resultado punto por punto. Si algo falla, se corrige en la tarea que
+  lo hizo, se publica otra `rc` y se repite ese punto.

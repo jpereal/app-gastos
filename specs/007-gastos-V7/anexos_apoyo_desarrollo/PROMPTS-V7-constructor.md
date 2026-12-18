@@ -559,3 +559,67 @@ Cosas que conviene que compruebes tú, aunque el agente diga que están:
 9. **La copia antes de migrar**, cada vez que una versión traiga migraciones.
 10. **La instalación en tus dos teléfonos** y el botón ausente en el ordenador.
 11. **CE-001 con la persona que no conoce la aplicación**, sin ayudarla.
+
+---
+
+## Sesiones de la 7.1.0 (2026-12-18)
+
+Las siete incidencias de `bugs-produccion.md`. Una sesión cada vez, con contexto
+limpio y en orden. El detalle está en `flujo-desarrollo/versiones/V7/sesiones.md`.
+
+| Sesión | Tareas | Qué queda hecho | Parada de revisión |
+|---|---|---|---|
+| 9 | T367–T368 | El difuminado de iOS, **contigo y tu iPhone** | — |
+| 10 | T369–T371 | Letra de los campos, teclado y redirección con sesión | **Al cerrar T371** |
+| 11 | T372–T375 | Pasos por navegador, menú de la cuenta y mensaje centrado | **Al cerrar T372** |
+| 12 | T376–T378 | Pruebas, medidas, auditoría y documentos | Cierre de fase 46 |
+| 13 | Menores de la fase 46 | Registro sin pendientes, antes de publicar | Verificación de menores |
+| 14 | T379–T381 | `v1.1.0` publicada y comprobada, **contigo** | Cierre de fase 47 |
+
+### Sesión 9
+
+```
+/construir-sesion 9
+
+La responsable ha aprobado la especificación 7.1.0. T367 es [R]: la hacemos juntos, paso a paso, con mi iPhone. Prepara cada variante sin commit, dime qué abrir y qué mirar, y espera mi respuesta antes de la siguiente. Empieza por reproducir el difuminado sin cambios. No te voy a dar la IP de mi red: escríbela como <IP_DE_MI_PC>.
+```
+
+### Sesión 10
+
+```
+/construir-sesion 10
+
+T367 y T368 están cerradas. Para al cerrar T371: es punto de control. No sigas con la sesión 11.
+```
+
+### Sesión 11
+
+```
+/construir-sesion 11
+
+T371 está aprobada. Para al cerrar T372, que es punto de control, y sigue con T373 cuando quede aprobada.
+```
+
+### Sesión 12
+
+```
+/construir-sesion 12
+
+Al terminar T378, lanza el cierre de la fase 46. Lo que solo se puede ver en un teléfono, dilo y déjalo para T380. No publiques nada.
+```
+
+### Sesión 13
+
+```
+/construir-sesion 13
+
+La fase 46 está aprobada. Recorre las filas pendientes del registro de menores y lanza su verificación. Cuando quede aprobada, dímelo: publico yo en la sesión 14.
+```
+
+### Sesión 14
+
+```
+/construir-sesion 14
+
+Todas las tareas son [R]. Prepara las órdenes de v1.1.0-rc.1 con el README.md, apartado 8, y PARA antes de cada push y cada etiqueta: los hago yo. En T380 pídeme el resultado de CE-025 punto por punto.
+```

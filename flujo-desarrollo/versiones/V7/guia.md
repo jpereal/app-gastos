@@ -31,11 +31,17 @@ orden. El detalle de cada una está en `sesiones.md`.
 | 5 | T351–T356 | 44 | — | Sí · **la haces tú, en el servidor** |
 | 6 | T357–T359 | 45 | — | No · **tú, con tus teléfonos, varios días** |
 | 7 | T360–T366 | 45 | — | Sí, con auditoría (T362) · T366 la publicas tú |
-| 8 | Registro de menores (en bloques si es largo: `/construir-sesion 8, bloque <N>`) | — | — | Cierra la V7 |
+| 8 | Registro de menores (en bloques si es largo: `/construir-sesion 8, bloque <N>`) | — | — | Terminada |
+| 9 | T367–T368 | 46 | — | No · **T367 la haces tú, con tu iPhone** |
+| 10 | T369–T371 | 46 | T371 | No |
+| 11 | T372–T375 | 46 | T372 | No |
+| 12 | T376–T378 | 46 | — | Sí, con auditoría |
+| 13 | Registro de menores de la fase 46 | — | — | Antes de publicar |
+| 14 | T379–T381 | 47 | — | Sí · **la haces tú, en el servidor y con tus teléfonos**. Cierra la V7 |
 
 ## Las tareas [R]
 
-T351 a T359 y T366 las ejecutas tú. El constructor te da las órdenes del
+T351 a T359, T366, T367 y T379 a T381 las ejecutas tú. El constructor te da las órdenes del
 `README.md`, comprueba desde fuera lo que puede (DNS, certificado,
 redirecciones, cabeceras y, **con tu permiso**, puertos y SSH) y anota la
 constancia.
@@ -86,6 +92,7 @@ Se empieza la V7 como terminó la V6: etapas 2 y 5, sin la 1 (README §15.2).
 
 | Fases | Etapa | Estado | Fecha | Nota |
 |---|---|---|---|---|
+| 46 y 47 | 2 y 5 | Prevista | 2026-12-18 | Como las anteriores |
 | 40 a 45 | 2 y 5 | **Aplicada** | 2026-12-08 | Todas las revisiones con Opus 5.5 y esfuerzo medio, como en la V6. Las revisiones de las fases 44 y 45 son de constancias y deberían costar menos |
 
 Se anota aquí, fase a fase, lo que cueste cada revisión.
@@ -135,6 +142,16 @@ Además de lo común del README (10.3):
 - **Sesión 7:** producción sirve `v1.0.0`; el inventario en la carpeta de la
   V8.
 - **Sesión 8:** si una corrección toca código, publícala como `v1.0.1`.
+- **Sesión 9:** la cabecera nítida en tu iPhone; borra el icono de prueba y comprueba
+  que la web ya no se sirve en tu red.
+- **Sesión 10:** en desarrollo, entra y abre `http://localhost:4200/`: va a
+  «Movimientos». Cierra sesión: ves la portada.
+- **Sesión 11:** el menú de la cuenta en el ordenador, sin la opción nueva; un inicio
+  de sesión fallido, con el mensaje centrado.
+- **Sesión 12:** fase 46 aprobada.
+- **Sesión 13:** ninguna fila pendiente en el registro de menores.
+- **Sesión 14:** cada punto de CE-025 en tus dos teléfonos; producción sirve
+  `v1.1.0`.
 
 ## Lo que no delegues, propio de la V7
 
@@ -144,6 +161,6 @@ Además de lo común del README (10.3):
 - **SSH sin contraseña** comprobado en una segunda sesión antes de cerrar la
   primera.
 - **La copia antes de migrar**, cada vez que una versión traiga migraciones.
-- **Los criterios de los tres puntos de control** (T340, T349 y T350).
+- **Los criterios de los puntos de control** (T340, T349, T350, T371 y T372).
 - **La instalación en tus dos teléfonos** y el botón ausente en el ordenador.
 - **CE-001 con la persona que no conoce la aplicación**, sin ayudarla.

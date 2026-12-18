@@ -60,8 +60,12 @@ ficheros de despliegue nuevos y el `README.md`. No toca el contrato ni el
 esquema.** La constitución, común a todas las versiones, está en
 `specs/constitution.md` (**1.4.0**, sin cambios en la V7).
 
+**La V7 ya está publicada y sigue con la 7.1.0** (DP-143): la fase 46 resuelve las
+siete incidencias de `bugs-produccion.md` y la 47 las publica como `v1.1.0`. Solo
+tocan la web y la documentación.
+
 **Parte de la V7 la ejecuta la responsable** en el servidor, en DonDominio, en
-Neon y con sus teléfonos: las tareas **[R]** (T351 a T359 y T366). El
+Neon y con sus teléfonos: las tareas **[R]** (T351 a T359, T366, T367 y T379 a T381). El
 constructor no tiene acceso al servidor ni a los secretos, y tú tampoco. Lo que
 revisas de esas tareas es su constancia (más abajo).
 
@@ -73,24 +77,24 @@ revisas de esas tareas es su constancia (más abajo).
   búscalo en los seis `spec.md`.
 - **`contracts/openapi.yaml` sigue siendo el de la V6**, completo y vigente.
 - **`data-model.md` sigue siendo el de la V5**, completo.
-- **`DESIGN.md` 3.4.2**, completo, en la raíz.
+- **`DESIGN.md` 3.5.0**, completo, en la raíz.
 
 | Documento | Dónde | Para qué |
 |---|---|---|
 | `specs/constitution.md` | Común | **Siempre.** Diez principios no negociables, comunes a todas las versiones (1.4.0) |
-| `tasks.md` | V7 | Qué debía hacer cada commit y su criterio de terminación (T338–T366) |
+| `tasks.md` | V7 | Qué debía hacer cada commit y su criterio de terminación (T338–T381) |
 | `spec.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Los requisitos que cada tarea referencia |
 | `plan.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Dónde va cada cambio, los ficheros de despliegue, el ensayo local, quién hace qué y la verificación contra la constitución |
 | `data-model.md` | **V5, completo** | La base de datos. La V6 y la V7 no la cambian |
 | `contracts/openapi.yaml` | **V6, completo** | El contrato de cada endpoint. La V7 no lo cambia |
-| `DESIGN.md` | Raíz | **Versión 3.4.2, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
+| `DESIGN.md` | Raíz | **Versión 3.5.0, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
 | `README.md` | Raíz | Su apartado 8 es el procedimiento de publicación (T350): lo sigue la responsable sin el constructor delante |
-| `decisiones-previas.md` | V7 (DP-132 a DP-142), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `decisiones-previas.md` | V7 (DP-132 a DP-151), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
-| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-67) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-72) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
 | `maquetas/`, `logotipo/` | V7 y V4 | **Referencia, no vinculante.** No hay maquetas de la V5 ni de la V6 |
 
-**Ese penúltimo importa.** Las 67 decisiones de `research.md` llevan su
+**Ese penúltimo importa.** Las 72 decisiones de `research.md` llevan su
 alternativa descartada y su motivo. Señalar que «sería mejor usar X» cuando X
 está documentado como descartado es ruido. Si tienes un argumento **nuevo**,
 dilo explícitamente como tal.
@@ -123,6 +127,17 @@ dilo explícitamente como tal.
 - **La hoja de los pasos de instalación tiene su alto natural** (§8.29), no
   empieza a 112 px como las demás.
 - **El pie de la vista móvil no dice «Proyecto académico»** (RF-237, 7.0.1).
+- **Samsung Internet recibe un aviso y no unos pasos** (RF-235, 7.1.0): no permite
+  instalar la aplicación.
+- **Brave ve los pasos de Chrome o de Safari** (D-66, revisión): se presenta como
+  ellos.
+- **Los campos miden 16 px en móvil y 15 en escritorio** (D-69).
+- **En la baja de cuenta la tecla del teclado no envía**, y en la vista de
+  escritorio Intro sigue como antes (RF-243).
+- **Los pasos tienen dos direcciones**, `/instalar` sin sesión y
+  `/instalar-aplicacion` con ella (D-72).
+- **La franja de la aplicación instalada no se ve** (`DESIGN.md` §8.30): es del color
+  del fondo a propósito (D-70).
 
 **Decisiones de la V6 que siguen vigentes:** `write-excel-file` 4.1.4 exacto
 (D-49); `celdaImporte` y `celdaPorcentaje` son las únicas conversiones a
@@ -170,23 +185,25 @@ viaja en el estado de la navegación (D-35).
 
 ## Cuándo revisar
 
-**En los seis cierres de fase de la V7** (fases 40 a 45), y además de inmediato
-en estas tres tareas, porque concentran el riesgo de la versión:
+**En los ocho cierres de fase de la V7** (fases 40 a 47), y además de inmediato
+en estas cinco tareas, porque concentran el riesgo de la versión:
 
 | Tarea | Por qué es punto de control |
 |---|---|
 | **T340** | La detección de la instalación decide qué ve cada dispositivo. Un error muestra el botón en un ordenador, lo esconde en un teléfono o confunde un iPad con un Mac |
 | **T349** | El ensayo local de la composición de producción: puertos, cabeceras, HSTS, proxy de confianza y recuperación automática, antes de que haya nada público |
 | **T350** | El procedimiento que la responsable seguirá sin ayuda, con acceso de administración a un servidor expuesto |
+| **T371** | Decide quién ve cada pantalla según su sesión. Un error deja a alguien en un bucle |
+| **T372** | Decide qué pasos de instalación ve cada navegador |
 
 **Las tareas [R] no se revisan en sí:** se ejecutan en el servidor, en
 DonDominio, en Neon y en teléfonos, a los que no tienes acceso. Las comprueba la
-responsable. **En el cierre de las fases 44 y 45 sí revisas sus constancias:**
+responsable. **En el cierre de las fases 44 a 47 sí revisas sus constancias:**
 que existan, que digan qué se comprobó y cómo, y que **no contengan** cadenas de
 conexión, claves, contraseñas, la IP del servidor, el correo de la responsable
 ni datos de la persona observada en CE-001.
 
-**Al cerrar la fase 41 y en T362**, además de tu lista, pasa la auditoría de
+**Al cerrar las fases 41 y 46 y en T362**, además de tu lista, pasa la auditoría de
 **web-design-guidelines** sobre la aplicación real (DP-92): descarga las reglas
 vigentes de
 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`
@@ -584,7 +601,7 @@ no se negocian.
 
 - Ninguna dependencia nueva salvo la imagen `caddy` con etiqueta exacta;
   ningún paquete de npm.
-- Lo tocado en la web usa los tokens de `DESIGN.md` 3.4.2, sin valores
+- Lo tocado en la web usa los tokens de `DESIGN.md` 3.5.0, sin valores
   arbitrarios ni tokens heredados.
 - Textos que coinciden con `DESIGN.md` §11.5, o con los de versiones
   anteriores si §11 no los recoge.
@@ -680,6 +697,25 @@ no se negocian.
   `git mv` en un commit propio
 - Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
   pendiente ni desactivada
+
+### Fase 46 · Incidencias de producción (T367–T378)
+
+- El rango solo toca la web y la documentación; sin dependencias ni service worker
+- La etiqueta `viewport` no cambia: ampliar con los dedos sigue funcionando
+- **Cerrar sesión, cambiar la contraseña, dar de baja la cuenta y una renovación
+  fallida** acaban en la pantalla pública, sin rebotar (T371)
+- La baja de cuenta no se envía con Intro en la vista móvil (T370)
+- Ningún campo de texto por debajo de 16 px a 360 px, medido en navegador real
+- Las cinco variantes de pasos con los textos exactos de `DESIGN.md` §11.5
+- La opción del menú no sale en un ordenador ni en la aplicación instalada
+- La constancia de T367 dice el resultado de cada variante, sin IP
+- Lo que solo se ve en un teléfono está dicho y queda para T380
+
+### Fase 47 · Publicación de `v1.1.0` (T379–T381)
+
+- T380 cubre cada punto de **CE-025** en un iPhone y un Android físicos
+- Lo que falló se corrigió, se publicó y se repitió
+- Constancias sin IP, correos ni datos personales
 
 ---
 

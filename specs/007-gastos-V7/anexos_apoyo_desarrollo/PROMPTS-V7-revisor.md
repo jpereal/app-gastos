@@ -357,3 +357,22 @@ Aunque el revisor diga que algo está bien, compruébalo tú:
    las pruebas con tus teléfonos.
 7. **Las capturas y la auditoría.** Que el método esté anotado y que la
    auditoría no haya descartado reglas fuera de `DESIGN.md` §10.5.
+
+---
+
+## Revisiones de la 7.1.0 (2026-12-18)
+
+Las lanza el script, como las demás. Lo específico está en
+`flujo-desarrollo/versiones/V7/fases.md` (46 y 47) y `controles.md` (T371 y T372).
+
+| Cuándo | Orden |
+|---|---|
+| Al cerrar T371 | `node flujo-desarrollo/revisar.mjs control T371` |
+| Al cerrar T372 | `node flujo-desarrollo/revisar.mjs control T372` |
+| Al cerrar T378 | `node flujo-desarrollo/revisar.mjs fase 46` |
+| En la sesión 13 | `node flujo-desarrollo/revisar.mjs verificacion menores` |
+| Al cerrar T381 | `node flujo-desarrollo/revisar.mjs fase 47` |
+
+**El revisor reporta que el teclado, la ampliación de iOS o el difuminado no están
+probados.** No se pueden emular: se comprueban en T380. Solo es un hallazgo si la
+constancia de T376 no lo dice.

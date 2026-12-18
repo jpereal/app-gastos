@@ -22,6 +22,12 @@ pantallas públicas. **Toca una línea de la API, la web, la imagen web, fichero
 de despliegue nuevos y el `README.md`. No toca el contrato ni el esquema: no
 hay migraciones.**
 
+**La V7 ya está publicada (`v1.0.1`) y sigue con la 7.1.0** (DP-143): la **fase 46**
+resuelve las siete incidencias vistas en producción (`bugs-produccion.md`) y la
+**47** las publica como `v1.1.0`. **Esas fases solo tocan la web y la
+documentación:** ni la API, ni el contrato, ni el esquema, ni los ficheros de
+despliegue.
+
 **Parte de la V7 la ejecuta la responsable, no tú** (DP-139, S-09): contrata el
 VPS, configura los DNS, guarda los secretos y lanza las órdenes en el servidor.
 Tú escribes el código, los ficheros de despliegue y el procedimiento, y
@@ -41,7 +47,7 @@ secretos de producción**, y no debes pedirlos. En `tasks.md` esas tareas llevan
 - **`data-model.md` sigue siendo el de la V5** (`specs/005-gastos-V5/`),
   completo y vigente: la V7 no cambia el esquema.
 - **`DESIGN.md`** es uno solo, en la raíz y completo: la V7 lo deja en la
-  versión 3.4.2.
+  versión 3.5.0.
 - Los catálogos JSON siguen siendo los de la V2.
 
 La de `specs/001-gastos-v1/` queda como histórico, salvo el diagrama de flujo de
@@ -146,14 +152,14 @@ hace.
 | `tasks.md` | V7 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho. Las tareas **[R]** las ejecuta la responsable |
 | `spec.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V7; para lo que no cambia, la versión más reciente que lo tocó |
 | `plan.md` | V7, sobre la V6, la V5, la V4, la V3 y la V2 | Para saber dónde va cada cosa, qué hace cada fichero de despliegue y quién hace qué |
-| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-67) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V7 (DP-132 a DP-142), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-72) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
+| `decisiones-previas.md` | V7 (DP-132 a DP-151), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
 | `data-model.md` | **V5, completo** | Para cualquier cosa que toque la base de datos. La V6 y la V7 no lo cambian. El de la V2 es histórico |
 | `contracts/openapi.yaml` | **V6, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. La V7 no lo cambia. Los de la V5 y la V2 son histórico |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios desde la V1 |
 | `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
-| `DESIGN.md` | Raíz | **Versión 3.4.2, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; el pie de página en §8.28 y los pasos de instalación en §8.29), pantallas (§9; la portada en §9.5), accesibilidad (§10), **textos exactos de la interfaz (§11; los de la V7 en §11.5)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
+| `DESIGN.md` | Raíz | **Versión 3.5.0, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; el pie de página en §8.28 y los pasos de instalación en §8.29), pantallas (§9; la portada en §9.5), accesibilidad (§10), **textos exactos de la interfaz (§11; los de la V7 en §11.5)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
 | `README.md` | Raíz | **Desde la V7, su apartado 8 es el procedimiento de publicación** que sigue la responsable. Lo escribe T350 |
 | `pendientes-futuras-versiones.md` | V7 | Solo como constancia de lo aplazado. No se implementa nada de ahí que no esté en `tasks.md` |
 | `maquetas/` | V7 (`instalar-y-pie.html`) y V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código. No hay maquetas de la V5 ni de la V6 |
@@ -161,9 +167,9 @@ hace.
 | `REVIEW.md` | Raíz | **No es para ti**, salvo la lista de tu fase, que repasas en la autocomprobación (`construir-sesion` §4). El resto son las instrucciones del agente que revisa |
 
 **Antes de proponer un cambio técnico, busca la decisión en `research.md`.** Las
-67 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
+72 decisiones están ahí con su alternativa descartada y su motivo: D-01 a D-28
 en el de la V2, D-29 a D-36 en el de la V3, D-37 a D-43 en el de la V4, D-44 a
-D-48 en el de la V5, D-49 a D-55 en el de la V6 y D-56 a D-67 en el de la V7.
+D-48 en el de la V5, D-49 a D-55 en el de la V6 y D-56 a D-72 en el de la V7.
 D-14 y D-17 están sustituidas por D-20 y D-23; D-13 y D-23 tienen revisión en la
 V4; D-24 y D-26, en la V5; D-11, D-24, D-30, D-31 y D-46, en la V6; y D-29, D-30,
 D-45, D-53 y D-54, en la V7. Proponer la alternativa que ya se descartó, sin
@@ -259,6 +265,9 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Guardar el periodo de «Análisis» en la dirección, en `localStorage` o en `sessionStorage` | Solo el tablón lleva tipo y periodo en su dirección (RF-222, RF-225, D-52) |
 | Usar un color de grupo en el tablón de detalle | El tablón no lleva colores de grupo (`DESIGN.md` §8.26) |
 | Decidir el botón de instalar por la anchura de la ventana o con `esEscritorio` | Por el dispositivo, con la función de detección (RF-234, D-66). En un ordenador no sale nunca |
+| Quitar el zoom con los dedos (`user-scalable=no`, `maximum-scale=1`), también en la aplicación instalada | Letra de 16 px en los campos y `touch-action: manipulation` (RF-244, D-69) |
+| Poner `enterkeyhint` sin tratar la tecla Intro | La directiva de D-68: sin ella, «Siguiente» envía el formulario |
+| Enviar la baja de cuenta con la tecla del teclado del móvil | Solo con su botón (RF-243) |
 | Mostrar el pie de página con la sesión iniciada | Solo en la portada, el inicio de sesión y el alta (RF-237) |
 | Poner «Proyecto académico» en el pie de la vista móvil | Texto corto en móvil y largo en escritorio (`DESIGN.md` §11.5) |
 
@@ -351,6 +360,7 @@ Antes de escribir código, lee en este orden:
    - en la API y la base de datos, el **`data-model.md`** de la V5 y el
      **contrato** de la V6;
    - en el despliegue, `plan.md` §3 y las decisiones D-56 a D-67 de la V7;
+   - en la fase 46, las decisiones D-68 a D-72 y la **revisión 7.1.0 de D-66**;
    - en la web, **`DESIGN.md`**: el apartado de la pantalla (§9) y los
      componentes que usa (§8);
    - el diagrama de flujo de tokens si toca la sesión.
@@ -360,13 +370,14 @@ que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` de la V7 tiene 29 tareas, de **T338 a T366**, con sus dependencias.
+`tasks.md` de la V7 tiene 44 tareas, de **T338 a T381**, con sus dependencias.
 La numeración continúa la de la V1 (T001–T109), la V2 (T110–T191), la V3
 (T192–T225), la V4 (T226–T269), la V5 (T270–T311) y la V6 (T312–T337), y las
-fases también: la V7 va de la 40 a la 45. Trabaja en la que se te indique, no en
+fases también: la V7 va de la 40 a la 47. Trabaja en la que se te indique, no en
 la siguiente que te parezca lógica.
 
-**Las tareas [R] las ejecuta la responsable** (T351 a T359 y T366). En ellas tu
+**Las tareas [R] las ejecuta la responsable** (T351 a T359, T366, T367 y T379 a
+T381). En ellas tu
 trabajo es preparar las órdenes exactas a partir del `README.md`, comprobar
 desde fuera lo que se pueda (certificado, redirecciones, cabeceras, DNS y, con
 su visto bueno, puertos) y anotar la constancia que ella te dé, sin valores
@@ -416,7 +427,7 @@ constitution.md  >  spec.md  >  contracts/  >  data-model.md  >  plan.md
 
 Dentro de cada documento, la versión más reciente manda sobre las anteriores en
 lo que cambia. El `data-model.md` vigente es el de la V5, y el contrato, el de la
-V6. Para la interfaz, `DESIGN.md` 3.4.2 manda sobre las maquetas.
+V6. Para la interfaz, `DESIGN.md` 3.5.0 manda sobre las maquetas.
 
 Si algo es ambiguo, pregunta. Una suposición tuya que resulte equivocada cuesta
 más que una pregunta.
@@ -530,6 +541,14 @@ estrecha ve la vista móvil y no debe ver el botón. Lo decide la función de
 detección de D-66 a partir del dispositivo, nunca `esEscritorio` ni una media
 query. Y el iPad se presenta como un Mac: se distingue por la pantalla táctil.
 
+**Reconocer un navegador por la primera palabra que coincide.** Casi todos los de
+Android llevan `Chrome/` en su agente de usuario, y los del iPhone, `Safari/`. Se
+sigue la tabla de la revisión de D-66, en su orden.
+
+**Navegar a una pantalla pública sin limpiar la sesión.** Desde la 7.1.0, la
+portada, el inicio de sesión y el alta devuelven a la principal a quien tiene
+sesión (D-71). Quien navega antes de limpiarla rebota.
+
 **Perder `beforeinstallprompt`.** Chrome lo lanza una vez y pronto. Si el
 servicio que lo escucha se crea al entrar en la portada, puede llegar tarde. Se
 crea al arrancar la aplicación (T341).
@@ -612,10 +631,10 @@ filtros y su desplazamiento (RF-193).
 
 ## Hay un revisor independiente
 
-Otro agente revisa este código en los seis cierres de fase de la V7 (40 a 45)
-y en tres tareas de control: **T340, T349 y T350**. Las tareas **[R]** (T351 a
-T359 y T366) las revisa la responsable con la constancia anotada: el revisor no
-accede al servidor, a DonDominio ni a Neon. Al cerrar la fase 41 y en T362 pasa
+Otro agente revisa este código en los ocho cierres de fase de la V7 (40 a 47)
+y en cinco tareas de control: **T340, T349, T350, T371 y T372**. Las tareas
+**[R]** (T351 a T359, T366, T367 y T379 a T381) las revisa la responsable con la constancia anotada: el revisor no
+accede al servidor, a DonDominio ni a Neon. Al cerrar las fases 41 y 46 y en T362 pasa
 además la auditoría de web-design-guidelines sobre la aplicación real. **No
 escribe código: solo reporta hallazgos.**
 
@@ -644,7 +663,7 @@ mensaje sin identificador, le deja sin referencia.
 - [ ] No he creado ninguna migración ni he tocado `schema.prisma` (la V7 no los cambia)
 - [ ] Ninguna cadena de conexión, clave, contraseña ni IP del servidor ha quedado en un fichero del repositorio, en el `.env` ni en una constancia
 - [ ] No he hecho push ni he creado etiquetas, y no he accedido al servidor
-- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.4.2, comprobado a 360, 1024 y 1280 px
+- [ ] Lo que he tocado en la web sigue `DESIGN.md` 3.5.0, comprobado a 360, 1024 y 1280 px
 - [ ] `pnpm lint` pasa
 - [ ] Las pruebas existentes siguen pasando
 - [ ] He dicho con claridad qué he hecho, qué no y qué he supuesto

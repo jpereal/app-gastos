@@ -97,3 +97,36 @@ ordenador sin botón. Comprueba que cada escenario de HU-10 tiene una prueba,
 que T361 se midió en navegador real, que `plan.md` §6 se apoya en evidencias
 reales contra la constitución 1.4.0 con los diez principios, y que el
 inventario pasó a la carpeta de la V8 con `git mv` en un commit propio.
+
+## Fase 46
+
+Origen: `bugs-produccion.md`; mandan `spec.md` 7.1.0, `research.md` (D-68 a D-72 y
+la revisión de D-66) y `DESIGN.md` 3.5.0. Comprueba que el rango **solo toca la web
+y la documentación**: sin cambios en `apps/api/`, `packages/shared/`, Prisma,
+`docker-compose*`, `despliegue/` ni `package.json`; sin service worker; y con la
+etiqueta `viewport` intacta.
+
+- **T367** es [R]: solo la constancia. Tiene que constar que el fallo se reprodujo
+  sin cambios y el resultado de cada variante, sin IP.
+- **T368:** la franja solo existe en la aplicación instalada, es opaca y no tapa
+  nada sin desplazar. No queda código de las variantes descartadas.
+- **T369:** mide los campos en navegador real a 360 y 1280 px; busca alguno que se
+  haya quedado en 15 px.
+- **T370:** recorre la tabla de `DESIGN.md` §8.12 entera. La baja de cuenta no se
+  envía con Intro en la vista móvil y el escritorio no cambia.
+- **T371 y T372:** lo de sus puntos de control.
+- **T373 y T374:** los textos de §11.5 a la letra; una sola ventana; sin marca de
+  «Gasto»; el menú sin la opción en un ordenador y en la aplicación instalada.
+- **T375:** centrado en los tres sitios; las notificaciones, sin cambios.
+- **T376:** lo que no se puede probar sin un teléfono está dicho.
+
+Pasa además la auditoría de web-design-guidelines sobre lo cambiado, como en la
+fase 41. **Que no se vea en emulación no es un hallazgo:** la ampliación de iOS,
+el teclado y el difuminado se comprueban en T380.
+
+## Fase 47
+
+Todas sus tareas son [R]: solo las constancias. T380 cubre **cada punto** de CE-025
+con modelo, sistema, navegador y resultado, en un iPhone y un Android físicos; lo
+que falló tiene su corrección y su repetición. Sin IP, correos ni datos personales.
+`bugs-produccion.md` dice cómo queda cada incidencia.
