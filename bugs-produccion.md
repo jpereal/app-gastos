@@ -2,6 +2,8 @@
 
 Anotaciones recogidas durante la validación en producción (`https://puntoclaro.es`), sin datos personales.
 
+> **Cómo se resuelven (decidido el 2026-12-18):** en una **fase 46 de la V7**, con su especificación (`spec.md` 7.1.0), sus tareas (T367 en adelante) y el mismo flujo de constructor y revisor. Se publican juntas como **`v1.1.0`**. La V8 empieza después.
+
 ---
 
 ## T357 · Observación CE-001 (2026-12-11)
@@ -12,17 +14,31 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - iPhone 16 Pro (app instalada desde el menú de inicio)
      - Samsung A36 (navegador propio de Samsung)
      - iPhone 18 Pro (Safari)
+   - **Análisis (2026-12-18):** ningún campo de la aplicación indica al teclado qué hacer con la tecla de acción (`enterkeyhint`). Además, entre los campos de texto hay controles propios (`Selector`, `CampoFecha`) que no son campos de texto, así que el navegador no encadena «siguiente» entre ellos.
+   - **Decisión (2026-12-18):** en un campo de texto seguido de otro campo de texto, la tecla dice «Siguiente» y pasa a él; en el último campo del formulario, dice «Ir» (o «Entrar») y envía el formulario (por ejemplo, correo → contraseña → entra); si lo que sigue es un desplegable o una fecha, la tecla dice «Hecho» y solo cierra el teclado.
 
 2. **Zoom automático al enfocar formularios en iOS**
    - **Descripción:** Al poner el foco en cualquier campo de formulario, se aplica un zoom innecesario que no se quita al retirar el foco.
    - **Observado en:**
      - iPhone 16 Pro (app instalada desde el menú de inicio)
      - iPhone 18 Pro (Safari)
+   - **Análisis (2026-12-18):** causa confirmada. Safari en iOS amplía la pantalla al enfocar un campo cuya letra mide menos de 16 px, y los campos usan `body-md`, de **15 px** (`styles.css`). Afecta a los campos de `login`, `registro`, `filtros`, `formulario` y `entrada-importe`.
+   - **Propuesta:** letra de 16 px en los campos de la vista móvil; en escritorio sigue la de 15 px. Cambia `DESIGN.md` (los campos de §8) y se comprueba en un iPhone. Sin desactivar el zoom (incidencia 6).
 
 3. **Difuminado en la parte superior de la pantalla (app instalada en iOS)**
    - **Descripción:** Aparece un difuminado en la parte superior de la pantalla que emborrona la aplicación.
    - **Observado en:**
      - iPhone 16 Pro (app instalada desde el menú de inicio)
+   - **Evidencias (2026-12-18):** tres capturas de la responsable, en la aplicación instalada (iOS 27.2.1), en «Movimientos», el inicio de sesión y el alta. El difuminado está siempre, también sin desplazar la pantalla: es una franja blanquecina que empieza bajo la barra de estado y llega hasta la cabecera, de modo que el logotipo, el nombre «Punto Claro» y la flecha de volver se ven borrosos. El resto de la pantalla se ve nítido.
+   - **Análisis (2026-12-18):** no sale del código de la aplicación: ninguna cabecera usa desenfoque (`backdrop-blur`). Todo apunta al efecto que el propio iOS pinta bajo la barra de estado en las aplicaciones web instaladas cuando la página ocupa también esa zona (`viewport-fit=cover` en `index.html`): un desenfoque con degradado para que la hora y la batería se lean sobre el contenido. Como nuestra cabecera empieza justo bajo la barra de estado (`pt-safe`), el degradado la alcanza. Influyen también el color de tema (`theme-color` y `theme_color` del manifiesto son `#0E3F4A`, oscuro, mientras la cabecera es clara) y que no hay `apple-mobile-web-app-status-bar-style`. No se ha podido comprobar cuál de estos factores lo provoca: hace falta probarlo en el iPhone.
+   - **Propuesta:** una tarea de diagnóstico en la fase 46, con la responsable probando en su iPhone una versión de la aplicación servida desde su PC en la red de casa (instalada en la pantalla de inicio), una variante cada vez:
+     1. color de tema igual al fondo de la cabecera (`lienzo`) en lugar de `tinta`;
+     2. `apple-mobile-web-app-status-bar-style` con `default`, para que iOS pinte la barra de estado con un fondo propio en lugar de dejar el contenido debajo;
+     3. una franja de fondo sólido, del color de la cabecera y del alto de la zona segura, fija arriba;
+     4. más separación entre la barra de estado y la cabecera.
+
+     Se adopta la primera que lo resuelva sin romper Android, y se documenta en `DESIGN.md` y en `research.md`.
+   - **En Safari sin instalar no pasa** (confirmado por la responsable el 2026-12-18). Refuerza la hipótesis: el difuminado solo aparece cuando la aplicación ocupa la zona de la barra de estado, lo que ocurre en la aplicación instalada; en Safari esa zona la pinta el propio navegador. La prueba se hace con la aplicación instalada.
 
 ---
 
@@ -38,7 +54,14 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - Para el resto de navegadores de Android (Firefox, Edge…), un texto genérico sobre «el menú del navegador», sin asumir el ⋮.
      - Chrome en Android y el iPhone y el iPad, sin cambios.
      - Afecta a `DESIGN.md` (§8.29 y §11.5), a `research.md` (D-66, una fila más en la tabla de detección) y a la detección y la ventana de pasos (con sus pruebas).
-   - **Falta antes de escribir los textos:** los nombres exactos que muestra Samsung Internet en el menú ☰ (la opción y el paso siguiente) y su versión (☰ › Configuración › Acerca de Samsung Internet).
+   - **Qué navegadores llevan pasos propios (decidido el 2026-12-18):** según el uso en móvil en España (StatCounter, noviembre de 2026: Chrome 73,4 %, Safari 20,6 %, Samsung Internet 3,7 %; el resto, menos del 1 % cada uno), solo tres:
+     - **Chrome en Android** y **Safari en el iPhone y el iPad**, con los pasos que ya existen.
+     - **Samsung Internet**, con un aviso propio en lugar de pasos (ver la decisión de abajo). Es el único navegador propio de una marca con un uso relevante; Xiaomi, Motorola y Pixel suelen usar Chrome en España.
+     - Regla: solo tiene pasos propios un navegador que la responsable puede probar en sus teléfonos.
+     - **El resto, con un texto genérico de su sistema:** en Android, «Abre el menú de tu navegador y busca *Instalar aplicación* o *Añadir a pantalla de inicio*»; en el iPhone y el iPad con otro navegador (Chrome, Firefox, Edge), «Pulsa *Compartir* y luego *Añadir a pantalla de inicio*». La responsable comprobó el 2026-12-18 que con Chrome en el iPhone se instala siguiendo ese texto. Los textos exactos se fijan en `DESIGN.md` §11.5.
+     - **Quedan cinco versiones de los pasos** (decidido el 2026-12-18; cada persona ve solo la de su navegador): 1) Safari en el iPhone y el iPad y 2) Chrome en Android, que ya existen; 3) Samsung Internet (aviso), 4) otro navegador en Android y 5) otro navegador en el iPhone y el iPad, nuevas. La 1 y la 5 se mantienen separadas: la de Safari dice exactamente dónde está «Compartir» y la genérica no puede.
+   - **Por qué no se puede instalar desde Samsung Internet (2026-12-18):** probado por la responsable en el Samsung A36 con la versión 27.0.9.7. En el menú ☰, «Añadir página a» solo ofrece «Marcadores» y «Páginas guardadas», sin «Pantalla de inicio», y la barra de direcciones no muestra ningún icono de instalar. La documentación de Samsung (`samsunginternet.github.io/docs/ambient-badging`) exige un service worker para ofrecer la instalación, y la V7 no lo lleva (D-66). Es la causa más probable; no se ha confirmado probando con uno.
+   - **Decisión (2026-12-18), sustituye a los pasos propios de la propuesta del 11/12:** en Samsung Internet la ventana avisa de que ese navegador no permite instalar la aplicación y lleva a Chrome: abrir `puntoclaro.es` en Chrome y pulsar «Instalar la aplicación». En el A36 ya se comprobó que desde Chrome se instala (T359). Descartado añadir un service worker mínimo: contradice D-66 y la línea roja de `AGENTS.md`, y no hay garantía de que funcione. El texto exacto se fija en `DESIGN.md` §11.5.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
 
 ---
@@ -57,6 +80,8 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - la aplicación instalada arranca siempre en la portada (`start_url: "/"` del manifiesto), por eso al cerrarla y abrirla parece que se ha perdido la sesión;
      - no depende del navegador: en cualquiera, entrar por la portada muestra la portada aunque haya sesión.
    - **Propuesta (2026-12-15):** si hay sesión activa, al entrar en la portada, en el inicio de sesión o en el alta, llevar directamente a la pantalla principal (`/movimientos`); sin sesión, todo sigue igual. Necesita un requisito nuevo en `spec.md` (RF-001 y RF-002 solo dicen que la portada se ve sin sesión, no qué pasa con ella), su reflejo en `DESIGN.md` (§9.5 y §9.6) y el cambio en las rutas o en las pantallas, con sus pruebas. Hay que decidir qué pasa con `/instalar` con sesión activa.
+   - **Decisión (2026-12-18):** con sesión activa, la portada, el inicio de sesión, el alta y `/instalar` llevan a `/movimientos`. Como así quien se registra en el navegador ya no vería el botón de la portada (la sesión dura 7 días), se adelanta del inventario el **botón de instalar dentro de la aplicación**. Es alcance nuevo y sale del inventario de la V8.
+   - **Precisión (2026-12-18):** no va dentro de la pantalla «Mi perfil», sino como **una opción más del menú de la cuenta** (el que se abre desde la inicial, junto a «Mi perfil», «Mis categorías», «Mis recurrentes» y «Cerrar sesión»). Sigue las mismas reglas que el botón de la portada (D-66): solo en teléfonos y tabletas y solo desde el navegador; **no aparece si la aplicación ya se está usando instalada** (`display-mode: standalone` o `navigator.standalone`, que el servicio de instalación ya detecta). En Android lanza la instalación si el navegador la permite y, si no, abre los pasos, igual que en la portada. Falta fijar en `DESIGN.md` su texto, su icono y su posición en el menú.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
 
 ---
