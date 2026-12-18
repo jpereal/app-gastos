@@ -197,7 +197,8 @@ spacing:
 > - Mensaje de error centrado en el inicio de sesión y el alta (§9.6).
 > - «Instalar la aplicación» en el menú de la cuenta (§8.1) y cinco variantes de
 >   los pasos de instalación (§8.29, §11.5).
-> - Franja superior de la aplicación instalada (§8.30).
+> - Separación superior de la aplicación instalada (§8.30) e inicio de sesión en
+>   móvil a 64 px de la cabecera (§9.6), elegidos en el iPhone (T367).
 > - `touch-action: manipulation` en toda la página (§10.4).
 >
 > **Versión 3.4.2** (2026-12-17, revisión de menores, M-02): en una tableta en
@@ -1418,22 +1419,20 @@ Samsung Internet y otro navegador de Android.
 - **Pie:** un solo botón primario «Entendido», que cierra la ventana; a todo el
   ancho en móvil y a la derecha en escritorio.
 
-### 8.30 Franja superior de la aplicación instalada
+### 8.30 Separación superior de la aplicación instalada
 
-iOS difumina lo que hay junto a la barra de estado en una aplicación instalada
-si no encuentra nada sólido y fijo arriba del todo, y ese difuminado alcanza a la
-cabecera (RF-245; `research.md` de la V7, D-70). Se evita con una franja:
+iOS difumina lo que hay junto a la barra de estado en una aplicación instalada, y
+ese difuminado alcanza a la cabecera (RF-245; `research.md` de la V7, D-70). Se
+evita bajando la cabecera:
 
-- **Solo en la aplicación instalada.** En el navegador no existe.
-- Fija arriba, de todo el ancho, opaca, del color del fondo de la página (`lienzo`
-  en móvil y `fondo-escritorio` en escritorio), sin borde, sombra ni
-  transparencia. Alto: la zona segura superior más 12 px.
-- No se distingue del fondo y no tapa el logotipo ni ningún control con la
-  pantalla sin desplazar. Al desplazar, el contenido pasa por debajo.
-- Por debajo del velo, de las ventanas y de las notificaciones. Decorativa:
-  `aria-hidden="true"` y sin interacción.
-- **Provisional hasta T367:** la forma definitiva es la que funcione en el
-  iPhone de la responsable. Si cambia, se corrige aquí.
+- **Solo en la aplicación instalada** (`display-mode: standalone`): la separación
+  superior de la cabecera, `.pt-safe`, es la zona segura superior **más 15 px**. En
+  el navegador es solo la zona segura.
+- Vale para la portada, el inicio de sesión, el alta de cuenta y la pantalla
+  principal. En la pantalla principal se suma a los 8 px que ya tiene su cabecera.
+- Con la pantalla sin desplazar, el logotipo, «Punto Claro» y la flecha de volver
+  se ven nítidos. Al desplazar, pasan bajo el difuminado de iOS, que se acepta.
+- Sin franjas ni otros elementos fijos arriba.
 
 ## 9. Pantallas
 
@@ -1607,7 +1606,9 @@ Mismos textos y campos que ahora (DP-90).
   dos, en el mismo orden**: correo y contraseña, nombre y apellidos, país y
   moneda.
 - **Móvil:** sin caja, sobre `lienzo`, una columna. El inicio de sesión no se
-  centra en vertical: empieza 96 px por debajo de la cabecera (AJ-08).
+  centra en vertical: empieza 64 px por debajo de la cabecera (AJ-08, que fijaba
+  96 px; cambiado en la 7.1.0 tras T367), en el navegador y en la aplicación
+  instalada.
 - Título en `display-md`, subtítulo en `body-md` y `texto-2`, botón primario de
   ancho completo y el enlace para cambiar de pantalla debajo, centrado.
 - **Mensaje de error del formulario** (incidencia 7): el componente de §8.20

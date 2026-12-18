@@ -108,8 +108,10 @@ etiqueta `viewport` intacta.
 
 - **T367** es [R]: solo la constancia. Tiene que constar que el fallo se reprodujo
   sin cambios y el resultado de cada variante, sin IP.
-- **T368:** la franja solo existe en la aplicación instalada, es opaca y no tapa
-  nada sin desplazar. No queda código de las variantes descartadas.
+- **T368:** los 15 px de más solo existen en la aplicación instalada, y llegan
+  también a la pantalla principal, donde `pt-2` anulaba a `pt-safe`. El inicio de
+  sesión en móvil, a 64 px de la cabecera. No queda código de las franjas. El
+  difuminado al desplazar se acepta (RF-245).
 - **T369:** mide los campos en navegador real a 360 y 1280 px; busca alguno que se
   haya quedado en 15 px.
 - **T370:** recorre la tabla de `DESIGN.md` §8.12 entera. La baja de cuenta no se

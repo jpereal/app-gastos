@@ -119,7 +119,7 @@ despliegue cambian.** Sin dependencias nuevas.
 
 | Pieza | Dónde | Qué cambia | Decisión |
 |---|---|---|---|
-| Franja superior | `app.component` y `styles.css` | La franja de §8.30, o lo que resulte de T367 | D-70 |
+| Separación superior | `styles.css`, `movimientos/dashboard/` y `features/auth/login.component.ts` | `.pt-safe` con 15 px más en la aplicación instalada; en la pantalla principal, `pt-safe` y `pt-2` en elementos distintos; inicio de sesión en móvil a 64 px de la cabecera | D-70 |
 | Letra de los campos | `shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `movimientos/formulario/`, `movimientos/lista/buscador` | `text-body-lg lg:text-body-md` en el valor y en el marcador | D-69 |
 | Doble toque | `styles.css` | `touch-action: manipulation` en `html` y `body` | D-69 |
 | Tecla de acción | `shared/form-field/tecla-accion.directive.ts` (nuevo) y los formularios de la tabla de `DESIGN.md` §8.12 | Directiva con cuatro conductas, solo en la vista móvil | D-68 |
@@ -375,7 +375,7 @@ T338.
 | **43** · Procedimiento | Apartado 8 del `README.md`, completo y revisado | La responsable lo sigue en la fase 44 |
 | **44** · Primera publicación | Servidor, DNS, secretos, `v1.0.0-rc.1`, comprobaciones desde fuera, `rc.2` y vuelta atrás, copia y restauración | El servidor solo se toca con todo lo anterior revisado |
 | **45** · Validación y cierre | CE-022, CE-023, CE-001, escenarios, CE-005, auditoría, constitución, inventario, `v1.0.0` | Al final, sobre la aplicación publicada |
-| **46** · Incidencias de producción (7.1.0) | Diagnóstico en el iPhone, franja, campos, teclado, redirección, pasos por navegador, menú, mensaje de error, comprobación y documentos | El diagnóstico va primero porque es lo único incierto |
+| **46** · Incidencias de producción (7.1.0) | Diagnóstico en el iPhone, separación superior, campos, teclado, redirección, pasos por navegador, menú, mensaje de error, comprobación y documentos | El diagnóstico va primero porque es lo único incierto |
 | **47** · Publicación de `v1.1.0` | `v1.1.0-rc.1`, comprobación en los teléfonos (CE-025) y `v1.1.0` | El código se revisa entero antes de publicarlo |
 
 **Puntos de control de la 7.1.0:** T371 (el guardián: un error deja a alguien fuera

@@ -250,7 +250,7 @@ el informe de su columna Informe.
 - No se toca la etiqueta `viewport` para quitar el zoom.
 - La aplicación publicada no se usa para probar hasta la sesión 14.
 
-## Sesión 9 · Fase 46, diagnóstico y franja (T367–T368)
+## Sesión 9 · Fase 46, diagnóstico y separación superior (T367–T368)
 
 **Leer:** RF-245, D-70, `DESIGN.md` §8.30 y la incidencia 3 de
 `bugs-produccion.md`.
@@ -263,9 +263,10 @@ el informe de su columna Informe.
 - Primero, reproducir el fallo **sin cambios**. Si no se reproduce así, para.
 - Una variante cada vez y en el orden de D-70. No mezcles dos.
 - Con la portada y `/login` basta: no hace falta la API ni una cuenta.
-- T368: solo la variante elegida. Retira lo que quede de las otras.
-- **Cuidado con el logotipo:** en el iPhone empieza muy cerca del borde superior.
-  La franja no puede taparlo.
+- T368: solo la variante elegida, la separación de 15 px, sin franjas. Retira lo
+  que quede de las otras.
+- **Cuidado con la pantalla principal:** `pt-2` anula a `pt-safe` en su cabecera.
+  Ponlos en elementos distintos (D-70).
 
 ## Sesión 10 · Fase 46, campos y sesión (T369–T371)
 

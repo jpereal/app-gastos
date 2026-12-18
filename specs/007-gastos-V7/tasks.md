@@ -281,9 +281,9 @@ nuevas. El análisis de cada incidencia está en `bugs-produccion.md`.
     - Variante 2 (franja fija opaca de 44 px, `display-mode: standalone`): tapa por completo el logotipo y «Punto Claro» en `/` y `/login`. Descartada.
     - Opción de la responsable (sin franja fija, separando la cabecera con `padding-top: calc(env(safe-area-inset-top, 0px) + 15px)` en `.pt-safe` solo en `display-mode: standalone`, probada con +20 px, +10 px y +15 px, junto con `pt-16` —64 px— en `/login` móvil): aprobada por la responsable; cabecera nítida sin desplazar, aceptando el difuminado nativo de iOS al desplazar. Requiere actualizar `spec.md` (`RF-245`), `research.md` (`D-70`), `DESIGN.md` (§8.30 y §9.6) y `tasks.md` (`T368`) antes de implementar T368.
 
-- [ ] **T368** · Franja superior de la aplicación instalada
-  `apps/web/src/app/app.component.*`, `apps/web/src/styles.css` · Req: RF-245 (D-70; `DESIGN.md` §8.30) · Dep: T367
-  ✓ Se implementa la variante elegida en T367, y solo esa; existe únicamente con `display-mode: standalone` y en el navegador no cambia nada; opaca y de todo el ancho; no tapa el logotipo, la flecha de volver ni el avatar sin desplazar; queda por debajo del velo, las ventanas y las notificaciones; si la forma difiere de `DESIGN.md` §8.30, se corrige allí en la misma tarea; con pruebas
+- [ ] **T368** · Separación superior de la aplicación instalada
+  `apps/web/src/styles.css`, `apps/web/src/app/features/movimientos/dashboard/dashboard.component.ts`, `apps/web/src/app/features/auth/login.component.ts` y sus pruebas · Req: RF-245 (D-70; `DESIGN.md` §8.30 y §9.6) · Dep: T367
+  ✓ Con `display-mode: standalone`, `.pt-safe` vale `calc(env(safe-area-inset-top, 0px) + 15px)`; en el navegador sigue igual; en la cabecera de la pantalla principal, `pt-safe` y `pt-2` van en elementos distintos y se suman (hoy `pt-2` anula a `pt-safe`), sin cambio visible en el navegador; el inicio de sesión en móvil empieza 64 px por debajo de la cabecera (`pt-16`) y en escritorio sigue centrado, con la prueba de AJ-08 actualizada; no queda código de las franjas; con pruebas. Que se vea nítida en la pantalla principal se comprueba en T380
 
 - [ ] **T369** [P] · Letra de los campos y doble toque
   `apps/web/src/app/shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `features/movimientos/formulario/`, `features/movimientos/lista/`, `apps/web/src/styles.css` · Req: RF-244 (D-69; `DESIGN.md` §8.12, §8.13, §10.4) · Dep: —
@@ -337,7 +337,7 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
 
 - [ ] **T380** [R] · Comprobación en los teléfonos (CE-025)
   Aplicación publicada · Req: CE-025, RF-242 a RF-246, RF-235 · Dep: T379
-  ✓ En un iPhone y un Android físicos, cada punto de CE-025, con modelo, sistema, navegador y resultado de cada uno; además: en el importe, qué tecla ofrece el teclado del iPhone; que «Siguiente» no se salta ningún campo en el Android; ampliar con los dedos en la aplicación instalada; la opción del menú en el navegador y su ausencia en la aplicación instalada; y cerrar sesión desde la aplicación instalada. Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia sin datos personales
+  ✓ En un iPhone y un Android físicos, cada punto de CE-025, con modelo, sistema, navegador y resultado de cada uno; además: en el importe, qué tecla ofrece el teclado del iPhone; que «Siguiente» no se salta ningún campo en el Android; ampliar con los dedos en la aplicación instalada; la cabecera nítida sin desplazar en la aplicación instalada del iPhone, en la portada, el inicio de sesión, el alta y la pantalla principal; la opción del menú en el navegador y su ausencia en la aplicación instalada; y cerrar sesión desde la aplicación instalada. Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia sin datos personales
 
 - [ ] **T381** [R] · Publicación de `v1.1.0`
   Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380

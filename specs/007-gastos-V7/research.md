@@ -39,7 +39,7 @@ V5, la V4, la V3 y la V2
 | D-67 | Proceso programado y Neon | Dentro de la API, una réplica; la comprobación de salud no toca la base, para que Neon pueda suspenderse | Un `cron` del servidor | DP-137, RF-241 |
 
 **Añadidas en 7.1.0** (2026-12-18, `bugs-produccion.md`): **D-68** tecla de
-acción del teclado, **D-69** sin ampliaciones involuntarias, **D-70** franja
+acción del teclado, **D-69** sin ampliaciones involuntarias, **D-70** separación
 superior contra el difuminado de iOS, **D-71** redirección con sesión activa,
 **D-72** instalación desde el menú de la cuenta, y la **revisión de D-66** con las
 variantes por navegador.
@@ -479,23 +479,39 @@ página, así que no lo cumple. Según esas fuentes:
 | Elemento fijo, opaco y de todo el ancho arriba del todo | Sí |
 | `theme-color`, o `theme_color` del manifiesto | No |
 | `apple-mobile-web-app-status-bar-style` (`default` es lo que ya hay sin la etiqueta) | No |
-| Más separación entre la barra de estado y la cabecera | No |
+| Más separación entre la barra de estado y la cabecera | No lo quita, pero saca la cabecera de la banda borrosa (T367) |
 | Quitar `viewport-fit=cover` | No hay acuerdo |
 | Franja con alto `env(safe-area-inset-top)` y nada más | No: ese valor puede ser 0 |
 | Franja de 1 a 4 px | No |
 
 Esto corrige la lista de pruebas de `bugs-produccion.md`, anterior a consultarlas.
 
-**Decisión.** La franja de `DESIGN.md` §8.30: `position: fixed`, alto
-`calc(env(safe-area-inset-top) + 12px)`, solo con `display-mode: standalone`. **Se
-prueba antes en el iPhone (T367)**, porque ninguna fuente cubre esta versión de
-iOS con nuestra aplicación. Orden de prueba:
+**Pruebas en el iPhone (T367, 2026-12-18, iOS 27.2.1).** El difuminado se
+reproduce sin cambios.
 
-1. La franja de 12 px.
-2. La franja más alta, de 44 px, si la primera no basta y el diseño lo admite.
-3. La cabecera entera `sticky`, opaca y de todo el ancho, en móvil.
+| Variante | Resultado |
+|---|---|
+| Franja fija opaca de 12 px | Nítida sin desplazar; al desplazar, el logotipo se oculta bajo la franja. Descartada por la responsable |
+| Franja fija opaca de 44 px | Tapa el logotipo y «Punto Claro». Descartada |
+| Cabecera 15 px más abajo, sin franja (probada con 10, 15 y 20 px) | Nítida sin desplazar; al desplazar queda el difuminado de iOS. **Elegida** |
 
-Si ninguna funciona, se para y se decide con la responsable.
+La cabecera entera `sticky`, tercera de la lista inicial, no consta como probada:
+la responsable eligió la separación.
+
+**Decisión.** `.pt-safe` pasa a valer
+`calc(env(safe-area-inset-top, 0px) + 15px)` solo con `display-mode: standalone`
+(`DESIGN.md` §8.30). Fuera de ahí no cambia. No se intenta quitar el efecto al
+desplazar (RF-245).
+
+**La pantalla principal necesita un cambio propio.** Su cabecera lleva `pt-safe` y
+`pt-2` en el mismo elemento, y gana `pt-2`: `.pt-safe` está en `@layer base` y las
+utilidades de Tailwind van después. Cambiar solo `.pt-safe` la dejaría borrosa. Se
+ponen en dos elementos, para que se sumen. Los diálogos tienen la misma mezcla con
+`p-4`, pero van centrados y no se tocan.
+
+**Consecuencias.** La regla vale para cualquier aplicación instalada, también en
+Android y en un ordenador, donde la cabecera baja los mismos 15 px. La constancia
+de T367 no recoge la pantalla principal: se comprueba en T380.
 
 **Cómo se prueba.** La aplicación en desarrollo, servida desde el PC en la red de
 casa e instalada en el iPhone. Basta con la portada y el inicio de sesión, sin

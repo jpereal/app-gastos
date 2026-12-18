@@ -136,8 +136,8 @@ dilo explícitamente como tal.
   escritorio Intro sigue como antes (RF-243).
 - **Los pasos tienen dos direcciones**, `/instalar` sin sesión y
   `/instalar-aplicacion` con ella (D-72).
-- **La franja de la aplicación instalada no se ve** (`DESIGN.md` §8.30): es del color
-  del fondo a propósito (D-70).
+- **La cabecera baja 15 px en la aplicación instalada y, al desplazar, iOS la
+  difumina** (`DESIGN.md` §8.30): elegido así por la responsable (D-70, RF-245).
 
 **Decisiones de la V6 que siguen vigentes:** `write-excel-file` 4.1.4 exacto
 (D-49); `celdaImporte` y `celdaPorcentaje` son las únicas conversiones a

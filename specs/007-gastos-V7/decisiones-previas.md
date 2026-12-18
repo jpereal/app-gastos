@@ -269,6 +269,11 @@ publicada. El análisis y las evidencias están en `bugs-produccion.md`.
   aplicación instalada. Solo se quita la ampliación del doble toque.
 - **DP-149 · Difuminado en iOS** (incidencia 3). Se diagnostica primero con la
   responsable probando en su iPhone y se aplica lo que funcione.
+  **Resuelta con T367 (2026-12-18):** ninguna franja fija convence (la de 12 px
+  oculta el logotipo al desplazar y la de 44 px lo tapa siempre). Se baja la
+  cabecera 15 px en la aplicación instalada y se acepta el difuminado de iOS al
+  desplazar. El inicio de sesión en móvil empieza 64 px por debajo de la cabecera,
+  en vez de 96 (cambia AJ-08).
 - **DP-150 · Mensaje de error** (incidencia 7). Centrado en el inicio de sesión y
   en el alta de cuenta.
 - **DP-151 · Duración de las notificaciones** (decidido el 2026-12-15). Siguen en

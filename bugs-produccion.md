@@ -40,6 +40,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      Se adopta la primera que lo resuelva sin romper Android, y se documenta en `DESIGN.md` y en `research.md`.
    - **Corrección de la propuesta (2026-12-18, `research.md` D-70):** según las fuentes consultadas después, iOS quita el difuminado cuando hay **un elemento fijo, opaco y de todo el ancho arriba del todo**; cambiar el color de tema, la etiqueta de la barra de estado o la separación no lo quita. Las pruebas 1, 2 y 4 se descartan y se empieza por la 3, la franja sólida (T367).
    - **En Safari sin instalar no pasa** (confirmado por la responsable el 2026-12-18). Refuerza la hipótesis: el difuminado solo aparece cuando la aplicación ocupa la zona de la barra de estado, lo que ocurre en la aplicación instalada; en Safari esa zona la pinta el propio navegador. La prueba se hace con la aplicación instalada.
+   - **Resultado del diagnóstico (2026-12-18, T367):** las franjas fijas se descartan, porque ocultan el logotipo al desplazar (12 px) o siempre (44 px). Se baja la cabecera 15 px en la aplicación instalada: se ve nítida al abrir la pantalla y se acepta el difuminado de iOS al desplazar. Se implementa en T368.
 
 ---
 
