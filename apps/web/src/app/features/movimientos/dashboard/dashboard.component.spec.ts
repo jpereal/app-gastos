@@ -1106,4 +1106,12 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
       expect(mockCargarRanking).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('separa pt-safe y pt-2 en elementos distintos de la cabecera para que se sumen en la app instalada (T368)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const header = el.querySelector('header');
+    expect(header?.classList.contains('pt-safe')).toBe(true);
+    expect(header?.classList.contains('pt-2')).toBe(false);
+    expect(header?.querySelector(':scope > .pt-2')).not.toBeNull();
+  });
 });

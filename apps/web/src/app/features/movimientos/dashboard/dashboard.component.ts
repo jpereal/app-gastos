@@ -68,28 +68,30 @@ function esRutaVentana(url: string): boolean {
     <div data-testid="pantalla-principal" class="min-h-screen lg:h-screen lg:overflow-y-auto bg-lienzo lg:bg-fondo-escritorio text-body-md text-tinta antialiased flex flex-col relative">
       <!-- Cabecera de DESIGN.md §8.1 en las dos vistas (RF-188, RF-035, T246) -->
       <!-- lg:max-w-[1440px]: anchura máxima de contenido en escritorio según DESIGN.md §5.3 -->
-      <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe pt-2 flex-none">
-        <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
-        <div class="flex items-center justify-center py-2 lg:py-3">
-          <app-logo />
-        </div>
+      <header class="w-full max-w-lg lg:max-w-[1440px] mx-auto px-4 lg:px-10 pt-safe flex-none">
+        <div class="pt-2">
+          <!-- Arriba, centrados: logotipo de 26 px (móvil) / 30 px (escritorio) y «Punto Claro» -->
+          <div class="flex items-center justify-center py-2 lg:py-3">
+            <app-logo />
+          </div>
 
-        <!-- Debajo: a la izquierda «Hola, {nombre}» en headline-sm y a la derecha el avatar -->
-        <div class="flex items-center justify-between py-1 lg:py-2">
-          <h1 class="text-headline-sm font-semibold text-tinta">Hola, {{ nombre() }}</h1>
-          <app-menu
-            [opciones]="opcionesMenuCuenta"
-            alineacion="derecha"
-          >
-            <button
-              trigger
-              type="button"
-              aria-label="Menú de la cuenta"
-              class="w-11 h-11 min-w-11 min-h-11 rounded-full bg-melocoton flex items-center justify-center text-label-md font-bold text-tinta transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+          <!-- Debajo: a la izquierda «Hola, {nombre}» en headline-sm y a la derecha el avatar -->
+          <div class="flex items-center justify-between py-1 lg:py-2">
+            <h1 class="text-headline-sm font-semibold text-tinta">Hola, {{ nombre() }}</h1>
+            <app-menu
+              [opciones]="opcionesMenuCuenta"
+              alineacion="derecha"
             >
-              {{ inicial() }}
-            </button>
-          </app-menu>
+              <button
+                trigger
+                type="button"
+                aria-label="Menú de la cuenta"
+                class="w-11 h-11 min-w-11 min-h-11 rounded-full bg-melocoton flex items-center justify-center text-label-md font-bold text-tinta transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-tinta cursor-pointer"
+              >
+                {{ inicial() }}
+              </button>
+            </app-menu>
+          </div>
         </div>
       </header>
 

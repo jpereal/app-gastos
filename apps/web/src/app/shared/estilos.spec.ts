@@ -87,5 +87,14 @@ describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión meno
       expect(cuerpoStatic).toMatch(new RegExp(`${variable}\\s*:\\s*${hex}\\s*;`, 'i'));
     }
   });
+
+  it('.pt-safe suma 15 px solo con display-mode: standalone y mantiene env(safe-area-inset-top, 0px) en navegador (T368)', () => {
+    expect(contenidoStylesCss).toMatch(
+      /\.pt-safe\s*\{\s*padding-top:\s*env\(safe-area-inset-top,\s*0px\);\s*\}/,
+    );
+    expect(contenidoStylesCss).toMatch(
+      /@media\s*\(display-mode:\s*standalone\)\s*\{\s*\.pt-safe\s*\{\s*padding-top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*15px\);\s*\}\s*\}/,
+    );
+  });
 });
 

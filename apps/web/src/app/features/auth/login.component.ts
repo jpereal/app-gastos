@@ -50,7 +50,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
       <!-- Cabecera de acceso: franja lienzo, logotipo como enlace a la portada y Volver solo en móvil (DESIGN.md §9.6, AJ-05 a AJ-07) -->
       <app-cabecera-acceso />
 
-      <main class="flex-1 flex flex-col items-center w-full px-margen-movil pt-24 lg:pt-0 lg:justify-center pb-8">
+      <main class="flex-1 flex flex-col items-center w-full px-margen-movil pt-16 lg:pt-0 lg:justify-center pb-8">
         <!-- Medida exacta de DESIGN.md §9.6: caja de 420 px en escritorio con radio 24 px (rounded-hoja), borde divisor y sombra menú -->
         <div
           class="w-full max-w-md lg:max-w-[420px] lg:w-[420px] mx-auto bg-transparent lg:bg-tarjeta lg:rounded-hoja lg:border lg:border-divisor lg:shadow-menu lg:p-7.5 flex flex-col"

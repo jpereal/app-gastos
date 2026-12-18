@@ -97,7 +97,7 @@ describe('Cabecera del inicio de sesión y del alta de cuenta (AJ-07)', () => {
     await fixture.whenStable();
     const main = (fixture.nativeElement as HTMLElement).querySelector('main');
 
-    expect(main?.className).toContain('pt-24');
+    expect(main?.className).toContain('pt-16');
     expect(main?.className).toContain('lg:pt-0');
     expect(main?.className).toContain('lg:justify-center');
     expect(main?.className).not.toMatch(/(^|\s)justify-center/);
