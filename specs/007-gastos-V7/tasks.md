@@ -275,6 +275,11 @@ nuevas. El análisis de cada incidencia está en `bugs-produccion.md`.
 - [ ] **T367** [R] · Diagnóstico del difuminado en el iPhone
   Aplicación en desarrollo, en la red de casa · Req: RF-245 (D-70, DP-149) · Dep: —
   ✓ El agente prepara la prueba sin dejar código en `develop` y da a la responsable las órdenes para servir la web en su red y abrirla en el iPhone; la responsable la instala en la pantalla de inicio y confirma que **sin cambios se reproduce el difuminado**; se prueban las variantes de D-70 en su orden y una cada vez, en la portada y en el inicio de sesión, sin desplazar y desplazando; se elige la primera con la cabecera nítida y el logotipo sin tapar; la constancia dice qué se probó, el resultado de cada variante y la versión de iOS, sin IP ni datos personales; si ninguna funciona, se para y decide la responsable. Al terminar, la responsable borra el icono de prueba y deja de servir la web en la red
+  - **Constancia (2026-12-18, iOS 27.2.1, aplicación instalada en pantalla de inicio desde red local):**
+    - Sin cambios: se reproduce el difuminado sobre la parte superior del logotipo, «Punto Claro» y la flecha de volver en `/login`.
+    - Variante 1 (franja fija opaca de 12 px, `display-mode: standalone`): sin desplazar, cabecera nítida y sin tapar; al desplazar, el logotipo se oculta bajo la franja opaca en lugar de pasar por debajo del efecto translúcido de iOS. Descartada por la responsable.
+    - Variante 2 (franja fija opaca de 44 px, `display-mode: standalone`): tapa por completo el logotipo y «Punto Claro» en `/` y `/login`. Descartada.
+    - Opción de la responsable (sin franja fija, separando la cabecera con `padding-top: calc(env(safe-area-inset-top, 0px) + 15px)` en `.pt-safe` solo en `display-mode: standalone`, probada con +20 px, +10 px y +15 px, junto con `pt-16` —64 px— en `/login` móvil): aprobada por la responsable; cabecera nítida sin desplazar, aceptando el difuminado nativo de iOS al desplazar. Requiere actualizar `spec.md` (`RF-245`), `research.md` (`D-70`), `DESIGN.md` (§8.30 y §9.6) y `tasks.md` (`T368`) antes de implementar T368.
 
 - [ ] **T368** · Franja superior de la aplicación instalada
   `apps/web/src/app/app.component.*`, `apps/web/src/styles.css` · Req: RF-245 (D-70; `DESIGN.md` §8.30) · Dep: T367
