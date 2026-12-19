@@ -26,3 +26,4 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-17 | F46·H-02 | 2026-12-19 | T378 | `specs/007-gastos-V7/plan.md:352` | La evidencia del Principio I en `plan.md` §6 atribuye al guardián algo que no hace | revision-F46.md | Corregido · fec7728 |
 | M-18 | F47·H-02 | 2026-12-19 | T380 | `specs/007-gastos-V7/tasks.md`, constancia de T380 (puntos 1 a 5). | La constancia de CE-025 no da el resultado por navegador ni por formulario | revision-F47.md | Corregido · 44ad132 |
 | M-19 | F47·H-03 | 2026-12-19 | T381 | `bugs-produccion.md`, incidencia 7, línea «Estado (2026-12-19)». | El estado de la incidencia 7 es ambiguo | revision-F47.md | Corregido · 44ad132 |
+| M-20 | F47·H-04 | 2026-12-19 | T380, T381 | commits `44ad132` y `a9846f1`. | La corrección de F47 mezcla tres hallazgos en un solo commit | verificacion-F47-r1.md | No aplica · el historial no se reescribe; M-18 y M-19 se corrigieron en `44ad132` |
