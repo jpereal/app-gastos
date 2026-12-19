@@ -334,7 +334,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     return [
       {
         valor: null,
-        etiqueta: 'Selecciona una categoría (opcional)',
+        etiqueta: 'Elige una (opcional)',
       },
       ...this.categoriasN2().map((cat) => ({
         valor: cat.codCategoria,
@@ -351,7 +351,7 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     return [
       {
         valor: null,
-        etiqueta: 'Selecciona una subcategoría (opcional)',
+        etiqueta: 'Elige una (opcional)',
       },
       ...this.categoriasN3().map((cat) => ({
         valor: cat.codCategoria,
@@ -368,14 +368,14 @@ export class CategoriaSelectorComponent implements ControlValueAccessor, OnInit 
     if (this.codN1() && this.categoriasN2().length === 0) {
       return 'Sin categorías';
     }
-    return 'Selecciona una categoría (opcional)';
+    return 'Elige una (opcional)';
   });
 
   readonly marcadorN3 = computed(() => {
     if (this.codN2() && this.categoriasN3().length === 0) {
       return 'Sin subcategorías';
     }
-    return 'Selecciona una subcategoría (opcional)';
+    return 'Elige una (opcional)';
   });
 
   esDesactivada(cat: Categoria | null | undefined): boolean {

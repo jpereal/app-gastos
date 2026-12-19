@@ -664,11 +664,20 @@ describe('CategoriaSelectorComponent (T073, T143, T254, RF-071, RF-072, RF-073, 
       expect(component.marcadorN1()).toBe('Selecciona un grupo');
       expect(component.marcadorN1()).not.toContain('Selecciona una categoría');
 
-      // Nivel 2 inicial (sin N1): Selecciona una categoría (opcional)
-      expect(component.marcadorN2()).toBe('Selecciona una categoría (opcional)');
+      // Nivel 2 inicial (sin N1): Elige una (opcional)
+      expect(component.marcadorN2()).toBe('Elige una (opcional)');
 
-      // Nivel 3 inicial (sin N2): Selecciona una subcategoría (opcional)
-      expect(component.marcadorN3()).toBe('Selecciona una subcategoría (opcional)');
+      // Nivel 3 inicial (sin N2): Elige una (opcional)
+      expect(component.marcadorN3()).toBe('Elige una (opcional)');
+
+      // Primera opción de N2 y N3 cuando hay opciones: Elige una (opcional)
+      component.alCambiarNivel1(20000);
+      fixture.detectChanges();
+      expect(component.opcionesN2()[0]).toEqual({ valor: null, etiqueta: 'Elige una (opcional)' });
+
+      component.alCambiarNivel2(20100);
+      fixture.detectChanges();
+      expect(component.opcionesN3()[0]).toEqual({ valor: null, etiqueta: 'Elige una (opcional)' });
     });
 
     it('muestra «Sin categorías» en N2 cuando un grupo no tiene hijas y «Sin subcategorías» en N3 cuando una categoría no tiene hijas', () => {
