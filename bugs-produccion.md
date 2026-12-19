@@ -90,7 +90,6 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Precisión (2026-12-18):** no va dentro de la pantalla «Mi perfil», sino como **una opción más del menú de la cuenta** (el que se abre desde la inicial, junto a «Mi perfil», «Mis categorías», «Mis recurrentes» y «Cerrar sesión»). Sigue las mismas reglas que el botón de la portada (D-66): solo en teléfonos y tabletas y solo desde el navegador; **no aparece si la aplicación ya se está usando instalada** (`display-mode: standalone` o `navigator.standalone`, que el servicio de instalación ya detecta). En Android lanza la instalación si el navegador la permite y, si no, abre los pasos, igual que en la portada. Falta fijar en `DESIGN.md` su texto, su icono y su posición en el menú.
    - **Estado (2026-12-19):** resuelta en **T371** (`sinSesionGuard` en `/`, `/instalar`, `/login` y `/registro`) y **T374** (opción «Instalar la aplicación» en el menú de la cuenta y ruta `/instalar-aplicacion`). **Falta comprobarla en producción (T380).**
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
-   - **Estado (2026-12-19):** resuelta en **T372** (detección de los siete modos) y **T373** (cinco variantes de pasos en `PasosInstalacionContenidoComponent`, con aviso propio en Samsung Internet). **Falta comprobarla en producción (T380).**
 
 ---
 
@@ -109,7 +108,6 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Decisión (2026-12-15):** opción A. Se mantiene el zoom con los dedos, también en la aplicación instalada, y se quitan los involuntarios: el del foco en iOS (incidencia 2) y el del doble toque, extendiendo `touch-action: manipulation` a toda la página. Hay que ajustar la línea de `DESIGN.md` §10.4, que hoy lo limita a los controles.
    - **Estado (2026-12-19):** resuelta en **T369** (`touch-action: manipulation` en `html` y `body`, `16 px` en campos en móvil y `viewport` sin `user-scalable=no`). **Falta comprobarla en producción (T380).**
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
-   - **Estado (2026-12-19):** resuelta en **T372** (detección de los siete modos) y **T373** (cinco variantes de pasos en `PasosInstalacionContenidoComponent`, con aviso propio en Samsung Internet). **Falta comprobarla en producción (T380).**
 
 ---
 
@@ -122,4 +120,3 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Propuesta:** centrar el mensaje en el formulario del inicio de sesión y del alta, sin cambiar el componente (que sigue sirviendo para las notificaciones flotantes). Hay que indicar en `DESIGN.md` §9.6 que el error del formulario va centrado y comprobarlo a 360, 1024 y 1280 px.
    - **Estado (2026-12-19):** resuelta en **T375** (centrado en `/login` y en los dos sitios de `/registro`). **Falta comprobarla en producción (T380 / publicación `v1.1.0`).**
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
-   - **Estado (2026-12-19):** resuelta en **T372** (detección de los siete modos) y **T373** (cinco variantes de pasos en `PasosInstalacionContenidoComponent`, con aviso propio en Samsung Internet). **Falta comprobarla en producción (T380).**
