@@ -410,5 +410,21 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         expect(el.querySelector('.lg\\:bg-tarjeta')?.contains(pie ?? null)).toBe(false);
       }
     });
+
+    it('asigna enterkeyhint en los campos de LoginComponent y RegistroComponent en móvil (T370, RF-243)', () => {
+      const loginFix = TestBed.createComponent(LoginComponent);
+      loginFix.detectChanges();
+      const loginEl = loginFix.nativeElement as HTMLElement;
+      expect(loginEl.querySelector('#login-email')?.getAttribute('enterkeyhint')).toBe('next');
+      expect(loginEl.querySelector('#login-password')?.getAttribute('enterkeyhint')).toBe('go');
+
+      const regFix = TestBed.createComponent(RegistroComponent);
+      regFix.detectChanges();
+      const regEl = regFix.nativeElement as HTMLElement;
+      expect(regEl.querySelector('#reg-email')?.getAttribute('enterkeyhint')).toBe('next');
+      expect(regEl.querySelector('#reg-password')?.getAttribute('enterkeyhint')).toBe('next');
+      expect(regEl.querySelector('#reg-nombre')?.getAttribute('enterkeyhint')).toBe('next');
+      expect(regEl.querySelector('#reg-apellidos')?.getAttribute('enterkeyhint')).toBe('done');
+    });
   });
 });

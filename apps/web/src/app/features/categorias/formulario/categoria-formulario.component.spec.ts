@@ -739,5 +739,23 @@ describe('CategoriaFormularioComponent (T169, RF-155 a RF-159, DESIGN.md §10, �
 
       expect(mockCategoriasService.crear).toHaveBeenCalledTimes(1);
     });
+
+    it('actualiza enterkeyhint en el último campo de texto al añadir y quitar subcategorías (T370, RF-243)', () => {
+      const el = fixture.nativeElement as HTMLElement;
+      const inputRaiz = el.querySelector('[data-testid="input-nombre"]') as HTMLInputElement;
+      expect(inputRaiz.getAttribute('enterkeyhint')).toBe('done');
+
+      component.anadirSubcategoria();
+      fixture.detectChanges();
+      const inputSub0 = el.querySelector('[data-testid="input-subcategoria-0"]') as HTMLInputElement;
+      expect(inputRaiz.getAttribute('enterkeyhint')).toBe('next');
+      expect(inputSub0.getAttribute('enterkeyhint')).toBe('done');
+
+      component.anadirSubcategoriaNieta(0);
+      fixture.detectChanges();
+      const inputNieta0 = el.querySelector('[data-testid="input-nieta-0-0"]') as HTMLInputElement;
+      expect(inputSub0.getAttribute('enterkeyhint')).toBe('next');
+      expect(inputNieta0.getAttribute('enterkeyhint')).toBe('done');
+    });
   });
 });

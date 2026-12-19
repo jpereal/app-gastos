@@ -2239,6 +2239,12 @@ describe('FormularioComponent (T074, T075, RF-070 a RF-080)', () => {
         expect(btnMensual.getAttribute('tabindex')).toBe('-1');
         expect(btnSemanal.getAttribute('tabindex')).toBe('0');
       });
+
+      it('asigna enterkeyhint next en importe y done en descripción en móvil (T370, RF-243)', () => {
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('[data-testid="input-importe"]')?.getAttribute('enterkeyhint')).toBe('next');
+        expect(el.querySelector('[data-testid="input-descripcion"]')?.getAttribute('enterkeyhint')).toBe('done');
+      });
     });
   });
 });

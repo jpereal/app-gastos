@@ -212,6 +212,7 @@
                 type="text"
                 autocomplete="given-name"
                 formControlName="nombre"
+                appTeclaAccion="siguiente"
                 data-testid="input-nombre"
                 [class]="obtenerClasesControl(mostrarError(form.controls.nombre))"
               />
@@ -230,6 +231,7 @@
                 type="text"
                 autocomplete="family-name"
                 formControlName="apellidos"
+                appTeclaAccion="cerrar"
                 data-testid="input-apellidos"
                 [class]="obtenerClasesControl(mostrarError(form.controls.apellidos))"
               />

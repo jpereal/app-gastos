@@ -159,4 +159,9 @@ describe('CategoriaRenombrarModalComponent (T170, RF-160, RN-016)', () => {
     expect(cerrado).toBe(true);
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('asigna enterkeyhint go al campo de nombre en móvil (T370, RF-243)', () => {
+    const input = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="input-nombre-renombrar"]');
+    expect(input?.getAttribute('enterkeyhint')).toBe('go');
+  });
 });

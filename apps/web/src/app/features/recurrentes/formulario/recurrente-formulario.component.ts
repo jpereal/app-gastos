@@ -32,6 +32,7 @@ import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { CampoFechaComponent } from '../../../shared/campo-fecha/campo-fecha.component';
 import { ChipComponent } from '../../../shared/chip/chip.component';
+import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
@@ -69,6 +70,7 @@ interface EstadoFormularioRecurrente {
     CategoriaSelectorComponent,
     CampoFechaComponent,
     ChipComponent,
+    TeclaAccionDirective,
     MensajeComponent,
     VentanaPieDirective,
   ],

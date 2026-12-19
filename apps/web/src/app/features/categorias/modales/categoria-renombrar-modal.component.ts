@@ -18,6 +18,7 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
+import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { debeMostrarError, validarCampoNoVacio } from '../../../shared/validacion';
 
@@ -34,6 +35,7 @@ import { debeMostrarError, validarCampoNoVacio } from '../../../shared/validacio
     ReactiveFormsModule,
     BotonComponent,
     FormFieldComponent,
+    TeclaAccionDirective,
     MensajeComponent,
     FocoCampoDirective,
   ],

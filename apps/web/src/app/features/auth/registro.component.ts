@@ -20,6 +20,7 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
+import { TeclaAccionDirective } from '../../shared/form-field/tecla-accion.directive';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { PiePublicoComponent } from '../../shared/pie-publico/pie-publico.component';
 import { SelectorComponent, type OpcionSelector } from '../../shared/selector/selector.component';
@@ -82,6 +83,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
     RouterLink,
     BotonComponent,
     FormFieldComponent,
+    TeclaAccionDirective,
     MensajeComponent,
     FocoCampoDirective,
     SelectorComponent,
@@ -136,6 +138,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   formControlName="email"
                   autocomplete="email"
                   placeholder="tu@correo.com"
+                  appTeclaAccion="siguiente"
                   [class]="clasesControl(!!obtenerErrorEmail())"
                 />
               </app-form-field>
@@ -154,6 +157,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                     formControlName="password"
                     placeholder="••••••••••••"
                     autocomplete="new-password"
+                    appTeclaAccion="siguiente"
                     [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
                   />
                   <button
@@ -217,6 +221,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   formControlName="nombre"
                   autocomplete="given-name"
                   placeholder="Tu nombre de pila"
+                  appTeclaAccion="siguiente"
                   [class]="clasesControl(!!obtenerErrorNombre())"
                 />
               </app-form-field>
@@ -234,6 +239,7 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
                   formControlName="apellidos"
                   autocomplete="family-name"
                   placeholder="Tus apellidos"
+                  appTeclaAccion="cerrar"
                   [class]="clasesControl(!!obtenerErrorApellidos())"
                 />
               </app-form-field>

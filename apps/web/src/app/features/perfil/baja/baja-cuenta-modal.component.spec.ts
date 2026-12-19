@@ -184,4 +184,20 @@ describe('BajaCuentaModalComponent (T099, T174, RF-120)', () => {
     expect(cerrado).toBe(true);
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('en vista móvil no envía la baja de cuenta al pulsar Intro y usa enterkeyhint="done" (T370, RF-243)', () => {
+    component.form.controls.password.setValue('MiClaveSegura123!');
+    fixture.detectChanges();
+
+    const campo = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="input-password-baja"]',
+    ) as HTMLInputElement;
+    expect(campo.getAttribute('enterkeyhint')).toBe('done');
+
+    const evento = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    campo.dispatchEvent(evento);
+
+    expect(evento.defaultPrevented).toBe(true);
+    expect(perfilServiceMock.eliminarCuenta).not.toHaveBeenCalled();
+  });
 });

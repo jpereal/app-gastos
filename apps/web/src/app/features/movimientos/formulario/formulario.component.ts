@@ -34,6 +34,7 @@ import { TieneCambiosSinGuardar } from '../../../core/ui/descarte.guard';
 import { NotificacionService } from '../../../core/ui/notificacion.service';
 import { CampoFechaComponent } from '../../../shared/campo-fecha/campo-fecha.component';
 import { ChipComponent } from '../../../shared/chip/chip.component';
+import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { mensajeDeError } from '../../../shared/errores';
 import { obtenerFechaHoy } from '../../../shared/fechas';
 import { IconoComponent } from '../../../shared/iconos';
@@ -173,6 +174,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
     CategoriaSelectorComponent,
     CampoFechaComponent,
     ChipComponent,
+    TeclaAccionDirective,
     IconoComponent,
     InterruptorComponent,
     VentanaPieDirective,
@@ -225,6 +227,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                     formControlName="importe"
                     name="importe"
                     placeholder="0,00"
+                    appTeclaAccion="siguiente"
                     [readOnly]="modo() === 'consulta'"
                     aria-label="Importe en la moneda de tu cuenta"
                     (beforeinput)="alAntesDeEscribirImporte($event)"
@@ -332,6 +335,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   formControlName="dscMovimiento"
                   name="dscMovimiento"
                   autocomplete="off"
+                  appTeclaAccion="cerrar"
                   [placeholder]="tipoMovimiento() === 'ingreso' ? '¿De qué es este ingreso?' : '¿En qué has gastado?'"
                   [readOnly]="modo() === 'consulta'"
                   class="w-full h-full bg-transparent border-none outline-none text-body-lg lg:text-body-md text-tinta placeholder:text-texto-2 focus:ring-0 focus:outline-none disabled:cursor-default"

@@ -19,6 +19,7 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../shared/form-field/form-field.component';
+import { TeclaAccionDirective } from '../../shared/form-field/tecla-accion.directive';
 import { MensajeComponent } from '../../shared/mensaje/mensaje.component';
 import { PiePublicoComponent } from '../../shared/pie-publico/pie-publico.component';
 import { debeMostrarError } from '../../shared/validacion';
@@ -40,6 +41,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
     RouterLink,
     BotonComponent,
     FormFieldComponent,
+    TeclaAccionDirective,
     MensajeComponent,
     FocoCampoDirective,
     CabeceraAccesoComponent,
@@ -73,15 +75,16 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
               idCampo="login-email"
               [mensajeError]="obtenerErrorEmail()"
             >
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                formControlName="email"
-                autocomplete="email"
-                placeholder="tu@correo.com"
-                [class]="clasesControl(!!obtenerErrorEmail())"
-              />
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  placeholder="tu@correo.com"
+                  appTeclaAccion="siguiente"
+                  [class]="clasesControl(!!obtenerErrorEmail())"
+                />
             </app-form-field>
 
             <app-form-field
@@ -97,6 +100,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
                   formControlName="password"
                   placeholder="••••••••"
                   autocomplete="current-password"
+                  appTeclaAccion="enviar"
                   [class]="clasesControl(!!obtenerErrorPassword()) + ' pr-12'"
                 />
                 <button

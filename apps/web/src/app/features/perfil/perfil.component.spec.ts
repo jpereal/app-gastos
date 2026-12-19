@@ -486,8 +486,10 @@ describe('PerfilComponent (T096, T097, T098, T099)', () => {
 
       expect(inputNombre?.getAttribute('name')).toBe('nombre');
       expect(inputNombre?.getAttribute('autocomplete')).toBe('given-name');
+      expect(inputNombre?.getAttribute('enterkeyhint')).toBe('next');
       expect(inputApellidos?.getAttribute('name')).toBe('apellidos');
       expect(inputApellidos?.getAttribute('autocomplete')).toBe('family-name');
+      expect(inputApellidos?.getAttribute('enterkeyhint')).toBe('done');
 
       component.form.controls.nombre.setValue('Nuevo Nombre');
       fixture.detectChanges();

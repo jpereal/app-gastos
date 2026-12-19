@@ -37,6 +37,10 @@ import {
   ICONOS_GENERICOS,
 } from '../../../shared/iconos';
 import { ChipComponent } from '../../../shared/chip/chip.component';
+import {
+  type ConductaTeclaAccion,
+  TeclaAccionDirective,
+} from '../../../shared/form-field/tecla-accion.directive';
 import { CategoriaMadreSelectorComponent } from '../categoria-madre-selector/categoria-madre-selector.component';
 import { VentanaPieDirective } from '../../../shared/ventana';
 
@@ -73,6 +77,7 @@ export interface FormCategoria {
     CategoriaMadreSelectorComponent,
     VentanaPieDirective,
     ChipComponent,
+    TeclaAccionDirective,
     IconoComponent,
   ],
   templateUrl: './categoria-formulario.component.html',
@@ -97,6 +102,28 @@ export class CategoriaFormularioComponent implements OnInit, TieneCambiosSinGuar
   readonly tipoSeleccionado = signal<TipoMovimiento>('gasto');
 
   guardadoExitoso = (): boolean => this.guardadoConExito();
+
+  conductaTeclaRaiz(): ConductaTeclaAccion {
+    this.versionSubcategorias();
+    return this.form.controls.subcategorias.length === 0 ? 'cerrar' : 'siguiente';
+  }
+
+  conductaTeclaSubcategoria(indice: number): ConductaTeclaAccion {
+    this.versionSubcategorias();
+    const subs = this.form.controls.subcategorias;
+    const esUltimaSub = indice === subs.length - 1;
+    const tieneNietas = subs.at(indice).controls.subcategorias.length > 0;
+    return esUltimaSub && !tieneNietas ? 'cerrar' : 'siguiente';
+  }
+
+  conductaTeclaNieta(indicePadre: number, indiceNieta: number): ConductaTeclaAccion {
+    this.versionSubcategorias();
+    const subs = this.form.controls.subcategorias;
+    const esUltimaSub = indicePadre === subs.length - 1;
+    const nietas = subs.at(indicePadre).controls.subcategorias;
+    const esUltimaNieta = indiceNieta === nietas.length - 1;
+    return esUltimaSub && esUltimaNieta ? 'cerrar' : 'siguiente';
+  }
   readonly codPadreSeleccionado = signal<number | null>(null);
   readonly codIconoSeleccionado = signal<number>(1);
   readonly versionSubcategorias = signal<number>(0);

@@ -14,6 +14,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { IconoComponent } from '../../../shared/iconos';
+import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { MovimientosStore } from '../movimientos.store';
 
 /**
@@ -24,7 +25,7 @@ import { MovimientosStore } from '../movimientos.store';
 @Component({
   selector: 'app-buscador',
   standalone: true,
-  imports: [ReactiveFormsModule, IconoComponent],
+  imports: [ReactiveFormsModule, IconoComponent, TeclaAccionDirective],
   templateUrl: './buscador.component.html',
 })
 export class BuscadorComponent implements OnInit {

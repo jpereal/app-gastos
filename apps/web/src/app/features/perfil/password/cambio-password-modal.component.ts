@@ -16,6 +16,7 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
+import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { IconoComponent } from '../../../shared/iconos';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
 import { campoVacio, debeMostrarError, visibilidadConFoco } from '../../../shared/validacion';
@@ -79,6 +80,7 @@ function validadorPasswordDistinta(control: AbstractControl): ValidationErrors |
     ReactiveFormsModule,
     BotonComponent,
     FormFieldComponent,
+    TeclaAccionDirective,
     IconoComponent,
     MensajeComponent,
     FocoCampoDirective,

@@ -360,4 +360,15 @@ describe('RecurrenteFormularioComponent (T300)', () => {
     expect(btnMensual.getAttribute('tabindex')).toBe('-1');
     expect(btnSemanal.getAttribute('tabindex')).toBe('0');
   });
+
+  it('asigna enterkeyhint done en importe en alta (sigue Tipo) y done en descripción (T370, RF-243)', async () => {
+    configurarModulo();
+    const fixture = TestBed.createComponent(RecurrenteFormularioComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="input-importe-recurrente"]')?.getAttribute('enterkeyhint')).toBe('done');
+    expect(el.querySelector('[data-testid="input-descripcion-recurrente"]')?.getAttribute('enterkeyhint')).toBe('done');
+  });
 });

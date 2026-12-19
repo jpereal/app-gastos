@@ -259,4 +259,10 @@ describe('CambioPasswordModalComponent (T098)', () => {
     expect(cerrado).toBe(true);
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('asigna enterkeyhint next en actual y go en nueva en vista móvil (T370, RF-243)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="input-password-actual"]')?.getAttribute('enterkeyhint')).toBe('next');
+    expect(el.querySelector('[data-testid="input-password-nueva"]')?.getAttribute('enterkeyhint')).toBe('go');
+  });
 });
