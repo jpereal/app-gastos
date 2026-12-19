@@ -35,7 +35,7 @@ interface MovimientoEjemplo {
   template: `
     <div data-testid="portada" class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe">
       <div
-        class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col min-h-dvh"
+        class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col flex-1"
         data-testid="portada-contenedor"
       >
         <!-- Cabecera: logotipo y «Punto Claro» a la izquierda (§9.5) -->

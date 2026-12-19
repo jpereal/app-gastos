@@ -22,6 +22,19 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 > de la V7 lo citan con esa ruta. Vive en la carpeta de la versión siguiente a la
 > que se construye.
 
+> **Incidencia para la V8: desplazamiento sobrante en iPhone (2026-12-19).**
+> Vista en la v1.1.0, en un iPhone con la aplicación instalada: las pantallas
+> públicas cortas, como `/login`, permiten un desplazamiento vertical de unos
+> 50-60 px y la cabecera sube hasta la barra de estado.
+> **Comportamiento esperado:** cuando el contenido cabe en la pantalla, no hay
+> desplazamiento ni barra, en el navegador móvil, en la aplicación instalada y
+> en escritorio; cuando no cabe, se desplaza con normalidad.
+> **Corrección hecha en la web, pendiente de llevar a la especificación y de
+> comprobar en un iPhone:** `min-h-dvh` en lugar de `min-h-screen` en el
+> `<body>`, el contenedor raíz y la pantalla principal; en la portada, el
+> contenedor interior ya no repite el alto completo bajo el margen del área
+> segura.
+
 > **Cierre de la 7.1.0 (2026-12-19, T378).** Salen del inventario, con fecha y
 > tarea, los dos puntos cerrados en la fase 46 (pendientes de publicación y
 > comprobación en teléfonos físicos en la fase 47, T379–T381):
