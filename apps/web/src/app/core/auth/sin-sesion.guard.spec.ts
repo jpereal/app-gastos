@@ -1,6 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
@@ -13,7 +14,11 @@ import type { UsuarioPerfil } from '@gastos/shared';
 
 import { App } from '../../app.component';
 import { routes } from '../../app.routes';
+import { DashboardComponent } from '../../features/movimientos/dashboard/dashboard.component';
+import { BajaCuentaModalComponent } from '../../features/perfil/baja/baja-cuenta-modal.component';
+import { CambioPasswordModalComponent } from '../../features/perfil/password/cambio-password-modal.component';
 import { API_BASE_URL, AuthService } from './auth.service';
+import { refrescoInterceptor } from './refresco.interceptor';
 import { sinSesionGuard } from './sin-sesion.guard';
 
 const PERFIL_PRUEBA: UsuarioPerfil = {
@@ -34,7 +39,11 @@ describe('sinSesionGuard (T371, RF-242, D-71)', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(withInterceptors([refrescoInterceptor])),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     router = TestBed.inject(Router);
@@ -131,42 +140,98 @@ describe('sinSesionGuard (T371, RF-242, D-71)', () => {
       { codigo: 'NO_AUTENTICADO', mensaje: 'No autenticado', idCorrelacion: 'corr-1' },
       { status: 401, statusText: 'Unauthorized' },
     );
+    await Promise.resolve();
+
+    const reqRefresh = httpMock.expectOne(`${baseUrl}/auth/refresh`);
+    reqRefresh.flush(
+      { codigo: 'SESION_CADUCADA', mensaje: 'Sesión caducada', idCorrelacion: 'corr-2' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
 
     const resultado = await promesaGuard;
     expect(resultado).toBe(true);
   });
 
-  it('cuando cerrar sesión, cambiar contraseña, dar de baja la cuenta o una renovación fallida limpian la sesión antes de navegar, llegan a la pantalla pública sin bucles', async () => {
-    const fixture = TestBed.createComponent(App);
-
-    // 1. Cerrar sesión
+  it('cerrarSesion() del DashboardComponent limpia la sesión antes de navegar a / sin rebotar a /movimientos', async () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
-    authService.cerrarSesion().subscribe(() => {
-      void router.navigate(['/']);
-    });
+    const appFixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/movimientos');
+    await appFixture.whenStable();
+    drenarPeticionesDashboard();
+
+    const dashComp = appFixture.debugElement.query(
+      By.directive(DashboardComponent),
+    )?.componentInstance as DashboardComponent;
+    expect(dashComp).toBeDefined();
+
+    dashComp.cerrarSesion();
     httpMock.expectOne(`${baseUrl}/auth/logout`).flush(null);
-    await fixture.whenStable();
-    expect(router.url).toBe('/');
+    await appFixture.whenStable();
 
-    // 2. Cambiar contraseña (limpia sesión en PerfilService antes de navegar a /login)
+    expect(authService.estaAutenticado()).toBe(false);
+    expect(router.url).toBe('/');
+  });
+
+  it('CambioPasswordModalComponent al guardar con PerfilService real limpia la sesión antes de navegar a /login sin rebotar', async () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
-    authService.limpiarSesion();
-    await router.navigate(['/login']);
-    await fixture.whenStable();
+    const appFixture = TestBed.createComponent(App);
+    const modalFix = TestBed.createComponent(CambioPasswordModalComponent);
+    modalFix.detectChanges();
+
+    modalFix.componentInstance.form.setValue({
+      passwordActual: 'ClaveActual1!',
+      passwordNueva: 'ClaveNueva2@',
+    });
+    modalFix.componentInstance.guardar();
+
+    const req = httpMock.expectOne(
+      (r) => r.method === 'PATCH' && r.url === `${baseUrl}/usuarios/me/password`,
+    );
+    req.flush(null);
+    await appFixture.whenStable();
+
+    expect(authService.estaAutenticado()).toBe(false);
     expect(router.url).toBe('/login');
+  });
 
-    // 3. Dar de baja la cuenta (limpia sesión en PerfilService antes de navegar a /)
+  it('BajaCuentaModalComponent al confirmar con PerfilService real limpia la sesión antes de navegar a / sin rebotar', async () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
-    authService.limpiarSesion();
-    await router.navigate(['/']);
-    await fixture.whenStable();
+    const appFixture = TestBed.createComponent(App);
+    const modalFix = TestBed.createComponent(BajaCuentaModalComponent);
+    modalFix.detectChanges();
+
+    modalFix.componentInstance.form.setValue({
+      password: 'ClaveActual1!',
+    });
+    modalFix.componentInstance.confirmarBaja();
+
+    const req = httpMock.expectOne(
+      (r) => r.method === 'DELETE' && r.url === `${baseUrl}/usuarios/me`,
+    );
+    req.flush(null);
+    await appFixture.whenStable();
+
+    expect(authService.estaAutenticado()).toBe(false);
     expect(router.url).toBe('/');
+  });
 
-    // 4. Renovación fallida (CoordinadorRefresco limpia sesión antes de navegar a /login)
+  it('una petición protegida con 401 y renovación fallida limpia la sesión en el interceptor antes de navegar a /login sin rebotar', async () => {
     authService.establecerUsuario(PERFIL_PRUEBA);
-    authService.limpiarSesion();
-    await router.navigateByUrl('/login');
-    await fixture.whenStable();
+    const appFixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpClient);
+
+    http.get(`${baseUrl}/movimientos`).subscribe({ error: () => {} });
+
+    httpMock
+      .expectOne(`${baseUrl}/movimientos`)
+      .flush({ codigo: 'NO_AUTENTICADO' }, { status: 401, statusText: 'Unauthorized' });
+    httpMock
+      .expectOne(`${baseUrl}/auth/refresh`)
+      .flush({ codigo: 'SESION_CADUCADA' }, { status: 401, statusText: 'Unauthorized' });
+
+    await appFixture.whenStable();
+
+    expect(authService.estaAutenticado()).toBe(false);
     expect(router.url).toBe('/login');
   });
 });
