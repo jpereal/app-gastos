@@ -16,7 +16,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - iPhone 18 Pro (Safari)
    - **Análisis (2026-12-18):** ningún campo de la aplicación indica al teclado qué hacer con la tecla de acción (`enterkeyhint`). Además, entre los campos de texto hay controles propios (`Selector`, `CampoFecha`) que no son campos de texto, así que el navegador no encadena «siguiente» entre ellos.
    - **Decisión (2026-12-18):** en un campo de texto seguido de otro campo de texto, la tecla dice «Siguiente» y pasa a él; en el último campo del formulario, dice «Ir» (o «Entrar») y envía el formulario (por ejemplo, correo → contraseña → entra); si lo que sigue es un desplegable o una fecha, la tecla dice «Hecho» y solo cierra el teclado.
-   - **Estado (2026-12-19):** resuelta en **T370** (`TeclaAccionDirective` y formularios de `DESIGN.md` §8.12). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T370** (`TeclaAccionDirective` y formularios de `DESIGN.md` §8.12). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
 
 2. **Zoom automático al enfocar formularios en iOS**
    - **Descripción:** Al poner el foco en cualquier campo de formulario, se aplica un zoom innecesario que no se quita al retirar el foco.
@@ -25,7 +25,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - iPhone 18 Pro (Safari)
    - **Análisis (2026-12-18):** causa confirmada. Safari en iOS amplía la pantalla al enfocar un campo cuya letra mide menos de 16 px, y los campos usan `body-md`, de **15 px** (`styles.css`). Afecta a los campos de `login`, `registro`, `filtros`, `formulario` y `entrada-importe`.
    - **Propuesta:** letra de 16 px en los campos de la vista móvil; en escritorio sigue la de 15 px. Cambia `DESIGN.md` (los campos de §8) y se comprueba en un iPhone. Sin desactivar el zoom (incidencia 6).
-   - **Estado (2026-12-19):** resuelta en **T369** (`16 px` en móvil y `15 px` en escritorio en todos los campos, más marcadores cortos de categoría/subcategoría). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T369** (`16 px` en móvil y `15 px` en escritorio en todos los campos, más marcadores cortos de categoría/subcategoría). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
 
 3. **Difuminado en la parte superior de la pantalla (app instalada en iOS)**
    - **Descripción:** Aparece un difuminado en la parte superior de la pantalla que emborrona la aplicación.
@@ -43,7 +43,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Corrección de la propuesta (2026-12-18, `research.md` D-70):** según las fuentes consultadas después, iOS quita el difuminado cuando hay **un elemento fijo, opaco y de todo el ancho arriba del todo**; cambiar el color de tema, la etiqueta de la barra de estado o la separación no lo quita. Las pruebas 1, 2 y 4 se descartan y se empieza por la 3, la franja sólida (T367).
    - **En Safari sin instalar no pasa** (confirmado por la responsable el 2026-12-18). Refuerza la hipótesis: el difuminado solo aparece cuando la aplicación ocupa la zona de la barra de estado, lo que ocurre en la aplicación instalada; en Safari esa zona la pinta el propio navegador. La prueba se hace con la aplicación instalada.
    - **Resultado del diagnóstico (2026-12-18, T367):** las franjas fijas se descartan, porque ocultan el logotipo al desplazar (12 px) o siempre (44 px). Se baja la cabecera 15 px en la aplicación instalada: se ve nítida al abrir la pantalla y se acepta el difuminado de iOS al desplazar. Se implementa en T368.
-   - **Estado (2026-12-19):** resuelta en **T367** y **T368** (`.pt-safe` + `15 px` en `display-mode: standalone` y `pt-16` en `/login` móvil). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T367** y **T368** (`.pt-safe` + `15 px` en `display-mode: standalone` y `pt-16` en `/login` móvil). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
 
 ---
 
@@ -68,7 +68,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Por qué no se puede instalar desde Samsung Internet (2026-12-18):** probado por la responsable en el Samsung A36 con la versión 27.0.9.7. En el menú ☰, «Añadir página a» solo ofrece «Marcadores» y «Páginas guardadas», sin «Pantalla de inicio», y la barra de direcciones no muestra ningún icono de instalar. La documentación de Samsung (`samsunginternet.github.io/docs/ambient-badging`) exige un service worker para ofrecer la instalación, y la V7 no lo lleva (D-66). Es la causa más probable; no se ha confirmado probando con uno.
    - **Decisión (2026-12-18), sustituye a los pasos propios de la propuesta del 11/12:** en Samsung Internet la ventana avisa de que ese navegador no permite instalar la aplicación y lleva a Chrome: abrir `puntoclaro.es` en Chrome y pulsar «Instalar la aplicación». En el A36 ya se comprobó que desde Chrome se instala (T359). Descartado añadir un service worker mínimo: contradice D-66 y la línea roja de `AGENTS.md`, y no hay garantía de que funcione. El texto exacto se fija en `DESIGN.md` §11.5.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
-   - **Estado (2026-12-19):** resuelta en **T372** (detección de los siete modos) y **T373** (cinco variantes de pasos en `PasosInstalacionContenidoComponent`, con aviso propio en Samsung Internet). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T372** (detección de los siete modos) y **T373** (cinco variantes de pasos en `PasosInstalacionContenidoComponent`, con aviso propio en Samsung Internet). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
 
 ---
 
@@ -88,7 +88,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Propuesta (2026-12-15):** si hay sesión activa, al entrar en la portada, en el inicio de sesión o en el alta, llevar directamente a la pantalla principal (`/movimientos`); sin sesión, todo sigue igual. Necesita un requisito nuevo en `spec.md` (RF-001 y RF-002 solo dicen que la portada se ve sin sesión, no qué pasa con ella), su reflejo en `DESIGN.md` (§9.5 y §9.6) y el cambio en las rutas o en las pantallas, con sus pruebas. Hay que decidir qué pasa con `/instalar` con sesión activa.
    - **Decisión (2026-12-18):** con sesión activa, la portada, el inicio de sesión, el alta y `/instalar` llevan a `/movimientos`. Como así quien se registra en el navegador ya no vería el botón de la portada (la sesión dura 7 días), se adelanta del inventario el **botón de instalar dentro de la aplicación**. Es alcance nuevo y sale del inventario de la V8.
    - **Precisión (2026-12-18):** no va dentro de la pantalla «Mi perfil», sino como **una opción más del menú de la cuenta** (el que se abre desde la inicial, junto a «Mi perfil», «Mis categorías», «Mis recurrentes» y «Cerrar sesión»). Sigue las mismas reglas que el botón de la portada (D-66): solo en teléfonos y tabletas y solo desde el navegador; **no aparece si la aplicación ya se está usando instalada** (`display-mode: standalone` o `navigator.standalone`, que el servicio de instalación ya detecta). En Android lanza la instalación si el navegador la permite y, si no, abre los pasos, igual que en la portada. Falta fijar en `DESIGN.md` su texto, su icono y su posición en el menú.
-   - **Estado (2026-12-19):** resuelta en **T371** (`sinSesionGuard` en `/`, `/instalar`, `/login` y `/registro`) y **T374** (opción «Instalar la aplicación» en el menú de la cuenta y ruta `/instalar-aplicacion`). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T371** (`sinSesionGuard` en `/`, `/instalar`, `/login` y `/registro`) y **T374** (opción «Instalar la aplicación» en el menú de la cuenta y ruta `/instalar-aplicacion`). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
 
 ---
@@ -106,7 +106,7 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
      - **A (recomendada):** mantener el zoom con los dedos y quitar solo los involuntarios: la incidencia 2 (letra de 16 px en los campos) y `touch-action: manipulation` en toda la página. Sin cambios de especificación.
      - **B:** desactivar el zoom solo en la aplicación instalada. Necesita una excepción expresa en `DESIGN.md` §10.4 (y en §10.5, como regla de las guías que no se adopta), una decisión en `research.md`, el cambio al arrancar la aplicación con su prueba, y aceptar que la auditoría lo marque.
    - **Decisión (2026-12-15):** opción A. Se mantiene el zoom con los dedos, también en la aplicación instalada, y se quitan los involuntarios: el del foco en iOS (incidencia 2) y el del doble toque, extendiendo `touch-action: manipulation` a toda la página. Hay que ajustar la línea de `DESIGN.md` §10.4, que hoy lo limita a los controles.
-   - **Estado (2026-12-19):** resuelta en **T369** (`touch-action: manipulation` en `html` y `body`, `16 px` en campos en móvil y `viewport` sin `user-scalable=no`). **Falta comprobarla en producción (T380).**
+   - **Estado (2026-12-19):** resuelta en **T369** (`touch-action: manipulation` en `html` y `body`, `16 px` en campos en móvil y `viewport` sin `user-scalable=no`). **Comprobada en producción (T380, `v1.1.0-rc.1`) y publicada en `v1.1.0` (T381).**
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
 
 ---
@@ -118,5 +118,5 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Observado en:** inicio de sesión, vista de escritorio (captura de la responsable del 2026-12-15).
    - **Análisis:** los formularios reutilizan el componente de notificación (`shared/mensaje/mensaje.component.ts`, `DESIGN.md` §8.20), pensado para mostrarse flotando abajo en la pantalla. Lleva `inline-flex`, así que dentro del formulario se ajusta a su texto y queda alineado a la izquierda. `DESIGN.md` §9.6 no dice cómo se coloca el error dentro del formulario. Pasa igual en el alta, que lo usa en dos sitios (error del servidor y error al cargar los catálogos): `features/auth/login.component.ts` y `features/auth/registro.component.ts`.
    - **Propuesta:** centrar el mensaje en el formulario del inicio de sesión y del alta, sin cambiar el componente (que sigue sirviendo para las notificaciones flotantes). Hay que indicar en `DESIGN.md` §9.6 que el error del formulario va centrado y comprobarlo a 360, 1024 y 1280 px.
-   - **Estado (2026-12-19):** resuelta en **T375** (centrado en `/login` y en los dos sitios de `/registro`). **Falta comprobarla en producción (T380 / publicación `v1.1.0`).**
+   - **Estado (2026-12-19):** resuelta en **T375** (centrado en `/login` y en los dos sitios de `/registro`), comprobada en navegador real (T377) y publicada en **`v1.1.0` (T381)**; pendiente solo confirmación visual manual en producción si procede.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.

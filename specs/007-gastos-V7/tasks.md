@@ -390,6 +390,16 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
   Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380
   ✓ La responsable crea, sube y publica la etiqueta `v1.1.0`; el agente comprueba desde fuera lo mismo que en T379; las siete incidencias de `bugs-produccion.md` quedan marcadas como comprobadas en producción, o con lo que falte; constancia anotada
 
+  **Constancia de publicación de `v1.1.0` (2026-12-19):**
+  - **Etiqueta y despliegue (`README.md`, apartado 8, paso 5, sin migraciones):** la responsable creó y subió `v1.1.0`, construyó las imágenes y levantó los servicios en el servidor (`puntoclaro-api:v1.1.0` `healthy`, `puntoclaro-web:v1.1.0`, `caddy:2.11.9-alpine`), y limpió las imágenes de `v1.1.0-rc.1`.
+  - **Comprobaciones desde fuera:**
+    - `https://puntoclaro.es/api/health/ready`: `200`, `{"estado":"ok","bbdd":"ok"}`.
+    - `https://puntoclaro.es/`: `200 OK`, `Strict-Transport-Security: max-age=31536000`, `Cache-Control: no-cache, no-store, must-revalidate`, sin cabeceras `Server`, `Via` ni `X-Powered-By`.
+    - `https://puntoclaro.es/api/health`: `200 OK`, `Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`.
+    - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
+    - Código nuevo servido: `main-YJ5U2WNT.js` (incluye `instalar-aplicacion`) y `styles-SAMT2DWI.css` (incluye `.pt-safe` con `15px` en `display-mode: standalone`), compilados el `2026-12-19 17:04:46 GMT`.
+  - **`bugs-produccion.md`:** incidencias 1 a 6 marcadas como comprobadas en producción (`T380`, `v1.1.0-rc.1`) y publicadas en `v1.1.0`; incidencia 7 marcada como publicada en `v1.1.0` (comprobada en navegador real en T377; pendiente solo confirmación visual manual en producción si procede).
+
 ---
 
 ## Puntos de control propuestos
