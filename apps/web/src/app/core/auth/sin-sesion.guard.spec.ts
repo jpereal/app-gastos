@@ -130,6 +130,33 @@ describe('sinSesionGuard (T371, RF-242, D-71)', () => {
     expect(router.serializeUrl(resultado as UrlTree)).toBe('/movimientos');
   });
 
+  it('con credencial caducada pero sesión renovable renueva via refrescoInterceptor y redirige a /movimientos', async () => {
+    const appFixture = TestBed.createComponent(App);
+    const promesaNav = router.navigateByUrl('/');
+    await new Promise((r) => setTimeout(r, 0));
+
+    const reqMe1 = httpMock.expectOne(`${baseUrl}/auth/me`);
+    reqMe1.flush(
+      { codigo: 'NO_AUTENTICADO', mensaje: 'Credencial caducada', idCorrelacion: 'corr-1' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+    await Promise.resolve();
+
+    const reqRefresh = httpMock.expectOne(`${baseUrl}/auth/refresh`);
+    reqRefresh.flush(null, { status: 204, statusText: 'No Content' });
+    await Promise.resolve();
+
+    const reqMe2 = httpMock.expectOne(`${baseUrl}/auth/me`);
+    reqMe2.flush(PERFIL_PRUEBA);
+
+    await promesaNav;
+    await appFixture.whenStable();
+
+    expect(authService.estaAutenticado()).toBe(true);
+    expect(router.url).toBe('/movimientos');
+    drenarPeticionesDashboard();
+  });
+
   it('permite mostrar la pantalla pública si la comprobación inicial falla (API no responde o 401)', async () => {
     const promesaGuard = TestBed.runInInjectionContext(() =>
       sinSesionGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
