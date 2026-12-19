@@ -70,6 +70,8 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(trigger.className).toContain('rounded-md');
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
+    expect(trigger.className).toContain('text-body-lg');
+    expect(trigger.className).toContain('lg:text-body-md');
 
     const chevron = trigger.querySelector('app-icono[nombre="desplegar"]');
     expect(chevron).not.toBeNull();

@@ -334,7 +334,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                   autocomplete="off"
                   [placeholder]="tipoMovimiento() === 'ingreso' ? '¿De qué es este ingreso?' : '¿En qué has gastado?'"
                   [readOnly]="modo() === 'consulta'"
-                  class="w-full h-full bg-transparent border-none outline-none text-body-md text-tinta placeholder:text-texto-2 focus:ring-0 focus:outline-none disabled:cursor-default"
+                  class="w-full h-full bg-transparent border-none outline-none text-body-lg lg:text-body-md text-tinta placeholder:text-texto-2 focus:ring-0 focus:outline-none disabled:cursor-default"
                   data-testid="input-descripcion"
                 />
               </div>

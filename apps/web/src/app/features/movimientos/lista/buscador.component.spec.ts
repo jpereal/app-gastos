@@ -163,4 +163,9 @@ describe('BuscadorComponent (T089, RF-054, T208, RF-179)', () => {
     expect(barra?.className).toContain('focus-within:border-tinta');
   });
 
+  it('usa body-lg en móvil y body-md desde lg: para evitar ampliación en iOS (T369, RF-244)', () => {
+    const input = fixture.nativeElement.querySelector('[data-testid="input-buscador"]') as HTMLInputElement;
+    expect(input.className).toContain('text-body-lg lg:text-body-md');
+  });
+
 });

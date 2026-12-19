@@ -108,7 +108,7 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         (keydown.enter)="$event.preventDefault(); popover.toggle()"
       >
         <span
-          class="truncate text-body-md font-normal"
+          class="truncate text-body-lg lg:text-body-md font-normal"
           [class.text-tinta]="valor()"
           [class.text-texto-2]="!valor()"
         >
@@ -255,7 +255,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
     if (this.modoConsulta()) {
       const base = [
         'flex items-center justify-between w-full h-11 px-3 rounded-md',
-        'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
+        'bg-lienzo text-body-lg lg:text-body-md text-tinta select-none pointer-events-none border border-transparent',
       ].join(' ');
       const extra = this.clase().trim();
       return extra ? `${base} ${extra}` : base;
@@ -263,7 +263,7 @@ export class CampoFechaComponent implements ControlValueAccessor {
 
     const base = [
       'flex items-center justify-between w-full h-11 px-3 rounded-md',
-      'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
+      'bg-tarjeta text-body-lg lg:text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
     ].join(' ');

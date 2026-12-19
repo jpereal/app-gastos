@@ -57,7 +57,7 @@
               maxlength="60"
               placeholder="Ej. Restaurantes y cafeterías"
               (input)="limpiarErrores()"
-              class="h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta transition-colors"
+              class="h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta transition-colors"
               data-testid="input-nombre"
             />
 
@@ -191,7 +191,7 @@
                         maxlength="60"
                         [placeholder]="placeholderHija()"
                         (input)="limpiarErrores()"
-                        class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                        class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
                         [attr.data-testid]="'input-subcategoria-' + i"
                       />
                       <button
@@ -226,7 +226,7 @@
                                 maxlength="60"
                                 placeholder="Nombre de la subcategoría"
                                 (input)="limpiarErrores()"
-                                class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                                class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
                                 [attr.data-testid]="'input-nieta-' + i + '-' + j"
                               />
                               <button

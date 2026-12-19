@@ -197,6 +197,7 @@
     @apply bg-lienzo text-tinta;
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 

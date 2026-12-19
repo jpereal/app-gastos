@@ -107,6 +107,13 @@ describe('Campos de formulario (T235, DESIGN.md §8.12)', () => {
       const clasesAuth = obtenerClasesControlFormulario(false, { autenticacion: true });
       expect(clasesAuth).toContain('h-12');
     });
+
+    it('usa body-lg en móvil y body-md desde lg: para evitar ampliación en iOS (T369, RF-244)', () => {
+      const clasesNormal = obtenerClasesControlFormulario(false);
+      const clasesConsulta = obtenerClasesControlFormulario(false, { modoConsulta: true });
+      expect(clasesNormal).toContain('text-body-lg lg:text-body-md');
+      expect(clasesConsulta).toContain('text-body-lg lg:text-body-md');
+    });
   });
 
   describe('FormFieldComponent con enlace aria-describedby', () => {

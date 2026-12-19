@@ -98,12 +98,12 @@ export interface OpcionSelector<T = number | string | null> {
       >
         <div class="flex items-center gap-2 truncate text-left flex-1 min-w-0">
           @if (etiquetaCortaSeleccionada(); as corta) {
-            <span aria-hidden="true" class="lg:hidden truncate text-body-md text-tinta font-normal">{{ corta }}</span>
-            <span brnSelectValue class="sr-only lg:not-sr-only lg:inline truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
+            <span aria-hidden="true" class="lg:hidden truncate text-body-lg lg:text-body-md text-tinta font-normal">{{ corta }}</span>
+            <span brnSelectValue class="sr-only lg:not-sr-only lg:inline truncate text-body-lg lg:text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
           } @else {
-            <span brnSelectValue class="truncate text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
+            <span brnSelectValue class="truncate text-body-lg lg:text-body-md text-tinta font-normal data-[hidden]:hidden"></span>
           }
-          <span brnSelectPlaceholder class="truncate text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
+          <span brnSelectPlaceholder class="truncate text-body-lg lg:text-body-md text-texto-2 font-normal data-[hidden]:hidden">{{ marcador() }}</span>
         </div>
         @if (!modoConsulta()) {
           <app-icono nombre="desplegar" clase="w-4.5 h-4.5 text-texto-2 shrink-0 ml-2 pointer-events-none" />
@@ -208,14 +208,14 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
     if (this.modoConsulta()) {
       const base = [
         'flex items-center justify-between w-full h-11 px-3 rounded-md',
-        'bg-lienzo text-body-md text-tinta select-none pointer-events-none border border-transparent',
+        'bg-lienzo text-body-lg lg:text-body-md text-tinta select-none pointer-events-none border border-transparent',
       ].join(' ');
       return extra ? `${base} ${extra}` : base;
     }
 
     const base = [
       'flex items-center justify-between w-full h-11 px-3 rounded-md',
-      'bg-tarjeta text-body-md text-tinta transition-colors cursor-pointer select-none',
+      'bg-tarjeta text-body-lg lg:text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
     ].join(' ');
