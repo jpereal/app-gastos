@@ -343,6 +343,23 @@ Comprobación contra `specs/constitution.md` 1.4.0 tras completar T338–T362 y 
 | **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, decisiones aplazadas en `research.md` e inventario en `pendientes-futuras-versiones.md` (actualizado y movido a `specs/008-gastos-V8/` en T364) |
 | **X** · Conservación de datos | Copia previa (rama Neon + `pg_dump -Fc`) y restauración documentadas en `README.md` §8.7 (T350) y comprobadas en T353 y T356 (**CE-021**): rama `copia-antes-v1.0.0-rc.1` en Neon y restauración en PostgreSQL local (`23` migraciones, `222` categorías, `0` usuarios, `0` movimientos) |
 
+### Evidencias de la 7.1.0 (fase 46, 2026-12-19)
+
+Comprobación contra `specs/constitution.md` 1.4.0 tras completar T367–T377 (sin tocar API, contrato, esquema ni despliegue). Comandos verificados en verde: `pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs` (`182` ficheros, `0` usos heredados), `pnpm --filter api test` (`68` ficheros, `798` pruebas) y `pnpm --filter web test` (`76` ficheros, `1063` pruebas).
+
+| Principio | Cómo lo cumple la 7.1.0 (evidencias) |
+|---|---|
+| **I** · Aislamiento | `sinSesionGuard` consulta la sesión ya hidratada o `/auth/me` mediante `AuthService` (cookie `HttpOnly`, sin identificadores del cliente) y limpia la sesión en los cuatro caminos de salida (`sin-sesion.guard.spec.ts`, `9` pruebas, T371). Pasan `test/aislamiento.spec.ts` (`40`) y `test/sesion.spec.ts` (`9`) |
+| **II** · Secretos | Sin cambios en variables ni ficheros de despliegue; `.playwright-cli/estado-revisor.json` queda ignorado por Git |
+| **III** · Importes | Sin cambios en cálculo ni formato de importes (`798` pruebas de API en verde) |
+| **IV** · Errores | Centrado visual del mensaje de error en `/login` y `/registro` (`T375`) sin alterar el contenido ni el anuncio `role="alert"` |
+| **V** · Contrato compartido | Sin cambios en `packages/shared` ni en `specs/006-gastos-V6/contracts/openapi.yaml`; ambos `typecheck` pasan |
+| **VI** · Mobile-first | Letra de `16 px` en móvil (`15 px` en escritorio) y `touch-action: manipulation` sin restringir `user-scalable` (`T369`), `enterkeyhint` y conducta por campo solo en móvil (`T370`), `.pt-safe` + `15 px` en `standalone` (`T368`), cinco variantes de pasos (`T373`) y opción de menú (`T374`). Comprobado en Chrome real a `360`, `1024` y `1280 px` (T377, **CE-005**); pendiente en teléfonos físicos (**T380**, **CE-025**) |
+| **VII** · Migraciones | Sin migraciones ni cambios en `prisma/schema.prisma` |
+| **VIII** · Especificación primero | Todas las tareas T367–T378 trazan a `spec.md` 7.1.0 (`RF-234` a `RF-236`, `RF-242` a `RF-246`, `HU-10`, `CE-005`, `CE-008`, `CE-025`), `DESIGN.md` 3.5.0, `research.md` (`D-66`, `D-68` a `D-72`) y `decisiones-previas.md` (`DP-143` a `DP-151`). Los `6` escenarios de `HU-10` y `RF-242`–`RF-246` tienen correspondencia probada en T376 (`1063` pruebas de web) |
+| **IX** · Fuera de alcance | Salen del inventario de `specs/008-gastos-V8/pendientes-futuras-versiones.md` el botón de instalación con sesión iniciada y las incidencias de producción (`T378`) |
+| **X** · Conservación de datos | Sin cambios de esquema ni migraciones en la publicación prevista `v1.1.0` |
+
 ---
 
 ## 7. Deuda técnica
