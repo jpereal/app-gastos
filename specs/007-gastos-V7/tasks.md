@@ -362,6 +362,15 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
   Servidor · Req: RF-240 (D-59) · Dep: T378
   ✓ La responsable crea y sube la etiqueta y la publica siguiendo el `README.md`, apartado 8, paso 5; no hay migraciones; el agente comprueba desde fuera `/api/health/ready`, la portada, las redirecciones, las cabeceras y que se sirve el código nuevo; constancia anotada
 
+  **Constancia de publicación de `v1.1.0-rc.1` (2026-12-19):**
+  - **Etiqueta y despliegue (`README.md`, apartado 8, paso 5, sin migraciones):** la responsable creó y subió `v1.1.0-rc.1`, construyó las imágenes y levantó los servicios en el servidor (`puntoclaro-api:v1.1.0-rc.1` `healthy`, `puntoclaro-web:v1.1.0-rc.1`, `caddy:2.11.9-alpine`).
+  - **Comprobaciones desde fuera:**
+    - `https://puntoclaro.es/api/health/ready`: `200`, `{"estado":"ok","bbdd":"ok"}`.
+    - `https://puntoclaro.es/`: `200 OK`, `Strict-Transport-Security: max-age=31536000`, `Cache-Control: no-cache, no-store, must-revalidate`, sin cabeceras `Server`, `Via` ni `X-Powered-By`.
+    - `https://puntoclaro.es/api/health`: `200 OK`, `Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`.
+    - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
+    - Código nuevo servido: `main-HIUJLCLL.js` (incluye la ruta `instalar-aplicacion`) y `styles-6M6YS3OK.css` (incluye `.pt-safe` con `15px` en `display-mode: standalone`), compilados el `2026-12-19 14:00:49 GMT`.
+
 - [ ] **T380** [R] · Comprobación en los teléfonos (CE-025)
   Aplicación publicada · Req: CE-025, RF-242 a RF-246, RF-235 · Dep: T379
   ✓ En un iPhone y un Android físicos, cada punto de CE-025, con modelo, sistema, navegador y resultado de cada uno; además: en el importe, qué tecla ofrece el teclado del iPhone; que «Siguiente» no se salta ningún campo en el Android; ampliar con los dedos en la aplicación instalada; la cabecera nítida sin desplazar en la aplicación instalada del iPhone, en la portada, el inicio de sesión, el alta y la pantalla principal; la opción del menú en el navegador y su ausencia en la aplicación instalada; y cerrar sesión desde la aplicación instalada. Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia sin datos personales
