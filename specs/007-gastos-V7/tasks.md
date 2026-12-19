@@ -375,6 +375,17 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
   Aplicación publicada · Req: CE-025, RF-242 a RF-246, RF-235 · Dep: T379
   ✓ En un iPhone y un Android físicos, cada punto de CE-025, con modelo, sistema, navegador y resultado de cada uno; además: en el importe, qué tecla ofrece el teclado del iPhone; que «Siguiente» no se salta ningún campo en el Android; ampliar con los dedos en la aplicación instalada; la cabecera nítida sin desplazar en la aplicación instalada del iPhone, en la portada, el inicio de sesión, el alta y la pantalla principal; la opción del menú en el navegador y su ausencia en la aplicación instalada; y cerrar sesión desde la aplicación instalada. Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia sin datos personales
 
+  **Constancia de comprobación en teléfonos físicos sobre `v1.1.0-rc.1` (CE-025, 2026-12-19):**
+  - **Dispositivos:**
+    - **iPhone:** iPhone 16 Pro, iOS 27.2.1, navegadores Safari y Chrome (y aplicación instalada).
+    - **Android:** Samsung Galaxy A36, Android 17, navegadores Chrome y Samsung Internet (y aplicación instalada).
+  - **Resultados:**
+    1. **Sesión en pantallas públicas y cierre de sesión (RF-242):** OK en iPhone y Android (tanto en `puntoclaro.es` como en la aplicación instalada, con cierre de sesión correcto).
+    2. **Zoom al enfocar y zoom con los dedos (RF-244):** OK en iPhone y Android (no amplía al enfocar campos y el zoom con los dedos funciona en la aplicación instalada).
+    3. **Tecla de acción del teclado (RF-243):** en Android, funcionamiento correcto y esperado («Siguiente» avanza sin saltarse campos). En iPhone, funcionamiento correcto; en el campo de importe el teclado numérico decimal no tiene tecla de acción propia y muestra la barra del sistema (`<`, `>`, `✓`), comportamiento previsto en RF-243.
+    4. **Cabecera en la aplicación instalada del iPhone (RF-245):** OK, se ve nítida sin desplazar en portada, inicio de sesión, alta de cuenta y pantalla principal.
+    5. **Instalación, pasos por navegador y menú de la cuenta (RF-235, RF-246):** OK en iPhone (Safari y Chrome) y Android (Chrome y Samsung Internet), incluyendo la opción en el menú del navegador y su ausencia en la aplicación instalada.
+
 - [ ] **T381** [R] · Publicación de `v1.1.0`
   Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380
   ✓ La responsable crea, sube y publica la etiqueta `v1.1.0`; el agente comprueba desde fuera lo mismo que en T379; las siete incidencias de `bugs-produccion.md` quedan marcadas como comprobadas en producción, o con lo que falte; constancia anotada
