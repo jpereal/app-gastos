@@ -382,10 +382,18 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
   - **Resultados:**
     1. **Sesión en pantallas públicas y cierre de sesión (RF-242):** OK en iPhone y Android (tanto en `puntoclaro.es` como en la aplicación instalada, con cierre de sesión correcto).
     2. **Zoom al enfocar y zoom con los dedos (RF-244):** OK en iPhone y Android (no amplía al enfocar campos y el zoom con los dedos funciona en la aplicación instalada).
-    3. **Tecla de acción del teclado (RF-243):** en Android, funcionamiento correcto y esperado («Siguiente» avanza sin saltarse campos). En iPhone, funcionamiento correcto; en el campo de importe el teclado numérico decimal no tiene tecla de acción propia y muestra la barra del sistema (`<`, `>`, `✓`), comportamiento previsto en RF-243.
+    3. **Tecla de acción del teclado (RF-243):** probada en los dos teléfonos, desde el navegador y con la aplicación instalada, y correcta en todos los casos:
+
+       | Formulario | iPhone (Safari, Chrome e instalada) | Android (Chrome, Samsung Internet e instalada) |
+       |---|---|---|
+       | Inicio de sesión | OK | OK |
+       | Alta de cuenta | OK | OK |
+       | Alta de un movimiento | OK | OK |
+
+       En Android, funcionamiento correcto y esperado («Siguiente» avanza sin saltarse campos). En iPhone, funcionamiento correcto; en el campo de importe el teclado numérico decimal no tiene tecla de acción propia y muestra la barra del sistema (`<`, `>`, `✓`), comportamiento previsto en RF-243.
     4. **Cabecera en la aplicación instalada del iPhone (RF-245):** OK, se ve nítida sin desplazar en portada, inicio de sesión, alta de cuenta y pantalla principal.
-    5. **Instalación, pasos por navegador y menú de la cuenta (RF-235, RF-246):** OK en iPhone (Safari y Chrome) y Android (Chrome y Samsung Internet), incluyendo la opción en el menú del navegador y su ausencia en la aplicación instalada.
-    6. **Incidencia adicional vista en el iPhone (app instalada):** en pantallas públicas cortas como `/login`, la página permite un desplazamiento vertical de unos 50–60 px hacia la barra de estado. La responsable decide no corregirla dentro de la V7 y dejarla anotada para la V8 en `specs/008-gastos-V8/pendientes-futuras-versiones.md`.
+    5. **Instalación, pasos por navegador y menú de la cuenta (RF-235, RF-246):** OK en iPhone (Safari y Chrome) y Android (Chrome y Samsung Internet), incluyendo la opción en el menú de la cuenta desde el navegador y su ausencia en la aplicación instalada. Por navegador: en el iPhone, Safari y Chrome muestran cada uno sus pasos, y en el Android, Samsung Internet muestra su aviso, tal como los define `DESIGN.md` §11.5.
+    6. **Incidencia adicional vista en el iPhone (app instalada):** en pantallas públicas cortas como `/login`, la página permite un desplazamiento vertical de unos 50–60 px hacia la barra de estado. Es la incidencia 8 de `bugs-produccion.md`. Se corrigió después, en `eb2743d`, sin publicar otra `rc` (DP-152, RF-247). **Repetido en el mismo iPhone con la `v1.1.0` instalada (2026-12-19):** el inicio de sesión se queda quieto al arrastrarlo, y la cabecera se ve nítida en la portada, el inicio de sesión, el alta y la pantalla principal.
 
 - [ ] **T381** [R] · Publicación de `v1.1.0`
   Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380
@@ -399,8 +407,8 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
     - `https://puntoclaro.es/api/health`: `200 OK`, `Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`.
     - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
     - Código nuevo servido: `main-YJ5U2WNT.js` (incluye `instalar-aplicacion`) y `styles-SAMT2DWI.css` (incluye `.pt-safe` con `15px` en `display-mode: standalone`), compilados el `2026-12-19 17:04:46 GMT`.
-  - **`bugs-produccion.md`:** incidencias 1 a 6 marcadas como comprobadas en producción (`T380`, `v1.1.0-rc.1`) y publicadas en `v1.1.0`; incidencia 7 marcada como publicada en `v1.1.0` (comprobada en navegador real en T377; pendiente solo confirmación visual manual en producción si procede).
-  - **Alcance de `v1.1.0`:** incluye el commit `eb2743d` (`min-h-dvh` en `index.html`, `app.component.html`, `landing.component.ts` y `dashboard.component.ts`, más la nota en `specs/008-gastos-V8/pendientes-futuras-versiones.md`). Por decisión expresa de la responsable (2026-12-19), se mantiene `v1.1.0` tal cual y se deja la especificación y comprobación de esa incidencia para la V8.
+  - **`bugs-produccion.md`:** incidencias 1 a 6 marcadas como comprobadas en producción (`T380`, `v1.1.0-rc.1`) y publicadas en `v1.1.0`; incidencia 7, comprobada en el iPhone con la `v1.1.0` (mensaje centrado en el inicio de sesión); e incidencia 8, comprobada en el iPhone con la `v1.1.0`.
+  - **Alcance de `v1.1.0`:** incluye el commit `eb2743d` (`min-h-dvh` en `index.html`, `app.component.html`, `landing.component.ts` y `dashboard.component.ts`, más la nota en `specs/008-gastos-V8/pendientes-futuras-versiones.md`). Ese cambio no estaba en la `rc.1` ni se comprobó en un teléfono antes de publicar; se comprobó después, en el iPhone, con resultado correcto (T380, punto 6). Por decisión expresa de la responsable (2026-12-19), se mantiene `v1.1.0` tal cual y se documenta en la 7.1.0 (DP-152, RF-247, `DESIGN.md` §5.1). Medido en Chrome sobre la web publicada, a 360 × 800, 402 × 874, 1024 × 768 y 1280 × 800 px: `/login` no tiene desplazamiento sobrante, y `/` y `/registro` solo se desplazan cuando su contenido no cabe.
 
 ---
 
@@ -438,6 +446,7 @@ pruebas, que tienen que seguir pasando en cada fase.
 | RF-244 | Sin ampliaciones involuntarias | T369, T380 |
 | RF-245 | Cabecera nítida en la aplicación instalada | T367, T368, T380 |
 | RF-246 | Instalar desde el menú de la cuenta | T374, T380 |
+| RF-247 | Sin desplazamiento sobrante | T380, T381 (DP-152) |
 | RF-130 | Mensaje de error centrado | T375 |
 | RF-237 | Pie de página | T342, T343, T344, T346 |
 | RF-238 | HTTPS y redirecciones | T347, T349, T352, T353 |

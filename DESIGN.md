@@ -202,6 +202,8 @@ spacing:
 > - `touch-action: manipulation` en toda la página (§10.4).
 > - Marcadores de categoría y subcategoría más cortos, para que quepan a 360 px
 >   con la letra de 16 px (§11.1).
+> - Alto de las pantallas según el alto visible, sin desplazamiento sobrante
+>   (§5.1, RF-247).
 >
 > **Versión 3.4.2** (2026-12-17, revisión de menores, M-02): en una tableta en
 > horizontal, «Instalar la aplicación» va en la fila de botones si cabe en la
@@ -503,6 +505,11 @@ sirve la propia aplicación, sin pedirla a Google Fonts (DP-78). Su licencia
 `lg:` añade lo que cambia en la de escritorio. La vista de escritorio solo
 reorganiza: no tiene funciones que no tenga la móvil, salvo la lista «Grupos
 con más gasto» (RF-134, RF-192).
+
+**Alto de la pantalla:** el mínimo es el alto **visible** (`min-h-dvh`), no
+`min-h-screen`, que en el teléfono puede ser mayor y deja un desplazamiento
+sobrante aunque el contenido quepa (RF-247). El alto mínimo no se repite en un
+contenedor interior que ya tiene encima el margen del área segura.
 
 ### 5.2 Retícula y espaciado
 

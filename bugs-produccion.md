@@ -118,5 +118,17 @@ Anotaciones recogidas durante la validación en producción (`https://puntoclaro
    - **Observado en:** inicio de sesión, vista de escritorio (captura de la responsable del 2026-12-15).
    - **Análisis:** los formularios reutilizan el componente de notificación (`shared/mensaje/mensaje.component.ts`, `DESIGN.md` §8.20), pensado para mostrarse flotando abajo en la pantalla. Lleva `inline-flex`, así que dentro del formulario se ajusta a su texto y queda alineado a la izquierda. `DESIGN.md` §9.6 no dice cómo se coloca el error dentro del formulario. Pasa igual en el alta, que lo usa en dos sitios (error del servidor y error al cargar los catálogos): `features/auth/login.component.ts` y `features/auth/registro.component.ts`.
    - **Propuesta:** centrar el mensaje en el formulario del inicio de sesión y del alta, sin cambiar el componente (que sigue sirviendo para las notificaciones flotantes). Hay que indicar en `DESIGN.md` §9.6 que el error del formulario va centrado y comprobarlo a 360, 1024 y 1280 px.
-   - **Estado (2026-12-19):** resuelta en **T375** (centrado en `/login` y en los dos sitios de `/registro`), comprobada en navegador real (T377) y publicada en **`v1.1.0` (T381)**; pendiente solo confirmación visual manual en producción si procede.
+   - **Estado (2026-12-19):** resuelta en **T375** (centrado en `/login` y en los dos sitios de `/registro`), comprobada en navegador real (T377) y publicada en **`v1.1.0` (T381)**. **Comprobada en producción** con la `v1.1.0`, en el iPhone, en el inicio de sesión.
    - **Cuándo:** al finalizar la V7, junto con el resto de este registro.
+
+---
+
+## Desplazamiento sobrante en el iPhone (2026-12-19)
+
+8. **Las pantallas cortas se desplazan aunque quepan**
+   - **Descripción:** en pantallas públicas cortas, como el inicio de sesión, la página se puede arrastrar unos 50–60 px y la cabecera sube hasta la barra de estado.
+   - **Observado en:** iPhone 16 Pro, aplicación instalada, durante T380 (`v1.1.0-rc.1`).
+   - **Comportamiento esperado:** si el contenido cabe, la página no se desplaza; si no cabe, se desplaza con normalidad.
+   - **Corrección:** `min-h-dvh` en lugar de `min-h-screen` en el `<body>`, el contenedor raíz y la pantalla principal; en la portada, el contenedor interior ya no repite el alto completo (`eb2743d`).
+   - **Decisión (2026-12-19):** se mantiene en la `v1.1.0` y se documenta en la 7.1.0 (DP-152, RF-247, `DESIGN.md` §5.1).
+   - **Estado (2026-12-19):** publicada en `v1.1.0` (T381). **Comprobada en producción** en el iPhone, con la aplicación instalada: la página se queda quieta y la cabecera se ve nítida.

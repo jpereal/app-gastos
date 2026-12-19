@@ -89,7 +89,7 @@ revisas de esas tareas es su constancia (más abajo).
 | `contracts/openapi.yaml` | **V6, completo** | El contrato de cada endpoint. La V7 no lo cambia |
 | `DESIGN.md` | Raíz | **Versión 3.5.0, completo.** Manifiesto (§2.2), pie de página (§8.28), pasos de instalación (§8.29), portada (§9.5), inicio de sesión y alta (§9.6), textos exactos (§11, los de la V7 en §11.5), iconos (§12) y responsive (§13) |
 | `README.md` | Raíz | Su apartado 8 es el procedimiento de publicación (T350): lo sigue la responsable sin el constructor delante |
-| `decisiones-previas.md` | V7 (DP-132 a DP-151), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `decisiones-previas.md` | V7 (DP-132 a DP-152), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
 | `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55) y V7 (D-56 a D-72) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
 | `maquetas/`, `logotipo/` | V7 y V4 | **Referencia, no vinculante.** No hay maquetas de la V5 ni de la V6 |

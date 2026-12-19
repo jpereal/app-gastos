@@ -278,6 +278,13 @@ publicada. El análisis y las evidencias están en `bugs-produccion.md`.
   en el alta de cuenta.
 - **DP-151 · Duración de las notificaciones** (decidido el 2026-12-15). Siguen en
   4 segundos las confirmaciones y 5 los errores.
+- **DP-152 · Desplazamiento sobrante en el iPhone** (incidencia 8, decidido el
+  2026-12-19). Vista en T380 con la `v1.1.0-rc.1`. Su corrección (`eb2743d`)
+  entró en la `v1.1.0` sin requisito, sin tarea y sin otra `rc`, en contra del
+  criterio de T380. Se mantiene publicada, se documenta en la 7.1.0 (RF-247,
+  `DESIGN.md` §5.1) en lugar de en la V8, y se comprueba en el iPhone sobre la
+  propia `v1.1.0`. Si falla, se corrige en una `v1.1.1`. Es una excepción, no un
+  precedente.
 
 ---
 

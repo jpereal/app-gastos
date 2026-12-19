@@ -9,7 +9,7 @@ el 2026-12-18
 `specs/005-gastos-V5/spec.md` v5.4.0, este en `specs/004-gastos-V4/spec.md`
 v4.1.2, este en `specs/003-gastos-V3/spec.md` v3.1.0 y este, en
 `specs/002-gastos-V2/spec.md` v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-132 a DP-151)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-132 a DP-152)
 
 > **Cambios en 7.1.0** (2026-12-18, fase 46; origen: las siete incidencias de
 > `bugs-produccion.md`, vistas con la aplicación publicada): con sesión, las
@@ -18,7 +18,8 @@ v4.1.2, este en `specs/003-gastos-V3/spec.md` v3.1.0 y este, en
 > aplicación instalada (RF-245); instalar desde el menú de la cuenta (RF-246) y
 > pasos de instalación según el navegador (RF-234 a RF-236). HU-10 gana dos
 > escenarios y cambia el cuarto, y se añade CE-025. El mensaje de error
-> descentrado es solo de `DESIGN.md`.
+> descentrado es solo de `DESIGN.md`. **Añadido el 2026-12-19, tras T380:** sin
+> desplazamiento sobrante cuando el contenido cabe (RF-247, DP-152).
 
 > **Cambios en 7.0.2** (2026-12-08, al redactar `research.md`, D-66): en
 > Android, el botón de instalar se muestra siempre y, si el navegador aún no
@@ -133,6 +134,7 @@ añade el apartado **4.17 · Publicación**.
 | **RF-237** | La página de presentación, la autenticación y el alta de cuenta DEBEN mostrar un **pie de página** que diga quién ha hecho la aplicación y, en la vista de escritorio, que es un proyecto académico; en la vista móvil, por espacio, basta con la autoría y el nombre de la aplicación. El pie DEBE llevar un enlace al perfil de LinkedIn y otro al de GitHub de su autor. Los enlaces DEBEN abrirse en una pestaña nueva, sin dar a la página de destino acceso a la de origen, y DEBEN poder identificarse con un lector de pantalla aunque solo se vea su icono. Las pantallas con la sesión iniciada NO DEBEN mostrarlo. | Nuevo · DP-142; se modifica en 7.0.1 |
 | **RF-242** | Con la sesión activa, la página de presentación, la autenticación, el alta de cuenta y la dirección de los pasos de instalación de la página de presentación DEBEN llevar directamente a la pantalla principal, en el navegador y en la aplicación instalada. Una sesión cuya credencial de acceso ha caducado pero que todavía puede renovarse (**RF-024**) cuenta como activa. Sin sesión, o si no se puede comprobar, esas pantallas se muestran como hasta ahora (**RF-001**, **RF-002**). | Nuevo · DP-147 |
 | **RF-246** | Con la sesión iniciada, en un teléfono o una tableta y desde el navegador, el menú de la cuenta DEBE ofrecer **instalar la aplicación** con la misma conducta que el botón de **RF-234**: lanza la instalación si el navegador lo permite y, si no, abre los pasos de **RF-235** sin salir de la pantalla principal. No se muestra en los casos de **RF-236**. | Nuevo · DP-147 |
+| **RF-247** | Cuando el contenido de una pantalla cabe en el alto visible, la página NO DEBE poder desplazarse, en el navegador, en la aplicación instalada y en escritorio. Cuando no cabe, se desplaza como hasta ahora. | Nuevo · DP-152 |
 
 ### 4.12 · Transversales
 
@@ -270,7 +272,7 @@ Angular 22 sigue previsto **después de la V7 y antes de junio de 2027** (DP-119
 |---|---|
 | HU-10 · Tener Punto Claro como una aplicación más | RF-233 a RF-236, RF-245, RF-246 |
 | HU-1 · Tener una cuenta propia y privada | RF-237, RF-238, RF-242 |
-| Transversal a todas | RF-239 a RF-241, RF-243, RF-244 |
+| Transversal a todas | RF-239 a RF-241, RF-243, RF-244, RF-247 |
 
 ### Decisiones previas que no generan requisitos funcionales
 
@@ -283,6 +285,7 @@ Angular 22 sigue previsto **después de la V7 y antes de junio de 2027** (DP-119
 | La forma concreta de DP-140 y DP-142, y DP-150 (mensaje de error centrado) | `DESIGN.md` |
 | DP-143 (fases 46 y 47) | `plan.md`, `tasks.md`, `AGENTS.md` |
 | DP-151 (duración de las notificaciones, sin cambio) | — |
+| DP-152 (desplazamiento sobrante) | RF-247 |
 
 ### Elementos anteriores que se mantienen sin cambio de texto
 

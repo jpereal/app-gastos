@@ -120,6 +120,7 @@ despliegue cambian.** Sin dependencias nuevas.
 | Pieza | Dónde | Qué cambia | Decisión |
 |---|---|---|---|
 | Separación superior | `styles.css`, `movimientos/dashboard/` y `features/auth/login.component.ts` | `.pt-safe` con 15 px más en la aplicación instalada; en la pantalla principal, `pt-safe` y `pt-2` en elementos distintos; inicio de sesión en móvil a 64 px de la cabecera | D-70 |
+| Alto visible | `index.html`, `app.component.html`, `features/landing/` y `movimientos/dashboard/` | `min-h-dvh` en lugar de `min-h-screen`; la portada no repite el alto en su contenedor interior | DP-152 |
 | Letra de los campos | `shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `movimientos/formulario/`, `movimientos/lista/buscador` | `text-body-lg lg:text-body-md` en el valor y en el marcador | D-69 |
 | Doble toque | `styles.css` | `touch-action: manipulation` en `html` y `body` | D-69 |
 | Tecla de acción | `shared/form-field/tecla-accion.directive.ts` (nuevo) y los formularios de la tabla de `DESIGN.md` §8.12 | Directiva con cuatro conductas, solo en la vista móvil | D-68 |
