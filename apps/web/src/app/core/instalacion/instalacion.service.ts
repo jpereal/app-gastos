@@ -86,7 +86,7 @@ export class InstalacionService {
         this.constaInstalada.set(true);
       }
     } catch {
-      // Si prompt() falla, el evento queda descartado y el botón pasa a pasos-android
+      // Si prompt() falla, el evento queda descartado y el botón vuelve a los pasos que correspondan al navegador
     }
   }
 
