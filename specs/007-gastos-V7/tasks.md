@@ -385,6 +385,7 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
     3. **Tecla de acción del teclado (RF-243):** en Android, funcionamiento correcto y esperado («Siguiente» avanza sin saltarse campos). En iPhone, funcionamiento correcto; en el campo de importe el teclado numérico decimal no tiene tecla de acción propia y muestra la barra del sistema (`<`, `>`, `✓`), comportamiento previsto en RF-243.
     4. **Cabecera en la aplicación instalada del iPhone (RF-245):** OK, se ve nítida sin desplazar en portada, inicio de sesión, alta de cuenta y pantalla principal.
     5. **Instalación, pasos por navegador y menú de la cuenta (RF-235, RF-246):** OK en iPhone (Safari y Chrome) y Android (Chrome y Samsung Internet), incluyendo la opción en el menú del navegador y su ausencia en la aplicación instalada.
+    6. **Incidencia adicional vista en el iPhone (app instalada):** en pantallas públicas cortas como `/login`, la página permite un desplazamiento vertical de unos 50–60 px hacia la barra de estado. La responsable decide no corregirla dentro de la V7 y dejarla anotada para la V8 en `specs/008-gastos-V8/pendientes-futuras-versiones.md`.
 
 - [ ] **T381** [R] · Publicación de `v1.1.0`
   Servidor, `bugs-produccion.md` · Req: RF-240, CE-020 (D-59) · Dep: T380
@@ -399,6 +400,7 @@ Empieza con la fase 46 aprobada y sus menores corregidos.
     - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
     - Código nuevo servido: `main-YJ5U2WNT.js` (incluye `instalar-aplicacion`) y `styles-SAMT2DWI.css` (incluye `.pt-safe` con `15px` en `display-mode: standalone`), compilados el `2026-12-19 17:04:46 GMT`.
   - **`bugs-produccion.md`:** incidencias 1 a 6 marcadas como comprobadas en producción (`T380`, `v1.1.0-rc.1`) y publicadas en `v1.1.0`; incidencia 7 marcada como publicada en `v1.1.0` (comprobada en navegador real en T377; pendiente solo confirmación visual manual en producción si procede).
+  - **Alcance de `v1.1.0`:** incluye el commit `eb2743d` (`min-h-dvh` en `index.html`, `app.component.html`, `landing.component.ts` y `dashboard.component.ts`, más la nota en `specs/008-gastos-V8/pendientes-futuras-versiones.md`). Por decisión expresa de la responsable (2026-12-19), se mantiene `v1.1.0` tal cual y se deja la especificación y comprobación de esa incidencia para la V8.
 
 ---
 
