@@ -21,6 +21,6 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-12 | F44·H-03 | 2026-12-10 | T351 | `README.md:282,284` y la orden de clonado de §8.3.2 (`git clone https://github.com/jpereal/app-gastos.git …`) | El `README.md` vuelve a llevar valores reales en lugar de marcadores | revision-F44.md | Corregido · 07a32a6 |
 | M-13 | F44·H-04 | 2026-12-10 | T356 | `specs/007-gastos-V7/tasks.md:185` | La constancia de T356 no dice qué se hizo con el volcado | revision-F44.md | Corregido · 3f8750c |
 | M-14 | F45·H-02 | 2026-12-15 | T359 | `specs/007-gastos-V7/tasks.md:207` | Faltan versiones de sistema y navegador en la constancia de CE-023 | revision-F45.md | Corregido · b27eb4e |
-| M-15 | T372·H-01 | 2026-12-19 | T372 | `apps/web/src/app/core/instalacion/instalacion.service.ts:89` | Comentario que da por hecho que el modo vuelve siempre a pasos-android | control-T372.md | Pendiente |
-| M-16 | F46·H-01 | 2026-12-19 | T378 | `bugs-produccion.md:93`, `bugs-produccion.md:112`, `bugs-produccion.md:125` | Líneas de «Estado» duplicadas y mal atribuidas en `bugs-produccion.md` | revision-F46.md | Pendiente |
-| M-17 | F46·H-02 | 2026-12-19 | T378 | `specs/007-gastos-V7/plan.md:352` | La evidencia del Principio I en `plan.md` §6 atribuye al guardián algo que no hace | revision-F46.md | Pendiente |
+| M-15 | T372·H-01 | 2026-12-19 | T372 | `apps/web/src/app/core/instalacion/instalacion.service.ts:89` | Comentario que da por hecho que el modo vuelve siempre a pasos-android | control-T372.md | Corregido · 0cea6a6 |
+| M-16 | F46·H-01 | 2026-12-19 | T378 | `bugs-produccion.md:93`, `bugs-produccion.md:112`, `bugs-produccion.md:125` | Líneas de «Estado» duplicadas y mal atribuidas en `bugs-produccion.md` | revision-F46.md | Corregido · fa9cfb4 |
+| M-17 | F46·H-02 | 2026-12-19 | T378 | `specs/007-gastos-V7/plan.md:352` | La evidencia del Principio I en `plan.md` §6 atribuye al guardián algo que no hace | revision-F46.md | Corregido · fec7728 |
