@@ -24,3 +24,5 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-15 | T372·H-01 | 2026-12-19 | T372 | `apps/web/src/app/core/instalacion/instalacion.service.ts:89` | Comentario que da por hecho que el modo vuelve siempre a pasos-android | control-T372.md | Corregido · 0cea6a6 |
 | M-16 | F46·H-01 | 2026-12-19 | T378 | `bugs-produccion.md:93`, `bugs-produccion.md:112`, `bugs-produccion.md:125` | Líneas de «Estado» duplicadas y mal atribuidas en `bugs-produccion.md` | revision-F46.md | Corregido · fa9cfb4 |
 | M-17 | F46·H-02 | 2026-12-19 | T378 | `specs/007-gastos-V7/plan.md:352` | La evidencia del Principio I en `plan.md` §6 atribuye al guardián algo que no hace | revision-F46.md | Corregido · fec7728 |
+| M-18 | F47·H-02 | 2026-12-19 | T380 | `specs/007-gastos-V7/tasks.md`, constancia de T380 (puntos 1 a 5). | La constancia de CE-025 no da el resultado por navegador ni por formulario | revision-F47.md | Corregido · 44ad132 |
+| M-19 | F47·H-03 | 2026-12-19 | T381 | `bugs-produccion.md`, incidencia 7, línea «Estado (2026-12-19)». | El estado de la incidencia 7 es ambiguo | revision-F47.md | Corregido · 44ad132 |
