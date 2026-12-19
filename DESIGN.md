@@ -200,6 +200,8 @@ spacing:
 > - Separación superior de la aplicación instalada (§8.30) e inicio de sesión en
 >   móvil a 64 px de la cabecera (§9.6), elegidos en el iPhone (T367).
 > - `touch-action: manipulation` en toda la página (§10.4).
+> - Marcadores de categoría y subcategoría más cortos, para que quepan a 360 px
+>   con la letra de 16 px (§11.1).
 >
 > **Versión 3.4.2** (2026-12-17, revisión de menores, M-02): en una tableta en
 > horizontal, «Instalar la aplicación» va en la fila de botones si cabe en la
@@ -1710,10 +1712,10 @@ categoría», «Eliminar «…»», «Pasar a otra categoría».
 | Etiqueta nivel 1 | Grupo |
 | Marcador nivel 1 | Selecciona un grupo |
 | Etiqueta nivel 2 | Categoría |
-| Marcador nivel 2 | Selecciona una categoría (opcional) |
+| Marcador nivel 2 | Elige una (opcional) |
 | Marcador nivel 2 sin opciones | Sin categorías |
 | Etiqueta nivel 3 | Subcategoría |
-| Marcador nivel 3 | Selecciona una subcategoría (opcional) |
+| Marcador nivel 3 | Elige una (opcional) |
 | Marcador nivel 3 sin opciones | Sin subcategorías |
 | Error sin nivel 1 | Debes seleccionar al menos un grupo. |
 | Chips de tipo en la edición | ↗ Gasto · ↙ Ingreso |

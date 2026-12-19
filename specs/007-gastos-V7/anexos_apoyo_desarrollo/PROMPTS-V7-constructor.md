@@ -597,7 +597,7 @@ T367 y T368 están cerradas. Para al cerrar T371: es punto de control. No sigas 
 ```
 /construir-sesion 11
 
-T371 está aprobada. Para al cerrar T372, que es punto de control, y sigue con T373 cuando quede aprobada.
+T371 está aprobada. Antes de T372, haz la corrección anotada en T369: los marcadores de categoría y subcategoría pasan a «Elige una (opcional)» (DESIGN.md §11.1), en un commit propio «T369: … (revisión sesión 10)». Después sigue con T372 y para al cerrarla, que es punto de control. Sigue con T373 cuando quede aprobada.
 ```
 
 ### Sesión 12

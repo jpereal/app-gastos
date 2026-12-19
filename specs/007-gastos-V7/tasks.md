@@ -288,6 +288,7 @@ nuevas. El análisis de cada incidencia está en `bugs-produccion.md`.
 - [ ] **T369** [P] · Letra de los campos y doble toque
   `apps/web/src/app/shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, `features/movimientos/formulario/`, `features/movimientos/lista/`, `apps/web/src/styles.css` · Req: RF-244 (D-69; `DESIGN.md` §8.12, §8.13, §10.4) · Dep: —
   ✓ En navegador real, **todos** los campos de texto miden 16 px o más a 360 px y conservan su tamaño de antes a 1280 px, también el marcador, la descripción del movimiento, el buscador y los de las ventanas de contraseña, baja y categorías; los desplegables y las fechas, igual; sin desbordamiento ni texto cortado a 360 px, con atención al filtro de periodo (§8.25); `touch-action: manipulation` en `html` y `body`; la etiqueta `viewport` no cambia; con pruebas
+  - **Corrección (2026-12-19, revisión de la sesión 10):** a 360 px se cortaban los marcadores de categoría y de subcategoría en el alta de movimientos y de recurrentes (270 y 298 px en un hueco de 254). Pasan a «Elige una (opcional)» (`DESIGN.md` §11.1), en los cuatro sitios de `features/movimientos/categoria-selector/` (los dos marcadores y la primera opción de las dos listas) y sus pruebas. ✓ Medido a 360 px, no se cortan
 
 - [ ] **T370** · Tecla de acción del teclado
   `apps/web/src/app/shared/form-field/tecla-accion.directive.ts` y los formularios de `DESIGN.md` §8.12 · Req: RF-243 (D-68) · Dep: T369
