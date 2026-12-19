@@ -10,6 +10,7 @@ import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 
 import { App } from './app.component';
 import { routes } from './app.routes';
+import { sesionGuard } from './core/auth/sesion.guard';
 import { AuthService } from './core/auth/auth.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
@@ -77,6 +78,8 @@ describe('Rutas de acceso (T051)', () => {
       imports: [App],
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
+
+    TestBed.inject(AuthService).limpiarSesion();
   });
 
   it('declara rutas perezosas con loadComponent para landing, login y registro', () => {
@@ -154,7 +157,7 @@ describe('Rutas de acceso (T051)', () => {
 
   it('declara la ruta movimientos/:codPublico como hija protegida por sesionGuard (C2, T080, T242, RF-136, RF-194)', () => {
     const rutaDiseno = routes.find(
-      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+      (r) => r.path === '' && Array.isArray(r.children) && r.canActivate?.includes(sesionGuard),
     );
     expect(rutaDiseno).toBeDefined();
     expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);
@@ -166,7 +169,7 @@ describe('Rutas de acceso (T051)', () => {
 
   it('declara la ruta movimientos/:codPublico/editar como hija protegida por sesionGuard (T204, T242, RF-180, RF-194)', () => {
     const rutaDiseno = routes.find(
-      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+      (r) => r.path === '' && Array.isArray(r.children) && r.canActivate?.includes(sesionGuard),
     );
     const rutaEdicion = rutaDiseno?.children?.find((r) => r.path === 'movimientos/:codPublico/editar');
     expect(rutaEdicion).toBeDefined();
@@ -175,7 +178,7 @@ describe('Rutas de acceso (T051)', () => {
 
   it('declara la ruta categorias con carga perezosa como hija protegida por sesionGuard (T166, T242, RF-035, RF-197)', () => {
     const rutaDiseno = routes.find(
-      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+      (r) => r.path === '' && Array.isArray(r.children) && r.canActivate?.includes(sesionGuard),
     );
     const rutaCategorias = rutaDiseno?.children?.find((r) => r.path === 'categorias');
     expect(rutaCategorias).toBeDefined();
@@ -248,7 +251,7 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
 
   it('cumple el árbol de rutas de plan.md §2.3 con todas las ventanas hijas', () => {
     const rutaDiseno = routes.find(
-      (r) => r.path === '' && Array.isArray(r.children) && Boolean(r.canActivate?.length),
+      (r) => r.path === '' && Array.isArray(r.children) && r.canActivate?.includes(sesionGuard),
     );
     expect(rutaDiseno).toBeDefined();
     expect(rutaDiseno?.canActivate?.length).toBeGreaterThan(0);

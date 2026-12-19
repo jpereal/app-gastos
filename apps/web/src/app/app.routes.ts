@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { sesionGuard } from './core/auth/sesion.guard';
+import { sinSesionGuard } from './core/auth/sin-sesion.guard';
 import { descarteGuard } from './core/ui/descarte.guard';
 
 /**
@@ -11,6 +12,7 @@ import { descarteGuard } from './core/ui/descarte.guard';
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [sinSesionGuard],
     loadComponent: () =>
       import('./features/landing/landing.component').then((m) => m.LandingComponent),
     children: [
@@ -30,10 +32,12 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [sinSesionGuard],
     loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
   },
   {
     path: 'registro',
+    canActivate: [sinSesionGuard],
     loadComponent: () =>
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
   },
