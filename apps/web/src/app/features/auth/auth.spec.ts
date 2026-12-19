@@ -49,6 +49,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
     router = TestBed.inject(Router);
     httpMock = TestBed.inject(HttpTestingController);
     authService = TestBed.inject(AuthService);
+    authService.limpiarSesion();
     catalogosService = TestBed.inject(CatalogosService);
     baseUrl = TestBed.inject(API_BASE_URL);
   });

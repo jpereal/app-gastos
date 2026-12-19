@@ -7,7 +7,7 @@ import type { Categoria, Moneda, Pais } from '@gastos/shared';
 
 import { App } from '../app.component';
 import { routes } from '../app.routes';
-import { API_BASE_URL } from './auth/auth.service';
+import { API_BASE_URL, AuthService } from './auth/auth.service';
 import { CatalogosService } from './catalogos.service';
 
 const PAISES_PRUEBA: Pais[] = [
@@ -39,6 +39,7 @@ describe('CatalogosService (T058)', () => {
     service = TestBed.inject(CatalogosService);
     httpMock = TestBed.inject(HttpTestingController);
     baseUrl = TestBed.inject(API_BASE_URL);
+    TestBed.inject(AuthService).limpiarSesion();
   });
 
   afterEach(() => {
