@@ -427,5 +427,36 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       expect(regEl.querySelector('#reg-nombre')?.getAttribute('enterkeyhint')).toBe('next');
       expect(regEl.querySelector('#reg-apellidos')?.getAttribute('enterkeyhint')).toBe('done');
     });
+
+    it('centra el mensaje de error en login y en los dos sitios de registro manteniendo role="alert" y aria-live="polite" (T375, DESIGN.md §9.6)', () => {
+      const loginFix = TestBed.createComponent(LoginComponent);
+      loginFix.componentInstance.errorServidor.set('El correo o la contraseña no son correctos.');
+      loginFix.detectChanges();
+      const loginEl = loginFix.nativeElement as HTMLElement;
+      const loginAlerta = loginEl.querySelector('[role="alert"]');
+      expect(loginAlerta?.getAttribute('aria-live')).toBe('polite');
+      const loginContenedor = loginAlerta?.closest('app-mensaje')?.parentElement;
+      expect(loginContenedor?.className).toContain('justify-center');
+      expect(loginContenedor?.className).toContain('text-center');
+
+      const regFix = TestBed.createComponent(RegistroComponent);
+      regFix.componentInstance.errorServidor.set('Ya existe una cuenta con ese correo.');
+      vi.spyOn(regFix.componentInstance.catalogosService, 'errorCarga').mockReturnValue(
+        'No se pudieron cargar los catálogos.',
+      );
+      regFix.detectChanges();
+      const regEl = regFix.nativeElement as HTMLElement;
+      const alertas = Array.from(regEl.querySelectorAll('[role="alert"]'));
+      expect(alertas).toHaveLength(2);
+      for (const alerta of alertas) {
+        expect(alerta.getAttribute('aria-live')).toBe('polite');
+        const contenedor = alerta.closest('app-mensaje')?.parentElement;
+        expect(contenedor?.className).toContain('text-center');
+        expect(
+          contenedor?.className.includes('justify-center') ||
+            contenedor?.className.includes('items-center'),
+        ).toBe(true);
+      }
+    });
   });
 });

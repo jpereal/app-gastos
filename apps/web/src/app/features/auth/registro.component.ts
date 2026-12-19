@@ -105,11 +105,11 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
           </div>
 
           @if (catalogosService.errorCarga()) {
-            <div class="mb-4 flex flex-col gap-1">
+            <div class="mb-4 flex flex-col items-center text-center gap-1">
               <app-mensaje tipo="error" [texto]="catalogosService.errorCarga()" />
               <button
                 type="button"
-                class="text-tinta font-semibold text-label-md underline self-start min-h-11 min-w-11 inline-flex items-center cursor-pointer"
+                class="text-tinta font-semibold text-label-md underline min-h-11 min-w-11 inline-flex items-center cursor-pointer"
                 (click)="reintentarCatalogos()"
               >
                 Reintentar carga de catálogos
@@ -281,7 +281,9 @@ export function validarPasswordRn001(control: AbstractControl): ValidationErrors
               </app-form-field>
             </div>
 
-            <app-mensaje tipo="error" [texto]="errorServidor()" />
+            <div class="flex justify-center text-center">
+              <app-mensaje tipo="error" [texto]="errorServidor()" />
+            </div>
 
             <div class="pt-2">
               <app-boton

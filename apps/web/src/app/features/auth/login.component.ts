@@ -151,7 +151,9 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
               </div>
             </app-form-field>
 
-            <app-mensaje tipo="error" [texto]="errorServidor()" />
+            <div class="flex justify-center text-center">
+              <app-mensaje tipo="error" [texto]="errorServidor()" />
+            </div>
 
             <div class="pt-2">
               <app-boton
