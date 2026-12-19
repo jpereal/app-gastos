@@ -349,7 +349,7 @@ Comprobación contra `specs/constitution.md` 1.4.0 tras completar T367–T377 (s
 
 | Principio | Cómo lo cumple la 7.1.0 (evidencias) |
 |---|---|
-| **I** · Aislamiento | `sinSesionGuard` consulta la sesión ya hidratada o `/auth/me` mediante `AuthService` (cookie `HttpOnly`, sin identificadores del cliente) y limpia la sesión en los cuatro caminos de salida (`sin-sesion.guard.spec.ts`, `9` pruebas, T371). Pasan `test/aislamiento.spec.ts` (`40`) y `test/sesion.spec.ts` (`9`) |
+| **I** · Aislamiento | `sinSesionGuard` consulta la sesión ya hidratada o `/auth/me` mediante `AuthService` (cookie `HttpOnly`, sin identificadores del cliente); los cuatro caminos de salida (`AuthService.cerrarSesion`, `PerfilService` e interceptor de renovación) limpian la sesión antes de navegar, y `sin-sesion.guard.spec.ts` (`9` pruebas, T371) lo comprueba. Pasan `test/aislamiento.spec.ts` (`40`) y `test/sesion.spec.ts` (`9`) |
 | **II** · Secretos | Sin cambios en variables ni ficheros de despliegue; `.playwright-cli/estado-revisor.json` queda ignorado por Git |
 | **III** · Importes | Sin cambios en cálculo ni formato de importes (`798` pruebas de API en verde) |
 | **IV** · Errores | Centrado visual del mensaje de error en `/login` y `/registro` (`T375`) sin alterar el contenido ni el anuncio `role="alert"` |
