@@ -23,6 +23,7 @@ import { filter, map } from 'rxjs';
 import type { TipoMovimiento } from '@gastos/shared';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { InstalacionService } from '../../../core/instalacion/instalacion.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { IconoComponent } from '../../../shared/iconos';
@@ -46,7 +47,8 @@ function esRutaVentana(url: string): boolean {
     rutaBase.startsWith('/perfil') ||
     rutaBase.startsWith('/categorias') ||
     rutaBase.startsWith('/recurrentes') ||
-    rutaBase === '/analisis/detalle'
+    rutaBase === '/analisis/detalle' ||
+    rutaBase === '/instalar-aplicacion'
   );
 }
 
@@ -79,7 +81,7 @@ function esRutaVentana(url: string): boolean {
           <div class="flex items-center justify-between py-1 lg:py-2">
             <h1 class="text-headline-sm font-semibold text-tinta">Hola, {{ nombre() }}</h1>
             <app-menu
-              [opciones]="opcionesMenuCuenta"
+              [opciones]="opcionesMenuCuenta()"
               alineacion="derecha"
             >
               <button
@@ -453,6 +455,7 @@ function esRutaVentana(url: string): boolean {
           [titulo]="tituloVentana()"
           [marcaTipo]="marcaTipoVentana()"
           [ancho]="anchoVentana()"
+          [altoNatural]="altoNaturalVentana()"
           [mostrarVolver]="mostrarVolverVentana()"
           [textoVolver]="textoVolverVentana()"
           [focoEnPrimerCampo]="focoEnPrimerCampoVentana()"
@@ -468,6 +471,7 @@ function esRutaVentana(url: string): boolean {
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly instalacionService = inject(InstalacionService);
   private readonly movimientosStore = inject(MovimientosStore);
   private readonly analisisStore = inject(AnalisisStore);
   private readonly router = inject(Router);
@@ -542,6 +546,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (url === '/analisis/detalle') {
       return 'Detalle por grupo';
     }
+    if (url === '/instalar-aplicacion') {
+      return 'Instalar Punto Claro';
+    }
     if (url === '/movimientos/nuevo') {
       const esIngreso = params.includes('tipo=ingreso');
       return esIngreso ? 'Nuevo ingreso' : 'Nuevo gasto';
@@ -574,9 +581,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return null;
   });
 
-  readonly anchoVentana = computed<'normal' | 'ancho'>(() => {
+  readonly anchoVentana = computed<'normal' | 'ancho' | 'estrecho'>(() => {
     const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    if (url === '/instalar-aplicacion') {
+      return 'estrecho';
+    }
     return url.startsWith('/categorias') || url.startsWith('/recurrentes') ? 'ancho' : 'normal';
+  });
+
+  readonly altoNaturalVentana = computed<boolean>(() => {
+    const url = (this.urlActual() || this.router.url || '').split('?')[0];
+    return url === '/instalar-aplicacion';
   });
 
   readonly mostrarVolverVentana = computed<boolean>(() => {
@@ -613,32 +628,46 @@ export class DashboardComponent implements OnInit, OnDestroy {
     () => this.menuCuenta()?.abierto() ?? false,
   );
 
-  readonly opcionesMenuCuenta: readonly OpcionMenu[] = [
-    {
-      id: 'perfil',
-      etiqueta: 'Mi perfil',
-      icono: 'perfil',
-      accion: () => this.irAPerfil(),
-    },
-    {
-      id: 'categorias',
-      etiqueta: 'Mis categorías',
-      icono: 'mis-categorias',
-      accion: () => this.irAMisCategorias(),
-    },
-    {
-      id: 'recurrentes',
-      etiqueta: 'Mis recurrentes',
-      icono: 'recurrente',
-      accion: () => this.irAMisRecurrentes(),
-    },
-    {
+  readonly opcionesMenuCuenta = computed<readonly OpcionMenu[]>(() => {
+    const opciones: OpcionMenu[] = [
+      {
+        id: 'perfil',
+        etiqueta: 'Mi perfil',
+        icono: 'perfil',
+        accion: () => this.irAPerfil(),
+      },
+      {
+        id: 'categorias',
+        etiqueta: 'Mis categorías',
+        icono: 'mis-categorias',
+        accion: () => this.irAMisCategorias(),
+      },
+      {
+        id: 'recurrentes',
+        etiqueta: 'Mis recurrentes',
+        icono: 'recurrente',
+        accion: () => this.irAMisRecurrentes(),
+      },
+    ];
+
+    if (this.instalacionService.modo() !== 'oculto') {
+      opciones.push({
+        id: 'instalar',
+        etiqueta: 'Instalar la aplicación',
+        icono: 'instalar-aplicacion',
+        accion: () => this.instalarAplicacion(),
+      });
+    }
+
+    opciones.push({
       id: 'cerrar-sesion',
       etiqueta: 'Cerrar sesión',
       icono: 'cerrar-sesion',
       accion: () => this.cerrarSesion(),
-    },
-  ];
+    });
+
+    return opciones;
+  });
 
   readonly menuAltaAbierto = signal<boolean>(false);
   readonly cabeceraListaVisible = signal<boolean>(true);
@@ -801,6 +830,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   irAMisRecurrentes(): void {
     this.cerrarMenuPerfil();
     void this.router.navigate(['/recurrentes']);
+  }
+
+  instalarAplicacion(): void {
+    this.cerrarMenuPerfil();
+    if (this.instalacionService.modo() === 'lanzar') {
+      void this.instalacionService.instalar();
+      return;
+    }
+    void this.router.navigate(['/instalar-aplicacion']);
   }
 
   cerrarSesion(): void {

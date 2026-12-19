@@ -117,6 +117,10 @@ describe('Rutas de acceso (T051)', () => {
     expect(router.url).toBe('/registro');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Crea tu cuenta');
 
+    await router.navigateByUrl('/instalar-aplicacion');
+    await fixture.whenStable();
+    expect(router.url).toBe('/login');
+
     await router.navigateByUrl('/');
     await fixture.whenStable();
     expect(router.url).toBe('/');
@@ -581,9 +585,36 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
 
     const dashboardEl = fixture.debugElement.query(By.directive(DashboardComponent));
     const dashboard = dashboardEl.componentInstance as DashboardComponent;
-    const ids = dashboard.opcionesMenuCuenta.map((o) => o.id);
+    const ids = dashboard.opcionesMenuCuenta().map((o) => o.id);
     expect(ids).toEqual(['perfil', 'categorias', 'recurrentes', 'cerrar-sesion']);
-    expect(dashboard.opcionesMenuCuenta[2].etiqueta).toBe('Mis recurrentes');
+    expect(dashboard.opcionesMenuCuenta()[2].etiqueta).toBe('Mis recurrentes');
+  });
+
+  it('con sesión iniciada, /instalar-aplicacion abre una sola ventana estrecha y de alto natural sin marca de «Gasto» y vuelve a /movimientos al cerrar (T374, RF-246)', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/instalar-aplicacion');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/instalar-aplicacion');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-dashboard')).not.toBeNull();
+    expect(el.querySelector('app-instalar-aplicacion')).not.toBeNull();
+
+    const dialogos = el.querySelectorAll('[role="dialog"]');
+    expect(dialogos).toHaveLength(1);
+    const dialogo = dialogos[0] as HTMLElement;
+    expect(dialogo.className).toContain('lg:max-w-120');
+    expect(dialogo.className).toContain('max-h-dvh');
+    expect(el.textContent).toContain('Instalar Punto Claro');
+    expect(el.querySelector('[data-testid="marca-tipo-ventana"]')).toBeNull();
+
+    const btnEntendido = el.querySelector('[data-testid="boton-entendido"] button') as HTMLButtonElement;
+    expect(btnEntendido).not.toBeNull();
+    btnEntendido.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
   });
 
   it('con sesión iniciada, /movimientos, /perfil y /analisis/detalle llegan donde deben (T345)', async () => {

@@ -127,6 +127,13 @@ export const routes: Routes = [
             './features/recurrentes/formulario/recurrente-formulario.component'
           ).then((m) => m.RecurrenteFormularioComponent),
       },
+      {
+        path: 'instalar-aplicacion',
+        loadComponent: () =>
+          import('./features/movimientos/dashboard/instalar-aplicacion.component').then(
+            (m) => m.InstalarAplicacionComponent,
+          ),
+      },
     ],
   },
   {

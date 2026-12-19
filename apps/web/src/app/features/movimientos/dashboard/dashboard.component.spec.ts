@@ -15,6 +15,8 @@ import type {
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogosService } from '../../../core/catalogos.service';
+import type { ModoInstalacion } from '../../../core/instalacion/detectar-instalacion';
+import { InstalacionService } from '../../../core/instalacion/instalacion.service';
 import { VistaService } from '../../../core/ui/vista.service';
 import { obtenerAnio, obtenerNombreMes } from '../../../shared/fechas';
 import { MovimientosStore } from '../movimientos.store';
@@ -46,6 +48,8 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
   const mockUsuarioActual = signal<UsuarioPerfil | null>(PERFIL_PRUEBA);
   const mockCerrarSesion = vi.fn().mockReturnValue(of(undefined));
   const mockEsEscritorio = signal<boolean>(false);
+  const mockModoInstalacion = signal<ModoInstalacion>('oculto');
+  const mockInstalar = vi.fn().mockResolvedValue(undefined);
 
   const mockIngresosMes = signal<string>('1200.00');
   const mockGastosMes = signal<string>('412.80');
@@ -97,6 +101,7 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
 
   beforeEach(async () => {
     mockEsEscritorio.set(false);
+    mockModoInstalacion.set('oculto');
     mockUsuarioActual.set(PERFIL_PRUEBA);
     mockIngresosMes.set('1200.00');
     mockGastosMes.set('412.80');
@@ -143,6 +148,13 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
           provide: VistaService,
           useValue: {
             esEscritorio: mockEsEscritorio,
+          },
+        },
+        {
+          provide: InstalacionService,
+          useValue: {
+            modo: mockModoInstalacion,
+            instalar: mockInstalar,
           },
         },
         {
@@ -1113,5 +1125,65 @@ describe('DashboardComponent (T070, T129, T139, RF-030 a RF-036, RF-039)', () =>
     expect(header?.classList.contains('pt-safe')).toBe(true);
     expect(header?.classList.contains('pt-2')).toBe(false);
     expect(header?.querySelector(':scope > .pt-2')).not.toBeNull();
+  });
+
+  describe('T374 · Instalar desde el menú de la cuenta (RF-246, RF-236, D-72, DESIGN.md §8.1)', () => {
+    it('cuando el modo es oculto, el menú queda como antes sin la opción «Instalar la aplicación»', () => {
+      mockModoInstalacion.set('oculto');
+      fixture.detectChanges();
+
+      const ids = component.opcionesMenuCuenta().map((o) => o.id);
+      expect(ids).toEqual(['perfil', 'categorias', 'recurrentes', 'cerrar-sesion']);
+    });
+
+    it.each([
+      'lanzar',
+      'pasos-apple',
+      'pasos-apple-otro',
+      'pasos-android',
+      'pasos-samsung',
+      'pasos-android-otro',
+    ] as const)(
+      'cuando el modo es %s, «Instalar la aplicación» aparece entre «Mis recurrentes» y «Cerrar sesión»',
+      (modo) => {
+        mockModoInstalacion.set(modo);
+        fixture.detectChanges();
+
+        const opciones = component.opcionesMenuCuenta();
+        expect(opciones.map((o) => o.id)).toEqual([
+          'perfil',
+          'categorias',
+          'recurrentes',
+          'instalar',
+          'cerrar-sesion',
+        ]);
+        expect(opciones[3].etiqueta).toBe('Instalar la aplicación');
+        expect(opciones[3].icono).toBe('instalar-aplicacion');
+      },
+    );
+
+    it('con modo lanzar, pulsar «Instalar la aplicación» llama a instalar() sin navegar', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      mockModoInstalacion.set('lanzar');
+      fixture.detectChanges();
+
+      const opcion = component.opcionesMenuCuenta().find((o) => o.id === 'instalar');
+      opcion?.accion?.();
+
+      expect(mockInstalar).toHaveBeenCalledTimes(1);
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('sin instalación disponible, pulsar «Instalar la aplicación» navega a /instalar-aplicacion', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      mockModoInstalacion.set('pasos-apple');
+      fixture.detectChanges();
+
+      const opcion = component.opcionesMenuCuenta().find((o) => o.id === 'instalar');
+      opcion?.accion?.();
+
+      expect(mockInstalar).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/instalar-aplicacion']);
+    });
   });
 });
