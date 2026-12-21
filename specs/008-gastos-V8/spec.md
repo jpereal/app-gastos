@@ -3,8 +3,8 @@
 **Feature:** `008-gastos-v8`
 **Versión:** 8.0.0
 **Fecha:** 2026-12-21
-**Estado:** borrador con las cuestiones abiertas resueltas por la responsable
-el 2026-12-21 (CA-V8-14 a CA-V8-17), pendiente de su aprobación
+**Estado:** aprobada por la responsable del proyecto el 2026-12-21, con las
+cuestiones CA-V8-14 a CA-V8-17 resueltas
 **Base:** `specs/007-gastos-V7/spec.md` v7.1.0, que se apoya en
 `specs/006-gastos-V6/spec.md` v6.0.1, este en `specs/005-gastos-V5/spec.md`
 v5.4.0, este en `specs/004-gastos-V4/spec.md` v4.1.2, este en

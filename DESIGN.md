@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.5.0
+version: 3.6.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,23 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
+> (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
+> DP-173):
+> - Foco de los campos en una sola línea: solo el borde de 2 px, sin el
+>   contorno, también en los compuestos y los desplegables (§8.12, §8.13, §10.2).
+> - Aviso de las pantallas de acceso (§8.31) y enlace «¿Has olvidado tu
+>   contraseña?» en el inicio de sesión (§9.6).
+> - Pantallas de verificación y recuperación (§9.8), con el pie de página
+>   (§8.28), y los dos correos de la aplicación (§9.9).
+> - Tecla de acción de los formularios nuevos (§8.12), textos (§11.6) e iconos
+>   (§12.2).
+>
+> Los requisitos citados con número de la V8 (RF-248 en adelante, o los que la
+> V8 modifica) son los de `specs/008-gastos-V8/spec.md`. Material de
+> referencia, no vinculante: `specs/008-gastos-V8/maquetas/verificacion-y-recuperacion.html`,
+> aprobada por la responsable el 2026-12-21.
 >
 > **Versión 3.5.0** (2026-12-18, `spec.md` 7.1.0 de la V7, incidencias vistas en
 > producción):
@@ -972,12 +989,16 @@ flecha de tipo de 14 px cuando corresponde.
   Etiqueta encima en `label-sm` y `texto-2`, asociada al campo. Con menos de
   16 px, iOS amplía la página al enfocar el campo (RF-244). Vale también para la
   descripción del movimiento y el buscador.
-- **Foco:** borde de 2 px en `tinta` (§10.2).
-- **Campos compuestos (AJ-09):** cuando la caja de texto va dentro de un
-  contenedor que hace de campo (el importe, la descripción del movimiento y el
-  buscador), el foco se ve en el contenedor, igual que en un campo de texto:
-  borde de 2 px en `tinta` y contorno de 2 px separado 2 px. La caja interior
-  no dibuja contorno propio. En el importe, el contorno rodea el bloque
+- **Foco: una sola línea** (V8, DP-162): el borde pasa a 2 px en `tinta` y
+  **no se añade el contorno** de `:focus-visible`, ni al tocar ni con teclado.
+  Es lo que ya se ve al tocar un desplegable (§8.13). Con error, el borde de 2 px
+  va en `destructivo`. Antes de la V8 se veía una doble línea: el borde y, separado
+  2 px, el contorno general (§10.2).
+- **Campos compuestos (AJ-09, revisado en la V8):** cuando la caja de texto va
+  dentro de un contenedor que hace de campo (el importe, la descripción del
+  movimiento y el buscador), el foco se ve en el contenedor igual que en un
+  campo de texto: **solo** su borde de 2 px en `tinta`, sin contorno. La caja
+  interior no dibuja nada. En el importe, el borde rodea el bloque
   `melocoton-suave` entero.
 - **Error:** borde en `destructivo` y mensaje bajo el campo en `body-sm` y
   `destructivo`, enlazado con `aria-describedby`. Al enviar con errores, el foco
@@ -1010,6 +1031,8 @@ flecha de tipo de 14 px cuando corresponde.
   | Nueva categoría | Todos menos el último | Pasa al siguiente | `next` |
   | | El último | Cierra el teclado: se puede seguir añadiendo | `done` |
   | Eliminar mi cuenta | Contraseña | **Cierra el teclado, nunca envía** | `done` |
+  | Pedir la recuperación (V8) | Correo | Envía | `go` |
+  | Contraseña nueva (V8) | Contraseña nueva | Envía | `go` |
   | Buscador | Búsqueda | Cierra el teclado | `search` |
 
 - **Atributos:** `autocomplete` y `name` en todos los campos; `type="email"` y
@@ -1022,7 +1045,9 @@ Sustituyen a los nativos (RF-199, DP-91). Se construyen sobre
 
 - **Campo cerrado:** como el campo de texto (§8.12), también en el tamaño de la
   letra de cada vista, con un chevron de 18 px en
-  `texto-2` a la derecha. El marcador va en `texto-2`.
+  `texto-2` a la derecha. El marcador va en `texto-2`. El foco, también con
+  teclado, es el del campo de texto: solo el borde de 2 px en `tinta`, sin
+  contorno (V8, DP-162).
 - **Panel de opciones:** con el estilo de menú desplegable (§8.15), del ancho del
   campo, alto máximo 280 px con desplazamiento. Opción en `body-md`, alto
   mínimo 44 px; la activa con fondo `melocoton-suave`; la elegida con una marca
@@ -1371,8 +1396,9 @@ también tocando el velo: no hay datos que perder.
 
 ### 8.28 Pie de página
 
-Pie de las pantallas públicas: la portada, el inicio de sesión y el alta de
-cuenta (RF-237, DP-142). **Nunca** en las pantallas con la sesión iniciada.
+Pie de las pantallas públicas: la portada, el inicio de sesión, el alta de
+cuenta y, desde la V8, las de verificación y recuperación (§9.8) (RF-237,
+DP-142). **Nunca** en las pantallas con la sesión iniciada.
 
 - **Integrado en la página:** sin divisor, sin fondo propio y sin borde. Va al
   final de la página, empujado hacia abajo cuando el contenido no la llena, y
@@ -1442,6 +1468,38 @@ evita bajando la cabecera:
 - Con la pantalla sin desplazar, el logotipo, «Punto Claro» y la flecha de volver
   se ven nítidos. Al desplazar, pasan bajo el difuminado de iOS, que se acepta.
 - Sin franjas ni otros elementos fijos arriba.
+
+### 8.31 Aviso de las pantallas de acceso
+
+Mensaje dentro del formulario del inicio de sesión (V8, RF-249, RF-251,
+RF-255). No es un error ni una notificación flotante: explica un estado y, si
+hace falta, ofrece la acción.
+
+- **Caja** de fondo `melocoton-suave`, radio `rounded-lg`, relleno 14 px, sin
+  borde, a todo el ancho del formulario.
+- **Icono** de 20 px en `tinta`, dentro de una celda de 38 × 38 px con fondo
+  `melocoton` y radio 11 px, a la izquierda, alineada arriba, a 12 px del texto.
+  El icono es decorativo.
+- **Título** en `body-md` peso 600 y `tinta`; debajo, el **texto** en `body-sm`
+  y `texto-2`.
+- **Acción** (si la hay): botón secundario (§8.8) de 40 px de alto y `body-sm`
+  peso 600, ajustado a su texto, a 10 px del texto. Mientras se envía, muestra
+  «Enviando…» y se bloquea.
+- Se anuncia con `role="status"` (`aria-live="polite"`). Al aparecer, el foco no
+  se mueve.
+- **Dónde va:** el de cuenta sin verificar, encima del botón «Entrar», en el
+  sitio del mensaje de error (§9.6); el de contraseña cambiada, encima del
+  primer campo.
+- **Variantes:**
+
+  | Caso | Icono | Acción |
+  |---|---|---|
+  | Cuenta sin verificar, con la contraseña correcta (RF-251) | Correo | «Reenviar el enlace» |
+  | Enlace reenviado (RF-249) | Correo | — |
+  | Límite de reenvíos superado (RN-035) | Correo | «Reenviar el enlace», deshabilitado (§3.2) |
+  | Contraseña cambiada, tras la recuperación (RF-255) | Hecho | — |
+
+  Textos en §11.6.
 
 ## 9. Pantallas
 
@@ -1627,6 +1685,14 @@ Mismos textos y campos que ahora (DP-90).
   notificaciones flotantes no cambian.
 - **Pie de página** (§8.28) al final de la página, en las dos vistas, fuera de
   la caja de escritorio.
+- **Enlace «¿Has olvidado tu contraseña?»** (V8, RF-252), solo en el inicio de
+  sesión: botón de texto en `label-md` y `tinta`, alineado a la derecha, justo
+  debajo del campo de la contraseña, con un área de 44 px de alto. Lleva a la
+  petición de recuperación (§9.8), con el correo ya escrito si lo había.
+- **Avisos** (V8): cuenta sin verificar y contraseña cambiada, con el componente
+  de §8.31. Cuando se ve el de cuenta sin verificar, no se ve el mensaje de error.
+- **Alta de cuenta (V8, RF-016):** al terminar no se entra en la aplicación: se
+  pasa a «Revisa tu correo» (§9.8).
 
 ### 9.7 Mis recurrentes
 
@@ -1634,6 +1700,81 @@ Ventana de §8.9 con el contenido de §8.24, que se abre desde el menú del
 avatar (§8.1). Conducta según RF-209 a RF-217. Como «Mis categorías», tiene su
 propia dirección, y el alta y la edición también; las direcciones exactas las
 fija `plan.md`.
+
+### 9.8 Verificación y recuperación
+
+Pantallas públicas de la V8 (RF-016, RF-248 a RF-256). Usan el **marco del
+inicio de sesión** (§9.6): la misma cabecera, con Volver en móvil; en móvil, sin
+caja y empezando 64 px por debajo de la cabecera; en escritorio, la caja
+`tarjeta` de 420 px sobre `fondo-escritorio`; y el pie de página (§8.28). Las
+direcciones las fija `plan.md`. Con la sesión activa, siguen RF-242 y RF-262.
+
+**Pantallas de formulario.** Título en `display-md`, subtítulo en `body-md` y
+`texto-2`, campos de §8.12 en su tamaño de autenticación (48 px) y botón
+primario de ancho completo, como en §9.6:
+
+- **Pedir la recuperación** (RF-252): un campo de correo y el botón «Enviar el
+  enlace». Debajo, centrado, el enlace al inicio de sesión, con la forma de «¿No
+  tienes cuenta? Crear una». Al enviarla se pasa a la pantalla de petición
+  enviada, sea cual sea el correo.
+- **Contraseña nueva** (RF-254): un campo de contraseña con el botón de mostrar,
+  como en el inicio de sesión, y la ayuda de la contraseña del alta (RN-001)
+  debajo, en `body-sm` y `texto-2`. Errores de validación como en el alta.
+  Botón «Guardar la contraseña». Al guardarla, se va al inicio de sesión con el
+  aviso de contraseña cambiada (§8.31).
+
+**Pantallas de estado** (revisa tu correo, petición enviada y enlace que ya no
+vale):
+
+- Una columna alineada a la izquierda: **icono** de 28 px en `tinta` dentro de
+  una celda de 56 × 56 px con fondo `melocoton` y radio 16 px; a 20 px, el
+  **título** en `display-md`; debajo, uno o dos **párrafos** en `body-md` y
+  `texto-2`, separados 12 px, con el correo de la persona, si aparece, en `tinta`
+  y peso 600; y a 28 px, los **botones**, apilados, a todo el ancho y a 12 px
+  entre ellos.
+- En escritorio, la misma columna dentro de la caja de 420 px.
+- **Revisa tu correo** (RF-016): icono de correo y botón secundario «Ir a
+  iniciar sesión». No ofrece reenviar: para eso hay que acertar la contraseña
+  (RF-249).
+- **Petición enviada** (RF-252): icono de correo, botón primario «Ir a iniciar
+  sesión» y botón de texto «Pedir otro enlace», que vuelve a la petición. No
+  repite el correo escrito.
+- **Enlace que ya no vale** (RF-256), con dos variantes: la de verificación, con
+  el botón primario «Ir a iniciar sesión»; y la de recuperación, con el botón
+  primario «Pedir otro enlace» y el de texto «Ir a iniciar sesión». Icono de
+  aviso.
+- Al abrir un enlace de verificación válido no hay pantalla propia: se entra en
+  la pantalla principal con la notificación de §8.20 (RF-248).
+- Mientras se comprueba un enlace, la pantalla muestra «Comprobando el
+  enlace…» en `body-md` y `texto-2`, en el sitio del título.
+
+### 9.9 Correos
+
+Los dos correos de la aplicación, de verificación y de recuperación (RF-257,
+DP-171). Siguen la marca, pero no la interfaz: un correo no carga la fuente ni
+las variables de la aplicación.
+
+- **Remitente:** «Punto Claro» `<no-responder@puntoclaro.es>`. Asuntos en §11.6.
+- **HTML sin imágenes,** con los estilos dentro de cada elemento. Fondo de la
+  página `#EEF2F2` (`fondo-escritorio`) y una caja blanca de 560 px de ancho
+  como máximo, radio 16 px y relleno 28 px. Pila tipográfica
+  `"Plus Jakarta Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif`:
+  la fuente de la marca solo se ve si la persona la tiene instalada.
+- **Cabecera:** «Punto Claro» como texto en 19 px, peso 700 y `#0E3F4A`
+  (`tinta`). Sin logotipo.
+- **Texto** en 15 px, altura de línea 22 px y `#4D5E63` (`texto-2`); el saludo,
+  en `tinta`. Saludo con el nombre de la persona.
+- **Botón:** enlace con forma de botón primario (§8.8): fondo `tinta`, texto
+  `#FCFDFD`, 48 px de alto, radio de píldora, 14 px y peso 600.
+- **Enlace escrito** debajo del botón, en 13 px, `tinta` y subrayado, partido
+  donde haga falta para no desbordar.
+- Tras una línea de 1 px `#E4EAEB` (`divisor`), las notas en 13 px: qué hacer si
+  no lo ha pedido y que la dirección no recibe respuestas.
+- **Texto plano:** el mismo contenido y en el mismo orden, sin el botón: el
+  enlace escrito en su propia línea.
+- Si el plan gratuito de Brevo añade su pie, va debajo de la caja y se acepta
+  (DP-171).
+- Textos en §11.6.
 
 ---
 
@@ -1660,11 +1801,18 @@ herramienta se pasa al cerrar cada fase de frontend, sobre la aplicación real.
 ### 10.2 Foco
 
 - **Siempre visible al navegar con teclado:** contorno de 2 px en `tinta` con
-  2 px de separación, con `:focus-visible` (no al tocar o hacer clic).
+  2 px de separación, con `:focus-visible` (no al tocar o hacer clic). Vale
+  para botones, chips, enlaces, pestañas, interruptores y el resto de
+  controles **que no son campos**.
+- **Los campos son la excepción** (V8, DP-162): los de texto, los compuestos y
+  el campo cerrado de los desplegables y del calendario muestran el foco con su
+  borde de 2 px en `tinta` (§8.12, §8.13), **sin el contorno**, ni al tocar ni con
+  teclado. Ese borde es el sustituto del contorno: contrasta 11,3:1 con
+  `tarjeta`.
 - Nunca se quita el contorno sin un sustituto.
 - En los controles compuestos (chips en grupo, pestañas) se usa
   `:focus-within` cuando corresponde. En los campos compuestos (§8.12, AJ-09)
-  el contorno va en el contenedor, nunca en la caja de texto interior.
+  el borde de foco va en el contenedor, nunca en la caja de texto interior.
 - Las cabeceras y pies fijos no tapan el elemento con foco.
 
 ### 10.3 Movimiento
@@ -1981,6 +2129,89 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 | Dirección de LinkedIn | `https://www.linkedin.com/in/jes%C3%BAs-p%C3%A9rez-algaba-006592143/` |
 | Dirección de GitHub | `https://github.com/jpereal` |
 
+### 11.6 Nuevos en la V8
+
+*Inicio de sesión (§9.6, §8.31):*
+
+| Sitio | Texto |
+|---|---|
+| Enlace bajo la contraseña | ¿Has olvidado tu contraseña? |
+| Aviso de cuenta sin verificar: título | Falta verificar tu correo |
+| Aviso de cuenta sin verificar: texto | Abre el enlace que te enviamos a {correo} para entrar. |
+| Aviso de cuenta sin verificar: botón | Reenviar el enlace |
+| Botón mientras se envía | Enviando… |
+| Aviso de enlace reenviado: título | Te hemos enviado otro enlace |
+| Aviso de enlace reenviado: texto | Revisa {correo}. Vale durante 24 horas. |
+| Aviso de límite superado: texto, en lugar del anterior | Espera un minuto antes de pedir otro enlace. |
+| Aviso de contraseña cambiada: título | Contraseña cambiada |
+| Aviso de contraseña cambiada: texto | Ya puedes entrar con la nueva. |
+
+*Verificación (§9.8):*
+
+| Sitio | Texto |
+|---|---|
+| Revisa tu correo: título | Revisa tu correo |
+| Revisa tu correo: párrafo 1 | Te hemos enviado un enlace a {correo}. Ábrelo en las próximas 24 horas para entrar en Punto Claro. |
+| Revisa tu correo: párrafo 2 | ¿No te llega? Mira en el correo no deseado. También puedes entrar con tu correo y tu contraseña y pedir otro enlace. |
+| Revisa tu correo: botón | Ir a iniciar sesión |
+| Notificación al entrar con el enlace (§8.20) | Correo verificado. Ya estás dentro. |
+| Enlace de verificación que ya no vale: título | Este enlace ya no vale |
+| Enlace de verificación que ya no vale: párrafo 1 | Los enlaces de verificación caducan a las 24 horas y solo se pueden usar una vez. |
+| Enlace de verificación que ya no vale: párrafo 2 | Entra con tu correo y tu contraseña: si tu cuenta sigue sin verificar, podrás pedir otro. |
+| Enlace de verificación que ya no vale: botón | Ir a iniciar sesión |
+| Mientras se comprueba un enlace | Comprobando el enlace… |
+
+*Recuperación (§9.8):*
+
+| Sitio | Texto |
+|---|---|
+| Petición: título | Recupera tu contraseña |
+| Petición: subtítulo | Escribe tu correo y te enviaremos un enlace para poner una nueva. |
+| Petición: etiqueta del campo | Correo electrónico |
+| Petición: botón | Enviar el enlace |
+| Petición: enlace de abajo | ¿Te has acordado? Iniciar sesión |
+| Petición enviada: título | Revisa tu correo |
+| Petición enviada: párrafo 1 | Si ese correo tiene una cuenta en Punto Claro, te llegará un enlace en unos minutos. Vale durante 1 hora. |
+| Petición enviada: párrafo 2 | ¿No te llega? Mira en el correo no deseado o vuelve a pedirlo. |
+| Petición enviada: botones | Ir a iniciar sesión · Pedir otro enlace |
+| Contraseña nueva: título | Pon una contraseña nueva |
+| Contraseña nueva: subtítulo | Al guardarla, se cerrará tu sesión en todos tus dispositivos. |
+| Contraseña nueva: etiqueta | Contraseña nueva |
+| Contraseña nueva: ayuda | Mínimo 8 caracteres, con una letra, un número y un carácter especial |
+| Contraseña nueva: botón | Guardar la contraseña |
+| Botón mientras se guarda | Guardando… |
+| Enlace de recuperación que ya no vale: título | Este enlace ya no vale |
+| Enlace de recuperación que ya no vale: párrafo | Los enlaces para poner una contraseña nueva caducan a la hora y solo se pueden usar una vez. |
+| Enlace de recuperación que ya no vale: botones | Pedir otro enlace · Ir a iniciar sesión |
+
+*Correo de verificación (§9.9):*
+
+| Sitio | Texto |
+|---|---|
+| Asunto | Confirma tu correo para entrar en Punto Claro |
+| Saludo | Hola, {nombre}: |
+| Párrafo | Para terminar de crear tu cuenta, confirma que este correo es tuyo. |
+| Botón | Confirmar mi correo |
+| Antes del enlace escrito | Si el botón no funciona, copia este enlace en tu navegador: |
+| Plazo | El enlace vale durante 24 horas y solo se puede usar una vez. |
+| Nota 1 | Si no has creado una cuenta en Punto Claro, ignora este correo: sin confirmar, la cuenta se borra sola en 7 días. |
+| Nota 2 | Este correo se envía desde una dirección que no recibe respuestas. |
+| Texto plano, en lugar de las dos líneas del botón | Abre este enlace en tu navegador: |
+
+*Correo de recuperación (§9.9):*
+
+| Sitio | Texto |
+|---|---|
+| Asunto | Pon una contraseña nueva en Punto Claro |
+| Saludo | Hola, {nombre}: |
+| Párrafo | Has pedido poner una contraseña nueva en tu cuenta. |
+| Botón | Poner una contraseña nueva |
+| Antes del enlace escrito | Si el botón no funciona, copia este enlace en tu navegador: |
+| Plazo | El enlace vale durante 1 hora y solo se puede usar una vez. Al guardar la contraseña nueva, se cerrará tu sesión en todos tus dispositivos. |
+| Nota 1 | Si no lo has pedido tú, ignora este correo: tu contraseña no cambia. |
+| Nota 2 | Este correo se envía desde una dirección que no recibe respuestas. |
+| Texto plano, en lugar de las dos líneas del botón | Abre este enlace en tu navegador: |
+
 ---
 
 ## 12. Iconografía
@@ -2077,6 +2308,9 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Añadir a pantalla de inicio, en los pasos de instalación de Apple (V7) | `plus-square` |
 | LinkedIn, en el pie (V7) | `linkedin-logo` |
 | GitHub, en el pie (V7) | `github-logo` |
+| Correo: aviso de cuenta sin verificar, revisa tu correo y petición enviada (V8) | `envelope-simple` |
+| Hecho: aviso de contraseña cambiada (V8) | `check-circle` |
+| Aviso: enlace que ya no vale (V8) | `warning-circle` |
 
 ---
 
