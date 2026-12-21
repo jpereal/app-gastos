@@ -61,7 +61,7 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
 
     prisma = app.get(PrismaService);
 
-    // Registro de usuario de prueba
+    // Registro de usuario de prueba (RF-016)
     const resReg = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -75,13 +75,23 @@ describe('T147 · Prueba de paginación por cursor (RF-067, CE-010, D-20, plan.m
       }),
     });
     expect(resReg.status).toBe(201);
-    cookiesAuth = extraerCookies(resReg);
 
     const usuarioDb = await prisma.usuario.findFirst({
       where: { email: emailTest.toLowerCase() },
     });
     expect(usuarioDb).not.toBeNull();
     idUser = usuarioDb!.idUser;
+    await prisma.usuario.update({
+      where: { idUser },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailTest, password: passwordTest }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookiesAuth = extraerCookies(resLogin);
   });
 
   afterAll(async () => {

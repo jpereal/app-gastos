@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
-import type { UsuarioPerfil } from '@gastos/shared';
+import type { AltaPendiente, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
@@ -24,7 +24,11 @@ import {
   NOMBRE_COOKIE_REFRESH,
   type DuracionesCookies,
 } from './cookies';
-import { ThrottleGuard, ThrottleInterceptor } from './throttle';
+import {
+  ThrottleEnviosGuard,
+  ThrottleGuard,
+  ThrottleInterceptor,
+} from './throttle';
 import { SesionGuard } from './sesion.guard';
 import { Sujeto } from './sujeto.decorator';
 import { ErrorAplicacionException } from '../common/error.filter';
@@ -50,14 +54,10 @@ export class AuthController {
   }
 
   @Post('register')
+  @UseGuards(ThrottleEnviosGuard)
   @HttpCode(HttpStatus.CREATED)
-  async registrar(
-    @Body() dto: RegistroDto,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<UsuarioPerfil> {
-    const resultado = await this.authService.registrar(dto);
-    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
-    return resultado.perfil;
+  async registrar(@Body() dto: RegistroDto): Promise<AltaPendiente> {
+    return this.authService.registrar(dto);
   }
 
   @Post('login')

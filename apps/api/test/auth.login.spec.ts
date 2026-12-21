@@ -10,6 +10,8 @@ import { AuthRepository } from '../src/auth/auth.repository';
 import { HashService } from '../src/auth/hash.service';
 import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
+import type { EnlacesService } from '../src/auth/enlaces.service';
+import type { CorreoService } from '../src/correo/correo.service';
 import type { RefreshRepository } from '../src/auth/refresh.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
@@ -68,6 +70,8 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
       hashService,
       tokenService,
       refreshService,
+      {} as unknown as EnlacesService,
+      {} as unknown as CorreoService,
     );
     authController = new AuthController(authService, configMock);
   });

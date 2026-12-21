@@ -74,9 +74,19 @@ describe('T318 · Exportación del desglose (RF-229, RF-230, RF-232, CE-017)', (
       body: JSON.stringify(credenciales),
     });
     expect(resReg.status).toBe(201);
-    cookies = extraerCookies(resReg);
     const usuario = await prisma.usuario.findFirst({ where: { email: credenciales.email } });
     idUser = usuario!.idUser;
+    await prisma.usuario.update({
+      where: { idUser },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credenciales.email, password: credenciales.password }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookies = extraerCookies(resLogin);
 
     // 1) Hogar (10000): 10.00 en N1 directo + 20.00 en N2 (10100) directo + 30.00 en N3 (10101)
     //    -> 3 puntos con movimientos clasificados directamente

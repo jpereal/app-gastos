@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HttpStatus, BadRequestException } from '@nestjs/common';
-import type { Response } from 'express';
+import { HttpStatus, BadRequestException, Logger } from '@nestjs/common';
 import { Prisma, type Usuario } from '@prisma/client';
 
 import { AuthService } from '../src/auth/auth.service';
@@ -8,6 +7,8 @@ import { AuthRepository } from '../src/auth/auth.repository';
 import { HashService } from '../src/auth/hash.service';
 import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
+import type { EnlacesService } from '../src/auth/enlaces.service';
+import type { CorreoService } from '../src/correo/correo.service';
 import { AuthController } from '../src/auth/auth.controller';
 import { RegistroDto } from '../src/auth/dto/registro.dto';
 import { ErrorAplicacionException } from '../src/common/error.filter';
@@ -23,6 +24,8 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
   let refreshService: RefreshService;
   let authService: AuthService;
   let authController: AuthController;
+  let enlacesServiceMock: { crear: ReturnType<typeof vi.fn> };
+  let correoServiceMock: { enviar: ReturnType<typeof vi.fn> };
 
   const configMock: ConfiguracionEntorno = {
     DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
@@ -61,25 +64,33 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     tokenService = new TokenService(configMock);
     refreshService = new RefreshService({} as PrismaService, {} as RefreshRepository, configMock);
 
+    enlacesServiceMock = {
+      crear: vi.fn().mockResolvedValue({
+        secreto: 'secreto-simulado',
+        url: 'http://localhost:4200/verificar#secreto-simulado',
+      }),
+    };
+    correoServiceMock = {
+      enviar: vi.fn().mockResolvedValue(undefined),
+    };
+
     authService = new AuthService(
       authRepository,
       hashService,
       tokenService,
       refreshService,
+      enlacesServiceMock as unknown as EnlacesService,
+      correoServiceMock as unknown as CorreoService,
     );
     authController = new AuthController(authService, configMock);
   });
 
-  it('alta exitosa devuelve 201 con perfil y cookies configuradas', async () => {
+  it('alta exitosa devuelve 201 con AltaPendiente, sin emitir tokens ni cookies, y envía verificación en diferido (RF-016, D-78)', async () => {
     vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
     vi.spyOn(authRepository, 'crear').mockResolvedValue(usuarioDbMock);
     vi.spyOn(hashService, 'hashearPassword').mockResolvedValue('hash-resultado');
-    vi.spyOn(tokenService, 'firmarAccessToken').mockReturnValue('mock-access-token');
-    vi.spyOn(refreshService, 'emitirTokenInicial').mockResolvedValue({
-      token: 'mock-refresh-token',
-      idFamilia: 'fam-uuid',
-      expiraEn: new Date(Date.now() + 7 * 86400000),
-    });
+    const firmarSpy = vi.spyOn(tokenService, 'firmarAccessToken');
+    const refreshSpy = vi.spyOn(refreshService, 'emitirTokenInicial');
 
     const dto: RegistroDto = {
       email: 'test@ejemplo.com',
@@ -90,36 +101,54 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       codMoneda: 'EUR',
     };
 
-    const cookieMock = vi.fn();
-    const resMock = {
-      cookie: cookieMock,
-    } as unknown as Response;
+    const resultado = await authController.registrar(dto);
 
-    const perfil = await authController.registrar(dto, resMock);
-
-    expect(perfil).toEqual({
+    expect(resultado).toEqual({
       email: 'test@ejemplo.com',
+    });
+    expect('idUser' in resultado).toBe(false);
+    expect('passHash' in resultado).toBe(false);
+    expect(firmarSpy).not.toHaveBeenCalled();
+    expect(refreshSpy).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => {
+      expect(enlacesServiceMock.crear).toHaveBeenCalledWith(usuarioDbMock.idUser, 'verificacion');
+      expect(correoServiceMock.enviar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tipo: 'verificacion',
+          paraCorreo: 'test@ejemplo.com',
+          paraNombre: 'Ana',
+          url: 'http://localhost:4200/verificar#secreto-simulado',
+        }),
+      );
+    });
+  });
+
+  it('un fallo en el envío diferido se registra sin enlace ni correo y no impide el alta (RF-016, D-73, D-78)', async () => {
+    vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(null);
+    vi.spyOn(authRepository, 'crear').mockResolvedValue(usuarioDbMock);
+    vi.spyOn(hashService, 'hashearPassword').mockResolvedValue('hash-resultado');
+    correoServiceMock.enviar.mockRejectedValue(new Error('Fallo de red simulado'));
+    const loggerSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    const dto: RegistroDto = {
+      email: 'test@ejemplo.com',
+      password: 'Password123!',
       nombre: 'Ana',
-      apellidos: 'García',
       codPais: 'ES',
       codMoneda: 'EUR',
-      fechaRegistro: '2026-10-10T12:00:00.000Z',
-    });
-    // Principio I: no expone idUser ni passHash en el perfil devuelto
-    expect('idUser' in perfil).toBe(false);
-    expect('passHash' in perfil).toBe(false);
+    };
 
-    // Comprueba que se llamaron las cookies access_token y refresh_token
-    expect(cookieMock).toHaveBeenCalledWith(
-      'access_token',
-      'mock-access-token',
-      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
-    );
-    expect(cookieMock).toHaveBeenCalledWith(
-      'refresh_token',
-      'mock-refresh-token',
-      expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'lax' }),
-    );
+    const resultado = await authController.registrar(dto);
+    expect(resultado).toEqual({ email: 'test@ejemplo.com' });
+
+    await vi.waitFor(() => {
+      expect(loggerSpy).toHaveBeenCalled();
+    });
+    const mensajeLog = String(loggerSpy.mock.calls[0]?.[0] ?? '');
+    expect(mensajeLog).not.toContain('secreto-simulado');
+    expect(mensajeLog).not.toContain('test@ejemplo.com');
+    loggerSpy.mockRestore();
   });
 
   it('correo repetido devuelve 409 con codigo EMAIL_YA_REGISTRADO (RF-012, RF-015)', async () => {

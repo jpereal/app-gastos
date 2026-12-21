@@ -74,9 +74,19 @@ describe('T317 · Exportación de la lista de movimientos (RF-226 a RF-228, RF-2
       body: JSON.stringify(credenciales),
     });
     expect(resReg.status).toBe(201);
-    cookies = extraerCookies(resReg);
     const usuario = await prisma.usuario.findFirst({ where: { email: credenciales.email } });
     idUser = usuario!.idUser;
+    await prisma.usuario.update({
+      where: { idUser },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credenciales.email, password: credenciales.password }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookies = extraerCookies(resLogin);
 
     // Movimientos en los 3 niveles de categoría y de ambos tipos, más una descripción con '='
     const movimientosPrueba = [

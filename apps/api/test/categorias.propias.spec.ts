@@ -78,19 +78,29 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
 
     prisma = app.get(PrismaService);
 
-    // Registro de usuario A
+    // Registro de usuario A (RF-016)
     const resRegA = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credencialesA),
     });
     expect(resRegA.status).toBe(201);
-    cookiesA = extraerCookies(resRegA);
 
     const userA = await prisma.usuario.findFirst({
       where: { email: credencialesA.email },
     });
     idUserA = userA!.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserA },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginA = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesA.email, password: credencialesA.password }),
+    });
+    expect(resLoginA.status).toBe(200);
+    cookiesA = extraerCookies(resLoginA);
 
     // Registro de usuario B
     const resRegB = await fetch(`${baseUrl}/auth/register`, {
@@ -99,12 +109,22 @@ describe('T155 · GET /categorias/propias (RF-150, RF-151, RF-172, RF-175, RF-17
       body: JSON.stringify(credencialesB),
     });
     expect(resRegB.status).toBe(201);
-    cookiesB = extraerCookies(resRegB);
 
     const userB = await prisma.usuario.findFirst({
       where: { email: credencialesB.email },
     });
     idUserB = userB!.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserB },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesB.email, password: credencialesB.password }),
+    });
+    expect(resLoginB.status).toBe(200);
+    cookiesB = extraerCookies(resLoginB);
   });
 
   afterAll(async () => {

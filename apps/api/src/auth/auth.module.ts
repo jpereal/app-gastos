@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { CorreoModule } from '../correo/correo.module';
 import { AuthController } from './auth.controller';
 import { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
@@ -25,6 +26,7 @@ import {
  * Registra el controlador, repositorio, servicios, throttler y guards de autenticación y sesión.
  */
 @Module({
+  imports: [CorreoModule],
   controllers: [AuthController],
   providers: [
     AuthRepository,

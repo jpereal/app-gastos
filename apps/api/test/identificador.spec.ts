@@ -88,7 +88,19 @@ describe('T185 · Prueba del identificador interno (RF-136, plan.md §10.6)', ()
     });
     expect(resReg.status).toBe(201);
     expect(contieneIdInterno(await resReg.json())).toBe(false);
-    cookiesAuth = extraerCookies(resReg);
+
+    // RF-016: verificar correo y autenticar para las pruebas de movimientos
+    await prisma.usuario.updateMany({
+      where: { email: emailTest.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailTest, password: passwordTest }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookiesAuth = extraerCookies(resLogin);
 
     const resGasto = await fetch(`${baseUrl}/movimientos`, {
       method: 'POST',

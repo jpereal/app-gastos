@@ -1,36 +1,41 @@
 import { randomBytes } from 'crypto';
-import { Injectable, HttpStatus } from '@nestjs/common';
+import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
-import type { UsuarioPerfil } from '@gastos/shared';
+import type { AltaPendiente, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthRepository } from './auth.repository';
 import { HashService } from './hash.service';
 import { TokenService } from './token.service';
 import { RefreshService } from './refresh.service';
+import { EnlacesService } from './enlaces.service';
+import { CorreoService } from '../correo/correo.service';
+import { correoVerificacion } from '../correo/plantillas';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { RegistroDto } from './dto/registro.dto';
 import type { LoginDto } from './dto/login.dto';
 
-export interface RegistroResultado {
+export interface LoginResultado {
   perfil: UsuarioPerfil;
   accessToken: string;
   refreshToken: string;
 }
 
-export type LoginResultado = RegistroResultado;
-
 /**
- * Servicio de autenticación y gestión de cuentas (RF-010 a RF-022).
+ * Servicio de autenticación y gestión de cuentas (RF-010 a RF-022, V8).
  * Libre de dependencias HTTP (CONVENTIONS.md §3).
  */
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly authRepository: AuthRepository,
     private readonly hashService: HashService,
     private readonly tokenService: TokenService,
     private readonly refreshService: RefreshService,
+    private readonly enlacesService: EnlacesService,
+    private readonly correoService: CorreoService,
   ) {}
 
   private hashFicticio: Promise<string> | null = null;
@@ -47,7 +52,7 @@ export class AuthService {
     return this.hashFicticio;
   }
 
-  async registrar(dto: RegistroDto): Promise<RegistroResultado> {
+  async registrar(dto: RegistroDto): Promise<AltaPendiente> {
     const emailNormalizado = dto.email.trim().toLowerCase();
 
     // RF-012, RF-015: Comprobar existencia previa sin distinguir mayúsculas de minúsculas
@@ -72,24 +77,10 @@ export class AuthService {
         codMoneda: dto.codMoneda,
       });
 
-      // RF-016: Tras alta correcta, emite tokens de sesión para acceso directo
-      const accessToken = this.tokenService.firmarAccessToken(usuario.idUser);
-      const emisionRefresh = await this.refreshService.emitirTokenInicial(usuario.idUser);
+      // RF-016, D-78: Alta sin sesión; el envío de verificación se realiza tras responder
+      void this.enviarVerificacionDiferida(usuario.idUser, usuario.email, usuario.nombre);
 
-      const perfil: UsuarioPerfil = {
-        email: usuario.email,
-        nombre: usuario.nombre,
-        apellidos: usuario.apellidos,
-        codPais: usuario.codPais,
-        codMoneda: usuario.codMoneda,
-        fechaRegistro: usuario.fechaRegistro.toISOString(),
-      };
-
-      return {
-        perfil,
-        accessToken,
-        refreshToken: emisionRefresh.token,
-      };
+      return { email: usuario.email };
     } catch (error: unknown) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
@@ -119,6 +110,32 @@ export class AuthService {
         }
       }
       throw error;
+    }
+  }
+
+  private async enviarVerificacionDiferida(
+    idUser: string,
+    email: string,
+    nombre: string,
+  ): Promise<void> {
+    const idCorrelacion = randomBytes(4).toString('hex');
+    try {
+      const { url } = await this.enlacesService.crear(idUser, 'verificacion');
+      const plantilla = correoVerificacion(nombre, url);
+      await this.correoService.enviar({
+        tipo: 'verificacion',
+        paraCorreo: email,
+        paraNombre: nombre,
+        asunto: plantilla.asunto,
+        html: plantilla.html,
+        texto: plantilla.texto,
+        url,
+        idCorrelacion,
+      });
+    } catch {
+      this.logger.error(
+        `[${idCorrelacion}] Error en el envío diferido de verificación para la cuenta ${idUser}`,
+      );
     }
   }
 

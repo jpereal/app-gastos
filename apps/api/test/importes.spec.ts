@@ -107,7 +107,7 @@ describe('T183 · Prueba de exactitud de importes (Principio III, CE-003, RN-015
 
     prisma = app.get(PrismaService);
 
-    // 1. Registro del usuario de prueba
+    // 1. Registro del usuario de prueba (RF-016: alta sin sesión, verificar y entrar)
     const resReg = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -120,7 +120,17 @@ describe('T183 · Prueba de exactitud de importes (Principio III, CE-003, RN-015
       }),
     });
     expect(resReg.status).toBe(201);
-    cookiesAuth = extraerCookies(resReg);
+    await prisma.usuario.updateMany({
+      where: { email: emailTest.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailTest, password: passwordTest }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookiesAuth = extraerCookies(resLogin);
 
     // 2. Registro de cada gasto conflictivo
     for (let i = 0; i < gastosConflictivos.length; i++) {
@@ -229,7 +239,17 @@ describe('T183 · Prueba de exactitud de importes (Principio III, CE-003, RN-015
       }),
     });
     expect(resReg.status).toBe(201);
-    const cookiesNeg = extraerCookies(resReg);
+    await prisma.usuario.updateMany({
+      where: { email: emailNeg.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginNeg = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailNeg, password: passwordTest }),
+    });
+    expect(resLoginNeg.status).toBe(200);
+    const cookiesNeg = extraerCookies(resLoginNeg);
 
     for (const [importe, tipo, codCat] of [
       ['100.00', 'gasto', 10000],

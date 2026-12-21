@@ -92,20 +92,30 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
   });
 
   it('eliminar la cuenta con contraseña incorrecta es rechazado y no elimina nada (RF-121, RF-123)', async () => {
-    // 1. Registro del usuario
+    // 1. Registro del usuario (RF-016: sin sesión hasta verificar)
     const resReg = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(datosRegistro),
     });
     expect(resReg.status).toBe(201);
-    cookiesAuth = extraerCookies(resReg);
 
     const usuarioDb = await prisma.usuario.findFirst({
       where: { email: emailCascada.toLowerCase() },
     });
     expect(usuarioDb).toBeDefined();
     idUser = usuarioDb!.idUser;
+    await prisma.usuario.update({
+      where: { idUser },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailCascada, password: datosRegistro.password }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookiesAuth = extraerCookies(resLogin);
 
     // 2. Crear un movimiento y una categoría propia
     const resGasto = await fetch(`${baseUrl}/movimientos`, {
@@ -217,7 +227,7 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
     expect(tokensAntes).toBeGreaterThanOrEqual(2);
 
     const enlacesAntes = await prisma.enlaceCuenta.count({ where: { idUser } });
-    expect(enlacesAntes).toBe(1);
+    expect(enlacesAntes).toBeGreaterThanOrEqual(1);
 
     const catsAntesCount = await prisma.categoria.count({ where: { idUser } });
     expect(catsAntesCount).toBeGreaterThanOrEqual(2);
@@ -276,11 +286,20 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
     });
 
     expect(resNuevoRegistro.status).toBe(201);
-    const nuevoPerfil = (await resNuevoRegistro.json()) as UsuarioPerfil;
+    const nuevoPerfil = (await resNuevoRegistro.json()) as { email: string };
     expect(nuevoPerfil.email).toBe(emailCascada.toLowerCase());
-    expect(nuevoPerfil.nombre).toBe('Usuario Renacido');
 
-    const nuevasCookies = extraerCookies(resNuevoRegistro);
+    await prisma.usuario.updateMany({
+      where: { email: emailCascada.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginNuevo = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailCascada, password: 'NuevaPassword456!' }),
+    });
+    expect(resLoginNuevo.status).toBe(200);
+    const nuevasCookies = extraerCookies(resLoginNuevo);
 
     // La nueva cuenta arranca completamente limpia (0 movimientos)
     const resMovimientos = await fetch(`${baseUrl}/movimientos`, {
@@ -316,7 +335,17 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
       }),
     });
     expect(resReg.status).toBe(201);
-    const cookiesRec = extraerCookies(resReg);
+    await prisma.usuario.updateMany({
+      where: { email: emailRec.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginRec = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailRec, password }),
+    });
+    expect(resLoginRec.status).toBe(200);
+    const cookiesRec = extraerCookies(resLoginRec);
 
     const userDb = await prisma.usuario.findFirst({
       where: { email: emailRec.toLowerCase() },

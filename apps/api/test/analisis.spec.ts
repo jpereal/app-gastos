@@ -86,16 +86,26 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
 
     prisma = app.get(PrismaService);
 
-    // Registrar Usuario A
+    // Registrar Usuario A (RF-016)
     const resRegA = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credencialesA),
     });
     expect(resRegA.status).toBe(201);
-    cookiesA = extraerCookies(resRegA);
     const usuarioA = await prisma.usuario.findFirst({ where: { email: credencialesA.email } });
     idUserA = usuarioA!.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserA },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginA = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesA.email, password: credencialesA.password }),
+    });
+    expect(resLoginA.status).toBe(200);
+    cookiesA = extraerCookies(resLoginA);
 
     // Registrar Usuario B
     const resRegB = await fetch(`${baseUrl}/auth/register`, {
@@ -104,9 +114,19 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
       body: JSON.stringify(credencialesB),
     });
     expect(resRegB.status).toBe(201);
-    cookiesB = extraerCookies(resRegB);
     const usuarioB = await prisma.usuario.findFirst({ where: { email: credencialesB.email } });
     idUserB = usuarioB!.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserB },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesB.email, password: credencialesB.password }),
+    });
+    expect(resLoginB.status).toBe(200);
+    cookiesB = extraerCookies(resLoginB);
 
     // Insertar movimientos para Usuario A
     // Mes 2026-01: Gasto 100.50, Ingreso 500.00
@@ -765,9 +785,19 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
         body: JSON.stringify(credencialesC),
       });
       expect(resRegC.status).toBe(201);
-      cookiesC = extraerCookies(resRegC);
       const usuarioC = await prisma.usuario.findFirst({ where: { email: credencialesC.email } });
       idUserC = usuarioC!.idUser;
+      await prisma.usuario.update({
+        where: { idUser: idUserC },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginC = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: credencialesC.email, password: credencialesC.password }),
+      });
+      expect(resLoginC.status).toBe(200);
+      cookiesC = extraerCookies(resLoginC);
 
       // Movimientos con decimales conflictivos para gastos e ingresos
       // Gastos: 0.10, 0.20, 0.07, 0.01, 0.29, 19.99, 0.03, 1.40, 2.80, 0.06, 0.14
@@ -895,9 +925,19 @@ describe('T281 · Balance por periodo (RF-201, RF-206, RN-026)', () => {
         body: JSON.stringify(credencialesD),
       });
       expect(resRegD.status).toBe(201);
-      cookiesD = extraerCookies(resRegD);
       const usuarioD = await prisma.usuario.findFirst({ where: { email: credencialesD.email } });
       idUserD = usuarioD!.idUser;
+      await prisma.usuario.update({
+        where: { idUser: idUserD },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginD = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: credencialesD.email, password: credencialesD.password }),
+      });
+      expect(resLoginD.status).toBe(200);
+      cookiesD = extraerCookies(resLoginD);
 
       // Categorías propias para Usuario D
       const gActivo = await prisma.categoria.create({

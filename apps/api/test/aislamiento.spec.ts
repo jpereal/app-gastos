@@ -99,14 +99,13 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
 
     prisma = app.get(PrismaService);
 
-    // 1. Registro de Usuario A
+    // 1. Registro de Usuario A (RF-016: sin sesión hasta verificar)
     const resRegA = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credencialesA),
     });
     expect(resRegA.status).toBe(201);
-    cookiesA = extraerCookies(resRegA);
 
     // 2. Registro de Usuario B
     const resRegB = await fetch(`${baseUrl}/auth/register`, {
@@ -115,9 +114,8 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
       body: JSON.stringify(credencialesB),
     });
     expect(resRegB.status).toBe(201);
-    cookiesB = extraerCookies(resRegB);
 
-    // Obtener idUser de cada usuario desde la BD
+    // Obtener idUser de cada usuario desde la BD, verificar correo y abrir sesión
     const registroDbA = await prisma.usuario.findFirst({
       where: { email: credencialesA.email.toLowerCase() },
     });
@@ -128,6 +126,27 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
     if (!registroDbA || !registroDbB) {
       throw new Error('No se pudieron recuperar los usuarios creados para la prueba');
     }
+
+    await prisma.usuario.updateMany({
+      where: { idUser: { in: [registroDbA.idUser, registroDbB.idUser] } },
+      data: { correoVerificadoEn: new Date() },
+    });
+
+    const resLoginA = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesA.email, password: credencialesA.password }),
+    });
+    expect(resLoginA.status).toBe(200);
+    cookiesA = extraerCookies(resLoginA);
+
+    const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesB.email, password: credencialesB.password }),
+    });
+    expect(resLoginB.status).toBe(200);
+    cookiesB = extraerCookies(resLoginB);
     idUserA = registroDbA.idUser;
     idUserB = registroDbB.idUser;
 
@@ -370,7 +389,17 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
         body: JSON.stringify(credAux),
       });
       expect(resRegAux.status).toBe(201);
-      const cookiesAux = extraerCookies(resRegAux);
+      await prisma.usuario.updateMany({
+        where: { email: credAux.email.toLowerCase() },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginAux = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: credAux.email, password: credAux.password }),
+      });
+      expect(resLoginAux.status).toBe(200);
+      const cookiesAux = extraerCookies(resLoginAux);
 
       const nuevaPassAux = 'NuevaPasswordSegura123!';
       const resPass = await fetch(`${baseUrl}/usuarios/me/password`, {
@@ -456,7 +485,17 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
         body: JSON.stringify(userEliminar),
       });
       expect(resRegEliminar.status).toBe(201);
-      const cookiesEliminar = extraerCookies(resRegEliminar);
+      await prisma.usuario.updateMany({
+        where: { email: userEliminar.email.toLowerCase() },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginEliminar = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEliminar.email, password: userEliminar.password }),
+      });
+      expect(resLoginEliminar.status).toBe(200);
+      const cookiesEliminar = extraerCookies(resLoginEliminar);
 
       const resRegConservar = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
@@ -464,7 +503,17 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
         body: JSON.stringify(userConservar),
       });
       expect(resRegConservar.status).toBe(201);
-      const cookiesConservar = extraerCookies(resRegConservar);
+      await prisma.usuario.updateMany({
+        where: { email: userConservar.email.toLowerCase() },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginConservar = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userConservar.email, password: userConservar.password }),
+      });
+      expect(resLoginConservar.status).toBe(200);
+      const cookiesConservar = extraerCookies(resLoginConservar);
 
       // Crear un gasto para userConservar
       const resGastoConservar = await fetch(`${baseUrl}/movimientos`, {
@@ -654,7 +703,21 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
           codMoneda: 'EUR',
         }),
       });
-      cookiesResumenA = extraerCookies(resRegA);
+      expect(resRegA.status).toBe(201);
+      await prisma.usuario.updateMany({
+        where: { email: `aislamiento_resumen_a_${stamp}@ejemplo.com` },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginA = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: `aislamiento_resumen_a_${stamp}@ejemplo.com`,
+          password: passwordComun,
+        }),
+      });
+      expect(resLoginA.status).toBe(200);
+      cookiesResumenA = extraerCookies(resLoginA);
 
       const resRegB = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
@@ -667,7 +730,21 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
           codMoneda: 'EUR',
         }),
       });
-      cookiesResumenB = extraerCookies(resRegB);
+      expect(resRegB.status).toBe(201);
+      await prisma.usuario.updateMany({
+        where: { email: `aislamiento_resumen_b_${stamp}@ejemplo.com` },
+        data: { correoVerificadoEn: new Date() },
+      });
+      const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: `aislamiento_resumen_b_${stamp}@ejemplo.com`,
+          password: passwordComun,
+        }),
+      });
+      expect(resLoginB.status).toBe(200);
+      cookiesResumenB = extraerCookies(resLoginB);
 
       await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',

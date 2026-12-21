@@ -82,18 +82,40 @@ describe('GET /movimientos/fecha-mas-antigua (T315, RF-226, RN-031)', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credA),
     });
-    cookiesA = extraerCookies(resA);
+    expect(resA.status).toBe(201);
     const uA = await prisma.usuario.findFirstOrThrow({ where: { email: credA.email } });
     idUserA = uA.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserA },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginA = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credA.email, password: credA.password }),
+    });
+    expect(resLoginA.status).toBe(200);
+    cookiesA = extraerCookies(resLoginA);
 
     const resB = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credB),
     });
-    cookiesB = extraerCookies(resB);
+    expect(resB.status).toBe(201);
     const uB = await prisma.usuario.findFirstOrThrow({ where: { email: credB.email } });
     idUserB = uB.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserB },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginB = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credB.email, password: credB.password }),
+    });
+    expect(resLoginB.status).toBe(200);
+    cookiesB = extraerCookies(resLoginB);
   });
 
   afterAll(async () => {

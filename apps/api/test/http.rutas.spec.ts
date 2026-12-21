@@ -17,7 +17,13 @@ import { sinCacheMiddleware } from '../src/common/sin-cache.middleware';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import { TokenService } from '../src/auth/token.service';
 import { SesionGuard } from '../src/auth/sesion.guard';
-import { ThrottleGuard, ThrottleInterceptor, ThrottleService } from '../src/auth/throttle';
+import {
+  ThrottleEnviosGuard,
+  ThrottleEnviosService,
+  ThrottleGuard,
+  ThrottleInterceptor,
+  ThrottleService,
+} from '../src/auth/throttle';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { CONFIGURACION_ENTORNO } from '../src/config/config.module';
 import type { ConfiguracionEntorno } from '../src/config/env';
@@ -103,6 +109,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       ThrottleService,
       ThrottleGuard,
       ThrottleInterceptor,
+      ThrottleEnviosService,
+      ThrottleEnviosGuard,
       SesionGuard,
     ],
   })
@@ -138,12 +146,10 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     }
   });
 
-  describe('T042 · POST /auth/register', () => {
-    it('devuelve HTTP 201 con cookies HttpOnly; Secure; SameSite=Lax y perfil de usuario', async () => {
+  describe('T042 / T390 · POST /auth/register', () => {
+    it('devuelve HTTP 201 sin cookies y con AltaPendiente (RF-016)', async () => {
       authServiceMock.registrar.mockResolvedValue({
-        perfil: perfilMock,
-        accessToken: 'access-token-123',
-        refreshToken: 'refresh-token-456',
+        email: 'ana@ejemplo.com',
       });
 
       const res = await fetch(`${baseUrl}/auth/register`, {
@@ -160,21 +166,17 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
 
       expect(res.status).toBe(201);
       const cookies = res.headers.getSetCookie();
-      expect(cookies.some((c) => c.includes('access_token=access-token-123'))).toBe(true);
-      expect(cookies.some((c) => c.includes('refresh_token=refresh-token-456'))).toBe(true);
-      expect(cookies.every((c) => c.includes('HttpOnly') && c.includes('SameSite=Lax'))).toBe(true);
+      expect(cookies).toHaveLength(0);
 
       const json = await res.json();
-      expect(json).toEqual(perfilMock);
+      expect(json).toEqual({ email: 'ana@ejemplo.com' });
       expect(json.idUser).toBeUndefined();
       expect(json.passHash).toBeUndefined();
     });
 
     it('acepta una contraseña con letra Unicode (ñ1234567!) y devuelve HTTP 201 (EM-036)', async () => {
       authServiceMock.registrar.mockResolvedValue({
-        perfil: perfilMock,
-        accessToken: 'access-token-123',
-        refreshToken: 'refresh-token-456',
+        email: 'ana@ejemplo.com',
       });
 
       const res = await fetch(`${baseUrl}/auth/register`, {
@@ -234,6 +236,35 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(res.status).toBe(409);
       const json = await res.json();
       expect(json.codigo).toBe('EMAIL_YA_REGISTRADO');
+    });
+
+    it('devuelve HTTP 429 con DEMASIADOS_ENVIOS al superar el límite por origen de red (RN-035)', async () => {
+      authServiceMock.registrar.mockResolvedValue({
+        email: 'ana@ejemplo.com',
+      });
+
+      let respuesta429: globalThis.Response | null = null;
+      for (let i = 0; i < 12; i++) {
+        const res = await fetch(`${baseUrl}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: `limite_${i}@ejemplo.com`,
+            password: 'Password123!',
+            nombre: 'Ana',
+            codPais: 'ES',
+            codMoneda: 'EUR',
+          }),
+        });
+        if (res.status === 429) {
+          respuesta429 = res;
+          break;
+        }
+      }
+
+      expect(respuesta429).not.toBeNull();
+      const json = await respuesta429!.json();
+      expect(json.codigo).toBe('DEMASIADOS_ENVIOS');
     });
   });
 

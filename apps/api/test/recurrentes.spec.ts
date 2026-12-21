@@ -92,15 +92,26 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
     recurrentesService = app.get(RecurrentesService);
     recurrentesRepository = app.get(RecurrentesRepository);
 
-    // Registro del usuario principal
+    // Registro del usuario principal (RF-016)
     const resReg = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credenciales),
     });
-    cookies = extraerCookies(resReg);
+    expect(resReg.status).toBe(201);
     const usuarioDb = await prisma.usuario.findFirst({ where: { email: credenciales.email } });
     idUser = usuarioDb!.idUser;
+    await prisma.usuario.update({
+      where: { idUser },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credenciales.email, password: credenciales.password }),
+    });
+    expect(resLogin.status).toBe(200);
+    cookies = extraerCookies(resLogin);
 
     // Registro del usuario ajeno
     const resRegAjeno = await fetch(`${baseUrl}/api/auth/register`, {
@@ -108,10 +119,20 @@ describe('T275 · Listar y crear recurrentes (RF-209, RF-210, RF-211, RN-030)', 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credencialesAjeno),
     });
-    cookiesAjeno = extraerCookies(resRegAjeno);
-    void cookiesAjeno;
+    expect(resRegAjeno.status).toBe(201);
     const usuarioAjenoDb = await prisma.usuario.findFirst({ where: { email: credencialesAjeno.email } });
     idUserAjeno = usuarioAjenoDb!.idUser;
+    await prisma.usuario.update({
+      where: { idUser: idUserAjeno },
+      data: { correoVerificadoEn: new Date() },
+    });
+    const resLoginAjeno = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: credencialesAjeno.email, password: credencialesAjeno.password }),
+    });
+    expect(resLoginAjeno.status).toBe(200);
+    cookiesAjeno = extraerCookies(resLoginAjeno);
   });
 
   afterAll(async () => {

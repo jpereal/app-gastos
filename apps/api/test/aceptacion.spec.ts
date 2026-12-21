@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -24,6 +24,8 @@ process.env.URL_PUBLICA = process.env.URL_PUBLICA || 'http://localhost:4200';
 
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { HashService } from '../src/auth/hash.service';
+import { TransporteSimulado } from '../src/correo/simulado.transporte';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
@@ -55,9 +57,32 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
+  let hashService: HashService;
+  let transporteSimulado: TransporteSimulado;
 
   const ts = Date.now();
   const pass = 'ClaveAceptacion123!';
+
+  async function crearUsuarioVerificadoYEntrar(email: string, nombre: string): Promise<string> {
+    const passHash = await hashService.hashearPassword(pass);
+    await prisma.usuario.create({
+      data: {
+        email: email.toLowerCase(),
+        passHash,
+        nombre,
+        codPais: 'ES',
+        codMoneda: 'EUR',
+        correoVerificadoEn: new Date(),
+      },
+    });
+    const resLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass }),
+    });
+    expect(resLogin.status).toBe(200);
+    return extraerCookies(resLogin);
+  }
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule.forRoot(), { logger: false });
@@ -72,6 +97,8 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
     const puerto = servidor.address().port;
     baseUrl = `http://127.0.0.1:${puerto}/api`;
     prisma = app.get(PrismaService);
+    hashService = app.get(HashService);
+    transporteSimulado = app.get(TransporteSimulado);
   }, 30000);
 
   afterAll(async () => {
@@ -93,7 +120,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
   // ─── HU-1 · Cuenta propia y privada (P1) ────────────────────────────────────
 
   describe('HU-1: Cuenta propia y privada (P1)', () => {
-    it('Escenario 1: Alta con correo no registrado crea cuenta y da acceso directo', async () => {
+    it('Escenario 1: Alta con correo no registrado crea cuenta sin sesión y envía enlace de verificación (RF-016)', async () => {
       const email = `aceptacion_hu1_1_${ts}@ejemplo.com`;
       const res = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
@@ -107,13 +134,16 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
         }),
       });
       expect(res.status).toBe(201);
-      const cookies = extraerCookies(res);
-      expect(cookies).toContain('access_token=');
+      expect(res.headers.getSetCookie()).toHaveLength(0);
+      const cuerpo = (await res.json()) as { email: string };
+      expect(cuerpo).toEqual({ email });
 
-      const resMe = await fetch(`${baseUrl}/auth/me`, { headers: { Cookie: cookies } });
-      expect(resMe.status).toBe(200);
-      const perfil = (await resMe.json()) as UsuarioPerfil;
-      expect(perfil.email).toBe(email);
+      await vi.waitFor(() => {
+        const correo = transporteSimulado.ultimoPara(email);
+        expect(correo).toBeDefined();
+        expect(correo!.tipo).toBe('verificacion');
+        expect(correo!.url).toMatch(/^http:\/\/localhost:4200\/verificar#[A-Za-z0-9_-]{43}$/);
+      });
     });
 
     it('Escenario 2: Correo ya registrado no crea una segunda cuenta', async () => {
@@ -138,10 +168,15 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     it('Escenario 3: Acceso con credenciales correctas', async () => {
       const email = `aceptacion_hu1_3_${ts}@ejemplo.com`;
-      await fetch(`${baseUrl}/auth/register`, {
+      const resReg = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password: pass, nombre: 'Login OK', codPais: 'ES', codMoneda: 'EUR' }),
+      });
+      expect(resReg.status).toBe(201);
+      await prisma.usuario.updateMany({
+        where: { email: email.toLowerCase() },
+        data: { correoVerificadoEn: new Date() },
       });
 
       const resLogin = await fetch(`${baseUrl}/auth/login`, {
@@ -185,12 +220,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     it('Escenario 6: Cierre de sesión y revocación del acceso', async () => {
       const email = `aceptacion_hu1_6_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'Logout User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      const cookies = extraerCookies(resReg);
+      const cookies = await crearUsuarioVerificadoYEntrar(email, 'Logout User');
 
       const resLogout = await fetch(`${baseUrl}/auth/logout`, {
         method: 'POST',
@@ -219,12 +249,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     beforeAll(async () => {
       const email = `aceptacion_hu2_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'HU2 User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      cookiesHU2 = extraerCookies(resReg);
+      cookiesHU2 = await crearUsuarioVerificadoYEntrar(email, 'HU2 User');
     });
 
     it('Escenario 1: Cuenta nueva sin movimientos tiene indicadores en cero y lista vacía', async () => {
@@ -389,12 +414,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     beforeAll(async () => {
       const email = `aceptacion_hu3_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'HU3 User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      cookiesHU3 = extraerCookies(resReg);
+      cookiesHU3 = await crearUsuarioVerificadoYEntrar(email, 'HU3 User');
 
       const resM = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
@@ -516,12 +536,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     beforeAll(async () => {
       const email = `aceptacion_hu4_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'HU4 User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      cookiesHU4 = extraerCookies(resReg);
+      cookiesHU4 = await crearUsuarioVerificadoYEntrar(email, 'HU4 User');
 
       // Crear varios movimientos
       for (const [dsc, val, tipo, fecha] of [
@@ -592,12 +607,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     beforeAll(async () => {
       const email = `aceptacion_hu6_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'HU6 User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      cookiesHU6 = extraerCookies(resReg);
+      cookiesHU6 = await crearUsuarioVerificadoYEntrar(email, 'HU6 User');
     });
 
     it('Escenario 1: Estado inicial sin categorías propias devuelve lista vacía', async () => {
@@ -692,12 +702,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
 
     it('Escenario 8: Aislamiento: otra persona no ve las categorías propias ni puede usarlas', async () => {
       const emailOtro = `aceptacion_hu6_otro_${ts}@ejemplo.com`;
-      const resRegOtro = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailOtro, password: pass, nombre: 'Otro User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      const cookiesOtro = extraerCookies(resRegOtro);
+      const cookiesOtro = await crearUsuarioVerificadoYEntrar(emailOtro, 'Otro User');
 
       // No aparece en su lista de categorías propias
       const resLista = await fetch(`${baseUrl}/categorias/propias`, { headers: { Cookie: cookiesOtro } });
@@ -727,12 +732,7 @@ describe('T187 · Escenarios de aceptación automatizados (CE-008)', () => {
   describe('HU-7: Duplicar un movimiento', () => {
     it('Escenario 1: Duplicar crea una copia con la fecha indicada y nuevo codPublico', async () => {
       const email = `aceptacion_hu7_${ts}@ejemplo.com`;
-      const resReg = await fetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass, nombre: 'HU7 User', codPais: 'ES', codMoneda: 'EUR' }),
-      });
-      const cookies = extraerCookies(resReg);
+      const cookies = await crearUsuarioVerificadoYEntrar(email, 'HU7 User');
 
       const resOrig = await fetch(`${baseUrl}/movimientos`, {
         method: 'POST',
