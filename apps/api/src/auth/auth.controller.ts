@@ -20,6 +20,7 @@ import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 import { EnlaceDto } from './dto/enlace.dto';
 import { RecuperacionDto } from './dto/recuperacion.dto';
+import { NuevaPasswordDto } from './dto/nueva-password.dto';
 import {
   establecerCookiesSesion,
   borrarCookiesSesion,
@@ -163,5 +164,29 @@ export class AuthController {
     @Req() req: Request,
   ): void {
     this.authService.pedirRecuperacion(dto.email, obtenerIpCliente(req));
+  }
+
+  @Post('recuperacion/comprobacion')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async comprobarRecuperacion(
+    @Body() dto: EnlaceDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const refreshTokenPrevio = (req.cookies as Record<string, string> | undefined)?.[
+      NOMBRE_COOKIE_REFRESH
+    ];
+    await this.authService.comprobarRecuperacion(dto.enlace, refreshTokenPrevio);
+    borrarCookiesSesion(res);
+  }
+
+  @Post('recuperacion/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async guardarPasswordRecuperada(
+    @Body() dto: NuevaPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.authService.guardarPasswordRecuperada(dto.enlace, dto.password);
+    borrarCookiesSesion(res);
   }
 }

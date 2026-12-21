@@ -364,4 +364,42 @@ export class AuthService {
       );
     }
   }
+
+  /**
+   * Comprueba si un enlace de recuperación es válido sin gastarlo (RF-254, RF-256, D-75).
+   * Si es válido y había una sesión previa en el dispositivo, la revoca (RF-262).
+   */
+  async comprobarRecuperacion(secreto: string, refreshTokenPrevio?: string): Promise<void> {
+    const valido = await this.enlacesService.comprobarRecuperacion(secreto);
+    if (!valido) {
+      throw new ErrorAplicacionException(
+        'ENLACE_NO_VALIDO',
+        'Este enlace ya no vale',
+        HttpStatus.GONE,
+      );
+    }
+
+    if (refreshTokenPrevio && refreshTokenPrevio.trim() !== '') {
+      await this.refreshService.revocar(refreshTokenPrevio);
+    }
+  }
+
+  /**
+   * Gasta el enlace de recuperación, guarda la contraseña nueva (puede coincidir con la anterior)
+   * y revoca todas las sesiones de la cuenta sin abrir sesión (RF-254, RF-255, D-75).
+   */
+  async guardarPasswordRecuperada(secreto: string, passwordNueva: string): Promise<void> {
+    const idUser = await this.enlacesService.gastar(secreto, 'recuperacion');
+    if (!idUser) {
+      throw new ErrorAplicacionException(
+        'ENLACE_NO_VALIDO',
+        'Este enlace ya no vale',
+        HttpStatus.GONE,
+      );
+    }
+
+    const passHash = await this.hashService.hashearPassword(passwordNueva);
+    await this.authRepository.actualizarPassword(idUser, passHash);
+    await this.refreshService.revocarTodosDeUsuario(idUser);
+  }
 }
