@@ -1,0 +1,381 @@
+# Plan técnico — App de Control de Gastos, V8
+
+**Feature:** `008-gastos-v8`
+**Versión:** 8.0.0
+**Fecha:** 2026-12-21
+**Estado:** aprobado por la responsable el 2026-12-21
+**Base:** `specs/007-gastos-V7/plan.md` v7.1.0, que se apoya en los de la V6,
+la V5, la V4, la V3 y la V2
+**Documentos de referencia:** `spec.md` v8.0.0, `research.md` v8.0.0 (D-73 a
+D-83), `data-model.md` v8.0.0, `contracts/openapi.yaml` v8.0.0 y
+`decisiones-previas.md` (DP-153 a DP-173) de esta carpeta, `DESIGN.md` 3.6.0 y
+`specs/constitution.md` 1.4.0
+
+> **Documento de cambios** (DP-70). Recoge solo lo que la V8 cambia en cómo se
+> construye y se publica el sistema. **Todo lo que aquí no aparece sigue como
+> en los `plan.md` de la V7, la V6, la V5, la V4, la V3 y la V2.** Donde este
+> documento dice algo, manda sobre los anteriores.
+>
+> La V8 **toca el paquete compartido, el esquema, la API, la web, los ficheros
+> de ejemplo del entorno y el `README.md`.** Es la primera versión desde la V5
+> que cambia el contrato y el esquema: el contrato vigente pasa a ser el de esta
+> carpeta, y el modelo de datos también.
+>
+> **Quién hace qué** (DP-139, S-09, S-11): el agente escribe el código, las
+> migraciones, el script de demostración y el procedimiento, y comprueba lo que
+> se ve desde fuera. **La responsable** crea la cuenta de Brevo, autentica el
+> dominio en DonDominio, guarda los secretos, da de baja las cuentas de prueba,
+> hace la copia, publica, carga la demostración en producción y crea los
+> registros `AAAA`. El agente nunca tiene acceso al servidor, a Brevo ni a los
+> secretos.
+
+---
+
+## 1. Contexto técnico
+
+**Sin dependencias nuevas** (D-73). El envío usa el `fetch` de Node 22; el
+secreto de los enlaces, `crypto`; el resumen, el `HashService` que ya existe;
+y el script de demostración, `ts-node` y `argon2`, que ya están en la API.
+**Ninguna dependencia entra sin proponerla antes** (`AGENTS.md`).
+
+**Servicio externo nuevo: Brevo**, en su plan gratuito (DP-155). Lo contrata y
+configura la responsable.
+
+**Base de datos:** dos migraciones, la 24 y la 25 (`data-model.md` §11.4). **Son
+las primeras que se aplican sobre producción con datos reales.** Antes de
+aplicarlas: la copia de D-61 y la baja de las dos cuentas de prueba (DP-165).
+
+**Contrato:** `contracts/openapi.yaml` 8.0.0 de esta carpeta.
+
+---
+
+## 2. Mapa de cambios
+
+### 2.1 Paquete compartido
+
+| Pieza | Dónde | Qué cambia | Decisión |
+|---|---|---|---|
+| Códigos de error | `packages/shared/src/api.ts` | `CORREO_SIN_VERIFICAR`, `ENLACE_NO_VALIDO` y `DEMASIADOS_ENVIOS` | Contrato 8.0.0 |
+| Tipos de acceso | `packages/shared/src/usuario.ts` | `AltaPendiente`, `EnlacePeticion`, `RecuperacionPeticion` y `NuevaPasswordPeticion`, como en el contrato | Principio V |
+
+`UsuarioPerfil` no cambia: el estado de verificación y la marca de
+demostración no salen de la API.
+
+### 2.2 Base de datos
+
+| Pieza | Qué cambia | Decisión |
+|---|---|---|
+| `apps/api/prisma/schema.prisma` | `correoVerificadoEn` y `esDemostracion` en `Usuario`; modelo `EnlaceCuenta` (`f_enlace_cuenta`) con su relación y sus índices simples | `data-model.md` §5.1, §5.6 |
+| Migración 24, `v8_verificacion_correo` | Columnas, `chk_demostracion_verificada` e `idx_usuario_sin_verificar` (parcial, con `--create-only` y SQL a mano) | §11.4 |
+| Migración 25, `v8_enlaces_cuenta` | Tabla, `CHECK`, `uq_enlace_hash` e `idx_enlace_usuario_tipo` | §11.4 |
+
+**`schema.prisma` se actualiza antes de cada migración** en lo que sea
+expresable (`AGENTS.md`). `test/esquema.spec.ts` comprueba que la base
+reconstruida desde cero tiene las restricciones y los índices nuevos.
+
+### 2.3 API
+
+| Pieza | Dónde | Qué cambia | Decisión |
+|---|---|---|---|
+| Configuración | `src/config/env.ts` | `CORREO_TRANSPORTE` (`simulado` por defecto), `BREVO_API_KEY` (obligatoria con `brevo`), `CORREO_REMITENTE` y `URL_PUBLICA` (obligatoria). **No arranca** con `NODE_ENV=production` y `simulado`, ni con `brevo` sin clave | D-74, D-75 |
+| Módulo de correo (nuevo) | `src/correo/` | Servicio con la interfaz de envío; transporte `brevo` (una llamada `fetch`, 10 s, sin reintentos) y `simulado` (en memoria y, en desarrollo, una línea con el enlace); nunca registra el enlace, el cuerpo ni la clave en `brevo` | D-73, D-74 |
+| Contenido de los correos | `src/correo/plantillas/` | Una función por tipo que devuelve asunto, HTML y texto con los textos de `DESIGN.md` §11.6; escape del nombre | D-81, `DESIGN.md` §9.9 |
+| Enlaces | `src/auth/enlaces.repository.ts` y `enlaces.service.ts` (nuevos) | Crear (anulando los anteriores), gastar en una sentencia, comprobar sin gastar y contar envíos, con las consultas de `data-model.md` §5.6; genera el secreto y su URL desde `URL_PUBLICA` | D-75, D-79 |
+| Límite por origen de red | `src/auth/throttle.ts` | Un segundo límite, de 10 peticiones de envío por hora, con el mismo mecanismo y techo de memoria que RN-002. Sin cambiar el de RN-002 | D-79 |
+| Alta | `auth.service.ts`, `auth.controller.ts` | Crea la cuenta sin verificar, **no emite cookies**, responde `AltaPendiente` y envía después; aplica el límite de origen de red | RF-016, D-78 |
+| Inicio de sesión | `auth.service.ts` | Tras comprobar la contraseña, `CORREO_SIN_VERIFICAR` si falta verificar; ese caso no cuenta como fallido | RF-251, D-78 |
+| Verificación y reenvío | `auth.controller.ts`, `auth.service.ts`, DTO nuevos | `POST /auth/verificacion` (revoca la sesión de la cookie, gasta, marca y emite cookies) y `POST /auth/verificacion/reenvio` | RF-248, RF-249, RF-262 |
+| Recuperación | `auth.controller.ts`, `auth.service.ts`, DTO nuevos | `POST /auth/recuperacion` (responde antes de buscar), `.../comprobacion` (no gasta; revoca la sesión de la cookie si vale) y `.../password` (valida antes de gastar, guarda, `revocarTodosDeUsuario` y borra cookies) | RF-252 a RF-256, RF-262, D-78 |
+| Envío diferido | `auth.service.ts` | Promesa sin esperar, con su registro de errores y el identificador de correlación | D-78 |
+| Errores | `src/common/error.filter.ts` | Los tres códigos nuevos y el estado `410` | Contrato 8.0.0 |
+| Proceso programado | `src/proceso-programado/` | Dos tareas después de las de ahora: borrar las cuentas sin verificar, una a una, y limpiar los enlaces | D-80, `data-model.md` §5.1, §5.6 |
+| Cuentas de demostración | `auth.service.ts` | No se les envía nada (RF-261): la recuperación responde igual y no crea enlace | D-77 |
+
+### 2.4 Carga de demostración
+
+| Pieza | Dónde | Qué hace | Decisión |
+|---|---|---|---|
+| Script | `apps/api/prisma/demostracion/cargar.ts` (nuevo) | Los pasos de D-82 en una transacción: comprueba los correos, borra las cuentas de demostración, las crea verificadas y con la marca, sus categorías propias y sus movimientos | D-82, RF-259, RF-260 |
+| Perfiles | `apps/api/prisma/demostracion/perfiles.ts` (nuevo) | Los movimientos típicos de cada perfil (importe aproximado en céntimos, categoría, frecuencia y día) y las categorías propias de cada uno | DP-172 |
+| Generador | `apps/api/prisma/demostracion/generador.ts` (nuevo) | Pseudoaleatorio con semilla fija; fechas `YYYY-MM-DD` desde el 1 de enero de 2026 hasta «hoy» en hora de España (D-47); importes como cadena | D-82, Principio III |
+| Datos de las cuentas | `demostracion.example.json` en la raíz (nuevo, ficticio); el real, `demostracion.local.json`, ignorado por Git | Correo de `example.com`, nombre, apellidos, país, moneda, perfil y contraseña de cada cuenta | D-82, Principio II |
+| Orden | `apps/api/package.json` | `"demostracion": "ts-node prisma/demostracion/cargar.ts"`; lee la ruta del fichero de `DEMOSTRACION_FICHERO` | D-82 |
+| `.gitignore` | Raíz | `demostracion.local.json` y `demostracion.json` | Principio II |
+
+**En local:** `pnpm --filter api demostracion`, con el fichero en la raíz.
+
+**En producción ([R])**, con la imagen del migrador ya construida para la
+versión publicada y el fichero en `/opt/puntoclaro/demostracion.json`
+(permisos `600`):
+
+```bash
+VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml \
+  --env-file /opt/puntoclaro/.env.produccion run --rm \
+  -v /opt/puntoclaro/demostracion.json:/datos/demostracion.json:ro \
+  -e DEMOSTRACION_FICHERO=/datos/demostracion.json \
+  migrador pnpm --filter api demostracion
+```
+
+La orden exacta la comprueba la tarea que escribe el procedimiento, en el
+ensayo local.
+
+### 2.5 Web
+
+**Base:**
+
+| Pieza | Dónde | Qué cambia | Decisión |
+|---|---|---|---|
+| Foco en una línea | `styles.css`, `shared/form-field/`, `shared/selector/`, `shared/campo-fecha/`, los campos compuestos | Los campos dejan de recibir el contorno de `:focus-visible`: una clase propia de campo anula el contorno global y deja solo el borde de 2 px, también con teclado y en los compuestos. Botones, chips y enlaces no cambian | DP-162, `DESIGN.md` §8.12, §8.13, §10.2 |
+| Iconos | `shared/iconos.ts` | `envelope-simple`, `check-circle` y `warning-circle`, copiados de Phosphor | `DESIGN.md` §12.2 |
+| Aviso de acceso (nuevo) | `shared/aviso-acceso/` | El componente de §8.31: icono, título, texto, acción opcional, `role="status"` | `DESIGN.md` §8.31 |
+| Servicio de sesión | `core/auth/auth.service.ts` | `registrar` ya no hidrata la sesión; `verificar`, `reenviarVerificacion`, `pedirRecuperacion`, `comprobarRecuperacion` y `guardarPasswordRecuperada`. Tras verificar, la sesión se hidrata como al iniciarla | Contrato 8.0.0 |
+| Lectura del enlace | `features/auth/enlace.ts` (nuevo) | Lee el secreto del fragmento y **lo quita de la dirección** con `history.replaceState`, para que no quede en el historial ni en una captura | D-75 |
+
+**Pantallas** (`DESIGN.md` §9.6, §9.8):
+
+| Componente | Qué pasa |
+|---|---|
+| Inicio de sesión | Enlace «¿Has olvidado tu contraseña?» a la petición, con el correo escrito; aviso de cuenta sin verificar con «Reenviar el enlace» y sus estados; aviso de contraseña cambiada cuando se llega desde la recuperación |
+| Alta | Al terminar, a «Revisa tu correo» con el correo en el **estado de la navegación**, nunca en la dirección |
+| Revisa tu correo (nuevo) | `features/auth/revisa-correo/`. Si se abre sin venir del alta (sin correo en el estado), lleva al inicio de sesión |
+| Petición de recuperación (nuevo) | `features/auth/recuperacion/`: formulario y, tras enviarlo, «Petición enviada» en la misma pantalla |
+| Verificación (nuevo) | `features/auth/verificacion/`: «Comprobando el enlace…», `POST`, y a la pantalla principal con la notificación; o «Este enlace ya no vale» |
+| Contraseña nueva (nuevo) | `features/auth/nueva-password/`: comprueba el enlace, muestra el formulario o el aviso de enlace que no vale, y al guardar va al inicio de sesión con el aviso |
+| Pie | `shared/pie-publico/` en todas las pantallas nuevas (RF-237) |
+
+**Rutas:**
+
+```
+''                      → portada (sinSesionGuard)
+  └─ 'instalar'
+'login'                 → sinSesionGuard
+'registro'              → sinSesionGuard
+'revisa-tu-correo'      → sinSesionGuard           (V8)
+'recuperar-contrasena'  → sinSesionGuard           (V8, petición)
+'verificar'             → sin guardián (RF-262)    (V8, enlace)
+'recuperar'             → sin guardián (RF-262)    (V8, enlace)
+''                      → pantalla principal (sesionGuard)
+```
+
+- **`verificar` y `recuperar` no llevan `sinSesionGuard`:** con sesión, el
+  guardián las mandaría a la pantalla principal y el enlace no se usaría. La
+  sesión que hubiera la cierra la API (RF-262), y la web limpia su estado de
+  sesión antes de seguir.
+- Las direcciones de los correos (`{URL_PUBLICA}/verificar#…` y
+  `{URL_PUBLICA}/recuperar#…`) son estas dos.
+- `app.routes.spec.ts` comprueba las rutas nuevas y que las anteriores siguen
+  llegando donde llegaban.
+
+### 2.6 Ficheros de entorno y despliegue
+
+| Pieza | Qué cambia | Decisión |
+|---|---|---|
+| `.env.example` | `CORREO_TRANSPORTE=simulado`, `CORREO_REMITENTE`, `URL_PUBLICA=http://localhost:4200` y `BREVO_API_KEY` vacía | D-74 |
+| `.env.produccion.example` | `CORREO_TRANSPORTE=brevo`, `CORREO_REMITENTE=no-responder@puntoclaro.es`, `URL_PUBLICA=https://puntoclaro.es` y `BREVO_API_KEY` con un valor ficticio | D-63, D-74 |
+| `docker-compose.produccion.yml` | Sin cambios: la API ya lee todo `.env.produccion`, y la carga de demostración monta su fichero en la orden | D-57 |
+| `docker-compose.completo.yml` | `URL_PUBLICA` del ensayo local y `CORREO_TRANSPORTE=simulado` | D-30 |
+| `README.md` §8 | Ver §3.2 | DP-139 |
+
+---
+
+## 3. Publicación de la V8
+
+### 3.1 Antes de publicar ([R])
+
+En este orden, cada paso con su constancia en `tasks.md`, sin secretos ni
+direcciones personales:
+
+1. **Cuenta de Brevo** de la responsable, con la clave de API guardada fuera del
+   repositorio.
+2. **Autenticar `puntoclaro.es`** en Brevo, con los registros que dé su panel,
+   creados en DonDominio. DMARC con `p=none` (D-83). El agente comprueba desde
+   fuera que los registros responden.
+3. **Remitente** `no-responder@puntoclaro.es` con el nombre «Punto Claro».
+4. **Anonimizar el seguimiento** de los transaccionales (D-76).
+5. **`BREVO_API_KEY` y las demás variables** en `.env.produccion` (§4).
+
+### 3.2 Procedimiento (`README.md` §8)
+
+Se añade al apartado 8, sin cambiar lo que ya funciona:
+
+- **Brevo y el dominio** (los pasos de §3.1), como apartado propio.
+- **Antes de la primera publicación de la V8:** dar de baja las cuentas de
+  prueba con la aplicación (DP-165), comprobar con la consola de Neon que no
+  queda ninguna, y hacer la copia de §8.7 (D-61, Principio X).
+- **Variables nuevas** en el apartado de secretos.
+- **Cargar la demostración** en producción, con la orden de §2.4 y el fichero
+  de las cuentas.
+- **Comprobar un envío:** alta con un correo real de la responsable, recepción,
+  autenticación del dominio en las cabeceras del correo, si el enlace llega
+  reescrito por Brevo y si funciona (D-76, CE-027).
+- El apartado de IPv6 (§8.9) ya existe: se sigue tal cual (DP-163).
+
+### 3.3 Versiones
+
+- **Etiquetas:** `v1.2.0-rc.1` y, comprobada, `v1.2.0` (numeración propia de
+  producción, desde la `v1.0.0`). Las crea y sube la responsable.
+- **Vuelta atrás:** volver a la `v1.1.0` tras migrar es posible, porque las
+  migraciones solo añaden: la versión anterior ignora las columnas y la tabla
+  nuevas. Las cuentas creadas con la V8 quedarían sin verificar, y la `v1.1.0`
+  les dejaría entrar. Se acepta como situación de emergencia, y se dice en el
+  `README.md`.
+
+### 3.4 Después de publicar
+
+- **Cargar la demostración** en producción ([R]).
+- **CE-027:** alta, verificación y recuperación reales.
+- **CE-001:** una observación nueva en un teléfono físico, con una persona que
+  no conozca la aplicación, descontando el tiempo de ir al correo. La persona
+  da de baja su cuenta al terminar.
+- **IPv6** (DP-163), si hay una red con IPv6. No bloquea el cierre.
+
+---
+
+## 4. Configuración y secretos
+
+| Variable | Local | Pruebas e2e | Producción | Notas |
+|---|---|---|---|---|
+| `CORREO_TRANSPORTE` | `simulado` | `simulado` | `brevo` | Con `NODE_ENV=production`, `simulado` impide arrancar (D-74) |
+| `BREVO_API_KEY` | Vacía | Vacía | La de la responsable | **Secreto.** Solo en `/opt/puntoclaro/.env.produccion` |
+| `CORREO_REMITENTE` | `no-responder@puntoclaro.es` | Igual | Igual | No es secreto |
+| `URL_PUBLICA` | `http://localhost:4200` | `http://localhost:4200` | `https://puntoclaro.es` | Obligatoria; base de los enlaces, nunca la cabecera `Host` (D-75) |
+| `DEMOSTRACION_FICHERO` | Ruta del fichero local | — | `/datos/demostracion.json`, solo en la orden de carga | Solo la usa el script |
+
+El fichero de las cuentas de demostración es un secreto: contiene sus
+contraseñas. En el servidor, con permisos `600`; en el equipo, ignorado por Git.
+**Ninguna contraseña de demostración se escribe en la conversación, en
+`tasks.md` ni en un commit.**
+
+---
+
+## 5. Pruebas
+
+**Sin pérdidas:** ninguna suite baja de número. Las pruebas de alta que hoy
+esperan sesión tras el alta se cambian a la conducta nueva, con su requisito.
+
+**API, nuevas:**
+
+- **Configuración:** arranque con cada combinación de `CORREO_TRANSPORTE`,
+  `BREVO_API_KEY` y `NODE_ENV`, y sin `URL_PUBLICA`.
+- **Correo:** el transporte `brevo` con `fetch` simulado (cuerpo, cabecera,
+  tiempo máximo, error sin reintento y sin registrar el enlace); el simulado;
+  las plantillas, con un nombre que lleva `<`, `&` y comillas.
+- **Enlaces:** gastar una vez, dos a la vez (solo una gana), caducado, anulado
+  por uno nuevo, comprobar sin gastar, y que la base no guarda el secreto.
+- **Alta e inicio de sesión:** el alta no emite cookies; `CORREO_SIN_VERIFICAR`
+  solo con la contraseña correcta y sin contar como fallido.
+- **Verificación:** abre sesión; con la cookie de otra cuenta, la revoca; un
+  enlace que no vale no toca la sesión.
+- **Reenvío:** contraseña incorrecta y RN-002; límites de RN-035; cuenta ya
+  verificada.
+- **Recuperación (CE-026):** cuerpo, estado y cabeceras idénticos con cuenta
+  verificada, sin verificar, de demostración, sin cuenta y con el límite
+  superado; solo envía en el primer caso; la contraseña no válida no gasta el
+  enlace; guardar revoca todas las sesiones.
+- **Límites:** por cuenta, contando los dos tipos juntos; por origen de red, con
+  `TRUST_PROXY`.
+- **Aislamiento (CE-028, Principio I):** un enlace de una cuenta no sirve para
+  otra; el borrado diario con dos personas (los cinco casos de D-80); y
+  `test/aislamiento.spec.ts` con las rutas nuevas.
+- **Proceso programado:** las dos tareas llamadas con un «hoy» fijado (D-48).
+- **Esquema:** restricciones e índices nuevos tras reconstruir.
+
+**Carga de demostración:**
+
+- Con otra cuenta en la base, cargar dos veces no la toca, y la segunda carga
+  deja las mismas cuatro cuentas con datos hasta el día de la carga.
+- Con una cuenta normal que usa uno de los correos, se detiene sin cambiar nada.
+- Todos los meses desde enero de 2026 tienen movimientos; los totales coinciden
+  al céntimo (CE-029); no hay recurrentes; las cuentas entran con su contraseña.
+
+**Web, nuevas:**
+
+- **Foco:** campos de texto, compuestos y desplegables sin contorno y con el
+  borde de 2 px, con teclado y al tocar; un botón y un chip conservan el
+  contorno.
+- **Aviso de acceso:** variantes, `role="status"` y estado de la acción.
+- **Inicio de sesión:** el enlace a la recuperación con el correo; el aviso de
+  cuenta sin verificar y el reenvío con sus tres estados; el aviso de
+  contraseña cambiada.
+- **Alta:** va a «Revisa tu correo» sin el correo en la dirección.
+- **Enlaces:** el secreto se lee del fragmento y desaparece de la dirección;
+  verificación correcta, enlace que no vale y sesión previa.
+- **Recuperación:** petición y respuesta única; contraseña nueva con validación
+  y envío; enlace que no vale.
+- **Rutas:** las nuevas y las anteriores en `app.routes.spec.ts`.
+- **`responsive.spec.ts`:** las pantallas nuevas a 360, 1024 y 1280 px.
+
+**En producción**, con constancia en `tasks.md`: CE-027, CE-001 y CE-004 y
+CE-007 sobre las rutas nuevas.
+
+Auditoría con web-design-guidelines en la fase de frontend (DP-92).
+
+---
+
+## 6. Verificación contra la constitución (previa a las tareas)
+
+Contraste del diseño de la V8 con `specs/constitution.md` 1.4.0. Las evidencias
+se añaden al cerrar la versión.
+
+| Principio | Cómo lo cumple la V8 |
+|---|---|
+| **I** · Aislamiento | Ninguna ruta nueva acepta un identificador de persona: la cuenta sale del enlace o de las credenciales. El borrado diario trata cada cuenta por separado con sus propios datos (D-80). La carga de demostración solo toca sus cuatro cuentas y se detiene si un correo es de otra (D-82). Pruebas con dos personas (CE-028) |
+| **II** · Secretos | `BREVO_API_KEY` y el fichero de demostración solo en el servidor; en el repositorio, ejemplos ficticios. La API no arranca sin la clave con `brevo`. Los secretos de los enlaces se guardan como resumen y nunca se registran (D-73, D-75) |
+| **III** · Importes | La demostración genera céntimos enteros y los escribe como cadena (D-82). Nada más toca importes |
+| **IV** · Errores | La recuperación responde igual y antes de buscar la cuenta (D-78, CE-026). El aviso de cuenta sin verificar solo aparece con la contraseña correcta. Los errores nuevos usan la envoltura de siempre |
+| **V** · Contrato compartido | Los tipos y códigos nuevos van a `packages/shared` (§2.1) y siguen el contrato 8.0.0 |
+| **VI** · Mobile-first | Las pantallas nuevas siguen `DESIGN.md` 3.6.0 y se comprueban a 360, 1024 y 1280 px; todas las acciones funcionan con cursor y con dedo |
+| **VII** · Migraciones | Dos migraciones versionadas; la base reconstruida desde cero produce el esquema de `data-model.md` 8.0.0 |
+| **VIII** · Especificación primero | Cada tarea cita un requisito de `spec.md` 8.0.0 o, si es infraestructura, su decisión |
+| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, aplazadas en `research.md` e inventario actualizado al cerrar |
+| **X** · Conservación de datos | Las migraciones solo añaden y no marcan ni borran (§11.4). Copia previa y baja de las cuentas de prueba antes de migrar (§3.2). La carga de demostración borra solo cuentas marcadas, con la decisión expresa de DP-172 |
+
+**Resultado:** sin excepciones. El plan puede pasar a tareas.
+
+---
+
+## 7. Deuda técnica
+
+**Se cierra en la V8**, y al cerrarla sale del inventario: la recuperación de
+contraseña por correo y, si se llega a crear, el acceso por IPv6.
+
+**Sigue abierta:** Angular 22 y `ngx-echarts` 22, **antes de junio de 2027**
+(DP-119). Es lo siguiente que debería abordarse después de la V8.
+
+**Nueva:** el envío diferido sin cola ni reintentos (D-78); el límite por origen
+de red en memoria, que se pierde al reiniciar (D-79); y DMARC en `p=none`
+(D-83). Las tres están en las decisiones aplazadas de `research.md`.
+
+---
+
+## 8. Fases
+
+Continúan la numeración de la V7 (DP-154): fases desde la 48 y tareas desde
+T382.
+
+| Fase | Contenido | Por qué en este orden |
+|---|---|---|
+| **48** · Base | Tipos compartidos, `schema.prisma` y migraciones 24 y 25, configuración, módulo de correo con sus dos transportes y plantillas, enlaces y límites | Todo lo demás se apoya en ello |
+| **49** · API | Alta, inicio de sesión, verificación, reenvío, recuperación, cuentas de demostración sin envíos y proceso programado | Depende de la fase 48 |
+| **50** · Web | Foco en una línea, iconos, aviso de acceso, servicio de sesión, inicio de sesión, alta y pantallas nuevas con sus rutas | Necesita la API terminada |
+| **51** · Demostración | Script, perfiles, generador, ficheros de ejemplo y pruebas | Independiente de la web; necesita el esquema |
+| **52** · Procedimiento y publicación | `README.md` §8, Brevo y el dominio ([R]), baja de las cuentas de prueba y copia ([R]), `v1.2.0-rc.1`, envío de prueba y CE-027, carga de la demostración en producción ([R]) y `v1.2.0` | El servidor solo se toca con el código revisado |
+| **53** · Validación y cierre | CE-001 en un teléfono, escenarios de HU-1 y HU-11, CE-005, auditoría, constitución, inventario e IPv6 ([R], si se puede) | Al final, sobre la aplicación publicada |
+
+**Puntos de control propuestos:**
+
+- **Los enlaces y las respuestas sin fugas** (el servicio de enlaces y la
+  recuperación): un error ahí deja entrar en una cuenta ajena o revela quién
+  está registrado.
+- **La carga de demostración:** borra datos, y debe tocar solo sus cuatro
+  cuentas.
+- **El procedimiento del `README.md`:** la responsable lo sigue sin el agente
+  delante, y por primera vez migra una base con datos reales.
+
+Se fijan en `tasks.md`.
+
+**Tareas de la responsable:** Brevo y el dominio, la baja de las cuentas de
+prueba, la copia, la publicación, la carga en producción, la observación de
+CE-001 y los registros `AAAA`. El agente prepara cada paso, comprueba desde
+fuera lo que se puede y anota la constancia que ella le dé. **Las revisa la
+responsable** con la constancia anotada.
