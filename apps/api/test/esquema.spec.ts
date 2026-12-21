@@ -153,6 +153,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresChecks).toContain('chk_recurrente_motivo');
     expect(nombresChecks).toContain('chk_recurrente_pausa');
     expect(nombresChecks).toContain('chk_movimiento_generado');
+    expect(nombresChecks).toContain('chk_demostracion_verificada');
   });
 
   it('debe tener todos los índices únicos y de ordenación requeridos', async () => {
@@ -175,6 +176,14 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresIdx).toContain('idx_recurrente_usuario');
     expect(nombresIdx).toContain('idx_recurrente_vivo');
     expect(nombresIdx).toContain('uq_movimiento_generado');
+    expect(nombresIdx).toContain('idx_usuario_sin_verificar');
+
+    const [idxSinVerificar] = await testClient.$queryRaw<Array<{ indexdef: string }>>`
+      SELECT indexdef
+      FROM pg_indexes
+      WHERE schemaname = 'public' AND indexname = 'idx_usuario_sin_verificar'
+    `;
+    expect(idxSinVerificar?.indexdef).toContain('WHERE (correo_verificado_en IS NULL)');
   });
 
   it('debe tener la función f_unaccent inmutable y los disparadores de auditoría y jerarquía', async () => {
@@ -709,6 +718,22 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
         testClient.$executeRaw`
           INSERT INTO f_movimiento (id_user, tipo_movimiento, dsc_movimiento, value_movimiento, cod_moneda, cod_categoria, fecha_movimiento, id_recurrente, fecha_generacion)
           VALUES (${idUser}::uuid, 'gasto', 'Streaming noviembre', 12.00, 'EUR', 20202, '2026-11-15', ${idRec}, '2026-11-15'::date)
+        `,
+      ).resolves.toBeDefined();
+    });
+
+    it('T383 (RF-259): rechaza cuenta de demostración sin verificar por chk_demostracion_verificada', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_usuario (email, pass_hash, nombre, cod_pais, cod_moneda, es_demostracion, correo_verificado_en)
+          VALUES ('demo-sin-verificar@example.com', 'x', 'Demo', 'ES', 'EUR', true, NULL)
+        `,
+      ).rejects.toThrow(/chk_demostracion_verificada/);
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_usuario (email, pass_hash, nombre, cod_pais, cod_moneda, es_demostracion, correo_verificado_en)
+          VALUES ('demo-verificada@example.com', 'x', 'Demo', 'ES', 'EUR', true, now())
         `,
       ).resolves.toBeDefined();
     });
