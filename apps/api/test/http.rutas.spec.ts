@@ -316,6 +316,30 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
       expect(json.codigo).toBe('CREDENCIALES_INVALIDAS');
       expect(json.mensaje).toBe('El correo o la contraseña no son correctos');
     });
+
+    it('seis entradas correctas seguidas en una cuenta sin verificar responden 401 CORREO_SIN_VERIFICAR y no llegan a 429 (RF-251, RN-002)', async () => {
+      authServiceMock.autenticar.mockRejectedValue(
+        new ErrorAplicacionException(
+          'CORREO_SIN_VERIFICAR',
+          'Falta verificar tu correo',
+          HttpStatus.UNAUTHORIZED,
+        ),
+      );
+
+      for (let i = 0; i < 6; i++) {
+        const res = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'ana@ejemplo.com',
+            password: 'Password123!',
+          }),
+        });
+        expect(res.status).toBe(401);
+        const json = await res.json();
+        expect(json.codigo).toBe('CORREO_SIN_VERIFICAR');
+      }
+    });
   });
 
   describe('T045 · POST /auth/refresh', () => {

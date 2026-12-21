@@ -262,4 +262,53 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
 
     await expect(pipe.transform(cuerpoInvalido, metadata)).rejects.toThrow(BadRequestException);
   });
+
+  describe('T391 · Inicio de sesión con cuenta sin verificar (RF-251, RN-002)', () => {
+    const usuarioSinVerificar: Usuario = {
+      ...usuarioDbMock,
+      correoVerificadoEn: null,
+    };
+
+    it('cuenta sin verificar con contraseña correcta devuelve 401 CORREO_SIN_VERIFICAR y no emite cookies', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioSinVerificar);
+      vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(true);
+      const firmarSpy = vi.spyOn(tokenService, 'firmarAccessToken');
+      const refreshSpy = vi.spyOn(refreshService, 'emitirTokenInicial');
+
+      const cookieMock = vi.fn();
+      const resMock = { cookie: cookieMock } as unknown as Response;
+
+      try {
+        await authController.autenticar(
+          { email: 'test@ejemplo.com', password: 'Password123!' },
+          resMock,
+        );
+        expect.unreachable('Debería haber lanzado CORREO_SIN_VERIFICAR');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = err as ErrorAplicacionException;
+        expect(appErr.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+        expect(appErr.codigo).toBe('CORREO_SIN_VERIFICAR');
+      }
+
+      expect(cookieMock).not.toHaveBeenCalled();
+      expect(firmarSpy).not.toHaveBeenCalled();
+      expect(refreshSpy).not.toHaveBeenCalled();
+    });
+
+    it('cuenta sin verificar con contraseña incorrecta devuelve 401 CREDENCIALES_INVALIDAS', async () => {
+      vi.spyOn(authRepository, 'buscarPorEmail').mockResolvedValue(usuarioSinVerificar);
+      vi.spyOn(hashService, 'verificarPassword').mockResolvedValue(false);
+
+      try {
+        await authService.autenticar({ email: 'test@ejemplo.com', password: 'MalaPassword1!' });
+        expect.unreachable('Debería haber lanzado CREDENCIALES_INVALIDAS');
+      } catch (err: unknown) {
+        expect(err).toBeInstanceOf(ErrorAplicacionException);
+        const appErr = err as ErrorAplicacionException;
+        expect(appErr.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
+        expect(appErr.codigo).toBe('CREDENCIALES_INVALIDAS');
+      }
+    });
+  });
 });

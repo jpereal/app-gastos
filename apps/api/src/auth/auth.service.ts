@@ -156,6 +156,14 @@ export class AuthService {
       );
     }
 
+    if (!usuario.correoVerificadoEn) {
+      throw new ErrorAplicacionException(
+        'CORREO_SIN_VERIFICAR',
+        'Falta verificar tu correo',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
     // Emisión de nueva sesión y rotación
     const accessToken = this.tokenService.firmarAccessToken(usuario.idUser);
     const emisionRefresh = await this.refreshService.emitirTokenInicial(usuario.idUser);
