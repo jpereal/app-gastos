@@ -8,6 +8,8 @@ import { TokenService } from './token.service';
 import { RefreshRepository } from './refresh.repository';
 import { RefreshService } from './refresh.service';
 import { SesionGuard } from './sesion.guard';
+import { EnlacesRepository } from './enlaces.repository';
+import { EnlacesService } from './enlaces.service';
 import {
   ThrottleGuard,
   ThrottleInterceptor,
@@ -29,6 +31,8 @@ import {
     TokenService,
     RefreshRepository,
     RefreshService,
+    EnlacesRepository,
+    EnlacesService,
     SesionGuard,
     ThrottleService,
     ThrottleGuard,
@@ -43,6 +47,8 @@ import {
     TokenService,
     RefreshRepository,
     RefreshService,
+    EnlacesRepository,
+    EnlacesService,
     SesionGuard,
     ThrottleService,
     ThrottleGuard,
