@@ -76,13 +76,18 @@ describe('T103 · Prueba del ciclo de tokens (RF-024 a RF-027, Dep: T094)', () =
     prisma = app.get(PrismaService);
     hashService = app.get(HashService);
 
-    // Registro del usuario inicial
+    // Registro del usuario inicial (RF-016: alta sin sesión; se verifica para probar el ciclo de tokens)
     const resReg = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(usuarioPrueba),
     });
     expect(resReg.status).toBe(201);
+
+    await prisma.usuario.updateMany({
+      where: { email: usuarioPrueba.email.toLowerCase() },
+      data: { correoVerificadoEn: new Date() },
+    });
   }, 60000);
 
   afterAll(async () => {

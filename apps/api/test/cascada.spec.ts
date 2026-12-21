@@ -28,7 +28,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
-import type { ListaMovimientos, UsuarioPerfil, CategoriaPropia } from '@gastos/shared';
+import type { ListaMovimientos, CategoriaPropia } from '@gastos/shared';
 
 function extraerCookies(res: Response): string {
   const cabecerasSetCookie = res.headers.getSetCookie();

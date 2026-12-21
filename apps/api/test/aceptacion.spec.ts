@@ -30,7 +30,6 @@ import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
 import type {
-  UsuarioPerfil,
   Movimiento,
   ListaMovimientos,
   Resumen,
