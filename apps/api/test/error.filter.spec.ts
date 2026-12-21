@@ -184,6 +184,45 @@ describe('ErrorFilter (T031, RF-131, Principio IV - revisión F2)', () => {
     errorSpy.mockRestore();
   });
 
+  it('cubre los códigos de error de la V8: CORREO_SIN_VERIFICAR (401), ENLACE_NO_VALIDO (410) y DEMASIADOS_ENVIOS (429) (T382)', () => {
+    const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+
+    const casos: Array<{
+      codigo: 'CORREO_SIN_VERIFICAR' | 'ENLACE_NO_VALIDO' | 'DEMASIADOS_ENVIOS';
+      mensaje: string;
+      estado: HttpStatus;
+    }> = [
+      {
+        codigo: 'CORREO_SIN_VERIFICAR',
+        mensaje: 'Falta verificar tu correo',
+        estado: HttpStatus.UNAUTHORIZED,
+      },
+      {
+        codigo: 'ENLACE_NO_VALIDO',
+        mensaje: 'Este enlace ya no vale',
+        estado: HttpStatus.GONE,
+      },
+      {
+        codigo: 'DEMASIADOS_ENVIOS',
+        mensaje: 'Espera un minuto antes de pedir otro enlace',
+        estado: HttpStatus.TOO_MANY_REQUESTS,
+      },
+    ];
+
+    for (const caso of casos) {
+      const { host, obtenerResultado } = crearMockHost();
+      filter.catch(new ErrorAplicacionException(caso.codigo, caso.mensaje, caso.estado), host);
+      const { statusCode, jsonResponse } = obtenerResultado();
+
+      expect(statusCode).toBe(caso.estado);
+      expect(jsonResponse.codigo).toBe(caso.codigo);
+      expect(jsonResponse.mensaje).toBe(caso.mensaje);
+      expect(jsonResponse.idCorrelacion).toBeDefined();
+    }
+
+    warnSpy.mockRestore();
+  });
+
   it('traduce el error por defecto de ParseIntPipe al castellano (RF-131)', () => {
     const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const { host, obtenerResultado } = crearMockHost();

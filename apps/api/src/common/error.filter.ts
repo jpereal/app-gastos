@@ -28,6 +28,9 @@ const CODIGOS_ERROR_VALIDOS = new Set<CodigoError>([
   'NOMBRE_REPETIDO',
   'LIMITE_CATEGORIAS',
   'LIMITE_RECURRENTES',
+  'CORREO_SIN_VERIFICAR',
+  'ENLACE_NO_VALIDO',
+  'DEMASIADOS_ENVIOS',
   'ERROR_INTERNO',
 ]);
 
@@ -193,6 +196,8 @@ export class ErrorFilter implements ExceptionFilter {
         return 'NO_ENCONTRADO';
       case HttpStatus.CONFLICT:
         return 'VALIDACION';
+      case HttpStatus.GONE:
+        return 'ENLACE_NO_VALIDO';
       case HttpStatus.TOO_MANY_REQUESTS:
         return 'DEMASIADOS_INTENTOS';
       default:

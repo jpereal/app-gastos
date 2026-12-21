@@ -51,3 +51,32 @@ export interface CambioPassword {
 export interface ConfirmacionPassword {
   password: string;
 }
+
+/**
+ * Respuesta del alta sin sesión (V8, contrato OpenAPI 8.0.0).
+ */
+export interface AltaPendiente {
+  email: string;
+}
+
+/**
+ * Petición con el secreto de un enlace de verificación o recuperación (V8, contrato OpenAPI 8.0.0).
+ */
+export interface EnlacePeticion {
+  enlace: string;
+}
+
+/**
+ * Petición de recuperación de contraseña (V8, contrato OpenAPI 8.0.0).
+ */
+export interface RecuperacionPeticion {
+  email: string;
+}
+
+/**
+ * Petición para establecer una nueva contraseña con enlace de recuperación (V8, contrato OpenAPI 8.0.0).
+ */
+export interface NuevaPasswordPeticion {
+  enlace: string;
+  password: string;
+}
