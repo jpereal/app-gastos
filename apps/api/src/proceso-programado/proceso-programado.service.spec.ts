@@ -44,6 +44,9 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
       CORS_ORIGIN: '*',
       NODE_ENV: 'test',
       PROCESO_PROGRAMADO_ACTIVO: true,
+      CORREO_TRANSPORTE: 'simulado',
+      CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+      URL_PUBLICA: 'http://localhost:4200',
       accessTtlMs: 900000,
       refreshTtlMs: 604800000,
     };

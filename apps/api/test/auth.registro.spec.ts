@@ -35,6 +35,9 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
     PROCESO_PROGRAMADO_ACTIVO: false,
+    CORREO_TRANSPORTE: 'simulado',
+    CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+    URL_PUBLICA: 'http://localhost:4200',
   };
 
   const usuarioDbMock: Usuario = {
@@ -47,6 +50,8 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
     codMoneda: 'EUR',
     fechaRegistro: new Date('2026-10-10T12:00:00Z'),
     fechaBaja: null,
+    correoVerificadoEn: null,
+    esDemostracion: false,
     updatedAt: new Date('2026-10-10T12:00:00Z'),
   };
 

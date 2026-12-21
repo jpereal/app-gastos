@@ -10,6 +10,7 @@ function entornoValido(): NodeJS.ProcessEnv {
     JWT_REFRESH_TTL: '7d',
     CORS_ORIGIN: 'http://localhost:4200',
     NODE_ENV: 'test',
+    URL_PUBLICA: 'http://localhost:4200',
   };
 }
 
@@ -81,6 +82,10 @@ describe('T008 · validarEntorno (EM-005)', () => {
       PORT: undefined,
       TRUST_PROXY: undefined,
       PROCESO_PROGRAMADO_ACTIVO: true,
+      CORREO_TRANSPORTE: 'simulado',
+      BREVO_API_KEY: undefined,
+      CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+      URL_PUBLICA: 'http://localhost:4200',
       accessTtlMs: 900_000,
       refreshTtlMs: 604_800_000,
     });
@@ -94,6 +99,7 @@ describe('T008 · validarEntorno (EM-005)', () => {
     'JWT_REFRESH_TTL',
     'CORS_ORIGIN',
     'NODE_ENV',
+    'URL_PUBLICA',
   ])('falla si falta la variable obligatoria %s nombrando la variable', (variable) => {
     const env = entornoValido();
     delete env[variable];
@@ -154,6 +160,104 @@ describe('T008 · validarEntorno (EM-005)', () => {
     delete env.PORT;
 
     expect(() => validarEntorno(env)).not.toThrow();
+  });
+});
+
+describe('T385 · Configuración de correo y URL_PUBLICA (RF-258, D-74, D-75)', () => {
+  it('usa simulado y no-responder@puntoclaro.es por defecto, y recorta la barra final de URL_PUBLICA', () => {
+    const config = validarEntorno({
+      ...entornoValido(),
+      URL_PUBLICA: 'https://puntoclaro.es/',
+    });
+    expect(config.CORREO_TRANSPORTE).toBe('simulado');
+    expect(config.BREVO_API_KEY).toBeUndefined();
+    expect(config.CORREO_REMITENTE).toBe('no-responder@puntoclaro.es');
+    expect(config.URL_PUBLICA).toBe('https://puntoclaro.es');
+  });
+
+  it('rechaza CORREO_TRANSPORTE distinto de brevo o simulado nombrando la variable y sin mostrar valores', () => {
+    const valorInvalido = 'smtp-secreto-xyz';
+    try {
+      validarEntorno({
+        ...entornoValido(),
+        CORREO_TRANSPORTE: valorInvalido,
+      });
+      expect.unreachable('Debería haber lanzado un error');
+    } catch (error: unknown) {
+      const err = error as Error;
+      expect(err.message).toContain('CORREO_TRANSPORTE');
+      expect(err.message).not.toContain(valorInvalido);
+    }
+  });
+
+  it('falla con CORREO_TRANSPORTE=brevo sin BREVO_API_KEY nombrando la variable', () => {
+    expect(() =>
+      validarEntorno({
+        ...entornoValido(),
+        CORREO_TRANSPORTE: 'brevo',
+      }),
+    ).toThrowError(/BREVO_API_KEY/);
+
+    expect(() =>
+      validarEntorno({
+        ...entornoValido(),
+        CORREO_TRANSPORTE: 'brevo',
+        BREVO_API_KEY: '   ',
+      }),
+    ).toThrowError(/BREVO_API_KEY/);
+  });
+
+  it('arranca con CORREO_TRANSPORTE=brevo y BREVO_API_KEY informada (tanto en test como en production)', () => {
+    const configProd = validarEntorno({
+      ...entornoValido(),
+      NODE_ENV: 'production',
+      CORREO_TRANSPORTE: 'brevo',
+      BREVO_API_KEY: 'clave-brevo-ficticia',
+      CORREO_REMITENTE: 'remitente@puntoclaro.es',
+      URL_PUBLICA: 'https://puntoclaro.es',
+    });
+    expect(configProd.CORREO_TRANSPORTE).toBe('brevo');
+    expect(configProd.BREVO_API_KEY).toBe('clave-brevo-ficticia');
+    expect(configProd.CORREO_REMITENTE).toBe('remitente@puntoclaro.es');
+  });
+
+  it('falla con NODE_ENV=production y CORREO_TRANSPORTE=simulado (explicito o por defecto)', () => {
+    expect(() =>
+      validarEntorno({
+        ...entornoValido(),
+        NODE_ENV: 'production',
+        CORREO_TRANSPORTE: 'simulado',
+      }),
+    ).toThrowError(/CORREO_TRANSPORTE/);
+
+    expect(() =>
+      validarEntorno({
+        ...entornoValido(),
+        NODE_ENV: 'production',
+      }),
+    ).toThrowError(/CORREO_TRANSPORTE/);
+  });
+
+  it('falla sin URL_PUBLICA o con URL_PUBLICA inválida nombrando la variable y sin mostrar valores', () => {
+    expect(() =>
+      validarEntorno({
+        ...entornoValido(),
+        URL_PUBLICA: '',
+      }),
+    ).toThrowError(/URL_PUBLICA/);
+
+    const valorInvalido = 'ftp://valor-invalido-123';
+    try {
+      validarEntorno({
+        ...entornoValido(),
+        URL_PUBLICA: valorInvalido,
+      });
+      expect.unreachable('Debería haber lanzado un error');
+    } catch (error: unknown) {
+      const err = error as Error;
+      expect(err.message).toContain('URL_PUBLICA');
+      expect(err.message).not.toContain(valorInvalido);
+    }
   });
 });
 

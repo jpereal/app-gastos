@@ -34,6 +34,9 @@ const CONFIG_MOCK: ConfiguracionEntorno = {
   NODE_ENV: 'test',
   PORT: '3000',
   PROCESO_PROGRAMADO_ACTIVO: true,
+  CORREO_TRANSPORTE: 'simulado',
+  CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+  URL_PUBLICA: 'http://localhost:4200',
   accessTtlMs: 900_000,
   refreshTtlMs: 604_800_000,
 };
@@ -82,6 +85,7 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
     process.env.JWT_REFRESH_TTL = CONFIG_MOCK.JWT_REFRESH_TTL;
     process.env.CORS_ORIGIN = CONFIG_MOCK.CORS_ORIGIN;
     process.env.NODE_ENV = CONFIG_MOCK.NODE_ENV;
+    process.env.URL_PUBLICA = CONFIG_MOCK.URL_PUBLICA;
 
     try {
       @Module({
@@ -125,6 +129,7 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
         JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
         CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
         NODE_ENV: CONFIG_MOCK.NODE_ENV,
+        URL_PUBLICA: CONFIG_MOCK.URL_PUBLICA,
       });
 
       expect(config.PROCESO_PROGRAMADO_ACTIVO).toBe(true);
@@ -139,6 +144,7 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
         JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
         CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
         NODE_ENV: CONFIG_MOCK.NODE_ENV,
+        URL_PUBLICA: CONFIG_MOCK.URL_PUBLICA,
       };
 
       const configTrue = envModule.validarEntorno({ ...base, PROCESO_PROGRAMADO_ACTIVO: 'true' });
@@ -160,6 +166,7 @@ describe('ConfigModule (T195, D-33, DP-61)', () => {
             JWT_REFRESH_TTL: CONFIG_MOCK.JWT_REFRESH_TTL,
             CORS_ORIGIN: CONFIG_MOCK.CORS_ORIGIN,
             NODE_ENV: CONFIG_MOCK.NODE_ENV,
+            URL_PUBLICA: CONFIG_MOCK.URL_PUBLICA,
             PROCESO_PROGRAMADO_ACTIVO: invalido,
           }),
         ).toThrowError(/PROCESO_PROGRAMADO_ACTIVO/);

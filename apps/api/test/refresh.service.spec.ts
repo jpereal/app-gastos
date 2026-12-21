@@ -17,6 +17,9 @@ const CONFIG_PRUEBA: ConfiguracionEntorno = {
   accessTtlMs: 900_000,
   refreshTtlMs: 604_800_000,
   PROCESO_PROGRAMADO_ACTIVO: false,
+  CORREO_TRANSPORTE: 'simulado',
+  CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+  URL_PUBLICA: 'http://localhost:4200',
 };
 
 describe('RefreshService (T037, RF-024, D-10 - revisión F2)', () => {

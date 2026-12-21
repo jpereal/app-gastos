@@ -1,5 +1,8 @@
 export const ZONA_HORARIA_PROCESO = 'Europe/Madrid';
 export const DIAS_MARGEN_SESIONES = 30;
+export const CORREO_REMITENTE_DEFECTO = 'no-responder@puntoclaro.es';
+
+export type TransporteCorreo = 'simulado' | 'brevo';
 
 export interface ConfiguracionEntorno {
   DATABASE_URL: string;
@@ -13,6 +16,10 @@ export interface ConfiguracionEntorno {
   PORT?: string;
   TRUST_PROXY?: string;
   PROCESO_PROGRAMADO_ACTIVO: boolean;
+  CORREO_TRANSPORTE: TransporteCorreo;
+  BREVO_API_KEY?: string;
+  CORREO_REMITENTE: string;
+  URL_PUBLICA: string;
   accessTtlMs: number;
   refreshTtlMs: number;
 }
@@ -25,6 +32,7 @@ const VARIABLES_OBLIGATORIAS: Array<keyof ConfiguracionEntorno> = [
   'JWT_REFRESH_TTL',
   'CORS_ORIGIN',
   'NODE_ENV',
+  'URL_PUBLICA',
 ];
 
 /**
@@ -112,6 +120,45 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     }
   }
 
+  const rawTransporte = env.CORREO_TRANSPORTE?.trim().toLowerCase();
+  let correoTransporte: TransporteCorreo = 'simulado';
+  if (rawTransporte) {
+    if (rawTransporte === 'simulado' || rawTransporte === 'brevo') {
+      correoTransporte = rawTransporte;
+    } else {
+      throw new Error(
+        'Valor de CORREO_TRANSPORTE no válido. Debe ser "simulado" o "brevo"',
+      );
+    }
+  }
+
+  if (env.NODE_ENV!.trim() === 'production' && correoTransporte === 'simulado') {
+    throw new Error(
+      'CORREO_TRANSPORTE no puede ser "simulado" cuando NODE_ENV es "production"',
+    );
+  }
+
+  const brevoApiKey = env.BREVO_API_KEY?.trim() || undefined;
+  if (correoTransporte === 'brevo' && !brevoApiKey) {
+    throw new Error(
+      'Falta la variable obligatoria BREVO_API_KEY cuando CORREO_TRANSPORTE es "brevo"',
+    );
+  }
+
+  const correoRemitente = env.CORREO_REMITENTE?.trim() || CORREO_REMITENTE_DEFECTO;
+
+  const urlPublica = env.URL_PUBLICA!.trim().replace(/\/+$/, '');
+  try {
+    const parsed = new URL(urlPublica);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('Protocolo no válido');
+    }
+  } catch {
+    throw new Error(
+      'Valor de URL_PUBLICA no válido. Debe ser una URL absoluta con esquema http o https',
+    );
+  }
+
   return {
     DATABASE_URL: env.DATABASE_URL!,
     DATABASE_URL_UNPOOLED: env.DATABASE_URL_UNPOOLED!,
@@ -124,6 +171,10 @@ export function validarEntorno(env: NodeJS.ProcessEnv = process.env): Configurac
     PORT: puerto || undefined,
     TRUST_PROXY: env.TRUST_PROXY,
     PROCESO_PROGRAMADO_ACTIVO: procesoProgramadoActivo,
+    CORREO_TRANSPORTE: correoTransporte,
+    BREVO_API_KEY: brevoApiKey,
+    CORREO_REMITENTE: correoRemitente,
+    URL_PUBLICA: urlPublica,
     accessTtlMs,
     refreshTtlMs,
   };

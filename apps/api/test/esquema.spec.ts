@@ -18,6 +18,8 @@ function buscarRaizMonorepo(desde: string): string {
 
 dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 process.env.PROCESO_PROGRAMADO_ACTIVO = 'false';
+process.env.CORREO_TRANSPORTE = 'simulado';
+process.env.URL_PUBLICA = process.env.URL_PUBLICA || 'http://localhost:4200';
 
 describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
   const testDbName = `test_esquema_${Date.now()}`;

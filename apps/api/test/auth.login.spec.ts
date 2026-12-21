@@ -37,6 +37,9 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     accessTtlMs: 900_000,
     refreshTtlMs: 604_800_000,
     PROCESO_PROGRAMADO_ACTIVO: false,
+    CORREO_TRANSPORTE: 'simulado',
+    CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+    URL_PUBLICA: 'http://localhost:4200',
   };
 
   const usuarioDbMock: Usuario = {
@@ -49,6 +52,8 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
     codMoneda: 'EUR',
     fechaRegistro: new Date('2026-10-10T12:00:00Z'),
     fechaBaja: null,
+    correoVerificadoEn: new Date('2026-10-10T12:00:00Z'),
+    esDemostracion: false,
     updatedAt: new Date('2026-10-10T12:00:00Z'),
   };
 

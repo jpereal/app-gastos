@@ -17,6 +17,9 @@ function crearConfigPrueba(jwtAccessTtl = '15m'): ConfiguracionEntorno {
     accessTtlMs: parsearDuracionMs(jwtAccessTtl),
     refreshTtlMs: 604_800_000,
     PROCESO_PROGRAMADO_ACTIVO: false,
+    CORREO_TRANSPORTE: 'simulado',
+    CORREO_REMITENTE: 'no-responder@puntoclaro.es',
+    URL_PUBLICA: 'http://localhost:4200',
   };
 }
 
