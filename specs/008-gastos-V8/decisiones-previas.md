@@ -1,9 +1,9 @@
 # Decisiones previas — App de Control de Gastos, V8
 
 **Feature:** `008-gastos-v8`
-**Estado:** la responsable cerró todas las cuestiones el 2026-12-21
-(DP-165 a DP-173); las técnicas CA-V8-09 y CA-V8-10, en `research.md`.
-Pendiente de su aprobación del documento completo
+**Estado:** aprobado por la responsable el 2026-12-21, con todas las
+cuestiones cerradas (DP-165 a DP-173; las técnicas CA-V8-09 y CA-V8-10, en
+`research.md`)
 **Fecha:** 2026-12-21
 **Documentos de referencia:** `specs/constitution.md` 1.4.0,
 `specs/002-gastos-V2/` a `specs/007-gastos-V7/` (`spec.md`, `research.md`,

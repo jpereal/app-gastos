@@ -33,8 +33,8 @@ de reconstrucción del esquema, apartado 2); 2026-11-05 (corregida la errata de
 > pulsación larga, los presupuestos, los adjuntos, las varias monedas y el
 > funcionamiento sin conexión. Angular 22 y `ngx-echarts` 22 tienen que estar
 > antes de junio de 2027 (DP-119). Detalle en
-> `specs/008-gastos-V8/decisiones-previas.md` (DP-153 a DP-173, borrador
-> pendiente de aprobación).
+> `specs/008-gastos-V8/decisiones-previas.md` (DP-153 a DP-173, aprobadas
+> el 2026-12-21).
 
 > **Cierre de la 7.1.0 (2026-12-19, T378).** Salen del inventario, con fecha y
 > tarea, los dos puntos cerrados en la fase 46 (pendientes de publicación y
