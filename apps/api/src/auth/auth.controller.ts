@@ -18,6 +18,7 @@ import type { AltaPendiente, UsuarioPerfil } from '@gastos/shared';
 import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
+import { EnlaceDto } from './dto/enlace.dto';
 import {
   establecerCookiesSesion,
   borrarCookiesSesion,
@@ -128,5 +129,20 @@ export class AuthController {
   @UseGuards(SesionGuard)
   async sesionActual(@Sujeto() idUser: string): Promise<UsuarioPerfil> {
     return this.authService.obtenerPerfil(idUser);
+  }
+
+  @Post('verificacion')
+  @HttpCode(HttpStatus.OK)
+  async verificarCorreo(
+    @Body() dto: EnlaceDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UsuarioPerfil> {
+    const refreshTokenPrevio = (req.cookies as Record<string, string> | undefined)?.[
+      NOMBRE_COOKIE_REFRESH
+    ];
+    const resultado = await this.authService.verificarCorreo(dto.enlace, refreshTokenPrevio);
+    establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
+    return resultado.perfil;
   }
 }

@@ -49,4 +49,17 @@ export class AuthRepository {
       },
     });
   }
+
+  async marcarCorreoVerificado(idUser: string): Promise<void> {
+    // RN-033: solo marca si aún está sin verificar; nunca vuelve a NULL
+    await this.prisma.usuario.updateMany({
+      where: {
+        idUser,
+        correoVerificadoEn: null,
+      },
+      data: {
+        correoVerificadoEn: new Date(),
+      },
+    });
+  }
 }

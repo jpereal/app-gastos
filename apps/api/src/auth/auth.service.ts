@@ -218,4 +218,46 @@ export class AuthService {
       fechaRegistro: usuario.fechaRegistro.toISOString(),
     };
   }
+
+  async verificarCorreo(secreto: string, refreshTokenPrevio?: string): Promise<LoginResultado> {
+    const idUser = await this.enlacesService.gastar(secreto, 'verificacion');
+    if (!idUser) {
+      throw new ErrorAplicacionException(
+        'ENLACE_NO_VALIDO',
+        'Este enlace ya no vale',
+        HttpStatus.GONE,
+      );
+    }
+
+    // RF-262: si había sesión previa en el navegador, se revoca antes de abrir la nueva
+    if (refreshTokenPrevio && refreshTokenPrevio.trim() !== '') {
+      await this.refreshService.revocar(refreshTokenPrevio);
+    }
+
+    await this.authRepository.marcarCorreoVerificado(idUser);
+    const usuario = await this.authRepository.buscarPorId(idUser);
+    if (!usuario) {
+      throw new ErrorAplicacionException(
+        'ENLACE_NO_VALIDO',
+        'Este enlace ya no vale',
+        HttpStatus.GONE,
+      );
+    }
+
+    const accessToken = this.tokenService.firmarAccessToken(usuario.idUser);
+    const emisionRefresh = await this.refreshService.emitirTokenInicial(usuario.idUser);
+
+    return {
+      perfil: {
+        email: usuario.email,
+        nombre: usuario.nombre,
+        apellidos: usuario.apellidos,
+        codPais: usuario.codPais,
+        codMoneda: usuario.codMoneda,
+        fechaRegistro: usuario.fechaRegistro.toISOString(),
+      },
+      accessToken,
+      refreshToken: emisionRefresh.token,
+    };
+  }
 }
