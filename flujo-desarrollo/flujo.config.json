@@ -30,22 +30,20 @@
     }
   },
   "version": {
-    "id": "V7",
-    "specs": "specs/007-gastos-V7",
-    "informes": "specs/007-gastos-V7/revisiones-v7",
-    "registroMenores": "menores-V7.md",
-    "detalle": "flujo-desarrollo/versiones/V7",
+    "id": "V8",
+    "specs": "specs/008-gastos-V8",
+    "informes": "specs/008-gastos-V8/revisiones-v8",
+    "registroMenores": "menores-V8.md",
+    "detalle": "flujo-desarrollo/versiones/V8",
     "fases": {
-      "40": "T338-T342",
-      "41": "T343-T346",
-      "42": "T347-T349",
-      "43": "T350-T350",
-      "44": "T351-T356",
-      "45": "T357-T366",
-      "46": "T367-T378",
-      "47": "T379-T381"
+      "48": "T382-T389",
+      "49": "T390-T397",
+      "50": "T398-T406",
+      "51": "T407-T409",
+      "52": "T410-T416",
+      "53": "T417-T425"
     },
-    "controles": ["T340", "T349", "T350", "T371", "T372"],
+    "controles": ["T397", "T408", "T411"],
     "autocomprobacion": [
       "pnpm lint",
       "pnpm --filter api typecheck",
