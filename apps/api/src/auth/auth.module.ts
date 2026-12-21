@@ -11,6 +11,8 @@ import { SesionGuard } from './sesion.guard';
 import { EnlacesRepository } from './enlaces.repository';
 import { EnlacesService } from './enlaces.service';
 import {
+  ThrottleEnviosGuard,
+  ThrottleEnviosService,
   ThrottleGuard,
   ThrottleInterceptor,
   ThrottlePerfilGuard,
@@ -39,6 +41,8 @@ import {
     ThrottleInterceptor,
     ThrottlePerfilGuard,
     ThrottlePerfilInterceptor,
+    ThrottleEnviosService,
+    ThrottleEnviosGuard,
   ],
   exports: [
     AuthRepository,
@@ -55,6 +59,8 @@ import {
     ThrottleInterceptor,
     ThrottlePerfilGuard,
     ThrottlePerfilInterceptor,
+    ThrottleEnviosService,
+    ThrottleEnviosGuard,
   ],
 })
 export class AuthModule {}
