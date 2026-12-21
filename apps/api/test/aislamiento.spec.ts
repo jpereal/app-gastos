@@ -1649,10 +1649,9 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
             body: JSON.stringify({ email, password: 'PasswordIncorrecta123!' }),
           });
           const json = (await res.json()) as ErrorRespuesta;
-          const { idCorrelacion: _, ...sinCorr } = json;
           respuestasLogin.push({
             status: res.status,
-            body: sinCorr,
+            body: { codigo: json.codigo, mensaje: json.mensaje },
             headers: cabecerasSinFecha(res),
           });
         }

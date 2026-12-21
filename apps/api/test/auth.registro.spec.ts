@@ -9,6 +9,7 @@ import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
 import type { EnlacesService } from '../src/auth/enlaces.service';
 import type { CorreoService } from '../src/correo/correo.service';
+import type { ThrottleEnviosService } from '../src/auth/throttle';
 import { AuthController } from '../src/auth/auth.controller';
 import { RegistroDto } from '../src/auth/dto/registro.dto';
 import { ErrorAplicacionException } from '../src/common/error.filter';
@@ -81,6 +82,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       refreshService,
       enlacesServiceMock as unknown as EnlacesService,
       correoServiceMock as unknown as CorreoService,
+      {} as unknown as ThrottleEnviosService,
     );
     authController = new AuthController(authService, configMock);
   });

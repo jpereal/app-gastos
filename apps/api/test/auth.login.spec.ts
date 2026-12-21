@@ -12,6 +12,7 @@ import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
 import type { EnlacesService } from '../src/auth/enlaces.service';
 import type { CorreoService } from '../src/correo/correo.service';
+import type { ThrottleEnviosService } from '../src/auth/throttle';
 import type { RefreshRepository } from '../src/auth/refresh.repository';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
@@ -72,6 +73,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
       refreshService,
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
+      {} as unknown as ThrottleEnviosService,
     );
     authController = new AuthController(authService, configMock);
   });

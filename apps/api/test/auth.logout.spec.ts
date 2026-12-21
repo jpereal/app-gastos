@@ -10,6 +10,7 @@ import { TokenService } from '../src/auth/token.service';
 import { RefreshService } from '../src/auth/refresh.service';
 import type { EnlacesService } from '../src/auth/enlaces.service';
 import type { CorreoService } from '../src/correo/correo.service';
+import type { ThrottleEnviosService } from '../src/auth/throttle';
 import { ErrorAplicacionException } from '../src/common/error.filter';
 import { NOMBRE_COOKIE_REFRESH, NOMBRE_COOKIE_ACCESS } from '../src/auth/cookies';
 import type { ConfiguracionEntorno } from '../src/config/env';
@@ -152,6 +153,7 @@ describe('T046 · Cierre de sesión (RF-026)', () => {
       refreshServiceMock,
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
+      {} as unknown as ThrottleEnviosService,
     );
 
     // Cierre de sesión

@@ -11,6 +11,7 @@ import { HashService } from '../src/auth/hash.service';
 import { RefreshService } from '../src/auth/refresh.service';
 import type { EnlacesService } from '../src/auth/enlaces.service';
 import type { CorreoService } from '../src/correo/correo.service';
+import type { ThrottleEnviosService } from '../src/auth/throttle';
 import { SesionGuard } from '../src/auth/sesion.guard';
 import { TokenService } from '../src/auth/token.service';
 import { ErrorAplicacionException } from '../src/common/error.filter';
@@ -76,6 +77,7 @@ describe('T047 · Estado de sesión (RF-004)', () => {
       {} as unknown as RefreshService,
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
+      {} as unknown as ThrottleEnviosService,
     );
     authController = new AuthController(authService, configMock);
     sesionGuard = new SesionGuard(tokenService as unknown as TokenService);
