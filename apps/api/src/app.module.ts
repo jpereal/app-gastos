@@ -13,9 +13,11 @@ import { HealthModule } from './health/health.module';
 import { RecurrentesModule } from './recurrentes/recurrentes.module';
 import { AnalisisModule } from './analisis/analisis.module';
 import { ProcesoProgramadoModule } from './proceso-programado/proceso-programado.module';
+import { CorreoModule } from './correo/correo.module';
 
 const MODULOS_DOMINIO = [
   PrismaModule,
+  CorreoModule,
   AuthModule,
   CatalogosModule,
   MovimientosModule,
