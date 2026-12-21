@@ -197,12 +197,25 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
       headers: { Cookie: cookiesAuth },
     });
 
+    // Crear un enlace de cuenta para comprobar su borrado en cascada (T384)
+    await prisma.enlaceCuenta.create({
+      data: {
+        idUser,
+        tipo: 'verificacion',
+        tokenHash: `hash_cascada_${timestamp}`,
+        expiraEn: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+
     // Comprobamos estado previo en BD
     const gastosAntes = await prisma.movimiento.count({ where: { idUser } });
     expect(gastosAntes).toBe(3);
 
     const tokensAntes = await prisma.refreshToken.count({ where: { idUser } });
     expect(tokensAntes).toBeGreaterThanOrEqual(2);
+
+    const enlacesAntes = await prisma.enlaceCuenta.count({ where: { idUser } });
+    expect(enlacesAntes).toBe(1);
 
     const catsAntesCount = await prisma.categoria.count({ where: { idUser } });
     expect(catsAntesCount).toBeGreaterThanOrEqual(2);
@@ -238,6 +251,9 @@ describe('T184 · Prueba de borrado en cascada (RF-122, RF-123, RF-124)', () => 
 
     const tokensDespues = await prisma.refreshToken.count({ where: { idUser } });
     expect(tokensDespues).toBe(0);
+
+    const enlacesDespues = await prisma.enlaceCuenta.count({ where: { idUser } });
+    expect(enlacesDespues).toBe(0);
 
     // RF-122: categorías propias también eliminadas (d_categoria)
     const catsDespues = await prisma.categoria.count({ where: { idUser } });

@@ -83,6 +83,7 @@ model Usuario {
   movimientos   Movimiento[]
   recurrentes   Recurrente[]
   refreshTokens RefreshToken[]
+  enlacesCuenta EnlaceCuenta[]
 
   @@map("f_usuario")
 }
@@ -151,4 +152,20 @@ model Recurrente {
 
   @@index([idUser], map: "idx_recurrente_usuario")
   @@map("f_recurrente")
+}
+
+model EnlaceCuenta {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  idUser    String    @db.Uuid @map("id_user")
+  tipo      String    @map("tipo")
+  tokenHash String    @unique(map: "uq_enlace_hash") @map("token_hash")
+  expiraEn  DateTime  @db.Timestamptz(6) @map("expira_en")
+  usadoEn   DateTime? @db.Timestamptz(6) @map("usado_en")
+  anuladoEn DateTime? @db.Timestamptz(6) @map("anulado_en")
+  createdAt DateTime  @default(now()) @db.Timestamptz(6) @map("created_at")
+
+  usuario Usuario @relation(fields: [idUser], references: [idUser], onDelete: Cascade)
+
+  @@index([idUser, tipo, createdAt], map: "idx_enlace_usuario_tipo")
+  @@map("f_enlace_cuenta")
 }

@@ -79,6 +79,7 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombres).toContain('f_usuario');
     expect(nombres).toContain('f_movimiento');
     expect(nombres).toContain('f_recurrente');
+    expect(nombres).toContain('f_enlace_cuenta');
     expect(nombres).toContain('refresh_token');
     expect(nombres).toContain('d_pais');
     expect(nombres).toContain('d_moneda');
@@ -154,6 +155,8 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresChecks).toContain('chk_recurrente_pausa');
     expect(nombresChecks).toContain('chk_movimiento_generado');
     expect(nombresChecks).toContain('chk_demostracion_verificada');
+    expect(nombresChecks).toContain('chk_enlace_tipo');
+    expect(nombresChecks).toContain('chk_enlace_caducidad');
   });
 
   it('debe tener todos los índices únicos y de ordenación requeridos', async () => {
@@ -177,6 +180,8 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
     expect(nombresIdx).toContain('idx_recurrente_vivo');
     expect(nombresIdx).toContain('uq_movimiento_generado');
     expect(nombresIdx).toContain('idx_usuario_sin_verificar');
+    expect(nombresIdx).toContain('uq_enlace_hash');
+    expect(nombresIdx).toContain('idx_enlace_usuario_tipo');
 
     const [idxSinVerificar] = await testClient.$queryRaw<Array<{ indexdef: string }>>`
       SELECT indexdef
@@ -736,6 +741,34 @@ describe('Prueba de reconstrucción del esquema (Principio VII)', () => {
           VALUES ('demo-verificada@example.com', 'x', 'Demo', 'ES', 'EUR', true, now())
         `,
       ).resolves.toBeDefined();
+    });
+
+    it('T384 (RN-034, D-75): rechaza tipo no válido, caducidad <= created_at y hash duplicado en f_enlace_cuenta', async () => {
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_enlace_cuenta (id_user, tipo, token_hash, expira_en)
+          VALUES (${idUser}::uuid, 'otro', 'hash-invalido', now() + interval '1 hour')
+        `,
+      ).rejects.toThrow(/chk_enlace_tipo/);
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_enlace_cuenta (id_user, tipo, token_hash, expira_en, created_at)
+          VALUES (${idUser}::uuid, 'verificacion', 'hash-caducidad', '2026-10-01'::timestamptz, '2026-10-01'::timestamptz)
+        `,
+      ).rejects.toThrow(/chk_enlace_caducidad/);
+
+      await testClient.$executeRaw`
+        INSERT INTO f_enlace_cuenta (id_user, tipo, token_hash, expira_en)
+        VALUES (${idUser}::uuid, 'verificacion', 'hash-unico-1', now() + interval '24 hours')
+      `;
+
+      await expect(
+        testClient.$executeRaw`
+          INSERT INTO f_enlace_cuenta (id_user, tipo, token_hash, expira_en)
+          VALUES (${idUser2}::uuid, 'recuperacion', 'hash-unico-1', now() + interval '1 hour')
+        `,
+      ).rejects.toThrow(/23505/);
     });
   });
 });
