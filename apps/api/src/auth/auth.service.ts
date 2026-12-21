@@ -10,7 +10,8 @@ import { TokenService } from './token.service';
 import { RefreshService } from './refresh.service';
 import { EnlacesService } from './enlaces.service';
 import { CorreoService } from '../correo/correo.service';
-import { correoVerificacion } from '../correo/plantillas';
+import { correoRecuperacion, correoVerificacion } from '../correo/plantillas';
+import { ThrottleEnviosService } from './throttle';
 import { ErrorAplicacionException } from '../common/error.filter';
 import type { RegistroDto } from './dto/registro.dto';
 import type { LoginDto } from './dto/login.dto';
@@ -36,6 +37,7 @@ export class AuthService {
     private readonly refreshService: RefreshService,
     private readonly enlacesService: EnlacesService,
     private readonly correoService: CorreoService,
+    private readonly throttleEnviosService: ThrottleEnviosService,
   ) {}
 
   private hashFicticio: Promise<string> | null = null;
@@ -311,5 +313,55 @@ export class AuthService {
     // RN-034, D-78: crear el enlace (anula el anterior) antes de responder y enviar después
     const { url } = await this.enlacesService.crear(usuario.idUser, 'verificacion');
     void this.enviarCorreoVerificacion(usuario.idUser, usuario.email, usuario.nombre, url);
+  }
+
+  /**
+   * Inicia la recuperación de contraseña en segundo plano (RF-252, RF-253, RF-261, D-78).
+   * Responde antes de buscar la cuenta; el tiempo de respuesta no revela nada.
+   */
+  pedirRecuperacion(email: string, ip: string): void {
+    const ipSuperada = this.throttleEnviosService.estaBloqueado(ip);
+    this.throttleEnviosService.registrarPeticion(ip);
+
+    void this.procesarRecuperacionDiferida(email, ipSuperada);
+  }
+
+  private async procesarRecuperacionDiferida(
+    email: string,
+    ipSuperada: boolean,
+  ): Promise<void> {
+    if (ipSuperada) {
+      return;
+    }
+
+    const idCorrelacion = randomBytes(4).toString('hex');
+    try {
+      const usuario = await this.authRepository.buscarPorEmail(email.trim().toLowerCase());
+      if (!usuario || usuario.correoVerificadoEn === null || usuario.esDemostracion) {
+        return;
+      }
+
+      const conteo = await this.enlacesService.contarEnviosRecientes(usuario.idUser);
+      if (conteo.ultimoMinuto >= 1 || conteo.ultimaHora >= 5) {
+        return;
+      }
+
+      const { url } = await this.enlacesService.crear(usuario.idUser, 'recuperacion');
+      const plantilla = correoRecuperacion(usuario.nombre, url);
+      await this.correoService.enviar({
+        tipo: 'recuperacion',
+        paraCorreo: usuario.email,
+        paraNombre: usuario.nombre,
+        asunto: plantilla.asunto,
+        html: plantilla.html,
+        texto: plantilla.texto,
+        url,
+        idCorrelacion,
+      });
+    } catch {
+      this.logger.error(
+        `[${idCorrelacion}] Error en el envío diferido de recuperación`,
+      );
+    }
   }
 }

@@ -19,6 +19,7 @@ import { AuthService } from './auth.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 import { EnlaceDto } from './dto/enlace.dto';
+import { RecuperacionDto } from './dto/recuperacion.dto';
 import {
   establecerCookiesSesion,
   borrarCookiesSesion,
@@ -26,6 +27,7 @@ import {
   type DuracionesCookies,
 } from './cookies';
 import {
+  obtenerIpCliente,
   ThrottleEnviosGuard,
   ThrottleGuard,
   ThrottleInterceptor,
@@ -152,5 +154,14 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   async reenviarVerificacion(@Body() dto: LoginDto): Promise<void> {
     await this.authService.reenviarVerificacion(dto);
+  }
+
+  @Post('recuperacion')
+  @HttpCode(HttpStatus.ACCEPTED)
+  pedirRecuperacion(
+    @Body() dto: RecuperacionDto,
+    @Req() req: Request,
+  ): void {
+    this.authService.pedirRecuperacion(dto.email, obtenerIpCliente(req));
   }
 }
