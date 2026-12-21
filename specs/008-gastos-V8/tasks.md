@@ -1,0 +1,331 @@
+# Tareas — App de Control de Gastos, V8
+
+**Feature:** `008-gastos-V8`
+**Versión:** 8.0.0
+**Fecha:** 2026-12-21
+**Estado:** T382 a T425, aprobadas por la responsable del proyecto el 2026-12-21
+**Documentos de referencia:** `spec.md` v8.0.0, `research.md` v8.0.0,
+`plan.md` v8.0.0, `data-model.md` v8.0.0, `contracts/openapi.yaml` v8.0.0 y
+`decisiones-previas.md` de esta carpeta; `DESIGN.md` 3.6.0;
+`specs/constitution.md` 1.4.0. Para lo que la V8 no cambia, los documentos de
+la V7, la V6, la V5, la V4, la V3 y la V2 (DP-70).
+
+---
+
+## Cómo leer este documento
+
+Cada tarea tiene la forma de las versiones anteriores:
+
+```
+- [ ] **T382** [P] · Título de la tarea
+  `ruta/al/fichero.ts` · Req: RF-XXX · Dep: T000
+  ✓ Criterio comprobable de que está terminada
+```
+
+- **[P]** señala que la tarea no depende de la inmediatamente anterior y puede
+  abordarse en paralelo o en otro orden dentro de su fase.
+- **Req** es el requisito de `spec.md` que satisface. Una tarea sin requisito es
+  infraestructura, y cita entre paréntesis la decisión que la justifica
+  (Principio VIII).
+- **Dep** son las tareas que deben estar terminadas antes. Las de la V1 a la V7
+  (T001–T381) se dan por terminadas.
+- **✓** es el criterio de terminación.
+- **[R]** señala una tarea que **ejecuta la responsable**: en el servidor, en
+  Brevo, en DonDominio, en Neon, con un teléfono o con un fichero que contiene
+  contraseñas. El agente prepara las órdenes, comprueba desde fuera lo que se
+  puede y anota la constancia que ella le dé. Nunca tiene acceso al servidor, a
+  Brevo ni a los secretos (S-09, S-11).
+
+**La numeración continúa la de la V7** (DP-154): tareas desde T382 y fases desde
+la 48.
+
+| Fase | Al terminarla tienes | Tareas |
+|---|---|---|
+| 48 · Base | Tipos compartidos, esquema con sus dos migraciones, configuración, módulo de correo, enlaces y límites | T382–T389 |
+| 49 · API | Alta sin sesión, verificación, reenvío, recuperación y borrado diario, con las respuestas sin fugas comprobadas | T390–T397 |
+| 50 · Web | Foco en una línea, aviso de acceso y las pantallas de verificación y recuperación | T398–T406 |
+| 51 · Demostración | Las cuatro cuentas de demostración, cargadas en local | T407–T409 |
+| 52 · Procedimiento y publicación | Brevo configurado, la base de producción migrada con copia y la `v1.2.0-rc.1` publicada, con envíos reales y demostración | T410–T416 |
+| 53 · Validación y cierre | V8 validada en producción, cerrada y publicada como `v1.2.0` | T417–T425 |
+
+**44 tareas.** Ninguna está bloqueada por documentación: el diseño, los textos,
+el contrato, el esquema y las decisiones técnicas están cerrados.
+
+**Entorno.** Se desarrolla y se prueba contra el PostgreSQL local de
+`docker-compose.yml`, con `CORREO_TRANSPORTE=simulado`: **ni el desarrollo ni
+las pruebas envían correos reales** (RF-258). Las migraciones 24 y 25 se crean
+y se prueban en local. Neon producción solo se toca desde el servidor, a partir
+de T414, con la copia previa de T413. Las pruebas automáticas no se lanzan
+nunca contra Neon (DP-126).
+
+**Dependencias:** ninguna nueva (D-73). Si alguna tarea parece necesitar una,
+se para y se propone (`AGENTS.md`).
+
+**Secretos.** Ni la clave de Brevo, ni las contraseñas de demostración, ni una
+cadena de conexión, ni la IP del servidor se escriben en el repositorio, en una
+constancia ni en la conversación con el agente. **El agente no abre el fichero
+con las contraseñas de demostración.** Las constancias dicen qué se hizo y qué
+se comprobó, sin valores (D-63, D-82).
+
+**Correos de personas.** Las constancias no llevan el correo de la responsable
+ni el de nadie: dicen «un correo real de la responsable».
+
+**Pushes y etiquetas** los hace la responsable. El agente no hace push.
+
+---
+
+## Fase 48 · Base
+
+- [ ] **T382** [P] · Tipos compartidos y códigos de error
+  `packages/shared/src/api.ts`, `packages/shared/src/usuario.ts`, `apps/api/src/common/error.filter.ts` · Req: RF-248 a RF-256 (contrato 8.0.0, Principio V) · Dep: —
+  ✓ `CORREO_SIN_VERIFICAR`, `ENLACE_NO_VALIDO` y `DEMASIADOS_ENVIOS` en la unión de códigos y en el filtro de errores, con `ENLACE_NO_VALIDO` en `410` y `DEMASIADOS_ENVIOS` en `429`; `AltaPendiente`, `EnlacePeticion`, `RecuperacionPeticion` y `NuevaPasswordPeticion` con los campos y formatos del contrato; `UsuarioPerfil` sin cambios; los dos `typecheck` pasan; la prueba del filtro de errores cubre los tres códigos
+
+- [ ] **T383** · Verificación y demostración en `f_usuario` (migración 24)
+  `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/`, `apps/api/test/esquema.spec.ts` · Req: RN-033, RF-250, RF-259 (D-77; `data-model.md` §5.1, §11.4) · Dep: —
+  ✓ `schema.prisma` actualizado antes de migrar; migración `v8_verificacion_correo` creada con `--create-only` y completada a mano con `chk_demostracion_verificada` e `idx_usuario_sin_verificar` parcial, exactamente como `data-model.md` §5.1; **no marca, borra ni modifica filas**; aplicada sobre la base local con datos, sin reset; `prisma migrate dev` no propone ninguna migración más; `esquema.spec.ts` comprueba la restricción, el índice parcial y que una cuenta de demostración sin verificar se rechaza
+
+- [ ] **T384** · Tabla `f_enlace_cuenta` (migración 25)
+  `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/`, `apps/api/test/esquema.spec.ts` · Req: RN-034, RN-035 (D-75, D-79; `data-model.md` §5.6, §11.4) · Dep: T383
+  ✓ Modelo `EnlaceCuenta` y migración `v8_enlaces_cuenta` con la tabla, `chk_enlace_tipo`, `chk_enlace_caducidad`, `uq_enlace_hash` e `idx_enlace_usuario_tipo`, en cascada desde `f_usuario`; `prisma migrate dev` no propone nada más; reconstruida desde una base vacía, las 25 migraciones producen el esquema de `data-model.md` 8.0.0 (Principio VII); `esquema.spec.ts` y `cascada.spec.ts` cubren la tabla y su borrado con la cuenta
+
+- [ ] **T385** [P] · Configuración del correo
+  `apps/api/src/config/env.ts`, `.env.example`, `apps/api/test/env.spec.ts` · Req: RF-258 (D-74, D-75) · Dep: —
+  ✓ `CORREO_TRANSPORTE` (`simulado` por defecto, solo `brevo` o `simulado`), `BREVO_API_KEY`, `CORREO_REMITENTE` y `URL_PUBLICA` (obligatoria) en la configuración inyectable; la API **no arranca** con `brevo` sin clave, con `NODE_ENV=production` y `simulado`, ni sin `URL_PUBLICA`, con un mensaje que nombra la variable y no muestra valores; `.env.example` con valores ficticios y sus comentarios; pruebas de cada combinación; las pruebas e2e fijan `CORREO_TRANSPORTE=simulado`
+
+- [ ] **T386** · Módulo de correo con sus dos transportes
+  `apps/api/src/correo/` · Req: RF-257, RF-258 (D-73, D-74) · Dep: T385
+  ✓ Un servicio con la interfaz de envío y dos transportes elegidos por configuración; `brevo`: una llamada `fetch` a `POST https://api.brevo.com/v3/smtp/email` con la cabecera `api-key`, remitente «Punto Claro» y `CORREO_REMITENTE`, `htmlContent`, `textContent` y una etiqueta por tipo, tiempo máximo de 10 s y **sin reintentos**; un error se registra con el tipo, el resultado y la correlación, **nunca con el enlace, el cuerpo, la clave ni el correo del destinatario**; `simulado`: guarda los correos en memoria para las pruebas y en desarrollo escribe una línea con el enlace; pruebas del transporte `brevo` con `fetch` simulado (petición, respuesta `201`, error, tiempo agotado y que el registro no contiene el enlace) y del simulado; sin dependencias nuevas
+
+- [ ] **T387** [P] · Contenido de los correos
+  `apps/api/src/correo/plantillas/` · Req: RF-257 (D-81; `DESIGN.md` §9.9, §11.6) · Dep: —
+  ✓ Una función por tipo (verificación y recuperación) que recibe el nombre y la URL y devuelve asunto, HTML y texto plano con los textos exactos de `DESIGN.md` §11.6; HTML sin imágenes, con estilos en cada elemento y la forma de §9.9; **el nombre se escapa**; pruebas: los textos de §11.6, un nombre con `<`, `&`, `"` y `'` sale escapado en el HTML, el texto plano lleva el enlace en su propia línea, y ninguno contiene la contraseña ni una etiqueta `<img>`
+
+- [ ] **T388** · Servicio de enlaces
+  `apps/api/src/auth/enlaces.repository.ts`, `apps/api/src/auth/enlaces.service.ts` · Req: RN-034, RF-256 (D-75, D-79; `data-model.md` §5.6) · Dep: T384, T385
+  ✓ Secreto de 32 bytes de `crypto.randomBytes` en `base64url` (43 caracteres); en la base solo su SHA-256, con `HashService`; crear anula los anteriores del mismo tipo y cuenta en la misma transacción; caducidad calculada en la base (24 h y 1 h, como parámetro); gastar en **una sola sentencia** que devuelve la dueña o nada; comprobar sin gastar; contar los envíos del último minuto y la última hora, de los dos tipos juntos; la URL se construye con `URL_PUBLICA` y el secreto en el fragmento (`/verificar#…`, `/recuperar#…`), **nunca con la cabecera `Host`**; pruebas: gastar una vez, dos gastos a la vez (solo uno gana), caducado, anulado, del otro tipo, comprobar sin gastar, el recuento y que ninguna fila contiene el secreto
+
+- [ ] **T389** [P] · Límite de envíos por origen de red
+  `apps/api/src/auth/throttle.ts`, `apps/api/test/` · Req: RN-035 (D-79) · Dep: —
+  ✓ Un segundo límite de 10 peticiones de envío por hora y origen de red, con el mismo mecanismo, la misma resolución del origen con `TRUST_PROXY` y el mismo techo de memoria que RN-002, sin cambiar el de RN-002; pruebas: la undécima petición en una hora se rechaza, dos orígenes son independientes, la ventana se libera y el límite de RN-002 sigue como estaba (`auth.throttle.spec.ts` pasa sin cambios)
+
+---
+
+## Fase 49 · API
+
+- [ ] **T390** · Alta sin sesión y envío de la verificación
+  `apps/api/src/auth/`, `apps/api/test/auth.registro.spec.ts` · Req: RF-016, RN-033, RN-035 (D-78) · Dep: T382, T386, T387, T388, T389
+  ✓ `POST /auth/register` crea la cuenta sin verificar, responde `201` con `AltaPendiente` y **sin cookies**; después de responder crea el enlace y envía el correo de verificación por el transporte; un fallo del envío se registra y no cambia la respuesta ni impide la cuenta; cuenta para el límite de origen de red y responde `429` con `DEMASIADOS_ENVIOS` al superarlo; `EMAIL_YA_REGISTRADO` como antes, también con una cuenta sin verificar (RF-012); las pruebas que esperaban sesión tras el alta se cambian a esta conducta, citando RF-016, sin bajar de número; prueba con el transporte simulado de que llega un correo con un enlace válido
+
+- [ ] **T391** · Inicio de sesión con la cuenta sin verificar
+  `apps/api/src/auth/auth.service.ts`, `apps/api/test/auth.login.spec.ts` · Req: RF-251, RN-002 (D-78) · Dep: T383, T390
+  ✓ La contraseña se comprueba primero, como ahora (con el cálculo de relleno si el correo no existe); con la contraseña correcta y la cuenta sin verificar, `401` con `CORREO_SIN_VERIFICAR`, sin cookies, y **el intento no cuenta como fallido**; con la contraseña incorrecta, `CREDENCIALES_INVALIDAS` esté o no verificada; una cuenta verificada entra como siempre; pruebas de los cuatro casos y de que seis entradas correctas seguidas en una cuenta sin verificar no llegan a `429`
+
+- [ ] **T392** · Verificación del correo
+  `apps/api/src/auth/`, `apps/api/test/` · Req: RF-248, RF-256, RF-262, RN-033 (D-75) · Dep: T388, T390
+  ✓ `POST /auth/verificacion` con `EnlacePeticion`: si la petición trae la cookie de una sesión, la revoca primero; gasta el enlace de tipo verificación, pone `correo_verificado_en`, emite las cookies y responde `UsuarioPerfil`; un enlace que no vale responde `410` con `ENLACE_NO_VALIDO` **sin tocar la sesión que hubiera**; pruebas: verificación correcta con sesión abierta después, segundo uso, caducado, anulado por un reenvío, uno de recuperación usado aquí, con la cookie de otra cuenta (queda revocada y se entra en la verificada) y que `correo_verificado_en` no vuelve a `NULL`
+
+- [ ] **T393** · Reenvío de la verificación
+  `apps/api/src/auth/`, `apps/api/test/` · Req: RF-249, RN-002, RN-034, RN-035 (D-78, D-79) · Dep: T391, T392
+  ✓ `POST /auth/verificacion/reenvio` con correo y contraseña; contraseña incorrecta: `401` `CREDENCIALES_INVALIDAS` y cuenta como fallido para RN-002; correcta y sin verificar: crea un enlace que anula el anterior, responde `202` y envía después; ya verificada: `202` sin enviar nada; límites: por cuenta un envío por minuto y cinco por hora (contando el de la verificación del alta) y por origen de red, con `429` `DEMASIADOS_ENVIOS`; pruebas de cada caso y de que el primer enlace deja de valer
+
+- [ ] **T394** · Petición de recuperación
+  `apps/api/src/auth/`, `apps/api/test/` · Req: RF-252, RF-253, RF-261, RN-034, RN-035 (D-78) · Dep: T388, T389, T390
+  ✓ `POST /auth/recuperacion` valida el formato del correo (`400` si no lo es), cuenta para el límite de origen de red y **responde `202` antes de buscar la cuenta**; después, solo con una cuenta verificada, que no es de demostración y dentro de los límites de RN-035, crea un enlace de recuperación (que anula el anterior) y lo envía; en los demás casos no crea enlace ni envía nada; pruebas: los cinco casos de RF-252 dan el mismo estado, cuerpo y cabeceras, y solo el primero produce un correo en el transporte simulado
+
+- [ ] **T395** · Comprobación del enlace y contraseña nueva
+  `apps/api/src/auth/`, `apps/api/test/` · Req: RF-254, RF-255, RF-256, RF-262, RN-001 (D-75) · Dep: T394
+  ✓ `POST /auth/recuperacion/comprobacion`: `204` si el enlace vale, **sin gastarlo**, revocando la sesión de la cookie y borrando las cookies si la había; `410` si no vale, sin tocar la sesión; `POST /auth/recuperacion/password`: valida la contraseña con RN-001 **antes** de gastar el enlace (`400` deja el enlace válido), la guarda aunque coincida con la anterior, gasta el enlace, revoca todas las sesiones con `revocarTodosDeUsuario` y borra las cookies, sin abrir sesión; pruebas: comprobar dos veces sigue valiendo, contraseña inválida y después válida con el mismo enlace, misma contraseña que la anterior, sesiones de dos dispositivos revocadas, segundo uso, caducado y el enlace de verificación usado aquí
+
+- [ ] **T396** · Borrado de las cuentas sin verificar y limpieza de los enlaces
+  `apps/api/src/proceso-programado/`, `apps/api/test/proceso-programado.spec.ts` · Req: RF-250, RN-033, CE-028 (D-80; `data-model.md` §5.1, §5.6) · Dep: T384, T390
+  ✓ Dos tareas nuevas tras las de ahora, con su registro y su correlación; borrado de las cuentas sin verificar de más de 7 días, que no son de demostración, **una a una y en su propia transacción**, con la condición repetida en el borrado y el plazo como parámetro; limpieza de los enlaces caducados hace más de un día; probadas llamando a sus métodos (D-48); prueba con dos personas: una sin verificar de 8 días (se borra con sus enlaces), una de 6 días, una verificada antigua, una de demostración y los datos de otra persona (no cambian); un enlace de la última hora no se limpia; repetir el proceso no tiene efecto
+
+- [ ] **T397** · Aislamiento y respuestas sin fugas
+  `apps/api/test/aislamiento.spec.ts`, `apps/api/test/` · Req: CE-026, CE-028, CE-004, RF-261 (Principios I y IV) · Dep: T391, T392, T393, T394, T395, T396
+  ✓ **Punto de control.** `aislamiento.spec.ts` incluye las rutas nuevas: un enlace de la cuenta A no verifica ni cambia la contraseña de la cuenta B, y ninguna ruta nueva acepta un identificador de persona; **CE-026**: comparación automática de las respuestas de la recuperación en sus cinco casos y del inicio de sesión con contraseña incorrecta en una cuenta verificada, sin verificar e inexistente (estado, cuerpo salvo la correlación y cabeceras); ninguna respuesta ni registro contiene un secreto de enlace (búsqueda en el registro capturado durante las pruebas); una cuenta de demostración nunca recibe un correo; las suites completas de la API, `pnpm lint` y el `typecheck` pasan
+
+---
+
+## Fase 50 · Web
+
+- [ ] **T398** [P] · Foco de los campos en una sola línea
+  `apps/web/src/styles.css`, `apps/web/src/app/shared/form-field/`, `apps/web/src/app/shared/selector/`, `apps/web/src/app/shared/campo-fecha/`, campos compuestos de `features/movimientos/` · Req: — (DP-162; `DESIGN.md` §8.12, §8.13, §10.2) · Dep: —
+  ✓ Los campos de texto, los compuestos (importe, descripción y buscador) y el campo cerrado de los desplegables y del calendario muestran el foco **solo con su borde de 2 px** en `tinta` (`destructivo` con error), sin el contorno de `:focus-visible`, al tocar y con teclado; botones, chips, enlaces, pestañas e interruptores conservan el contorno de §10.2; sin valores arbitrarios; `estilos.spec.ts` y las pruebas de los componentes cubren los dos grupos; comprobado en Chrome real con teclado y ratón en el inicio de sesión, el alta de un movimiento y la hoja de filtros, con constancia
+
+- [ ] **T399** [P] · Iconos y aviso de acceso
+  `apps/web/src/app/shared/iconos.ts`, `apps/web/src/app/shared/aviso-acceso/` · Req: RF-249, RF-251, RF-255 (`DESIGN.md` §8.31, §12.2) · Dep: —
+  ✓ `envelope-simple`, `check-circle` y `warning-circle` copiados de Phosphor regular en la constante, con su prueba; componente con icono decorativo en su celda, título, texto, acción opcional (botón secundario de 40 px con «Enviando…» y bloqueo mientras envía, y estado deshabilitado), `role="status"` y sin mover el foco al aparecer; pruebas de las cuatro variantes de §8.31
+
+- [ ] **T400** · Servicio de sesión y lectura del enlace
+  `apps/web/src/app/core/auth/auth.service.ts`, `apps/web/src/app/features/auth/enlace.ts` · Req: RF-016, RF-248 a RF-256, RF-262 (D-75) · Dep: T382
+  ✓ `registrar` devuelve `AltaPendiente` y **no hidrata la sesión**; `verificar` hidrata la sesión como el inicio de sesión; `reenviarVerificacion`, `pedirRecuperacion`, `comprobarRecuperacion` y `guardarPasswordRecuperada` según el contrato, y las dos últimas, como `verificar`, limpian antes el estado de sesión de la web; la lectura del enlace toma el secreto del fragmento, lo valida con el formato del contrato y **lo quita de la dirección** con `history.replaceState`; el interceptor de renovación no intenta renovar ante el `401` de `CORREO_SIN_VERIFICAR`; pruebas de cada método, de la lectura (con fragmento válido, vacío y mal formado) y de que tras leerlo la dirección no contiene el secreto
+
+- [ ] **T401** · Inicio de sesión: recuperación, avisos y reenvío
+  `apps/web/src/app/features/auth/login.component.ts` · Req: RF-249, RF-251, RF-252, RF-255 (`DESIGN.md` §8.31, §9.6, §11.6) · Dep: T399, T400
+  ✓ Enlace «¿Has olvidado tu contraseña?» bajo la contraseña, que lleva a la petición con el correo escrito en el estado de la navegación; con `CORREO_SIN_VERIFICAR`, el aviso de cuenta sin verificar en el sitio del mensaje de error, con «Reenviar el enlace» y sus estados (enviado y límite superado), usando el correo y la contraseña escritos; al llegar desde la recuperación, el aviso de contraseña cambiada encima del primer campo; textos de §11.6; tecla de acción como hasta ahora; pruebas de cada estado
+
+- [ ] **T402** · Alta y «Revisa tu correo»
+  `apps/web/src/app/features/auth/registro.component.ts`, `apps/web/src/app/features/auth/revisa-correo/`, `apps/web/src/app/app.routes.ts` · Req: RF-016, RF-237, RF-242 (`DESIGN.md` §9.8, §11.6) · Dep: T399, T400
+  ✓ Al terminar el alta, navega a `/revisa-tu-correo` con el correo en el estado de la navegación, **nunca en la dirección**; la pantalla de estado de §9.8 con su icono, sus dos párrafos, el correo en `tinta` y peso 600, el botón secundario «Ir a iniciar sesión» y el pie; abierta sin venir del alta, lleva al inicio de sesión; ruta con `sinSesionGuard`; pruebas de la navegación, del contenido y de la entrada directa
+
+- [ ] **T403** · Verificación desde el enlace
+  `apps/web/src/app/features/auth/verificacion/`, `apps/web/src/app/app.routes.ts` · Req: RF-248, RF-256, RF-262 (`DESIGN.md` §9.8, §11.6) · Dep: T400
+  ✓ Ruta `/verificar` **sin `sinSesionGuard`**; muestra «Comprobando el enlace…», lee el enlace (T400) y lo envía; si vale, entra en la pantalla principal con la notificación «Correo verificado. Ya estás dentro.»; si no vale o el fragmento falta o está mal formado, la pantalla «Este enlace ya no vale» de verificación con su botón; el pie; pruebas: correcta, que no vale, sin fragmento, con una sesión previa (acaba en la cuenta verificada) y que la dirección final no contiene el secreto
+
+- [ ] **T404** · Petición de recuperación
+  `apps/web/src/app/features/auth/recuperacion/`, `apps/web/src/app/app.routes.ts` · Req: RF-252, RF-237, RF-242 (`DESIGN.md` §9.8, §11.6) · Dep: T400
+  ✓ Ruta `/recuperar-contrasena` con `sinSesionGuard`; formulario con el correo (precargado si llega desde el inicio de sesión), validación de formato, tecla de acción `go` en móvil y botón «Enviar el enlace» con «Enviando…»; tras enviar, «Petición enviada» en la misma pantalla, sin repetir el correo, con «Ir a iniciar sesión» y «Pedir otro enlace»; el pie; el enlace «¿Te has acordado? Iniciar sesión»; pruebas del formulario, la respuesta única y la vuelta a pedir
+
+- [ ] **T405** · Contraseña nueva
+  `apps/web/src/app/features/auth/nueva-password/`, `apps/web/src/app/app.routes.ts` · Req: RF-254, RF-255, RF-256, RF-262, RN-001 (`DESIGN.md` §9.8, §11.6) · Dep: T400, T401
+  ✓ Ruta `/recuperar` **sin `sinSesionGuard`**; lee el enlace y lo comprueba: si vale, el formulario con un campo de contraseña con botón de mostrar, la ayuda de RN-001, validación como en el alta, tecla de acción `go` y «Guardar la contraseña» con «Guardando…»; al guardar, al inicio de sesión con el aviso de contraseña cambiada; si no vale, la pantalla «Este enlace ya no vale» de recuperación con «Pedir otro enlace» y «Ir a iniciar sesión»; el pie; pruebas: enlace válido, que no vale, contraseña inválida que no sale del formulario, guardado correcto y sesión previa
+
+- [ ] **T406** · Rutas y vistas de las pantallas nuevas
+  `apps/web/src/app/app.routes.spec.ts`, `apps/web/src/app/responsive.spec.ts` · Req: RF-237, RF-242, CE-005 (Principio VI) · Dep: T401, T402, T403, T404, T405
+  ✓ `app.routes.spec.ts` comprueba las cuatro rutas nuevas, sus guardianes (con y sin sesión) y que las anteriores siguen llegando donde llegaban; `responsive.spec.ts` amplía el inicio de sesión con sus avisos y las pantallas nuevas a 360, 1024 y 1280 px; ninguna pantalla con sesión muestra el pie; las suites completas de la web, `pnpm lint`, el `typecheck` y `node scripts/comprobar-tokens.mjs` pasan
+
+---
+
+## Fase 51 · Demostración
+
+- [ ] **T407** [P] · Perfiles y generador de la demostración
+  `apps/api/prisma/demostracion/perfiles.ts`, `apps/api/prisma/demostracion/generador.ts` · Req: RF-259 (D-82, Principio III) · Dep: —
+  ✓ Cuatro perfiles (estudiante, asalariada que vive sola, familia y autónomo) con sus movimientos típicos de gasto e ingreso (importe aproximado en céntimos enteros, categoría del sistema por su código o propia, frecuencia y día) y sus categorías propias; generador pseudoaleatorio con semilla fija por perfil; fechas `YYYY-MM-DD` del 1 de enero de 2026 al día dado, sin `Date` para la aritmética (D-47); importes como cadena decimal; sin recurrentes; pruebas: con la misma fecha salen los mismos datos, todos los meses tienen movimientos, ningún importe es cero ni pasa por coma flotante, y todas las categorías del sistema usadas existen en el catálogo
+
+- [ ] **T408** · Script de carga de la demostración
+  `apps/api/prisma/demostracion/cargar.ts`, `apps/api/package.json`, `demostracion.example.json`, `.gitignore`, `apps/api/test/` · Req: RF-259, RF-260, RF-261 (D-77, D-82, Principios I, II y X) · Dep: T383, T407
+  ✓ **Punto de control.** Lee el fichero de `DEMOSTRACION_FICHERO` (correo de `example.com`, nombre, apellidos, país, moneda, perfil y contraseña de cada cuenta) y en **una transacción**: si alguno de los correos es de una cuenta **que no es de demostración**, se detiene sin cambiar nada y lo dice sin mostrar el correo; borra las cuentas de demostración con esos correos; las crea verificadas, con la marca y la contraseña en argon2id con el servicio de la API; crea sus categorías propias y sus movimientos hasta «hoy» en hora de España, calculado en la base; orden `pnpm --filter api demostracion`; `demostracion.example.json` con valores ficticios; `.gitignore` con `demostracion.local.json` y `demostracion.json`; el script **nunca escribe una contraseña** en la salida; pruebas contra la base local: dos cargas seguidas con otra cuenta en la base (la otra no cambia, las cuatro se recrean), una cuenta normal con uno de los correos (nada cambia), sin recurrentes y totales exactos al céntimo con la base
+
+- [ ] **T409** [R] · Cuentas de demostración en local
+  `demostracion.local.json` (ignorado), base local · Req: RF-259, CE-029 · Dep: T408
+  ✓ La responsable facilita al agente los nombres, apellidos, países, monedas (una distinta del euro) y correos de `example.com` de las cuatro cuentas, **sin las contraseñas**; el agente prepara el fichero con contraseñas de marcador; **la responsable escribe las contraseñas** en `demostracion.local.json` y lanza la carga; el agente comprueba con consultas a la base local, sin abrir el fichero, que hay cuatro cuentas verificadas y marcadas con movimientos en todos los meses desde enero de 2026; la responsable entra con una de ellas en la web local y ve los datos; constancia sin contraseñas
+
+---
+
+## Fase 52 · Procedimiento y publicación
+
+- [ ] **T410** · Ficheros de entorno y ensayo local de la V8
+  `.env.produccion.example`, `docker-compose.completo.yml` · Req: RF-258, RF-240 (D-63, D-74, D-82; `plan.md` §2.6) · Dep: T397, T406, T408
+  ✓ `.env.produccion.example` con `CORREO_TRANSPORTE=brevo`, `CORREO_REMITENTE`, `URL_PUBLICA` y una `BREVO_API_KEY` ficticia; la composición completa con `URL_PUBLICA` y `simulado`; ensayo de la composición de producción **contra el PostgreSQL local**, como T349: el migrador aplica las 25 migraciones sobre una base con datos de la V7 sin errores ni cambios en sus filas; la API arranca con `brevo` y una clave ficticia, y un alta responde `201` aunque el envío falle (el registro lo dice sin el enlace); con `simulado` y `NODE_ENV=production` no arranca; la carga de demostración funciona con `run --rm` montando un fichero de ensayo, con la orden de `plan.md` §2.4; todo lo de ensayo se borra al terminar; constancia anotada
+
+- [ ] **T411** · Procedimiento de la V8 en el `README.md`
+  `README.md` · Req: CE-027, CE-021 (DP-139, DP-165, D-61, D-76, D-82, D-83; `plan.md` §3) · Dep: T410
+  ✓ **Punto de control.** El apartado 8 suma, sin cambiar lo que funciona: Brevo y la autenticación del dominio (§3.1 del plan), el paso previo a la primera publicación de la V8 (baja de las cuentas de prueba con la aplicación, comprobación en la consola de Neon y copia de §8.7), las variables nuevas, la carga de la demostración con su fichero de permisos `600`, la comprobación de un envío (autenticación en las cabeceras, si Brevo reescribe el enlace y si funciona) y la vuelta atrás a la `v1.1.0` con su advertencia; cada paso dice qué hace, la orden exacta y cómo se comprueba; ninguna orden lleva valores reales; **la responsable lo lee y lo da por bueno antes de T412**
+
+- [ ] **T412** [R] · Brevo y autenticación del dominio
+  Brevo, DonDominio · Req: CE-027 (DP-155, D-76, D-83) · Dep: T411
+  ✓ La responsable crea la cuenta de Brevo, autentica `puntoclaro.es` con los registros de su panel (DMARC con `p=none`), crea el remitente «Punto Claro» `no-responder@puntoclaro.es` y activa la anonimización del seguimiento de los transaccionales; el agente comprueba desde fuera que los registros de DNS responden y anota cuáles son, sin valores secretos; el panel de Brevo da el dominio por autenticado; constancia anotada
+
+- [ ] **T413** [R] · Baja de las cuentas de prueba y copia antes de migrar
+  Aplicación publicada, Neon, equipo de la responsable · Req: CE-021 (DP-165, D-61, Principio X) · Dep: T411
+  ✓ La responsable da de baja las dos cuentas de prueba de producción con la propia aplicación y comprueba en la consola de Neon que `f_usuario` no tiene filas; hace la rama de Neon y el volcado de §8.7, y lo guarda con cuidado; constancia con el número de cuentas antes y después y el nombre de la rama, sin datos personales
+
+- [ ] **T414** [R] · Publicación de `v1.2.0-rc.1`
+  Servidor · Req: RF-240 (D-59; `README.md` §8) · Dep: T412, T413
+  ✓ La responsable añade las variables nuevas a `.env.produccion`, crea y sube la etiqueta `v1.2.0-rc.1` y la publica siguiendo el `README.md`; el migrador aplica las migraciones 24 y 25; `/api/health/ready` responde `200`; el agente comprueba desde fuera la portada, las rutas nuevas (`/recuperar-contrasena` y `/revisa-tu-correo` cargan; `/verificar` sin enlace muestra el aviso) y las cabeceras de siempre; si un paso del `README.md` no funciona tal cual, se corrige en esta tarea; constancia anotada
+
+- [ ] **T415** [R] · Envío real y seguimiento de Brevo
+  Aplicación publicada · Req: CE-027, RF-248, RF-252 a RF-255 (D-76, D-83) · Dep: T414
+  ✓ Con un correo real de la responsable: alta, el correo de verificación llega con el remitente de RF-257, el texto de §11.6 y, en sus cabeceras, DKIM y DMARC superados; se anota si el enlace llega reescrito por Brevo y, en ese caso, que la redirección conserva el fragmento; el enlace verifica y entra; recuperación de la contraseña con su correo y su enlace, que cambia la contraseña y cierra la sesión abierta en otro dispositivo; se anota si aparece el pie de Brevo; constancia con los proveedores de correo comprobados (al menos Gmail), sin el correo de la responsable. **Si la redirección pierde el fragmento, se para** y se decide con la responsable (D-76)
+
+- [ ] **T416** [R] · Carga de la demostración en producción
+  Servidor · Req: RF-259, CE-029 (D-82) · Dep: T409, T414
+  ✓ La responsable crea `/opt/puntoclaro/demostracion.json` con permisos `600` y lanza la carga con la orden del `README.md`; la carga termina sin error; entra en `https://puntoclaro.es` con una de las cuentas y ve movimientos de todos los meses desde enero de 2026; pedir la recuperación con uno de esos correos responde como siempre y no envía nada (el panel de Brevo no registra ese envío); constancia sin contraseñas
+
+---
+
+## Fase 53 · Validación y cierre
+
+- [ ] **T417** [R] · Observación de CE-001 con verificación
+  Aplicación publicada · Req: CE-001 (DP-158) · Dep: T415
+  ✓ En un teléfono físico, desde la portada de `https://puntoclaro.es`, una persona que no conoce la aplicación, sin cuenta previa y sin ayuda, crea su cuenta, verifica el correo y registra su primer movimiento; se anotan el tiempo total, el tiempo entre enviar el alta y abrir el enlace, y la diferencia, que es la medida de CE-001; el dispositivo y las dificultades; la persona da de baja su cuenta al terminar; sin datos personales en la constancia
+
+- [ ] **T418** [R] · Recorrido de la V8 en producción
+  Aplicación publicada · Req: CE-004, CE-007, RF-249, RF-251, RF-256, RF-262 · Dep: T415
+  ✓ Con dos cuentas de prueba creadas para esto: entrar sin verificar muestra el aviso y el reenvío llega; el primer enlace deja de valer tras el reenvío; un enlace ya usado muestra «Este enlace ya no vale»; abrir el enlace de verificación de una cuenta con la sesión de la otra abierta acaba en la cuenta verificada; **CE-004** sobre las rutas nuevas (un enlace de una cuenta no sirve para la otra); **CE-007**: ningún mensaje muestra información técnica; al terminar, las dos cuentas se dan de baja; constancia anotada
+
+- [ ] **T419** · Escenarios de aceptación de la V8 automatizados
+  `apps/api/test/`, `apps/web/src/` · Req: CE-008 · Dep: T397, T406
+  ✓ Los ocho escenarios de HU-1 y los cuatro de HU-11 tienen al menos una prueba automatizada que pasa, con su correspondencia anotada debajo de esta tarea, como en T360
+
+- [ ] **T420** · CE-005 y auditoría de diseño
+  `apps/web/` · Req: CE-005, Principio VI (DP-92; `DESIGN.md` §10) · Dep: T406
+  ✓ Medidas en navegador real a 360, 1024 y 1280 px del inicio de sesión con sus avisos y de las cuatro pantallas nuevas en todos sus estados: sin desbordamiento, controles de al menos 44 × 44 px; recorrido con teclado; foco en una línea en los campos y contorno en el resto; movimiento reducido; auditoría con web-design-guidelines sobre lo nuevo, con cada hallazgo corregido o anotado con su motivo, salvo las reglas que §10.5 no adopta; constancia anotada
+
+- [ ] **T421** · Verificación contra la constitución
+  `specs/008-gastos-V8/plan.md` §6 · Req: Principios I a X · Dep: T416, T418, T419, T420
+  ✓ `plan.md` §6 se completa con evidencias posteriores a la implementación y a la publicación, principio por principio, contra la constitución 1.4.0; las suites completas, `pnpm lint`, los dos `typecheck` y `node scripts/comprobar-tokens.mjs` pasan
+
+- [ ] **T422** [R] · Acceso por IPv6
+  DonDominio, servidor · Req: — (DP-163; `README.md` §8.9) · Dep: T414
+  ✓ Si hay una red con IPv6: la responsable comprueba que llega al servidor, crea los `AAAA` de `puntoclaro.es` y `www` y comprueba la web con candado por IPv6, siguiendo el `README.md`; el agente comprueba desde fuera que los registros responden. Si no hay red con IPv6 o algo falla, no se crean y se anota: **no bloquea el cierre** y el punto vuelve al inventario. Constancia anotada
+
+- [ ] **T423** · Inventario de pendientes actualizado
+  `specs/008-gastos-V8/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T421, T422
+  ✓ Salen del inventario, con fecha y tarea, la recuperación de contraseña por correo y, si T422 lo hizo, el acceso por IPv6; se añaden las decisiones aplazadas de `research.md` que no estén ya; Angular 22 sigue con su fecha límite; el inventario pasa a `specs/009-gastos-V9/` con `git mv` en un commit propio, con su nota de cierre
+
+- [ ] **T424** · Documentación de cierre
+  `README.md` · Req: — (DP-153) · Dep: T423
+  ✓ El `README.md` dice que la versión implementada y publicada es la V8; el procedimiento refleja las correcciones de T412 a T416
+
+- [ ] **T425** [R] · Publicación de `v1.2.0`
+  Servidor · Req: RF-240 (D-59) · Dep: T417, T424
+  ✓ La responsable crea y sube la etiqueta `v1.2.0` sobre el commit final y la publica siguiendo el `README.md`; `/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras, las redirecciones y que las rutas nuevas cargan; constancia anotada. **Desde aquí, la aplicación puede abrirse a personas usuarias** (DP-153)
+
+---
+
+## Puntos de control propuestos
+
+Tareas que el revisor independiente revisa en cuanto se terminan, además de los
+cierres de fase. Se configuran al preparar el flujo de agentes de la V8.
+
+| Tarea | Por qué |
+|---|---|
+| **T397** | Cierra los enlaces y las respuestas de la recuperación. Un error ahí deja entrar en una cuenta ajena, gasta un enlace que no debía o revela quién está registrado, y no se ve usando la aplicación |
+| **T408** | La carga de demostración borra datos. Tiene que tocar solo sus cuatro cuentas y detenerse ante cualquier otra (Principios I y X) |
+| **T411** | La responsable seguirá el procedimiento sin el agente delante y, por primera vez, migrará una base con datos reales |
+
+Las tareas **[R]** (T409, T412 a T418, T422 y T425) no son puntos de control:
+el revisor es de solo lectura y no accede al servidor, a Brevo, a DonDominio ni
+a Neon. **Las revisa la responsable** con la constancia anotada.
+
+---
+
+## Trazabilidad
+
+Cada requisito nuevo o modificado de la V8 tiene tareas asignadas. Los que no
+cambian los cubren las tareas de versiones anteriores y los vigilan sus
+pruebas, que tienen que seguir pasando en cada fase.
+
+| Requisitos | Grupo | Tareas |
+|---|---|---|
+| RF-016 | Alta sin sesión | T390, T400, T402 |
+| RF-237 | Pie en las pantallas nuevas | T402, T403, T404, T405, T406 |
+| RF-242 | Pantallas públicas con sesión | T402, T404, T406 |
+| RF-248 | Verificar y entrar | T392, T400, T403, T415 |
+| RF-249 | Reenvío de la verificación | T393, T399, T401, T418 |
+| RF-250 | Borrado de las cuentas sin verificar | T383, T396 |
+| RF-251 | Entrar sin verificar | T391, T399, T401, T418 |
+| RF-252, RF-253 | Pedir la recuperación | T394, T404, T415 |
+| RF-254, RF-255 | Contraseña nueva | T395, T401, T405, T415 |
+| RF-256 | Enlaces que ya no valen | T388, T392, T395, T403, T405, T418 |
+| RF-257 | Correos | T386, T387, T415 |
+| RF-258 | Sin correos reales fuera de producción | T385, T386, T410 |
+| RF-259, RF-260 | Carga de demostración | T383, T407, T408, T409, T416 |
+| RF-261 | Demostración sin correos | T394, T397, T416 |
+| RF-262 | Enlace con otra sesión | T392, T395, T403, T405, T418 |
+| RN-006, RN-033 | Correo verificado | T383, T390, T391, T392, T396 |
+| RN-034 | Duración y uso de los enlaces | T384, T388, T393, T394 |
+| RN-035 | Límites de envío | T388, T389, T390, T393, T394 |
+| HU-1, HU-11 | Escenarios | T419 |
+| CE-001 | Observación con verificación | T417 |
+| CE-026 | Respuestas sin fugas | T394, T397 |
+| CE-027 | Envío real | T412, T415 |
+| CE-028 | Aislamiento del borrado y la carga | T396, T397, T408 |
+| CE-029 | Datos de demostración | T407, T408, T409, T416 |
+| CE-004, CE-007 | Sobre las rutas nuevas | T397, T418 |
+| CE-005, CE-008 | Criterios de las versiones anteriores | T406, T419, T420 |
+| DP-162 | Foco en una línea | T398, T420 |
+| DP-163 | IPv6 | T422 |
+| DP-165 | Cuentas de prueba | T413 |
+| Principio X | Constitución | T383, T384, T408, T410, T413, T421 |
