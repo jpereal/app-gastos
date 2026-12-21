@@ -1,8 +1,8 @@
 # Decisiones previas — App de Control de Gastos, V8
 
 **Feature:** `008-gastos-v8`
-**Estado:** la responsable cerró las cuestiones de producto el 2026-12-21
-(DP-165 a DP-173). Quedan para `research.md` las técnicas CA-V8-09 y CA-V8-10.
+**Estado:** la responsable cerró todas las cuestiones el 2026-12-21
+(DP-165 a DP-173); las técnicas CA-V8-09 y CA-V8-10, en `research.md`.
 Pendiente de su aprobación del documento completo
 **Fecha:** 2026-12-21
 **Documentos de referencia:** `specs/constitution.md` 1.4.0,
@@ -375,8 +375,8 @@ Pendientes de decidir con la responsable. Las técnicas quedan para
 | CA-V8-06 | Abrir el enlace de verificación, ¿inicia sesión directamente? Influye en CE-001: si no la inicia, la persona tiene que volver a escribir su correo y su contraseña dentro de los 2 minutos | **Resuelta (2026-12-21):** sí, abrir el enlace inicia sesión (DP-170) |
 | CA-V8-07 | Remitente y forma de los correos: dirección (por ejemplo, `no-responder@puntoclaro.es`), nombre visible («Punto Claro»), si llevan el logotipo o solo texto, y versión en texto plano | **Resuelta (2026-12-21):** «Punto Claro» `<no-responder@puntoclaro.es>`, HTML sencillo sin imágenes y versión en texto plano (DP-171) |
 | CA-V8-08 | **Marca «Sent with Brevo»** en el plan gratuito: ¿se acepta si aparece en los correos transaccionales? Se comprobará con un envío de prueba | **Resuelta (2026-12-21):** se acepta si aparece; se sigue en el plan gratuito (DP-171) |
-| CA-V8-09 | **Seguimiento de clics de Brevo** en los enlaces con secreto: anonimizarlo y comprobar con un envío de prueba si Brevo reescribe el enlace. Si lo hace, buscar en `research.md` cómo evitar que el secreto pase por su redirección | Para `research.md` |
-| CA-V8-10 | Vía de envío (API REST con `fetch`, SDK `@getbrevo/brevo` o SMTP) y si hace falta una dependencia nueva, que se propondría expresamente. En desarrollo y en las pruebas, un transporte simulado que no envíe nada | Para `research.md` |
+| CA-V8-09 | **Seguimiento de clics de Brevo** en los enlaces con secreto: anonimizarlo y comprobar con un envío de prueba si Brevo reescribe el enlace. Si lo hace, buscar en `research.md` cómo evitar que el secreto pase por su redirección | **Resuelta (2026-12-21):** `research.md` D-76 |
+| CA-V8-10 | Vía de envío (API REST con `fetch`, SDK `@getbrevo/brevo` o SMTP) y si hace falta una dependencia nueva, que se propondría expresamente. En desarrollo y en las pruebas, un transporte simulado que no envíe nada | **Resuelta (2026-12-21):** `research.md` D-73 y D-74 |
 | CA-V8-11 | **Usuarios de demostración:** confirmar las propuestas de DP-161 (script repetible, los cuatro perfiles, otra moneda, categorías propias, recurrentes y contraseñas en un fichero local ignorado). Además: si se cargan también en producción (las contraseñas, entonces, solo en el servidor) y si volver a ejecutar el script borra y recrea esas cuatro cuentas, lo que exige una decisión expresa por el Principio X, aunque sean datos ficticios | **Resuelta (2026-12-21):** script repetible, local y producción, cuatro perfiles (uno en otra moneda), categorías propias sin recurrentes, correos ficticios ya verificados y contraseñas en un fichero ignorado (DP-172) |
 | CA-V8-12 | Pantallas nuevas («revisa tu correo», pedir la recuperación, contraseña nueva, enlace caducado): ¿se diseñan con maqueta, como en la V7, o directamente en `DESIGN.md` con los componentes que ya existen? | **Resuelta (2026-12-21):** con maqueta, como en la V7 (DP-173) |
 | CA-V8-13 | **IPv6 y el cierre de la V8.** Si al terminar no hay una red con IPv6 para probarlo, ¿la V8 se cierra sin los `AAAA` y el punto vuelve al inventario? | **Resuelta (2026-12-21):** no bloquea el cierre; si no se puede probar, vuelve al inventario (DP-163) |
