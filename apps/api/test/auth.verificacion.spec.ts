@@ -290,4 +290,181 @@ describe('T392 · Verificación del correo (RF-248, RF-256, RF-262, RN-033)', ()
     expect(res.status).toBe(400);
     expect(((await res.json()) as { codigo: string }).codigo).toBe('VALIDACION');
   });
+
+  describe('T393 · Reenvío de la verificación (RF-249, RN-002, RN-034, RN-035)', () => {
+    it('contraseña incorrecta responde 401 CREDENCIALES_INVALIDAS', async () => {
+      const email = `verif_${ts}_reenvio_err@ejemplo.com`;
+      const passHash = await hashService.hashearPassword(passwordComun);
+      await prisma.usuario.create({
+        data: {
+          email,
+          passHash,
+          nombre: 'Reenvio Err',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        },
+      });
+
+      const res = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'MalaPassword1!' }),
+      });
+      expect(res.status).toBe(401);
+      expect(((await res.json()) as { codigo: string }).codigo).toBe('CREDENCIALES_INVALIDAS');
+    });
+
+    it('cuenta ya verificada responde 202 sin crear enlace ni enviar correo', async () => {
+      const email = `verif_${ts}_ya_verif@ejemplo.com`;
+      const passHash = await hashService.hashearPassword(passwordComun);
+      const usuario = await prisma.usuario.create({
+        data: {
+          email,
+          passHash,
+          nombre: 'Ya Verificada',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          correoVerificadoEn: new Date(),
+        },
+      });
+
+      transporteSimulado.limpiar();
+      const res = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: passwordComun }),
+      });
+      expect(res.status).toBe(202);
+
+      const enlaces = await prisma.enlaceCuenta.count({ where: { idUser: usuario.idUser } });
+      expect(enlaces).toBe(0);
+      expect(transporteSimulado.ultimoPara(email)).toBeUndefined();
+    });
+
+    it('reenvío correcto crea enlace nuevo, anula el primero, responde 202 y envía después (RF-249, RN-034)', async () => {
+      const email = `verif_${ts}_reenvio_ok@ejemplo.com`;
+      const passHash = await hashService.hashearPassword(passwordComun);
+      const usuario = await prisma.usuario.create({
+        data: {
+          email,
+          passHash,
+          nombre: 'Reenvio OK',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        },
+      });
+
+      // Simulamos un primer enlace emitido hace más de 1 minuto (para respetar el límite de 1/min)
+      const primerEnlace = await enlacesService.crear(usuario.idUser, 'verificacion');
+      await prisma.enlaceCuenta.updateMany({
+        where: { idUser: usuario.idUser },
+        data: { createdAt: new Date(Date.now() - 2 * 60_000) },
+      });
+
+      transporteSimulado.limpiar();
+      const resReenvio = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: passwordComun }),
+      });
+      expect(resReenvio.status).toBe(202);
+
+      let segundoSecreto = '';
+      await vi.waitFor(() => {
+        const correo = transporteSimulado.ultimoPara(email);
+        expect(correo).toBeDefined();
+        segundoSecreto = extraerSecretoDeUrl(correo!.url);
+      });
+      expect(segundoSecreto).not.toBe(primerEnlace.secreto);
+
+      // El primer enlace ha quedado anulado -> 410 ENLACE_NO_VALIDO
+      const resPrimero = await fetch(`${baseUrl}/auth/verificacion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enlace: primerEnlace.secreto }),
+      });
+      expect(resPrimero.status).toBe(410);
+      expect(((await resPrimero.json()) as { codigo: string }).codigo).toBe('ENLACE_NO_VALIDO');
+
+      // El segundo enlace sí verifica y abre sesión
+      const resSegundo = await fetch(`${baseUrl}/auth/verificacion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enlace: segundoSecreto }),
+      });
+      expect(resSegundo.status).toBe(200);
+    });
+
+    it('respeta los límites por cuenta: 1 por minuto y 5 por hora contando el del alta (RN-035)', async () => {
+      const email = `verif_${ts}_limites_cta@ejemplo.com`;
+      const passHash = await hashService.hashearPassword(passwordComun);
+      const usuario = await prisma.usuario.create({
+        data: {
+          email,
+          passHash,
+          nombre: 'Limites Cuenta',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+        },
+      });
+      await enlacesService.crear(usuario.idUser, 'verificacion');
+
+      // 1. Petición inmediata tras el alta (< 1 minuto) -> 429 DEMASIADOS_ENVIOS
+      const resMinuto = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: passwordComun }),
+      });
+      expect(resMinuto.status).toBe(429);
+      expect(((await resMinuto.json()) as { codigo: string }).codigo).toBe('DEMASIADOS_ENVIOS');
+
+      // 2. Envejecemos el enlace del alta a hace 10 min y añadimos 4 más en la última hora (total 5)
+      await prisma.enlaceCuenta.updateMany({
+        where: { idUser: usuario.idUser },
+        data: { createdAt: new Date(Date.now() - 10 * 60_000) },
+      });
+      for (let i = 0; i < 4; i++) {
+        await prisma.enlaceCuenta.create({
+          data: {
+            idUser: usuario.idUser,
+            tipo: i === 3 ? 'recuperacion' : 'verificacion',
+            tokenHash: `hash_limite_${ts}_${i}`,
+            expiraEn: new Date(Date.now() + 3600_000),
+            createdAt: new Date(Date.now() - (i + 2) * 60_000),
+          },
+        });
+      }
+
+      // El 6º envío en la misma hora se rechaza con 429 DEMASIADOS_ENVIOS
+      const resHora = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: passwordComun }),
+      });
+      expect(resHora.status).toBe(429);
+      expect(((await resHora.json()) as { codigo: string }).codigo).toBe('DEMASIADOS_ENVIOS');
+    });
+
+    it('los fallos de contraseña en el reenvío cuentan para RN-002 y bloquean con 429 DEMASIADOS_INTENTOS', async () => {
+      const email = `verif_${ts}_reenvio_err@ejemplo.com`;
+      // Ya hubo 1 fallo en el test anterior; 4 fallos más completan los 5 de RN-002 sin superar 10 envíos
+      for (let i = 0; i < 4; i++) {
+        const res = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: 'OtraPasswordMala1!' }),
+        });
+        expect(res.status).toBe(401);
+      }
+
+      // El siguiente intento en login (mismo límite RN-002 por IP) queda bloqueado con 429 DEMASIADOS_INTENTOS
+      const resBloqueado = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'OtraPasswordMala1!' }),
+      });
+      expect(resBloqueado.status).toBe(429);
+      expect(((await resBloqueado.json()) as { codigo: string }).codigo).toBe('DEMASIADOS_INTENTOS');
+    });
+  });
 });

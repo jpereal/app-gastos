@@ -39,6 +39,8 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
     refrescar: vi.fn(),
     cerrarSesion: vi.fn(),
     obtenerPerfil: vi.fn(),
+    verificarCorreo: vi.fn(),
+    reenviarVerificacion: vi.fn(),
   };
 
   const catalogosServiceMock = {
@@ -339,6 +341,24 @@ describe('Verificación HTTP transversal (Fase 2: T042 a T050)', () => {
         const json = await res.json();
         expect(json.codigo).toBe('CORREO_SIN_VERIFICAR');
       }
+    });
+  });
+
+  describe('T393 · POST /auth/verificacion/reenvio', () => {
+    it('responde 429 DEMASIADOS_ENVIOS al superar el límite por origen de red (RN-035)', async () => {
+      authServiceMock.reenviarVerificacion.mockResolvedValue(undefined);
+
+      const res = await fetch(`${baseUrl}/auth/verificacion/reenvio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ana@ejemplo.com',
+          password: 'Password123!',
+        }),
+      });
+      expect(res.status).toBe(429);
+      const json = (await res.json()) as { codigo: string };
+      expect(json.codigo).toBe('DEMASIADOS_ENVIOS');
     });
   });
 

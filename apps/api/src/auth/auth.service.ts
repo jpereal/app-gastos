@@ -121,6 +121,22 @@ export class AuthService {
     const idCorrelacion = randomBytes(4).toString('hex');
     try {
       const { url } = await this.enlacesService.crear(idUser, 'verificacion');
+      await this.enviarCorreoVerificacion(idUser, email, nombre, url, idCorrelacion);
+    } catch {
+      this.logger.error(
+        `[${idCorrelacion}] Error en el envío diferido de verificación para la cuenta ${idUser}`,
+      );
+    }
+  }
+
+  private async enviarCorreoVerificacion(
+    idUser: string,
+    email: string,
+    nombre: string,
+    url: string,
+    idCorrelacion = randomBytes(4).toString('hex'),
+  ): Promise<void> {
+    try {
       const plantilla = correoVerificacion(nombre, url);
       await this.correoService.enviar({
         tipo: 'verificacion',
@@ -259,5 +275,41 @@ export class AuthService {
       accessToken,
       refreshToken: emisionRefresh.token,
     };
+  }
+
+  async reenviarVerificacion(dto: LoginDto): Promise<void> {
+    const emailNormalizado = dto.email.trim().toLowerCase();
+    const usuario = await this.authRepository.buscarPorEmail(emailNormalizado);
+
+    // RF-021, RN-002: comprobar siempre contraseña con relleno si el correo no existe
+    const hash = usuario?.passHash ?? (await this.obtenerHashFicticio());
+    const valida = await this.hashService.verificarPassword(hash, dto.password);
+
+    if (!usuario || !valida) {
+      throw new ErrorAplicacionException(
+        'CREDENCIALES_INVALIDAS',
+        'El correo o la contraseña no son correctos',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
+    // RF-249, RF-261: cuenta ya verificada (o de demostración) responde 202 sin enviar nada
+    if (usuario.correoVerificadoEn !== null || usuario.esDemostracion) {
+      return;
+    }
+
+    // RN-035: límites por cuenta (1 por minuto y 5 por hora)
+    const conteo = await this.enlacesService.contarEnviosRecientes(usuario.idUser);
+    if (conteo.ultimoMinuto >= 1 || conteo.ultimaHora >= 5) {
+      throw new ErrorAplicacionException(
+        'DEMASIADOS_ENVIOS',
+        'Espera un minuto antes de pedir otro enlace',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    // RN-034, D-78: crear el enlace (anula el anterior) antes de responder y enviar después
+    const { url } = await this.enlacesService.crear(usuario.idUser, 'verificacion');
+    void this.enviarCorreoVerificacion(usuario.idUser, usuario.email, usuario.nombre, url);
   }
 }

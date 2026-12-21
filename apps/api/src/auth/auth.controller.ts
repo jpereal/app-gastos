@@ -145,4 +145,12 @@ export class AuthController {
     establecerCookiesSesion(res, resultado.accessToken, resultado.refreshToken, this.duracionesCookies);
     return resultado.perfil;
   }
+
+  @Post('verificacion/reenvio')
+  @UseGuards(ThrottleGuard, ThrottleEnviosGuard)
+  @UseInterceptors(ThrottleInterceptor)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async reenviarVerificacion(@Body() dto: LoginDto): Promise<void> {
+    await this.authService.reenviarVerificacion(dto);
+  }
 }
