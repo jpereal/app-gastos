@@ -65,4 +65,8 @@ export class EnlacesService {
   async contarEnviosRecientes(idUser: string): Promise<ConteoEnviosRecientes> {
     return this.enlacesRepository.contarEnviosRecientes(idUser);
   }
+
+  async limpiarCaducados(diasMargen = 1): Promise<number> {
+    return this.enlacesRepository.limpiarCaducados(diasMargen);
+  }
 }

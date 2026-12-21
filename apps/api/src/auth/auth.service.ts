@@ -402,4 +402,8 @@ export class AuthService {
     await this.authRepository.actualizarPassword(idUser, passHash);
     await this.refreshService.revocarTodosDeUsuario(idUser);
   }
+
+  async eliminarCuentasSinVerificar(diasSinVerificar = 7): Promise<number> {
+    return this.authRepository.eliminarCuentasSinVerificar(diasSinVerificar);
+  }
 }

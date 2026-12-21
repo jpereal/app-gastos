@@ -112,4 +112,14 @@ export class EnlacesRepository {
       ultimaHora: filas[0].ultima_hora,
     };
   }
+
+  /**
+   * Elimina los enlaces caducados hace más de `diasMargen` días (D-79, D-80, data-model §5.6).
+   */
+  async limpiarCaducados(diasMargen = 1): Promise<number> {
+    return this.prisma.$executeRaw`
+      DELETE FROM f_enlace_cuenta
+      WHERE expira_en < now() - make_interval(days => ${diasMargen}::int)
+    `;
+  }
 }

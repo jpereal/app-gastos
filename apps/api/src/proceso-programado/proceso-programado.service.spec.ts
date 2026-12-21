@@ -4,6 +4,8 @@ import { ProcesoProgramadoService } from './proceso-programado.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { RecurrentesService } from '../recurrentes/recurrentes.service';
 import type { RefreshService } from '../auth/refresh.service';
+import type { AuthService } from '../auth/auth.service';
+import type { EnlacesService } from '../auth/enlaces.service';
 import type { ConfiguracionEntorno } from '../config/env';
 
 describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', () => {
@@ -11,6 +13,8 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
   let prismaMock: { $queryRaw: ReturnType<typeof vi.fn> };
   let recurrentesServiceMock: { generarPendientes: ReturnType<typeof vi.fn> };
   let refreshServiceMock: { limpiarSesionesMuertas: ReturnType<typeof vi.fn> };
+  let authServiceMock: { eliminarCuentasSinVerificar: ReturnType<typeof vi.fn> };
+  let enlacesServiceMock: { limpiarCaducados: ReturnType<typeof vi.fn> };
   let configMock: ConfiguracionEntorno;
 
   beforeEach(() => {
@@ -35,6 +39,14 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
       }),
     };
 
+    authServiceMock = {
+      eliminarCuentasSinVerificar: vi.fn().mockResolvedValue(1),
+    };
+
+    enlacesServiceMock = {
+      limpiarCaducados: vi.fn().mockResolvedValue(3),
+    };
+
     configMock = {
       DATABASE_URL: 'postgresql://...',
       DATABASE_URL_UNPOOLED: 'postgresql://...',
@@ -55,6 +67,8 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
       prismaMock as unknown as PrismaService,
       recurrentesServiceMock as unknown as RecurrentesService,
       refreshServiceMock as unknown as RefreshService,
+      authServiceMock as unknown as AuthService,
+      enlacesServiceMock as unknown as EnlacesService,
       configMock,
     );
   });
@@ -75,6 +89,8 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
 
       expect(recurrentesServiceMock.generarPendientes).toHaveBeenCalledWith('2026-11-30');
       expect(refreshServiceMock.limpiarSesionesMuertas).toHaveBeenCalledWith(30);
+      expect(authServiceMock.eliminarCuentasSinVerificar).toHaveBeenCalledWith(7);
+      expect(enlacesServiceMock.limpiarCaducados).toHaveBeenCalledWith(1);
 
       expect(resultado.hoy).toBe('2026-11-30');
       expect(resultado.recurrentes).toEqual({
@@ -94,7 +110,7 @@ describe('ProcesoProgramadoService (T285, D-45, D-47, D-48, RF-200, RF-215)', ()
       expect(logs.some((l) => typeof l === 'string' && l.includes('Iniciando proceso programado'))).toBe(true);
       expect(logs.some((l) => typeof l === 'string' && l.includes('Generación de recurrentes finalizada: 3 movimientos generados, 1 recurrentes terminados'))).toBe(true);
       expect(logs.some((l) => typeof l === 'string' && l.includes('Limpieza de sesiones finalizada: 2 familias y 4 tokens eliminados'))).toBe(true);
-      expect(logs.some((l) => typeof l === 'string' && l.includes('Fin del proceso programado. Recuentos: 3 movimientos generados, 1 recurrentes terminados, 2 familias de sesiones eliminadas.'))).toBe(true);
+      expect(logs.some((l) => typeof l === 'string' && l.includes('Fin del proceso programado. Recuentos: 3 movimientos generados, 1 recurrentes terminados, 2 familias de sesiones eliminadas, 1 cuentas sin verificar eliminadas, 3 enlaces caducados eliminados.'))).toBe(true);
 
       // Principio IV / Principio I: ningún dato de usuario en logs
       for (const linea of logs) {

@@ -69,4 +69,33 @@ export class AuthRepository {
       data: { passHash },
     });
   }
+
+  /**
+   * Elimina una a una, en su propia transacción, las cuentas sin verificar con más de
+   * `diasSinVerificar` días desde el alta que no son de demostración (RF-250, D-80, data-model §5.1).
+   */
+  async eliminarCuentasSinVerificar(diasSinVerificar: number): Promise<number> {
+    const candidatas = await this.prisma.$queryRaw<Array<{ id_user: string }>>`
+      SELECT id_user
+      FROM f_usuario
+      WHERE correo_verificado_en IS NULL
+        AND NOT es_demostracion
+        AND fecha_registro < now() - make_interval(days => ${diasSinVerificar}::int)
+    `;
+
+    let eliminadas = 0;
+    for (const { id_user } of candidatas) {
+      const borradas = await this.prisma.$transaction(async (tx) => {
+        return tx.$executeRaw`
+          DELETE FROM f_usuario
+          WHERE id_user = ${id_user}::uuid
+            AND correo_verificado_en IS NULL
+            AND NOT es_demostracion
+        `;
+      });
+      eliminadas += borradas;
+    }
+
+    return eliminadas;
+  }
 }
