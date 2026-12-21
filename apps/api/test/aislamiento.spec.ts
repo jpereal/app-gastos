@@ -1,9 +1,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { NestFactory } from '@nestjs/core';
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 
 function buscarRaizMonorepo(desde: string): string {
@@ -24,6 +24,10 @@ process.env.URL_PUBLICA = process.env.URL_PUBLICA || 'http://localhost:4200';
 
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { EnlacesService } from '../src/auth/enlaces.service';
+import { HashService } from '../src/auth/hash.service';
+import { ThrottleEnviosService, ThrottleService } from '../src/auth/throttle';
+import { TransporteSimulado } from '../src/correo/simulado.transporte';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
@@ -1456,6 +1460,267 @@ describe('T182 · Prueba de aislamiento ampliada (Principio I, RF-133, RF-176, C
         { headers: { Cookie: cookiesA } },
       );
       expect(resASoloB.status).toBe(204);
+    });
+  });
+
+  describe('T397 · Aislamiento y respuestas sin fugas en rutas V8 (CE-004, CE-026, RF-261)', () => {
+    function cabecerasSinFecha(res: Response): Record<string, string> {
+      const out: Record<string, string> = {};
+      res.headers.forEach((v, k) => {
+        const kl = k.toLowerCase();
+        if (kl !== 'date' && kl !== 'etag') {
+          out[kl] = v;
+        }
+      });
+      return out;
+    }
+
+    it('un enlace de la cuenta A no verifica ni cambia la contraseña de la cuenta B', async () => {
+      const hashService = app.get(HashService);
+      const enlacesService = app.get(EnlacesService);
+      const passHash = await hashService.hashearPassword(passwordComun);
+
+      const uSinVerifB = await prisma.usuario.create({
+        data: {
+          email: `aisl_v8_b_${timestamp}@ejemplo.com`,
+          passHash,
+          nombre: 'SinVerifB',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          correoVerificadoEn: null,
+        },
+      });
+      const uSinVerifA = await prisma.usuario.create({
+        data: {
+          email: `aisl_v8_a_${timestamp}@ejemplo.com`,
+          passHash,
+          nombre: 'SinVerifA',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          correoVerificadoEn: null,
+        },
+      });
+
+      try {
+        // Enlace de verificación de A enviado con cookies de B: verifica A, nunca B
+        const { secreto: secVerifA } = await enlacesService.crear(uSinVerifA.idUser, 'verificacion');
+        const resVerif = await fetch(`${baseUrl}/auth/verificacion`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Cookie: cookiesB,
+          },
+          body: JSON.stringify({ enlace: secVerifA }),
+        });
+        expect(resVerif.status).toBe(200);
+        const perfilVerif = (await resVerif.json()) as UsuarioPerfil;
+        expect(perfilVerif.email).toBe(uSinVerifA.email);
+
+        const bTrasVerif = await prisma.usuario.findUniqueOrThrow({ where: { idUser: uSinVerifB.idUser } });
+        expect(bTrasVerif.correoVerificadoEn).toBeNull();
+
+        // Enlace de recuperación de A: cambia contraseña de A, nunca la de B
+        const { secreto: secRecupA } = await enlacesService.crear(idUserA, 'recuperacion');
+        const nuevaPassA = 'NuevaClaveAislA123!';
+        const resPwd = await fetch(`${baseUrl}/auth/recuperacion/password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Cookie: cookiesB,
+          },
+          body: JSON.stringify({ enlace: secRecupA, password: nuevaPassA }),
+        });
+        expect(resPwd.status).toBe(204);
+
+        // B sigue entrando con passwordComun
+        const resLoginB = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: credencialesB.email, password: passwordComun }),
+        });
+        expect(resLoginB.status).toBe(200);
+      } finally {
+        await prisma.usuario.deleteMany({
+          where: { idUser: { in: [uSinVerifA.idUser, uSinVerifB.idUser] } },
+        });
+      }
+    });
+
+    it('ninguna ruta nueva acepta un identificador de persona en el cuerpo (Principio I)', async () => {
+      const rutasYCuerpos: Array<[string, Record<string, unknown>]> = [
+        ['/auth/verificacion', { enlace: 'a'.repeat(43), idUser: idUserB }],
+        ['/auth/verificacion/reenvio', { email: credencialesA.email, password: passwordComun, id_user: idUserB }],
+        ['/auth/recuperacion', { email: credencialesA.email, idUser: idUserB }],
+        ['/auth/recuperacion/comprobacion', { enlace: 'a'.repeat(43), idUser: idUserB }],
+        ['/auth/recuperacion/password', { enlace: 'a'.repeat(43), password: 'ClaveValida123!', idUser: idUserB }],
+      ];
+
+      for (const [ruta, cuerpo] of rutasYCuerpos) {
+        const res = await fetch(`${baseUrl}${ruta}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cuerpo),
+        });
+        expect(res.status).toBe(400);
+      }
+    });
+
+    it('CE-026: las respuestas de recuperación (5 casos) y de login con contraseña incorrecta (3 casos) son indistinguibles', async () => {
+      const hashService = app.get(HashService);
+      const throttleEnvios = app.get(ThrottleEnviosService);
+      const throttle = app.get(ThrottleService);
+      const transporteSimulado = app.get(TransporteSimulado);
+
+      throttleEnvios.purgarExpirados(Date.now() + 2 * 60 * 60 * 1000);
+      throttle.purgarExpirados(Date.now() + 2 * 60 * 60 * 1000);
+      transporteSimulado.limpiar();
+
+      const passHash = await hashService.hashearPassword(passwordComun);
+      const uSinVerif = await prisma.usuario.create({
+        data: {
+          email: `aisl_ce026_sinverif_${timestamp}@ejemplo.com`,
+          passHash,
+          nombre: 'SinVerif',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          correoVerificadoEn: null,
+        },
+      });
+      const uDemo = await prisma.usuario.create({
+        data: {
+          email: `aisl_ce026_demo_${timestamp}@example.com`,
+          passHash,
+          nombre: 'Demo',
+          codPais: 'ES',
+          codMoneda: 'EUR',
+          correoVerificadoEn: new Date(),
+          esDemostracion: true,
+        },
+      });
+
+      try {
+        // 1. Recuperación: 5 casos
+        const correosRecup = [
+          credencialesB.email, // verificada
+          uSinVerif.email, // sin verificar
+          uDemo.email, // demostración
+          `aisl_ce026_noexiste_${timestamp}@ejemplo.com`, // inexistente
+          credencialesB.email, // límite por cuenta superado
+        ];
+        const respuestasRecup: Array<{ status: number; body: string; headers: Record<string, string> }> = [];
+        for (const email of correosRecup) {
+          const res = await fetch(`${baseUrl}/auth/recuperacion`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+          respuestasRecup.push({
+            status: res.status,
+            body: await res.text(),
+            headers: cabecerasSinFecha(res),
+          });
+        }
+        await new Promise((r) => setTimeout(r, 150));
+
+        for (const r of respuestasRecup.slice(1)) {
+          expect(r.status).toBe(respuestasRecup[0].status);
+          expect(r.body).toBe(respuestasRecup[0].body);
+          expect(r.headers).toEqual(respuestasRecup[0].headers);
+        }
+
+        // RF-261: una cuenta de demostración nunca recibe un correo
+        expect(transporteSimulado.ultimoPara(uDemo.email)).toBeUndefined();
+
+        // 2. Login con contraseña incorrecta: verificada, sin verificar e inexistente
+        const correosLogin = [
+          credencialesB.email,
+          uSinVerif.email,
+          `aisl_ce026_noexiste_${timestamp}@ejemplo.com`,
+        ];
+        const respuestasLogin: Array<{
+          status: number;
+          body: Omit<ErrorRespuesta, 'idCorrelacion'>;
+          headers: Record<string, string>;
+        }> = [];
+        for (const email of correosLogin) {
+          const res = await fetch(`${baseUrl}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: 'PasswordIncorrecta123!' }),
+          });
+          const json = (await res.json()) as ErrorRespuesta;
+          const { idCorrelacion: _, ...sinCorr } = json;
+          respuestasLogin.push({
+            status: res.status,
+            body: sinCorr,
+            headers: cabecerasSinFecha(res),
+          });
+        }
+
+        for (const r of respuestasLogin.slice(1)) {
+          expect(r.status).toBe(respuestasLogin[0].status);
+          expect(r.body).toEqual(respuestasLogin[0].body);
+          expect(r.headers).toEqual(respuestasLogin[0].headers);
+        }
+      } finally {
+        await prisma.usuario.deleteMany({
+          where: { idUser: { in: [uSinVerif.idUser, uDemo.idUser] } },
+        });
+      }
+    });
+
+    it('ninguna respuesta ni registro contiene un secreto de enlace', async () => {
+      const throttleEnvios = app.get(ThrottleEnviosService);
+      const transporteSimulado = app.get(TransporteSimulado);
+      throttleEnvios.purgarExpirados(Date.now() + 2 * 60 * 60 * 1000);
+      transporteSimulado.limpiar();
+      await prisma.$executeRaw`
+        DELETE FROM f_enlace_cuenta WHERE id_user = ${idUserA}::uuid
+      `;
+
+      const registrosCapturados: string[] = [];
+      const capturar = (msg: unknown) => {
+        registrosCapturados.push(typeof msg === 'string' ? msg : JSON.stringify(msg));
+      };
+      const spyLog = vi.spyOn(Logger.prototype, 'log').mockImplementation(capturar);
+      const spyError = vi.spyOn(Logger.prototype, 'error').mockImplementation(capturar);
+      const spyWarn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(capturar);
+
+      try {
+        const resRecup = await fetch(`${baseUrl}/auth/recuperacion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: credencialesA.email }),
+        });
+        expect(resRecup.status).toBe(202);
+        const bodyRecup = await resRecup.text();
+
+        let secreto = '';
+        await vi.waitFor(() => {
+          const correo = transporteSimulado.ultimoPara(credencialesA.email);
+          expect(correo).toBeDefined();
+          secreto = correo!.url.split('#')[1];
+          expect(secreto).toMatch(/^[A-Za-z0-9_-]{43}$/);
+        });
+
+        const resComp = await fetch(`${baseUrl}/auth/recuperacion/comprobacion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enlace: secreto }),
+        });
+        expect(resComp.status).toBe(204);
+        const bodyComp = await resComp.text();
+
+        expect(bodyRecup).not.toContain(secreto);
+        expect(bodyComp).not.toContain(secreto);
+        for (const linea of registrosCapturados) {
+          expect(linea).not.toContain(secreto);
+        }
+      } finally {
+        spyLog.mockRestore();
+        spyError.mockRestore();
+        spyWarn.mockRestore();
+      }
     });
   });
 });
