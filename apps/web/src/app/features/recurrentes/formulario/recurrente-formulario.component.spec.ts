@@ -371,4 +371,18 @@ describe('RecurrenteFormularioComponent (T300)', () => {
     expect(el.querySelector('[data-testid="input-importe-recurrente"]')?.getAttribute('enterkeyhint')).toBe('done');
     expect(el.querySelector('[data-testid="input-descripcion-recurrente"]')?.getAttribute('enterkeyhint')).toBe('done');
   });
+
+  it('el campo de descripción usa campo-foco con borde de 2 px sin anillo (revisión F50, H-01)', async () => {
+    configurarModulo();
+    const fixture = TestBed.createComponent(RecurrenteFormularioComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector(
+      '[data-testid="input-descripcion-recurrente"]',
+    ) as HTMLInputElement;
+    expect(input.classList.contains('campo-foco')).toBe(true);
+    expect(input.classList.contains('focus:border-2')).toBe(true);
+    expect(input.className).not.toContain('focus:ring-2');
+  });
 });
