@@ -42,6 +42,14 @@ export const routes: Routes = [
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
   },
   {
+    path: 'revisa-tu-correo',
+    canActivate: [sinSesionGuard],
+    loadComponent: () =>
+      import('./features/auth/revisa-correo/revisa-correo.component').then(
+        (m) => m.RevisaCorreoComponent,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () =>

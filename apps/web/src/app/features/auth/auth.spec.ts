@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { type Type } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 
 import type { Moneda, Pais, UsuarioPerfil } from '@gastos/shared';
 
@@ -282,7 +283,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
       );
     });
 
-    it('completa el alta y navega directamente a /movimientos (RF-010, RF-016)', async () => {
+    it('completa el alta sin hidratar sesión y navega a /revisa-tu-correo con el correo en el estado (RF-010, RF-016, T402)', async () => {
       const fixture = TestBed.createComponent(RegistroComponent);
       fixture.detectChanges();
 
@@ -296,6 +297,7 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         codMoneda: 'EUR',
       });
 
+      const navigateSpy = vi.spyOn(router, 'navigate');
       const promesaEnvio = comp.enviar();
       const req = httpMock.expectOne(`${baseUrl}/auth/register`);
       expect(req.request.method).toBe('POST');
@@ -308,12 +310,16 @@ describe('Vistas de acceso: Landing, Login y Registro (T059)', () => {
         codMoneda: 'EUR',
       });
 
-      req.flush(PERFIL_PRUEBA, { status: 201, statusText: 'Created' });
+      req.flush({ email: 'nuevo@ejemplo.es' }, { status: 201, statusText: 'Created' });
       await promesaEnvio;
       await fixture.whenStable();
 
-      expect(authService.usuarioActual()).toEqual(PERFIL_PRUEBA);
-      expect(router.url).toBe('/movimientos');
+      expect(authService.usuarioActual()).toBeNull();
+      expect(navigateSpy).toHaveBeenCalledWith(['/revisa-tu-correo'], {
+        state: { email: 'nuevo@ejemplo.es' },
+      });
+      expect(router.url).toBe('/revisa-tu-correo');
+      expect(router.url).not.toContain('nuevo@ejemplo.es');
     });
 
     it('muestra error visible cuando el correo ya está registrado (409, RF-012)', async () => {

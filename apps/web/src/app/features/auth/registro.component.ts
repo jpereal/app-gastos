@@ -471,8 +471,10 @@ export class RegistroComponent {
 
     this.enviando.set(true);
     try {
-      await firstValueFrom(this.authService.registrar(datos));
-      await this.router.navigateByUrl('/movimientos');
+      const respuesta = await firstValueFrom(this.authService.registrar(datos));
+      await this.router.navigate(['/revisa-tu-correo'], {
+        state: { email: respuesta.email },
+      });
     } catch (error: unknown) {
       this.errorServidor.set(this.extraerMensajeError(error));
     } finally {
