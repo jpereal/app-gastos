@@ -511,4 +511,25 @@ describe('refrescoInterceptor (T056)', () => {
       }
     }
   });
+
+  it('no intenta renovar ni redirige ante un 401 con código CORREO_SIN_VERIFICAR (T400)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+    let codigoRecibido: string | undefined;
+
+    http.post('http://localhost:3000/api/auth/cualquier-ruta', {}).subscribe({
+      error: (err: HttpErrorResponse) => {
+        codigoRecibido = (err.error as { codigo?: string } | null)?.codigo;
+      },
+    });
+
+    const intento = httpMock.expectOne('http://localhost:3000/api/auth/cualquier-ruta');
+    intento.flush(
+      { codigo: 'CORREO_SIN_VERIFICAR', mensaje: 'Falta verificar', idCorrelacion: '1' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    httpMock.expectNone('http://localhost:3000/api/auth/refresh');
+    expect(codigoRecibido).toBe('CORREO_SIN_VERIFICAR');
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
 });

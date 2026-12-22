@@ -31,11 +31,11 @@ function esRutaExcluidaDeRefresco(url: string): boolean {
 
 /**
  * Distingue un 401 por sesión expirada/no autenticada de un 401 por credencial incorrecta
- * (por ejemplo, PASSWORD_INCORRECTA al cambiar contraseña o dar de baja la cuenta, H-01).
+ * o cuenta pendiente de verificación (H-01, T400).
  */
 function esErrorDeSesion(error: HttpErrorResponse): boolean {
   const codigo = (error.error as { codigo?: string } | null)?.codigo;
-  return codigo !== 'PASSWORD_INCORRECTA';
+  return codigo !== 'PASSWORD_INCORRECTA' && codigo !== 'CORREO_SIN_VERIFICAR';
 }
 
 /**

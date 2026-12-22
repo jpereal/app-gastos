@@ -76,7 +76,8 @@ describe('AuthService (T054)', () => {
     expect(service.usuarioActual()).toEqual(PERFIL_PRUEBA);
   });
 
-  it('actualiza usuarioActual con la respuesta de alta POST /auth/register', () => {
+  it('registrar devuelve AltaPendiente y no hidrata la sesión (T400, RF-016)', () => {
+    let respuesta: unknown;
     service
       .registrar({
         email: 'ana@ejemplo.com',
@@ -86,13 +87,104 @@ describe('AuthService (T054)', () => {
         codPais: 'ES',
         codMoneda: 'EUR',
       })
-      .subscribe();
+      .subscribe((res) => {
+        respuesta = res;
+      });
 
     const req = httpMock.expectOne('http://localhost:3000/api/auth/register');
     expect(req.request.method).toBe('POST');
-    req.flush(PERFIL_PRUEBA);
+    req.flush({ email: 'ana@ejemplo.com' });
 
-    expect(service.usuarioActual()).toEqual(PERFIL_PRUEBA);
+    expect(respuesta).toEqual({ email: 'ana@ejemplo.com' });
+    expect(service.usuarioActual()).toBeNull();
+    expect(service.estaAutenticado()).toBe(false);
+  });
+
+  it('verificar limpia antes la sesión previa, envía POST /auth/verificacion e hidrata la nueva sesión (T400, RF-248, RF-262)', () => {
+    service.establecerUsuario(PERFIL_PRUEBA);
+    const perfilNuevo: UsuarioPerfil = { ...PERFIL_PRUEBA, email: 'otra@ejemplo.com', nombre: 'Lucía' };
+
+    service.verificar('a'.repeat(43)).subscribe();
+
+    expect(service.usuarioActual()).toBeNull();
+    expect(service.estaAutenticado()).toBe(false);
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/verificacion');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ enlace: 'a'.repeat(43) });
+    req.flush(perfilNuevo);
+
+    expect(service.usuarioActual()).toEqual(perfilNuevo);
+    expect(service.estaAutenticado()).toBe(true);
+  });
+
+  it('reenviarVerificacion envía POST /auth/verificacion/reenvio con correo y contraseña (T400, RF-249)', () => {
+    let completado = false;
+    service.reenviarVerificacion({ email: 'ana@ejemplo.com', password: 'Password1!' }).subscribe(() => {
+      completado = true;
+    });
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/verificacion/reenvio');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ email: 'ana@ejemplo.com', password: 'Password1!' });
+    req.flush(null, { status: 202, statusText: 'Accepted' });
+
+    expect(completado).toBe(true);
+  });
+
+  it('pedirRecuperacion envía POST /auth/recuperacion con el correo (T400, RF-252)', () => {
+    let completado = false;
+    service.pedirRecuperacion('ana@ejemplo.com').subscribe(() => {
+      completado = true;
+    });
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/recuperacion');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ email: 'ana@ejemplo.com' });
+    req.flush(null, { status: 202, statusText: 'Accepted' });
+
+    expect(completado).toBe(true);
+  });
+
+  it('comprobarRecuperacion limpia antes la sesión previa y envía POST /auth/recuperacion/comprobacion (T400, RF-254, RF-262)', () => {
+    service.establecerUsuario(PERFIL_PRUEBA);
+    let completado = false;
+
+    service.comprobarRecuperacion('b'.repeat(43)).subscribe(() => {
+      completado = true;
+    });
+
+    expect(service.usuarioActual()).toBeNull();
+    expect(service.estaAutenticado()).toBe(false);
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/recuperacion/comprobacion');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ enlace: 'b'.repeat(43) });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(completado).toBe(true);
+  });
+
+  it('guardarPasswordRecuperada limpia antes la sesión previa y envía POST /auth/recuperacion/password sin hidratar sesión (T400, RF-255, RF-262)', () => {
+    service.establecerUsuario(PERFIL_PRUEBA);
+    let completado = false;
+
+    service
+      .guardarPasswordRecuperada({ enlace: 'c'.repeat(43), password: 'NuevaPassword1!' })
+      .subscribe(() => {
+        completado = true;
+      });
+
+    expect(service.usuarioActual()).toBeNull();
+    expect(service.estaAutenticado()).toBe(false);
+
+    const req = httpMock.expectOne('http://localhost:3000/api/auth/recuperacion/password');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ enlace: 'c'.repeat(43), password: 'NuevaPassword1!' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(completado).toBe(true);
+    expect(service.usuarioActual()).toBeNull();
   });
 
   it('cierra sesión con POST /auth/logout y limpia el usuario actual (RF-026, RF-035)', () => {

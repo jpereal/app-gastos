@@ -2,7 +2,15 @@ import { HttpClient, HttpContext, HttpContextToken } from '@angular/common/http'
 import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { catchError, finalize, firstValueFrom, Observable, of, tap } from 'rxjs';
 
-import type { LoginPeticion, RegistroPeticion, UsuarioPerfil } from '@gastos/shared';
+import type {
+  AltaPendiente,
+  EnlacePeticion,
+  LoginPeticion,
+  NuevaPasswordPeticion,
+  RecuperacionPeticion,
+  RegistroPeticion,
+  UsuarioPerfil,
+} from '@gastos/shared';
 
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
@@ -52,13 +60,44 @@ export class AuthService {
     );
   }
 
-  registrar(datos: RegistroPeticion): Observable<UsuarioPerfil> {
-    return this.http.post<UsuarioPerfil>(`${this.apiBaseUrl}/auth/register`, datos).pipe(
-      tap((perfil) => {
-        this.usuarioInterno.set(perfil);
-        this.inicializadaInterna.set(true);
-      }),
-    );
+  registrar(datos: RegistroPeticion): Observable<AltaPendiente> {
+    return this.http.post<AltaPendiente>(`${this.apiBaseUrl}/auth/register`, datos);
+  }
+
+  verificar(enlace: string): Observable<UsuarioPerfil> {
+    this.limpiarSesion();
+    return this.http
+      .post<UsuarioPerfil>(`${this.apiBaseUrl}/auth/verificacion`, {
+        enlace,
+      } satisfies EnlacePeticion)
+      .pipe(
+        tap((perfil) => {
+          this.usuarioInterno.set(perfil);
+          this.inicializadaInterna.set(true);
+        }),
+      );
+  }
+
+  reenviarVerificacion(datos: LoginPeticion): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/verificacion/reenvio`, datos);
+  }
+
+  pedirRecuperacion(email: string): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/recuperacion`, {
+      email,
+    } satisfies RecuperacionPeticion);
+  }
+
+  comprobarRecuperacion(enlace: string): Observable<void> {
+    this.limpiarSesion();
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/recuperacion/comprobacion`, {
+      enlace,
+    } satisfies EnlacePeticion);
+  }
+
+  guardarPasswordRecuperada(datos: NuevaPasswordPeticion): Observable<void> {
+    this.limpiarSesion();
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/recuperacion/password`, datos);
   }
 
   autenticar(datos: LoginPeticion): Observable<UsuarioPerfil> {
