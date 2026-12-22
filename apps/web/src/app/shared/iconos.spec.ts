@@ -96,12 +96,22 @@ describe('iconos (T136, T230, RF-051, RN-018, DESIGN.md §12, plan.md §4.2, D-3
       'mis-categorias', 'grafico', 'datos-privados',
       'recurrente', 'pausar', 'reanudar', 'reparto-sin-datos', 'descargar',
       'instalar-aplicacion', 'compartir', 'mas', 'anadir-pantalla-inicio', 'linkedin', 'github',
+      'correo', 'hecho', 'aviso',
     ];
 
-    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(34);
+    expect(Object.keys(ICONOS_INTERFAZ)).toHaveLength(37);
     expect(Object.keys(ICONOS_INTERFAZ).sort()).toEqual([...requeridos].sort());
 
     for (const clave of requeridos) {
+      const icono = obtenerIconoInterfaz(clave);
+      expect(icono).not.toBeNull();
+      expect(icono?.paths).toContain('<path');
+      expect(icono?.viewBox).toBe('0 0 256 256');
+    }
+  });
+
+  it('incluye los iconos nuevos de la V8: correo (envelope-simple), hecho (check-circle) y aviso (warning-circle) (T399, §12.2)', () => {
+    for (const clave of ['correo', 'hecho', 'aviso']) {
       const icono = obtenerIconoInterfaz(clave);
       expect(icono).not.toBeNull();
       expect(icono?.paths).toContain('<path');
