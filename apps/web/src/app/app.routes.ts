@@ -65,6 +65,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'recuperar',
+    loadComponent: () =>
+      import('./features/auth/nueva-password/nueva-password.component').then(
+        (m) => m.NuevaPasswordComponent,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () =>
