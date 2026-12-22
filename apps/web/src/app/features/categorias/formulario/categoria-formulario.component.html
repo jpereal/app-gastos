@@ -58,7 +58,7 @@
               placeholder="Ej. Restaurantes y cafeterías"
               [appTeclaAccion]="conductaTeclaRaiz()"
               (input)="limpiarErrores()"
-              class="h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta transition-colors"
+              class="campo-foco h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta transition-colors"
               data-testid="input-nombre"
             />
 
@@ -193,7 +193,7 @@
                         [placeholder]="placeholderHija()"
                         [appTeclaAccion]="conductaTeclaSubcategoria(i)"
                         (input)="limpiarErrores()"
-                        class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                        class="campo-foco flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
                         [attr.data-testid]="'input-subcategoria-' + i"
                       />
                       <button
@@ -229,7 +229,7 @@
                                 placeholder="Nombre de la subcategoría"
                                 [appTeclaAccion]="conductaTeclaNieta(i, j)"
                                 (input)="limpiarErrores()"
-                                class="flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
+                                class="campo-foco flex-1 min-w-0 h-11 px-3 rounded-md bg-tarjeta border border-borde text-body-lg lg:text-body-md text-tinta focus:outline-none focus:border-2 focus:border-tinta"
                                 [attr.data-testid]="'input-nieta-' + i + '-' + j"
                               />
                               <button

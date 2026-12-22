@@ -214,7 +214,7 @@ export class SelectorComponent<T = number | string | null> implements ControlVal
     }
 
     const base = [
-      'flex items-center justify-between w-full h-11 px-3 rounded-md',
+      'campo-foco flex items-center justify-between w-full h-11 px-3 rounded-md',
       'bg-tarjeta text-body-lg lg:text-body-md text-tinta transition-colors cursor-pointer select-none',
       'focus:outline-none focus:border-2 focus:border-tinta',
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',

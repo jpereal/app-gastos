@@ -325,8 +325,9 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
                 [class.border-borde]="!descripcionTocadaYConError() && modo() !== 'consulta'"
                 [class.border-transparent]="modo() === 'consulta'"
                 [class.bg-lienzo]="modo() === 'consulta'"
-                [class.focus-within:border-2]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-2]="modo() !== 'consulta'"
                 [class.focus-within:border-tinta]="!descripcionTocadaYConError() && modo() !== 'consulta'"
+                [class.focus-within:border-destructivo]="descripcionTocadaYConError() && modo() !== 'consulta'"
               >
                 <input
                   id="campo-descripcion"

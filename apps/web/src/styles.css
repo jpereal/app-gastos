@@ -280,22 +280,25 @@
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   }
 
-  /* En navegación por teclado, no se quita el contorno sin sustituto (DESIGN.md §10.2, T233) */
+  /* En navegación por teclado, los controles que no son campos conservan el contorno (DESIGN.md §10.2, T233) */
   .outline-none:focus-visible,
   .focus\:outline-none:focus-visible {
     outline: 2px solid var(--color-tinta, #0E3F4A);
     outline-offset: 2px;
   }
 
-  /* Campos compuestos: la caja de texto va dentro de un contenedor que hace de campo (importe, descripción,
-     buscador). El contorno de foco se dibuja en el contenedor, no en la caja interior (DESIGN.md §8.12, §10.2, AJ-09) */
-  .campo-compuesto :focus-visible {
+  /* Campos de texto, desplegables y calendario: foco solo con borde de 2 px, sin contorno de :focus-visible
+     ni al tocar ni con teclado (DESIGN.md §8.12, §8.13, §10.2, DP-162, T398) */
+  .campo-foco:focus,
+  .campo-foco:focus-visible {
     outline: none;
   }
 
-  .campo-compuesto:has(:focus-visible) {
-    outline: 2px solid var(--color-tinta, #0E3F4A);
-    outline-offset: 2px;
+  /* Campos compuestos (importe, descripción, buscador): el foco se ve solo con el borde de 2 px
+     en el contenedor, sin contorno ni en el contenedor ni en la caja interior (DESIGN.md §8.12, §10.2, DP-162, T398) */
+  .campo-compuesto input:focus,
+  .campo-compuesto input:focus-visible {
+    outline: none;
   }
 
   /* Estilo de la etiqueta flotante de los gráficos (DESIGN.md §8.6, D-44, T287) */

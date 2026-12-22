@@ -80,8 +80,9 @@ class FormularioPruebaComponent {
 
 describe('Campos de formulario (T235, DESIGN.md §8.12)', () => {
   describe('obtenerClasesControlFormulario', () => {
-    it('genera clases según DESIGN.md §8.12 con borde 1px borde y foco de 2px en tinta', () => {
+    it('genera clases según DESIGN.md §8.12 con borde 1px borde, foco de 2px en tinta y campo-foco sin contorno (T398)', () => {
       const clasesNormal = obtenerClasesControlFormulario(false);
+      expect(clasesNormal).toContain('campo-foco');
       expect(clasesNormal).toContain('border-borde');
       expect(clasesNormal).toContain('focus:border-2');
       expect(clasesNormal).toContain('focus:border-tinta');
@@ -93,6 +94,7 @@ describe('Campos de formulario (T235, DESIGN.md §8.12)', () => {
 
     it('genera clases con borde destructivo cuando tiene error', () => {
       const clasesError = obtenerClasesControlFormulario(true);
+      expect(clasesError).toContain('campo-foco');
       expect(clasesError).toContain('border-destructivo');
       expect(clasesError).toContain('focus:border-destructivo');
     });

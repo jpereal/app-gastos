@@ -40,15 +40,29 @@ describe('Estilos globales (T226, T233, DESIGN.md §10.2, §10.3, revisión meno
     expect(cuerpo).not.toContain('outline-color');
   });
 
-  it('los campos compuestos dibujan el contorno de foco en el contenedor y no en la caja interior (AJ-09, §8.12, §10.2)', () => {
-    const interior = /\.campo-compuesto\s+:focus-visible\s*\{([^}]+)\}/s.exec(contenidoStylesCss);
+  it('los controles que no son campos conservan el contorno de :focus-visible y los campos lo anulan con .campo-foco (DP-162, T398, §10.2)', () => {
+    const controles = /\.outline-none:focus-visible,\s*\.focus\\:outline-none:focus-visible\s*\{([^}]+)\}/s.exec(
+      contenidoStylesCss,
+    );
+    expect(controles).not.toBeNull();
+    expect(controles![1]).toContain('outline: 2px solid var(--color-tinta');
+    expect(controles![1]).toContain('outline-offset: 2px');
+
+    const campos = /\.campo-foco:focus,\s*\.campo-foco:focus-visible\s*\{([^}]+)\}/s.exec(
+      contenidoStylesCss,
+    );
+    expect(campos).not.toBeNull();
+    expect(campos![1]).toContain('outline: none');
+  });
+
+  it('los campos compuestos anulan el contorno interior y no añaden contorno exterior (DP-162, T398, §8.12, §10.2)', () => {
+    const interior = /\.campo-compuesto\s+input:focus,\s*\.campo-compuesto\s+input:focus-visible\s*\{([^}]+)\}/s.exec(
+      contenidoStylesCss,
+    );
     expect(interior).not.toBeNull();
     expect(interior![1]).toContain('outline: none');
 
-    const contenedor = /\.campo-compuesto:has\(:focus-visible\)\s*\{([^}]+)\}/s.exec(contenidoStylesCss);
-    expect(contenedor).not.toBeNull();
-    expect(contenedor![1]).toContain('outline: 2px solid var(--color-tinta');
-    expect(contenedor![1]).toContain('outline-offset: 2px');
+    expect(contenidoStylesCss).not.toMatch(/\.campo-compuesto:has\(:focus-visible\)/);
   });
 
   it('la regla CSS de .grafico-tooltip usa --radius-sm y --shadow-menu (DESIGN.md §8.6, M-13)', () => {

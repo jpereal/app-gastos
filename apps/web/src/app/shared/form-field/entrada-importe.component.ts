@@ -27,8 +27,9 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       [class.bg-lienzo]="modoConsulta()"
       [class.border]="tieneError()"
       [class.border-destructivo]="tieneError()"
-      [class.focus-within:border-2]="!tieneError() && !modoConsulta()"
+      [class.focus-within:border-2]="!modoConsulta()"
       [class.focus-within:border-tinta]="!tieneError() && !modoConsulta()"
+      [class.focus-within:border-destructivo]="tieneError() && !modoConsulta()"
     >
       <label [attr.for]="idCampo()" class="text-label-sm text-texto-2 font-semibold mb-1 text-center select-none">
         {{ etiquetaCalculada() }}

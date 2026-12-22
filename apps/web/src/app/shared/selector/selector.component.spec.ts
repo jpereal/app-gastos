@@ -64,12 +64,15 @@ describe('SelectorComponent (T238, RF-199, DESIGN.md §8.13)', () => {
     expect(placeholder?.className).toContain('text-texto-2');
   });
 
-  it('presenta el aspecto de DESIGN.md §8.13 (h-11, rounded-md, bg-tarjeta, border-borde, chevron caret-down)', () => {
+  it('presenta el aspecto de DESIGN.md §8.13 (h-11, rounded-md, bg-tarjeta, border-borde, campo-foco, chevron caret-down)', () => {
     const trigger = element.querySelector('button[brnSelectTrigger]')!;
+    expect(trigger.className).toContain('campo-foco');
     expect(trigger.className).toContain('h-11');
     expect(trigger.className).toContain('rounded-md');
     expect(trigger.className).toContain('bg-tarjeta');
     expect(trigger.className).toContain('border-borde');
+    expect(trigger.className).toContain('focus:border-2');
+    expect(trigger.className).toContain('focus:border-tinta');
     expect(trigger.className).toContain('text-body-lg');
     expect(trigger.className).toContain('lg:text-body-md');
 
