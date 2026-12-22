@@ -11,6 +11,7 @@ import type { Movimiento, UsuarioPerfil } from '@gastos/shared';
 import { App } from './app.component';
 import { routes } from './app.routes';
 import { sesionGuard } from './core/auth/sesion.guard';
+import { sinSesionGuard } from './core/auth/sin-sesion.guard';
 import { AuthService } from './core/auth/auth.service';
 import { ConfirmService } from './core/ui/confirm.service';
 import { NotificacionService } from './core/ui/notificacion.service';
@@ -187,6 +188,45 @@ describe('Rutas de acceso (T051)', () => {
     const rutaCategorias = rutaDiseno?.children?.find((r) => r.path === 'categorias');
     expect(rutaCategorias).toBeDefined();
     expect(typeof rutaCategorias?.loadComponent).toBe('function');
+  });
+
+  it('declara las cuatro rutas nuevas de la V8 con sus guardianes exactos (T406, RF-242, RF-262)', () => {
+    const revisa = routes.find((r) => r.path === 'revisa-tu-correo');
+    const recuperarPeticion = routes.find((r) => r.path === 'recuperar-contrasena');
+    const verificar = routes.find((r) => r.path === 'verificar');
+    const recuperar = routes.find((r) => r.path === 'recuperar');
+
+    expect(revisa?.canActivate).toContain(sinSesionGuard);
+    expect(recuperarPeticion?.canActivate).toContain(sinSesionGuard);
+    expect(verificar).toBeDefined();
+    expect(verificar?.canActivate).toBeUndefined();
+    expect(recuperar).toBeDefined();
+    expect(recuperar?.canActivate).toBeUndefined();
+  });
+
+  it('sin sesión, las rutas de verificación y recuperación navegan a sus pantallas (T406)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/recuperar-contrasena');
+    await fixture.whenStable();
+    expect(router.url).toBe('/recuperar-contrasena');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Recupera tu contraseña');
+
+    await router.navigateByUrl('/verificar');
+    await fixture.whenStable();
+    expect(router.url).toBe('/verificar');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Este enlace ya no vale');
+
+    await router.navigateByUrl('/recuperar');
+    await fixture.whenStable();
+    expect(router.url).toBe('/recuperar');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Este enlace ya no vale');
+
+    await router.navigateByUrl('/revisa-tu-correo', { state: { email: 'ana@ejemplo.es' } });
+    await fixture.whenStable();
+    expect(router.url).toBe('/revisa-tu-correo');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Revisa tu correo');
   });
 });
 
@@ -640,5 +680,31 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     await fixture.whenStable();
     expect(router.url).toBe('/analisis/detalle');
     expect(fixture.nativeElement.querySelector('app-detalle-grupo')).not.toBeNull();
+  });
+
+  it('con sesión iniciada, /revisa-tu-correo y /recuperar-contrasena redirigen a /movimientos (RF-242), mientras /verificar y /recuperar se abren (RF-262, T406)', async () => {
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/revisa-tu-correo');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
+
+    await router.navigateByUrl('/recuperar-contrasena');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
+
+    await router.navigateByUrl('/verificar');
+    await fixture.whenStable();
+    expect(router.url).toBe('/verificar');
+    expect(fixture.nativeElement.querySelector('app-verificacion')).not.toBeNull();
+
+    await router.navigateByUrl('/recuperar');
+    await fixture.whenStable();
+    expect(router.url).toBe('/recuperar');
+    expect(fixture.nativeElement.querySelector('app-nueva-password')).not.toBeNull();
   });
 });

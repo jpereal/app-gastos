@@ -8,6 +8,10 @@ import { LandingComponent } from './features/landing/landing.component';
 import { PasosInstalacionComponent } from './features/landing/pasos-instalacion/pasos-instalacion.component';
 import { LoginComponent } from './features/auth/login.component';
 import { RegistroComponent } from './features/auth/registro.component';
+import { RevisaCorreoComponent } from './features/auth/revisa-correo/revisa-correo.component';
+import { VerificacionComponent } from './features/auth/verificacion/verificacion.component';
+import { RecuperacionComponent } from './features/auth/recuperacion/recuperacion.component';
+import { NuevaPasswordComponent } from './features/auth/nueva-password/nueva-password.component';
 import { DashboardComponent } from './features/movimientos/dashboard/dashboard.component';
 import { ListaComponent } from './features/movimientos/lista/lista.component';
 import { VacioComponent } from './features/movimientos/lista/vacio.component';
@@ -835,6 +839,10 @@ describe('T346 · Pantallas públicas V7 en móvil (360 px) y escritorio (1024 y
         PasosInstalacionComponent,
         LoginComponent,
         RegistroComponent,
+        RevisaCorreoComponent,
+        VerificacionComponent,
+        RecuperacionComponent,
+        NuevaPasswordComponent,
       ],
       providers: [
         provideRouter([]),
@@ -846,7 +854,12 @@ describe('T346 · Pantallas públicas V7 en móvil (360 px) y escritorio (1024 y
         { provide: API_BASE_URL, useValue: 'http://localhost:3000/api' },
         {
           provide: AuthService,
-          useValue: { usuarioActual: signal(null), iniciarSesion: vi.fn(), registrarse: vi.fn() },
+          useValue: {
+            usuarioActual: signal(null),
+            iniciarSesion: vi.fn(),
+            registrarse: vi.fn(),
+            limpiarSesion: vi.fn(),
+          },
         },
         {
           provide: CatalogosService,
@@ -918,5 +931,49 @@ describe('T346 · Pantallas públicas V7 en móvil (360 px) y escritorio (1024 y
       const pie = el.querySelector('app-pie-publico footer');
       expect(el.querySelector('.lg\\:bg-tarjeta')?.contains(pie ?? null)).toBe(false);
     }
+  });
+
+  it('T406 · inicio de sesión con avisos y las cuatro pantallas nuevas de V8 a 360, 1024 y 1280 px con su pie', () => {
+    // Login con avisos de V8
+    window.history.replaceState({ passwordCambiada: true }, '', '/login');
+    const fixtureLogin = TestBed.createComponent(LoginComponent);
+    fixtureLogin.componentInstance.estadoVerificacion.set({
+      estado: 'sin-verificar',
+      correo: 'ana@ejemplo.es',
+    });
+
+    for (const escritorio of [false, true]) {
+      mockEsEscritorio.set(escritorio);
+      fixtureLogin.detectChanges();
+      const el = fixtureLogin.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="aviso-password-cambiada"]')).not.toBeNull();
+      expect(el.querySelector('[data-testid="aviso-sin-verificar"]')).not.toBeNull();
+      expect(el.querySelector('app-pie-publico')).not.toBeNull();
+    }
+
+    // Pantallas nuevas de V8
+    window.history.replaceState({ email: 'ana@ejemplo.es' }, '', '/revisa-tu-correo');
+    const pantallas: readonly Type<unknown>[] = [
+      RevisaCorreoComponent,
+      VerificacionComponent,
+      RecuperacionComponent,
+      NuevaPasswordComponent,
+    ];
+
+    for (const comp of pantallas) {
+      const fixture = TestBed.createComponent(comp);
+      for (const escritorio of [false, true]) {
+        mockEsEscritorio.set(escritorio);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('[data-testid="pantalla-acceso"]')).not.toBeNull();
+        expect(el.querySelector('main > div')?.className).toContain('lg:max-w-[420px]');
+        expect(el.querySelector('app-pie-publico')).not.toBeNull();
+        const pie = el.querySelector('app-pie-publico footer');
+        expect(el.querySelector('.lg\\:bg-tarjeta')?.contains(pie ?? null)).toBe(false);
+      }
+    }
+
+    window.history.replaceState(null, '', '/');
   });
 });
