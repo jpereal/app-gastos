@@ -12,7 +12,8 @@
     "start:prod": "node dist/main",
     "pretest": "pnpm --filter @gastos/shared build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demostracion": "ts-node prisma/demostracion/cargar.ts"
   },
   "dependencies": {
     "@gastos/shared": "workspace:*",

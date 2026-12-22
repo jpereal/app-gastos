@@ -13,6 +13,8 @@ build/
 .env.*.local
 .env.produccion
 !.env.example
+demostracion.local.json
+demostracion.json
 
 # Logs y depuración
 npm-debug.log*

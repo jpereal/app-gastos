@@ -1,0 +1,38 @@
+[
+  {
+    "email": "estudiante.demo@example.com",
+    "nombre": "Lucía",
+    "apellidos": "Martín",
+    "codPais": "ES",
+    "codMoneda": "EUR",
+    "perfil": "estudiante",
+    "password": "CambiarEnLocal123!"
+  },
+  {
+    "email": "asalariada.demo@example.com",
+    "nombre": "Elena",
+    "apellidos": "Gómez",
+    "codPais": "US",
+    "codMoneda": "USD",
+    "perfil": "asalariada",
+    "password": "CambiarEnLocal123!"
+  },
+  {
+    "email": "familia.demo@example.com",
+    "nombre": "Carlos",
+    "apellidos": "Ruiz",
+    "codPais": "ES",
+    "codMoneda": "EUR",
+    "perfil": "familia",
+    "password": "CambiarEnLocal123!"
+  },
+  {
+    "email": "autonomo.demo@example.com",
+    "nombre": "Javier",
+    "apellidos": "López",
+    "codPais": "ES",
+    "codMoneda": "EUR",
+    "perfil": "autonomo",
+    "password": "CambiarEnLocal123!"
+  }
+]
