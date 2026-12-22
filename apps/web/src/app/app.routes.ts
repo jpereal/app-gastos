@@ -50,6 +50,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'verificar',
+    loadComponent: () =>
+      import('./features/auth/verificacion/verificacion.component').then(
+        (m) => m.VerificacionComponent,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () =>
