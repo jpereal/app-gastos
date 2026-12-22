@@ -9,6 +9,20 @@ import {
   cargarDemostracion,
   type CuentaDemostracionEntrada,
 } from '../prisma/demostracion/cargar';
+import {
+  formatearCentimos,
+  generarMovimientosDemostracion,
+} from '../prisma/demostracion/generador';
+
+function sumarImportesComoCadena(importes: string[]): string {
+  let totalCentimos = 0;
+  for (const imp of importes) {
+    const [enterosStr, decimalesStr] = imp.split('.');
+    totalCentimos +=
+      parseInt(enterosStr, 10) * 100 + parseInt(decimalesStr, 10);
+  }
+  return formatearCentimos(totalCentimos);
+}
 
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
@@ -145,12 +159,18 @@ describe('Carga de cuentas de demostración (T408)', () => {
       });
       expect(recurrentesDemo).toBe(0);
 
-      // Totales exactos al céntimo en SQL (sin coma flotante)
+      // Totales exactos al céntimo en SQL (sin coma flotante) y recuento de movimientos
       const totales = await prisma.$queryRaw<
-        Array<{ id_user: string; total_gasto: string; total_ingreso: string }>
+        Array<{
+          id_user: string;
+          total_movimientos: number;
+          total_gasto: string;
+          total_ingreso: string;
+        }>
       >`
         SELECT
           id_user::text AS id_user,
+          COUNT(*)::int AS total_movimientos,
           COALESCE(SUM(CASE WHEN tipo_movimiento = 'gasto' THEN value_movimiento ELSE 0 END), 0)::text AS total_gasto,
           COALESCE(SUM(CASE WHEN tipo_movimiento = 'ingreso' THEN value_movimiento ELSE 0 END), 0)::text AS total_ingreso
         FROM f_movimiento
@@ -158,11 +178,27 @@ describe('Carga de cuentas de demostración (T408)', () => {
         GROUP BY id_user
       `;
       expect(totales).toHaveLength(4);
-      for (const t of totales) {
-        expect(t.total_gasto).toMatch(/^\d+\.\d{2}$/);
-        expect(t.total_ingreso).toMatch(/^\d+\.\d{2}$/);
-        expect(t.total_gasto).not.toBe('0.00');
-        expect(t.total_ingreso).not.toBe('0.00');
+      const totalesPorUsuario = new Map(totales.map((t) => [t.id_user, t]));
+
+      for (const u of usuariosSegunda) {
+        const cuenta = cuentasPrueba.find((c) => c.email === u.email)!;
+        const generados = generarMovimientosDemostracion(cuenta.perfil, segunda.hoy);
+        const totalGastoEsperado = sumarImportesComoCadena(
+          generados
+            .filter((m) => m.tipoMovimiento === 'gasto')
+            .map((m) => m.importe),
+        );
+        const totalIngresoEsperado = sumarImportesComoCadena(
+          generados
+            .filter((m) => m.tipoMovimiento === 'ingreso')
+            .map((m) => m.importe),
+        );
+
+        const fila = totalesPorUsuario.get(u.idUser);
+        expect(fila).toBeDefined();
+        expect(fila!.total_movimientos).toBe(generados.length);
+        expect(fila!.total_gasto).toBe(totalGastoEsperado);
+        expect(fila!.total_ingreso).toBe(totalIngresoEsperado);
       }
 
       // La cuenta ajena sigue intacta
