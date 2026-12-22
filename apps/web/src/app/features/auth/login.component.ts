@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import type { ErrorRespuesta } from '@gastos/shared';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { AvisoAccesoComponent } from '../../shared/aviso-acceso/aviso-acceso.component';
 import { BotonComponent } from '../../shared/boton/boton.component';
 import { FocoCampoDirective } from '../../shared/foco-campo.directive';
 import {
@@ -40,6 +41,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
     ReactiveFormsModule,
     RouterLink,
     BotonComponent,
+    AvisoAccesoComponent,
     FormFieldComponent,
     TeclaAccionDirective,
     MensajeComponent,
@@ -70,6 +72,15 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
             [formGroup]="formulario"
             (ngSubmit)="enviar()"
           >
+            @if (avisoPasswordCambiada()) {
+              <app-aviso-acceso
+                icono="hecho"
+                titulo="Contraseña cambiada"
+                texto="Ya puedes entrar con la nueva."
+                data-testid="aviso-password-cambiada"
+              />
+            }
+
             <app-form-field
               etiqueta="Correo electrónico"
               idCampo="login-email"
@@ -151,9 +162,50 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
               </div>
             </app-form-field>
 
-            <div class="flex justify-center text-center">
-              <app-mensaje tipo="error" [texto]="errorServidor()" />
+            <div class="flex justify-end -mt-2">
+              <button
+                type="button"
+                (click)="irARecuperacion()"
+                class="min-h-11 inline-flex items-center text-label-md font-semibold text-tinta hover:underline underline-offset-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta rounded-sm"
+                data-testid="btn-olvido-password"
+              >
+                ¿Has olvidado tu contraseña?
+              </button>
             </div>
+
+            @if (estadoVerificacion(); as aviso) {
+              @if (aviso.estado === 'sin-verificar') {
+                <app-aviso-acceso
+                  icono="correo"
+                  titulo="Falta verificar tu correo"
+                  [texto]="'Abre el enlace que te enviamos a ' + aviso.correo + ' para entrar.'"
+                  textoAccion="Reenviar el enlace"
+                  [enviando]="reenviando()"
+                  (accion)="reenviarEnlace()"
+                  data-testid="aviso-sin-verificar"
+                />
+              } @else if (aviso.estado === 'reenviado') {
+                <app-aviso-acceso
+                  icono="correo"
+                  titulo="Te hemos enviado otro enlace"
+                  [texto]="'Revisa ' + aviso.correo + '. Vale durante 24 horas.'"
+                  data-testid="aviso-enlace-reenviado"
+                />
+              } @else {
+                <app-aviso-acceso
+                  icono="correo"
+                  titulo="Falta verificar tu correo"
+                  texto="Espera un minuto antes de pedir otro enlace."
+                  textoAccion="Reenviar el enlace"
+                  [accionDeshabilitada]="true"
+                  data-testid="aviso-limite-reenvios"
+                />
+              }
+            } @else {
+              <div class="flex justify-center text-center">
+                <app-mensaje tipo="error" [texto]="errorServidor()" />
+              </div>
+            }
 
             <div class="pt-2">
               <app-boton
@@ -195,8 +247,30 @@ export class LoginComponent {
 
   readonly mostrarPassword = signal(false);
   readonly enviando = signal(false);
+  readonly reenviando = signal(false);
   readonly errorServidor = signal<string | null>(null);
+  readonly avisoPasswordCambiada = signal<boolean>(this.leerEstadoPasswordCambiada());
+  readonly estadoVerificacion = signal<
+    | { estado: 'sin-verificar'; correo: string }
+    | { estado: 'reenviado'; correo: string }
+    | { estado: 'limite'; correo: string }
+    | null
+  >(null);
   private readonly intentoEnvio = signal(false);
+
+  private leerEstadoPasswordCambiada(): boolean {
+    const navState = this.router.currentNavigation()?.extras.state as
+      | { passwordCambiada?: unknown }
+      | undefined;
+    if (navState?.passwordCambiada === true) {
+      return true;
+    }
+    if (typeof window !== 'undefined') {
+      const histState = window.history.state as { passwordCambiada?: unknown } | null;
+      return histState?.passwordCambiada === true;
+    }
+    return false;
+  }
 
   readonly formulario = this.fb.nonNullable.group({
     email: [
@@ -220,6 +294,13 @@ export class LoginComponent {
 
   alternarVisibilidadPassword(): void {
     this.mostrarPassword.update((actual) => !actual);
+  }
+
+  irARecuperacion(): void {
+    const correo = this.formulario.controls.email.value.trim();
+    void this.router.navigate(['/recuperar-contrasena'], {
+      state: correo ? { email: correo } : undefined,
+    });
   }
 
   obtenerErrorEmail(): string | null {
@@ -250,6 +331,7 @@ export class LoginComponent {
   async enviar(): Promise<void> {
     this.intentoEnvio.set(true);
     this.errorServidor.set(null);
+    this.estadoVerificacion.set(null);
 
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -257,21 +339,65 @@ export class LoginComponent {
     }
 
     const { email, password } = this.formulario.getRawValue();
+    const correoNormalizado = email.trim().toLowerCase();
     this.enviando.set(true);
 
     try {
       await firstValueFrom(
         this.authService.autenticar({
-          email: email.trim().toLowerCase(),
+          email: correoNormalizado,
           password,
         }),
       );
       await this.router.navigateByUrl('/movimientos');
     } catch (error: unknown) {
-      this.errorServidor.set(this.extraerMensajeError(error));
+      if (this.esCorreoSinVerificar(error)) {
+        this.estadoVerificacion.set({ estado: 'sin-verificar', correo: correoNormalizado });
+      } else {
+        this.errorServidor.set(this.extraerMensajeError(error));
+      }
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  async reenviarEnlace(): Promise<void> {
+    const actual = this.estadoVerificacion();
+    if (!actual || this.reenviando()) {
+      return;
+    }
+
+    const { email, password } = this.formulario.getRawValue();
+    const correo = email.trim().toLowerCase() || actual.correo;
+    this.reenviando.set(true);
+    this.errorServidor.set(null);
+
+    try {
+      await firstValueFrom(
+        this.authService.reenviarVerificacion({
+          email: correo,
+          password,
+        }),
+      );
+      this.estadoVerificacion.set({ estado: 'reenviado', correo });
+    } catch (error: unknown) {
+      if (error instanceof HttpErrorResponse && error.status === 429) {
+        this.estadoVerificacion.set({ estado: 'limite', correo });
+      } else {
+        this.estadoVerificacion.set(null);
+        this.errorServidor.set(this.extraerMensajeError(error));
+      }
+    } finally {
+      this.reenviando.set(false);
+    }
+  }
+
+  private esCorreoSinVerificar(error: unknown): boolean {
+    if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+      return false;
+    }
+    const cuerpo = error.error as Partial<ErrorRespuesta> | undefined;
+    return cuerpo?.codigo === 'CORREO_SIN_VERIFICAR';
   }
 
   private extraerMensajeError(error: unknown): string {
