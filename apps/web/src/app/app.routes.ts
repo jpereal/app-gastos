@@ -57,6 +57,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'recuperar-contrasena',
+    canActivate: [sinSesionGuard],
+    loadComponent: () =>
+      import('./features/auth/recuperacion/recuperacion.component').then(
+        (m) => m.RecuperacionComponent,
+      ),
+  },
+  {
     path: '',
     canActivate: [sesionGuard],
     loadComponent: () =>
