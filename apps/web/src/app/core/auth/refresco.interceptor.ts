@@ -23,7 +23,17 @@ import { AuthService, ES_SONDA_INICIAL } from './auth.service';
 export const NOMBRE_BLOQUEO_REFRESCO = 'gastos-refresco-sesion';
 export const LIMITE_REFRESCO_MS = 10_000;
 
-const RUTAS_EXCLUIDAS_REFRESCO = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+const RUTAS_EXCLUIDAS_REFRESCO = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/verificacion',
+  '/auth/verificacion/reenvio',
+  '/auth/recuperacion',
+  '/auth/recuperacion/comprobacion',
+  '/auth/recuperacion/password',
+];
 
 function esRutaExcluidaDeRefresco(url: string): boolean {
   return RUTAS_EXCLUIDAS_REFRESCO.some((ruta) => url.endsWith(ruta));

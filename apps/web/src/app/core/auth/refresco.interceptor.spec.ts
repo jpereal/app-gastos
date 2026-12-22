@@ -532,4 +532,34 @@ describe('refrescoInterceptor (T056)', () => {
     expect(codigoRecibido).toBe('CORREO_SIN_VERIFICAR');
     expect(navigateSpy).not.toHaveBeenCalled();
   });
+
+  it('no intenta renovar ni redirige ante un 401 CREDENCIALES_INVALIDAS en /auth/verificacion/reenvio (revisión F50, H-02)', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+    let codigoRecibido: string | undefined;
+
+    http
+      .post('http://localhost:3000/api/auth/verificacion/reenvio', {
+        email: 'ana@ejemplo.com',
+        password: 'incorrecta',
+      })
+      .subscribe({
+        error: (err: HttpErrorResponse) => {
+          codigoRecibido = (err.error as { codigo?: string } | null)?.codigo;
+        },
+      });
+
+    const intento = httpMock.expectOne('http://localhost:3000/api/auth/verificacion/reenvio');
+    intento.flush(
+      {
+        codigo: 'CREDENCIALES_INVALIDAS',
+        mensaje: 'El correo o la contraseña no son correctos',
+        idCorrelacion: '1',
+      },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    httpMock.expectNone('http://localhost:3000/api/auth/refresh');
+    expect(codigoRecibido).toBe('CREDENCIALES_INVALIDAS');
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
 });
