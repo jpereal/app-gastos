@@ -6,6 +6,13 @@ import { HashService } from '../../src/auth/hash.service';
 import { generarMovimientosDemostracion } from './generador';
 import { PERFILES_DEMOSTRACION, type PerfilDemostracion } from './perfiles';
 
+export class ErrorCargaDemostracion extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'ErrorCargaDemostracion';
+  }
+}
+
 export interface CuentaDemostracionEntrada {
   email: string;
   nombre: string;
@@ -47,7 +54,7 @@ export function resolverRutaFichero(rutaConfigurada: string): string {
 
 function validarCuentas(datos: unknown): CuentaDemostracionEntrada[] {
   if (!Array.isArray(datos) || datos.length !== 4) {
-    throw new Error('El fichero de demostración debe contener exactamente 4 cuentas.');
+    throw new ErrorCargaDemostracion('El fichero de demostración debe contener exactamente 4 cuentas.');
   }
 
   const perfilesVistos = new Set<string>();
@@ -56,7 +63,7 @@ function validarCuentas(datos: unknown): CuentaDemostracionEntrada[] {
 
   for (const item of datos) {
     if (!item || typeof item !== 'object') {
-      throw new Error('Cada cuenta de demostración debe ser un objeto válido.');
+      throw new ErrorCargaDemostracion('Cada cuenta de demostración debe ser un objeto válido.');
     }
     const c = item as Record<string, unknown>;
     const email = typeof c['email'] === 'string' ? c['email'].trim().toLowerCase() : '';
@@ -71,26 +78,26 @@ function validarCuentas(datos: unknown): CuentaDemostracionEntrada[] {
     const password = typeof c['password'] === 'string' ? c['password'] : '';
 
     if (!email.endsWith('@example.com') || email.length <= '@example.com'.length) {
-      throw new Error('Todas las cuentas de demostración deben usar un correo de example.com.');
+      throw new ErrorCargaDemostracion('Todas las cuentas de demostración deben usar un correo de example.com.');
     }
     if (emailsVistos.has(email)) {
-      throw new Error('Los correos de las cuentas de demostración no pueden repetirse.');
+      throw new ErrorCargaDemostracion('Los correos de las cuentas de demostración no pueden repetirse.');
     }
     emailsVistos.add(email);
 
     if (!nombre || !codPais || !codMoneda) {
-      throw new Error('Faltan campos obligatorios (nombre, codPais o codMoneda) en una cuenta.');
+      throw new ErrorCargaDemostracion('Faltan campos obligatorios (nombre, codPais o codMoneda) en una cuenta.');
     }
     if (!Object.prototype.hasOwnProperty.call(PERFILES_DEMOSTRACION, perfil)) {
-      throw new Error('Perfil de demostración no reconocido.');
+      throw new ErrorCargaDemostracion('Perfil de demostración no reconocido.');
     }
     if (perfilesVistos.has(perfil)) {
-      throw new Error('Los perfiles de las cuatro cuentas de demostración deben ser distintos.');
+      throw new ErrorCargaDemostracion('Los perfiles de las cuatro cuentas de demostración deben ser distintos.');
     }
     perfilesVistos.add(perfil);
 
     if (password.length < 8) {
-      throw new Error('La contraseña de cada cuenta de demostración debe tener al menos 8 caracteres.');
+      throw new ErrorCargaDemostracion('La contraseña de cada cuenta de demostración debe tener al menos 8 caracteres.');
     }
 
     cuentas.push({
@@ -113,8 +120,16 @@ export async function cargarDemostracion(
   hashService: HashService = new HashService(),
 ): Promise<{ hoy: string; cuentas: ResumenCuentaCargada[] }> {
   const rutaResuelta = resolverRutaFichero(rutaFichero);
-  const contenido = fs.readFileSync(rutaResuelta, 'utf8');
-  const cuentas = validarCuentas(JSON.parse(contenido));
+  let datosJson: unknown;
+  try {
+    const contenido = fs.readFileSync(rutaResuelta, 'utf8');
+    datosJson = JSON.parse(contenido);
+  } catch {
+    throw new ErrorCargaDemostracion(
+      'El fichero de demostración no se pudo leer o no es un JSON válido.',
+    );
+  }
+  const cuentas = validarCuentas(datosJson);
   const emails = cuentas.map((c) => c.email);
 
   // Hashear contraseñas antes de abrir la transacción para minimizar bloqueos.
@@ -133,7 +148,7 @@ export async function cargarDemostracion(
 
     const hayCuentaNormal = existentes.some((u) => !u.es_demostracion);
     if (hayCuentaNormal) {
-      throw new Error(
+      throw new ErrorCargaDemostracion(
         'Carga cancelada: uno de los correos pertenece a una cuenta que no es de demostración.',
       );
     }
@@ -257,7 +272,7 @@ async function main(): Promise<void> {
 
   const rutaFichero = process.env['DEMOSTRACION_FICHERO']?.trim();
   if (!rutaFichero) {
-    throw new Error('Falta la variable de entorno DEMOSTRACION_FICHERO.');
+    throw new ErrorCargaDemostracion('Falta la variable de entorno DEMOSTRACION_FICHERO.');
   }
 
   const prisma = new PrismaClient();
@@ -274,7 +289,10 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   main().catch((err: unknown) => {
-    const mensaje = err instanceof Error ? err.message : 'Error al cargar la demostración.';
+    const mensaje =
+      err instanceof ErrorCargaDemostracion
+        ? err.message
+        : 'Error inesperado al cargar la demostración.';
     console.error(mensaje);
     process.exit(1);
   });

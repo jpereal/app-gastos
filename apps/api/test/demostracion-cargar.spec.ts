@@ -220,4 +220,33 @@ describe('Carga de cuentas de demostración (T408)', () => {
 
     expect(idsDespues.sort()).toEqual(idsAntes.sort());
   });
+
+  it('no filtra la contraseña si el fichero JSON está mal formado', async () => {
+    const ficheroMalFormado = path.join(
+      os.tmpdir(),
+      `demostracion-mal-${sufijo}.json`,
+    );
+    const secretoMalFormado = `ClaveSecretaMalFormada-${sufijo}`;
+    fs.writeFileSync(
+      ficheroMalFormado,
+      `[{"email": "a@example.com", "password": ${secretoMalFormado}}]`,
+      'utf8',
+    );
+
+    try {
+      let mensajeError = '';
+      try {
+        await cargarDemostracion(prisma, ficheroMalFormado, hashService);
+      } catch (err) {
+        mensajeError = err instanceof Error ? err.message : String(err);
+      }
+
+      expect(mensajeError).toContain('JSON válido');
+      expect(mensajeError).not.toContain(secretoMalFormado);
+    } finally {
+      if (fs.existsSync(ficheroMalFormado)) {
+        fs.unlinkSync(ficheroMalFormado);
+      }
+    }
+  });
 });
