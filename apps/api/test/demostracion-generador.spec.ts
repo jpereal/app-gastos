@@ -45,10 +45,10 @@ describe('Generador de demostración (T407)', () => {
 
   const raizRepo = path.resolve(__dirname, '../../..');
   const catalogoGastos = recogerCodigosCatalogo(
-    path.join(raizRepo, 'specs/002-gastos-v2/categorias_gastos.json'),
+    path.join(raizRepo, 'specs/002-gastos-V2/categorias_gastos.json'),
   );
   const catalogoIngresos = recogerCodigosCatalogo(
-    path.join(raizRepo, 'specs/002-gastos-v2/categorias_ingresos.json'),
+    path.join(raizRepo, 'specs/002-gastos-V2/categorias_ingresos.json'),
   );
 
   it('genera exactamente los mismos datos con la misma fecha', () => {
