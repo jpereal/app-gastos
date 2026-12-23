@@ -51,16 +51,14 @@ export class AuthRepository {
   }
 
   async marcarCorreoVerificado(idUser: string): Promise<void> {
-    // RN-033: solo marca si aún está sin verificar; nunca vuelve a NULL
-    await this.prisma.usuario.updateMany({
-      where: {
-        idUser,
-        correoVerificadoEn: null,
-      },
-      data: {
-        correoVerificadoEn: new Date(),
-      },
-    });
+    // RN-033, data-model.md §5.1: solo marca si aún está sin verificar usando now() de la base
+    await this.prisma.$executeRaw`
+      UPDATE f_usuario
+      SET correo_verificado_en = now(),
+          updated_at = now()
+      WHERE id_user = ${idUser}::uuid
+        AND correo_verificado_en IS NULL
+    `;
   }
 
   async actualizarPassword(idUser: string, passHash: string): Promise<void> {
