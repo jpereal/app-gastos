@@ -46,6 +46,7 @@ describe('RecuperacionComponent (T404, RF-252, RF-237, DESIGN.md §9.8, §11.6)'
     const input = el.querySelector<HTMLInputElement>('#rec-email')!;
     expect(input.value).toBe('ana@ejemplo.es');
     expect(input.getAttribute('enterkeyhint')).toBe('go');
+    expect(input.getAttribute('spellcheck')).toBe('false');
 
     expect(el.querySelector('a[href="/login"]')?.textContent?.trim()).toBe('Iniciar sesión');
     expect(el.querySelector('app-pie-publico')).not.toBeNull();

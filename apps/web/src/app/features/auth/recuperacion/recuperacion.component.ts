@@ -82,6 +82,7 @@ import { CabeceraAccesoComponent } from '../cabecera-acceso.component';
                   type="email"
                   formControlName="email"
                   autocomplete="email"
+                  spellcheck="false"
                   placeholder="tu@correo.com"
                   appTeclaAccion="enviar"
                   [class]="clasesControl(!!obtenerErrorEmail())"
