@@ -267,7 +267,10 @@ export async function cargarDemostracion(
   });
 }
 
-export function formatearResumenCarga(resultado: ResultadoCarga): string {
+export function formatearResumenCarga(resultado: {
+  hoy: string;
+  cuentas: ResumenCuentaCargada[];
+}): string {
   const detalle = resultado.cuentas
     .map((c) => `${c.perfil}: ${c.movimientos} movimientos, ${c.categoriasPropias} categorías propias`)
     .join('; ');
