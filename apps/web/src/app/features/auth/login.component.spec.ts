@@ -151,6 +151,47 @@ describe('LoginComponent V8: recuperación, avisos y reenvío (T401, DESIGN.md �
     expect(btnReenviar.disabled).toBe(true);
   });
 
+  it('ante 429 DEMASIADOS_INTENTOS al reenviar muestra el error del formulario en lugar del aviso de reenvío', async () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const comp = fixture.componentInstance;
+
+    comp.formulario.setValue({
+      email: 'ana@ejemplo.es',
+      password: 'Password1!',
+    });
+
+    const promesaLogin = comp.enviar();
+    httpMock
+      .expectOne(`${baseUrl}/auth/login`)
+      .flush(
+        { codigo: 'CORREO_SIN_VERIFICAR', mensaje: 'Sin verificar', idCorrelacion: 'corr-4' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+    await promesaLogin;
+    fixture.detectChanges();
+
+    const promesaReenvio = comp.reenviarEnlace();
+    httpMock
+      .expectOne(`${baseUrl}/auth/verificacion/reenvio`)
+      .flush(
+        {
+          codigo: 'DEMASIADOS_INTENTOS',
+          mensaje: 'Demasiados intentos. Inténtalo de nuevo en unos minutos',
+          idCorrelacion: 'corr-5',
+        },
+        { status: 429, statusText: 'Too Many Requests' },
+      );
+    await promesaReenvio;
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="aviso-limite-reenvios"]')).toBeNull();
+    const alerta = el.querySelector('[role="alert"]')!;
+    expect(alerta).not.toBeNull();
+    expect(alerta.textContent).toContain('Demasiados intentos. Inténtalo de nuevo en unos minutos');
+  });
+
   it('muestra el aviso de contraseña cambiada encima del primer campo al llegar desde la recuperación (RF-255)', () => {
     window.history.replaceState({ passwordCambiada: true }, '', '/login');
 

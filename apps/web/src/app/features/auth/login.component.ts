@@ -381,7 +381,15 @@ export class LoginComponent {
       );
       this.estadoVerificacion.set({ estado: 'reenviado', correo });
     } catch (error: unknown) {
-      if (error instanceof HttpErrorResponse && error.status === 429) {
+      const codigo =
+        error instanceof HttpErrorResponse
+          ? (error.error as Partial<ErrorRespuesta> | undefined)?.codigo
+          : undefined;
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 429 &&
+        codigo === 'DEMASIADOS_ENVIOS'
+      ) {
         this.estadoVerificacion.set({ estado: 'limite', correo });
       } else {
         this.estadoVerificacion.set(null);
