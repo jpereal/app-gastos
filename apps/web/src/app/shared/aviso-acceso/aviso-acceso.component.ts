@@ -43,7 +43,7 @@ export type TipoIconoAvisoAcceso = 'correo' | 'hecho' | 'aviso';
             type="button"
             [disabled]="enviando() || accionDeshabilitada()"
             (click)="accion.emit()"
-            class="mt-2.5 w-fit h-10 px-4 rounded-full bg-tarjeta border border-borde text-tinta text-body-sm font-semibold inline-flex items-center justify-center transition-colors hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
+            class="mt-2.5 w-fit h-10 px-4 rounded-full bg-tarjeta border border-tinta text-tinta text-body-sm font-semibold inline-flex items-center justify-center transition-colors hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="btn-accion-aviso-acceso"
           >
             {{ enviando() ? 'Enviando…' : etiquetaAccion }}

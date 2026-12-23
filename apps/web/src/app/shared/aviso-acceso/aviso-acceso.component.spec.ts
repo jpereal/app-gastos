@@ -73,6 +73,7 @@ describe('AvisoAccesoComponent (T399, DESIGN.md §8.31)', () => {
     const boton = el.querySelector<HTMLButtonElement>('[data-testid="btn-accion-aviso-acceso"]')!;
     expect(boton).not.toBeNull();
     expect(boton.className).toContain('h-10');
+    expect(boton.className).toContain('border-tinta');
     expect(boton.textContent?.trim()).toBe('Reenviar el enlace');
     expect(boton.disabled).toBe(false);
 
