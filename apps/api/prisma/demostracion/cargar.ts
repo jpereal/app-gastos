@@ -267,6 +267,19 @@ export async function cargarDemostracion(
   });
 }
 
+export function formatearResumenCarga(resultado: ResultadoCarga): string {
+  const detalle = resultado.cuentas
+    .map((c) => `${c.perfil}: ${c.movimientos} movimientos, ${c.categoriasPropias} categorías propias`)
+    .join('; ');
+  return `Demostración cargada hasta ${resultado.hoy} (${detalle}).`;
+}
+
+export function formatearErrorCarga(err: unknown): string {
+  return err instanceof ErrorCargaDemostracion
+    ? err.message
+    : 'Error inesperado al cargar la demostración.';
+}
+
 async function main(): Promise<void> {
   dotenv.config({ path: path.resolve(buscarRaizMonorepo(__dirname), '.env') });
 
@@ -278,10 +291,7 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient();
   try {
     const resultado = await cargarDemostracion(prisma, rutaFichero);
-    const detalle = resultado.cuentas
-      .map((c) => `${c.perfil}: ${c.movimientos} movimientos, ${c.categoriasPropias} categorías propias`)
-      .join('; ');
-    console.log(`Demostración cargada hasta ${resultado.hoy} (${detalle}).`);
+    console.log(formatearResumenCarga(resultado));
   } finally {
     await prisma.$disconnect();
   }
@@ -289,11 +299,7 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   main().catch((err: unknown) => {
-    const mensaje =
-      err instanceof ErrorCargaDemostracion
-        ? err.message
-        : 'Error inesperado al cargar la demostración.';
-    console.error(mensaje);
+    console.error(formatearErrorCarga(err));
     process.exit(1);
   });
 }

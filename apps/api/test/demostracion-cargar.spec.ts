@@ -3,10 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HashService } from '../src/auth/hash.service';
 import {
   cargarDemostracion,
+  formatearErrorCarga,
+  formatearResumenCarga,
   type CuentaDemostracionEntrada,
 } from '../prisma/demostracion/cargar';
 import {
@@ -120,11 +122,8 @@ describe('Carga de cuentas de demostración (T408)', () => {
   });
 
   it('recrea las cuatro cuentas dos veces seguidas sin tocar otra cuenta, sin recurrentes y con totales exactos', async () => {
-    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-
-    try {
-      const primera = await cargarDemostracion(prisma, ficheroTemporal, hashService);
-      expect(primera.cuentas).toHaveLength(4);
+    const primera = await cargarDemostracion(prisma, ficheroTemporal, hashService);
+    expect(primera.cuentas).toHaveLength(4);
 
       const usuariosPrimera = await prisma.usuario.findMany({
         where: { email: { in: cuentasPrueba.map((c) => c.email) } },
@@ -210,16 +209,12 @@ describe('Carga de cuentas de demostración (T408)', () => {
       expect(movsNormal[0].dscMovimiento).toBe('Movimiento intacto');
       expect(movsNormal[0].valueMovimiento.toFixed(2)).toBe('42.50');
 
-      // Ninguna contraseña en la salida
-      for (const llamada of logSpy.mock.calls) {
-        const texto = llamada.join(' ');
-        for (const c of cuentasPrueba) {
-          expect(texto).not.toContain(c.password);
-        }
+      // Ninguna contraseña en la salida formateada del script
+      const resumenTexto = formatearResumenCarga(segunda);
+      expect(resumenTexto).toContain(`Demostración cargada hasta ${segunda.hoy}`);
+      for (const c of cuentasPrueba) {
+        expect(resumenTexto).not.toContain(c.password);
       }
-    } finally {
-      logSpy.mockRestore();
-    }
   });
 
   it('se detiene sin cambiar nada ni mostrar el correo si un correo pertenece a una cuenta normal', async () => {
@@ -270,15 +265,21 @@ describe('Carga de cuentas de demostración (T408)', () => {
     );
 
     try {
-      let mensajeError = '';
+      let salidaError = '';
       try {
         await cargarDemostracion(prisma, ficheroMalFormado, hashService);
       } catch (err) {
-        mensajeError = err instanceof Error ? err.message : String(err);
+        salidaError = formatearErrorCarga(err);
       }
 
-      expect(mensajeError).toContain('JSON válido');
-      expect(mensajeError).not.toContain(secretoMalFormado);
+      expect(salidaError).toContain('JSON válido');
+      expect(salidaError).not.toContain(secretoMalFormado);
+
+      const errorGenerico = formatearErrorCarga(
+        new Error(`Fallo inesperado con ${secretoMalFormado}`),
+      );
+      expect(errorGenerico).toBe('Error inesperado al cargar la demostración.');
+      expect(errorGenerico).not.toContain(secretoMalFormado);
     } finally {
       if (fs.existsSync(ficheroMalFormado)) {
         fs.unlinkSync(ficheroMalFormado);
