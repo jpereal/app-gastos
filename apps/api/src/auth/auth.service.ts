@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import type { AltaPendiente, UsuarioPerfil } from '@gastos/shared';
 
 import { AuthRepository } from './auth.repository';
+import { PrismaService } from '../prisma/prisma.service';
 import { HashService } from './hash.service';
 import { TokenService } from './token.service';
 import { RefreshService } from './refresh.service';
@@ -38,6 +39,7 @@ export class AuthService {
     private readonly enlacesService: EnlacesService,
     private readonly correoService: CorreoService,
     private readonly throttleEnviosService: ThrottleEnviosService,
+    private readonly prisma: PrismaService,
   ) {}
 
   private hashFicticio: Promise<string> | null = null;
@@ -238,21 +240,25 @@ export class AuthService {
   }
 
   async verificarCorreo(secreto: string, refreshTokenPrevio?: string): Promise<LoginResultado> {
-    const idUser = await this.enlacesService.gastar(secreto, 'verificacion');
-    if (!idUser) {
-      throw new ErrorAplicacionException(
-        'ENLACE_NO_VALIDO',
-        'Este enlace ya no vale',
-        HttpStatus.GONE,
-      );
-    }
+    const idUser = await this.prisma.$transaction(async (tx) => {
+      const id = await this.enlacesService.gastar(secreto, 'verificacion', tx);
+      if (!id) {
+        throw new ErrorAplicacionException(
+          'ENLACE_NO_VALIDO',
+          'Este enlace ya no vale',
+          HttpStatus.GONE,
+        );
+      }
+
+      await this.authRepository.marcarCorreoVerificado(id, tx);
+      return id;
+    });
 
     // RF-262: si había sesión previa en el navegador, se revoca antes de abrir la nueva
     if (refreshTokenPrevio && refreshTokenPrevio.trim() !== '') {
       await this.refreshService.revocar(refreshTokenPrevio);
     }
 
-    await this.authRepository.marcarCorreoVerificado(idUser);
     const usuario = await this.authRepository.buscarPorId(idUser);
     if (!usuario) {
       throw new ErrorAplicacionException(

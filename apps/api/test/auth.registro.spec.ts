@@ -83,6 +83,7 @@ describe('T042 · Alta de cuenta (RF-010 a RF-016)', () => {
       enlacesServiceMock as unknown as EnlacesService,
       correoServiceMock as unknown as CorreoService,
       {} as unknown as ThrottleEnviosService,
+      {} as PrismaService,
     );
     authController = new AuthController(authService, configMock);
   });

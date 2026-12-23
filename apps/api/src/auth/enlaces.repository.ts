@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -55,8 +56,13 @@ export class EnlacesRepository {
    * Devuelve el id_user de la dueña si el enlace era válido, o null si no existe,
    * está usado, anulado, caducado o es de otro tipo (RF-256, D-75).
    */
-  async gastar(tokenHash: string, tipo: TipoEnlace): Promise<string | null> {
-    const filas = await this.prisma.$queryRaw<Array<{ id_user: string }>>`
+  async gastar(
+    tokenHash: string,
+    tipo: TipoEnlace,
+    tx?: Prisma.TransactionClient,
+  ): Promise<string | null> {
+    const cliente = tx ?? this.prisma;
+    const filas = await cliente.$queryRaw<Array<{ id_user: string }>>`
       UPDATE f_enlace_cuenta
       SET usado_en = now()
       WHERE token_hash = ${tokenHash}

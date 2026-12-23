@@ -154,6 +154,7 @@ describe('T046 · Cierre de sesión (RF-026)', () => {
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
       {} as unknown as ThrottleEnviosService,
+      {} as unknown as import('../src/prisma/prisma.service').PrismaService,
     );
 
     // Cierre de sesión

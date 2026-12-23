@@ -26,6 +26,8 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { HashService } from '../src/auth/hash.service';
 import { EnlacesService } from '../src/auth/enlaces.service';
+import { AuthRepository } from '../src/auth/auth.repository';
+import { AuthService } from '../src/auth/auth.service';
 import { TransporteSimulado } from '../src/correo/simulado.transporte';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
@@ -289,6 +291,47 @@ describe('T392 · Verificación del correo (RF-248, RF-256, RF-262, RN-033)', ()
     });
     expect(res.status).toBe(400);
     expect(((await res.json()) as { codigo: string }).codigo).toBe('VALIDACION');
+  });
+
+  it('si falla al marcar la cuenta como verificada, el enlace no queda gastado (rollback)', async () => {
+    const email = `verif_${ts}_rollback@ejemplo.com`;
+    const passHash = await hashService.hashearPassword(passwordComun);
+    const usuario = await prisma.usuario.create({
+      data: {
+        email,
+        passHash,
+        nombre: 'Rollback Verif',
+        codPais: 'ES',
+        codMoneda: 'EUR',
+      },
+    });
+    const enlace = await enlacesService.crear(usuario.idUser, 'verificacion');
+    const authService = app.get(AuthService);
+    const authRepository = app.get(AuthRepository);
+
+    vi.spyOn(authRepository, 'marcarCorreoVerificado').mockRejectedValueOnce(
+      new Error('Fallo simulado al marcar verificado'),
+    );
+
+    await expect(authService.verificarCorreo(enlace.secreto)).rejects.toThrow(
+      'Fallo simulado al marcar verificado',
+    );
+
+    // El enlace sigue sin gastarse en la base y la cuenta sigue sin verificar
+    const enlaceDb = await prisma.enlaceCuenta.findFirst({
+      where: { idUser: usuario.idUser, tipo: 'verificacion' },
+    });
+    expect(enlaceDb?.usadoEn).toBeNull();
+    const usuarioDb = await prisma.usuario.findUnique({ where: { idUser: usuario.idUser } });
+    expect(usuarioDb?.correoVerificadoEn).toBeNull();
+
+    // Un segundo intento sin fallo verifica la cuenta correctamente
+    const res = await fetch(`${baseUrl}/auth/verificacion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enlace: enlace.secreto }),
+    });
+    expect(res.status).toBe(200);
   });
 
   describe('T393 · Reenvío de la verificación (RF-249, RN-002, RN-034, RN-035)', () => {

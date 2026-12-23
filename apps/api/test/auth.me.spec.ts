@@ -78,6 +78,7 @@ describe('T047 · Estado de sesión (RF-004)', () => {
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
       {} as unknown as ThrottleEnviosService,
+      {} as unknown as import('../src/prisma/prisma.service').PrismaService,
     );
     authController = new AuthController(authService, configMock);
     sesionGuard = new SesionGuard(tokenService as unknown as TokenService);

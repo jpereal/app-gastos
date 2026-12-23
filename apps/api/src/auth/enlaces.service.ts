@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
 
 import { CONFIGURACION_ENTORNO } from '../config/config.module';
@@ -52,9 +53,13 @@ export class EnlacesService {
     return { secreto, url };
   }
 
-  async gastar(secreto: string, tipo: TipoEnlace): Promise<string | null> {
+  async gastar(
+    secreto: string,
+    tipo: TipoEnlace,
+    tx?: Prisma.TransactionClient,
+  ): Promise<string | null> {
     const tokenHash = this.hashService.hashearToken(secreto);
-    return this.enlacesRepository.gastar(tokenHash, tipo);
+    return this.enlacesRepository.gastar(tokenHash, tipo, tx);
   }
 
   async comprobarRecuperacion(secreto: string): Promise<boolean> {

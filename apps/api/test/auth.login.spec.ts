@@ -74,6 +74,7 @@ describe('T043 · Autenticación (RF-020, RF-021, RF-022)', () => {
       {} as unknown as EnlacesService,
       {} as unknown as CorreoService,
       {} as unknown as ThrottleEnviosService,
+      {} as PrismaService,
     );
     authController = new AuthController(authService, configMock);
   });

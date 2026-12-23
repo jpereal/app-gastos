@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Usuario } from '@prisma/client';
+import type { Prisma, Usuario } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -50,9 +50,13 @@ export class AuthRepository {
     });
   }
 
-  async marcarCorreoVerificado(idUser: string): Promise<void> {
+  async marcarCorreoVerificado(
+    idUser: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const cliente = tx ?? this.prisma;
     // RN-033, data-model.md §5.1: solo marca si aún está sin verificar usando now() de la base
-    await this.prisma.$executeRaw`
+    await cliente.$executeRaw`
       UPDATE f_usuario
       SET correo_verificado_en = now(),
           updated_at = now()
