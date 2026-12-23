@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -240,7 +240,7 @@ import { CabeceraAccesoComponent } from './cabecera-acceso.component';
     </div>
   `,
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -258,18 +258,42 @@ export class LoginComponent {
   >(null);
   private readonly intentoEnvio = signal(false);
 
+  ngOnInit(): void {
+    this.limpiarEstadoPasswordCambiada();
+  }
+
   private leerEstadoPasswordCambiada(): boolean {
     const navState = this.router.currentNavigation()?.extras.state as
       | { passwordCambiada?: unknown }
       | undefined;
-    if (navState?.passwordCambiada === true) {
-      return true;
+    const histState =
+      typeof window !== 'undefined'
+        ? (window.history.state as Record<string, unknown> | null)
+        : null;
+    const encontrada =
+      navState?.passwordCambiada === true || histState?.['passwordCambiada'] === true;
+
+    if (encontrada) {
+      this.limpiarEstadoPasswordCambiada();
     }
-    if (typeof window !== 'undefined') {
-      const histState = window.history.state as { passwordCambiada?: unknown } | null;
-      return histState?.passwordCambiada === true;
+
+    return encontrada;
+  }
+
+  private limpiarEstadoPasswordCambiada(): void {
+    if (typeof window === 'undefined') {
+      return;
     }
-    return false;
+    const histState = window.history.state as Record<string, unknown> | null;
+    if (histState && 'passwordCambiada' in histState) {
+      const resto = { ...histState };
+      delete resto['passwordCambiada'];
+      window.history.replaceState(
+        resto,
+        '',
+        window.location.pathname + window.location.search + window.location.hash,
+      );
+    }
   }
 
   readonly formulario = this.fb.nonNullable.group({

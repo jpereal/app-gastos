@@ -208,5 +208,13 @@ describe('LoginComponent V8: recuperación, avisos y reenvío (T401, DESIGN.md �
     expect(
       aviso.compareDocumentPosition(inputEmail) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+
+    // La marca se limpia del historial para que no reaparezca al recargar
+    expect((window.history.state as { passwordCambiada?: unknown } | null)?.passwordCambiada).toBeUndefined();
+    const fixtureRecarga = TestBed.createComponent(LoginComponent);
+    fixtureRecarga.detectChanges();
+    expect(
+      (fixtureRecarga.nativeElement as HTMLElement).querySelector('[data-testid="aviso-password-cambiada"]'),
+    ).toBeNull();
   });
 });
