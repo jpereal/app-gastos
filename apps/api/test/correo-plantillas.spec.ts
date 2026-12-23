@@ -42,6 +42,16 @@ describe('Plantillas de correo (T387, RF-257, D-81, DESIGN.md §9.9 y §11.6)', 
       expect(correo.html).toContain('Hola, Ana &lt;script&gt;&amp;&quot;&#39;test:');
       expect(correo.html).not.toContain('<script>');
     });
+
+    it('no recibe ni incluye ninguna contraseña en asunto, HTML ni texto plano', () => {
+      const passwordEjemplo = 'MiClaveSecreta99!';
+      expect(correoVerificacion.length).toBe(2);
+      const correo = correoVerificacion('Lucía', urlVerificacion);
+
+      expect(correo.asunto).not.toContain(passwordEjemplo);
+      expect(correo.html).not.toContain(passwordEjemplo);
+      expect(correo.texto).not.toContain(passwordEjemplo);
+    });
   });
 
   describe('correoRecuperacion', () => {
@@ -81,6 +91,16 @@ describe('Plantillas de correo (T387, RF-257, D-81, DESIGN.md §9.9 y §11.6)', 
         'Hola, &lt;b&gt;Pepe &amp; &quot;Lola&quot; &#39;1&#39;&lt;/b&gt;:',
       );
       expect(correo.html).not.toContain('<b>Pepe');
+    });
+
+    it('no recibe ni incluye ninguna contraseña en asunto, HTML ni texto plano', () => {
+      const passwordEjemplo = 'MiClaveSecreta99!';
+      expect(correoRecuperacion.length).toBe(2);
+      const correo = correoRecuperacion('Carlos', urlRecuperacion);
+
+      expect(correo.asunto).not.toContain(passwordEjemplo);
+      expect(correo.html).not.toContain(passwordEjemplo);
+      expect(correo.texto).not.toContain(passwordEjemplo);
     });
   });
 });
