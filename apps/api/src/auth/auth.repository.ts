@@ -65,8 +65,13 @@ export class AuthRepository {
     `;
   }
 
-  async actualizarPassword(idUser: string, passHash: string): Promise<void> {
-    await this.prisma.usuario.update({
+  async actualizarPassword(
+    idUser: string,
+    passHash: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const cliente = tx ?? this.prisma;
+    await cliente.usuario.update({
       where: { idUser },
       data: { passHash },
     });

@@ -395,17 +395,21 @@ export class AuthService {
    * y revoca todas las sesiones de la cuenta sin abrir sesión (RF-254, RF-255, D-75).
    */
   async guardarPasswordRecuperada(secreto: string, passwordNueva: string): Promise<void> {
-    const idUser = await this.enlacesService.gastar(secreto, 'recuperacion');
-    if (!idUser) {
-      throw new ErrorAplicacionException(
-        'ENLACE_NO_VALIDO',
-        'Este enlace ya no vale',
-        HttpStatus.GONE,
-      );
-    }
-
     const passHash = await this.hashService.hashearPassword(passwordNueva);
-    await this.authRepository.actualizarPassword(idUser, passHash);
+    const idUser = await this.prisma.$transaction(async (tx) => {
+      const id = await this.enlacesService.gastar(secreto, 'recuperacion', tx);
+      if (!id) {
+        throw new ErrorAplicacionException(
+          'ENLACE_NO_VALIDO',
+          'Este enlace ya no vale',
+          HttpStatus.GONE,
+        );
+      }
+
+      await this.authRepository.actualizarPassword(id, passHash, tx);
+      return id;
+    });
+
     await this.refreshService.revocarTodosDeUsuario(idUser);
   }
 

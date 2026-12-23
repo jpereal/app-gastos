@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -26,6 +26,8 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { HashService } from '../src/auth/hash.service';
 import { EnlacesService } from '../src/auth/enlaces.service';
+import { AuthRepository } from '../src/auth/auth.repository';
+import { AuthService } from '../src/auth/auth.service';
 import { ErrorFilter } from '../src/common/error.filter';
 import { DecimalInterceptor } from '../src/common/decimal.interceptor';
 import { crearValidationPipe } from '../src/common/validation.pipe';
@@ -311,5 +313,34 @@ describe('T395 · Comprobación del enlace y contraseña nueva (RF-254, RF-255, 
       headers: { Cookie: cookiesOtra },
     });
     expect(resMeOtra.status).toBe(200);
+  });
+
+  it('si falla al guardar la contraseña nueva, el enlace de recuperación no queda gastado (rollback)', async () => {
+    const { secreto } = await enlacesService.crear(idPrincipal, 'recuperacion');
+    const authService = app.get(AuthService);
+    const authRepository = app.get(AuthRepository);
+
+    vi.spyOn(authRepository, 'actualizarPassword').mockRejectedValueOnce(
+      new Error('Fallo simulado al actualizar contraseña'),
+    );
+
+    await expect(
+      authService.guardarPasswordRecuperada(secreto, 'PasswordNuevaRollback1!'),
+    ).rejects.toThrow('Fallo simulado al actualizar contraseña');
+
+    // El enlace sigue sin gastarse en la base
+    const tokenHash = hashService.hashearToken(secreto);
+    const enlaceDb = await prisma.enlaceCuenta.findUnique({
+      where: { tokenHash },
+    });
+    expect(enlaceDb?.usadoEn).toBeNull();
+
+    // Un segundo intento sin fallo guarda la contraseña y gasta el enlace
+    const resPwd = await fetch(`${baseUrl}/auth/recuperacion/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enlace: secreto, password: 'PasswordNuevaRollback1!' }),
+    });
+    expect(resPwd.status).toBe(204);
   });
 });
