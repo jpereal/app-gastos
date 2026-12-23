@@ -120,9 +120,10 @@ import { CabeceraAccesoComponent } from '../cabecera-acceso.component';
             </div>
           } @else {
             <div class="flex flex-col items-start">
+              <!-- Celda de 56x56 px y radio 16 px fijados en DESIGN.md §9.8 -->
               <div
                 aria-hidden="true"
-                class="size-14 rounded-2xl bg-melocoton text-tinta flex items-center justify-center shrink-0"
+                class="size-14 rounded-[16px] bg-melocoton text-tinta flex items-center justify-center shrink-0"
               >
                 <app-icono nombre="correo" clase="size-7" />
               </div>
