@@ -56,6 +56,8 @@ describe('Límite de envíos por origen de red (T389, RN-035, D-79)', () => {
       const ex = err as ErrorAplicacionException;
       expect(ex.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
       expect(ex.codigo).toBe('DEMASIADOS_ENVIOS');
+      const res = ex.getResponse() as { mensaje: string };
+      expect(res.mensaje).toBe('Espera un minuto antes de pedir otro enlace');
     }
   });
 

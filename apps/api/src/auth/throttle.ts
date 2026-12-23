@@ -236,7 +236,7 @@ export class ThrottleEnviosGuard implements CanActivate {
     if (this.throttleEnviosService.estaBloqueado(ip)) {
       throw new ErrorAplicacionException(
         'DEMASIADOS_ENVIOS',
-        'Demasiadas peticiones de envío. Inténtalo de nuevo más tarde',
+        'Espera un minuto antes de pedir otro enlace',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
