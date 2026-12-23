@@ -18,6 +18,7 @@ import {
   FormFieldComponent,
   obtenerClasesControlFormulario,
 } from '../../../shared/form-field/form-field.component';
+import { FocoCampoDirective } from '../../../shared/foco-campo.directive';
 import { TeclaAccionDirective } from '../../../shared/form-field/tecla-accion.directive';
 import { IconoComponent } from '../../../shared/iconos';
 import { MensajeComponent } from '../../../shared/mensaje/mensaje.component';
@@ -40,6 +41,7 @@ import { CabeceraAccesoComponent } from '../cabecera-acceso.component';
     CabeceraAccesoComponent,
     PiePublicoComponent,
     FormFieldComponent,
+    FocoCampoDirective,
     TeclaAccionDirective,
     BotonComponent,
     MensajeComponent,

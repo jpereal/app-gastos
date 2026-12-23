@@ -155,4 +155,34 @@ describe('NuevaPasswordComponent (T405, RF-254, RF-255, RF-256, RF-262, RN-001, 
     btnLogin.click();
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/login');
   });
+
+  it('no muestra el error de contraseña mientras el campo tiene el foco antes de perderlo (BU-011)', async () => {
+    window.history.replaceState(null, '', `/recuperar#${SECRETO_VALIDO}`);
+    const fixture = TestBed.createComponent(NuevaPasswordComponent);
+    fixture.detectChanges();
+
+    httpMock
+      .expectOne('/api/auth/recuperacion/comprobacion')
+      .flush(null, { status: 204, statusText: 'No Content' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('#rec-password')).not.toBeNull();
+    });
+
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector<HTMLInputElement>('#rec-password')!;
+
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'corta';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(el.textContent).not.toContain('La contraseña debe incluir:');
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('La contraseña debe incluir:');
+  });
 });

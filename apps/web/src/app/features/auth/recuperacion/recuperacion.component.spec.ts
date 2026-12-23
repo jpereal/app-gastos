@@ -117,4 +117,23 @@ describe('RecuperacionComponent (T404, RF-252, RF-237, DESIGN.md §9.8, §11.6)'
     el.querySelector<HTMLButtonElement>('[data-testid="btn-ir-login"] button')!.click();
     expect(navigateByUrlSpy).toHaveBeenCalledWith('/login');
   });
+
+  it('no muestra el error de correo mientras el campo tiene el foco antes de perderlo (BU-011)', () => {
+    const fixture = TestBed.createComponent(RecuperacionComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector<HTMLInputElement>('#rec-email')!;
+
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'no-valido';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(el.textContent).not.toContain('El correo electrónico no tiene un formato válido');
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('El correo electrónico no tiene un formato válido');
+  });
 });
