@@ -19,10 +19,13 @@ services:
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL}
       JWT_REFRESH_TTL: ${JWT_REFRESH_TTL}
       CORS_ORIGIN: http://localhost:8080
-      NODE_ENV: production
+      NODE_ENV: development
       CATALOGOS_MAX_AGE: ${CATALOGOS_MAX_AGE}
       TRUST_PROXY: "1"
       PORT: "3000"
+      CORREO_TRANSPORTE: simulado
+      CORREO_REMITENTE: no-responder@puntoclaro.es
+      URL_PUBLICA: http://localhost:8080
     depends_on:
       - db
 
