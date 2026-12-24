@@ -663,17 +663,23 @@ Desde `/opt/puntoclaro/app`:
    VERSION=<etiqueta_anterior> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion up -d
    ```
 
+   - **Caso concreto de la V8 (`v1.2.0-rc.1` / `v1.2.0` → `v1.1.0`):** las
+     migraciones 24 y 25 solo añaden columnas y una tabla nueva, por lo que
+     `v1.1.0` es compatible con el esquema y puedes volver con las órdenes de
+     este punto 1 sin restaurar la copia (salvo si la migración falló a medias
+     o hay datos afectados, en cuyo caso aplica el punto 2).
+   - **Advertencia sobre la vuelta atrás en la V8:** mientras esté en marcha
+     `v1.1.0`, las cuentas sin verificar creadas con la V8 podrán entrar sin
+     verificar su correo, y todas las cuentas nuevas que se creen durante
+     `v1.1.0` quedarán con `correo_verificado_en` a `NULL`. **Si después se
+     vuelve a publicar la V8**, el borrado diario eliminará con todos sus
+     movimientos cualquier cuenta con `correo_verificado_en` a `NULL` que tenga
+     más de 7 días desde su alta; por ello, antes de volver a publicar la V8
+     haz obligatoriamente la copia del paso 7 y decide cómo tratar esas cuentas.
+
 2. **Si la versión nueva migró la base** y la versión anterior **no es compatible**
    con el esquema nuevo, restaura primero la copia de D-61 (paso 7) antes de
    levantar `<etiqueta_anterior>`.
-
-   - **Caso concreto de la V8 (`v1.2.0-rc.1` / `v1.2.0` → `v1.1.0`):** las
-     migraciones 24 y 25 solo añaden columnas y una tabla nueva, por lo que
-     volver a `v1.1.0` sin restaurar la copia es posible (`v1.1.0` ignora lo
-     nuevo). **Advertencia:** las cuentas creadas con la V8 quedarían sin
-     verificar en la base y `v1.1.0` les dejaría entrar sin verificación de
-     correo. Se acepta únicamente como salida de emergencia; si la migración
-     falló a medias o hay datos afectados, restaura la copia del paso 7.
 
 3. **Comprobar:**
 
