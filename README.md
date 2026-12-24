@@ -478,6 +478,11 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    - `DATABASE_URL_UNPOOLED`: cadena **directa** (sin `-pooler`) de Neon producción.
    - `JWT_SECRET`: la clave generada en el paso anterior.
    - `CORREO_ACME`: `<TU_CORREO>` para avisos de Let's Encrypt.
+   - **Variables de correo transaccional (V8, D-74, D-75):**
+     - `CORREO_TRANSPORTE=brevo` (en producción la API no arranca con `simulado`).
+     - `BREVO_API_KEY`: `<CLAVE_API_DE_BREVO>` obtenida en el panel de Brevo (paso 4b). **Secreto.**
+     - `CORREO_REMITENTE=no-responder@puntoclaro.es`
+     - `URL_PUBLICA=https://puntoclaro.es` (obligatoria; base para construir los enlaces).
    - Verifica el resto: `CORS_ORIGIN=https://puntoclaro.es`, `TRUST_PROXY=2`,
      `PROCESO_PROGRAMADO_ACTIVO=true`, `CATALOGOS_MAX_AGE=3600`,
      `NODE_ENV=production`, `PORT=3000`, `DOMINIO=puntoclaro.es`.
@@ -500,6 +505,30 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
    > si falta el fichero Compose se detiene antes de arrancar nada; si se arrancara
    > sin esa opción, la API se detendría con `Faltan variables de entorno obligatorias: …`.
    > Comprueba siempre antes que existe con `ls -l /opt/puntoclaro/.env.produccion`.
+
+#### 4b. Configurar Brevo y autenticar el dominio (una sola vez, V8)
+
+1. **Crear la cuenta de Brevo** (plan gratuito) y generar una clave de API v3.
+   Guárdala fuera del repositorio (en `/opt/puntoclaro/.env.produccion` como
+   `BREVO_API_KEY`).
+2. **Autenticar `puntoclaro.es` en Brevo** desde su panel de dominios y crear en
+   DonDominio los registros DNS que indique (código de verificación de Brevo,
+   DKIM y DMARC con `p=none`; **no** crees registros `MX`, ya que el dominio no
+   tiene buzón).
+   - **Cómo se comprueba:** el panel de Brevo muestra el dominio como
+     autenticado y los registros responden desde fuera:
+     ```powershell
+     Resolve-DnsName -Name puntoclaro.es -Type TXT
+     Resolve-DnsName -Name _dmarc.puntoclaro.es -Type TXT
+     ```
+     *(Y los registros DKIM concretos indicados por Brevo.)*
+3. **Crear el remitente** en Brevo: dirección `no-responder@puntoclaro.es` con
+   el nombre **«Punto Claro»**.
+4. **Anonimizar el seguimiento** de los correos transaccionales en la
+   configuración de Brevo (D-76).
+5. **Añadir `BREVO_API_KEY` y las variables de correo** a
+   `/opt/puntoclaro/.env.produccion` (paso 4) y verificar la sintaxis con
+   `docker compose ... config --quiet`.
 
 #### 5. Publicar una versión (en cada publicación)
 
@@ -544,9 +573,18 @@ cd /opt/puntoclaro/app
    VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion --profile migracion build
    ```
 
-3. **Si la versión trae migraciones nuevas** (en la V7 no hay migraciones, pero
-   en la primera publicación se ensaya la copia igualmente), haz la **copia
-   antes de migrar** del paso 7.
+3. **Si la versión trae migraciones nuevas** (en la V8 hay dos migraciones nuevas,
+   la 24 y la 25):
+   - **Paso previo obligatorio antes de la primera publicación de la V8:**
+     1. Da de baja las dos cuentas de prueba de producción desde la propia
+        aplicación (`https://puntoclaro.es`).
+     2. Comprueba en el editor SQL de la consola de Neon que no queda ninguna
+        cuenta:
+        ```sql
+        SELECT count(*) FROM f_usuario;
+        ```
+        Debe devolver `0`.
+   - Haz la **copia antes de migrar** del paso 7 (rama de Neon y volcado externo).
 
 4. **Ejecutar el migrador** (`run --rm`, nunca `prisma migrate reset`):
 
@@ -578,6 +616,41 @@ cd /opt/puntoclaro/app
    docker image rm puntoclaro-api:<etiqueta_antigua> puntoclaro-web:<etiqueta_antigua> puntoclaro-migrador:<etiqueta_antigua>
    ```
 
+8. **Cargar las cuentas de demostración (V8, D-82):**
+   1. En el servidor, crea `/opt/puntoclaro/demostracion.json` (fuera del clon)
+      a partir de `demostracion.example.json` con los datos y contraseñas de
+      las cuatro cuentas (`example.com`), y restringe sus permisos a `600`:
+      ```bash
+      chmod 600 /opt/puntoclaro/demostracion.json
+      ls -l /opt/puntoclaro/demostracion.json
+      ```
+      Debe mostrar `-rw-------` perteneciente a `despliegue`.
+   2. Lanza la carga con la imagen del migrador de la versión publicada:
+      ```bash
+      cd /opt/puntoclaro/app
+      VERSION=<etiqueta> docker compose -f docker-compose.produccion.yml \
+        --env-file /opt/puntoclaro/.env.produccion run --rm \
+        -v /opt/puntoclaro/demostracion.json:/datos/demostracion.json:ro \
+        -e DEMOSTRACION_FICHERO=/datos/demostracion.json \
+        migrador pnpm --filter api demostracion
+      ```
+   3. **Cómo se comprueba:** termina con código `0` mostrando el resumen de las
+      cuatro cuentas cargadas (sin contraseñas), y al entrar en
+      `https://puntoclaro.es` con una de ellas se ven movimientos desde enero
+      de 2026.
+
+9. **Comprobar un envío real de Brevo (V8, CE-027, D-76):**
+   1. Date de alta en `https://puntoclaro.es` con un correo real tuyo.
+   2. Comprueba que llega el correo de verificación con remitente «Punto Claro»
+      `<no-responder@puntoclaro.es>`, el texto esperado y, en las cabeceras del
+      mensaje recibido («Mostrar original» en Gmail o equivalente), que DKIM y
+      DMARC aparecen superados (`PASS`).
+   3. Comprueba si el enlace llega reescrito por Brevo: ábrelo y verifica que
+      la redirección conserva el fragmento (`#...`) y completa el acceso. **Si
+      la redirección pierde el fragmento, detente aquí** (D-76).
+   4. Comprueba también la recuperación de contraseña y da de baja la cuenta de
+      prueba al terminar.
+
 #### 6. Volver a la versión anterior
 
 Desde `/opt/puntoclaro/app`:
@@ -593,6 +666,14 @@ Desde `/opt/puntoclaro/app`:
 2. **Si la versión nueva migró la base** y la versión anterior **no es compatible**
    con el esquema nuevo, restaura primero la copia de D-61 (paso 7) antes de
    levantar `<etiqueta_anterior>`.
+
+   - **Caso concreto de la V8 (`v1.2.0-rc.1` / `v1.2.0` → `v1.1.0`):** las
+     migraciones 24 y 25 solo añaden columnas y una tabla nueva, por lo que
+     volver a `v1.1.0` sin restaurar la copia es posible (`v1.1.0` ignora lo
+     nuevo). **Advertencia:** las cuentas creadas con la V8 quedarían sin
+     verificar en la base y `v1.1.0` les dejaría entrar sin verificación de
+     correo. Se acepta únicamente como salida de emergencia; si la migración
+     falló a medias o hay datos afectados, restaura la copia del paso 7.
 
 3. **Comprobar:**
 
