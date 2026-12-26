@@ -173,7 +173,7 @@ ensayo local.
 | `.env.example` | `CORREO_TRANSPORTE=simulado`, `CORREO_REMITENTE`, `URL_PUBLICA=http://localhost:4200` y `BREVO_API_KEY` vacía | D-74 |
 | `.env.produccion.example` | `CORREO_TRANSPORTE=brevo`, `CORREO_REMITENTE=no-responder@puntoclaro.es`, `URL_PUBLICA=https://puntoclaro.es` y `BREVO_API_KEY` con un valor ficticio | D-63, D-74 |
 | `docker-compose.produccion.yml` | Sin cambios: la API ya lee todo `.env.produccion`, y la carga de demostración monta su fichero en la orden | D-57 |
-| `docker-compose.completo.yml` | `URL_PUBLICA` del ensayo local y `CORREO_TRANSPORTE=simulado` | D-30 |
+| `docker-compose.completo.yml` | `URL_PUBLICA` del ensayo local, `CORREO_TRANSPORTE=simulado` y `NODE_ENV=development`: con `production`, `env.ts` no admite el transporte simulado y este no escribe el enlace en el registro. `CATALOGOS_MAX_AGE` sigue explícito, así que la caché de catálogos no cambia (añadido el 2026-12-26, revisión T411) | D-30, D-74 |
 | `README.md` §8 | Ver §3.2 | DP-139 |
 
 ---
