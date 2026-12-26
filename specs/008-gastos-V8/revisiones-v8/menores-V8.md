@@ -20,3 +20,7 @@ constructor solo cambia la columna Estado: «Corregido · <commit>» o
 | M-11 | F50·H-08 | 2026-12-22 | T401 | `apps/web/src/app/features/auth/login.component.ts:268` | El aviso de contraseña cambiada reaparece al recargar el inicio de sesión | revision-F50.md | Corregido · c625256 |
 | M-12 | T408·H-03 | 2026-12-22 | T408 | `apps/api/test/demostracion-cargar.spec.ts:108` y `:187-193` | La comprobación de «ninguna contraseña en la salida» no ejercita el código que escribe | control-T408.md | Corregido · 1f9827c, dea73dd |
 | M-13 | F51·H-02 | 2026-12-22 | T407 | `apps/api/test/demostracion-generador.spec.ts:48` y `:51` | La prueba del generador lee el catálogo con la ruta en minúsculas | revision-F51.md | Corregido · 6125c41 |
+| M-14 | T411·H-02 | 2026-12-24 | T411 | `README.md:586` | El paso previo no dice qué hacer si quedan cuentas | control-T411.md | Pendiente |
+| M-15 | T411·H-03 | 2026-12-24 | T411 | `README.md:620` | El fichero de demostración no tiene orden exacta de creación y se protege después de escribir las contraseñas | control-T411.md | Pendiente |
+| M-16 | T411·H-04 | 2026-12-24 | T411 | `README.md:529`, `README.md:619`, `README.md:642` | Órdenes elididas y momento de los pasos 8 y 9 sin precisar | control-T411.md | Pendiente |
+| M-17 | T411·H-05 | 2026-12-24 | T410 | `docker-compose.completo.yml:22` | `NODE_ENV=development` en la composición completa sin estar en el plan | control-T411.md | Corregido · 23f2488 |
