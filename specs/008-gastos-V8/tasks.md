@@ -260,6 +260,8 @@ ni el de nadie: dicen «un correo real de la responsable».
   Aplicación publicada · Req: CE-004, CE-007, RF-249, RF-251, RF-256, RF-262 · Dep: T415
   ✓ Con dos cuentas de prueba creadas para esto: entrar sin verificar muestra el aviso y el reenvío llega; el primer enlace deja de valer tras el reenvío; un enlace ya usado muestra «Este enlace ya no vale»; abrir el enlace de verificación de una cuenta con la sesión de la otra abierta acaba en la cuenta verificada; **CE-004** sobre las rutas nuevas (un enlace de una cuenta no sirve para la otra); **CE-007**: ningún mensaje muestra información técnica; al terminar, las dos cuentas se dan de baja; constancia anotada
 
+  Constancia (2026-12-27): Recorrido completado en producción (`https://puntoclaro.es`) con dos cuentas de prueba (sin anotar direcciones de correo): entrar sin verificar muestra el aviso y el reenvío llega; el primer enlace deja de valer tras el reenvío; un enlace ya usado muestra «Este enlace ya no vale»; abrir el enlace de verificación de la segunda cuenta con la sesión de la primera abierta cierra la sesión anterior y entra en la cuenta verificada (**RF-262**, **CE-004**); ningún mensaje mostró información técnica (**CE-007**); ambas cuentas dadas de baja desde la aplicación al terminar.
+
 - [ ] **T419** · Escenarios de aceptación de la V8 automatizados
   `apps/api/test/`, `apps/web/src/` · Req: CE-008 · Dep: T397, T406
   ✓ Los ocho escenarios de HU-1 y los cuatro de HU-11 tienen al menos una prueba automatizada que pasa, con su correspondencia anotada debajo de esta tarea, como en T360
