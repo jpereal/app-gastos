@@ -226,6 +226,8 @@ ni el de nadie: dicen «un correo real de la responsable».
   Aplicación publicada, Neon, equipo de la responsable · Req: CE-021 (DP-165, D-61, Principio X) · Dep: T411
   ✓ La responsable da de baja las dos cuentas de prueba de producción con la propia aplicación y comprueba en la consola de Neon que `f_usuario` no tiene filas; hace la rama de Neon y el volcado de §8.7, y lo guarda con cuidado; constancia con el número de cuentas antes y después y el nombre de la rama, sin datos personales
 
+  Constancia (2026-12-27): Comprobado en el editor SQL de Neon (rama de producción) que `f_usuario` ya contaba con `0` filas antes (sin cuentas de prueba activas) y `0` después. Creada en Neon la rama `copia-antes-v1.2.0-rc.1` desde producción y realizado el volcado externo `copia-antes-v1.2.0-rc.1.dump` mediante `pg_dump -Fc` en `$env:USERPROFILE\copias-puntoclaro` (fuera del repositorio), guardado con cuidado.
+
 - [ ] **T414** [R] · Publicación de `v1.2.0-rc.1`
   Servidor · Req: RF-240 (D-59; `README.md` §8) · Dep: T412, T413
   ✓ La responsable añade las variables nuevas a `.env.produccion`, crea y sube la etiqueta `v1.2.0-rc.1` y la publica siguiendo el `README.md`; el migrador aplica las migraciones 24 y 25; `/api/health/ready` responde `200`; el agente comprueba desde fuera la portada, las rutas nuevas (`/recuperar-contrasena` y `/revisa-tu-correo` cargan; `/verificar` sin enlace muestra el aviso) y las cabeceras de siempre; si un paso del `README.md` no funciona tal cual, se corrige en esta tarea; constancia anotada
