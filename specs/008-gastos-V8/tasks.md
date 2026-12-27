@@ -244,6 +244,8 @@ ni el de nadie: dicen «un correo real de la responsable».
   Servidor · Req: RF-259, CE-029 (D-82) · Dep: T409, T414
   ✓ La responsable crea `/opt/puntoclaro/demostracion.json` con permisos `600` y lanza la carga con la orden del `README.md`; la carga termina sin error; entra en `https://puntoclaro.es` con una de las cuentas y ve movimientos de todos los meses desde enero de 2026; pedir la recuperación con uno de esos correos responde como siempre y no envía nada (el panel de Brevo no registra ese envío); constancia sin contraseñas
 
+  Constancia (2026-12-27): La responsable crea `/opt/puntoclaro/demostracion.json` con permisos `600` (sin contraseñas en el repositorio ni en esta constancia) y ejecuta la carga en producción con el contenedor `migrador` de `v1.2.0-rc.1` siguiendo `README.md` §8.5.8, terminando sin error. Comprobado entrando en `https://puntoclaro.es` que las cuentas muestran movimientos en todos los meses desde enero de 2026, y que al pedir la recuperación de contraseña con una de ellas responde con el comportamiento habitual sin realizar ningún envío en Brevo.
+
 ---
 
 ## Fase 53 · Validación y cierre
