@@ -1,14 +1,12 @@
-# Grabación y montaje del vídeo de demostración
+# Grabación y montaje de los clips de «Descubre Punto Claro»
 
-Procedimiento repetible para grabar y montar el vídeo de demostración de la
-portada (`RF-266`, `D-82`, `D-84`, `D-85` y `DESIGN.md` §8.32).
+Procedimiento repetible para grabar y montar los cuatro clips sin sonido de la
+vista `/descubre` (`RF-266`, `D-82`, `D-84`, `D-85` y `DESIGN.md` §8.32).
 
 ## Requisitos previos
 
 - `playwright-cli` y `ffmpeg` instalados en el equipo (no son dependencias del
   proyecto).
-- Pista de música instrumental sin voz en `scripts/demo-video/musica.local.mp3`
-  (ignorada por Git; origen y licencia documentados en `MUSICA.md`).
 - Fichero `demostracion.local.json` en la raíz del repositorio con las
   contraseñas de las cuatro cuentas de demostración (ignorado por Git).
 
@@ -74,7 +72,7 @@ Comprueba que el fichero de sesión queda ignorado por Git:
 git check-ignore -v .playwright-cli/estado-demo.json
 ```
 
-## 2. Grabar el vídeo con el guion
+## 2. Grabar los cuatro tramos con el guion
 
 Con la base de datos local, la API (`http://localhost:3000`), la web
 (`http://localhost:4200`) y `.playwright-cli/estado-demo.json` listos, ejecuta
@@ -94,12 +92,12 @@ Qué hace el guion:
   («Alquiler», 950,00 €, y «Plataforma de series», 12,99 €) solo si no existen,
   y elimina el gasto «Fruta y verdura» (18,75 €) de una ejecución anterior para
   que dos ejecuciones seguidas produzcan el mismo recorrido.
-- Graba las seis escenas de `DESIGN.md` §8.32 en
-  `scripts/demo-video/salida/grabacion.webm` (carpeta ignorada por Git), con la
-  palabra de búsqueda fijada en `Supermercado`, punto de pulsación de 28 px en
-  `velo` sin cursor, rótulos de `DESIGN.md` §11.7 y tarjeta de cierre.
-- **Tamaño real de la grabación:** **390 × 844 px** a 30 fps (`vp9`). Aunque el
-  dispositivo emulado tiene `devicePixelRatio = 3`, `page.screencast.start` de
-  `playwright-cli` 0.1.24 captura a escala 1× del viewport (pedir 2× añade
+- Graba cuatro ficheros independientes en `scripts/demo-video/salida/` (carpeta
+  ignorada por Git), uno por pestaña: `apunta.webm`, `encuentra.webm`,
+  `analiza.webm` y `automatiza.webm`, con la palabra de búsqueda fijada en
+  `Supermercado`, escritura letra a letra a 80 ms y punto de pulsación de 28 px
+  en `velo` sin cursor, **sin rótulos ni tarjeta de cierre**.
+- **Tamaño real de cada grabación:** **390 × 844 px** a 30 fps (`vp9`). Aunque
+  el dispositivo emulado tiene `devicePixelRatio = 3`, `page.screencast.start`
+  de `playwright-cli` 0.1.24 captura a escala 1× del viewport (pedir 2× añade
   bordes grises), por lo que se graba a 390 × 844 px sin ampliar (`D-85`).
-
