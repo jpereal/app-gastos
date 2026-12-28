@@ -73,3 +73,33 @@ Comprueba que el fichero de sesión queda ignorado por Git:
 ```powershell
 git check-ignore -v .playwright-cli/estado-demo.json
 ```
+
+## 2. Grabar el vídeo con el guion
+
+Con la base de datos local, la API (`http://localhost:3000`), la web
+(`http://localhost:4200`) y `.playwright-cli/estado-demo.json` listos, ejecuta
+el guion versionado `scripts/demo-video/guion.js` desde la raíz del repositorio:
+
+```powershell
+New-Item -ItemType Directory -Force -Path scripts/demo-video/salida | Out-Null
+playwright-cli open http://localhost:4200 --browser=chrome --device="iPhone 13"
+playwright-cli run-code --filename=scripts/demo-video/guion.js
+playwright-cli close
+```
+
+Qué hace el guion:
+
+- Carga `.playwright-cli/estado-demo.json` y prepara la cuenta antes de empezar
+  a grabar: crea con la API los dos recurrentes de `DESIGN.md` §8.32
+  («Alquiler», 950,00 €, y «Plataforma de series», 12,99 €) solo si no existen,
+  y elimina el gasto «Fruta y verdura» (18,75 €) de una ejecución anterior para
+  que dos ejecuciones seguidas produzcan el mismo recorrido.
+- Graba las seis escenas de `DESIGN.md` §8.32 en
+  `scripts/demo-video/salida/grabacion.webm` (carpeta ignorada por Git), con la
+  palabra de búsqueda fijada en `Supermercado`, punto de pulsación de 28 px en
+  `velo` sin cursor, rótulos de `DESIGN.md` §11.7 y tarjeta de cierre.
+- **Tamaño real de la grabación:** **390 × 844 px** a 30 fps (`vp9`). Aunque el
+  dispositivo emulado tiene `devicePixelRatio = 3`, `page.screencast.start` de
+  `playwright-cli` 0.1.24 captura a escala 1× del viewport (pedir 2× añade
+  bordes grises), por lo que se graba a 390 × 844 px sin ampliar (`D-85`).
+
