@@ -312,25 +312,22 @@ Auditoría con web-design-guidelines en la fase de frontend (DP-92).
 
 ---
 
-## 6. Verificación contra la constitución (previa a las tareas)
+## 6. Verificación contra la constitución (posterior a la implementación y publicación)
 
-Contraste del diseño de la V8 con `specs/constitution.md` 1.4.0. Las evidencias
-se añaden al cerrar la versión.
+Comprobación contra `specs/constitution.md` 1.4.0 tras completar T382–T420 y validar en producción (T412–T418). Comandos verificados en verde: `pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs` (`195` ficheros, `0` usos heredados), `pnpm --filter api test` (`77` ficheros, `871` pruebas) y `pnpm --filter web test` (`83` ficheros, `1103` pruebas).
 
-| Principio | Cómo lo cumple la V8 |
+| Principio | Cómo lo cumple la V8 (evidencias) |
 |---|---|
-| **I** · Aislamiento | Ninguna ruta nueva acepta un identificador de persona: la cuenta sale del enlace o de las credenciales. El borrado diario trata cada cuenta por separado con sus propios datos (D-80). La carga de demostración solo toca sus cuatro cuentas y se detiene si un correo es de otra (D-82). Pruebas con dos personas (CE-028) |
-| **II** · Secretos | `BREVO_API_KEY` y el fichero de demostración solo en el servidor; en el repositorio, ejemplos ficticios. La API no arranca sin la clave con `brevo`. Los secretos de los enlaces se guardan como resumen y nunca se registran (D-73, D-75) |
-| **III** · Importes | La demostración genera céntimos enteros y los escribe como cadena (D-82). Nada más toca importes |
-| **IV** · Errores | La recuperación responde igual y antes de buscar la cuenta (D-78, CE-026). El aviso de cuenta sin verificar solo aparece con la contraseña correcta. Los errores nuevos usan la envoltura de siempre |
-| **V** · Contrato compartido | Los tipos y códigos nuevos van a `packages/shared` (§2.1) y siguen el contrato 8.0.0 |
-| **VI** · Mobile-first | Las pantallas nuevas siguen `DESIGN.md` 3.6.0 y se comprueban a 360, 1024 y 1280 px; todas las acciones funcionan con cursor y con dedo |
-| **VII** · Migraciones | Dos migraciones versionadas; la base reconstruida desde cero produce el esquema de `data-model.md` 8.0.0 |
-| **VIII** · Especificación primero | Cada tarea cita un requisito de `spec.md` 8.0.0 o, si es infraestructura, su decisión |
-| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, aplazadas en `research.md` e inventario actualizado al cerrar |
-| **X** · Conservación de datos | Las migraciones solo añaden y no marcan ni borran (§11.4). Copia previa y baja de las cuentas de prueba antes de migrar (§3.2). La carga de demostración borra solo cuentas marcadas, con la decisión expresa de DP-172 |
-
-**Resultado:** sin excepciones. El plan puede pasar a tareas.
+| **I** · Aislamiento | Ninguna ruta nueva acepta identificador de persona: la cuenta sale del enlace o de las credenciales. `test/aislamiento.spec.ts` (`44` pruebas), `test/enlaces.spec.ts` (`8`), `test/proceso-programado.spec.ts` y `test/demostracion-cargar.spec.ts` (`3`) verifican que un enlace ajeno no sirve, el borrado diario trata cada cuenta por separado con condición repetida (D-80, **CE-028**) y la carga de demostración solo toca sus cuatro cuentas (D-82). Comprobado en producción en T418 (**CE-004**, **RF-262**) |
+| **II** · Secretos | `.gitignore` excluye `.env`, `.env.produccion` y `demostracion*.json`; en el repositorio solo existen `.env.example`, `.env.produccion.example` y `demostracion.example.json` con valores ficticios. En producción `/opt/puntoclaro/.env.produccion` y `/opt/puntoclaro/demostracion.json` tienen permisos `600` (T414, T416). La API falla al arrancar con `brevo` sin clave o en `production` con `simulado` (`test/env.spec.ts`). Los secretos de los enlaces se guardan como SHA-256 y no se registran en logs (`test/enlaces.spec.ts`, `test/correo.spec.ts`) |
+| **III** · Importes | La carga de demostración genera céntimos enteros y los escribe como cadena (`test/demostracion-generador.spec.ts`, `test/demostracion-cargar.spec.ts`, **CE-029**). Comprobado en producción en T416 y siguen pasando `test/importes.spec.ts` (`7`), `test/analisis.spec.ts` (`33`) y exportación `.xlsx` |
+| **IV** · Errores | La recuperación responde `202` antes de buscar la cuenta y los cinco casos de RF-252 devuelven estado, cuerpo y cabeceras idénticos (`test/auth.recuperacion.spec.ts`, `test/aislamiento.spec.ts`, **CE-026**). `CORREO_SIN_VERIFICAR` solo se devuelve tras comprobar la contraseña correcta (`test/auth.login.spec.ts`). Comprobado en producción en T418 (**CE-007**) |
+| **V** · Contrato compartido | Los códigos y tipos nuevos viven en `packages/shared` según `specs/008-gastos-V8/contracts/openapi.yaml` 8.0.0. `pnpm --filter api typecheck`, `pnpm --filter web typecheck` y `pnpm lint` pasan sin errores |
+| **VI** · Mobile-first | Las pantallas nuevas y el foco en una línea siguen `DESIGN.md` 3.6.0 (`0` tokens heredados en `195` ficheros). Comprobado en Chrome real a `360`, `1024` y `1280` px con teclado y movimiento reducido (T420, **CE-005**), y validado en teléfono físico en producción (T417, **CE-001**: `1:52` en iPhone 18 Pro con Safari) y recorrido en T418 |
+| **VII** · Migraciones | Dos migraciones versionadas (24 y 25, `data-model.md` §11.4), validadas en ensayo local sobre base con datos de la V7 (T410) y aplicadas en producción por el contenedor `migrador` (T414). `test/esquema.spec.ts` verifica el esquema reconstruido |
+| **VIII** · Especificación primero | Las tareas T382–T421 trazan a `specs/008-gastos-V8/spec.md` 8.0.0 o a sus decisiones (`research.md`, `decisiones-previas.md`). Los 8 escenarios de `HU-1` y los 4 de `HU-11` tienen pruebas automatizadas pasando (T419, **CE-008**) |
+| **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, decisiones aplazadas en `research.md` e inventario actualizado en `pendientes-futuras-versiones.md` |
+| **X** · Conservación de datos | Las migraciones 24 y 25 solo añaden columnas, tabla, índices y restricciones sin marcar ni borrar filas. En producción (T413), las cuentas de prueba previas quedaron en `0` filas antes de crear la rama `copia-antes-v1.2.0-rc.1` y el volcado `pg_dump -Fc`. La carga de demostración solo borra sus cuentas marcadas (`DP-172`, `test/demostracion-cargar.spec.ts`) |
 
 ---
 
