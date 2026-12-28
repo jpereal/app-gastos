@@ -197,7 +197,9 @@ spacing:
 > (§13.2). **Revisada el mismo día** (DP-179): sustituye al botón «Ver la demo»
 > con su ventana y su vídeo de 30 segundos con música, que no llegaron a
 > publicarse. Los clips se graban con la cuenta de la asalariada, que está en
-> euros.
+> euros. **Corrección posterior:** en móvil, las pestañas pasan de chips con
+> desplazamiento a cuatro columnas con icono y palabra, que caben a 360 px
+> (§8.32, §12.2, §13.2), elegido por la responsable sobre una maqueta.
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1531,13 +1533,20 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
   radio `rounded-xl` y relleno de 16 × 18 px, separadas 10 px. Cada una lleva el
   título en `headline-sm` y `tinta` y, **solo la elegida**, el texto debajo,
   a 4 px, en `body-md` y `texto-2`. La elegida lleva el borde en `tinta`.
-- **Móvil:** chips (§8.11) en una fila con desplazamiento horizontal y 8 px
-  entre ellos; la elegida, como chip activo. El texto de la elegida va debajo
-  de la fila, a 12 px, centrado, en `body-md` y `texto-2`, con alto mínimo de
-  dos líneas para que no salte al cambiar.
+- **Móvil:** cuatro columnas iguales a todo el ancho, **sin desplazamiento
+  horizontal**, con un divisor de 1 px en `divisor` debajo de la fila. Cada
+  pestaña lleva, centrados, su icono de 20 px (§12.2) y, a 4 px debajo, el
+  título en `body-sm`; alto mínimo de 56 px. La elegida, con el icono y el
+  título en `tinta` y el título en peso 600; las demás, en `texto-2`. El texto
+  de la elegida va debajo de la fila, a 12 px, centrado, en `body-md` y
+  `texto-2`, con alto mínimo de dos líneas para que no salte al cambiar.
+  Iconos: `plus` («Apunta»), `magnifying-glass` («Encuentra»),
+  `chart-pie-slice` («Analiza») y `arrows-clockwise` («Automatiza»).
 - **Barra de progreso:** mientras las pestañas avanzan solas, la elegida lleva
   abajo una barra de 3 px en `tinta` que se llena con el clip, de izquierda a
-  derecha (en móvil, dentro del chip). Cuando dejan de avanzar, no hay barra.
+  derecha. En escritorio, dentro de la tarjeta; en móvil, sobre el divisor, con
+  8 px de margen a cada lado de la columna. Cuando dejan de avanzar, no hay
+  barra.
 - **Avance** (RF-264): al abrirse la vista se elige la primera y su clip empieza
   solo. Al terminar un clip, se elige la siguiente; tras la última, la primera.
   Al pulsar una pestaña, o al enfocar con teclado cualquier pestaña, dejan de
@@ -2418,11 +2427,11 @@ El icono por defecto no lo pueden elegir las categorías propias.
 |---|---|
 | Ingreso | `arrow-down-left` |
 | Gasto | `arrow-up-right` |
-| Añadir | `plus` |
+| Añadir; pestaña «Apunta» de «Descubre Punto Claro», en móvil (8.1) | `plus` |
 | Cerrar | `x` |
 | Volver | `arrow-left` |
 | Volver arriba | `arrow-up` |
-| Buscar | `magnifying-glass` |
+| Buscar; pestaña «Encuentra», en móvil (8.1) | `magnifying-glass` |
 | Filtros; filtro de periodo (V6) | `sliders-horizontal` |
 | Editar | `pencil-simple` |
 | Eliminar | `trash` |
@@ -2436,10 +2445,10 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Mi perfil | `user` |
 | Cerrar sesión | `sign-out` |
 | Mis categorías | `tree-structure` |
-| Mis recurrentes, recurrente, movimiento generado (V5) | `arrows-clockwise` |
+| Mis recurrentes, recurrente, movimiento generado (V5); pestaña «Automatiza», en móvil (8.1) | `arrows-clockwise` |
 | Pausar (V5); pausar la demostración (8.1) | `pause` |
 | Reanudar (V5); reanudar la demostración (8.1) | `play` |
-| Reparto sin datos y «Análisis» sin ningún movimiento (V5) | `chart-pie-slice` |
+| Reparto sin datos y «Análisis» sin ningún movimiento (V5); pestaña «Analiza», en móvil (8.1) | `chart-pie-slice` |
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
 | Instalar la aplicación (V7) | `device-mobile` |
@@ -2486,7 +2495,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
-| Descubre Punto Claro (8.1) | Chips de pestañas en fila, texto debajo y teléfono de 260 px; acciones apiladas | Pestañas en columna a la izquierda y teléfono de 290 px a la derecha; acciones en fila |
+| Descubre Punto Claro (8.1) | Pestañas en cuatro columnas con icono y palabra, sin desplazamiento; texto debajo y teléfono de 260 px; acciones apiladas | Pestañas en columna a la izquierda y teléfono de 290 px a la derecha; acciones en fila |
 
 ### 13.3 Al cruzar los 1024 px
 
