@@ -194,6 +194,8 @@ spacing:
 > DP-178): botón «Ver la demo» en la portada (§9.5) y ventana con el vídeo de
 > demostración, con el contenido del vídeo: escenas, rótulos, pulsaciones,
 > cierre y música (§8.32). Textos (§11.7), icono (§12.2) y responsive (§13.2).
+> **Corrección del mismo día:** el vídeo se graba con la cuenta de la
+> asalariada, que está en euros; la de la familia está en pesos mexicanos.
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1546,7 +1548,7 @@ móvil (RF-263 a RF-266). Se abre con «Ver la demo» de la portada (§9.5).
 **Contenido del vídeo**
 
 Se graba en la vista de **390 × 844 px**, con la cuenta de demostración de la
-**familia** (en euros), cargada el mismo día de la grabación para que el mes en
+**asalariada** (en euros), cargada el mismo día de la grabación para que el mes en
 curso tenga movimientos.
 
 | Tiempo | Escena | Rótulo (§11.7) |

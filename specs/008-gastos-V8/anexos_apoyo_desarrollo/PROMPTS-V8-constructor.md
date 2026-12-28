@@ -499,7 +499,7 @@ tareas T426 a T436. Se publica como `v1.3.0`.
   tienes) y `ffmpeg` (la instalas en la sesión 14).
 - **La música la eliges y la descargas tú.** No se sube al repositorio.
 - **La sesión de grabación la abres tú** con la cuenta de demostración de la
-  familia: el constructor no ve la contraseña.
+  asalariada (en euros): el constructor no ve la contraseña.
 - **El vídeo no entra en `develop` sin tu visto bueno.**
 
 ---
@@ -535,7 +535,7 @@ Una tarea cada vez, con su commit.
 
 ## Sesión 15 · Fase 54, sesión de grabación, guion y montaje (T429–T431)
 
-Ten a mano la contraseña de la cuenta de demostración de la familia: **la
+Ten a mano la contraseña de la cuenta de demostración de la asalariada (en euros): **la
 escribes tú** en el navegador que abra el constructor, y no se la das.
 
 ```

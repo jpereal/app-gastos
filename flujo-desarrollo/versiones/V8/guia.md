@@ -57,7 +57,7 @@ orden. El detalle de cada una está en `sesiones.md`.
   título, la autoría, la dirección y la licencia, y guarda el fichero como
   `scripts/demo-video/musica.local.mp3`.
 - **Para la sesión 15:** la contraseña de la cuenta de demostración de la
-  familia, que **escribes tú** en el navegador de `playwright-cli` y no le das
+  asalariada (en euros), que **escribes tú** en el navegador de `playwright-cli` y no le das
   al constructor. Y un rato para ver el vídeo y darle el visto bueno.
 - **Para la sesión 18:** acceso al servidor, tu correo en Gmail y en Outlook, y
   tus dos teléfonos.

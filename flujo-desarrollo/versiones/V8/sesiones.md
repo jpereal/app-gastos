@@ -254,7 +254,7 @@ salen con la `v1.3.0` de la 8.1 (DP-174).
 - **No descargas nada**: la música la elige y la descarga la persona. Su
   fichero no se sube al repositorio.
 - La grabación va **contra la base local**, con la cuenta de demostración de la
-  familia. **No abres `demostracion.local.json`:** la sesión de grabación la
+  asalariada (en euros). **No abres `demostracion.local.json`:** la sesión de grabación la
   guarda la persona.
 - La aplicación publicada no se usa hasta la sesión 18.
 

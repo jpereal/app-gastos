@@ -416,7 +416,7 @@ responsable, porque toca su equipo, una descarga o una contraseña:
    la dirección y la licencia, que el agente escribe en `MUSICA.md`.
 3. **[R]** Con la base local, la API y la web arrancadas, carga de nuevo la
    demostración (D-82), entra en el navegador de `playwright-cli` con la cuenta
-   de la familia y guarda la sesión en `.playwright-cli/estado-demo.json`. Las
+   de la asalariada (en euros) y guarda la sesión en `.playwright-cli/estado-demo.json`. Las
    órdenes exactas las prepara el agente en `scripts/demo-video/README.md`.
 4. El agente ejecuta el guion y el montaje, y deja los dos ficheros en
    `apps/web/public/demo/`.

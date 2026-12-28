@@ -349,7 +349,7 @@ agente no ve su contraseña (D-82). Las tareas de la 8.0 se dan por terminadas.
 
 - [ ] **T429** [R] · Sesión de grabación
   `scripts/demo-video/README.md` · Req: RF-266 (D-82, D-85) · Dep: T426
-  ✓ El agente escribe en `README.md` las órdenes exactas para arrancar la base, la API y la web en local, cargar de nuevo la demostración y abrir el navegador de `playwright-cli` en `http://localhost:4200/login` en la vista de 390 × 844; la responsable las sigue, entra con la cuenta de la familia y guarda la sesión en `.playwright-cli/estado-demo.json`, que `git check-ignore` confirma ignorado; el agente no abre `demostracion.local.json` y comprueba con una consulta a la base local que la cuenta tiene movimientos en el mes en curso
+  ✓ El agente escribe en `README.md` las órdenes exactas para arrancar la base, la API y la web en local, cargar de nuevo la demostración y abrir el navegador de `playwright-cli` en `http://localhost:4200/login` en la vista de 390 × 844; la responsable las sigue, entra con la cuenta de la asalariada (en euros) y guarda la sesión en `.playwright-cli/estado-demo.json`, que `git check-ignore` confirma ignorado; el agente no abre `demostracion.local.json` y comprueba con una consulta a la base local que la cuenta tiene movimientos en el mes en curso
 
 - [ ] **T430** · Guion de grabación
   `scripts/demo-video/guion.js`, `scripts/demo-video/README.md` · Req: RF-263, RF-265, RF-266 (D-85; `DESIGN.md` §8.32, §11.7) · Dep: T428, T429

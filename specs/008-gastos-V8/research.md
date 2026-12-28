@@ -503,7 +503,7 @@ música y cierre.
     aplicación, desde la página y con su sesión, los dos recurrentes de §8.32.
     Si ya existen con esa descripción, no los repite.
 - **La sesión la abre la responsable** ([R]): carga de nuevo la demostración en
-  local (D-82), entra con la cuenta de la familia en el navegador de
+  local (D-82), entra con la cuenta de la asalariada (en euros) en el navegador de
   `playwright-cli` y guarda el estado en `.playwright-cli/estado-demo.json`, que
   ya está ignorado. El guion carga ese estado. El agente nunca ve la contraseña.
 - **Montaje** en `scripts/demo-video/montar.mjs`, con Node y sin dependencias:

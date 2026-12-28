@@ -282,7 +282,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Que las pruebas e2e usen otro transporte de correo que el simulado | `CORREO_TRANSPORTE=simulado`; las pruebas leen los correos del transporte (D-74) |
 | Hacer `git push` o crear y subir etiquetas | Los hace la responsable, también las de publicación (`v1.3.0-rc.1`…) |
 | Descargar la música del vídeo, o subir su fichero al repositorio | La elige y la descarga la responsable; el fichero, ignorado por git, y su origen y licencia en `scripts/demo-video/MUSICA.md` (D-85, DP-178) |
-| Grabar el vídeo con otra cuenta que una de demostración, o dejar en él otra pestaña, la barra de direcciones o un dato que no sea de demostración | Solo la cuenta de demostración de la familia, en local, con la sesión que guarda la responsable (RF-266, D-85) |
+| Grabar el vídeo con otra cuenta que una de demostración, o dejar en él otra pestaña, la barra de direcciones o un dato que no sea de demostración | Solo la cuenta de demostración de la asalariada (en euros), en local, con la sesión que guarda la responsable (RF-266, D-85) |
 | Que la comprobación de salud de Docker consulte la base (`/api/health/ready`) | `/api/health`, para que Neon pueda suspenderse (D-67). `/ready` solo al publicar |
 | Simular el cuelgue de la API con `kill` desde dentro del contenedor | `docker kill --signal=STOP` desde fuera: el núcleo no entrega la señal al proceso 1 desde dentro (D-58) |
 | Cambiar `TRUST_PROXY` en la composición completa local | Sigue en `1`; en producción, `2` (D-65) |
