@@ -88,10 +88,11 @@ playwright-cli close
 Qué hace el guion:
 
 - Carga `.playwright-cli/estado-demo.json` y prepara la cuenta antes de empezar
-  a grabar: crea con la API los dos recurrentes de `DESIGN.md` §8.32
-  («Alquiler», 950,00 €, y «Plataforma de series», 12,99 €) solo si no existen,
-  y elimina el gasto «Fruta y verdura» (18,75 €) de una ejecución anterior para
-  que dos ejecuciones seguidas produzcan el mismo recorrido.
+  a grabar: crea con la API el recurrente «Alquiler» (950,00 €) de `DESIGN.md`
+  §8.32 solo si no existe, y elimina el recurrente «Plataforma de series» y los
+  gastos «Fruta y verdura» (18,75 €) y «Plataforma de series» (12,99 €) de una
+  ejecución anterior para que dos ejecuciones seguidas produzcan el mismo
+  recorrido.
 - Graba cuatro ficheros independientes en `scripts/demo-video/salida/` (carpeta
   ignorada por Git), uno por pestaña: `apunta.webm`, `encuentra.webm`,
   `analiza.webm` y `automatiza.webm`, con la palabra de búsqueda fijada en
@@ -101,3 +102,33 @@ Qué hace el guion:
   el dispositivo emulado tiene `devicePixelRatio = 3`, `page.screencast.start`
   de `playwright-cli` 0.1.24 captura a escala 1× del viewport (pedir 2× añade
   bordes grises), por lo que se graba a 390 × 844 px sin ampliar (`D-85`).
+
+## 3. Montar los cuatro clips finales
+
+Con `apunta.webm`, `encuentra.webm`, `analiza.webm` y `automatiza.webm` en
+`scripts/demo-video/salida/`, lanza el montaje desde la raíz del repositorio:
+
+```powershell
+node scripts/demo-video/montar.mjs
+```
+
+El script:
+
+- Recorta el principio (`--inicio=0.2`) y el final (`--fin=0.2`) de cada tramo.
+- Quita cualquier pista de sonido (`-an`) y genera los cuatro MP4 en
+  `apps/web/public/videos/` (`descubre-apunta-<n>.mp4`,
+  `descubre-encuentra-<n>.mp4`, `descubre-analiza-<n>.mp4` y
+  `descubre-automatiza-<n>.mp4`), en H.264 High, `yuv420p`, `+faststart`, sin
+  ampliar la resolución, junto con sus cuatro imágenes fijas JPG (primer
+  fotograma).
+- Muestra la duración y el peso de cada uno y termina con error si alguno no
+  cumple **CE-030** (entre 8 y 12 s, como mucho 1,5 MB y sin pista de sonido).
+
+Si acabas de crear la carpeta `apps/web/public/videos/`, **reinicia
+`pnpm --filter web start`**: `ng serve` no sirve carpetas nuevas de `public/`
+hasta reiniciarse (`plan.md` §9.2).
+
+Cuando se grabe una versión nueva en el futuro (`D-84`, `S-12`), pasa
+`--numero=<n>` con el siguiente número, borra los ficheros anteriores en
+`apps/web/public/videos/` y actualiza la constante `PESTANAS_DESCUBRE` en
+`apps/web/src/app/features/descubre/descubre.component.ts`.
