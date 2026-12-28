@@ -15,8 +15,8 @@ import { PiePublicoComponent } from '../../shared/pie-publico/pie-publico.compon
 export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
   {
     id: 'apunta',
-    titulo: 'Apunta',
-    texto: 'Importe, descripción y categoría, y listo: el gasto ya está en tu lista.',
+    titulo: 'Registra',
+    texto: 'Registra un movimiento en segundos: importe, descripción y categoría, y ya está en tu lista.',
     icono: 'anadir',
     clip: '/videos/descubre-apunta-1.mp4',
     imagen: '/videos/descubre-apunta-1.jpg',
@@ -49,9 +49,11 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
 
 /**
  * Vista pública «Descubre Punto Claro» (8.1, RF-237, RF-242, RF-263, DESIGN.md §9.10, §11.7).
- * - Cabecera y fondo de la portada (`lienzo` en móvil, `fondo-escritorio` en escritorio).
- * - Encabezado centrado (máximo 640 px), pestañas de demostración a 32 px,
- *   acciones reales «Crear cuenta» y «Volver al inicio» a 40 px y pie público al final.
+ * - Cabecera con logotipo enlazado a la portada y fondo de la portada (`lienzo` en móvil,
+ *   `fondo-escritorio` en escritorio).
+ * - En escritorio: columna izquierda con título, entrada, pestañas y acciones alineadas a la izquierda;
+ *   teléfono a la derecha.
+ * - En móvil: solo el título centrado (sin entrada), pestañas en cuatro columnas, teléfono y acciones apiladas.
  */
 @Component({
   selector: 'app-descubre',
@@ -63,51 +65,62 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
       class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe overflow-x-clip"
     >
       <div class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col flex-1">
-        <!-- Cabecera como la de la portada (§9.5, §9.10) -->
+        <!-- Cabecera con logotipo enlazado a la portada (§9.5, §9.6, §9.10) -->
         <header class="flex items-center justify-between w-full py-5 lg:py-6">
-          <app-logo />
+          <a
+            routerLink="/"
+            data-testid="enlace-logo-portada"
+            aria-label="Punto Claro, ir a la portada"
+            class="min-h-11 inline-flex items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta"
+          >
+            <app-logo />
+          </a>
         </header>
 
         <!-- Contenido: 32 px bajo cabecera en móvil, 48 px en escritorio; 48 px hasta el pie (§9.10) -->
-        <main class="flex-1 flex flex-col pt-8 lg:pt-12 pb-12">
-          <!-- Encabezado centrado con ancho máximo de 640 px (§9.10, §11.7) -->
-          <section class="w-full max-w-160 mx-auto flex flex-col items-center gap-3 text-center">
-            <h1
-              class="text-display-md lg:text-display-lg font-bold text-tinta tracking-tight [text-wrap:balance]"
+        <main class="flex-1 flex flex-col justify-center pt-8 lg:pt-12 pb-12">
+          <app-pestanas-demostracion [pestanas]="pestanas">
+            <!-- Encabezado: centrado sin entrada en móvil; columna izquierda alineada a la izquierda en escritorio (§9.10, §11.7) -->
+            <section
+              encabezado
+              class="w-full flex flex-col items-center lg:items-start gap-3 text-center lg:text-left"
             >
-              Descubre Punto Claro
-            </h1>
-            <p class="text-body-lg text-texto-2">
-              Así se usa Punto Claro en el móvil: apunta, encuentra, analiza y automatiza tus gastos
-              e ingresos.
-            </p>
-          </section>
+              <h1
+                class="text-display-md lg:text-display-lg font-bold text-tinta tracking-tight [text-wrap:balance]"
+              >
+                Descubre Punto Claro
+              </h1>
+              <p
+                data-testid="entrada-descubre"
+                class="hidden lg:block text-body-lg text-texto-2"
+              >
+                Así se usa Punto Claro en el móvil: registra, encuentra, analiza y automatiza tus
+                gastos e ingresos.
+              </p>
+            </section>
 
-          <!-- Pestañas de demostración a 32 px del encabezado (§8.32, §9.10) -->
-          <section class="mt-8 w-full">
-            <app-pestanas-demostracion [pestanas]="pestanas" />
-          </section>
-
-          <!-- Acciones a 40 px: enlaces reales con aspecto de botón de 50 px (§9.10, §11.7) -->
-          <div
-            data-testid="descubre-acciones"
-            class="mt-10 flex flex-col lg:flex-row lg:justify-center items-center gap-3 w-full"
-          >
-            <a
-              routerLink="/registro"
-              data-testid="enlace-crear-cuenta"
-              class="inline-flex items-center justify-center w-full lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tinta text-sobre-tinta border border-transparent hover:brightness-90 active:scale-98 transition-colors"
+            <!-- Acciones: apiladas en móvil; en fila alineadas a la izquierda bajo las pestañas en escritorio (§9.10, §11.7) -->
+            <div
+              acciones
+              data-testid="descubre-acciones"
+              class="flex flex-col lg:flex-row lg:justify-start items-center gap-3 w-full"
             >
-              Crear cuenta
-            </a>
-            <a
-              routerLink="/"
-              data-testid="enlace-volver-inicio"
-              class="inline-flex items-center justify-center w-full lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave active:scale-98 transition-colors"
-            >
-              Volver al inicio
-            </a>
-          </div>
+              <a
+                routerLink="/registro"
+                data-testid="enlace-crear-cuenta"
+                class="inline-flex items-center justify-center w-full lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tinta text-sobre-tinta border border-transparent hover:brightness-90 active:scale-98 transition-colors"
+              >
+                Crear cuenta
+              </a>
+              <a
+                routerLink="/"
+                data-testid="enlace-volver-inicio"
+                class="inline-flex items-center justify-center w-full lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave active:scale-98 transition-colors"
+              >
+                Volver al inicio
+              </a>
+            </div>
+          </app-pestanas-demostracion>
         </main>
 
         <app-pie-publico />

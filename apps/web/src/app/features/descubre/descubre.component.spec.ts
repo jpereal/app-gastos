@@ -33,7 +33,14 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(clases).toContain('bg-lienzo');
     expect(clases).toContain('lg:bg-fondo-escritorio');
 
-    const logo = element.querySelector('header app-logo');
+    const enlaceLogo = element.querySelector(
+      'header [data-testid="enlace-logo-portada"]',
+    ) as HTMLAnchorElement;
+    expect(enlaceLogo).not.toBeNull();
+    expect(enlaceLogo.tagName).toBe('A');
+    expect(enlaceLogo.getAttribute('href')).toBe('/');
+
+    const logo = enlaceLogo.querySelector('app-logo');
     expect(logo).not.toBeNull();
     expect(logo?.textContent).toContain('Punto Claro');
 
@@ -49,19 +56,22 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(h1?.className).toContain('text-display-md');
     expect(h1?.className).toContain('lg:text-display-lg');
 
-    const entrada = h1?.parentElement?.querySelector('p');
-    expect(entrada?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Así se usa Punto Claro en el móvil: apunta, encuentra, analiza y automatiza tus gastos e ingresos.',
+    const entrada = element.querySelector('[data-testid="entrada-descubre"]') as HTMLElement;
+    expect(entrada).not.toBeNull();
+    expect(entrada.className).toContain('hidden');
+    expect(entrada.className).toContain('lg:block');
+    expect(entrada.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Así se usa Punto Claro en el móvil: registra, encuentra, analiza y automatiza tus gastos e ingresos.',
     );
 
     const tabs = Array.from(element.querySelectorAll('[role="tab"]'));
     expect(tabs.length).toBe(4);
-    expect(tabs.map((t) => t.querySelector('span')?.textContent?.trim())).toEqual([
-      'Apunta',
-      'Encuentra',
-      'Analiza',
-      'Automatiza',
-    ]);
+    expect(
+      tabs.map((t) => t.querySelector('[data-testid="titulo-pestana"]')?.textContent?.trim()),
+    ).toEqual(['Registra', 'Encuentra', 'Analiza', 'Automatiza']);
+    expect(PESTANAS_DESCUBRE[0].texto).toBe(
+      'Registra un movimiento en segundos: importe, descripción y categoría, y ya está en tu lista.',
+    );
   });
 
   it('declara las rutas de los ocho ficheros de public/videos/ en una sola constante (D-84, plan.md §9.1)', () => {
