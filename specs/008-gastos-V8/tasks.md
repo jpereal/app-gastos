@@ -303,6 +303,8 @@ ni el de nadie: dicen «un correo real de la responsable».
   DonDominio, servidor · Req: — (DP-163; `README.md` §8.9) · Dep: T414
   ✓ Si hay una red con IPv6: la responsable comprueba que llega al servidor, crea los `AAAA` de `puntoclaro.es` y `www` y comprueba la web con candado por IPv6, siguiendo el `README.md`; el agente comprueba desde fuera que los registros responden. Si no hay red con IPv6 o algo falla, no se crean y se anota: **no bloquea el cierre** y el punto vuelve al inventario. Constancia anotada
 
+  Constancia (2026-12-28): La red disponible en el equipo de la responsable no tiene salida IPv6 (`curl.exe -6 -I https://www.google.com` devolvió `Failed to connect to www.google.com:443 after 22503 ms: Could not connect to server`). Comprobado con `Resolve-DnsName` que ni `puntoclaro.es` ni `www.puntoclaro.es` tienen registros `AAAA`. No se crean registros `AAAA`; no bloquea el cierre de la V8 y el punto vuelve al inventario de pendientes (T423).
+
 - [ ] **T423** · Inventario de pendientes actualizado
   `specs/008-gastos-V8/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T421, T422
   ✓ Salen del inventario, con fecha y tarea, la recuperación de contraseña por correo y, si T422 lo hizo, el acceso por IPv6; se añaden las decisiones aplazadas de `research.md` que no estén ya; Angular 22 sigue con su fecha límite; el inventario pasa a `specs/009-gastos-V9/` con `git mv` en un commit propio, con su nota de cierre
