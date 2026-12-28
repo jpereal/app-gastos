@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { InstalacionService } from '../../core/instalacion/instalacion.service';
 import { BotonComponent } from '../../shared/boton/boton.component';
@@ -31,7 +31,7 @@ interface MovimientoEjemplo {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [BotonComponent, LogoComponent, IconoComponent, PiePublicoComponent, RouterOutlet],
+  imports: [BotonComponent, LogoComponent, IconoComponent, PiePublicoComponent, RouterLink, RouterOutlet],
   template: `
     <div data-testid="portada" class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe">
       <div
@@ -147,15 +147,15 @@ interface MovimientoEjemplo {
                   }
                 </ul>
 
-                <!-- Botón «Ver la demo» (8.1, RF-263, DESIGN.md §9.5, T428): última pieza de la tarjeta melocoton -->
-                <app-boton
-                  variante="secundario"
-                  icono="reanudar"
-                  data-testid="boton-ver-demo"
-                  (pulsado)="irADemo()"
+                <!-- Enlace «Descubre Punto Claro» (8.1, RF-263, DESIGN.md §9.5, §11.7, T432): última pieza de la tarjeta melocoton -->
+                <a
+                  routerLink="/descubre"
+                  data-testid="enlace-descubre"
+                  class="inline-flex items-center justify-center gap-1.5 self-center min-h-11 px-2 text-label-md text-tinta hover:underline rounded-md"
                 >
-                  Ver la demo
-                </app-boton>
+                  <span>Descubre Punto Claro</span>
+                  <app-icono nombre="ir-a" aria-hidden="true" clase="size-4 text-tinta shrink-0" />
+                </a>
               </div>
             </section>
           </div>
@@ -184,10 +184,6 @@ export class LandingComponent {
 
   irALogin(): void {
     void this.router.navigateByUrl('/login');
-  }
-
-  irADemo(): void {
-    void this.router.navigateByUrl('/demo');
   }
 
   pulsarInstalar(): void {
