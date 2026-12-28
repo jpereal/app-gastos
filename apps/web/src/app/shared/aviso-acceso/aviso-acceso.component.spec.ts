@@ -55,7 +55,7 @@ describe('AvisoAccesoComponent (T399, DESIGN.md §8.31)', () => {
     el.remove();
   });
 
-  it('variante 1: cuenta sin verificar con icono correo, título, texto y botón secundario «Reenviar el enlace» de 40 px', () => {
+  it('variante 1: cuenta sin verificar con icono correo, título, texto y botón secundario «Reenviar el enlace» de 44 px', () => {
     const aviso = el.querySelector('[role="status"]')!;
     expect(aviso).not.toBeNull();
     expect(aviso.getAttribute('aria-live')).toBe('polite');
@@ -72,7 +72,7 @@ describe('AvisoAccesoComponent (T399, DESIGN.md §8.31)', () => {
 
     const boton = el.querySelector<HTMLButtonElement>('[data-testid="btn-accion-aviso-acceso"]')!;
     expect(boton).not.toBeNull();
-    expect(boton.className).toContain('h-10');
+    expect(boton.className).toContain('h-11');
     expect(boton.className).toContain('border-tinta');
     expect(boton.textContent?.trim()).toBe('Reenviar el enlace');
     expect(boton.disabled).toBe(false);

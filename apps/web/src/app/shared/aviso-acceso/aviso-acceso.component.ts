@@ -8,7 +8,7 @@ export type TipoIconoAvisoAcceso = 'correo' | 'hecho' | 'aviso';
  * - Caja melocoton-suave, radio rounded-lg, relleno 14 px (p-3.5), sin borde, ancho completo.
  * - Icono decorativo de 20 px en tinta dentro de celda de 38 x 38 px (size-9.5) con fondo melocoton y radio 11 px.
  * - Título en body-md peso 600 tinta; texto en body-sm texto-2.
- * - Acción opcional: botón secundario de 40 px de alto y body-sm peso 600, a 10 px del texto.
+ * - Acción opcional: botón secundario de 44 px de alto y body-sm peso 600, a 10 px del texto.
  * - Anunciado con role="status" (aria-live="polite"), sin mover el foco al aparecer.
  */
 @Component({
@@ -43,7 +43,7 @@ export type TipoIconoAvisoAcceso = 'correo' | 'hecho' | 'aviso';
             type="button"
             [disabled]="enviando() || accionDeshabilitada()"
             (click)="accion.emit()"
-            class="mt-2.5 w-fit h-10 px-4 rounded-full bg-tarjeta border border-tinta text-tinta text-body-sm font-semibold inline-flex items-center justify-center transition-colors hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
+            class="mt-2.5 w-fit h-11 px-4 rounded-full bg-tarjeta border border-tinta text-tinta text-body-sm font-semibold inline-flex items-center justify-center transition-colors hover:bg-melocoton-suave focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="btn-accion-aviso-acceso"
           >
             {{ enviando() ? 'Enviando…' : etiquetaAccion }}
