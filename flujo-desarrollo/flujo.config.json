@@ -21,6 +21,7 @@
       "pnpm --filter api exec prisma migrate status",
       "pnpm --filter api exec prisma migrate diff",
       "playwright-cli",
+      "ffprobe",
       "docker compose -f docker-compose.produccion.yml --env-file .env.produccion.example config"
     ],
     "dominiosRevisor": ["raw.githubusercontent.com"],
@@ -41,7 +42,9 @@
       "50": "T398-T406",
       "51": "T407-T409",
       "52": "T410-T416",
-      "53": "T417-T425"
+      "53": "T417-T425",
+      "54": "T426-T433",
+      "55": "T434-T436"
     },
     "controles": ["T397", "T408", "T411"],
     "autocomprobacion": [
@@ -56,7 +59,7 @@
       "url": "http://localhost:4200",
       "sesion": ".playwright-cli/estado-revisor.json"
     },
-    "sesionMenores": 13
+    "sesionMenores": 17
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",

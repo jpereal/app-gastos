@@ -39,10 +39,32 @@ orden. El detalle de cada una está en `sesiones.md`.
 | 11 | T417–T418 | 53 | — | No · **tú, con tus teléfonos** |
 | 12 | T419–T425 | 53 | — | Sí, con auditoría (T420) · T422 y T425 los haces tú. Cierra la V8 |
 | 13 | Registro de menores de las fases 52 y 53 | — | — | Terminada |
+| 14 | T426–T428 | 54 | — | No · **T426 la haces tú: `ffmpeg` y la música** |
+| 15 | T429–T431 | 54 | — | No · **T429 la haces tú: entras con la cuenta de demostración**; das el visto bueno al vídeo (T431) |
+| 16 | T432–T433 | 54 | — | Sí, con auditoría |
+| 17 | Registro de menores de la fase 54 | — | — | Antes de publicar |
+| 18 | T434–T436 | 55 | — | Sí · **la haces tú: servidor, correo real y teléfonos**. Cierra la 8.1 |
+
+## Antes de empezar la 8.1 (sesiones 14 a 18)
+
+- **La especificación 8.1.0 está aprobada y en `develop`** (`1d3bc2e`,
+  2026-12-28). Las correcciones de la sesión 13 no se publicaron como `v1.2.1`:
+  salen con la `v1.3.0`.
+- **Para la sesión 14:** instalar `ffmpeg` (por ejemplo, `winget install
+  Gyan.FFmpeg`) y elegir y descargar la música: instrumental, sin voz, en
+  dominio público (CC0) o con una licencia que permita usarla en un vídeo sin
+  pagar ni atribuir, como la de Pixabay. **No vale CC BY ni NC.** Apunta el
+  título, la autoría, la dirección y la licencia, y guarda el fichero como
+  `scripts/demo-video/musica.local.mp3`.
+- **Para la sesión 15:** la contraseña de la cuenta de demostración de la
+  familia, que **escribes tú** en el navegador de `playwright-cli` y no le das
+  al constructor. Y un rato para ver el vídeo y darle el visto bueno.
+- **Para la sesión 18:** acceso al servidor, tu correo en Gmail y en Outlook, y
+  tus dos teléfonos.
 
 ## Las tareas [R]
 
-T409, T412 a T418, T422 y T425 las ejecutas tú. El constructor te da las
+T409, T412 a T418, T422, T425, T426, T429 y T434 a T436 las ejecutas tú. El constructor te da las
 órdenes del `README.md`, comprueba desde fuera lo que puede (DNS, certificado,
 redirecciones, cabeceras y, **con tu permiso**, puertos) y anota la constancia.
 
@@ -59,7 +81,10 @@ redirecciones, cabeceras y, **con tu permiso**, puertos) y anota la constancia.
   la primera migración con datos reales.
 - **El revisor no ve estas tareas.** En los cierres de las fases 51 a 53 solo
   revisa sus constancias. Las compruebas tú.
-- **Las etiquetas** (`v1.2.0-rc.1` y `v1.2.0`) y los pushes los haces tú.
+- **Las etiquetas** (`v1.2.0-rc.1`, `v1.2.0`, `v1.3.0-rc.1` y `v1.3.0`) y los
+  pushes los haces tú.
+- **La música la descargas tú** (T426): el constructor no descarga ficheros. El
+  fichero no se sube al repositorio.
 
 ## Si se agota el uso
 
@@ -95,6 +120,7 @@ Se empieza la V8 como terminó la V7: etapas 2 y 5, sin la 1 (README §15.2).
 
 | Fases | Etapa | Estado | Fecha | Nota |
 |---|---|---|---|---|
+| 54 y 55 | 2 y 5 | Prevista | 2026-12-28 | Como las anteriores. La fase 55 es solo de constancias |
 | 48 a 53 | 2 y 5 | Prevista | 2026-12-21 | Como en la V7. La fase 52 es sobre todo de constancias y debería costar menos |
 
 Se anota aquí, fase a fase, lo que cueste cada revisión.
@@ -108,6 +134,9 @@ Se anota aquí, fase a fase, lo que cueste cada revisión.
 - **Script de tokens heredados:** sigue en la autocomprobación.
 - **Docker:** el ensayo de la sesión 9 construye las imágenes de producción en
   tu equipo; necesita Docker Desktop en marcha.
+- **ffmpeg** (8.1): herramienta de tu equipo, no del proyecto. La instalas en
+  la sesión 14; el constructor la usa en la 15 y el revisor, con `ffprobe`,
+  para comprobar la duración y el peso del vídeo.
 
 ## Antes de cada revisión
 
@@ -152,7 +181,16 @@ Además de lo común del README (10.3):
 - **Sesión 11:** la persona observada y las cuentas de prueba, dadas de baja.
 - **Sesión 12:** producción sirve `v1.2.0`; el inventario en la carpeta de la
   V9. **Desde aquí puedes abrir la aplicación a personas usuarias.**
-- **Sesión 13:** si una corrección toca código, publícala como `v1.2.1`.
+- **Sesión 13:** ninguna fila pendiente en el registro de menores. (Sus
+  correcciones salen con la `v1.3.0`.)
+- **Sesión 14:** en desarrollo, «Ver la demo» abre la ventana sobre la portada,
+  y Atrás la cierra; `git status` no muestra la música.
+- **Sesión 15:** el vídeo, visto entero por ti: sin datos que no sean de
+  demostración, con la música a buen volumen y los rótulos legibles.
+- **Sesión 16:** fase 54 aprobada.
+- **Sesión 17:** ninguna fila pendiente en el registro de menores.
+- **Sesión 18:** el botón del correo, claro en Gmail y en Outlook; la demo en tus
+  dos teléfonos; producción sirve `v1.3.0`.
 
 ## Lo que no delegues, propio de la V8
 
@@ -167,3 +205,5 @@ Además de lo común del README (10.3):
   que no, en desarrollo y en producción.
 - **El correo real**, autenticado y con el enlace funcionando.
 - **CE-001 con la persona que no conoce la aplicación**, sin ayudarla.
+- **La licencia de la música** (8.1), comprobada en su página al descargarla.
+- **El visto bueno del vídeo** antes de que entre en `develop`.

@@ -98,3 +98,47 @@ la correspondencia anotada; que CE-005 se midió en navegador real; que
 `plan.md` §6 se apoya en evidencias reales; que, si no hubo IPv6, no se crearon
 los `AAAA` y el punto volvió al inventario; y que el inventario pasó a la
 carpeta de la V9 con `git mv` en un commit propio.
+
+## Fase 54 (8.1)
+
+Manda la especificación **8.1.0**: HU-12, RF-242, RF-263 a RF-266 y CE-030 de
+`spec.md`, D-84 y D-85, `plan.md` §9 y `DESIGN.md` 3.7.0 (§8.32, §9.5, §11.7).
+Comprueba que el rango **solo toca la web, `scripts/demo-video/`, `.gitignore`
+y la documentación**: sin cambios en `apps/api/`, `packages/shared/`, Prisma,
+`nginx.conf.template`, `docker-compose*`, `despliegue/` ni en ningún
+`package.json`, y sin paquetes de vídeo, reproductor o carrusel.
+
+- **T426** es [R]: que la constancia anota la versión de `ffmpeg`; que
+  `MUSICA.md` tiene título, autoría, dirección, licencia y fecha, y que la
+  licencia no es CC BY ni NC; que `musica.local.*` y `salida/` están ignorados y
+  **ningún fichero de audio** entra en el historial.
+- **T427:** `/demo` es hija de la portada y hereda `sinSesionGuard`; la portada
+  no crea el `<video>` (búscalo en su plantilla); `play()` al abrir y no con
+  movimiento reducido; el rechazo de `play()` no rompe ni muestra nada; al
+  cerrar, la pausa y el corte de la descarga; el error y la descripción con los
+  textos exactos de §11.7. Si se tocó `VentanaComponent`, que las demás ventanas
+  no cambian y sus pruebas siguen pasando.
+- **T428:** el botón dentro de la tarjeta `melocoton`, con el icono `play`, y la
+  ilustración sin cambios.
+- **T429** es [R]: que la constancia dice que la comprobación se hizo con una
+  consulta a la base, **sin abrir `demostracion.local.json`**, y que
+  `estado-demo.json` está ignorado.
+- **T430 y T431:** `montar.mjs` lanza `ffmpeg` sin shell; los rótulos son los
+  de §11.7 a la letra; con `ffprobe`, el MP4 es H.264 y AAC, dura entre 28 y
+  32 s y pesa 5 MB como mucho, y existe su JPG con el mismo número; la
+  constante del componente apunta a esos ficheros; la constancia recoge el
+  visto bueno de la persona. Mira el JPG: solo datos de demostración.
+- **T432:** lo que solo se ve en un teléfono está dicho y remitido a T435.
+
+Pasa además la auditoría de web-design-guidelines sobre la portada y la ventana
+del vídeo. **No poder ver el vídeo con sonido no es un hallazgo:** se comprueba
+en T435.
+
+## Fase 55 (8.1)
+
+Todas sus tareas son [R]: solo las constancias. Que T434 hizo el envío real del
+paso 9 y dice cómo se ve el botón del correo en Gmail y en Outlook (M-18); que lo
+comprobado desde fuera incluye el tipo `video/mp4`, la respuesta `206` y que la
+portada no pide el vídeo; que T435 cubre cada punto en un iPhone y un Android,
+con modelo, sistema, navegador y resultado, y el aviso de 44 px (M-21). Sin IP,
+correos ni datos personales.

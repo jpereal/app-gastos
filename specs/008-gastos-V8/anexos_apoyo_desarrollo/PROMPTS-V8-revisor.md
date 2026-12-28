@@ -357,3 +357,25 @@ Aunque el revisor diga que algo está bien, compruébalo tú:
    publicación, la demostración en producción y las pruebas con tus teléfonos.
 8. **Las capturas y la auditoría.** Que el método esté anotado y que la
    auditoría no haya descartado reglas fuera de `DESIGN.md` §10.5.
+
+---
+
+## Revisiones de la 8.1 (2026-12-28)
+
+Las lanza el script, como las demás. Lo específico está en
+`flujo-desarrollo/versiones/V8/fases.md` (54 y 55). La 8.1 no tiene puntos de
+control.
+
+| Cuándo | Orden |
+|---|---|
+| Al cerrar T433 | `node flujo-desarrollo/revisar.mjs fase 54` |
+| En la sesión 17 | `node flujo-desarrollo/revisar.mjs verificacion menores` |
+| Al cerrar T436 | `node flujo-desarrollo/revisar.mjs fase 55` |
+
+**El revisor reporta que no ha podido oír la música o ver el vídeo en un
+teléfono.** No es un hallazgo: se comprueba en T435. Solo lo es si la constancia
+de T432 no lo dice.
+
+**Además de lo de arriba, compruébalo tú:** que la licencia de la música permite
+usarla sin pagar ni atribuir, y que el vídeo, visto entero, solo enseña datos de
+demostración.
