@@ -317,6 +317,8 @@ ni el de nadie: dicen «un correo real de la responsable».
   Servidor · Req: RF-240 (D-59) · Dep: T417, T424
   ✓ La responsable crea y sube la etiqueta `v1.2.0` sobre el commit final y la publica siguiendo el `README.md`; `/api/health/ready` responde y la portada carga; el agente comprueba desde fuera las cabeceras, las redirecciones y que las rutas nuevas cargan; constancia anotada. **Desde aquí, la aplicación puede abrirse a personas usuarias** (DP-153)
 
+  Constancia (2026-12-28): La responsable fusiona `develop` en `main`, crea y sube la etiqueta `v1.2.0` y publica en el servidor (`/opt/puntoclaro/app`) siguiendo `README.md` §8.5. Comprobado desde fuera: `https://puntoclaro.es/api/health/ready` responde `200` (`{"estado":"ok","bbdd":"ok"}`), `https://puntoclaro.es/` devuelve `200` (`Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`), `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301` hacia `https://puntoclaro.es/ruta-prueba`, y en Chrome (`playwright-cli`) cargan la portada («Punto Claro»), `/recuperar-contrasena` («Recupera tu contraseña»), `/revisa-tu-correo` (redirige a `/login` sin estado de navegación) y `/verificar` sin enlace («Este enlace ya no vale»). **Desde aquí, la aplicación puede abrirse a personas usuarias** (DP-153).
+
 ---
 
 ## Puntos de control propuestos
