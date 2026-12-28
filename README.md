@@ -531,8 +531,12 @@ Debe mostrar `Distributor ID: Ubuntu` y `Release: 24.04`.
 4. **Anonimizar el seguimiento** de los correos transaccionales en la
    configuración de Brevo (D-76).
 5. **Añadir `BREVO_API_KEY` y las variables de correo** a
-   `/opt/puntoclaro/.env.produccion` (paso 4) y verificar la sintaxis con
-   `docker compose ... config --quiet`.
+   `/opt/puntoclaro/.env.produccion` (paso 4) y verificar la sintaxis con la
+   orden del paso 4.4 desde `/opt/puntoclaro/app`:
+   ```bash
+   cd /opt/puntoclaro/app
+   VERSION=comprobacion docker compose -f docker-compose.produccion.yml --env-file /opt/puntoclaro/.env.produccion config --quiet
+   ```
 
 #### 5. Publicar una versión (en cada publicación)
 
@@ -620,7 +624,7 @@ cd /opt/puntoclaro/app
    docker image rm puntoclaro-api:<etiqueta_antigua> puntoclaro-web:<etiqueta_antigua> puntoclaro-migrador:<etiqueta_antigua>
    ```
 
-8. **Cargar las cuentas de demostración (V8, D-82):**
+8. **Cargar las cuentas de demostración (solo en la primera publicación de la V8, `v1.2.0-rc.1`, o si cambian las cuentas; D-82):**
    1. En el servidor, copia la plantilla fuera del clon, restringe sus permisos
       a `600`, rellena los datos y contraseñas de las cuatro cuentas
       (`example.com`) y comprueba el resultado:
@@ -645,15 +649,19 @@ cd /opt/puntoclaro/app
       `https://puntoclaro.es` con una de ellas se ven movimientos desde enero
       de 2026.
 
-9. **Comprobar un envío real de Brevo (V8, CE-027, D-76):**
+9. **Comprobar un envío real de Brevo (en la primera publicación de la V8, `v1.2.0-rc.1`, y si cambia la configuración de correo; CE-027, D-76):**
    1. Date de alta en `https://puntoclaro.es` con un correo real tuyo.
    2. Comprueba que llega el correo de verificación con remitente «Punto Claro»
       `<no-responder@puntoclaro.es>`, el texto esperado y, en las cabeceras del
       mensaje recibido («Mostrar original» en Gmail o equivalente), que DKIM y
       DMARC aparecen superados (`PASS`).
-   3. Comprueba si el enlace llega reescrito por Brevo: ábrelo y verifica que
-      la redirección conserva el fragmento (`#...`) y completa el acceso. **Si
-      la redirección pierde el fragmento, detente aquí** (D-76).
+   3. Comprueba si el enlace llega reescrito por Brevo: antes de abrirlo,
+      mira a qué dominio apunta (por ejemplo, pasando el cursor sobre el botón
+      o revisando la dirección del enlace en el cuerpo): si apunta a un dominio
+      de seguimiento de Brevo en lugar de `https://puntoclaro.es/verificar#…`,
+      llega reescrito. Ábrelo igualmente y verifica que la redirección conserva
+      el fragmento (`#...`) y completa el acceso. **Si la redirección pierde el
+      fragmento, detente aquí** (D-76).
    4. Comprueba también la recuperación de contraseña y da de baja la cuenta de
       prueba al terminar.
 
