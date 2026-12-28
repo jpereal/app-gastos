@@ -31,6 +31,12 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'descubre',
+    canActivate: [sinSesionGuard],
+    loadComponent: () =>
+      import('./features/descubre/descubre.component').then((m) => m.DescubreComponent),
+  },
+  {
     path: 'login',
     canActivate: [sinSesionGuard],
     loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),

@@ -149,6 +149,35 @@ describe('Rutas de acceso (T051)', () => {
     expect(el.querySelector('app-pasos-instalacion')).toBeNull();
   });
 
+  it('navega a /descubre sin sesión y ya no existe /demo (T434, RF-263)', async () => {
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => undefined);
+
+    try {
+      const router = TestBed.inject(Router);
+      const fixture = TestBed.createComponent(App);
+
+      await router.navigateByUrl('/descubre');
+      await fixture.whenStable();
+      expect(router.url).toBe('/descubre');
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('app-descubre')).not.toBeNull();
+      expect(el.textContent).toContain('Descubre Punto Claro');
+
+      await router.navigateByUrl('/demo');
+      await fixture.whenStable();
+      expect(router.url).toBe('/');
+    } finally {
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+    }
+  });
+
   it('redirige una dirección inexistente a la portada (T345)', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
@@ -706,5 +735,29 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     await fixture.whenStable();
     expect(router.url).toBe('/recuperar');
     expect(fixture.nativeElement.querySelector('app-nueva-password')).not.toBeNull();
+  });
+
+  it('con sesión iniciada (o credencial caducada y renovable), /descubre redirige a /movimientos (T434, RF-242)', async () => {
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/descubre');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
+
+    // Simula credencial caducada pero renovable: sesionInicializada = false, cargarSesionInicial() renueva
+    authService.limpiarSesion();
+    vi.spyOn(authService, 'sesionInicializada').mockReturnValueOnce(false);
+    vi.spyOn(authService, 'cargarSesionInicial').mockImplementation(async () => {
+      authService.establecerUsuario(PERFIL_PRUEBA);
+      return PERFIL_PRUEBA;
+    });
+
+    await router.navigateByUrl('/descubre');
+    await fixture.whenStable();
+    responderPeticionesPendientes();
+    await fixture.whenStable();
+    expect(router.url).toBe('/movimientos');
   });
 });
