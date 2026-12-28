@@ -109,7 +109,7 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     expect(tarjetaMelocoton?.className).toContain('rounded-ventana');
     expect(tarjetaMelocoton?.className).toContain('lg:rounded-[28px]');
 
-    const tarjetas = seccionDemo?.querySelectorAll('.bg-tarjeta') ?? [];
+    const tarjetas = seccionDemo?.querySelectorAll('.bg-tarjeta:not(button)') ?? [];
     expect(tarjetas.length).toBe(2);
     tarjetas.forEach((tarjeta) => expect(tarjeta.className).toContain('rounded-xl'));
 
@@ -228,4 +228,28 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
       expect(mockInstalacion.instalar).not.toHaveBeenCalled();
     },
   );
+
+  it('muestra el botón «Ver la demo» como última pieza de la tarjeta melocoton, a 14 px y todo el ancho, y navega a /demo sin incluir <video> (T428, RF-263, RF-264)', () => {
+    const melocoton = element.querySelector('.bg-melocoton') as HTMLElement;
+    expect(melocoton.className).toContain('gap-3.5');
+
+    const ultimoHijo = melocoton.lastElementChild as HTMLElement;
+    expect(ultimoHijo.getAttribute('data-testid')).toBe('boton-ver-demo');
+
+    const boton = ultimoHijo.querySelector('button') as HTMLButtonElement;
+    expect(boton).not.toBeNull();
+    expect(boton.textContent?.trim()).toBe('Ver la demo');
+    expect(boton.className).toContain('w-full');
+    expect(boton.className).toContain('min-h-11');
+    expect(boton.className).toContain('bg-tarjeta');
+    expect(boton.className).toContain('border-tinta');
+    expect(boton.querySelector('app-icono svg')).not.toBeNull();
+
+    // En la portada no hay <video> ni enlace/recurso al vídeo o su imagen (RF-264)
+    expect(element.querySelector('video')).toBeNull();
+    expect(element.innerHTML).not.toContain('punto-claro-demo');
+
+    boton.click();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/demo');
+  });
 });

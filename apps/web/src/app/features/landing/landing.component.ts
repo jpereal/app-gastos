@@ -146,6 +146,16 @@ interface MovimientoEjemplo {
                     </li>
                   }
                 </ul>
+
+                <!-- Botón «Ver la demo» (8.1, RF-263, DESIGN.md §9.5, T428): última pieza de la tarjeta melocoton -->
+                <app-boton
+                  variante="secundario"
+                  icono="reanudar"
+                  data-testid="boton-ver-demo"
+                  (pulsado)="irADemo()"
+                >
+                  Ver la demo
+                </app-boton>
               </div>
             </section>
           </div>
@@ -174,6 +184,10 @@ export class LandingComponent {
 
   irALogin(): void {
     void this.router.navigateByUrl('/login');
+  }
+
+  irADemo(): void {
+    void this.router.navigateByUrl('/demo');
   }
 
   pulsarInstalar(): void {
