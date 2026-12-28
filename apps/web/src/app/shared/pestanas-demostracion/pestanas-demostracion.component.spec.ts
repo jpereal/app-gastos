@@ -9,8 +9,8 @@ import {
 const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
   {
     id: 'apunta',
-    titulo: 'Apunta',
-    texto: 'Importe, descripción y categoría, y listo: el gasto ya está en tu lista.',
+    titulo: 'Registra',
+    texto: 'Registra un movimiento en segundos: importe, descripción y categoría, y ya está en tu lista.',
     icono: 'anadir',
     clip: '/videos/descubre-apunta-1.mp4',
     imagen: '/videos/descubre-apunta-1.jpg',
@@ -108,31 +108,38 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(tabs.length).toBe(4);
     expect(
       tabs.map((t) => t.querySelector('[data-testid="titulo-pestana"]')?.textContent?.trim()),
-    ).toEqual(['Apunta', 'Encuentra', 'Analiza', 'Automatiza']);
+    ).toEqual(['Registra', 'Encuentra', 'Analiza', 'Automatiza']);
     for (const tab of tabs) {
       expect(tab.className).toContain('min-h-14');
       expect(tab.querySelector('[data-testid="icono-pestana-movil"] svg')).not.toBeNull();
     }
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs[0].getAttribute('tabindex')).toBe('0');
+    expect(tabs[0].className).toContain('lg:bg-melocoton-suave');
+    expect(tabs[0].className).toContain('lg:border-tinta');
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+    expect(tabs[1].className).toContain('lg:bg-tarjeta');
 
     const panel = element.querySelector('[role="tabpanel"]') as HTMLElement;
     expect(panel).not.toBeNull();
     expect(panel.getAttribute('aria-labelledby')).toBe(tabs[0].id);
     expect(tabs[0].getAttribute('aria-controls')).toBe(panel.id);
 
-    // En escritorio solo la elegida lleva su texto; en móvil se muestra debajo de la fila
-    expect(element.querySelectorAll('[data-testid="texto-pestana-escritorio"]').length).toBe(1);
+    // En escritorio las cuatro tarjetas muestran siempre su texto; en móvil se muestra el de la elegida
+    expect(element.querySelectorAll('[data-testid="texto-pestana-escritorio"]').length).toBe(4);
     expect(element.querySelector('[data-testid="texto-pestana-movil"]')?.textContent?.trim()).toBe(
       PESTANAS_PRUEBA[0].texto,
     );
+
+    // Sin barra de progreso en ninguna vista ni píldora superior sobre la pantalla del teléfono
+    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
 
     // Teléfono de 260 y 290 px con círculo detrás de 360 y 440 px en melocoton-suave
     const marco = element.querySelector('[data-testid="telefono-marco"]') as HTMLElement;
     expect(marco.className).toContain('w-65');
     expect(marco.className).toContain('lg:w-72.5');
+    expect(marco.querySelector('.w-19.h-5')).toBeNull();
 
     const circulo = element.querySelector('[data-testid="circulo-telefono"]') as HTMLElement;
     expect(circulo.className).toContain('size-90');
@@ -154,11 +161,11 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(video.hasAttribute('playsinline')).toBe(true);
     expect(video.hasAttribute('controls')).toBe(false);
     expect(video.loop).toBe(false);
-    expect(video.getAttribute('aria-label')).toBe('Demostración: Apunta');
+    expect(video.getAttribute('aria-label')).toBe('Demostración: Registra');
 
-    // Al abrirse llama a play() y muestra la barra de progreso
+    // Al abrirse llama a play() y no muestra barra de progreso (§8.32)
     expect(playSpy).toHaveBeenCalledTimes(1);
-    expect(element.querySelector('[data-testid="barra-progreso"]')).not.toBeNull();
+    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
   });
 
   it('navega con flechas, Inicio y Fin entre las pestañas y detiene el avance automático (§8.32)', () => {
@@ -192,17 +199,10 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(focusSpies[0]).toHaveBeenCalledTimes(2);
   });
 
-  it('avanza a la siguiente pestaña con ended y de la última vuelve a la primera, actualizando la barra de progreso (RF-264)', async () => {
+  it('avanza a la siguiente pestaña con ended y de la última vuelve a la primera (RF-264)', async () => {
     crearComponente();
 
     const video = element.querySelector('video') as HTMLVideoElement;
-    Object.defineProperty(video, 'duration', { value: 10, configurable: true });
-    Object.defineProperty(video, 'currentTime', { value: 5, configurable: true });
-    video.dispatchEvent(new Event('timeupdate'));
-    fixture.detectChanges();
-
-    const barra = element.querySelector('[data-testid="barra-progreso"]') as HTMLElement;
-    expect(barra.style.transform).toBe('scaleX(0.5)');
 
     // Termina pestaña 0 -> pasa a 1
     video.dispatchEvent(new Event('ended'));
@@ -222,7 +222,7 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(video.getAttribute('src')).toBe('/videos/descubre-apunta-1.mp4');
   });
 
-  it('elegir una pestaña o enfocar con teclado detiene el avance, quita la barra y pone loop (RF-264)', async () => {
+  it('elegir una pestaña o enfocar con teclado detiene el avance y pone loop (RF-264)', async () => {
     crearComponente();
 
     const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
@@ -233,7 +233,6 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     const video = element.querySelector('video') as HTMLVideoElement;
     expect(video.getAttribute('src')).toBe('/videos/descubre-analiza-1.mp4');
     expect(video.loop).toBe(true);
-    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
 
     // Un ended posterior no cambia de pestaña
     video.dispatchEvent(new Event('ended'));
@@ -242,11 +241,10 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
 
     // También detener el avance al enfocar cualquier pestaña con teclado
     crearComponente();
-    expect(element.querySelector('[data-testid="barra-progreso"]')).not.toBeNull();
+    expect((element.querySelector('video') as HTMLVideoElement).loop).toBe(false);
     const primeraPestana = element.querySelector('[role="tab"]') as HTMLButtonElement;
     primeraPestana.dispatchEvent(new FocusEvent('focus'));
     fixture.detectChanges();
-    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
     expect((element.querySelector('video') as HTMLVideoElement).loop).toBe(true);
   });
 
