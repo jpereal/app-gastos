@@ -621,11 +621,13 @@ cd /opt/puntoclaro/app
    ```
 
 8. **Cargar las cuentas de demostración (V8, D-82):**
-   1. En el servidor, crea `/opt/puntoclaro/demostracion.json` (fuera del clon)
-      a partir de `demostracion.example.json` con los datos y contraseñas de
-      las cuatro cuentas (`example.com`), y restringe sus permisos a `600`:
+   1. En el servidor, copia la plantilla fuera del clon, restringe sus permisos
+      a `600`, rellena los datos y contraseñas de las cuatro cuentas
+      (`example.com`) y comprueba el resultado:
       ```bash
+      cp /opt/puntoclaro/app/demostracion.example.json /opt/puntoclaro/demostracion.json
       chmod 600 /opt/puntoclaro/demostracion.json
+      nano /opt/puntoclaro/demostracion.json
       ls -l /opt/puntoclaro/demostracion.json
       ```
       Debe mostrar `-rw-------` perteneciente a `despliegue`.
