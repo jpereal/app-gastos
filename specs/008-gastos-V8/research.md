@@ -498,7 +498,9 @@ música.
     **Sin rótulos ni tarjeta de cierre.**
   - **Preparación, antes de grabar:** con la API de la propia aplicación,
     desde la página y con su sesión, crea el recurrente «Alquiler» de §8.32 si
-    no existe, y elimina el recurrente «Plataforma de series» y sus movimientos
+    no existe, con fecha de inicio el día 1 del mes siguiente a la grabación
+    (la cuenta ya tiene su alquiler mensual: uno en el mes en curso lo
+    duplicaría), y elimina el recurrente «Plataforma de series» y sus movimientos
     que hayan quedado de una grabación anterior, porque el tramo «Automatiza»
     lo crea delante de la cámara. Así dos ejecuciones seguidas dan el mismo
     recorrido.

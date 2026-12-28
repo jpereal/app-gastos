@@ -205,7 +205,10 @@ spacing:
 > pestañas, que muestran siempre su texto, y la elegida lleva fondo
 > `melocoton-suave`; en móvil se oculta la entrada; sin barra de progreso ni
 > píldora en el teléfono; y el logotipo enlaza a la portada (§8.32, §9.10,
-> §11.7, §12.2, §13.2).
+> §11.7, §12.2, §13.2). Después: el título de la pestaña elegida en móvil, en
+> peso 700; en móvil, la flecha de volver en la cabecera en lugar del botón
+> «Volver al inicio»; y el recurrente «Alquiler» de los clips, desde el día 1
+> del mes siguiente (§8.32, §9.10, §13.2).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1544,7 +1547,8 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
   horizontal**, con un divisor de 1 px en `divisor` debajo de la fila. Cada
   pestaña lleva, centrados, su icono de 20 px (§12.2) y, a 4 px debajo, el
   título en `body-sm`; alto mínimo de 56 px. La elegida, con el icono y el
-  título en `tinta` y el título en peso 600; las demás, en `texto-2`. El texto
+  título en `tinta` y el título en peso 700; las demás, en `texto-2` y peso
+  400. El texto
   de la elegida va debajo de la fila, a 12 px, centrado, en `body-md` y
   `texto-2`, con alto mínimo de dos líneas para que no salte al cambiar.
   Iconos: `plus` («Registra»), `magnifying-glass` («Encuentra»),
@@ -1590,7 +1594,7 @@ el bucle no salte.
 | Registra | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
 | Encuentra | 10–12 s | Desplaza la pantalla hasta dejar arriba la lista, con los chips de tipo y los botones de buscar y filtrar a la vista. Pulsa el chip «↙ Ingresos» y después «↗ Gastos», para que se vea la diferencia. Con «↗ Gastos» elegido, abre el buscador y escribe «Supermercado»; se ven los resultados. Abre la hoja de «Filtros», elige en el calendario del 1 de septiembre al 30 de noviembre del año en curso y pulsa «Filtrar»; termina con el resultado en pantalla, con la búsqueda y los dos filtros aplicados |
 | Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
-| Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
+| Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual desde el día 1 del mes siguiente, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
 
 - **Ritmo:** escritura letra a letra, a unos 80 ms por letra; cada resultado se
   deja ver al menos 1 s.
@@ -1888,10 +1892,13 @@ activa, lleva a la pantalla principal (RF-242).
 - **Cabecera y fondo:** los de la portada (§9.5): logotipo y «Punto Claro» a la
   izquierda; `fondo-escritorio` en escritorio y `lienzo` en móvil. **El
   logotipo es un enlace real a la portada**, como en la cabecera del inicio de
-  sesión y del alta (§9.6).
-- **Acciones:** «Crear cuenta» (primario) y «Volver al inicio» (secundario), de
-  50 px de alto, como los de la portada. Son enlaces reales al alta de cuenta y
-  a la portada, con aspecto de botón.
+  sesión y del alta (§9.6). **En móvil**, como allí, antes del logotipo va el
+  botón Volver (flecha de 20 px en un área de 44 × 44 px), que lleva a la
+  portada; en escritorio no hay flecha.
+- **Acciones:** «Crear cuenta» (primario) y, **solo en escritorio**, «Volver al
+  inicio» (secundario), de 50 px de alto, como los de la portada. Son enlaces
+  reales al alta de cuenta y a la portada, con aspecto de botón. En móvil se
+  vuelve con la flecha de la cabecera.
 - **Escritorio:** dos columnas centradas, con ancho máximo de 1040 px y 64 px
   entre ellas, centradas en vertical.
   - **Columna izquierda**, todo alineado a la izquierda: el título en
@@ -1901,7 +1908,7 @@ activa, lleva a la pantalla principal (RF-242).
   - **Columna derecha:** el teléfono.
 - **Móvil:** el título en `display-md` y `tinta`, centrado, **sin la entrada**;
   a 24 px, la fila de pestañas (§8.32) y el texto de la elegida; a 24 px, el
-  teléfono centrado; y a 40 px, las acciones apiladas a todo el ancho.
+  teléfono centrado; y a 40 px, «Crear cuenta» a todo el ancho.
   Textos en §11.7.
 - **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
 - **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el contenido en
@@ -2500,7 +2507,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
-| Descubre Punto Claro (8.1) | Solo el título, centrado; pestañas en cuatro columnas con icono y palabra, sin desplazamiento; texto debajo y teléfono de 260 px; acciones apiladas | Columna izquierda con título, entrada, pestañas y acciones, alineados a la izquierda; teléfono de 290 px a la derecha |
+| Descubre Punto Claro (8.1) | Flecha de volver antes del logotipo; solo el título, centrado; pestañas en cuatro columnas con icono y palabra, sin desplazamiento; texto debajo y teléfono de 260 px; solo «Crear cuenta», a todo el ancho | Columna izquierda con título, entrada, pestañas y acciones, alineados a la izquierda; teléfono de 290 px a la derecha |
 
 ### 13.3 Al cruzar los 1024 px
 
