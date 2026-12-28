@@ -199,7 +199,13 @@ spacing:
 > publicarse. Los clips se graban con la cuenta de la asalariada, que está en
 > euros. **Corrección posterior:** en móvil, las pestañas pasan de chips con
 > desplazamiento a cuatro columnas con icono y palabra, que caben a 360 px
-> (§8.32, §12.2, §13.2), elegido por la responsable sobre una maqueta.
+> (§8.32, §12.2, §13.2), elegido por la responsable sobre una maqueta. Y, a
+> petición de la responsable: «Apunta» pasa a «Registra», con su texto; en
+> escritorio, el encabezado y las acciones van en la columna izquierda con las
+> pestañas, que muestran siempre su texto, y la elegida lleva fondo
+> `melocoton-suave`; en móvil se oculta la entrada; sin barra de progreso ni
+> píldora en el teléfono; y el logotipo enlaza a la portada (§8.32, §9.10,
+> §11.7, §12.2, §13.2).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1525,14 +1531,15 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
 **Pestañas**
 
 - Un `tablist` con `aria-label` (§11.7) y cuatro `tab`, en este orden:
-  «Apunta», «Encuentra», «Analiza» y «Automatiza». El teléfono es el
+  «Registra», «Encuentra», «Analiza» y «Automatiza». El teléfono es el
   `tabpanel` de la pestaña elegida. Las flechas izquierda y derecha (arriba y
   abajo en escritorio) mueven entre pestañas; Inicio y Fin van a la primera y a
   la última.
 - **Escritorio:** una columna de tarjetas `tarjeta` con borde 1 px `divisor`,
   radio `rounded-xl` y relleno de 16 × 18 px, separadas 10 px. Cada una lleva el
-  título en `headline-sm` y `tinta` y, **solo la elegida**, el texto debajo,
-  a 4 px, en `body-md` y `texto-2`. La elegida lleva el borde en `tinta`.
+  título en `headline-sm` y `tinta` y, debajo, a 4 px, **siempre** su texto en
+  `body-md` y `texto-2`. La elegida lleva el borde en `tinta` y el fondo
+  `melocoton-suave`.
 - **Móvil:** cuatro columnas iguales a todo el ancho, **sin desplazamiento
   horizontal**, con un divisor de 1 px en `divisor` debajo de la fila. Cada
   pestaña lleva, centrados, su icono de 20 px (§12.2) y, a 4 px debajo, el
@@ -1540,13 +1547,10 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
   título en `tinta` y el título en peso 600; las demás, en `texto-2`. El texto
   de la elegida va debajo de la fila, a 12 px, centrado, en `body-md` y
   `texto-2`, con alto mínimo de dos líneas para que no salte al cambiar.
-  Iconos: `plus` («Apunta»), `magnifying-glass` («Encuentra»),
+  Iconos: `plus` («Registra»), `magnifying-glass` («Encuentra»),
   `chart-pie-slice` («Analiza») y `arrows-clockwise` («Automatiza»).
-- **Barra de progreso:** mientras las pestañas avanzan solas, la elegida lleva
-  abajo una barra de 3 px en `tinta` que se llena con el clip, de izquierda a
-  derecha. En escritorio, dentro de la tarjeta; en móvil, sobre el divisor, con
-  8 px de margen a cada lado de la columna. Cuando dejan de avanzar, no hay
-  barra.
+- **Sin barra de progreso**, en ninguna de las dos vistas: la elegida se
+  distingue por su color, su borde y su fondo.
 - **Avance** (RF-264): al abrirse la vista se elige la primera y su clip empieza
   solo. Al terminar un clip, se elige la siguiente; tras la última, la primera.
   Al pulsar una pestaña, o al enfocar con teclado cualquier pestaña, dejan de
@@ -1556,9 +1560,8 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
 **Teléfono**
 
 - Marco en `tinta` de radio 46 px, relleno de 10 px y sombra de ventana; la
-  pantalla, con radio 36 px. Encima, centrada a 8 px del borde de la pantalla,
-  una píldora de 76 × 20 px en `tinta`. Proporción de la pantalla, la del clip
-  (390 × 844).
+  pantalla, con radio 36 px, sin nada encima del clip. Proporción de la
+  pantalla, la del clip (390 × 844).
 - Ancho: **260 px en móvil** y **290 px en escritorio**.
 - Detrás, centrado, un círculo de 440 px en `melocoton-suave` (360 px en
   móvil), decorativo.
@@ -1584,7 +1587,7 @@ el bucle no salte.
 
 | Pestaña | Duración | Qué se ve |
 |---|---|---|
-| Apunta | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
+| Registra | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
 | Encuentra | 10–12 s | Desplaza la pantalla hasta dejar arriba la lista, con los chips de tipo y los botones de buscar y filtrar a la vista. Pulsa el chip «↙ Ingresos» y después «↗ Gastos», para que se vea la diferencia. Con «↗ Gastos» elegido, abre el buscador y escribe «Supermercado»; se ven los resultados. Abre la hoja de «Filtros», elige en el calendario del 1 de septiembre al 30 de noviembre del año en curso y pulsa «Filtrar»; termina con el resultado en pantalla, con la búsqueda y los dos filtros aplicados |
 | Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
 | Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
@@ -1883,24 +1886,26 @@ Vista pública a la que lleva el enlace de la portada (RF-263). Con la sesión
 activa, lleva a la pantalla principal (RF-242).
 
 - **Cabecera y fondo:** los de la portada (§9.5): logotipo y «Punto Claro» a la
-  izquierda; `fondo-escritorio` en escritorio y `lienzo` en móvil.
-- **Encabezado:** el título en `display-md` (móvil) o `display-lg`
-  (escritorio) y `tinta`, y debajo, a 12 px, la entrada en `body-lg` y
-  `texto-2`, centrados y con ancho máximo de 640 px. Textos en §11.7.
-- **Pestañas de demostración** (§8.32), a 32 px del encabezado:
-  - **Escritorio:** dos columnas centradas, con ancho máximo de 1040 px y 64 px
-    entre ellas: las pestañas a la izquierda, centradas en vertical, y el
-    teléfono a la derecha.
-  - **Móvil:** la fila de chips, el texto de la elegida y, a 24 px, el teléfono
-    centrado.
-- **Acciones**, a 40 px del bloque anterior: «Crear cuenta» (primario) y
-  «Volver al inicio» (secundario), de 50 px de alto, como los de la portada.
-  Son enlaces reales al alta de cuenta y a la portada, con aspecto de botón. En
-  escritorio, en una fila centrada con 12 px entre ellos; en móvil, apilados a
-  todo el ancho.
+  izquierda; `fondo-escritorio` en escritorio y `lienzo` en móvil. **El
+  logotipo es un enlace real a la portada**, como en la cabecera del inicio de
+  sesión y del alta (§9.6).
+- **Acciones:** «Crear cuenta» (primario) y «Volver al inicio» (secundario), de
+  50 px de alto, como los de la portada. Son enlaces reales al alta de cuenta y
+  a la portada, con aspecto de botón.
+- **Escritorio:** dos columnas centradas, con ancho máximo de 1040 px y 64 px
+  entre ellas, centradas en vertical.
+  - **Columna izquierda**, todo alineado a la izquierda: el título en
+    `display-lg` y `tinta`; a 12 px, la entrada en `body-lg` y `texto-2`; a
+    32 px, las pestañas de demostración (§8.32); y a 32 px, las acciones en una
+    fila con 12 px entre ellas.
+  - **Columna derecha:** el teléfono.
+- **Móvil:** el título en `display-md` y `tinta`, centrado, **sin la entrada**;
+  a 24 px, la fila de pestañas (§8.32) y el texto de la elegida; a 24 px, el
+  teléfono centrado; y a 40 px, las acciones apiladas a todo el ancho.
+  Textos en §11.7.
 - **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
-- **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el título en móvil y
-  48 px en escritorio, y 48 px entre las acciones y el pie.
+- **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el contenido en
+  móvil y 48 px en escritorio; y 48 px entre el contenido y el pie.
 
 ## 10. Accesibilidad
 
@@ -2344,10 +2349,10 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 |---|---|
 | Enlace de la portada | Descubre Punto Claro |
 | Título de la vista | Descubre Punto Claro |
-| Entrada | Así se usa Punto Claro en el móvil: apunta, encuentra, analiza y automatiza tus gastos e ingresos. |
+| Entrada (solo en escritorio) | Así se usa Punto Claro en el móvil: registra, encuentra, analiza y automatiza tus gastos e ingresos. |
 | `aria-label` de las pestañas | Funciones de Punto Claro |
-| Pestaña 1, título | Apunta |
-| Pestaña 1, texto | Importe, descripción y categoría, y listo: el gasto ya está en tu lista. |
+| Pestaña 1, título | Registra |
+| Pestaña 1, texto | Registra un movimiento en segundos: importe, descripción y categoría, y ya está en tu lista. |
 | Pestaña 2, título | Encuentra |
 | Pestaña 2, texto | Busca por palabra o filtra por tipo para dar con cualquier movimiento. |
 | Pestaña 3, título | Analiza |
@@ -2427,7 +2432,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 |---|---|
 | Ingreso | `arrow-down-left` |
 | Gasto | `arrow-up-right` |
-| Añadir; pestaña «Apunta» de «Descubre Punto Claro», en móvil (8.1) | `plus` |
+| Añadir; pestaña «Registra» de «Descubre Punto Claro», en móvil (8.1) | `plus` |
 | Cerrar | `x` |
 | Volver | `arrow-left` |
 | Volver arriba | `arrow-up` |
@@ -2495,7 +2500,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
-| Descubre Punto Claro (8.1) | Pestañas en cuatro columnas con icono y palabra, sin desplazamiento; texto debajo y teléfono de 260 px; acciones apiladas | Pestañas en columna a la izquierda y teléfono de 290 px a la derecha; acciones en fila |
+| Descubre Punto Claro (8.1) | Solo el título, centrado; pestañas en cuatro columnas con icono y palabra, sin desplazamiento; texto debajo y teléfono de 260 px; acciones apiladas | Columna izquierda con título, entrada, pestañas y acciones, alineados a la izquierda; teléfono de 290 px a la derecha |
 
 ### 13.3 Al cruzar los 1024 px
 
