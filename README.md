@@ -4,7 +4,7 @@ Aplicación web para llevar el control de gastos e ingresos personales, con el
 nombre **Punto Claro**. Pensada principalmente para el móvil, utilizable también
 desde el escritorio.
 
-**Versión implementada y publicada: V7** (`https://puntoclaro.es`, `v1.1.0`, con las correcciones de la **7.1.0**). Gastos e
+**Versión implementada y publicada: V8** (`https://puntoclaro.es`, `v1.2.0`). Gastos e
 ingresos con categorías en tres niveles, categorías propias, indicadores del mes
 y del año, lista con búsqueda y filtros, «Análisis de movimientos» con sus
 gráficos y periodo personalizable, «Grupos con más gasto», tablón de detalle,
@@ -13,9 +13,12 @@ perfil, migrador para entornos desplegados, publicación en producción (Caddy c
 HTTPS, composición de producción y recuperación automática), instalación como
 aplicación en teléfonos y tabletas (en la portada y desde el menú de la cuenta
 con la sesión iniciada, con instrucciones adaptadas a cada navegador), entrada
-directa a la pantalla principal con la sesión activa, mejoras en teclado móvil y
-pie de página en las pantallas públicas.
-La documentación de esta versión está en `specs/007-gastos-V7/`.
+directa a la pantalla principal con la sesión activa, mejoras en teclado móvil,
+pie de página en las pantallas públicas, verificación del correo electrónico al
+darse de alta (con borrado diario de cuentas sin verificar a los 7 días),
+recuperación de la contraseña por correo con Brevo, cuentas de demostración y
+foco en una sola línea en los campos de formulario.
+La documentación de esta versión está en `specs/008-gastos-V8/`.
 
 ---
 
@@ -31,11 +34,12 @@ La documentación de esta versión está en `specs/007-gastos-V7/`.
 | Proceso programado | `@nestjs/schedule` |
 | Ficheros Excel | `write-excel-file` (V6) |
 | HTTPS y proxy en producción | Caddy (`2.11.x-alpine`) en Docker Compose (V7) |
+| Correo transaccional | Brevo por API REST (`fetch`); transporte `simulado` en desarrollo y pruebas (V8) |
 | Pruebas | Vitest + Supertest |
 
 Las razones de cada elección, con sus alternativas descartadas, están en los
 `research.md` de cada versión, de `specs/002-gastos-V2/` a
-`specs/007-gastos-V7/`.
+`specs/008-gastos-V8/`.
 
 ---
 
