@@ -1576,7 +1576,7 @@ el bucle no salte.
 | Pestaña | Duración | Qué se ve |
 |---|---|---|
 | Apunta | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
-| Encuentra | 8–10 s | Abre el buscador y escribe una palabra que aparezca en varios movimientos (el guion la fija); se ven los resultados. La borra y filtra por «↗ Gastos» con el chip de tipo; vuelve a «Todos» |
+| Encuentra | 10–12 s | Desplaza la pantalla hasta dejar arriba la lista, con los chips de tipo y los botones de buscar y filtrar a la vista. Pulsa el chip «↙ Ingresos» y después «↗ Gastos», para que se vea la diferencia. Con «↗ Gastos» elegido, abre el buscador y escribe «Supermercado»; se ven los resultados. Abre la hoja de «Filtros», elige en el calendario del 1 de septiembre al 30 de noviembre del año en curso y pulsa «Filtrar»; termina con el resultado en pantalla, con la búsqueda y los dos filtros aplicados |
 | Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
 | Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
 
