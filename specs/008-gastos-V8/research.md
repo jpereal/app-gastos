@@ -4,7 +4,7 @@
 **Versión:** 8.1.0
 **Fecha:** 2026-12-28
 **Estado:** 8.0.0 aprobado por la responsable el 2026-12-21; 8.1.0 (D-84 y
-D-85), aprobado el 2026-12-28
+D-85), aprobado el 2026-12-28 y revisado y aprobado el mismo día (DP-179)
 **Base:** `specs/007-gastos-V7/research.md` v7.1.0, que se apoya en los de la
 V6, la V5, la V4, la V3 y la V2
 **Documentos de referencia:** `spec.md` v8.0.0 y `decisiones-previas.md`
@@ -36,8 +36,8 @@ v6.0.0, `specs/005-gastos-V5/data-model.md` v5.0.0, `DESIGN.md` 3.6.0 y
 | D-81 | Contenido de los correos | Funciones de la API que devuelven asunto, HTML y texto, con el nombre escapado | Plantillas guardadas en Brevo | RF-257, DESIGN §9.9 |
 | D-82 | Carga de demostración | Script de TypeScript que se ejecuta con la imagen del migrador; datos deterministas; contraseñas en un fichero ignorado | Una migración; la siembra | RF-259, RF-260, DP-172 |
 | D-83 | Dominio del remitente | Autenticar `puntoclaro.es` en Brevo (código, DKIM y DMARC con `p=none` al empezar) | Enviar con un dominio de Brevo | DP-155, CE-027 |
-| D-84 | Vídeo de demostración (8.1) | Un MP4 propio en `public/demo/`, con número de grabación, en un `<video>` nativo que solo existe dentro de la ventana | YouTube o Vimeo; un GIF; una biblioteca de reproductor | RF-263 a RF-265, CE-030 |
-| D-85 | Grabación y montaje (8.1) | Guion de `playwright-cli` y montaje con `ffmpeg`, versionados en `scripts/demo-video/`; música ignorada por git, con su licencia anotada | Grabar a mano; editar con un programa; Remotion | RF-266, DP-177, DP-178 |
+| D-84 | Clips de «Descubre Punto Claro» (8.1) | Cuatro MP4 propios sin sonido en `public/videos/`, con número de grabación, en un `<video>` nativo; solo se descarga el de la pestaña elegida | Un vídeo de 30 s con música en una ventana; la carpeta `public/demo/`; YouTube o Vimeo | RF-263 a RF-265, CE-030 |
+| D-85 | Grabación y montaje (8.1) | Guion de `playwright-cli` que graba cuatro tramos y montaje con `ffmpeg` sin sonido, versionados en `scripts/demo-video/` | Grabar a mano; editar con un programa; Remotion; rótulos o música | RF-266, DP-177, DP-179 |
 
 ---
 
@@ -398,142 +398,132 @@ autenticar el dominio.
 
 ---
 
-## D-84 · Vídeo de demostración propio, servido por la web (8.1)
+## D-84 · Clips propios en la vista «Descubre Punto Claro» (8.1)
 
-**Contexto.** RF-263 a RF-265 y CE-030. Un vídeo de unos 30 segundos, vertical,
-con música, que solo se descarga y se reproduce dentro de su ventana.
+**Contexto.** RF-263 a RF-265 y CE-030, en su revisión por DP-179: cuatro clips
+de 8 a 12 segundos, sin sonido, que se reproducen solos en bucle dentro de la
+imagen de un teléfono, en una vista propia. La primera versión de esta decisión
+(un vídeo de 30 segundos con música, en una ventana sobre la portada) se
+descarta sin publicarse.
 
 **Hallazgos.**
 
-- El MP4 con vídeo H.264 y sonido AAC lo reproducen todos los navegadores a los
-  que va la aplicación, Safari del iPhone incluido. La grabación de Playwright
-  sale en WebM (VP8/VP9). No se ha confirmado en una fuente primaria que todas
-  las versiones de Safari del iPhone que usamos reproduzcan WebM, así que no se
-  sirve WebM.
+- El MP4 con vídeo H.264 lo reproducen todos los navegadores a los que va la
+  aplicación, Safari del iPhone incluido. La grabación de Playwright sale en
+  WebM. No se ha confirmado en una fuente primaria que todas las versiones de
+  Safari del iPhone que usamos reproduzcan WebM, así que no se sirve WebM.
+- Los navegadores dejan reproducir solo un vídeo **sin sonido** (`muted`) y,
+  en el iPhone, con `playsinline`. Un vídeo sin pista de sonido no necesita
+  ningún gesto de la persona.
+- **Una carpeta de `public/` con el mismo nombre que una ruta rompe la ruta**
+  (comprobado en la sesión 15 con un nginx como el de producción): con una
+  carpeta `demo/`, `/demo` respondía `301` hacia `/demo/`, y `/demo/`, `403`.
+  La aplicación no llegaba a cargarse al abrir o recargar esa dirección.
 - El `nginx.conf.template` de la web guarda un año, como inmutables, las
-  imágenes `.jpg` (`Cache-Control: public, immutable`). Los `.mp4` no están en
-  esa lista: se sirven con revalidación. nginx atiende las peticiones por rangos
-  de un fichero estático, que el navegador usa para avanzar el vídeo.
-- Un vídeo alojado en YouTube o en Vimeo carga, al abrirlo, código y cookies de
-  un tercero. Eso obligaría a pedir consentimiento y mandaría datos de quien
-  visita la portada a otra empresa, lo contrario de «Tus datos solo tuyos».
-- WebKit solo deja reproducir con sonido sin que se pulse el propio vídeo poco
-  después de que la persona pulse algo, y la ventana se carga bajo demanda. Así
-  que, a veces, el `play()` al abrir la ventana puede ser rechazado. No se ha
-  medido en qué casos.
+  imágenes `.jpg`. Los `.mp4` se sirven con revalidación y con peticiones por
+  rangos.
+- Un servicio externo (YouTube, Vimeo) cargaría código y cookies de un tercero,
+  lo contrario de «Tus datos solo tuyos».
 
 **Decisión.**
 
-- **Un único fichero MP4**: vídeo H.264 (perfil High, `yuv420p`), sonido AAC
-  estéreo a 128 kbps y el índice al principio (`+faststart`), para que empiece
-  a reproducirse antes de descargarse entero. Dura de 28 a 32 segundos y pesa
-  como mucho 5 MB (CE-030). Se sirve sin *streaming* adaptativo.
-- **Imagen fija** (`poster`): un JPG con el primer fotograma del vídeo.
-- **Lo sirve la propia web**, desde `apps/web/public/demo/`. Los ficheros llevan
-  un número de grabación: `punto-claro-demo-<n>.mp4` y `punto-claro-demo-<n>.jpg`.
-  Cada grabación nueva sube el número y borra los ficheros anteriores en el
-  mismo commit. Como el JPG se guarda un año, si se volviera a usar el mismo
-  nombre, quien ya lo tuviera vería la imagen antigua. **No cambia
-  `nginx.conf.template`.**
-- **Elemento `<video>` nativo**, sin biblioteca de reproductor: `controls`,
-  `playsinline`, `poster` y `preload="auto"`. Solo existe dentro de la ventana,
-  que se carga bajo demanda, así que la portada no pide ni el vídeo ni la imagen
-  (RF-264).
-- **Reproducción.** Al abrirse la ventana se llama a `play()`, salvo con
-  `prefers-reduced-motion: reduce`. Si el navegador lo rechaza, el vídeo se
-  queda parado con sus controles, sin ningún mensaje: es la conducta de RF-264.
-  Con sonido: lo ha pedido la persona al pulsar el botón. Al cerrar la ventana,
-  el vídeo se pausa, se le quita la fuente y se vuelve a cargar vacío, para
-  cortar la descarga.
-- **Error.** El evento `error` del vídeo sustituye el vídeo por el texto de
+- **Cuatro MP4, uno por pestaña,** sin pista de sonido: vídeo H.264 (perfil
+  High, `yuv420p`) con el índice al principio (`+faststart`). Cada uno dura
+  de 8 a 12 s y pesa como mucho 1,5 MB (CE-030). Sin *streaming* adaptativo.
+- **Una imagen fija por clip** (`poster`): un JPG con su primer fotograma.
+- **Los sirve la propia web, desde `apps/web/public/videos/`**, una carpeta
+  cuyo nombre no es el de ninguna ruta. Los ficheros llevan la pestaña y un
+  número de grabación: `descubre-apunta-1.mp4` y `descubre-apunta-1.jpg`,
+  `descubre-encuentra-1.*`, `descubre-analiza-1.*` y
+  `descubre-automatiza-1.*`. Cada grabación nueva sube el número de los cuatro
+  y borra los anteriores en el mismo commit, para que la caché de un año del JPG
+  no sirva una imagen vieja. **No cambia `nginx.conf.template`.**
+- **Elemento `<video>` nativo**, sin biblioteca: `muted`, `playsinline`,
+  `poster` y sin `controls`. Solo el de la pestaña elegida tiene fuente; al
+  cambiar de pestaña, la fuente cambia. La portada no tiene ningún `<video>`,
+  y la vista se carga bajo demanda (RF-265).
+- **Reproducción** (RF-264): al elegirse una pestaña se llama a `play()`,
+  salvo con `prefers-reduced-motion: reduce` o con la pausa puesta. Si el
+  navegador lo rechaza, se queda la imagen fija y el control pasa a
+  «reproducir». Mientras las pestañas avanzan solas, el clip no lleva `loop` y
+  su evento `ended` elige la pestaña siguiente; cuando la persona elige una,
+  lleva `loop`.
+- **Error:** el evento `error` del clip muestra en el teléfono el texto de
   `DESIGN.md` §11.7.
-- **Accesibilidad.** El vídeo solo tiene imagen y música, así que la
-  alternativa es un texto: la descripción de `DESIGN.md` §11.7, enlazada con
-  `aria-describedby`. Los rótulos van dentro de la imagen. Pausar, parar y
-  silenciar los dan los controles nativos.
+- **Accesibilidad:** los clips no tienen sonido, y el texto de cada pestaña
+  dice lo que enseña: es su alternativa. El control de pausa cumple la pauta de
+  poder parar un movimiento de más de 5 segundos.
 
 **Descartado.**
 
-- **YouTube o Vimeo,** por el código, las cookies y los datos de un tercero.
-- **Un GIF o una imagen animada:** pesa varias veces más y no tiene sonido.
-- **Una biblioteca de reproductor** (video.js, Plyr) o **de carrusel:** sería
-  una dependencia, y el `<video>` nativo da lo que hace falta.
-- **Servir también WebM:** dos ficheros que mantener, sin ganar nada sobre el
-  MP4.
+- **La ventana con un vídeo de 30 segundos con música** (primera versión de esta
+  decisión): DP-179.
+- **Una carpeta `public/demo/`**, por el choque con la ruta.
+- **Un solo vídeo con los cuatro tramos:** obligaría a descargarlo entero para
+  ver una pestaña.
+- **YouTube o Vimeo, un GIF o una biblioteca de reproductor o de carrusel.**
 
 ---
 
 ## D-85 · Grabación con Playwright y montaje con ffmpeg (8.1)
 
-**Contexto.** RF-266 y DP-177. El vídeo tiene que poder grabarse de nuevo
-cuando cambie la interfaz, y lleva una edición rápida: recortes, rótulos,
-música y cierre.
+**Contexto.** RF-266 y DP-177, con la revisión de DP-179: los cuatro clips
+tienen que poder grabarse de nuevo cuando cambie la interfaz, sin rótulos ni
+música.
 
 **Hallazgos.**
 
 - `playwright-cli`, que ya usa el revisor y está instalada en el equipo con
   pnpm (0.1.24), ejecuta un guion con `run-code` y graba la pantalla con
-  `page.screencast`. Dentro de la grabación puede dibujar el punto donde se
-  pulsa (`showActions`, sin cursor) y cualquier HTML encima de la página
-  (`showOverlay`), sin estorbar a los clics.
-- `ffmpeg` recorta, convierte a H.264 y AAC, mezcla la música con fundidos y
-  normaliza el volumen con una sola orden. No está instalado en el equipo.
-- Las cuentas de demostración no tienen recurrentes (RF-259), y una escena del
-  guion los enseña.
+  `page.screencast`. Dibuja el punto donde se pulsa (`showActions`, sin
+  cursor) sin estorbar a los clics. Pedir una escala de 2 añade bordes grises,
+  así que se graba a 390 × 844 (sesión 15).
+- `ffmpeg` recorta, convierte a H.264 y quita el sonido con una sola orden.
+  Está instalado en el equipo (9.1, T426).
+- Las cuentas de demostración no tienen recurrentes (RF-259), y la pestaña
+  «Automatiza» los enseña.
 - Las contraseñas de demostración no las ve el agente (D-82).
 
 **Decisión.**
 
 - **Dos herramientas del equipo, no dependencias del proyecto:**
-  `playwright-cli` y `ffmpeg`. No entran en ningún `package.json`. La
-  responsable instala `ffmpeg` ([R]) y la versión queda anotada en la
-  constancia.
+  `playwright-cli` y `ffmpeg`. No entran en ningún `package.json`.
 - **Guion versionado** en `scripts/demo-video/guion.js`, que se ejecuta con
   `playwright-cli run-code`:
-  - Vista de 390 × 844 px, en modo móvil. Se graba con escala de dispositivo 2
-    si `screencast.start` la conserva; el tamaño real queda anotado. El vídeo
-    final no se amplía.
-  - Sigue las escenas, los datos y los tiempos de `DESIGN.md` §8.32, con
-    escritura letra a letra y pausas fijas.
-  - Las pulsaciones se ven como el punto de `DESIGN.md` §8.32, sin cursor de
-    ratón. Los rótulos y la tarjeta de cierre son HTML de `showOverlay` con los
-    valores de `DESIGN.md` §8.32. Como no pasan por Tailwind, sus colores y
-    medidas se escriben con los valores de los tokens, citándolos.
-  - **Preparación, antes de empezar a grabar:** crea con la API de la propia
-    aplicación, desde la página y con su sesión, los dos recurrentes de §8.32.
-    Si ya existen con esa descripción, no los repite.
-- **La sesión la abre la responsable** ([R]): carga de nuevo la demostración en
-  local (D-82), entra con la cuenta de la asalariada (en euros) en el navegador de
-  `playwright-cli` y guarda el estado en `.playwright-cli/estado-demo.json`, que
-  ya está ignorado. El guion carga ese estado. El agente nunca ve la contraseña.
+  - Vista de 390 × 844 px, en modo móvil.
+  - **Graba cuatro tramos**, uno por pestaña, con las acciones, los datos y la
+    duración de `DESIGN.md` §8.32, escritura letra a letra y pausas fijas. Cada
+    tramo es una grabación aparte en `scripts/demo-video/salida/`.
+  - Las pulsaciones se ven como el punto de `DESIGN.md` §8.32, sin cursor.
+    **Sin rótulos ni tarjeta de cierre.**
+  - **Preparación, antes de grabar:** crea con la API de la propia aplicación,
+    desde la página y con su sesión, los dos recurrentes de §8.32. Si ya
+    existen con esa descripción, no los repite.
+- **La sesión la abre la responsable** ([R], T429): carga de nuevo la
+  demostración en local (D-82), entra con la cuenta de la asalariada (en euros)
+  en el navegador de `playwright-cli` y guarda el estado en
+  `.playwright-cli/estado-demo.json`, que está ignorado. El guion carga ese
+  estado. El agente nunca ve la contraseña. Si la sesión ha caducado, se
+  repite.
 - **Montaje** en `scripts/demo-video/montar.mjs`, con Node y sin dependencias:
-  lanza `ffmpeg` con `spawn` y una lista de argumentos, sin pasar por la shell.
-  - Recorta el principio y el final que no forman parte del guion.
-  - Mezcla la música con un fundido de entrada de 1 s y uno de salida de 2 s,
-    normalizada a −16 LUFS, y la corta al final del vídeo.
-  - Saca el MP4 de D-84 y el JPG del primer fotograma con el número siguiente.
-  - Al terminar, escribe la duración y el peso, y falla si no cumplen CE-030.
-- **Música** (DP-178): el fichero va en `scripts/demo-video/musica.local.mp3`,
-  **ignorado por git**. Algunas licencias permiten usar la pista dentro de un
-  vídeo, pero no repartir el fichero suelto, y un repositorio público lo
-  repartiría. Se admiten pistas en dominio público (CC0) o con una licencia que
-  permita usarlas en un vídeo sin pagar y sin atribuir, como la de Pixabay. **No
-  se admiten** las que exigen atribución (CC BY) ni las de uso no comercial (NC).
-  El título, la autoría, la dirección, la licencia y la fecha de descarga se
-  anotan en `scripts/demo-video/MUSICA.md`, que sí se sube.
+  lanza `ffmpeg` con `spawn` y una lista de argumentos, sin shell.
+  - Recorta el principio y el final de cada tramo que no forman parte de él.
+  - **Sin sonido:** quita cualquier pista de audio.
+  - Saca los cuatro MP4 de D-84 y sus JPG con el número siguiente, sin ampliar
+    la imagen.
+  - Al terminar, escribe la duración y el peso de cada uno, y falla si alguno
+    no cumple CE-030.
+- **Sin música** (DP-179). `scripts/demo-video/MUSICA.md` y la regla de
+  `.gitignore` de la pista se retiran; la pista local la borra la responsable.
 - **El procedimiento** para grabar de nuevo va en `scripts/demo-video/README.md`.
 
 **Descartado.**
 
-- **Grabar a mano la pantalla del teléfono:** no se puede repetir igual cuando
-  cambie la interfaz.
-- **Editar con un programa con interfaz:** tampoco se puede repetir.
-- **Remotion u otra biblioteca de montaje en el repositorio:** sería una
-  dependencia para un fichero de 30 segundos.
-- **Escribir los rótulos con `ffmpeg` (`drawtext`):** necesita la fuente en
-  TTF, y el proyecto sirve WOFF2. Dentro de la página se dibujan con la fuente
-  real.
-- **Subir el fichero de la música al repositorio,** por su licencia.
+- **Grabar a mano la pantalla del teléfono** o **editar con un programa con
+  interfaz:** no se puede repetir igual.
+- **Remotion u otra biblioteca de montaje en el repositorio.**
+- **Rótulos o música dentro de los clips:** los textos van en la página y los
+  clips van sin sonido (DP-179).
 
 ---
 

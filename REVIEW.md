@@ -64,17 +64,19 @@ constitución, común a todas las versiones, está en `specs/constitution.md`
 **La V8 está publicada como `v1.2.0`.** Sus migraciones fueron las primeras que
 se aplicaron sobre datos reales.
 
-**Ahora se construye la ampliación 8.1** (`spec.md` 8.1.0, DP-174 a DP-178,
-fases 54 y 55): el botón «Ver la demo» de la portada abre una ventana con un
-vídeo de unos 30 segundos, grabado con `playwright-cli` y montado con `ffmpeg`
-desde `scripts/demo-video/`. **Solo toca la web, `scripts/demo-video/` y la
-documentación.** Se publica como `v1.3.0-rc.1` y `v1.3.0`, con las correcciones
-de los menores M-14 a M-21.
+**Ahora se construye la ampliación 8.1** (`spec.md` 8.1.0, DP-174 a DP-179,
+fases 54 y 55): el enlace «Descubre Punto Claro» de la portada lleva a la vista
+`/descubre`, con cuatro pestañas y un clip de 8 a 12 segundos, sin sonido, en
+un teléfono. Los clips se graban con `playwright-cli` y se montan con `ffmpeg`
+desde `scripts/demo-video/`. La primera versión (un vídeo de 30 segundos con
+música en una ventana, T427 a T430) se descartó (DP-179) y la retira T431.
+**Solo toca la web, `scripts/demo-video/` y la documentación.** Se publica como
+`v1.3.0-rc.1` y `v1.3.0`, con las correcciones de los menores M-14 a M-21.
 
 **Parte de la V8 la ejecuta la responsable** en el servidor, en Brevo, en
 DonDominio, en Neon, con sus teléfonos y con el fichero de contraseñas de
 demostración: las tareas **[R]** (T409, T412 a T418, T422, T425, T426, T429 y
-T434 a T436). El
+T439 a T441). El
 constructor no tiene acceso al servidor, a Brevo ni a los secretos, y tú
 tampoco. Lo que revisas de esas tareas es su constancia (más abajo).
 
@@ -91,14 +93,14 @@ tampoco. Lo que revisas de esas tareas es su constancia (más abajo).
 | Documento | Dónde | Para qué |
 |---|---|---|
 | `specs/constitution.md` | Común | **Siempre.** Diez principios no negociables, comunes a todas las versiones (1.4.0) |
-| `tasks.md` | V8 | Qué debía hacer cada commit y su criterio de terminación (T382–T436; la 8.1, de T426 en adelante) |
+| `tasks.md` | V8 | Qué debía hacer cada commit y su criterio de terminación (T382–T441; la 8.1, de T426 en adelante; T427, T428 y T430, sustituidas) |
 | `spec.md` | V8, sobre la V7, la V6, la V5, la V4, la V3 y la V2 | Los requisitos que cada tarea referencia |
 | `plan.md` | V8, sobre la V7, la V6, la V5, la V4, la V3 y la V2 | Dónde va cada cambio, las variables, la publicación, quién hace qué y la verificación contra la constitución |
 | `data-model.md` | **V8, completo** | La base de datos. Lo nuevo de la V8 en §5.1, §5.6 y §11.4 |
 | `contracts/openapi.yaml` | **V8, completo** | El contrato de cada endpoint. Lo nuevo, en las rutas `/auth/*` |
-| `DESIGN.md` | Raíz | **Versión 3.7.0, completo.** Campos y foco (§8.12, §8.13, §10.2), pie de página (§8.28), aviso de acceso (§8.31), vídeo de demostración y su guion (§8.32), portada (§9.5), inicio de sesión (§9.6), verificación y recuperación (§9.8), correos (§9.9), textos exactos (§11, los de la V8 en §11.6 y los de la 8.1 en §11.7), iconos (§12) y responsive (§13) |
+| `DESIGN.md` | Raíz | **Versión 3.7.0, completo.** Campos y foco (§8.12, §8.13, §10.2), pie de página (§8.28), aviso de acceso (§8.31), pestañas de demostración y contenido de los clips (§8.32), «Descubre Punto Claro» (§9.10), portada (§9.5), inicio de sesión (§9.6), verificación y recuperación (§9.8), correos (§9.9), textos exactos (§11, los de la V8 en §11.6 y los de la 8.1 en §11.7), iconos (§12) y responsive (§13) |
 | `README.md` | Raíz | Su apartado 8 es el procedimiento de publicación: lo sigue la responsable sin el constructor delante. La V8 lo amplía en T411 |
-| `decisiones-previas.md` | V8 (DP-153 a DP-178; la 8.1, de DP-174 en adelante), V7 (DP-132 a DP-152), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
+| `decisiones-previas.md` | V8 (DP-153 a DP-179; la 8.1, de DP-174 en adelante), V7 (DP-132 a DP-152), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | El detalle de una decisión `DP-NN` citada por un requisito |
 | `CONVENTIONS.md` | Raíz | Nomenclatura, estructura, estilo |
 | `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55), V7 (D-56 a D-72) y V8 (D-73 a D-85; la 8.1, D-84 y D-85) | Antes de criticar una decisión, comprueba si ya está razonada ahí |
 | `maquetas/`, `logotipo/` | V8, V7 y V4 | **Referencia, no vinculante.** No hay maquetas de la V5 ni de la V6 |
@@ -145,17 +147,17 @@ dilo explícitamente como tal.
 - **`ffmpeg` y `playwright-cli` no están en ningún `package.json`**: son
   herramientas del equipo, como Docker (D-85). Que aparezca un paquete de vídeo,
   de reproductor o de carrusel sí es un hallazgo.
-- **El fichero de la música no está en el repositorio**: está ignorado a
-  propósito, por su licencia; su origen y su licencia van en
-  `scripts/demo-video/MUSICA.md` (D-85).
-- **El MP4 y su JPG llevan un número** (`punto-claro-demo-1.*`) y
+- **Los clips van en `public/videos/` y no en `public/demo/`**: una carpeta
+  con el nombre de una ruta rompe esa ruta en nginx (D-84). Que vuelva a
+  aparecer una carpeta de `public/` llamada como una ruta sí es un hallazgo.
+- **Los MP4 y sus JPG llevan un número** (`descubre-apunta-1.*`…) y
   `nginx.conf.template` no cambia: el número evita que la caché de un año del
   JPG sirva una imagen vieja (D-84).
-- **El vídeo empieza solo, con sonido, al abrir su ventana**: lo ha pedido la
-  persona al pulsar el botón. Con movimiento reducido no empieza solo (RF-264).
-- **Los rótulos del vídeo escriben los valores de los tokens** en
-  `scripts/demo-video/guion.js`: no pasan por Tailwind. Tienen que citar el
-  token (D-85).
+- **Los clips empiezan solos y avanzan solos**: no tienen sonido, hay un
+  control de pausa y, con movimiento reducido, no empiezan ni avanzan (RF-264).
+- **Bajan las pruebas en T431**: se retiran las de la ventana del vídeo y las de
+  sus variantes de `VentanaComponent` (`plan.md` §9.3). Es la única baja
+  admitida, y la constancia tiene que decir cuántas y cuáles.
 
 **Decisiones de la V7 que siguen vigentes:**
 
@@ -397,11 +399,11 @@ vigilan.
 - [ ] **V8:** el secreto de un enlace solo se guarda como resumen y **no
       aparece en ningún registro**, ni en el del transporte `brevo` (D-73,
       D-75). El transporte `simulado` escribe el enlace solo en desarrollo
-- [ ] **8.1:** ningún fichero de audio en el historial; `musica.local.*`,
-      `scripts/demo-video/salida/` y `.playwright-cli/` están ignorados; el
-      guion no escribe ninguna contraseña (la sesión la guarda la
-      responsable); el vídeo y su JPG solo muestran datos de la cuenta de
-      demostración, sin otra pestaña ni la barra de direcciones (RF-266)
+- [ ] **8.1:** ningún fichero de audio en el historial; `scripts/demo-video/salida/`
+      y `.playwright-cli/` están ignorados; el guion no escribe ninguna
+      contraseña (la sesión la guarda la responsable); los clips y sus JPG
+      solo muestran datos de la cuenta de demostración, sin otra pestaña ni la
+      barra de direcciones (RF-266)
 
 **Cómo verificarlo:** `git log --all --full-history -- .env .env.produccion
 demostracion.local.json demostracion.json` debe salir vacío.
@@ -459,9 +461,10 @@ demostracion.local.json demostracion.json` debe salir vacío.
       360, 1024 y 1280 px; el foco de los campos, con teclado y al tocar, es
       solo su borde de 2 px, y los botones, chips y enlaces conservan el
       contorno (DP-162)
-- [ ] **8.1:** la portada con «Ver la demo» y la ventana del vídeo, a 360, 1024
-      y 1280 px; la portada **no pide el vídeo** y la ventana sí; con
-      movimiento reducido no empieza solo (RF-263, RF-264)
+- [ ] **8.1:** la portada con «Descubre Punto Claro» y la vista `/descubre`, a
+      360, 1024 y 1280 px; la portada **no pide ningún clip** y la vista solo
+      el de la pestaña elegida; con movimiento reducido nada empieza ni avanza
+      solo; la pausa mide 44 px (RF-263 a RF-265)
 
 ### Migraciones versionadas — Principio VII
 
@@ -894,37 +897,41 @@ código está en las comprobaciones que no se negocian.
 - Las suites completas y `pnpm lint` pasan; ninguna prueba marcada como
   pendiente ni desactivada
 
-### Fase 54 · Vídeo de demostración (T426–T433, 8.1)
+### Fase 54 · «Descubre Punto Claro» (T426–T438, 8.1)
 
 - Solo la web, `scripts/demo-video/`, `.gitignore` y la documentación: nada
   en `apps/api/`, `packages/shared/`, Prisma, `nginx.conf.template`,
   `docker-compose*`, `despliegue/` ni en ningún `package.json`
-- **T426:** la versión de `ffmpeg` anotada; `MUSICA.md` completo y una licencia
-  que no es CC BY ni NC; ningún audio en el historial
-- **T427:** `/demo` hija de la portada, con `sinSesionGuard` heredado; el
-  `<video>` solo en la ventana; `play()` al abrir, salvo con movimiento
-  reducido; un rechazo no rompe; al cerrar, pausa y corte de la descarga; los
-  textos de §11.7 a la letra. Si se tocó `VentanaComponent`, las demás ventanas
-  no cambian
-- **T428:** el botón dentro de la tarjeta `melocoton`, con `play`; la
-  ilustración sin cambios
-- **T429:** comprobada con una consulta a la base, sin abrir
-  `demostracion.local.json`
-- **T430 y T431:** `montar.mjs` sin shell; con `ffprobe`, H.264 y AAC, de 28 a
-  32 s y 5 MB como mucho; el JPG con el mismo número; los rótulos de §11.7; el
-  visto bueno de la responsable en la constancia
-- **T432:** escenarios de HU-12 con su correspondencia; CE-005 en navegador
-  real; la pestaña de red sin el vídeo en la portada; lo que solo se ve en un
-  teléfono, remitido a T435
-- Auditoría de web-design-guidelines sobre la portada y la ventana
+- **T426 a T430** se hicieron para la primera versión y ya se revisaron en
+  parte; T427, T428 y T430 están sustituidas. No las revises de nuevo: revisa
+  que T431 las retira
+- **T431:** no quedan `video-demo/`, la ruta `demo`, las variantes de
+  `VentanaComponent` ni `MUSICA.md`; las demás ventanas, sin cambios; la baja de
+  pruebas, explicada con cifras; `public/demo/` no entró en ningún commit
+- **T432:** un enlace real a `/descubre` en la tarjeta `melocoton`, con
+  `caret-right`; la ilustración sin cambios
+- **T433:** `tablist` accesible con flechas, Inicio y Fin; solo el clip elegido
+  con fuente; `muted` y `playsinline`; avance con `ended`, bucle al elegir,
+  pausa de 44 px, movimiento reducido y error; los textos de §11.7 a la letra
+- **T434:** `/descubre` con `sinSesionGuard`, enlaces reales a `/registro` y a
+  `/`, y el pie
+- **T435 y T436:** `montar.mjs` sin shell; con `ffprobe`, los cuatro clips son
+  H.264 **sin pista de sonido**, de 8 a 12 s y 1,5 MB como mucho, con su JPG;
+  sin rótulos; mira los JPG: solo datos de demostración; el visto bueno de la
+  responsable en la constancia
+- **T437:** escenarios de HU-12 con su correspondencia; CE-005 en navegador
+  real; la pestaña de red sin clips en la portada; `/descubre` al recargar; lo
+  que solo se ve en un teléfono, remitido a T440
+- Auditoría de web-design-guidelines sobre la portada y la vista
 
-### Fase 55 · Publicación de `v1.3.0` (T434–T436, 8.1)
+### Fase 55 · Publicación de `v1.3.0` (T439–T441, 8.1)
 
 - Todas [R]: solo las constancias
-- **T434:** el envío real del paso 9, con el botón del correo claro y sin
-  subrayar en Gmail y en Outlook (M-18); el MP4 servido como `video/mp4`, con
-  `206` a una petición por rangos, y la portada sin pedirlo
-- **T435:** cada punto en un iPhone y un Android, con modelo, sistema, navegador
+- **T439:** el envío real del paso 9, con el botón del correo claro y sin
+  subrayar en Gmail y en Outlook (M-18); `/descubre` al abrirla directamente y
+  al recargar; los MP4 servidos como `video/mp4`, con `206` a una petición por
+  rangos; la portada sin pedir clips
+- **T440:** cada punto en un iPhone y un Android, con modelo, sistema, navegador
   y resultado, y el aviso de 44 px (M-21)
 - Sin IP, correos ni datos personales en las constancias
 

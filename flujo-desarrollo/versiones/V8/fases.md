@@ -101,44 +101,50 @@ carpeta de la V9 con `git mv` en un commit propio.
 
 ## Fase 54 (8.1)
 
-Manda la especificación **8.1.0**: HU-12, RF-242, RF-263 a RF-266 y CE-030 de
-`spec.md`, D-84 y D-85, `plan.md` §9 y `DESIGN.md` 3.7.0 (§8.32, §9.5, §11.7).
-Comprueba que el rango **solo toca la web, `scripts/demo-video/`, `.gitignore`
-y la documentación**: sin cambios en `apps/api/`, `packages/shared/`, Prisma,
-`nginx.conf.template`, `docker-compose*`, `despliegue/` ni en ningún
-`package.json`, y sin paquetes de vídeo, reproductor o carrusel.
+Manda la especificación **8.1.0** con su revisión DP-179: HU-12, RF-237,
+RF-242, RF-263 a RF-266 y CE-030 de `spec.md`, D-84 y D-85, `plan.md` §9 y
+`DESIGN.md` 3.7.0 (§8.32, §9.5, §9.10, §11.7). Comprueba que el rango **solo
+toca la web, `scripts/demo-video/`, `.gitignore` y la documentación**: sin
+cambios en `apps/api/`, `packages/shared/`, Prisma, `nginx.conf.template`,
+`docker-compose*`, `despliegue/` ni en ningún `package.json`, y sin paquetes de
+vídeo, reproductor o carrusel.
 
-- **T426** es [R]: que la constancia anota la versión de `ffmpeg`; que
-  `MUSICA.md` tiene título, autoría, dirección, licencia y fecha, y que la
-  licencia no es CC BY ni NC; que `musica.local.*` y `salida/` están ignorados y
-  **ningún fichero de audio** entra en el historial.
-- **T427:** `/demo` es hija de la portada y hereda `sinSesionGuard`; la portada
-  no crea el `<video>` (búscalo en su plantilla); `play()` al abrir y no con
-  movimiento reducido; el rechazo de `play()` no rompe ni muestra nada; al
-  cerrar, la pausa y el corte de la descarga; el error y la descripción con los
-  textos exactos de §11.7. Si se tocó `VentanaComponent`, que las demás ventanas
-  no cambian y sus pruebas siguen pasando.
-- **T428:** el botón dentro de la tarjeta `melocoton`, con el icono `play`, y la
-  ilustración sin cambios.
-- **T429** es [R]: que la constancia dice que la comprobación se hizo con una
-  consulta a la base, **sin abrir `demostracion.local.json`**, y que
-  `estado-demo.json` está ignorado.
-- **T430 y T431:** `montar.mjs` lanza `ffmpeg` sin shell; los rótulos son los
-  de §11.7 a la letra; con `ffprobe`, el MP4 es H.264 y AAC, dura entre 28 y
-  32 s y pesa 5 MB como mucho, y existe su JPG con el mismo número; la
-  constante del componente apunta a esos ficheros; la constancia recoge el
-  visto bueno de la persona. Mira el JPG: solo datos de demostración.
-- **T432:** lo que solo se ve en un teléfono está dicho y remitido a T435.
+- **T426 a T430** se hicieron para la primera versión (un vídeo de 30 segundos
+  con música en una ventana), descartada por DP-179. T427, T428 y T430 están
+  sustituidas: **no las revises como si siguieran vigentes**; revisa que T431
+  las retira. De T426, que la versión de `ffmpeg` está anotada; de T429, que la
+  comprobación se hizo con una consulta a la base, sin abrir
+  `demostracion.local.json`.
+- **T431:** no quedan `video-demo/`, la ruta `demo`, las variantes de
+  `VentanaComponent` (`ancho="contenido"`, `altoMovil`, `sinPie`, Escape con
+  pantalla completa) ni sus clases de `styles.css`, ni `MUSICA.md` ni su regla
+  de `.gitignore`; las demás ventanas y sus pruebas no cambian; la constancia
+  dice cuántas pruebas se van y cuáles; **`apps/web/public/demo/` no aparece en
+  ningún commit**, y **ningún fichero de audio** en el historial.
+- **T432:** un enlace real a `/descubre`, con `caret-right`, dentro de la
+  tarjeta `melocoton`; la ilustración sin cambios.
+- **T433:** `tablist`, `tab` y `tabpanel` con flechas, Inicio y Fin; solo el
+  clip elegido tiene fuente; `muted`, `playsinline`, sin `controls`; avance con
+  `ended`, bucle al elegir o enfocar, pausa de 44 px con sus `aria-label`,
+  movimiento reducido y error; los textos de §11.7 a la letra.
+- **T434:** `/descubre` con `sinSesionGuard`; «Crear cuenta» y «Volver al
+  inicio» son enlaces reales a `/registro` y a `/`; lleva el pie (RF-237).
+- **T435 y T436:** `montar.mjs` lanza `ffmpeg` sin shell; con `ffprobe`, los
+  cuatro MP4 están en `public/videos/`, son H.264 **sin pista de sonido**, duran
+  de 8 a 12 s y pesan 1,5 MB como mucho, y cada uno tiene su JPG con el mismo
+  número; la constante de la vista apunta a ellos; sin rótulos; mira los JPG:
+  solo datos de demostración; la constancia recoge el visto bueno de la persona.
+- **T437:** lo que solo se ve en un teléfono está dicho y remitido a T440.
 
-Pasa además la auditoría de web-design-guidelines sobre la portada y la ventana
-del vídeo. **No poder ver el vídeo con sonido no es un hallazgo:** se comprueba
-en T435.
+Pasa además la auditoría de web-design-guidelines sobre la portada y la vista.
+**No poder ver los clips en un teléfono no es un hallazgo:** se comprueba en
+T440.
 
 ## Fase 55 (8.1)
 
-Todas sus tareas son [R]: solo las constancias. Que T434 hizo el envío real del
+Todas sus tareas son [R]: solo las constancias. Que T439 hizo el envío real del
 paso 9 y dice cómo se ve el botón del correo en Gmail y en Outlook (M-18); que lo
-comprobado desde fuera incluye el tipo `video/mp4`, la respuesta `206` y que la
-portada no pide el vídeo; que T435 cubre cada punto en un iPhone y un Android,
-con modelo, sistema, navegador y resultado, y el aviso de 44 px (M-21). Sin IP,
-correos ni datos personales.
+comprobado desde fuera incluye `/descubre` al abrirla y al recargar, el tipo
+`video/mp4`, la respuesta `206` y que la portada no pide ningún clip; que T440
+cubre cada punto en un iPhone y un Android, con modelo, sistema, navegador y
+resultado, y el aviso de 44 px (M-21). Sin IP, correos ni datos personales.

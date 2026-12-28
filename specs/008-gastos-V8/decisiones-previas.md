@@ -3,7 +3,8 @@
 **Feature:** `008-gastos-v8`
 **Estado:** aprobado por la responsable el 2026-12-21, con todas las
 cuestiones cerradas (DP-165 a DP-173; las técnicas CA-V8-09 y CA-V8-10, en
-`research.md`). Ampliación 8.1 (DP-174 a DP-178), decidida y aprobada el 2026-12-28
+`research.md`). Ampliación 8.1 (DP-174 a DP-178), decidida y aprobada el 2026-12-28, y
+revisada el mismo día (DP-179)
 **Fecha:** 2026-12-21
 **Documentos de referencia:** `specs/constitution.md` 1.4.0,
 `specs/002-gastos-V2/` a `specs/007-gastos-V7/` (`spec.md`, `research.md`,
@@ -353,24 +354,39 @@ ofrece.
   esas correcciones (entre ellas el botón del correo, M-18, y el aviso de 44 px,
   M-21) salen con la `v1.3.0`. La **fase 54** construye la demo; la **55** la
   publica y la comprueba.
-- **DP-175 · Botón y ventana.** La ilustración de la portada se queda como está.
+- **DP-175 · Botón y ventana.** *Sustituida por DP-179.* La ilustración de la portada se queda como está.
   Un botón «Ver la demo» abre el vídeo en una ventana, que se cierra como las
   demás (cerrar, Escape, Atrás). **Sin carrusel**: casi nadie pasa a la segunda
   diapositiva, y un movimiento que empieza solo necesita poder pararse. El vídeo
   **no se reproduce en la portada** ni se descarga hasta abrir la ventana.
-- **DP-176 · Guion.** Unos **30 segundos** en la vista móvil, con una cuenta de
+- **DP-176 · Guion.** *Revisada por DP-179: cuatro clips cortos, sin rótulos ni cierre.* Unos **30 segundos** en la vista móvil, con una cuenta de
   demostración (DP-172): la lista con el resumen del mes, apuntar un gasto,
   buscar o filtrar, «Análisis» con su gráfico y el tablón de un grupo, «Mis
   recurrentes», y un cierre con el logotipo. Cada escena lleva un rótulo corto.
-- **DP-177 · Producción.** El vídeo lo graba el agente con **Playwright**, a
+- **DP-177 · Producción.** *Sigue, sin rótulos ni música (DP-179).* El vídeo lo graba el agente con **Playwright**, a
   partir de un guion versionado en el repositorio, para poder grabarlo de nuevo
   cuando cambie la interfaz. Después lleva una **edición rápida**: recortar los
   tiempos muertos, los rótulos, la música y el cierre.
-- **DP-178 · Música de fondo.** El vídeo lleva **música de fondo, sin voz**: en
+- **DP-178 · Música de fondo.** *Sustituida por DP-179: sin música.* El vídeo lleva **música de fondo, sin voz**: en
   silencio quedaría raro. Tiene que ser de una licencia que permita usarla en
   el vídeo sin pagar y sin obligación de atribuir. **La elige y la descarga la
   responsable** ([R]), porque el agente no descarga ficheros sin autorización
   expresa.
+- **DP-179 · Vista «Descubre Punto Claro»** (2026-12-28, revisión el mismo
+  día). Tras ver el vídeo grabado en la sesión 15, a la responsable le resulta
+  anticuado: una ventana con 30 segundos de grabación, rótulos de capítulo y
+  música. Decide:
+  - **La portada se queda como está.** El botón «Ver la demo» se sustituye por
+    un **enlace de texto, «Descubre Punto Claro»**, en el mismo sitio.
+  - El enlace lleva a una **vista propia**, con **cuatro pestañas** («Apunta»,
+    «Encuentra», «Analiza» y «Automatiza»). Cada una tiene un título, un texto
+    breve y un **clip de 8 a 12 segundos** en bucle dentro de la imagen de un
+    teléfono. Las pestañas avanzan solas hasta que la persona elige una o pausa.
+  - Desde la vista se puede **crear cuenta** o **volver al inicio**.
+  - Los clips se graban de nuevo, más largos para este formato, **sin música**,
+    **sin rótulos** y con el punto de pulsación.
+  - Sustituye a DP-175 y DP-178, y revisa DP-176. La ventana, el vídeo de
+    30 segundos y la música se descartan; no llegaron a publicarse.
 
 ---
 

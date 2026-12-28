@@ -39,13 +39,23 @@ orden. El detalle de cada una está en `sesiones.md`.
 | 11 | T417–T418 | 53 | — | No · **tú, con tus teléfonos** |
 | 12 | T419–T425 | 53 | — | Sí, con auditoría (T420) · T422 y T425 los haces tú. Cierra la V8 |
 | 13 | Registro de menores de las fases 52 y 53 | — | — | Terminada |
-| 14 | T426–T428 | 54 | — | No · **T426 la haces tú: `ffmpeg` y la música** |
-| 15 | T429–T431 | 54 | — | No · **T429 la haces tú: entras con la cuenta de demostración**; das el visto bueno al vídeo (T431) |
-| 16 | T432–T433 | 54 | — | Sí, con auditoría |
-| 17 | Registro de menores de la fase 54 | — | — | Antes de publicar |
-| 18 | T434–T436 | 55 | — | Sí · **la haces tú: servidor, correo real y teléfonos**. Cierra la 8.1 |
+| 14 | T426–T428 | 54 | — | Terminada · la ventana y el botón se descartan (DP-179) |
+| 15 | T429–T430 | 54 | — | Terminada · el guion se sustituye (DP-179) |
+| 16 | T431–T434 | 54 | — | No · retira la ventana y construye el enlace, las pestañas y la vista |
+| 17 | T435–T436 | 54 | — | No · **das el visto bueno a los cuatro clips**; si la sesión de grabación ha caducado, la guardas otra vez |
+| 18 | T437–T438 | 54 | — | Sí, con auditoría |
+| 19 | Registro de menores de la fase 54 | — | — | Antes de publicar |
+| 20 | T439–T441 | 55 | — | Sí · **la haces tú: servidor, correo real y teléfonos**. Cierra la 8.1 |
 
-## Antes de empezar la 8.1 (sesiones 14 a 18)
+## La revisión de la 8.1 (DP-179, 2026-12-28)
+
+Tras la sesión 15, el vídeo de 30 segundos con música en una ventana se
+descartó por anticuado. La portada lleva ahora el enlace «Descubre Punto
+Claro» a una vista con cuatro pestañas y clips cortos sin sonido. **La música
+ya no se usa:** puedes borrar `scripts/demo-video/musica.local.mp3`. La sesión
+16 retira lo que quedó de la primera versión.
+
+## Antes de empezar la 8.1 (sesiones 14 a 20)
 
 - **La especificación 8.1.0 está aprobada y en `develop`** (`1d3bc2e`,
   2026-12-28). Las correcciones de la sesión 13 no se publicaron como `v1.2.1`:
@@ -59,12 +69,15 @@ orden. El detalle de cada una está en `sesiones.md`.
 - **Para la sesión 15:** la contraseña de la cuenta de demostración de la
   asalariada (en euros), que **escribes tú** en el navegador de `playwright-cli` y no le das
   al constructor. Y un rato para ver el vídeo y darle el visto bueno.
-- **Para la sesión 18:** acceso al servidor, tu correo en Gmail y en Outlook, y
+- **Para la sesión 17:** un rato para ver los cuatro clips y darles el visto
+  bueno y, si la sesión de grabación ha caducado, la contraseña de la
+  asalariada para guardarla otra vez.
+- **Para la sesión 20:** acceso al servidor, tu correo en Gmail y en Outlook, y
   tus dos teléfonos.
 
 ## Las tareas [R]
 
-T409, T412 a T418, T422, T425, T426, T429 y T434 a T436 las ejecutas tú. El constructor te da las
+T409, T412 a T418, T422, T425, T426, T429 y T439 a T441 las ejecutas tú. El constructor te da las
 órdenes del `README.md`, comprueba desde fuera lo que puede (DNS, certificado,
 redirecciones, cabeceras y, **con tu permiso**, puertos) y anota la constancia.
 
@@ -83,8 +96,7 @@ redirecciones, cabeceras y, **con tu permiso**, puertos) y anota la constancia.
   revisa sus constancias. Las compruebas tú.
 - **Las etiquetas** (`v1.2.0-rc.1`, `v1.2.0`, `v1.3.0-rc.1` y `v1.3.0`) y los
   pushes los haces tú.
-- **La música la descargas tú** (T426): el constructor no descarga ficheros. El
-  fichero no se sube al repositorio.
+- **Los clips no entran en `develop` sin tu visto bueno** (T436).
 
 ## Si se agota el uso
 
@@ -135,8 +147,8 @@ Se anota aquí, fase a fase, lo que cueste cada revisión.
 - **Docker:** el ensayo de la sesión 9 construye las imágenes de producción en
   tu equipo; necesita Docker Desktop en marcha.
 - **ffmpeg** (8.1): herramienta de tu equipo, no del proyecto. La instalas en
-  la sesión 14; el constructor la usa en la 15 y el revisor, con `ffprobe`,
-  para comprobar la duración y el peso del vídeo.
+  la sesión 14; el constructor la usa en la 17 y el revisor, con `ffprobe`,
+  para comprobar la duración y el peso de los clips.
 
 ## Antes de cada revisión
 
@@ -183,14 +195,17 @@ Además de lo común del README (10.3):
   V9. **Desde aquí puedes abrir la aplicación a personas usuarias.**
 - **Sesión 13:** ninguna fila pendiente en el registro de menores. (Sus
   correcciones salen con la `v1.3.0`.)
-- **Sesión 14:** en desarrollo, «Ver la demo» abre la ventana sobre la portada,
-  y Atrás la cierra; `git status` no muestra la música.
-- **Sesión 15:** el vídeo, visto entero por ti: sin datos que no sean de
-  demostración, con la música a buen volumen y los rótulos legibles.
-- **Sesión 16:** fase 54 aprobada.
-- **Sesión 17:** ninguna fila pendiente en el registro de menores.
-- **Sesión 18:** el botón del correo, claro en Gmail y en Outlook; la demo en tus
-  dos teléfonos; producción sirve `v1.3.0`.
+- **Sesiones 14 y 15:** terminadas; su ventana, su botón y su vídeo se
+  descartan (DP-179).
+- **Sesión 16:** en desarrollo, «Descubre Punto Claro» lleva a `/descubre`, con
+  las cuatro pestañas y los dos enlaces; `/demo` ya no existe y en
+  `apps/web/public/` no hay carpeta `demo/`.
+- **Sesión 17:** los cuatro clips, vistos por ti en la vista: solo datos de
+  demostración, sin sonido ni rótulos, y sin saltos al repetirse.
+- **Sesión 18:** fase 54 aprobada.
+- **Sesión 19:** ninguna fila pendiente en el registro de menores.
+- **Sesión 20:** el botón del correo, claro en Gmail y en Outlook; la vista en
+  tus dos teléfonos; producción sirve `v1.3.0`.
 
 ## Lo que no delegues, propio de la V8
 
@@ -205,5 +220,4 @@ Además de lo común del README (10.3):
   que no, en desarrollo y en producción.
 - **El correo real**, autenticado y con el enlace funcionando.
 - **CE-001 con la persona que no conoce la aplicación**, sin ayudarla.
-- **La licencia de la música** (8.1), comprobada en su página al descargarla.
-- **El visto bueno del vídeo** antes de que entre en `develop`.
+- **El visto bueno de los cuatro clips** (8.1) antes de que entren en `develop`.

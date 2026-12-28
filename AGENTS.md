@@ -26,13 +26,16 @@ entorno y el `README.md`. Cambia el contrato y el esquema.**
 migraciones fueron las primeras que se aplicaron sobre una base con datos
 reales: solo añadían, y antes hubo copia (Principio X).
 
-**Ahora se construye la ampliación 8.1** (`spec.md` 8.1.0, DP-174 a DP-178,
-fases 54 y 55): un **vídeo de demostración** de unos 30 segundos que se abre con
-el botón «Ver la demo» de la portada, en una ventana. Se graba con
-`playwright-cli` y se monta con `ffmpeg`, a partir de un guion versionado en
-`scripts/demo-video/`, con una cuenta de demostración y música elegida por la
-responsable. **Solo toca la web, `scripts/demo-video/` y la documentación: ni
-la API, ni el contrato, ni el esquema.** Se publica como `v1.3.0-rc.1` y,
+**Ahora se construye la ampliación 8.1** (`spec.md` 8.1.0, DP-174 a DP-179,
+fases 54 y 55): el enlace **«Descubre Punto Claro»** de la portada lleva a una
+vista pública (`/descubre`) con **cuatro pestañas**, cada una con un **clip de
+8 a 12 segundos, sin sonido**, en bucle dentro de la imagen de un teléfono. Los
+clips se graban con `playwright-cli` y se montan con `ffmpeg`, a partir de un
+guion versionado en `scripts/demo-video/`, con la cuenta de demostración de la
+asalariada. **La primera versión (un vídeo de 30 segundos con música en una
+ventana) se descartó (DP-179):** T431 retira lo que quedó en el código. **Solo
+toca la web, `scripts/demo-video/` y la documentación: ni la API, ni el
+contrato, ni el esquema.** Se publica como `v1.3.0-rc.1` y,
 comprobada, `v1.3.0`, junto con las correcciones de los menores M-14 a M-21.
 
 **Parte de la V8 la ejecuta la responsable, no tú** (DP-139, S-09, S-11): crea
@@ -95,7 +98,7 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | HTTPS y entrada | **Caddy**, imagen oficial de Docker, con certificado de Let's Encrypt | `2.11.x-alpine`, exacta (T347) |
 | Instalación como aplicación | Manifiesto web, **sin service worker** | — |
 | Correo transaccional | **Brevo**, por su **API REST con el `fetch` de Node**, sin SDK; en desarrollo y pruebas, transporte **simulado** | — (D-73, D-74) |
-| Vídeo de demostración | **MP4 propio** en `apps/web/public/demo/`, en un `<video>` nativo; grabado con **`playwright-cli`** y montado con **`ffmpeg`**, herramientas del equipo y no dependencias | — (D-84, D-85) |
+| Clips de «Descubre Punto Claro» | **Cuatro MP4 propios, sin sonido,** en `apps/web/public/videos/`, en un `<video>` nativo; grabados con **`playwright-cli`** y montado con **`ffmpeg`**, herramientas del equipo y no dependencias | — (D-84, D-85) |
 
 ### Lo que NO se usa, aunque sea lo habitual
 
@@ -130,10 +133,11 @@ que es habitual por defecto, y están razonadas en `research.md`.
 | Las plantillas guardadas en Brevo (`templateId`) | Funciones de la API con los textos de `DESIGN.md` §11.6 (D-81) |
 | Mailpit u otro servidor de correo de pruebas | El transporte `simulado` (D-74) |
 | Una cola de envíos o reintentos automáticos | Envío diferido sin reintentos; la persona pide otro enlace (D-73, D-78) |
-| YouTube, Vimeo u otro servicio externo para el vídeo | El MP4 lo sirve la propia web: sin código, cookies ni datos de terceros (D-84) |
+| YouTube, Vimeo u otro servicio externo para los clips | El MP4 lo sirve la propia web: sin código, cookies ni datos de terceros (D-84) |
 | Una biblioteca de reproductor (video.js, Plyr), de carrusel o de montaje (Remotion) | El `<video>` nativo, y el montaje con `ffmpeg` desde `scripts/demo-video/montar.mjs` (D-84, D-85) |
-| Un carrusel en la portada o un vídeo que se reproduce solo en ella | El botón «Ver la demo» abre la ventana; solo ahí se descarga y se reproduce (DP-175, RF-264) |
-| Editar el MP4 a mano o con un programa con interfaz | Se cambia el guion o `DESIGN.md` §8.32 y se vuelve a grabar y montar (D-85) |
+| Clips o animaciones en la propia portada, o una carpeta de `public/` con el nombre de una ruta (`public/demo/`) | La portada solo lleva el enlace; los clips viven en `/descubre` y sus ficheros en `public/videos/`: una carpeta llamada como una ruta la rompe en nginx (DP-179, D-84) |
+| Sonido, música o rótulos en los clips | Sin sonido y sin rótulos: los textos van en la página (DP-179) |
+| Editar un clip a mano o con un programa con interfaz | Se cambia el guion o `DESIGN.md` §8.32 y se vuelve a grabar y montar (D-85) |
 
 ---
 
@@ -172,14 +176,14 @@ hace.
 | `tasks.md` | V8 | Al empezar. Dice qué hacer, en qué orden y cuándo está hecho. Las tareas **[R]** las ejecuta la responsable |
 | `spec.md` | V8, sobre la V7, la V6, la V5, la V4, la V3 y la V2 | Antes de implementar cualquier comportamiento. El qué y el porqué. Primero la V8; para lo que no cambia, la versión más reciente que lo tocó |
 | `plan.md` | V8, sobre la V7, la V6, la V5, la V4, la V3 y la V2 | Para saber dónde va cada cosa, las variables nuevas, la publicación y quién hace qué |
-| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55), V7 (D-56 a D-72) y V8 (D-73 a D-85; D-84 y D-85, de la 8.1) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
-| `decisiones-previas.md` | V8 (DP-153 a DP-178; DP-174 a DP-178, de la 8.1), V7 (DP-132 a DP-152), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
+| `research.md` | V2 (D-01 a D-28), V3 (D-29 a D-36), V4 (D-37 a D-43), V5 (D-44 a D-48), V6 (D-49 a D-55), V7 (D-56 a D-72) y V8 (D-73 a D-85; D-84 y D-85, de la 8.1, revisadas por DP-179) | Cuando te preguntes "¿por qué está hecho así?". Antes de proponer cambiarlo |
+| `decisiones-previas.md` | V8 (DP-153 a DP-179; DP-174 a DP-179, de la 8.1), V7 (DP-132 a DP-152), V6 (DP-117 a DP-131), V5 (DP-95 a DP-116), V4 (DP-72 a DP-94), V3 (DP-52 a DP-71) y V2 (DP-01 a DP-51) | Cuando un requisito remita a una decisión `DP-NN` y necesites su detalle |
 | `data-model.md` | **V8, completo** | Para cualquier cosa que toque la base de datos. Lo nuevo de la V8 (§5.1, §5.6, §11.4) va marcado. Los de la V5 y la V2 son histórico |
 | `contracts/openapi.yaml` | **V8, completo** | Para cualquier endpoint. Es el contrato, no una sugerencia. Los de la V6, la V5 y la V2 son histórico |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | Fuente del catálogo del sistema. Solo para la migración que lo carga |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Para cualquier cosa relacionada con la sesión. Sin cambios desde la V1 |
 | `CONVENTIONS.md` | Raíz | Nombres, estructura y estilo de código |
-| `DESIGN.md` | Raíz | **Versión 3.7.0, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; campos y foco en §8.12, el pie en §8.28, los pasos de instalación en §8.29, el aviso de acceso en §8.31 y **el vídeo de demostración, con su guion, en §8.32**), pantallas (§9; portada en §9.5, inicio de sesión en §9.6, verificación y recuperación en §9.8, correos en §9.9), accesibilidad (§10; foco en §10.2), **textos exactos de la interfaz y de los correos (§11; los de la V8 en §11.6 y los de la 8.1 en §11.7)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
+| `DESIGN.md` | Raíz | **Versión 3.7.0, vinculante para el frontend y completo.** Tokens (incluidos los colores de grupo de §3.3), marca y manifiesto (§2.2), componentes (§8; campos y foco en §8.12, el pie en §8.28, los pasos de instalación en §8.29, el aviso de acceso en §8.31 y **las pestañas de demostración y el contenido de los clips en §8.32**), pantallas (§9; portada en §9.5, «Descubre Punto Claro» en §9.10, inicio de sesión en §9.6, verificación y recuperación en §9.8, correos en §9.9), accesibilidad (§10; foco en §10.2), **textos exactos de la interfaz y de los correos (§11; los de la V8 en §11.6 y los de la 8.1 en §11.7)**, iconos (§12) y comportamiento responsive (§13). Su §15 es la guía para agentes |
 | `README.md` | Raíz | **Su apartado 8 es el procedimiento de publicación** que sigue la responsable. La V8 le añade Brevo, el paso previo a migrar y la carga de demostración (T411) |
 | `pendientes-futuras-versiones.md` | V8 | Solo como constancia de lo aplazado. No se implementa nada de ahí que no esté en `tasks.md` |
 | `maquetas/` | V8 (`verificacion-y-recuperacion.html`), V7 (`instalar-y-pie.html`) y V4 | **Referencia, no vinculante.** Si contradicen a `DESIGN.md`, manda `DESIGN.md`. No se copia su código. No hay maquetas de la V5 ni de la V6 |
@@ -281,8 +285,7 @@ Estas cosas **nunca** se hacen. No son preferencias de estilo.
 | Que el proceso programado se ejecute en las pruebas e2e | `PROCESO_PROGRAMADO_ACTIVO=false` en las pruebas; los métodos se prueban llamándolos con un «hoy» fijado (D-48) |
 | Que las pruebas e2e usen otro transporte de correo que el simulado | `CORREO_TRANSPORTE=simulado`; las pruebas leen los correos del transporte (D-74) |
 | Hacer `git push` o crear y subir etiquetas | Los hace la responsable, también las de publicación (`v1.3.0-rc.1`…) |
-| Descargar la música del vídeo, o subir su fichero al repositorio | La elige y la descarga la responsable; el fichero, ignorado por git, y su origen y licencia en `scripts/demo-video/MUSICA.md` (D-85, DP-178) |
-| Grabar el vídeo con otra cuenta que una de demostración, o dejar en él otra pestaña, la barra de direcciones o un dato que no sea de demostración | Solo la cuenta de demostración de la asalariada (en euros), en local, con la sesión que guarda la responsable (RF-266, D-85) |
+| Grabar los clips con otra cuenta que una de demostración, o dejar en él otra pestaña, la barra de direcciones o un dato que no sea de demostración | Solo la cuenta de demostración de la asalariada (en euros), en local, con la sesión que guarda la responsable (RF-266, D-85) |
 | Que la comprobación de salud de Docker consulte la base (`/api/health/ready`) | `/api/health`, para que Neon pueda suspenderse (D-67). `/ready` solo al publicar |
 | Simular el cuelgue de la API con `kill` desde dentro del contenedor | `docker kill --signal=STOP` desde fuera: el núcleo no entrega la señal al proceso 1 desde dentro (D-58) |
 | Cambiar `TRUST_PROXY` en la composición completa local | Sigue en `1`; en producción, `2` (D-65) |
@@ -416,8 +419,8 @@ Antes de escribir código, lee en este orden:
    - en el correo, los enlaces y los límites, las decisiones D-73 a D-81 de la
      V8;
    - en la demostración, D-82 y `plan.md` §2.4 de la V8;
-   - en el vídeo de demostración (8.1), D-84 y D-85, `plan.md` §9 de la V8 y
-     `DESIGN.md` §8.32;
+   - en «Descubre Punto Claro» (8.1), D-84 y D-85, `plan.md` §9 de la V8 y
+     `DESIGN.md` §8.32 y §9.10;
    - en la publicación, `plan.md` §3 de la V8 y, para lo que no cambia, el de
      la V7 y sus decisiones D-56 a D-67;
    - en la web, **`DESIGN.md`**: el apartado de la pantalla (§9) y los
@@ -429,15 +432,15 @@ que vayas a lo que necesitas.
 
 ### Una tarea cada vez
 
-`tasks.md` de la V8 tiene 55 tareas, de **T382 a T436** (las 11 últimas, de la
-8.1), con sus dependencias.
+`tasks.md` de la V8 tiene 60 tareas, de **T382 a T441** (las 16 últimas, de la
+8.1; T427, T428 y T430, sustituidas), con sus dependencias.
 La numeración continúa la de la V1 (T001–T109), la V2 (T110–T191), la V3
 (T192–T225), la V4 (T226–T269), la V5 (T270–T311), la V6 (T312–T337) y la V7
 (T338–T381), y las fases también: la V8 va de la 48 a la 55. Trabaja en la que
 se te indique, no en la siguiente que te parezca lógica.
 
 **Las tareas [R] las ejecuta la responsable** (T409, T412 a T418, T422, T425,
-T426, T429 y T434 a T436).
+T426, T429 y T439 a T441).
 En ellas tu trabajo es preparar las órdenes exactas a partir del `README.md`,
 comprobar desde fuera lo que se pueda (certificado, redirecciones, cabeceras,
 DNS y, con su visto bueno, puertos) y anotar la constancia que ella te dé, sin
@@ -720,7 +723,7 @@ filtros y su desplazamiento (RF-193).
 
 Otro agente revisa este código en los ocho cierres de fase de la V8 (48 a 55)
 y en tres tareas de control: **T397, T408 y T411**. Las tareas **[R]** (T409,
-T412 a T418, T422, T425, T426, T429 y T434 a T436) las revisa la responsable con
+T412 a T418, T422, T425, T426, T429 y T439 a T441) las revisa la responsable con
 la constancia anotada:
 el revisor no accede al servidor, a Brevo, a DonDominio ni a Neon. Al cerrar la
 fase 50, en T420 y al cerrar la fase 54 pasa además la auditoría de web-design-guidelines sobre la

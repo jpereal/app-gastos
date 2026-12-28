@@ -368,14 +368,12 @@ control.
 
 | Cuándo | Orden |
 |---|---|
-| Al cerrar T433 | `node flujo-desarrollo/revisar.mjs fase 54` |
-| En la sesión 17 | `node flujo-desarrollo/revisar.mjs verificacion menores` |
-| Al cerrar T436 | `node flujo-desarrollo/revisar.mjs fase 55` |
+| Al cerrar T438 | `node flujo-desarrollo/revisar.mjs fase 54` |
+| En la sesión 19 | `node flujo-desarrollo/revisar.mjs verificacion menores` |
+| Al cerrar T441 | `node flujo-desarrollo/revisar.mjs fase 55` |
 
-**El revisor reporta que no ha podido oír la música o ver el vídeo en un
-teléfono.** No es un hallazgo: se comprueba en T435. Solo lo es si la constancia
-de T432 no lo dice.
+**El revisor reporta que no ha podido ver los clips en un teléfono.** No es un
+hallazgo: se comprueba en T440. Solo lo es si la constancia de T437 no lo dice.
 
-**Además de lo de arriba, compruébalo tú:** que la licencia de la música permite
-usarla sin pagar ni atribuir, y que el vídeo, visto entero, solo enseña datos de
-demostración.
+**Además de lo de arriba, compruébalo tú:** que los cuatro clips, vistos en la
+vista, solo enseñan datos de demostración y no tienen sonido.

@@ -4,7 +4,7 @@
 **Versión:** 8.1.0
 **Fecha:** 2026-12-28
 **Estado:** T382 a T425, aprobadas por la responsable del proyecto el 2026-12-21
-y terminadas; T426 a T436 (8.1), aprobadas el 2026-12-28
+y terminadas; T426 a T441 (8.1), aprobadas el 2026-12-28 y revisadas y aprobadas el mismo día (DP-179)
 **Documentos de referencia:** `spec.md` v8.1.0, `research.md` v8.1.0,
 `plan.md` v8.1.0, `data-model.md` v8.0.0, `contracts/openapi.yaml` v8.0.0 y
 `decisiones-previas.md` de esta carpeta; `DESIGN.md` 3.7.0 (3.6.0 hasta T425);
@@ -48,10 +48,10 @@ la 48.
 | 51 · Demostración | Las cuatro cuentas de demostración, cargadas en local | T407–T409 |
 | 52 · Procedimiento y publicación | Brevo configurado, la base de producción migrada con copia y la `v1.2.0-rc.1` publicada, con envíos reales y demostración | T410–T416 |
 | 53 · Validación y cierre | V8 validada en producción, cerrada y publicada como `v1.2.0` | T417–T425 |
-| 54 · Vídeo de demostración (8.1) | El botón «Ver la demo», su ventana y el vídeo grabado y montado, en `develop` | T426–T433 |
-| 55 · Publicación de `v1.3.0` (8.1) | La demo y los menores M-14 a M-21 publicados y comprobados en los teléfonos | T434–T436 |
+| 54 · «Descubre Punto Claro» (8.1) | El enlace de la portada, la vista con sus pestañas y los cuatro clips grabados y montados, en `develop` | T426–T438 |
+| 55 · Publicación de `v1.3.0` (8.1) | La vista y los menores M-14 a M-21 publicados y comprobados en los teléfonos | T439–T441 |
 
-**55 tareas**, 44 de la 8.0 y 11 de la 8.1. Ninguna está bloqueada por documentación: el diseño, los textos,
+**60 tareas**, 44 de la 8.0 y 16 de la 8.1 (T427, T428 y T430, sustituidas). Ninguna está bloqueada por documentación: el diseño, los textos,
 el contrato, el esquema y las decisiones técnicas están cerrados.
 
 **Entorno.** Se desarrolla y se prueba contra el PostgreSQL local de
@@ -324,7 +324,7 @@ ni el de nadie: dicen «un correo real de la responsable».
 
 ---
 
-## Fase 54 · Vídeo de demostración (8.1)
+## Fase 54 · «Descubre Punto Claro» (8.1)
 
 Especificación 8.1.0. Solo se tocan la web, `scripts/demo-video/` y la
 documentación: **ni el paquete compartido, ni la API, ni el contrato, ni el
@@ -333,17 +333,27 @@ dependencias nuevas: `playwright-cli` y `ffmpeg` son herramientas del equipo
 (D-85). **La grabación usa la base local y una cuenta de demostración**; el
 agente no ve su contraseña (D-82). Las tareas de la 8.0 se dan por terminadas.
 
+> **Revisión del 2026-12-28 (DP-179).** T426 a T430 se hicieron para la primera
+> versión de la 8.1 (un vídeo de 30 segundos con música en una ventana), que se
+> descarta antes de publicarse. Siguen valiendo la instalación de `ffmpeg`
+> (T426) y la sesión de grabación (T429). La ventana (T427), el botón (T428) y
+> el guion de 30 segundos (T430) los sustituyen T431 a T435. T431 a T441 se
+> escriben de nuevo: las de la primera versión con esos números no llegaron a
+> ningún commit.
+
 - [ ] **T426** [R] · Herramientas y música
   Equipo de la responsable, `scripts/demo-video/MUSICA.md`, `.gitignore` · Req: RF-266 (D-85, DP-178) · Dep: —
   ✓ La responsable instala `ffmpeg` y la constancia anota la primera línea de `ffmpeg -version`; elige y descarga una pista instrumental sin voz con licencia CC0 o que permita usarla en un vídeo sin pagar ni atribuir (no CC BY ni NC), y la guarda como `scripts/demo-video/musica.local.mp3`; el agente escribe `MUSICA.md` con título, autoría, dirección, licencia y fecha de descarga, y añade a `.gitignore` `scripts/demo-video/musica.local.*` y `scripts/demo-video/salida/`; `git check-ignore` confirma que la pista no se sube. El agente no descarga nada
 
+  *Revisión DP-179:* la música ya no se usa; T431 retira `MUSICA.md` y su regla de `.gitignore`.
+
   Constancia (2026-12-28): `ffmpeg` instalado (`ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers`). La responsable elige y descarga *Heart in Lights* de OceanKing (`https://pixabay.com/es/music/electro-heart-in-lights-219739/`, instrumental sin voz, Pixabay Content License sin atribución obligatoria ni restricción NC) en `scripts/demo-video/musica.local.mp3`. Documentado en `scripts/demo-video/MUSICA.md` e ignorado en `.gitignore`.
 
-- [ ] **T427** · Ventana del vídeo y su dirección
+- [ ] **T427** · Ventana del vídeo y su dirección · *sustituida (DP-179); la retira T431*
   `apps/web/src/app/features/landing/video-demo/` (nuevo), `apps/web/src/app/app.routes.ts`, `apps/web/src/app/shared/ventana/` si hace falta · Req: RF-242, RF-263, RF-264, RF-265 (D-84; `DESIGN.md` §8.32, §11.7, §13.2) · Dep: —
   ✓ `/demo`, hija de la portada y cargada bajo demanda, abre la ventana sobre la portada sin sesión y lleva a `/movimientos` con sesión, también con la credencial caducada y renovable; la ventana sigue §8.32 en las dos vistas (sin pie; en móvil, a 24 px del borde superior; en escritorio, ajustada al vídeo con un mínimo de 360 px); si `VentanaComponent` no admite esa forma, se le añade como variante sin cambiar las demás ventanas; `<video>` con `controls`, `playsinline`, `poster`, `preload="auto"` y la fuente de una sola constante; `play()` al abrirse salvo con movimiento reducido, y un rechazo no muestra nada; al cerrar con el botón, Escape o Atrás se pausa y se quita la fuente; el error y la descripción con los textos exactos de §11.7; con pruebas de cada punto, sin fichero de vídeo real
 
-- [ ] **T428** · Botón «Ver la demo» en la portada
+- [ ] **T428** · Botón «Ver la demo» en la portada · *sustituida por T432 (DP-179)*
   `apps/web/src/app/features/landing/landing.component.ts` · Req: RF-263, RF-264 (`DESIGN.md` §9.5, §12.2) · Dep: T427
   ✓ El botón secundario de 44 px con el icono `play` es la última pieza de la tarjeta `melocoton`, a 14 px de la tarjeta de movimientos y a todo su ancho, en las dos vistas y en todos los dispositivos, y abre `/demo`; la portada no tiene ningún `<video>` ni pide el vídeo o su imagen; la ilustración, los botones, «Instalar la aplicación» y el pie no cambian; con pruebas
 
@@ -351,21 +361,41 @@ agente no ve su contraseña (D-82). Las tareas de la 8.0 se dan por terminadas.
   `scripts/demo-video/README.md` · Req: RF-266 (D-82, D-85) · Dep: T426
   ✓ El agente escribe en `README.md` las órdenes exactas para arrancar la base, la API y la web en local, cargar de nuevo la demostración y abrir el navegador de `playwright-cli` en `http://localhost:4200/login` en la vista de 390 × 844; la responsable las sigue, entra con la cuenta de la asalariada (en euros) y guarda la sesión en `.playwright-cli/estado-demo.json`, que `git check-ignore` confirma ignorado; el agente no abre `demostracion.local.json` y comprueba con una consulta a la base local que la cuenta tiene movimientos en el mes en curso
 
-- [ ] **T430** · Guion de grabación
+- [ ] **T430** · Guion de grabación · *sustituida por T435 (DP-179)*
   `scripts/demo-video/guion.js`, `scripts/demo-video/README.md` · Req: RF-263, RF-265, RF-266 (D-85; `DESIGN.md` §8.32, §11.7) · Dep: T428, T429
   ✓ El guion carga `estado-demo.json`, crea antes de grabar los dos recurrentes de §8.32 con la API de la aplicación sin repetirlos si ya existen, y graba en `scripts/demo-video/salida/` las seis escenas de §8.32 en su orden, con sus datos, el ritmo, el punto de pulsación sin cursor, los rótulos y la tarjeta de cierre con los valores y los textos exactos de §8.32 y §11.7 (los valores de los tokens, citados); la palabra de la búsqueda queda fijada en el guion; en la grabación no aparece ningún dato que no sea de la cuenta de demostración; el tamaño real de la grabación queda anotado; dos ejecuciones seguidas dan el mismo recorrido; el `README.md` dice cómo ejecutarlo
 
-- [ ] **T431** · Montaje y vídeo final
-  `scripts/demo-video/montar.mjs`, `apps/web/public/demo/` (nuevo), `apps/web/src/app/features/landing/video-demo/` · Req: RF-264, RF-265, RF-266, CE-030 (D-84, D-85) · Dep: T430
-  ✓ `montar.mjs` lanza `ffmpeg` con `spawn` y una lista de argumentos, sin shell ni dependencias; recorta el principio y el final que no son del guion; mezcla la música con fundidos de 1 s y 2 s, normalizada a −16 LUFS; saca `punto-claro-demo-1.mp4` (H.264 High, `yuv420p`, AAC estéreo a 128 kbps, `+faststart`) y `punto-claro-demo-1.jpg` (primer fotograma), sin ampliar la imagen; escribe la duración y el peso y falla si no están entre 28 y 32 s y en 5 MB como mucho; la constante del componente apunta a los dos ficheros; la constancia anota duración, peso, resolución y la salida de `ffprobe`; el `README.md` dice cómo montarlo. **Antes del commit, la responsable ve el vídeo** ([R]) y da el visto bueno, o pide cambios concretos, que se hacen en el guion o en `DESIGN.md` §8.32, y se vuelve a grabar y montar
+- [ ] **T431** · Retirada de la ventana del vídeo
+  `apps/web/src/app/features/landing/video-demo/`, `apps/web/src/app/app.routes.ts`, `apps/web/src/app/shared/ventana/`, `apps/web/src/styles.css`, `scripts/demo-video/MUSICA.md`, `.gitignore` · Req: — (DP-179; `plan.md` §9.1) · Dep: —
+  ✓ No quedan `video-demo/`, la ruta `demo` ni sus pruebas; `VentanaComponent` vuelve a como estaba antes de T427 (sin `ancho="contenido"`, `altoMovil`, `sinPie` ni el caso de la pantalla completa), y salen de `styles.css` las clases que solo usaban ellos; las demás ventanas y sus pruebas no cambian; salen `MUSICA.md` y la regla `musica.local.*` de `.gitignore`; la carpeta `apps/web/public/demo/` y los ficheros sin commit de la primera versión no entran en ningún commit (`montar.mjs` puede quedarse sin commit como base de T436); la constancia da el número de pruebas antes y después y dice cuáles se van
 
-- [ ] **T432** · Escenarios de HU-12, CE-005 y auditoría
-  `apps/web/` · Req: HU-12, CE-005, CE-008, Principio VI (DP-92) · Dep: T431
-  ✓ Los cinco escenarios de HU-12 y cada requisito de RF-263 a RF-265 tienen al menos una prueba automatizada que pasa, salvo lo que solo se puede ver en un teléfono, que se dice y se deja para T435; correspondencia anotada debajo de esta tarea; en Chrome real, con la web en local, la portada con el botón y la ventana con el vídeo reproduciéndose, medidas a 360, 1024 y 1280 px, sin desbordamiento y con controles de al menos 44 × 44 px; en la pestaña de red, la portada no pide el vídeo y la ventana sí; recorrido con teclado (foco en el título, Escape, foco de vuelta en el botón) y con movimiento reducido (no empieza solo); auditoría con web-design-guidelines sobre lo cambiado; `node scripts/comprobar-tokens.mjs` sin usos heredados; constancia anotada
+- [ ] **T432** · Enlace «Descubre Punto Claro» en la portada
+  `apps/web/src/app/features/landing/landing.component.ts` · Req: RF-263 (`DESIGN.md` §9.5, §11.7, §12.2) · Dep: T431
+  ✓ En lugar del botón «Ver la demo», un enlace real (`<a routerLink>`) a `/descubre` con el texto de §11.7 y el icono `caret-right`, como última pieza de la tarjeta `melocoton`, centrado y con 44 px de zona pulsable, en las dos vistas; la portada no tiene ningún `<video>`; la ilustración, los botones, «Instalar la aplicación» y el pie no cambian; con pruebas
 
-- [ ] **T433** · Documentos de la 8.1
-  `specs/008-gastos-V8/plan.md` §6, `specs/009-gastos-V9/pendientes-futuras-versiones.md`, `README.md` · Req: Principios I a X, IX (DP-174) · Dep: T432
-  ✓ `plan.md` §6 recoge las evidencias de la 8.1 sin borrar las de la 8.0; el inventario anota, con fecha y tarea, la versión de escritorio del vídeo y que el vídeo se graba de nuevo cuando cambien sus pantallas (S-12); el `README.md` dice qué ofrece la portada, nombra `scripts/demo-video/` en la estructura y, en §8.5, paso 9, repite el envío real también cuando cambian las plantillas de los correos; las suites, `pnpm lint` y los dos `typecheck` pasan
+- [ ] **T433** · Pestañas de demostración
+  `apps/web/src/app/shared/pestanas-demostracion/` (nuevo) · Req: RF-264, RF-265 (D-84; `DESIGN.md` §8.32, §11.7) · Dep: —
+  ✓ El componente de §8.32 en las dos vistas: `tablist` con sus cuatro `tab` y el `tabpanel`, flechas, Inicio y Fin; columna de tarjetas en escritorio y chips en móvil, con el texto de la elegida; teléfono de 260 y 290 px con su círculo detrás; solo el clip elegido tiene fuente; `muted`, `playsinline`, `poster`, sin `controls`; avance con `ended` y barra de progreso; elegir o enfocar una pestaña detiene el avance y pone `loop`; control de pausa de 44 px con sus `aria-label`; con movimiento reducido no empieza ni avanza solo; un `play()` rechazado deja el control en «reproducir»; el error con su texto; con pruebas de cada punto, sin fichero de vídeo real
+
+- [ ] **T434** · Vista «Descubre Punto Claro»
+  `apps/web/src/app/features/descubre/` (nuevo), `apps/web/src/app/app.routes.ts` · Req: RF-237, RF-242, RF-263 (`DESIGN.md` §9.10, §11.7, §13.2) · Dep: T432, T433
+  ✓ `/descubre`, cargada bajo demanda y con `sinSesionGuard`, muestra la vista sin sesión y lleva a `/movimientos` con sesión, también con la credencial caducada y renovable; cabecera, encabezado, pestañas con los textos exactos de §11.7, «Crear cuenta» y «Volver al inicio» como enlaces reales a `/registro` y a `/`, y el pie; las rutas de los ocho ficheros de `public/videos/` en una sola constante; `app.routes.spec.ts` demuestra que las demás rutas siguen llegando donde llegaban; con pruebas
+
+- [ ] **T435** · Guion de los cuatro clips
+  `scripts/demo-video/guion.js`, `scripts/demo-video/README.md` · Req: RF-263, RF-266 (D-85; `DESIGN.md` §8.32) · Dep: T429, T434
+  ✓ El guion carga `estado-demo.json` (si la sesión ha caducado, la persona la guarda de nuevo, [R]); crea antes de grabar los dos recurrentes de §8.32 sin repetirlos; graba en `scripts/demo-video/salida/` los cuatro tramos de §8.32, uno por fichero, con sus acciones, sus datos, el ritmo y el punto de pulsación, **sin rótulos ni tarjeta de cierre**; la palabra de la búsqueda queda fijada en el guion; en las grabaciones no aparece ningún dato que no sea de la cuenta de demostración, ni otra pestaña ni la barra de direcciones; dos ejecuciones seguidas dan el mismo recorrido; el `README.md` dice cómo ejecutarlo
+
+- [ ] **T436** · Montaje de los cuatro clips
+  `scripts/demo-video/montar.mjs`, `apps/web/public/videos/` (nuevo) · Req: RF-264, RF-265, RF-266, CE-030 (D-84, D-85) · Dep: T435
+  ✓ `montar.mjs` lanza `ffmpeg` con `spawn` y una lista de argumentos, sin shell ni dependencias; recorta cada tramo; saca `descubre-apunta-1`, `descubre-encuentra-1`, `descubre-analiza-1` y `descubre-automatiza-1` en MP4 (H.264 High, `yuv420p`, **sin pista de sonido**, `+faststart`) y JPG (primer fotograma), sin ampliar la imagen; escribe duración y peso de cada uno y falla si alguno no está entre 8 y 12 s o pasa de 1,5 MB; la constancia anota la salida de `ffprobe` de los cuatro; el `README.md` dice cómo montarlos. **Antes del commit, la responsable ve los cuatro clips en la vista, en local** ([R]), y da el visto bueno, o pide cambios concretos, que se hacen en el guion o en `DESIGN.md` §8.32, y se vuelve a grabar y montar
+
+- [ ] **T437** · Escenarios de HU-12, CE-005 y auditoría
+  `apps/web/` · Req: HU-12, CE-005, CE-008, Principio VI (DP-92) · Dep: T436
+  ✓ Los siete escenarios de HU-12 y cada requisito de RF-263 a RF-265 tienen al menos una prueba automatizada que pasa, salvo lo que solo se puede ver en un teléfono, que se dice y se deja para T440; correspondencia anotada debajo de esta tarea; en Chrome real, con la web en local, la portada con el enlace y la vista con las pestañas y un clip reproduciéndose, medidas a 360, 1024 y 1280 px, sin desbordamiento y con controles de al menos 44 × 44 px; en la pestaña de red, la portada no pide ningún clip y la vista solo el de la pestaña elegida; `/descubre` carga también al recargar; recorrido con teclado (flechas en las pestañas, pausa, enlaces) y con movimiento reducido (nada empieza ni avanza solo); auditoría con web-design-guidelines sobre lo cambiado; `node scripts/comprobar-tokens.mjs` sin usos heredados; constancia anotada
+
+- [ ] **T438** · Documentos de la 8.1
+  `specs/008-gastos-V8/plan.md` §6, `specs/009-gastos-V9/pendientes-futuras-versiones.md`, `README.md` · Req: Principios I a X, IX (DP-174) · Dep: T437
+  ✓ `plan.md` §6 recoge las evidencias de la 8.1 sin borrar las de la 8.0; el inventario anota, con fecha y tarea, los clips de la vista de escritorio y que los clips se graban de nuevo cuando cambien sus pantallas (S-12); el `README.md` dice qué ofrece «Descubre Punto Claro», nombra `scripts/demo-video/` en la estructura y, en §8.5, paso 9, repite el envío real también cuando cambian las plantillas de los correos; las suites, `pnpm lint` y los dos `typecheck` pasan
 
 ---
 
@@ -373,17 +403,17 @@ agente no ve su contraseña (D-82). Las tareas de la 8.0 se dan por terminadas.
 
 Empieza con la fase 54 aprobada y sus menores corregidos. Sin migraciones.
 
-- [ ] **T434** [R] · Publicación de `v1.3.0-rc.1` y envío real
-  Servidor, correo real de la responsable · Req: RF-240 (D-59), RF-257, CE-027 · Dep: T433
-  ✓ La responsable crea y sube la etiqueta y la publica siguiendo el `README.md` §8.5 (pasos 1, 2 y 4 a 7, y el 9); en el paso 9, el correo de verificación en Gmail y en Outlook muestra el texto del botón claro y sin subrayar (M-18); el agente comprueba desde fuera `/api/health/ready`, la portada, las redirecciones y las cabeceras, que `/demo` carga, que el MP4 se sirve como `video/mp4` y responde `206` a una petición por rangos, y con las peticiones de red del navegador que la portada no lo pide y la ventana sí; constancia anotada, sin el correo ni capturas con enlaces
+- [ ] **T439** [R] · Publicación de `v1.3.0-rc.1` y envío real
+  Servidor, correo real de la responsable · Req: RF-240 (D-59), RF-257, CE-027 · Dep: T438
+  ✓ La responsable crea y sube la etiqueta y la publica siguiendo el `README.md` §8.5 (pasos 1, 2 y 4 a 7, y el 9); en el paso 9, el correo de verificación en Gmail y en Outlook muestra el texto del botón claro y sin subrayar (M-18); el agente comprueba desde fuera `/api/health/ready`, la portada, las redirecciones y las cabeceras; que `/descubre` carga al abrirla directamente y al recargar; que cada MP4 se sirve como `video/mp4` y responde `206` a una petición por rangos; y, con las peticiones de red del navegador, que la portada no pide ningún clip y la vista solo el de la pestaña elegida; constancia anotada, sin el correo ni capturas con enlaces
 
-- [ ] **T435** [R] · Comprobación en los teléfonos (CE-030, HU-12)
-  Aplicación publicada · Req: CE-030, RF-263 a RF-265 · Dep: T434
-  ✓ En un iPhone y un Android físicos: el botón abre la ventana; el vídeo empieza solo con música o, si el navegador no lo deja, se inicia con sus controles; pausa, silencio y pantalla completa funcionan; Atrás y el botón de cerrar cierran la ventana y paran el sonido; con movimiento reducido no empieza solo; se ve nítido y sin cortes; y el botón del aviso de acceso mide 44 px (M-21). Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia con modelo, sistema, navegador y resultado, sin datos personales
+- [ ] **T440** [R] · Comprobación en los teléfonos (CE-030, HU-12)
+  Aplicación publicada · Req: CE-030, RF-263 a RF-265 · Dep: T439
+  ✓ En un iPhone y un Android físicos: el enlace de la portada abre la vista; el primer clip empieza solo, sin sonido; las pestañas avanzan solas y dejan de hacerlo al elegir una; la pausa para el clip y el avance; con movimiento reducido nada empieza solo; los clips se ven nítidos, sin cortes y sin saltos al repetirse; «Crear cuenta» y «Volver al inicio» llevan donde deben; y el botón del aviso de acceso mide 44 px (M-21). Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia con modelo, sistema, navegador y resultado, sin datos personales
 
-- [ ] **T436** [R] · Publicación de `v1.3.0`
-  Servidor, `README.md` · Req: RF-240, CE-020 (D-59) · Dep: T435
-  ✓ La responsable crea, sube y publica la etiqueta `v1.3.0`; el agente comprueba desde fuera lo mismo que en T434; el `README.md` dice que la versión publicada es la `v1.3.0`; constancia anotada
+- [ ] **T441** [R] · Publicación de `v1.3.0`
+  Servidor, `README.md` · Req: RF-240, CE-020 (D-59) · Dep: T440
+  ✓ La responsable crea, sube y publica la etiqueta `v1.3.0`; el agente comprueba desde fuera lo mismo que en T439; el `README.md` dice que la versión publicada es la `v1.3.0`; constancia anotada
 
 ---
 
@@ -401,7 +431,7 @@ cierres de fase. Se configuran al preparar el flujo de agentes de la V8.
 **La 8.1 no tiene puntos de control** (`plan.md` §9.5): no toca datos, secretos
 ni la API, y la revisan los cierres de las fases 54 y 55.
 
-Las tareas **[R]** (T409, T412 a T418, T422, T425, T426, T429 y T434 a T436) no son puntos de control:
+Las tareas **[R]** (T409, T412 a T418, T422, T425, T426, T429 y T439 a T441) no son puntos de control:
 el revisor es de solo lectura y no accede al servidor, a Brevo, a DonDominio ni
 a Neon. **Las revisa la responsable** con la constancia anotada.
 
@@ -445,11 +475,11 @@ pruebas, que tienen que seguir pasando en cada fase.
 | DP-163 | IPv6 | T422 |
 | DP-165 | Cuentas de prueba | T413 |
 | Principio X | Constitución | T383, T384, T408, T410, T413, T421 |
-| RF-242 (8.1) | `/demo` con sesión | T427 |
-| RF-263 | Botón y ventana de la demo | T427, T428, T432, T435 |
-| RF-264 | Descarga y reproducción | T427, T428, T432, T434, T435 |
-| RF-265 | Música, rótulos, descripción y error | T427, T430, T431, T432, T435 |
-| RF-266 | Datos de demostración, grabación repetible y licencia | T426, T429, T430, T431 |
-| HU-12 | Escenarios | T432 |
-| CE-030 | Duración, peso y descarga del vídeo | T431, T432, T434, T435 |
-| M-18, M-21 | Menores publicados con la `v1.3.0` | T434, T435 |
+| RF-237, RF-242 (8.1) | Pie y sesión en `/descubre` | T434 |
+| RF-263 | Enlace, vista y pestañas | T432, T433, T434, T437, T440 |
+| RF-264 | Clips sin sonido, avance y pausa | T433, T437, T440 |
+| RF-265 | Descarga bajo demanda y error | T433, T437, T439, T440 |
+| RF-266 | Datos de demostración y grabación repetible | T429, T435, T436 |
+| HU-12 | Escenarios | T437 |
+| CE-030 | Duración, peso y descarga de los clips | T436, T437, T439, T440 |
+| M-18, M-21 | Menores publicados con la `v1.3.0` | T439, T440 |

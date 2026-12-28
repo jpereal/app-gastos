@@ -486,96 +486,105 @@ publicaron como `v1.2.1`; salen con la `v1.3.0` de la 8.1.
 
 ---
 
-# Ampliación 8.1 · Vídeo de demostración (sesiones 14 a 18)
+# Ampliación 8.1 · «Descubre Punto Claro» (sesiones 14 a 20)
 
-Especificación 8.1.0, aprobada el 2026-12-28 (DP-174 a DP-178). Fases 54 y 55,
-tareas T426 a T436. Se publica como `v1.3.0`.
+Especificación 8.1.0, aprobada el 2026-12-28 y revisada el mismo día (DP-174 a
+DP-179). Fases 54 y 55, tareas T426 a T441. Se publica como `v1.3.0`.
 
 **Qué cambia respecto a las sesiones 1 a 13:**
 
 - **Solo la web, `scripts/demo-video/` y la documentación.** Ni API, ni
   contrato, ni esquema, ni despliegue.
-- **Dos herramientas de tu equipo, no del proyecto:** `playwright-cli` (ya la
-  tienes) y `ffmpeg` (la instalas en la sesión 14).
-- **La música la eliges y la descargas tú.** No se sube al repositorio.
+- **Dos herramientas de tu equipo, no del proyecto:** `playwright-cli` y
+  `ffmpeg` (instalado en la sesión 14).
 - **La sesión de grabación la abres tú** con la cuenta de demostración de la
   asalariada (en euros): el constructor no ve la contraseña.
-- **El vídeo no entra en `develop` sin tu visto bueno.**
+- **Los clips no entran en `develop` sin tu visto bueno.**
+- **Sin música:** puedes borrar `scripts/demo-video/musica.local.mp3`.
 
 ---
 
-## Sesión 14 · Fase 54, herramientas, ventana y botón (T426–T428)
+## Sesiones 14 y 15 · Terminadas
 
-Antes de empezar, ten instalado `ffmpeg` y la música descargada en
-`scripts/demo-video/musica.local.mp3`, con su título, autoría, dirección y
-licencia apuntados.
+Se hicieron para la primera versión (un vídeo de 30 segundos con música en una
+ventana), descartada por DP-179. Siguen valiendo `ffmpeg` (T426) y la sesión de
+grabación (T429).
+
+---
+
+## Sesión 16 · Fase 54, retirada, enlace, pestañas y vista (T431–T434)
 
 ```
-Lee AGENTS.md y la Fase 54 de specs/008-gastos-V8/tasks.md.
+Lee AGENTS.md y la Fase 54 de specs/008-gastos-V8/tasks.md, con DP-179,
+plan.md §9 y DESIGN.md §8.32, §9.5, §9.10 y §11.7.
 
-Tareas T426 a T428. T426 la hago yo: te doy la primera línea de
-ffmpeg -version y los datos de la música.
+Tareas T431 a T434.
 
 Cosas críticas en esta sesión:
-- T426: si la licencia de la música es CC BY o NC, para. El fichero de audio
-  no entra en git.
-- T427: la ventana se construye y se prueba sin vídeo real. La portada no puede
-  pedir el vídeo: el <video> solo existe dentro de la ventana.
-- T428: el botón va dentro de la tarjeta melocotón; la ilustración no cambia.
-- Ninguna dependencia nueva: ni reproductor, ni carrusel.
+- T431, primero: retira la ventana del vídeo, la ruta /demo, las variantes de
+  VentanaComponent, MUSICA.md y su regla de .gitignore. Las demás ventanas no
+  cambian. Di cuántas pruebas se van y cuáles. Borra apps/web/public/demo/ sin
+  hacer commit: rompía la ruta en nginx.
+- T432: un enlace real a /descubre, no un botón.
+- T433: las pestañas se prueban sin clips reales; solo el clip elegido tiene
+  fuente; con movimiento reducido nada empieza ni avanza solo.
+- T434: /descubre con sinSesionGuard, enlaces reales a /registro y a /, y el
+  pie.
 
 Una tarea cada vez, con su commit.
 ```
 
 **Al terminar, comprueba tú:**
-- En desarrollo, «Ver la demo» abre la ventana y Atrás la cierra
-- `git status` no muestra la música
+- En desarrollo, «Descubre Punto Claro» lleva a la vista con sus cuatro
+  pestañas y sus dos enlaces
+- Que `/demo` ya no existe y que no hay carpeta `apps/web/public/demo/`
 
 ---
 
-## Sesión 15 · Fase 54, sesión de grabación, guion y montaje (T429–T431)
+## Sesión 17 · Fase 54, guion y montaje de los cuatro clips (T435–T436)
 
-Ten a mano la contraseña de la cuenta de demostración de la asalariada (en euros): **la
-escribes tú** en el navegador que abra el constructor, y no se la das.
+Si la sesión de grabación ha caducado, ten a mano la contraseña de la
+asalariada: **la escribes tú** en el navegador que abra el constructor.
 
 ```
 Lee AGENTS.md, la Fase 54 de specs/008-gastos-V8/tasks.md, plan.md §9.2 y
-DESIGN.md §8.32 y §11.7.
+DESIGN.md §8.32.
 
-Tareas T429 a T431. T429 la hago yo: tú me escribes las órdenes en
-scripts/demo-video/README.md y yo cargo la demostración, entro y guardo la
-sesión. No abras demostracion.local.json.
+Tareas T435 y T436. Si la sesión de grabación ha caducado, para y la guardo yo
+de nuevo con las órdenes de scripts/demo-video/README.md. No abras
+demostracion.local.json.
 
 Cosas críticas en esta sesión:
-- T430: en la grabación solo puede verse la cuenta de demostración: ni otra
-  pestaña, ni la barra de direcciones, ni otro dato.
-- T430: los rótulos y el cierre, con los textos exactos de §11.7.
-- T431: montar.mjs sin shell; falla si la duración o el peso no cumplen
-  CE-030.
-- T431: antes del commit me enseñas el vídeo. Si pido cambios, se hacen en el
-  guion o en DESIGN.md §8.32, nunca editando el MP4.
+- T435: cuatro tramos, uno por pestaña, sin rótulos ni tarjeta de cierre. En la
+  grabación solo puede verse la cuenta de demostración.
+- T436: montar.mjs sin shell y sin pista de sonido; falla si un clip no cumple
+  CE-030. Los ficheros van en apps/web/public/videos/.
+- Reinicia ng serve después de crear public/videos/.
+- Antes del commit de T436 me enseñas los cuatro clips en la vista. Si pido
+  cambios, se hacen en el guion o en DESIGN.md §8.32, nunca editando un clip.
 
 Una tarea cada vez, con su commit.
 ```
 
 **Al terminar, comprueba tú:**
-- El vídeo, visto entero: solo datos de demostración, la música a buen volumen
-  y los rótulos legibles
+- Los cuatro clips, vistos en la vista: solo datos de demostración, sin sonido
+  ni rótulos, y sin saltos al repetirse
 
 ---
 
-## Sesión 16 · Fase 54, comprobación y documentos (T432–T433)
+## Sesión 18 · Fase 54, comprobación y documentos (T437–T438)
 
 ```
 Lee AGENTS.md, la Fase 54 de specs/008-gastos-V8/tasks.md y plan.md §6 y §9.3.
 
-Tareas T432 y T433.
+Tareas T437 y T438.
 
 Cosas críticas en esta sesión:
-- T432: los cinco escenarios de HU-12 con su correspondencia; CE-005 en
-  navegador real; en la pestaña de red, la portada no pide el vídeo. Lo que
-  solo se ve en un teléfono se dice y se deja para T435.
-- T433: no borres las evidencias de la 8.0 en plan.md §6.
+- T437: los siete escenarios de HU-12 con su correspondencia; CE-005 en
+  navegador real; en la pestaña de red, la portada no pide ningún clip y la
+  vista solo el de la pestaña elegida; /descubre al recargar. Lo que solo se
+  ve en un teléfono se dice y se deja para T440.
+- T438: no borres las evidencias de la 8.0 en plan.md §6.
 
 Al terminar, cierre de la fase 54, con la auditoría.
 ```
@@ -585,14 +594,14 @@ Al terminar, cierre de la fase 54, con la auditoría.
 
 ---
 
-## Sesión 17 · Hallazgos menores de la fase 54
+## Sesión 19 · Hallazgos menores de la fase 54
 
 Como la sesión 8, con las filas nuevas de `menores-V8.md`. **Antes de
 publicar.**
 
 ---
 
-## Sesión 18 · Fase 55, publicación de `v1.3.0`, contigo (T434–T436)
+## Sesión 20 · Fase 55, publicación de `v1.3.0`, contigo (T439–T441)
 
 Ten acceso al servidor, tu correo en Gmail y en Outlook, y tus dos teléfonos.
 
@@ -600,19 +609,20 @@ Ten acceso al servidor, tu correo en Gmail y en Outlook, y tus dos teléfonos.
 Lee AGENTS.md, la Fase 55 de specs/008-gastos-V8/tasks.md, plan.md §9.4 y el
 README.md §8.5 y §8.6.
 
-Tareas T434 a T436. Las hago yo. Para antes de cada push y de cada etiqueta.
+Tareas T439 a T441. Las hago yo. Para antes de cada push y de cada etiqueta.
 
 - Antes de v1.3.0-rc.1, menores-V8.md en un commit.
 - Sin migraciones: no hace falta la copia; el paso 8 no se repite; el paso 9
   sí, para ver el botón del correo en Gmail y en Outlook (M-18).
-- T434: compruebas desde fuera que el MP4 se sirve como video/mp4, responde
-  206 a una petición por rangos y que la portada no lo pide.
-- T435: te doy el resultado punto por punto, en los dos teléfonos.
+- T439: compruebas desde fuera que /descubre carga al abrirla y al recargar,
+  que los MP4 se sirven como video/mp4 con 206 a una petición por rangos, y
+  que la portada no pide ninguno.
+- T440: te doy el resultado punto por punto, en los dos teléfonos.
 ```
 
 **Al terminar, comprueba tú:**
 - El botón del correo, claro en Gmail y en Outlook
-- La demo en tus dos teléfonos
+- La vista en tus dos teléfonos
 - Que producción sirve `v1.3.0`
 
 ---
@@ -682,17 +692,11 @@ toca desde tu equipo: todo, también los ensayos, contra el PostgreSQL local.
 Dime qué necesitas y por qué, y lo decido yo.
 ```
 
-## El agente quiere descargar la música, o subirla al repositorio
+## El agente propone YouTube, un reproductor, un carrusel, música o editar un clip a mano
 
-No le dejes: la música la eliges y la descargas tú (DP-178), y el fichero se
-queda fuera de git por su licencia (D-85). Dale solo el título, la autoría, la
-dirección y la licencia, para `MUSICA.md`.
-
-## El agente propone YouTube, un reproductor, un carrusel o editar el vídeo a mano
-
-Está descartado en D-84 y D-85. El vídeo es un MP4 propio en un `<video>`
-nativo, y cualquier cambio se hace en el guion o en `DESIGN.md` §8.32 y se
-vuelve a grabar.
+Está descartado en D-84, D-85 y DP-179. Los clips son MP4 propios, sin sonido,
+en un `<video>` nativo, y cualquier cambio se hace en el guion o en
+`DESIGN.md` §8.32 y se vuelve a grabar.
 
 ## El agente quiere el SDK de Brevo, `nodemailer`, una cola u otra dependencia
 

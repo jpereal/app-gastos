@@ -43,8 +43,8 @@
       "51": "T407-T409",
       "52": "T410-T416",
       "53": "T417-T425",
-      "54": "T426-T433",
-      "55": "T434-T436"
+      "54": "T426-T438",
+      "55": "T439-T441"
     },
     "controles": ["T397", "T408", "T411"],
     "autocomprobacion": [
@@ -59,7 +59,7 @@
       "url": "http://localhost:4200",
       "sesion": ".playwright-cli/estado-revisor.json"
     },
-    "sesionMenores": 17
+    "sesionMenores": 19
   },
   "revisor": {
     "claude": "~/.local/bin/claude.exe",

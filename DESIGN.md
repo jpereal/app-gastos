@@ -191,11 +191,13 @@ spacing:
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
 >
 > **Versión 3.7.0 (8.1)** (2026-12-28, `spec.md` 8.1.0 de la V8, DP-174 a
-> DP-178): botón «Ver la demo» en la portada (§9.5) y ventana con el vídeo de
-> demostración, con el contenido del vídeo: escenas, rótulos, pulsaciones,
-> cierre y música (§8.32). Textos (§11.7), icono (§12.2) y responsive (§13.2).
-> **Corrección del mismo día:** el vídeo se graba con la cuenta de la
-> asalariada, que está en euros; la de la familia está en pesos mexicanos.
+> DP-179): enlace «Descubre Punto Claro» en la portada (§9.5) y vista
+> «Descubre Punto Claro» (§9.10), con sus pestañas, el teléfono con los clips y
+> el contenido de cada clip (§8.32). Textos (§11.7), iconos (§12.2) y responsive
+> (§13.2). **Revisada el mismo día** (DP-179): sustituye al botón «Ver la demo»
+> con su ventana y su vídeo de 30 segundos con música, que no llegaron a
+> publicarse. Los clips se graban con la cuenta de la asalariada, que está en
+> euros.
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1512,73 +1514,76 @@ hace falta, ofrece la acción.
 
   Textos en §11.6.
 
-### 8.32 Vídeo de demostración (8.1)
+### 8.32 Pestañas de demostración (8.1)
 
-Ventana con un vídeo de unos 30 segundos que enseña la aplicación en la vista
-móvil (RF-263 a RF-266). Se abre con «Ver la demo» de la portada (§9.5).
+El bloque central de «Descubre Punto Claro» (§9.10): cuatro pestañas y, a su
+lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
+(RF-263 a RF-266).
 
-**Ventana**
+**Pestañas**
 
-- **Tiene su propia dirección,** hija de la portada, como los pasos de
-  instalación (§8.29): Atrás la cierra y vuelve a la portada. La dirección
-  exacta la fija `plan.md`. Con la sesión activa lleva a la pantalla principal
-  (RF-242).
-- **Forma:** la de §8.9, con cabecera (título y botón de cerrar) y cuerpo, y
-  **sin pie**. Se cierra con el botón de cerrar, con Escape y con Atrás; el
-  velo no la cierra. El foco entra en el título. Si el vídeo está a pantalla
-  completa, Escape sale primero de la pantalla completa, como hace el navegador.
-- **Móvil:** hoja desde abajo que empieza a **24 px** del borde superior más el
-  área segura, en lugar de los 112 px de §8.9, para dar al vídeo el mayor alto
-  posible. Como no tiene pie, el cuerpo lleva abajo 16 px más el área segura.
-- **Escritorio:** diálogo centrado, de alto máximo el de la pantalla menos
-  64 px. El vídeo ocupa todo el alto del cuerpo, y la ventana se ajusta al
-  ancho del vídeo, con un mínimo de 360 px.
-- **Cuerpo:** fondo `tarjeta` y relleno de 16 px. El vídeo va centrado, con su
-  proporción y radio `rounded-xl`, sin borde, y con el ancho y el alto máximos
-  que deje el cuerpo.
-- **Vídeo:** con los controles del navegador, la imagen fija del primer
-  fotograma mientras carga y `aria-label` (§11.7). Empieza solo al abrirse la
-  ventana, salvo con movimiento reducido o si el navegador no lo deja (RF-264).
-- **Descripción** para lectores de pantalla: un párrafo oculto a la vista
-  (`sr-only`), enlazado al vídeo con `aria-describedby`. Texto en §11.7.
-- **Si el vídeo no carga:** en su lugar, centrado, el icono de aviso (§12.2) de
-  30 px en `texto-2` y debajo, a 12 px, el texto de §11.7 en `body-md` y
-  `texto-2`, anunciado con `aria-live="polite"`.
+- Un `tablist` con `aria-label` (§11.7) y cuatro `tab`, en este orden:
+  «Apunta», «Encuentra», «Analiza» y «Automatiza». El teléfono es el
+  `tabpanel` de la pestaña elegida. Las flechas izquierda y derecha (arriba y
+  abajo en escritorio) mueven entre pestañas; Inicio y Fin van a la primera y a
+  la última.
+- **Escritorio:** una columna de tarjetas `tarjeta` con borde 1 px `divisor`,
+  radio `rounded-xl` y relleno de 16 × 18 px, separadas 10 px. Cada una lleva el
+  título en `headline-sm` y `tinta` y, **solo la elegida**, el texto debajo,
+  a 4 px, en `body-md` y `texto-2`. La elegida lleva el borde en `tinta`.
+- **Móvil:** chips (§8.11) en una fila con desplazamiento horizontal y 8 px
+  entre ellos; la elegida, como chip activo. El texto de la elegida va debajo
+  de la fila, a 12 px, centrado, en `body-md` y `texto-2`, con alto mínimo de
+  dos líneas para que no salte al cambiar.
+- **Barra de progreso:** mientras las pestañas avanzan solas, la elegida lleva
+  abajo una barra de 3 px en `tinta` que se llena con el clip, de izquierda a
+  derecha (en móvil, dentro del chip). Cuando dejan de avanzar, no hay barra.
+- **Avance** (RF-264): al abrirse la vista se elige la primera y su clip empieza
+  solo. Al terminar un clip, se elige la siguiente; tras la última, la primera.
+  Al pulsar una pestaña, o al enfocar con teclado cualquier pestaña, dejan de
+  avanzar solas y el clip elegido se repite en bucle. Con movimiento reducido no
+  avanzan nunca solas.
 
-**Contenido del vídeo**
+**Teléfono**
 
-Se graba en la vista de **390 × 844 px**, con la cuenta de demostración de la
-**asalariada** (en euros), cargada el mismo día de la grabación para que el mes en
-curso tenga movimientos.
+- Marco en `tinta` de radio 46 px, relleno de 10 px y sombra de ventana; la
+  pantalla, con radio 36 px. Encima, centrada a 8 px del borde de la pantalla,
+  una píldora de 76 × 20 px en `tinta`. Proporción de la pantalla, la del clip
+  (390 × 844).
+- Ancho: **260 px en móvil** y **290 px en escritorio**.
+- Detrás, centrado, un círculo de 440 px en `melocoton-suave` (360 px en
+  móvil), decorativo.
+- **Clip:** `<video>` sin sonido (`muted`), `playsinline`, sin controles del
+  navegador, con su imagen fija (`poster`) y `aria-label` (§11.7). Solo el de
+  la pestaña elegida tiene fuente; los demás no se descargan (RF-265).
+- **Control de pausa:** botón circular de 44 px, fondo `tarjeta`, borde 1 px
+  `borde`, con el icono de pausa o de reproducir de 18 px en `tinta` y su
+  `aria-label` (§11.7). Va abajo a la derecha del teléfono, solapando 12 px su
+  borde. Pausa el clip y el avance; al reanudar, siguen los dos. Con movimiento
+  reducido empieza en «reproducir».
+- **Si el clip no carga:** en la pantalla del teléfono, sobre `lienzo`, el
+  icono de aviso (§12.2) de 30 px en `texto-2` y debajo, a 12 px, el texto de
+  §11.7 en `body-sm` y `texto-2`, centrados. Las pestañas siguen funcionando.
 
-| Tiempo | Escena | Rótulo (§11.7) |
+**Contenido de los clips**
+
+Se graban en la vista de **390 × 844 px**, con la cuenta de demostración de la
+**asalariada** (en euros), cargada el mismo día para que el mes en curso tenga
+movimientos. **Sin rótulos, sin tarjeta de cierre y sin sonido.** Cada clip
+empieza en la pantalla principal y, en lo posible, termina en ella, para que
+el bucle no salte.
+
+| Pestaña | Duración | Qué se ve |
 |---|---|---|
-| 0–4 s | La pantalla principal en «Movimientos», con los indicadores del mes. La lista baja despacio unas filas y vuelve arriba | 1 |
-| 4–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista | 2 |
-| 12–16 s | Escribe en el buscador una palabra que aparezca en varios movimientos de la cuenta (el guion la fija) y se ven los resultados. Después borra la búsqueda | 3 |
-| 16–24 s | Pasa a «Análisis», con «Análisis por grupo» del gasto y el periodo por defecto, deja ver el gráfico y su leyenda, abre «Ver detalle» y, en el tablón, despliega el grupo con más gasto | 4 |
-| 24–27 s | Cierra el tablón, abre el menú de la cuenta y «Mis recurrentes», con «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual, subcategoría «Streaming de vídeo») | 5 |
-| 27–30 s | Tarjeta de cierre | — |
+| Apunta | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
+| Encuentra | 8–10 s | Abre el buscador y escribe una palabra que aparezca en varios movimientos (el guion la fija); se ven los resultados. La borra y filtra por «↗ Gastos» con el chip de tipo; vuelve a «Todos» |
+| Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
+| Automatiza | 8–10 s | Abre el menú de la cuenta y «Mis recurrentes», con «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual, subcategoría «Streaming de vídeo»). Pulsa «Nuevo recurrente», deja ver la periodicidad «Mensual» y cierra sin guardar |
 
-- **Ritmo:** la escritura va letra a letra, a unos 80 ms por letra, y cada
-  escena deja ver su resultado al menos 1 s antes de pasar a la siguiente. Los
-  tiempos de la tabla son orientativos (±1 s por escena); la duración total la
-  fija CE-030.
+- **Ritmo:** escritura letra a letra, a unos 80 ms por letra; cada resultado se
+  deja ver al menos 1 s.
 - **Pulsaciones:** sin cursor de ratón. Cada pulsación muestra un círculo de
-  28 px en `velo` centrado en el punto pulsado, que se desvanece en 500 ms.
-- **Rótulos:** uno por escena, del principio al final de la escena, con un
-  fundido de 200 ms al entrar y al salir. Píldora `tinta` con el texto en
-  `sobre-tinta` y `headline-sm`, centrado, con relleno de 10 × 18 px y ancho
-  máximo de 358 px (puede ocupar dos líneas). Va centrada a lo ancho, a 80 px
-  del borde superior. En la escena 2, mientras se ve la ventana de alta, sube
-  a 24 px del borde superior, sobre la pantalla atenuada que queda encima de la
-  hoja, para no tapar los campos ni el botón de guardar.
-- **Tarjeta de cierre:** a pantalla completa sobre `lienzo`, con un fundido de
-  300 ms. Centrados en vertical: el logotipo (§2.2) de 72 px; a 16 px, «Punto
-  Claro» en `display-md` y `tinta`; y a 8 px, «puntoclaro.es» en `body-lg` y
-  `texto-2`.
-- **Música:** instrumental, sin voz, de ritmo tranquilo. Empieza con un fundido
-  de 1 s y termina con uno de 2 s, que acaba con la tarjeta de cierre.
+  28 px en `velo` en el punto pulsado, que se desvanece en 500 ms.
 
 ## 9. Pantallas
 
@@ -1727,11 +1732,12 @@ Mismos textos y botones que ahora (DP-90).
   - Es texto fijo y decorativo: no se calcula ni se pide nada a la API. Se
     anuncia como una sola región «Ejemplo de la aplicación»; las filas no son
     interactivas.
-- **Botón «Ver la demo»** (8.1, RF-263): botón secundario (§8.8) de 44 px de
-  alto, con el icono `play` de 17 px a la izquierda, como **última pieza de la
-  tarjeta `melocoton`**, a 14 px de la tarjeta de movimientos y a todo su
-  ancho, en las dos vistas y en todos los dispositivos. Abre la ventana del
-  vídeo (§8.32).
+- **Enlace «Descubre Punto Claro»** (8.1, RF-263): un enlace real (`<a>`) a
+  la vista de §9.10, como **última pieza de la tarjeta `melocoton`**, a 14 px de
+  la tarjeta de movimientos, en las dos vistas y en todos los dispositivos.
+  Texto en `label-md` y `tinta`, con el icono `caret-right` de 16 px a la
+  derecha, separado 6 px; centrado y con 44 px de alto de zona pulsable.
+  Subrayado al pasar el ratón; foco según §10.2.
 
 ### 9.6 Inicio de sesión y alta de cuenta
 
@@ -1861,6 +1867,31 @@ las variables de la aplicación.
 - Textos en §11.6.
 
 ---
+
+### 9.10 Descubre Punto Claro (8.1)
+
+Vista pública a la que lleva el enlace de la portada (RF-263). Con la sesión
+activa, lleva a la pantalla principal (RF-242).
+
+- **Cabecera y fondo:** los de la portada (§9.5): logotipo y «Punto Claro» a la
+  izquierda; `fondo-escritorio` en escritorio y `lienzo` en móvil.
+- **Encabezado:** el título en `display-md` (móvil) o `display-lg`
+  (escritorio) y `tinta`, y debajo, a 12 px, la entrada en `body-lg` y
+  `texto-2`, centrados y con ancho máximo de 640 px. Textos en §11.7.
+- **Pestañas de demostración** (§8.32), a 32 px del encabezado:
+  - **Escritorio:** dos columnas centradas, con ancho máximo de 1040 px y 64 px
+    entre ellas: las pestañas a la izquierda, centradas en vertical, y el
+    teléfono a la derecha.
+  - **Móvil:** la fila de chips, el texto de la elegida y, a 24 px, el teléfono
+    centrado.
+- **Acciones**, a 40 px del bloque anterior: «Crear cuenta» (primario) y
+  «Volver al inicio» (secundario), de 50 px de alto, como los de la portada.
+  Son enlaces reales al alta de cuenta y a la portada, con aspecto de botón. En
+  escritorio, en una fila centrada con 12 px entre ellos; en móvil, apilados a
+  todo el ancho.
+- **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
+- **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el título en móvil y
+  48 px en escritorio, y 48 px entre las acciones y el pie.
 
 ## 10. Accesibilidad
 
@@ -2298,21 +2329,28 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 
 ### 11.7 Nuevos en la 8.1
 
-*Portada (§9.5) y vídeo de demostración (§8.32):*
+*Portada (§9.5) y «Descubre Punto Claro» (§9.10, §8.32):*
 
 | Sitio | Texto |
 |---|---|
-| Botón de la portada | Ver la demo |
-| Título de la ventana | Punto Claro en 30 segundos |
-| `aria-label` del vídeo | Demo de Punto Claro |
-| Descripción para lectores de pantalla | Vídeo de unos 30 segundos, con música y sin voz, que muestra Punto Claro en un teléfono: la lista de movimientos con el resumen del mes, cómo se apunta un gasto, la búsqueda, el análisis por grupo con su detalle y los movimientos que se repiten. |
-| Si el vídeo no carga | No se ha podido cargar el vídeo. Inténtalo más tarde. |
-| Rótulo 1 | Todos tus movimientos, de un vistazo |
-| Rótulo 2 | Apunta un gasto en segundos |
-| Rótulo 3 | Encuentra cualquier movimiento |
-| Rótulo 4 | Mira en qué se te va el dinero |
-| Rótulo 5 | Lo que se repite, se apunta solo |
-| Tarjeta de cierre | Punto Claro · puntoclaro.es |
+| Enlace de la portada | Descubre Punto Claro |
+| Título de la vista | Descubre Punto Claro |
+| Entrada | Así se usa Punto Claro en el móvil: apunta, encuentra, analiza y automatiza tus gastos e ingresos. |
+| `aria-label` de las pestañas | Funciones de Punto Claro |
+| Pestaña 1, título | Apunta |
+| Pestaña 1, texto | Importe, descripción y categoría, y listo: el gasto ya está en tu lista. |
+| Pestaña 2, título | Encuentra |
+| Pestaña 2, texto | Busca por palabra o filtra por tipo para dar con cualquier movimiento. |
+| Pestaña 3, título | Analiza |
+| Pestaña 3, texto | Mira en qué grupos se va tu dinero y entra al detalle de cada uno. |
+| Pestaña 4, título | Automatiza |
+| Pestaña 4, texto | El alquiler, la nómina o las suscripciones se apuntan solos cada mes o cada semana. |
+| `aria-label` del clip | Demostración: {título de la pestaña} |
+| `aria-label` del control, reproduciendo | Pausar la demostración |
+| `aria-label` del control, en pausa | Reanudar la demostración |
+| Si el clip no carga | No se ha podido cargar el vídeo. |
+| Acción principal | Crear cuenta |
+| Acción secundaria | Volver al inicio |
 
 ---
 
@@ -2390,7 +2428,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Eliminar | `trash` |
 | Más acciones; menú del navegador, en los pasos de instalación de Android (V7) | `dots-three-vertical` |
 | Desplegar, abrir selector | `caret-down` |
-| Ir a; fila plegada del tablón (V6) | `caret-right` |
+| Ir a; fila plegada del tablón (V6); enlace «Descubre Punto Claro» (8.1) | `caret-right` |
 | Exportar, descargar (V6) | `download-simple` |
 | Opción elegida | `check` |
 | Fecha | `calendar` |
@@ -2399,8 +2437,8 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Cerrar sesión | `sign-out` |
 | Mis categorías | `tree-structure` |
 | Mis recurrentes, recurrente, movimiento generado (V5) | `arrows-clockwise` |
-| Pausar (V5) | `pause` |
-| Reanudar (V5); ver la demo, en la portada (8.1) | `play` |
+| Pausar (V5); pausar la demostración (8.1) | `pause` |
+| Reanudar (V5); reanudar la demostración (8.1) | `play` |
 | Reparto sin datos y «Análisis» sin ningún movimiento (V5) | `chart-pie-slice` |
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
@@ -2448,7 +2486,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
-| Vídeo de demostración (8.1) | Hoja desde abajo, a 24 px del borde superior | Diálogo centrado, ajustado al ancho del vídeo (mínimo 360 px) |
+| Descubre Punto Claro (8.1) | Chips de pestañas en fila, texto debajo y teléfono de 260 px; acciones apiladas | Pestañas en columna a la izquierda y teléfono de 290 px a la derecha; acciones en fila |
 
 ### 13.3 Al cruzar los 1024 px
 
