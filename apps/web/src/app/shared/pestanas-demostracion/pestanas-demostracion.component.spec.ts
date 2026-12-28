@@ -1,0 +1,340 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  PestanaDemostracion,
+  PestanasDemostracionComponent,
+} from './pestanas-demostracion.component';
+
+const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
+  {
+    id: 'apunta',
+    titulo: 'Apunta',
+    texto: 'Importe, descripción y categoría, y listo: el gasto ya está en tu lista.',
+    clip: '/videos/descubre-apunta-1.mp4',
+    imagen: '/videos/descubre-apunta-1.jpg',
+  },
+  {
+    id: 'encuentra',
+    titulo: 'Encuentra',
+    texto: 'Busca por palabra o filtra por tipo para dar con cualquier movimiento.',
+    clip: '/videos/descubre-encuentra-1.mp4',
+    imagen: '/videos/descubre-encuentra-1.jpg',
+  },
+  {
+    id: 'analiza',
+    titulo: 'Analiza',
+    texto: 'Mira en qué grupos se va tu dinero y entra al detalle de cada uno.',
+    clip: '/videos/descubre-analiza-1.mp4',
+    imagen: '/videos/descubre-analiza-1.jpg',
+  },
+  {
+    id: 'automatiza',
+    titulo: 'Automatiza',
+    texto: 'El alquiler, la nómina o las suscripciones se apuntan solos cada mes o cada semana.',
+    clip: '/videos/descubre-automatiza-1.mp4',
+    imagen: '/videos/descubre-automatiza-1.jpg',
+  },
+];
+
+describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md §8.32, §11.7)', () => {
+  let fixture: ComponentFixture<PestanasDemostracionComponent>;
+  let element: HTMLElement;
+  let playSpy: ReturnType<typeof vi.spyOn>;
+  let pauseSpy: ReturnType<typeof vi.spyOn>;
+  let movimientoReducido = false;
+  let matchMediaOriginal: typeof window.matchMedia;
+
+  function crearComponente(): void {
+    fixture = TestBed.createComponent(PestanasDemostracionComponent);
+    fixture.componentRef.setInput('pestanas', PESTANAS_PRUEBA);
+    fixture.detectChanges();
+    element = fixture.nativeElement as HTMLElement;
+  }
+
+  beforeEach(async () => {
+    movimientoReducido = false;
+    matchMediaOriginal = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)' ? movimientoReducido : false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve());
+    pauseSpy = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+
+    await TestBed.configureTestingModule({
+      imports: [PestanasDemostracionComponent],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: matchMediaOriginal,
+    });
+  });
+
+  it('muestra tablist con los cuatro tab en orden, tabpanel enlazado y estructura de móvil y escritorio (§8.32, §11.7)', () => {
+    crearComponente();
+
+    const tablist = element.querySelector('[role="tablist"]') as HTMLElement;
+    expect(tablist).not.toBeNull();
+    expect(tablist.getAttribute('aria-label')).toBe('Funciones de Punto Claro');
+
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    expect(tabs.length).toBe(4);
+    expect(tabs.map((t) => t.querySelector('span')?.textContent?.trim())).toEqual([
+      'Apunta',
+      'Encuentra',
+      'Analiza',
+      'Automatiza',
+    ]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].getAttribute('tabindex')).toBe('0');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+
+    const panel = element.querySelector('[role="tabpanel"]') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.getAttribute('aria-labelledby')).toBe(tabs[0].id);
+    expect(tabs[0].getAttribute('aria-controls')).toBe(panel.id);
+
+    // En escritorio solo la elegida lleva su texto; en móvil se muestra debajo de la fila
+    expect(element.querySelectorAll('[data-testid="texto-pestana-escritorio"]').length).toBe(1);
+    expect(element.querySelector('[data-testid="texto-pestana-movil"]')?.textContent?.trim()).toBe(
+      PESTANAS_PRUEBA[0].texto,
+    );
+
+    // Teléfono de 260 y 290 px con círculo detrás de 360 y 440 px en melocoton-suave
+    const marco = element.querySelector('[data-testid="telefono-marco"]') as HTMLElement;
+    expect(marco.className).toContain('w-65');
+    expect(marco.className).toContain('lg:w-72.5');
+
+    const circulo = element.querySelector('[data-testid="circulo-telefono"]') as HTMLElement;
+    expect(circulo.className).toContain('size-90');
+    expect(circulo.className).toContain('lg:size-110');
+    expect(circulo.className).toContain('bg-melocoton-suave');
+    expect(circulo.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('solo el clip elegido tiene fuente, con muted, playsinline, poster, aria-label y sin controls (RF-264, RF-265, D-84)', () => {
+    crearComponente();
+
+    const videos = element.querySelectorAll('video');
+    expect(videos.length).toBe(1);
+
+    const video = videos[0] as HTMLVideoElement;
+    expect(video.getAttribute('src')).toBe('/videos/descubre-apunta-1.mp4');
+    expect(video.getAttribute('poster')).toBe('/videos/descubre-apunta-1.jpg');
+    expect(video.muted).toBe(true);
+    expect(video.hasAttribute('playsinline')).toBe(true);
+    expect(video.hasAttribute('controls')).toBe(false);
+    expect(video.loop).toBe(false);
+    expect(video.getAttribute('aria-label')).toBe('Demostración: Apunta');
+
+    // Al abrirse llama a play() y muestra la barra de progreso
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(element.querySelector('[data-testid="barra-progreso"]')).not.toBeNull();
+  });
+
+  it('navega con flechas, Inicio y Fin entre las pestañas y detiene el avance automático (§8.32)', () => {
+    crearComponente();
+
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    const focusSpies = tabs.map((t) => vi.spyOn(t, 'focus'));
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(focusSpies[1]).toHaveBeenCalledTimes(1);
+
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+    expect(focusSpies[3]).toHaveBeenCalledTimes(1);
+
+    tabs[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(focusSpies[0]).toHaveBeenCalledTimes(1);
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+
+    tabs[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(focusSpies[0]).toHaveBeenCalledTimes(2);
+  });
+
+  it('avanza a la siguiente pestaña con ended y de la última vuelve a la primera, actualizando la barra de progreso (RF-264)', async () => {
+    crearComponente();
+
+    const video = element.querySelector('video') as HTMLVideoElement;
+    Object.defineProperty(video, 'duration', { value: 10, configurable: true });
+    Object.defineProperty(video, 'currentTime', { value: 5, configurable: true });
+    video.dispatchEvent(new Event('timeupdate'));
+    fixture.detectChanges();
+
+    const barra = element.querySelector('[data-testid="barra-progreso"]') as HTMLElement;
+    expect(barra.style.transform).toBe('scaleX(0.5)');
+
+    // Termina pestaña 0 -> pasa a 1
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(video.getAttribute('src')).toBe('/videos/descubre-encuentra-1.mp4');
+
+    // Termina 1 -> 2 -> 3 -> vuelve a 0
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    expect(video.getAttribute('src')).toBe('/videos/descubre-automatiza-1.mp4');
+
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    expect(video.getAttribute('src')).toBe('/videos/descubre-apunta-1.mp4');
+  });
+
+  it('elegir una pestaña o enfocar con teclado detiene el avance, quita la barra y pone loop (RF-264)', async () => {
+    crearComponente();
+
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    tabs[2].click();
+    fixture.detectChanges();
+    await Promise.resolve();
+
+    const video = element.querySelector('video') as HTMLVideoElement;
+    expect(video.getAttribute('src')).toBe('/videos/descubre-analiza-1.mp4');
+    expect(video.loop).toBe(true);
+    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
+
+    // Un ended posterior no cambia de pestaña
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+
+    // También detener el avance al enfocar cualquier pestaña con teclado
+    crearComponente();
+    expect(element.querySelector('[data-testid="barra-progreso"]')).not.toBeNull();
+    const primeraPestana = element.querySelector('[role="tab"]') as HTMLButtonElement;
+    primeraPestana.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
+    expect((element.querySelector('video') as HTMLVideoElement).loop).toBe(true);
+  });
+
+  it('control de pausa de 44 px pausa y reanuda el clip y el avance; cambiar de pestaña en pausa mantiene el clip parado (RF-264)', async () => {
+    crearComponente();
+
+    const btnPausa = element.querySelector(
+      '[data-testid="boton-pausa-demostracion"]',
+    ) as HTMLButtonElement;
+    expect(btnPausa.className).toContain('size-11');
+    expect(btnPausa.getAttribute('aria-label')).toBe('Pausar la demostración');
+
+    // Pausar
+    btnPausa.click();
+    fixture.detectChanges();
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+    expect(btnPausa.getAttribute('aria-label')).toBe('Reanudar la demostración');
+
+    // Con pausa, ended no avanza
+    const video = element.querySelector('video') as HTMLVideoElement;
+    video.dispatchEvent(new Event('ended'));
+    fixture.detectChanges();
+    expect(video.getAttribute('src')).toBe('/videos/descubre-apunta-1.mp4');
+
+    // Cambiar de pestaña mientras está en pausa no reproduce hasta reanudar (spec §5)
+    playSpy.mockClear();
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    tabs[1].click();
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(video.getAttribute('src')).toBe('/videos/descubre-encuentra-1.mp4');
+    expect(playSpy).not.toHaveBeenCalled();
+
+    // Reanudar
+    btnPausa.click();
+    fixture.detectChanges();
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(btnPausa.getAttribute('aria-label')).toBe('Pausar la demostración');
+  });
+
+  it('con movimiento reducido no empieza ni avanza solo y el control empieza en «Reanudar la demostración» (RF-264)', () => {
+    movimientoReducido = true;
+    crearComponente();
+
+    expect(playSpy).not.toHaveBeenCalled();
+    expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
+
+    const video = element.querySelector('video') as HTMLVideoElement;
+    expect(video.loop).toBe(true);
+
+    const btnPausa = element.querySelector(
+      '[data-testid="boton-pausa-demostracion"]',
+    ) as HTMLButtonElement;
+    expect(btnPausa.getAttribute('aria-label')).toBe('Reanudar la demostración');
+
+    // Al pulsar reproducir, reproduce el clip
+    btnPausa.click();
+    fixture.detectChanges();
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(btnPausa.getAttribute('aria-label')).toBe('Pausar la demostración');
+  });
+
+  it('si play() es rechazado por el navegador, deja el control en «Reanudar la demostración» sin mostrar error (RF-264, D-84)', async () => {
+    playSpy.mockImplementationOnce(() => Promise.reject(new Error('Autoplay blocked')));
+    crearComponente();
+
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const btnPausa = element.querySelector(
+      '[data-testid="boton-pausa-demostracion"]',
+    ) as HTMLButtonElement;
+    expect(btnPausa.getAttribute('aria-label')).toBe('Reanudar la demostración');
+    expect(element.querySelector('[data-testid="clip-error"]')).toBeNull();
+  });
+
+  it('si el clip falla al cargar, muestra el aviso de §11.7 y las pestañas siguen funcionando (RF-265)', async () => {
+    crearComponente();
+
+    const video = element.querySelector('video') as HTMLVideoElement;
+    video.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    const errorEl = element.querySelector('[data-testid="clip-error"]') as HTMLElement;
+    expect(errorEl).not.toBeNull();
+    expect(errorEl.textContent?.trim()).toBe('No se ha podido cargar el vídeo.');
+    expect(errorEl.querySelector('app-icono svg')).not.toBeNull();
+
+    // Cambiar de pestaña limpia el error y vuelve a mostrar el clip de la nueva pestaña
+    const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    tabs[1].click();
+    fixture.detectChanges();
+    await Promise.resolve();
+
+    expect(element.querySelector('[data-testid="clip-error"]')).toBeNull();
+    expect((element.querySelector('video') as HTMLVideoElement).getAttribute('src')).toBe(
+      '/videos/descubre-encuentra-1.mp4',
+    );
+  });
+});
