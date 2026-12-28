@@ -404,7 +404,7 @@ paquete compartido, ni la API, ni el contrato, ni el esquema, ni
 | Vista (nueva) | `features/descubre/descubre.component.ts`, `app.routes.ts` | La pantalla de `DESIGN.md` §9.10, en la ruta **`/descubre`**, cargada bajo demanda y con `sinSesionGuard`. Las rutas de los ocho ficheros, en una sola constante | RF-237, RF-242, RF-263 |
 | Iconos | `shared/iconos.ts` | Sin cambios: `play`, `pause`, `caret-right` y el de aviso ya existen | `DESIGN.md` §12.2 |
 | Clips e imágenes | `apps/web/public/videos/` (nuevo) | Los cuatro MP4 y sus cuatro JPG, salidos del montaje | D-84 |
-| Guion de grabación | `scripts/demo-video/guion.js` | Se reescribe: cuatro tramos, uno por pestaña, sin rótulos ni cierre; prepara los dos recurrentes | D-85 |
+| Guion de grabación | `scripts/demo-video/guion.js` | Se reescribe: cuatro tramos, uno por pestaña, sin rótulos ni cierre; prepara «Alquiler» y retira «Plataforma de series» de grabaciones anteriores | D-85 |
 | Montaje | `scripts/demo-video/montar.mjs` | Cuatro clips sin sonido, con sus JPG y la comprobación de CE-030 | D-85 |
 | Procedimiento | `scripts/demo-video/README.md` | Cómo grabar de nuevo, con las órdenes probadas | RF-266 |
 | Procedimiento de publicación | `README.md` §8.5, paso 9 | El envío real se repite también cuando cambian las plantillas de los correos (M-18 lo necesita en la `v1.3.0`) | DP-174 |

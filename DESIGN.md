@@ -1578,7 +1578,7 @@ el bucle no salte.
 | Apunta | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
 | Encuentra | 8–10 s | Abre el buscador y escribe una palabra que aparezca en varios movimientos (el guion la fija); se ven los resultados. La borra y filtra por «↗ Gastos» con el chip de tipo; vuelve a «Todos» |
 | Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
-| Automatiza | 8–10 s | Abre el menú de la cuenta y «Mis recurrentes», con «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual, subcategoría «Streaming de vídeo»). Pulsa «Nuevo recurrente», deja ver la periodicidad «Mensual» y cierra sin guardar |
+| Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
 
 - **Ritmo:** escritura letra a letra, a unos 80 ms por letra; cada resultado se
   deja ver al menos 1 s.

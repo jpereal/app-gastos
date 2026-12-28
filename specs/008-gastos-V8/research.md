@@ -496,9 +496,12 @@ música.
     tramo es una grabación aparte en `scripts/demo-video/salida/`.
   - Las pulsaciones se ven como el punto de `DESIGN.md` §8.32, sin cursor.
     **Sin rótulos ni tarjeta de cierre.**
-  - **Preparación, antes de grabar:** crea con la API de la propia aplicación,
-    desde la página y con su sesión, los dos recurrentes de §8.32. Si ya
-    existen con esa descripción, no los repite.
+  - **Preparación, antes de grabar:** con la API de la propia aplicación,
+    desde la página y con su sesión, crea el recurrente «Alquiler» de §8.32 si
+    no existe, y elimina el recurrente «Plataforma de series» y sus movimientos
+    que hayan quedado de una grabación anterior, porque el tramo «Automatiza»
+    lo crea delante de la cámara. Así dos ejecuciones seguidas dan el mismo
+    recorrido.
 - **La sesión la abre la responsable** ([R], T429): carga de nuevo la
   demostración en local (D-82), entra con la cuenta de la asalariada (en euros)
   en el navegador de `playwright-cli` y guarda el estado en
