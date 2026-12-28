@@ -34,39 +34,30 @@ async page => {
   // --color-velo de DESIGN.md (apps/web/src/styles.css)
   const COLOR_VELO = 'rgba(14, 63, 74, 0.42)';
 
-  // Recurrentes requeridos por DESIGN.md §8.32 (categorías del catálogo del sistema)
-  const RECURRENTES_DEMO = [
-    {
-      tipoMovimiento: 'gasto',
-      dscRecurrente: 'Alquiler',
-      valueRecurrente: '950.00',
-      codCategoria: 10101, // Hogar > Vivienda > Alquiler
-      periodicidad: 'mensual',
-    },
-    {
-      tipoMovimiento: 'gasto',
-      dscRecurrente: 'Plataforma de series',
-      valueRecurrente: '12.99',
-      codCategoria: 30201, // Ocio y cultura > Suscripciones digitales > Streaming de vídeo
-      periodicidad: 'mensual',
-    },
-  ];
+  // Recurrente previo requerido por DESIGN.md §8.32 («Plataforma de series» se crea en el tramo Automatiza)
+  const RECURRENTE_ALQUILER = {
+    tipoMovimiento: 'gasto',
+    dscRecurrente: 'Alquiler',
+    valueRecurrente: '950.00',
+    codCategoria: 10101, // Hogar > Vivienda > Alquiler
+    periodicidad: 'mensual',
+  };
 
   // page.screencast.start captura a escala 1x del viewport (390 × 844); pedir
   // 2x añade relleno gris en los bordes, así que se graba a tamaño real 390 × 844 (D-85).
   const TAMANO_GRABACION = { width: 390, height: 844 };
 
-  async function grabarTramo(nombre, pasos) {
+  async function grabarTramo(nombre, pasos, duracionAccionMs = 500) {
     const ruta = `${DIRECTORIO_SALIDA}/${nombre}.webm`;
     await page.screencast.start({
       path: ruta,
       size: TAMANO_GRABACION,
       fps: 30,
     });
-    // Punto de pulsación de 28 px en --color-velo, 500 ms, sin cursor de ratón (DESIGN.md §8.32)
+    // Punto de pulsación de 28 px en --color-velo, sin cursor de ratón (DESIGN.md §8.32)
     await page.screencast.showActions({
       cursor: 'none',
-      duration: 500,
+      duration: duracionAccionMs,
       style: {
         point: `width: 28px; height: 28px; border-radius: 9999px; background: ${COLOR_VELO};`,
         title: 'display: none;',
@@ -95,6 +86,36 @@ async page => {
     await page.waitForTimeout(250);
   }
 
+  async function desplazarSuave(destinoY, pasos, intervaloMs) {
+    const origenY = await page.evaluate(() => window.scrollY);
+    for (let i = 1; i <= pasos; i++) {
+      const progreso = i / pasos;
+      const suavizado = 0.5 - Math.cos(Math.PI * progreso) / 2;
+      const y = Math.round(origenY + (destinoY - origenY) * suavizado);
+      await page.evaluate(pos => window.scrollTo(0, pos), y);
+      await page.waitForTimeout(intervaloMs);
+    }
+  }
+
+  async function elegirFechaCalendario(idCampo, mesObjetivo0, nombreMes, dia) {
+    await page.locator(`#${idCampo}`).click();
+    const botonAnterior = page.locator('button[brnCalendarPreviousButton]');
+    await botonAnterior.waitFor({ state: 'visible' });
+    const pasosAtras = ahora.getMonth() - mesObjetivo0;
+    for (let i = 0; i < pasosAtras; i++) {
+      await botonAnterior.click();
+    }
+    await page
+      .locator('[brnCalendarHeader]')
+      .filter({ hasText: new RegExp(nombreMes, 'i') })
+      .waitFor({ state: 'visible' });
+    await page
+      .locator('button[brnCalendarCellButton]:not([data-outside])', {
+        hasText: new RegExp(`^\\s*${dia}\\s*$`),
+      })
+      .click();
+  }
+
   // ── 0. Preparación previa (antes de empezar a grabar) ────────────────────
 
   await page.context().setStorageState(FICHERO_ESTADO);
@@ -119,67 +140,86 @@ async page => {
   ].join('-');
 
   // Preparación idempotente con la API de la propia aplicación (D-85):
-  // 1) Crea los dos recurrentes de §8.32 si no existen todavía.
-  // 2) Elimina el gasto «Fruta y verdura» (18,75 €) de ejecuciones previas para
-  //    que dos ejecuciones seguidas produzcan exactamente el mismo recorrido.
+  // 1) Crea el recurrente «Alquiler» de §8.32 si no existe todavía.
+  // 2) Elimina el recurrente «Plataforma de series» de ejecuciones previas (se crea en «Automatiza»).
+  // 3) Elimina los gastos «Fruta y verdura» (18,75 €) y «Plataforma de series» (12,99 €)
+  //    de ejecuciones previas para que dos ejecuciones seguidas den el mismo recorrido.
   const prep = await page.evaluate(
-    async ({ recurrentesDemo, fechaInicio }) => {
+    async ({ recurrenteAlquiler, fechaInicio }) => {
       const resRec = await fetch('/api/recurrentes', { credentials: 'include' });
       if (!resRec.ok) {
         throw new Error(`No se pudieron listar los recurrentes (${resRec.status}).`);
       }
       const existentes = await resRec.json();
-      const nombresExistentes = new Set(
-        existentes.map(r => (r.dscRecurrente || '').trim().toLowerCase()),
-      );
 
-      let creados = 0;
-      for (const rec of recurrentesDemo) {
-        if (!nombresExistentes.has(rec.dscRecurrente.toLowerCase())) {
-          const resCrear = await fetch('/api/recurrentes', {
-            method: 'POST',
+      let alquilerCreado = false;
+      let recurrentesEliminados = 0;
+      const tieneAlquiler = existentes.some(
+        r => (r.dscRecurrente || '').trim().toLowerCase() === 'alquiler',
+      );
+      if (!tieneAlquiler) {
+        const resCrear = await fetch('/api/recurrentes', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...recurrenteAlquiler, fechaInicio }),
+        });
+        if (!resCrear.ok) {
+          throw new Error(`Error al crear recurrente "Alquiler" (${resCrear.status}).`);
+        }
+        alquilerCreado = true;
+      }
+
+      for (const rec of existentes) {
+        if ((rec.dscRecurrente || '').trim().toLowerCase() === 'plataforma de series') {
+          const resDelRec = await fetch(`/api/recurrentes/${rec.codPublico}`, {
+            method: 'DELETE',
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...rec, fechaInicio }),
           });
-          if (!resCrear.ok) {
-            throw new Error(`Error al crear recurrente "${rec.dscRecurrente}" (${resCrear.status}).`);
+          if (resDelRec.ok) {
+            recurrentesEliminados++;
           }
-          creados++;
         }
       }
 
-      const resMovs = await fetch(
-        '/api/movimientos?busqueda=Fruta+y+verdura&limite=20',
-        { credentials: 'include' },
-      );
-      let eliminadosPrevios = 0;
-      if (resMovs.ok) {
-        const respuesta = await resMovs.json();
-        const items = Array.isArray(respuesta.datos) ? respuesta.datos : [];
-        for (const mov of items) {
-          if (
-            mov.dscMovimiento === 'Fruta y verdura' &&
-            mov.valueMovimiento === '18.75' &&
-            mov.tipoMovimiento === 'gasto'
-          ) {
-            const resDel = await fetch(`/api/movimientos/${mov.codPublico}`, {
-              method: 'DELETE',
-              credentials: 'include',
-            });
-            if (resDel.ok) {
-              eliminadosPrevios++;
+      async function eliminarMovimientosPrevios(busqueda, descripcion, importe) {
+        const resMovs = await fetch(
+          `/api/movimientos?busqueda=${encodeURIComponent(busqueda)}&limite=20`,
+          { credentials: 'include' },
+        );
+        let eliminados = 0;
+        if (resMovs.ok) {
+          const respuesta = await resMovs.json();
+          const items = Array.isArray(respuesta.datos) ? respuesta.datos : [];
+          for (const mov of items) {
+            if (
+              mov.dscMovimiento === descripcion &&
+              mov.valueMovimiento === importe &&
+              mov.tipoMovimiento === 'gasto'
+            ) {
+              const resDel = await fetch(`/api/movimientos/${mov.codPublico}`, {
+                method: 'DELETE',
+                credentials: 'include',
+              });
+              if (resDel.ok) {
+                eliminados++;
+              }
             }
           }
         }
+        return eliminados;
       }
 
-      return { creados, eliminadosPrevios };
+      const movsEliminados =
+        (await eliminarMovimientosPrevios('Fruta y verdura', 'Fruta y verdura', '18.75')) +
+        (await eliminarMovimientosPrevios('Plataforma de series', 'Plataforma de series', '12.99'));
+
+      return { alquilerCreado, recurrentesEliminados, movsEliminados };
     },
-    { recurrentesDemo: RECURRENTES_DEMO, fechaInicio: fechaHoy },
+    { recurrenteAlquiler: RECURRENTE_ALQUILER, fechaInicio: fechaHoy },
   );
 
-  if (prep.eliminadosPrevios > 0) {
+  if (prep.movsEliminados > 0 || prep.recurrentesEliminados > 0) {
     await prepararPantallaPrincipal();
   } else {
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -217,85 +257,141 @@ async page => {
     }),
   );
 
-  // ── Tramo 2 · Encuentra (8–10 s) ─────────────────────────────────────────
-  // Búsqueda por PALABRA_BUSQUEDA, limpieza y filtro rápido «↗ Gastos» -> «Todos»
+  // ── Tramo 2 · Encuentra (10–12 s) ────────────────────────────────────────
+  // Desplaza hasta dejar la lista y chips arriba -> Ingresos -> Gastos -> busca «Supermercado» -> Filtros (1 sep–30 nov) -> Aplicar
   await prepararPantallaPrincipal();
   tramos.push(
-    await grabarTramo('encuentra', async () => {
-      await page.waitForTimeout(600);
-      await page.getByRole('button', { name: 'Buscar movimientos' }).click();
-      const campoBuscador = page.getByTestId('input-buscador');
-      await campoBuscador.waitFor({ state: 'visible' });
-      await campoBuscador.pressSequentially(PALABRA_BUSQUEDA, { delay: RETARDO_TECLA_MS });
-      await page.waitForTimeout(1400);
+    await grabarTramo(
+      'encuentra',
+      async () => {
+        await page.waitForTimeout(250);
+        const destinoListaY = await page.evaluate(() => {
+          const h2 = Array.from(document.querySelectorAll('h2')).find(el =>
+            /Últimos movimientos/i.test(el.textContent || ''),
+          );
+          if (!h2) return 240;
+          return Math.max(0, Math.round(h2.getBoundingClientRect().top + window.scrollY - 16));
+        });
+        await desplazarSuave(destinoListaY, 10, 35);
+        await page.waitForTimeout(250);
 
-      await page.getByTestId('btn-cerrar-buscador').click();
-      await page.waitForTimeout(550);
+        await page.getByTestId('chip-tipo-ingresos').locator('button').click();
+        await page.waitForTimeout(950);
 
-      await page.getByTestId('chip-tipo-gastos').locator('button').click();
-      await page.waitForTimeout(1400);
+        await page.getByTestId('chip-tipo-gastos').locator('button').click();
+        await page.waitForTimeout(750);
 
-      await page.getByTestId('chip-tipo-todos').locator('button').click();
-      await page.waitForTimeout(1150);
-    }),
+        await page.getByRole('button', { name: 'Buscar movimientos' }).click();
+        const campoBuscador = page.getByTestId('input-buscador');
+        await campoBuscador.waitFor({ state: 'visible' });
+        await campoBuscador.focus();
+        await campoBuscador.pressSequentially(PALABRA_BUSQUEDA, { delay: 55 });
+        await page.waitForTimeout(900);
+
+        await page.getByTestId('btn-filtrar-gastos').click();
+        await page.getByTestId('panel-filtros-sheet').waitFor({ state: 'visible' });
+
+        await elegirFechaCalendario('filtro-desde', 8, 'septiembre', 1);
+        await elegirFechaCalendario('filtro-hasta', 10, 'noviembre', 30);
+
+        await page.getByTestId('btn-aplicar-filtros').click();
+        await page.getByTestId('panel-filtros-sheet').waitFor({ state: 'hidden' });
+        await page.waitForTimeout(1450);
+      },
+      340,
+    ),
   );
 
   // ── Tramo 3 · Analiza (10–12 s) ──────────────────────────────────────────
-  // Pestaña Análisis -> Análisis por grupo -> Ver detalle -> desplegar grupo mayor -> cerrar
+  // Pestaña Análisis (balance) -> Análisis por grupo -> Ver detalle -> desplegar grupo mayor -> cerrar
   await prepararPantallaPrincipal();
   tramos.push(
     await grabarTramo('analiza', async () => {
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(350);
       await page.getByRole('tab', { name: 'Análisis' }).click();
-      await page.getByTestId('selector-tipo-grafico').waitFor({ state: 'visible' });
-      await page.waitForTimeout(450);
+      const selectorGrafico = page.getByTestId('selector-tipo-grafico');
+      await selectorGrafico.waitFor({ state: 'visible' });
+      const destinoAnalisisY = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="selector-tipo-grafico"]');
+        if (!el) return 240;
+        return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 16));
+      });
+      await desplazarSuave(destinoAnalisisY, 8, 35);
+      await page.waitForTimeout(1300);
 
-      await page.getByTestId('selector-tipo-grafico').getByRole('combobox').click();
+      await selectorGrafico.getByRole('combobox').click();
       await page.getByRole('option', { name: 'Análisis por grupo', exact: true }).click();
       await page.getByTestId('contenedor-grafico-grupos').waitFor({ state: 'visible' });
-      await page.waitForTimeout(2200);
+      await page.waitForTimeout(2650);
 
       const btnDetalle = page.getByTestId('btn-ver-detalle-movil');
       await btnDetalle.scrollIntoViewIfNeeded();
       await btnDetalle.click();
       await page.getByTestId('lista-desglose-grupos').waitFor({ state: 'visible' });
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(500);
 
       const primerGrupo = page.getByTestId('lista-desglose-grupos').locator('button').first();
       await primerGrupo.click();
-      await page.waitForTimeout(2200);
+      await page.waitForTimeout(2050);
 
-      await page.getByRole('button', { name: 'Cerrar' }).click();
-      await page.waitForTimeout(1000);
+      await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+      await page.waitForTimeout(750);
     }),
   );
 
-  // ── Tramo 4 · Automatiza (8–10 s) ────────────────────────────────────────
-  // Menú -> Mis recurrentes -> Nuevo recurrente -> periodicidad Mensual -> cerrar sin guardar
+  // ── Tramo 4 · Automatiza (10–12 s) ───────────────────────────────────────
+  // Alta de «Plataforma de series» (12,99 €) con «Repetir» (Mensual) -> guardar -> Mis recurrentes -> cerrar
   await prepararPantallaPrincipal();
   tramos.push(
-    await grabarTramo('automatiza', async () => {
-      await page.waitForTimeout(600);
-      await page.getByRole('button', { name: 'Menú de la cuenta' }).click();
-      await page.getByRole('menuitem', { name: 'Mis recurrentes' }).click();
+    await grabarTramo(
+      'automatiza',
+      async () => {
+        await page.waitForTimeout(200);
+        await page.getByRole('button', { name: 'Añadir movimiento' }).click();
+        await page.getByRole('menuitem', { name: /Gasto/i }).click();
+        await page.getByTestId('input-importe').waitFor({ state: 'visible' });
 
-      const dialogoRecurrentes = page.getByRole('dialog');
-      await dialogoRecurrentes.getByText('Alquiler', { exact: true }).waitFor({ state: 'visible' });
-      await dialogoRecurrentes
-        .getByText('Plataforma de series', { exact: true })
-        .waitFor({ state: 'visible' });
-      await page.waitForTimeout(2100);
+        const campoImporte = page.getByTestId('input-importe');
+        await campoImporte.focus();
+        await campoImporte.pressSequentially('12,99', { delay: 55 });
 
-      await page.getByTestId('btn-nuevo-recurrente').click();
-      const chipMensual = page.getByTestId('chip-periodicidad-mensual');
-      await chipMensual.waitFor({ state: 'visible' });
-      await chipMensual.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(2300);
+        const campoDescripcion = page.locator('#campo-descripcion');
+        await campoDescripcion.focus();
+        await campoDescripcion.pressSequentially('Plataforma de series', { delay: 55 });
 
-      await page.getByRole('button', { name: 'Cerrar' }).click();
-      await page.getByRole('heading', { name: /Últimos movimientos/i }).waitFor({ state: 'visible' });
-      await page.waitForTimeout(1400);
-    }),
+        await page.getByTestId('select-categoria-n1').getByRole('combobox').click();
+        await page.getByRole('option', { name: 'Ocio y cultura', exact: true }).click();
+        await page.getByTestId('select-categoria-n2').getByRole('combobox').click();
+        await page.getByRole('option', { name: 'Suscripciones digitales', exact: true }).click();
+        await page.getByTestId('select-categoria-n3').getByRole('combobox').click();
+        await page.getByRole('option', { name: 'Streaming de vídeo', exact: true }).click();
+
+        const interruptorRepetir = page.getByTestId('interruptor-repetir').getByRole('switch');
+        await interruptorRepetir.scrollIntoViewIfNeeded();
+        await interruptorRepetir.click();
+        await page.getByTestId('chip-repetir-mensual').waitFor({ state: 'visible' });
+        await page.waitForTimeout(700);
+
+        await page.getByRole('button', { name: /Guardar/i }).click();
+        await page.getByText('Plataforma de series').first().waitFor({ state: 'visible' });
+        await page.waitForTimeout(200);
+
+        await page.getByRole('button', { name: 'Menú de la cuenta' }).click();
+        await page.getByRole('menuitem', { name: 'Mis recurrentes' }).click();
+
+        const dialogoRecurrentes = page.getByRole('dialog');
+        await dialogoRecurrentes.getByText('Alquiler', { exact: true }).waitFor({ state: 'visible' });
+        await dialogoRecurrentes
+          .getByText('Plataforma de series', { exact: true })
+          .waitFor({ state: 'visible' });
+        await page.waitForTimeout(1350);
+
+        await dialogoRecurrentes.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await page.getByRole('heading', { name: /Últimos movimientos/i }).waitFor({ state: 'visible' });
+        await page.waitForTimeout(250);
+      },
+      365,
+    ),
   );
 
   return {
