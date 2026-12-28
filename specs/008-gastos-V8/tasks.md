@@ -155,7 +155,7 @@ ni el de nadie: dicen «un correo real de la responsable».
 
 - [ ] **T399** [P] · Iconos y aviso de acceso
   `apps/web/src/app/shared/iconos.ts`, `apps/web/src/app/shared/aviso-acceso/` · Req: RF-249, RF-251, RF-255 (`DESIGN.md` §8.31, §12.2) · Dep: —
-  ✓ `envelope-simple`, `check-circle` y `warning-circle` copiados de Phosphor regular en la constante, con su prueba; componente con icono decorativo en su celda, título, texto, acción opcional (botón secundario de 40 px con «Enviando…» y bloqueo mientras envía, y estado deshabilitado), `role="status"` y sin mover el foco al aparecer; pruebas de las cuatro variantes de §8.31
+  ✓ `envelope-simple`, `check-circle` y `warning-circle` copiados de Phosphor regular en la constante, con su prueba; componente con icono decorativo en su celda, título, texto, acción opcional (botón secundario de 44 px —40 px hasta la corrección M-21 del 2026-12-28— con «Enviando…» y bloqueo mientras envía, y estado deshabilitado), `role="status"` y sin mover el foco al aparecer; pruebas de las cuatro variantes de §8.31
 
 - [ ] **T400** · Servicio de sesión y lectura del enlace
   `apps/web/src/app/core/auth/auth.service.ts`, `apps/web/src/app/features/auth/enlace.ts` · Req: RF-016, RF-248 a RF-256, RF-262 (D-75) · Dep: T382

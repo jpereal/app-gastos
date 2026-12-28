@@ -201,6 +201,9 @@ spacing:
 >   (§8.28), y los dos correos de la aplicación (§9.9).
 > - Tecla de acción de los formularios nuevos (§8.12), textos (§11.6) e iconos
 >   (§12.2).
+> - **Corrección del 2026-12-28** (revisión F53, M-21): el botón del aviso de
+>   acceso (§8.31) pasa de 40 a 44 px de alto, para cumplir el objetivo táctil
+>   mínimo de §5.2, que no admite excepciones.
 >
 > Los requisitos citados con número de la V8 (RF-248 en adelante, o los que la
 > V8 modifica) son los de `specs/008-gastos-V8/spec.md`. Material de
@@ -1482,8 +1485,9 @@ hace falta, ofrece la acción.
   El icono es decorativo.
 - **Título** en `body-md` peso 600 y `tinta`; debajo, el **texto** en `body-sm`
   y `texto-2`.
-- **Acción** (si la hay): botón secundario (§8.8) de 40 px de alto y `body-sm`
-  peso 600, ajustado a su texto, a 10 px del texto. Mientras se envía, muestra
+- **Acción** (si la hay): botón secundario (§8.8) de 44 px de alto (objetivo
+  táctil mínimo, §5.2) y `body-sm` peso 600, ajustado a su texto, a 10 px del
+  texto. Mientras se envía, muestra
   «Enviando…» y se bloquea.
 - Se anuncia con `role="status"` (`aria-live="polite"`). Al aparecer, el foco no
   se mueve.
