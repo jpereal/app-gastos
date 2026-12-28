@@ -28,13 +28,6 @@ export const routes: Routes = [
             (m) => m.PasosInstalacionComponent,
           ),
       },
-      {
-        path: 'demo',
-        loadComponent: () =>
-          import('./features/landing/video-demo/video-demo.component').then(
-            (m) => m.VideoDemoComponent,
-          ),
-      },
     ],
   },
   {

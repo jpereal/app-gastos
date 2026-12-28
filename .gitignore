@@ -57,7 +57,6 @@ specs/*/revisiones-v*/*
 # Agente de reserva del revisor: lo crea y lo borra flujo-desarrollo/revisar.mjs
 .opencode/
 
-# Vídeo de demostración (8.1): pista local y grabaciones intermedias
-scripts/demo-video/musica.local.*
+# Vídeo de demostración (8.1): grabaciones intermedias
 scripts/demo-video/salida/
 

@@ -149,30 +149,6 @@ describe('Rutas de acceso (T051)', () => {
     expect(el.querySelector('app-pasos-instalacion')).toBeNull();
   });
 
-  it('navega a /demo como ventana hija de la portada y vuelve a / al cerrar o ir atrás (T427, RF-263)', async () => {
-    const router = TestBed.inject(Router);
-    const fixture = TestBed.createComponent(App);
-
-    await router.navigateByUrl('/demo');
-    await fixture.whenStable();
-    expect(router.url).toBe('/demo');
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-landing')).not.toBeNull();
-    expect(el.querySelector('app-video-demo')).not.toBeNull();
-    expect(el.textContent).toContain('Punto Claro en 30 segundos');
-
-    const btnCerrar = el.querySelector(
-      'app-video-demo button[aria-label="Cerrar"]',
-    ) as HTMLButtonElement;
-    btnCerrar.click();
-    await fixture.whenStable();
-
-    expect(router.url).toBe('/');
-    expect(el.querySelector('app-landing')).not.toBeNull();
-    expect(el.querySelector('app-video-demo')).toBeNull();
-  });
-
   it('redirige una dirección inexistente a la portada (T345)', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
@@ -730,29 +706,5 @@ describe('Ruta de diseño con ventanas (T242, RF-193, RF-194, RF-197, RF-198, D-
     await fixture.whenStable();
     expect(router.url).toBe('/recuperar');
     expect(fixture.nativeElement.querySelector('app-nueva-password')).not.toBeNull();
-  });
-
-  it('con sesión iniciada (o credencial caducada y renovable), /demo redirige a /movimientos (T427, RF-242)', async () => {
-    const fixture = TestBed.createComponent(App);
-
-    await router.navigateByUrl('/demo');
-    await fixture.whenStable();
-    responderPeticionesPendientes();
-    await fixture.whenStable();
-    expect(router.url).toBe('/movimientos');
-
-    // Simula credencial caducada pero renovable: sesionInicializada = false, cargarSesionInicial() renueva
-    authService.limpiarSesion();
-    vi.spyOn(authService, 'sesionInicializada').mockReturnValueOnce(false);
-    vi.spyOn(authService, 'cargarSesionInicial').mockImplementation(async () => {
-      authService.establecerUsuario(PERFIL_PRUEBA);
-      return PERFIL_PRUEBA;
-    });
-
-    await router.navigateByUrl('/demo');
-    await fixture.whenStable();
-    responderPeticionesPendientes();
-    await fixture.whenStable();
-    expect(router.url).toBe('/movimientos');
   });
 });
