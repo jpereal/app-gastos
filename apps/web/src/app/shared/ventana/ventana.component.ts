@@ -58,8 +58,11 @@ let secuenciaIdVentana = 0;
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="false"
         class="pointer-events-auto flex flex-col w-full bg-tarjeta overflow-hidden rounded-t-hoja lg:rounded-ventana shadow-hoja lg:shadow-ventana lg:max-h-ventana animate-hoja-200 lg:animate-fundido-150"
-        [class.max-h-hoja-movil]="!altoNatural()"
-        [class.max-h-dvh]="altoNatural()"
+        [class.max-h-hoja-movil]="!altoNatural() && altoMovil() === 'normal'"
+        [class.max-h-dvh]="altoNatural() || altoMovil() === 'natural'"
+        [class.max-h-hoja-demo]="altoMovil() === 'demo'"
+        [class.lg:w-auto]="ancho() === 'contenido'"
+        [class.lg:min-w-90]="ancho() === 'contenido'"
         [class.lg:max-w-120]="ancho() === 'estrecho'"
         [class.lg:max-w-190]="ancho() === 'normal'"
         [class.lg:max-w-215]="ancho() === 'ancho'"
@@ -114,25 +117,38 @@ let secuenciaIdVentana = 0;
           </button>
         </header>
 
-        <!-- Cuerpo con desplazamiento propio (DESIGN.md §8.9: 20x22 px, overscroll contain) -->
-        <div class="flex-1 overflow-y-auto overscroll-contain px-5.5 py-5">
+        <!-- Cuerpo con desplazamiento propio (DESIGN.md §8.9: 20x22 px, overscroll contain; §8.32 sin pie: 16 px) -->
+        <div
+          class="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-tarjeta"
+          [class.px-5.5]="!sinPie()"
+          [class.py-5]="!sinPie()"
+          [class.p-4]="sinPie()"
+          [class.pb-cuerpo-sin-pie]="sinPie()"
+          [class.lg:pb-4]="sinPie()"
+          [class.flex]="sinPie()"
+          [class.flex-col]="sinPie()"
+          [class.items-center]="sinPie()"
+          [class.justify-center]="sinPie()"
+        >
           <ng-content />
         </div>
 
         <!-- Pie fijo siempre visible (DESIGN.md §8.9: 14x22 px, divisor superior, botones a la derecha) -->
-        @if (ventanaPieService.plantillaPie(); as tpl) {
-          <footer
-            class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3"
-            data-testid="ventana-pie"
-          >
-            <ng-container *ngTemplateOutlet="tpl" />
-          </footer>
-        } @else {
-          <footer
-            class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3 empty:hidden"
-          >
-            <ng-content select="[pie]" />
-          </footer>
+        @if (!sinPie()) {
+          @if (ventanaPieService.plantillaPie(); as tpl) {
+            <footer
+              class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3"
+              data-testid="ventana-pie"
+            >
+              <ng-container *ngTemplateOutlet="tpl" />
+            </footer>
+          } @else {
+            <footer
+              class="flex-none px-5.5 py-3.5 pb-pie-ventana lg:pb-3.5 border-t border-divisor flex items-center justify-end gap-3 empty:hidden"
+            >
+              <ng-content select="[pie]" />
+            </footer>
+          }
         }
       </div>
     </div>
@@ -148,8 +164,10 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly marcaTipo = input<{ tipo: 'gasto' | 'ingreso'; texto?: string } | null>(null);
   readonly mostrarVolver = input<boolean>(false);
   readonly textoVolver = input<string>('Volver');
-  readonly ancho = input<'normal' | 'ancho' | 'estrecho'>('normal');
+  readonly ancho = input<'normal' | 'ancho' | 'estrecho' | 'contenido'>('normal');
   readonly altoNatural = input<boolean>(false);
+  readonly altoMovil = input<'normal' | 'natural' | 'demo'>('normal');
+  readonly sinPie = input<boolean>(false);
   readonly focoEnPrimerCampo = input<boolean>(false);
   readonly idTitulo = input<string>(`ventana-titulo-${++secuenciaIdVentana}`);
 
@@ -169,7 +187,8 @@ export class VentanaComponent implements OnInit, AfterViewInit, OnDestroy {
       event.defaultPrevented ||
       (event as unknown as { _escapeTratado?: boolean })._escapeTratado ||
       this.confirmService.estadoActual() !== null ||
-      this.hayCapaSuperiorAbierta()
+      this.hayCapaSuperiorAbierta() ||
+      (typeof document !== 'undefined' && Boolean(document.fullscreenElement))
     ) {
       return;
     }

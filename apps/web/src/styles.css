@@ -332,8 +332,16 @@
     max-height: calc(100dvh - 112px - env(safe-area-inset-top, 0px));
   }
 
+  .max-h-hoja-demo {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px));
+  }
+
   .pb-pie-ventana {
     padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pb-cuerpo-sin-pie {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Relleno inferior del pie público con área segura en móvil (12 px) y escritorio (16 px) (DESIGN.md §8.28, T343) */
