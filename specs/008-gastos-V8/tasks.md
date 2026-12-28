@@ -303,7 +303,7 @@ ni el de nadie: dicen «un correo real de la responsable».
   DonDominio, servidor · Req: — (DP-163; `README.md` §8.9) · Dep: T414
   ✓ Si hay una red con IPv6: la responsable comprueba que llega al servidor, crea los `AAAA` de `puntoclaro.es` y `www` y comprueba la web con candado por IPv6, siguiendo el `README.md`; el agente comprueba desde fuera que los registros responden. Si no hay red con IPv6 o algo falla, no se crean y se anota: **no bloquea el cierre** y el punto vuelve al inventario. Constancia anotada
 
-  Constancia (2026-12-28): La red disponible en el equipo de la responsable no tiene salida IPv6 (`curl.exe -6 -I https://www.google.com` devolvió `Failed to connect to www.google.com:443 after 22503 ms: Could not connect to server`). Comprobado con `Resolve-DnsName` que ni `puntoclaro.es` ni `www.puntoclaro.es` tienen registros `AAAA`. No se crean registros `AAAA`; no bloquea el cierre de la V8 y el punto vuelve al inventario de pendientes (T423).
+  Constancia (2026-12-28): Comprobado por la responsable con `curl.exe -6 -I https://www.google.com` tanto en la red habitual (`curl: (28) Could not connect to server`) como compartiendo datos desde el móvil (`curl: (6) Could not resolve host: www.google.com`). Sin red con conectividad IPv6 disponible, no se crean registros `AAAA` en DonDominio (comprobado desde fuera con `Resolve-DnsName` que `puntoclaro.es` y `www.puntoclaro.es` no devuelven registros `AAAA`). No bloquea el cierre y el punto vuelve al inventario en **T423**.
 
 - [ ] **T423** · Inventario de pendientes actualizado
   `specs/008-gastos-V8/pendientes-futuras-versiones.md` · Req: — (Principio IX) · Dep: T421, T422
