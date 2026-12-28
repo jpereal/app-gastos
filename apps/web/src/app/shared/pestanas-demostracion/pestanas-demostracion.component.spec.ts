@@ -11,6 +11,7 @@ const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
     id: 'apunta',
     titulo: 'Apunta',
     texto: 'Importe, descripción y categoría, y listo: el gasto ya está en tu lista.',
+    icono: 'anadir',
     clip: '/videos/descubre-apunta-1.mp4',
     imagen: '/videos/descubre-apunta-1.jpg',
   },
@@ -18,6 +19,7 @@ const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
     id: 'encuentra',
     titulo: 'Encuentra',
     texto: 'Busca por palabra o filtra por tipo para dar con cualquier movimiento.',
+    icono: 'buscar',
     clip: '/videos/descubre-encuentra-1.mp4',
     imagen: '/videos/descubre-encuentra-1.jpg',
   },
@@ -25,6 +27,7 @@ const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
     id: 'analiza',
     titulo: 'Analiza',
     texto: 'Mira en qué grupos se va tu dinero y entra al detalle de cada uno.',
+    icono: 'reparto-sin-datos',
     clip: '/videos/descubre-analiza-1.mp4',
     imagen: '/videos/descubre-analiza-1.jpg',
   },
@@ -32,6 +35,7 @@ const PESTANAS_PRUEBA: readonly PestanaDemostracion[] = [
     id: 'automatiza',
     titulo: 'Automatiza',
     texto: 'El alquiler, la nómina o las suscripciones se apuntan solos cada mes o cada semana.',
+    icono: 'recurrente',
     clip: '/videos/descubre-automatiza-1.mp4',
     imagen: '/videos/descubre-automatiza-1.jpg',
   },
@@ -95,15 +99,20 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     const tablist = element.querySelector('[role="tablist"]') as HTMLElement;
     expect(tablist).not.toBeNull();
     expect(tablist.getAttribute('aria-label')).toBe('Funciones de Punto Claro');
+    expect(tablist.className).toContain('grid-cols-4');
+    expect(tablist.className).toContain('border-b');
+    expect(tablist.className).toContain('border-divisor');
+    expect(tablist.className).not.toContain('overflow-x-auto');
 
     const tabs = Array.from(element.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
     expect(tabs.length).toBe(4);
-    expect(tabs.map((t) => t.querySelector('span')?.textContent?.trim())).toEqual([
-      'Apunta',
-      'Encuentra',
-      'Analiza',
-      'Automatiza',
-    ]);
+    expect(
+      tabs.map((t) => t.querySelector('[data-testid="titulo-pestana"]')?.textContent?.trim()),
+    ).toEqual(['Apunta', 'Encuentra', 'Analiza', 'Automatiza']);
+    for (const tab of tabs) {
+      expect(tab.className).toContain('min-h-14');
+      expect(tab.querySelector('[data-testid="icono-pestana-movil"] svg')).not.toBeNull();
+    }
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs[0].getAttribute('tabindex')).toBe('0');
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');

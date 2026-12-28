@@ -22,6 +22,7 @@ export interface PestanaDemostracion {
   readonly id: string;
   readonly titulo: string;
   readonly texto: string;
+  readonly icono: string;
   readonly clip: string;
   readonly imagen: string;
 }
@@ -54,7 +55,7 @@ let secuenciaIdDemostracion = 0;
           [attr.aria-label]="ariaLabelPestanas()"
           [attr.aria-orientation]="vistaService.esEscritorio() ? 'vertical' : 'horizontal'"
           data-testid="lista-pestanas"
-          class="flex flex-row gap-2 overflow-x-auto py-0.5 lg:flex-col lg:gap-2.5 lg:overflow-visible lg:py-0"
+          class="grid grid-cols-4 w-full border-b border-divisor lg:flex lg:flex-col lg:gap-2.5 lg:border-b-0"
         >
           @for (pestana of pestanas(); track pestana.id; let i = $index) {
             <button
@@ -71,9 +72,17 @@ let secuenciaIdDemostracion = 0;
               (focus)="alEnfocarPestana()"
               (keydown)="alPulsarTecla($event, i)"
             >
+              <app-icono
+                [nombre]="pestana.icono"
+                aria-hidden="true"
+                data-testid="icono-pestana-movil"
+                clase="size-5 shrink-0 lg:hidden"
+              />
+
               <span
-                class="whitespace-nowrap lg:whitespace-normal lg:text-headline-sm"
-                [class]="indiceActivo() === i ? 'text-sobre-tinta lg:text-tinta' : 'text-tinta'"
+                data-testid="titulo-pestana"
+                class="text-body-sm lg:text-headline-sm lg:font-semibold lg:text-tinta"
+                [class]="indiceActivo() === i ? 'font-semibold text-tinta' : 'font-normal text-texto-2'"
               >
                 {{ pestana.titulo }}
               </span>
@@ -91,7 +100,7 @@ let secuenciaIdDemostracion = 0;
                 <span
                   aria-hidden="true"
                   data-testid="barra-progreso"
-                  class="absolute bottom-0 left-0 right-0 h-0.75 bg-sobre-tinta lg:bg-tinta origin-left"
+                  class="absolute bottom-0 left-2 right-2 lg:left-0 lg:right-0 h-0.75 bg-tinta origin-left"
                   [style.transform]="'scaleX(' + progreso() + ')'"
                 ></span>
               }
@@ -240,16 +249,16 @@ export class PestanasDemostracionComponent implements OnInit, AfterViewInit {
 
   protected clasesPestana(indice: number): string {
     const base = [
-      'relative overflow-hidden shrink-0 inline-flex flex-col items-center justify-center',
-      'rounded-full min-h-11 px-3.5 py-1.5 border text-label-md font-medium transition-colors cursor-pointer select-none',
-      'lg:w-full lg:items-start lg:justify-start lg:rounded-xl lg:py-4 lg:px-4.5 lg:text-left',
+      'relative overflow-hidden flex flex-col items-center justify-center gap-1',
+      'min-h-14 py-2 px-1 bg-transparent border-0 text-center transition-colors cursor-pointer select-none',
+      'lg:w-full lg:items-start lg:justify-start lg:gap-0 lg:min-h-0 lg:rounded-xl lg:py-4 lg:px-4.5 lg:text-left lg:border lg:bg-tarjeta',
     ].join(' ');
 
     if (this.indiceActivo() === indice) {
-      return `${base} bg-tinta text-sobre-tinta border-tinta lg:bg-tarjeta lg:text-tinta lg:border-tinta`;
+      return `${base} text-tinta lg:border-tinta`;
     }
 
-    return `${base} bg-tarjeta text-tinta border-borde hover:bg-melocoton-suave lg:border-divisor lg:hover:bg-tarjeta lg:hover:border-borde`;
+    return `${base} text-texto-2 hover:text-tinta lg:text-tinta lg:border-divisor lg:hover:border-borde`;
   }
 
   protected alPulsarPestana(indice: number): void {
