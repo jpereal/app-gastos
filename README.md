@@ -1006,7 +1006,7 @@ gastos/
 
 ## Documentación
 
-La planificación vigente es la de la V7, en `specs/007-gastos-V7/`. **Es
+La planificación vigente es la de la V8, en `specs/008-gastos-V8/`. **Es
 vinculante, no orientativa.** Desde la V3, `spec.md`, `research.md` y `plan.md`
 solo recogen los cambios sobre la versión anterior, y lo que no mencionan sigue
 vigente en la versión más reciente que lo tocó. La de `specs/001-gastos-v1/`
@@ -1015,24 +1015,24 @@ queda como histórico.
 | Documento | Dónde | Contenido |
 |---|---|---|
 | `specs/constitution.md` | Común | Diez principios no negociables, comunes a todas las versiones (1.4.0) |
-| `spec.md` | V7, sobre la V6 a la V2 | Qué hace el sistema: historias, requisitos, reglas de negocio y criterios de éxito |
-| `plan.md` | V7, sobre la V6 a la V2 | Cómo se construye: dónde va cada cambio, dependencias y verificación contra la constitución |
-| `research.md` | V2 a V7 | Por qué: 67 decisiones técnicas con sus alternativas descartadas |
-| `data-model.md` | **V5, completo** | Esquema completo: tablas, claves, índices, vista, cascadas y migraciones. Las V6 y V7 no lo cambian |
-| `contracts/openapi.yaml` | **V6, completo** | Contrato de la API. La V7 no lo cambia |
-| `tasks.md` | V7 | 29 tareas, de T338 a T366, con dependencias y criterios de terminación |
-| `decisiones-previas.md` | V2 a V7 | Las decisiones de producto de las que salen los requisitos |
+| `spec.md` | V8, sobre la V7 a la V2 | Qué hace el sistema: historias, requisitos, reglas de negocio y criterios de éxito |
+| `plan.md` | V8, sobre la V7 a la V2 | Cómo se construye: dónde va cada cambio, dependencias y verificación contra la constitución |
+| `research.md` | V2 a V8 | Por qué: 83 decisiones técnicas (D-01 a D-83) con sus alternativas descartadas |
+| `data-model.md` | **V8, completo** | Esquema completo: tablas, claves, índices, vista, cascadas y migraciones (incluidas 24 y 25) |
+| `contracts/openapi.yaml` | **V8, completo** | Contrato completo de la API (8.0.0) |
+| `tasks.md` | V8 | 44 tareas, de T382 a T425, con dependencias y criterios de terminación |
+| `decisiones-previas.md` | V2 a V8 | Las decisiones de producto de las que salen los requisitos |
 | `categorias_gastos.json`, `categorias_ingresos.json` | V2 | El catálogo de categorías del sistema |
 | `specs/001-gastos-v1/diagrams/Diagrama de flujo tokens.md` | V1 | Ciclo completo de la sesión, con todos sus caminos. Sin cambios desde la V1 |
 
 Lo que se ha pospuesto a versiones futuras, con su motivo, está en
-`specs/007-gastos-V7/pendientes-futuras-versiones.md`.
+`specs/009-gastos-V9/pendientes-futuras-versiones.md`.
 
 En la raíz, además:
 
 - **`AGENTS.md`** — qué debe saber un agente de IA antes de tocar nada.
 - **`CONVENTIONS.md`** — idioma, nomenclatura, estructura y estilo.
-- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.5.0: tokens,
+- **`DESIGN.md`** — sistema de diseño de la interfaz, versión 3.6.0: tokens,
   componentes, pantallas, accesibilidad y textos exactos.
 - **`REVIEW.md`** — instrucciones para el agente que revisa, no para el que
   construye. El revisor es de solo lectura: reporta, no arregla.
