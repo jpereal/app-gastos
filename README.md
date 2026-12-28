@@ -587,7 +587,7 @@ cd /opt/puntoclaro/app
         ```sql
         SELECT count(*) FROM f_usuario;
         ```
-        Debe devolver `0`.
+        Debe devolver `0`. Si devuelve cualquier otro valor, **detente aquí** y no sigas con la copia ni con el migrador hasta aclararlo.
    - Haz la **copia antes de migrar** del paso 7 (rama de Neon y volcado externo).
 
 4. **Ejecutar el migrador** (`run --rm`, nunca `prisma migrate reset`):
