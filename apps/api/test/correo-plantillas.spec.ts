@@ -16,6 +16,12 @@ describe('Plantillas de correo (T387, RF-257, D-81, DESIGN.md §9.9 y §11.6)', 
       expect(correo.html).toContain('Hola, Lucía:');
       expect(correo.html).toContain('Para terminar de crear tu cuenta, confirma que este correo es tuyo.');
       expect(correo.html).toContain('Confirmar mi correo');
+      expect(correo.html).toContain(
+        '<td align="center" style="border-radius:9999px;background-color:#0E3F4A;color:#FCFDFD;">',
+      );
+      expect(correo.html).toContain(
+        '<span style="color:#FCFDFD;text-decoration:none;">Confirmar mi correo</span>',
+      );
       expect(correo.html).toContain('Si el botón no funciona, copia este enlace en tu navegador:');
       expect(correo.html).toContain('El enlace vale durante 24 horas y solo se puede usar una vez.');
       expect(correo.html).toContain(
@@ -64,6 +70,12 @@ describe('Plantillas de correo (T387, RF-257, D-81, DESIGN.md §9.9 y §11.6)', 
       expect(correo.html).toContain('Hola, Carlos:');
       expect(correo.html).toContain('Has pedido poner una contraseña nueva en tu cuenta.');
       expect(correo.html).toContain('Poner una contraseña nueva');
+      expect(correo.html).toContain(
+        '<td align="center" style="border-radius:9999px;background-color:#0E3F4A;color:#FCFDFD;">',
+      );
+      expect(correo.html).toContain(
+        '<span style="color:#FCFDFD;text-decoration:none;">Poner una contraseña nueva</span>',
+      );
       expect(correo.html).toContain('Si el botón no funciona, copia este enlace en tu navegador:');
       expect(correo.html).toContain(
         'El enlace vale durante 1 hora y solo se puede usar una vez. Al guardar la contraseña nueva, se cerrará tu sesión en todos tus dispositivos.',
