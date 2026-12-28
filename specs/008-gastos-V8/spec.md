@@ -1,16 +1,23 @@
 # Especificación funcional — App de Control de Gastos, V8
 
 **Feature:** `008-gastos-v8`
-**Versión:** 8.0.0
-**Fecha:** 2026-12-21
-**Estado:** aprobada por la responsable del proyecto el 2026-12-21, con las
-cuestiones CA-V8-14 a CA-V8-17 resueltas
+**Versión:** 8.1.0
+**Fecha:** 2026-12-28
+**Estado:** 8.0.0 aprobada por la responsable del proyecto el 2026-12-21, con
+las cuestiones CA-V8-14 a CA-V8-17 resueltas; 8.1.0, aprobada el 2026-12-28
 **Base:** `specs/007-gastos-V7/spec.md` v7.1.0, que se apoya en
 `specs/006-gastos-V6/spec.md` v6.0.1, este en `specs/005-gastos-V5/spec.md`
 v5.4.0, este en `specs/004-gastos-V4/spec.md` v4.1.2, este en
 `specs/003-gastos-V3/spec.md` v3.1.0 y este, en `specs/002-gastos-V2/spec.md`
 v2.0.0
-**Origen:** `decisiones-previas.md` de esta carpeta (DP-153 a DP-173)
+**Origen:** `decisiones-previas.md` de esta carpeta (DP-153 a DP-178)
+
+> **Cambios en 8.1.0** (2026-12-28, fase 54; origen: una petición recibida
+> después de publicar la `v1.2.0`, DP-174 a DP-178): vídeo de demostración de
+> unos 30 segundos en la portada, que se abre con un botón en una ventana
+> (HU-12, RF-263 a RF-266) y que lleva a la principal con la sesión activa
+> (RF-242). Se añaden CE-030, S-12, casos límite y exclusiones. No cambian el
+> contrato del API ni el esquema de datos. Se publica como `v1.3.0`.
 
 > **Documento de cambios.** Este documento recoge **solo lo que la V8 cambia**
 > respecto a las versiones anteriores (DP-70). Se lee así:
@@ -41,6 +48,11 @@ v2.0.0
 > de esquema son migraciones versionadas (Principio VII), y ninguna borra ni
 > altera datos de personas: las dos cuentas de prueba de producción las da de
 > baja la responsable con la propia aplicación (DP-165, Principio X).
+>
+> **Revisión de la constitución para la 8.1.0** (2026-12-28). Sin cambios. El
+> vídeo solo muestra datos ficticios de una cuenta de demostración (Principio
+> I), y la ventana nueva se revisa a 360, 1024 y 1280 px (Principio VI). No hay
+> migraciones (Principios VII y X).
 
 ---
 
@@ -63,12 +75,16 @@ La V8 prepara Punto Claro para **abrirlo a personas usuarias** (DP-153):
 La V8 **sí cambia el contrato del API y el esquema de datos.** Esta carpeta
 tendrá su propio `contracts/openapi.yaml` y su propio `data-model.md`.
 
+**Ampliación 8.1** (DP-174): un **vídeo de demostración** de unos 30 segundos
+en la portada, para que quien no conoce la aplicación vea qué le ofrece. Solo
+toca la web y la documentación: ni el contrato ni el esquema.
+
 ---
 
 ## 2. Historias de usuario
 
 Las historias HU-2 a HU-10 se mantienen. La V8 modifica la HU-1 y añade la
-HU-11.
+HU-11 y, en la 8.1, la HU-12.
 
 ### HU-1 · Tener una cuenta propia y privada — **P1**
 
@@ -131,6 +147,35 @@ entrar con ella.
 4. **Dado** que el enlace ha caducado o ya lo he usado, **cuando** lo abro,
    **entonces** el sistema me dice que ya no vale y me ofrece pedir otro.
 
+### HU-12 · Conocer la aplicación antes de crear la cuenta — **P3**
+
+*Nueva en la 8.1 (DP-175, DP-176).*
+
+> Como persona que no conoce Punto Claro, quiero ver en unos segundos cómo
+> funciona, para decidir si me interesa crear una cuenta.
+
+**Por qué esta prioridad.** La aplicación funciona sin el vídeo. Ayuda a
+decidirse a quien llega a la portada sin saber qué ofrece.
+
+**Prueba independiente.** Sin sesión, abrir la portada, pulsar «Ver la demo»,
+ver el vídeo y cerrar la ventana.
+
+**Escenarios de aceptación**
+
+1. **Dado** que estoy en la página de presentación sin sesión, **cuando** pulso
+   el botón de la demo, **entonces** se abre una ventana y el vídeo empieza a
+   reproducirse, con música.
+2. **Dado** que tengo pedido al dispositivo que reduzca el movimiento,
+   **cuando** abro la demo, **entonces** el vídeo no empieza solo y lo inicio
+   yo.
+3. **Dado** que el vídeo se está reproduciendo, **cuando** cierro la ventana
+   con el botón de cerrar, con Escape o con el botón Atrás, **entonces** el
+   vídeo se detiene y vuelvo a la página de presentación como estaba.
+4. **Dado** que miro la página de presentación sin abrir la demo, **entonces**
+   el vídeo no se descarga.
+5. **Dado** que uso un lector de pantalla, **cuando** abro la demo, **entonces**
+   tengo una descripción en texto de lo que muestra el vídeo.
+
 ---
 
 ## 3. Requisitos funcionales
@@ -143,8 +188,12 @@ añade los apartados **4.18 · Correos** y **4.19 · Datos de demostración**.
 | ID | Requisito | Origen |
 |---|---|---|
 | **RF-237** | La página de presentación, la autenticación, el alta de cuenta y las pantallas públicas de la verificación y la recuperación (el aviso de revisar el correo, la petición de recuperación, la contraseña nueva y el aviso de enlace que ya no vale) DEBEN mostrar un **pie de página** que diga quién ha hecho la aplicación y, en la vista de escritorio, que es un proyecto académico; en la vista móvil, por espacio, basta con la autoría y el nombre de la aplicación. El pie DEBE llevar un enlace al perfil de LinkedIn y otro al de GitHub de su autor. Los enlaces DEBEN abrirse en una pestaña nueva, sin dar a la página de destino acceso a la de origen, y DEBEN poder identificarse con un lector de pantalla aunque solo se vea su icono. Las pantallas con la sesión iniciada NO DEBEN mostrarlo. | Se modifica · CA-V8-16 |
-| **RF-242** | Con la sesión activa, la página de presentación, la autenticación, el alta de cuenta, el aviso de revisar el correo, la petición de recuperación y la dirección de los pasos de instalación de la página de presentación DEBEN llevar directamente a la pantalla principal, en el navegador y en la aplicación instalada. Una sesión cuya credencial de acceso ha caducado pero que todavía puede renovarse (**RF-024**) cuenta como activa. Sin sesión, o si no se puede comprobar, esas pantallas se muestran como hasta ahora (**RF-001**, **RF-002**). Los enlaces de los correos siguen **RF-262**. | Se modifica · CA-V8-15 |
+| **RF-242** | Con la sesión activa, la página de presentación, la autenticación, el alta de cuenta, el aviso de revisar el correo, la petición de recuperación, la dirección de los pasos de instalación de la página de presentación y la del vídeo de demostración (**RF-263**) DEBEN llevar directamente a la pantalla principal, en el navegador y en la aplicación instalada. Una sesión cuya credencial de acceso ha caducado pero que todavía puede renovarse (**RF-024**) cuenta como activa. Sin sesión, o si no se puede comprobar, esas pantallas se muestran como hasta ahora (**RF-001**, **RF-002**). Los enlaces de los correos siguen **RF-262**. | Se modifica · CA-V8-15; en 8.1.0, DP-175 |
 | **RF-262** | Abrir un enlace de verificación o de recuperación válido con una sesión iniciada en ese dispositivo DEBE cerrar primero esa sesión, como al cerrar sesión (**RF-026**), sea de la misma cuenta o de otra. Después, el enlace de verificación sigue **RF-248** y entra en la cuenta verificada, y el de recuperación sigue **RF-254**. Un enlace que ya no vale (**RF-256**) NO DEBE cerrar la sesión. | Nuevo · CA-V8-15 |
+| **RF-263** | La página de presentación DEBE ofrecer, en todos los dispositivos, un botón para ver un **vídeo de demostración** de unos 30 segundos que muestre la aplicación en la vista móvil: la lista de movimientos con el resumen del mes, el alta de un gasto, la búsqueda o los filtros, «Análisis» y «Mis recurrentes». El botón DEBE abrir el vídeo en una ventana sobre la página de presentación, con su propia dirección, que se cierra con el botón de cerrar, con Escape y con el botón Atrás, y no al pulsar fuera de ella (**RF-194**, **RF-195**). | Nuevo · DP-175, DP-176 |
+| **RF-264** | El vídeo NO DEBE descargarse al cargar la página de presentación, sino al abrir su ventana, y NO DEBE reproducirse fuera de ella. Al abrirse la ventana, DEBE empezar a reproducirse, salvo que la persona tenga pedido reducir el movimiento o que el navegador no lo permita: entonces espera a que la persona lo inicie. DEBE ofrecer controles para reproducir y pausar, silenciar y verlo a pantalla completa. Al cerrar la ventana, DEBE detenerse. | Nuevo · DP-175 |
+| **RF-265** | El vídeo DEBE llevar música de fondo, sin voz, y un rótulo breve en cada escena que diga lo que muestra. La ventana DEBE ofrecer a quien no puede ver el vídeo una descripción en texto de lo que muestra (**S-07**). Si el vídeo no se puede cargar, la ventana DEBE indicarlo. | Nuevo · DP-176, DP-178 |
+| **RF-266** | El vídeo DEBE mostrar solo datos ficticios de una cuenta de demostración (**RF-259**) y DEBE poder grabarse de nuevo con un procedimiento repetible cuando cambie la interfaz. La música DEBE tener una licencia que permita usarla en el vídeo sin pago y sin obligación de atribuir, y su origen y su licencia DEBEN quedar anotados en el repositorio. | Nuevo · DP-177, DP-178 |
 
 ### 4.2 · Alta de cuenta
 
@@ -221,6 +270,12 @@ Se añaden a los de las versiones anteriores.
 | Se abre la petición de recuperación con la sesión activa | Lleva a la pantalla principal (**RF-242**). |
 | Al recuperar la contraseña se escribe la misma que se tenía | Se acepta si cumple **RN-001** (**RF-254**). |
 | Se da de baja una cuenta de demostración desde la aplicación | Se borra como cualquier otra (**RF-122**). Vuelve al cargar de nuevo la demostración (**RF-259**). |
+| Se abre directamente la dirección del vídeo de demostración, sin sesión | Se muestra la página de presentación con la ventana del vídeo abierta encima, como los pasos de instalación (**RF-263**). |
+| Se abre la dirección del vídeo de demostración con la sesión activa | Lleva a la pantalla principal (**RF-242**). |
+| El navegador no deja reproducir el vídeo con sonido sin que se pulse | La ventana se abre con el vídeo parado y sus controles, y la persona lo inicia (**RF-264**). |
+| El vídeo tarda en cargar | La ventana muestra la imagen fija del vídeo hasta que puede reproducirse (**RF-264**). |
+| El vídeo no se puede cargar | La ventana lo indica; la persona la cierra y sigue en la página de presentación (**RF-265**). |
+| Se cierra la ventana a mitad del vídeo y se vuelve a abrir | El vídeo empieza de nuevo desde el principio (**RF-264**). |
 
 ---
 
@@ -233,6 +288,7 @@ Se añaden a los de las versiones anteriores.
 | **CE-027** | En producción, con un correo real de la responsable: el alta envía el correo de verificación, que llega con el remitente de **RF-257** y con el dominio autenticado; su enlace verifica y entra; la recuperación envía su correo y su enlace cambia la contraseña. Se anota en qué proveedores de correo se ha comprobado. | Nuevo · DP-155, DP-171 |
 | **CE-028** | Con dos personas en la base, el borrado diario elimina solo las cuentas sin verificar de más de 7 días y no toca las verificadas, las de menos de 7 días ni los datos de la otra persona; y la carga de la demostración solo crea, elimina o modifica las cuatro cuentas de demostración (**Principio I**). | Nuevo · DP-157, DP-172 |
 | **CE-029** | Tras cargar la demostración, cada una de las cuatro cuentas entra con su contraseña y tiene movimientos en todos los meses desde enero de 2026 hasta el de la carga, y sus totales coinciden al céntimo con los de la base (**Principio III**). | Nuevo · DP-161, DP-172 |
+| **CE-030** | El vídeo de demostración dura entre 28 y 32 segundos y pesa como mucho 5 MB. Comprobado en la aplicación publicada, con las peticiones de red del navegador: al cargar la página de presentación no se pide el vídeo, y al abrir su ventana sí; se reproduce en un iPhone y en un Android físicos. | Nuevo · DP-175, DP-176 |
 
 Los demás criterios se mantienen y se comprueban de nuevo al cierre de la V8.
 **CE-004** y **CE-007** se comprueban también sobre los caminos nuevos.
@@ -259,6 +315,9 @@ Sustituyen a los de la V7 con el mismo identificador. Los demás se mantienen.
 - **S-11** — La responsable crea la cuenta de Brevo, autentica el dominio
   `puntoclaro.es` en DonDominio y guarda la clave del servicio en el servidor.
   Quien desarrolla no tiene acceso a ninguno de los tres (S-09).
+- **S-12** (8.1) — El vídeo de demostración se queda desactualizado cuando
+  cambian las pantallas que muestra. Se graba de nuevo en la versión que las
+  cambie (**RF-266**).
 
 ---
 
@@ -279,6 +338,9 @@ correo y el acceso por IPv6.
 | Quitar la marca de Brevo de los correos | Exige un plan de pago; se acepta mientras tanto (DP-171) | Por definir |
 | Recurrentes en las cuentas de demostración | No se han pedido (DP-172) | — |
 | Pedir la verificación a las cuentas creadas antes de la V8 | No quedan: las dos de prueba se dan de baja (DP-165) | — |
+| Carrusel en la portada, o vídeo que se reproduce solo en ella | Se abre con un botón (DP-175) | — |
+| Voz y subtítulos en el vídeo de demostración | No lleva voz: solo música y rótulos (DP-178) | — |
+| Vídeo de demostración de la vista de escritorio | La demo enseña la vista móvil, la de uso principal (DP-176) | Por definir |
 
 Siguen fuera, sin versión: la baja lógica de la cuenta, las copias periódicas
 automáticas de producción, los avisos de indisponibilidad, la pulsación larga,
@@ -295,6 +357,7 @@ los presupuestos, los adjuntos, varias monedas y el funcionamiento sin conexión
 |---|---|
 | HU-1 · Tener una cuenta propia y privada | RF-016, RF-237, RF-242, RF-248 a RF-251, RF-256, RF-257, RF-262 |
 | HU-11 · Recuperar el acceso si olvido la contraseña | RF-237, RF-242, RF-252 a RF-257, RF-262 |
+| HU-12 · Conocer la aplicación antes de crear la cuenta (8.1) | RF-242, RF-263 a RF-266 |
 | Transversal | RF-258 a RF-261 |
 
 ### Decisiones previas que no generan requisitos funcionales
@@ -308,6 +371,8 @@ los presupuestos, los adjuntos, varias monedas y el funcionamiento sin conexión
 | DP-164 (fuera de la V8) | Apartado 8 |
 | DP-165 (cuentas de prueba de producción) | S-08, `plan.md`, `tasks.md` (tarea [R]) |
 | DP-171 (forma de los correos) y DP-173 (maqueta) | RF-257 y `DESIGN.md` |
+| DP-174 (organización de la 8.1 y `v1.3.0`) | Este documento (apartado 1), `plan.md`, `tasks.md` (fases 54 y 55) |
+| DP-177 (grabación y edición) | RF-266, `research.md` (D-85), `plan.md` |
 
 ### Elementos anteriores que se mantienen sin cambio de texto
 

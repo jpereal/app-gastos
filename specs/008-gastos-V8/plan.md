@@ -1,9 +1,10 @@
 # Plan técnico — App de Control de Gastos, V8
 
 **Feature:** `008-gastos-v8`
-**Versión:** 8.0.0
-**Fecha:** 2026-12-21
-**Estado:** aprobado por la responsable el 2026-12-21
+**Versión:** 8.1.0
+**Fecha:** 2026-12-28
+**Estado:** 8.0.0 aprobado por la responsable el 2026-12-21; 8.1.0 (apartado
+9), aprobado el 2026-12-28
 **Base:** `specs/007-gastos-V7/plan.md` v7.1.0, que se apoya en los de la V6,
 la V5, la V4, la V3 y la V2
 **Documentos de referencia:** `spec.md` v8.0.0, `research.md` v8.0.0 (D-73 a
@@ -376,3 +377,97 @@ prueba, la copia, la publicación, la carga en producción, la observación de
 CE-001 y los registros `AAAA`. El agente prepara cada paso, comprueba desde
 fuera lo que se puede y anota la constancia que ella le dé. **Las revisa la
 responsable** con la constancia anotada.
+
+---
+
+## 9. Ampliación 8.1 · Vídeo de demostración
+
+`spec.md` 8.1.0 (HU-12, RF-242, RF-263 a RF-266, CE-030), `research.md` D-84 y
+D-85, `DESIGN.md` 3.7.0 (§8.32, §9.5, §11.7) y DP-174 a DP-178. **Solo cambian
+la web, los scripts del vídeo y la documentación:** ni el paquete compartido,
+ni la API, ni el contrato, ni el esquema, ni `nginx.conf.template`, ni los
+ficheros de despliegue. Sin dependencias nuevas: `playwright-cli` y `ffmpeg` son
+herramientas del equipo (D-85).
+
+### 9.1 Mapa de cambios
+
+| Pieza | Dónde | Qué cambia | Decisión |
+|---|---|---|---|
+| Ruta del vídeo | `app.routes.ts` | Hija nueva `demo` de la portada, junto a `instalar`, cargada bajo demanda. Hereda `sinSesionGuard`: con la sesión activa lleva a `/movimientos` | RF-242, RF-263 |
+| Ventana del vídeo (nueva) | `features/landing/video-demo/` | La ventana de `DESIGN.md` §8.32 sobre la portada, con la misma pieza de ventana que los pasos de instalación (§8.29). El `<video>`, la reproducción al abrir, la pausa y el corte de la descarga al cerrar, el error y la descripción (D-84). Las rutas de los dos ficheros, en una sola constante del componente | RF-263 a RF-265 |
+| Botón de la portada | `features/landing/landing.component.ts` | «Ver la demo» como última pieza de la tarjeta `melocoton`, que navega a `demo` | RF-263, `DESIGN.md` §9.5 |
+| Iconos | `shared/iconos.ts` | Sin cambios: `play` ya existe (V5) | `DESIGN.md` §12.2 |
+| Vídeo e imagen | `apps/web/public/demo/` (nuevo) | `punto-claro-demo-1.mp4` y `punto-claro-demo-1.jpg`, salidos del montaje | D-84 |
+| Guion de grabación (nuevo) | `scripts/demo-video/guion.js` | Guion de `playwright-cli run-code` con las escenas de §8.32 y la preparación de los dos recurrentes. Escribe la grabación en `scripts/demo-video/salida/` | D-85 |
+| Montaje (nuevo) | `scripts/demo-video/montar.mjs` | Node sin dependencias, que lanza `ffmpeg` con `spawn`: recorte, música, MP4, JPG y comprobación de CE-030 | D-85 |
+| Procedimiento y música | `scripts/demo-video/README.md`, `scripts/demo-video/MUSICA.md` | Cómo grabar de nuevo, con las órdenes probadas; origen y licencia de la música | RF-266 |
+| Ignorados | `.gitignore` | `scripts/demo-video/musica.local.*` y `scripts/demo-video/salida/` | D-85 |
+| Procedimiento de publicación | `README.md` §8.5, paso 9 | El envío real se repite también cuando cambian las plantillas de los correos (M-18 lo necesita en la `v1.3.0`) | DP-174 |
+
+### 9.2 Grabación
+
+Sigue el orden de `tasks.md` (fase 54). Lo que lleva **[R]** lo hace la
+responsable, porque toca su equipo, una descarga o una contraseña:
+
+1. **[R]** Instala `ffmpeg` (por ejemplo, `winget install Gyan.FFmpeg`) y
+   anota la versión.
+2. **[R]** Elige y descarga la música (DP-178, D-85), la guarda como
+   `scripts/demo-video/musica.local.mp3` y da al agente el título, la autoría,
+   la dirección y la licencia, que el agente escribe en `MUSICA.md`.
+3. **[R]** Con la base local, la API y la web arrancadas, carga de nuevo la
+   demostración (D-82), entra en el navegador de `playwright-cli` con la cuenta
+   de la familia y guarda la sesión en `.playwright-cli/estado-demo.json`. Las
+   órdenes exactas las prepara el agente en `scripts/demo-video/README.md`.
+4. El agente ejecuta el guion y el montaje, y deja los dos ficheros en
+   `apps/web/public/demo/`.
+5. **[R]** La responsable ve el vídeo y da el visto bueno, o pide cambios
+   concretos, que se hacen en el guion o en `DESIGN.md` §8.32, nunca editando
+   el fichero a mano.
+
+**Cuando cambie la interfaz** (S-12), se repiten los pasos 3 a 5 con el número
+de grabación siguiente.
+
+### 9.3 Pruebas
+
+Pruebas de la web, con Vitest, sin ficheros de vídeo reales:
+
+- **Portada:** el botón, su texto, su icono y su enlace; en la portada no hay
+  ningún `<video>` ni se pide el MP4.
+- **Ruta:** `/demo` abre la ventana sobre la portada sin sesión y lleva a
+  `/movimientos` con sesión, también con la credencial caducada y renovable,
+  como en T371.
+- **Ventana:** atributos del vídeo (`controls`, `playsinline`, `poster`,
+  `preload`, fuente); se llama a `play()` al abrirse y no con
+  `prefers-reduced-motion: reduce`; un `play()` rechazado no muestra nada ni
+  rompe; al cerrar con el botón, Escape y Atrás se pausa y se quita la fuente;
+  el error muestra su texto con `aria-live`; la descripción va enlazada con
+  `aria-describedby`; los textos son los de §11.7.
+
+Los scripts de `scripts/demo-video/` no llevan pruebas automáticas: se
+comprueban al ejecutarlos, y `montar.mjs` falla si el resultado no cumple
+CE-030.
+
+### 9.4 Publicación de la `v1.3.0`
+
+- **Etiquetas:** `v1.3.0-rc.1` y, comprobada, `v1.3.0`. Las crea y sube la
+  responsable. Incluyen las correcciones de los menores M-14 a M-21 (DP-174).
+- **Sin migraciones:** del `README.md` §8.5, los pasos 1, 2 y 4 a 7. No hace
+  falta la copia del paso 3, y el paso 8 no se repite. **El paso 9 sí:** cambia
+  la plantilla del correo (M-18), y se comprueba en Gmail y en Outlook que el
+  botón se ve claro y sin subrayar.
+- **Vuelta atrás:** a la `v1.2.0`, sin tocar la base (README §8.6, punto 1).
+- **Desde fuera,** el agente comprueba lo de siempre y además: `/demo` carga, el
+  MP4 se sirve como `video/mp4` y responde a una petición por rangos, la
+  portada no lo pide y lo pide la ventana, y la duración y el peso (CE-030).
+- **En los teléfonos** ([R]): CE-030 y HU-12 en un iPhone y un Android, y el
+  botón del aviso de acceso de 44 px (M-21).
+
+### 9.5 Fases
+
+| Fase | Contenido | Por qué en este orden |
+|---|---|---|
+| **54** · Vídeo de demostración | Herramientas y música ([R]), ventana, ruta y botón, sesión de grabación ([R]), guion, montaje y visto bueno ([R]), escenarios, CE-005, auditoría y documentos | La ventana se construye y se prueba sin depender del vídeo; el vídeo, al final, con la interfaz ya cerrada |
+| **55** · Publicación de `v1.3.0` | `v1.3.0-rc.1`, envío real (M-18), comprobación en los teléfonos y `v1.3.0` ([R]) | El servidor solo se toca con el código revisado |
+
+Sin puntos de control: los dos cierres de fase bastan. La 8.1 no toca datos,
+secretos ni la API.

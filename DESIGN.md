@@ -1,6 +1,6 @@
 ---
 name: Punto Claro
-version: 3.6.0
+version: 3.7.0
 colors:
   lienzo: '#FCFDFD'
   fondo-escritorio: '#EEF2F2'
@@ -189,6 +189,11 @@ spacing:
 >
 > Los requisitos citados con número de la V6 (RF-219 en adelante, o los que la
 > V6 modifica) son los de `specs/006-gastos-V6/spec.md`.
+>
+> **Versión 3.7.0 (8.1)** (2026-12-28, `spec.md` 8.1.0 de la V8, DP-174 a
+> DP-178): botón «Ver la demo» en la portada (§9.5) y ventana con el vídeo de
+> demostración, con el contenido del vídeo: escenas, rótulos, pulsaciones,
+> cierre y música (§8.32). Textos (§11.7), icono (§12.2) y responsive (§13.2).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1505,6 +1510,74 @@ hace falta, ofrece la acción.
 
   Textos en §11.6.
 
+### 8.32 Vídeo de demostración (8.1)
+
+Ventana con un vídeo de unos 30 segundos que enseña la aplicación en la vista
+móvil (RF-263 a RF-266). Se abre con «Ver la demo» de la portada (§9.5).
+
+**Ventana**
+
+- **Tiene su propia dirección,** hija de la portada, como los pasos de
+  instalación (§8.29): Atrás la cierra y vuelve a la portada. La dirección
+  exacta la fija `plan.md`. Con la sesión activa lleva a la pantalla principal
+  (RF-242).
+- **Forma:** la de §8.9, con cabecera (título y botón de cerrar) y cuerpo, y
+  **sin pie**. Se cierra con el botón de cerrar, con Escape y con Atrás; el
+  velo no la cierra. El foco entra en el título. Si el vídeo está a pantalla
+  completa, Escape sale primero de la pantalla completa, como hace el navegador.
+- **Móvil:** hoja desde abajo que empieza a **24 px** del borde superior más el
+  área segura, en lugar de los 112 px de §8.9, para dar al vídeo el mayor alto
+  posible. Como no tiene pie, el cuerpo lleva abajo 16 px más el área segura.
+- **Escritorio:** diálogo centrado, de alto máximo el de la pantalla menos
+  64 px. El vídeo ocupa todo el alto del cuerpo, y la ventana se ajusta al
+  ancho del vídeo, con un mínimo de 360 px.
+- **Cuerpo:** fondo `tarjeta` y relleno de 16 px. El vídeo va centrado, con su
+  proporción y radio `rounded-xl`, sin borde, y con el ancho y el alto máximos
+  que deje el cuerpo.
+- **Vídeo:** con los controles del navegador, la imagen fija del primer
+  fotograma mientras carga y `aria-label` (§11.7). Empieza solo al abrirse la
+  ventana, salvo con movimiento reducido o si el navegador no lo deja (RF-264).
+- **Descripción** para lectores de pantalla: un párrafo oculto a la vista
+  (`sr-only`), enlazado al vídeo con `aria-describedby`. Texto en §11.7.
+- **Si el vídeo no carga:** en su lugar, centrado, el icono de aviso (§12.2) de
+  30 px en `texto-2` y debajo, a 12 px, el texto de §11.7 en `body-md` y
+  `texto-2`, anunciado con `aria-live="polite"`.
+
+**Contenido del vídeo**
+
+Se graba en la vista de **390 × 844 px**, con la cuenta de demostración de la
+**familia** (en euros), cargada el mismo día de la grabación para que el mes en
+curso tenga movimientos.
+
+| Tiempo | Escena | Rótulo (§11.7) |
+|---|---|---|
+| 0–4 s | La pantalla principal en «Movimientos», con los indicadores del mes. La lista baja despacio unas filas y vuelve arriba | 1 |
+| 4–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista | 2 |
+| 12–16 s | Escribe en el buscador una palabra que aparezca en varios movimientos de la cuenta (el guion la fija) y se ven los resultados. Después borra la búsqueda | 3 |
+| 16–24 s | Pasa a «Análisis», con «Análisis por grupo» del gasto y el periodo por defecto, deja ver el gráfico y su leyenda, abre «Ver detalle» y, en el tablón, despliega el grupo con más gasto | 4 |
+| 24–27 s | Cierra el tablón, abre el menú de la cuenta y «Mis recurrentes», con «Alquiler» (950,00 €, mensual, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual, subcategoría «Streaming de vídeo») | 5 |
+| 27–30 s | Tarjeta de cierre | — |
+
+- **Ritmo:** la escritura va letra a letra, a unos 80 ms por letra, y cada
+  escena deja ver su resultado al menos 1 s antes de pasar a la siguiente. Los
+  tiempos de la tabla son orientativos (±1 s por escena); la duración total la
+  fija CE-030.
+- **Pulsaciones:** sin cursor de ratón. Cada pulsación muestra un círculo de
+  28 px en `velo` centrado en el punto pulsado, que se desvanece en 500 ms.
+- **Rótulos:** uno por escena, del principio al final de la escena, con un
+  fundido de 200 ms al entrar y al salir. Píldora `tinta` con el texto en
+  `sobre-tinta` y `headline-sm`, centrado, con relleno de 10 × 18 px y ancho
+  máximo de 358 px (puede ocupar dos líneas). Va centrada a lo ancho, a 80 px
+  del borde superior. En la escena 2, mientras se ve la ventana de alta, sube
+  a 24 px del borde superior, sobre la pantalla atenuada que queda encima de la
+  hoja, para no tapar los campos ni el botón de guardar.
+- **Tarjeta de cierre:** a pantalla completa sobre `lienzo`, con un fundido de
+  300 ms. Centrados en vertical: el logotipo (§2.2) de 72 px; a 16 px, «Punto
+  Claro» en `display-md` y `tinta`; y a 8 px, «puntoclaro.es» en `body-lg` y
+  `texto-2`.
+- **Música:** instrumental, sin voz, de ritmo tranquilo. Empieza con un fundido
+  de 1 s y termina con uno de 2 s, que acaba con la tarjeta de cierre.
+
 ## 9. Pantallas
 
 ### 9.1 Pantalla principal
@@ -1652,6 +1725,11 @@ Mismos textos y botones que ahora (DP-90).
   - Es texto fijo y decorativo: no se calcula ni se pide nada a la API. Se
     anuncia como una sola región «Ejemplo de la aplicación»; las filas no son
     interactivas.
+- **Botón «Ver la demo»** (8.1, RF-263): botón secundario (§8.8) de 44 px de
+  alto, con el icono `play` de 17 px a la izquierda, como **última pieza de la
+  tarjeta `melocoton`**, a 14 px de la tarjeta de movimientos y a todo su
+  ancho, en las dos vistas y en todos los dispositivos. Abre la ventana del
+  vídeo (§8.32).
 
 ### 9.6 Inicio de sesión y alta de cuenta
 
@@ -2216,6 +2294,24 @@ completos; en el eje, abreviados y en minúscula (§8.6).
 | Nota 2 | Este correo se envía desde una dirección que no recibe respuestas. |
 | Texto plano, en lugar de las dos líneas del botón | Abre este enlace en tu navegador: |
 
+### 11.7 Nuevos en la 8.1
+
+*Portada (§9.5) y vídeo de demostración (§8.32):*
+
+| Sitio | Texto |
+|---|---|
+| Botón de la portada | Ver la demo |
+| Título de la ventana | Punto Claro en 30 segundos |
+| `aria-label` del vídeo | Demo de Punto Claro |
+| Descripción para lectores de pantalla | Vídeo de unos 30 segundos, con música y sin voz, que muestra Punto Claro en un teléfono: la lista de movimientos con el resumen del mes, cómo se apunta un gasto, la búsqueda, el análisis por grupo con su detalle y los movimientos que se repiten. |
+| Si el vídeo no carga | No se ha podido cargar el vídeo. Inténtalo más tarde. |
+| Rótulo 1 | Todos tus movimientos, de un vistazo |
+| Rótulo 2 | Apunta un gasto en segundos |
+| Rótulo 3 | Encuentra cualquier movimiento |
+| Rótulo 4 | Mira en qué se te va el dinero |
+| Rótulo 5 | Lo que se repite, se apunta solo |
+| Tarjeta de cierre | Punto Claro · puntoclaro.es |
+
 ---
 
 ## 12. Iconografía
@@ -2302,7 +2398,7 @@ El icono por defecto no lo pueden elegir las categorías propias.
 | Mis categorías | `tree-structure` |
 | Mis recurrentes, recurrente, movimiento generado (V5) | `arrows-clockwise` |
 | Pausar (V5) | `pause` |
-| Reanudar (V5) | `play` |
+| Reanudar (V5); ver la demo, en la portada (8.1) | `play` |
 | Reparto sin datos y «Análisis» sin ningún movimiento (V5) | `chart-pie-slice` |
 | Hueco de gráfico | `chart-bar` (sin uso desde la V5) |
 | Datos privados (portada) | `lock-simple` |
@@ -2350,6 +2446,7 @@ Se comprueba cada vista a **360, 1024 y 1280 px** (Principio VI, CE-005).
 | Portada | Ilustración arriba, botones apilados; «Instalar la aplicación» debajo, solo en teléfonos y tabletas | Dos columnas; en una tableta en horizontal, «Instalar la aplicación» en la fila de botones si cabe y, si no, debajo sin partir el texto |
 | Pie de las pantallas públicas | Texto corto en una línea y los iconos debajo, todo centrado | Texto largo centrado e iconos a la derecha |
 | Pasos de instalación | Hoja desde abajo | Diálogo centrado de 480 px |
+| Vídeo de demostración (8.1) | Hoja desde abajo, a 24 px del borde superior | Diálogo centrado, ajustado al ancho del vídeo (mínimo 360 px) |
 
 ### 13.3 Al cruzar los 1024 px
 

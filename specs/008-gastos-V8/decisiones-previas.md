@@ -3,7 +3,7 @@
 **Feature:** `008-gastos-v8`
 **Estado:** aprobado por la responsable el 2026-12-21, con todas las
 cuestiones cerradas (DP-165 a DP-173; las técnicas CA-V8-09 y CA-V8-10, en
-`research.md`)
+`research.md`). Ampliación 8.1 (DP-174 a DP-178), decidida y aprobada el 2026-12-28
 **Fecha:** 2026-12-21
 **Documentos de referencia:** `specs/constitution.md` 1.4.0,
 `specs/002-gastos-V2/` a `specs/007-gastos-V7/` (`spec.md`, `research.md`,
@@ -339,6 +339,38 @@ El resto del inventario sigue fuera de alcance, sin versión prevista.
   periódicas automáticas de producción, Angular 22, avisos de indisponibilidad,
   pulsación larga, presupuestos, adjuntos, varias monedas y funcionamiento sin
   conexión. Siguen en el inventario.
+
+### 2.9 Decisiones de la 8.1 (2026-12-28)
+
+Tomadas por la responsable después de cerrar la V8 (`v1.2.0`), sobre una
+petición recibida: mostrar en la portada, a quien no conoce la aplicación, qué
+ofrece.
+
+- **DP-174 · Organización.** El vídeo de demostración se especifica como
+  **ampliación 8.1 de la V8**, con el mismo flujo, como la 7.1.0 en la V7. Es
+  una funcionalidad nueva, así que se publica como **`v1.3.0`**, primero como
+  `v1.3.0-rc.1`. La `v1.2.1` con los menores M-14 a M-21 no se publica aparte:
+  esas correcciones (entre ellas el botón del correo, M-18, y el aviso de 44 px,
+  M-21) salen con la `v1.3.0`. La **fase 54** construye la demo; la **55** la
+  publica y la comprueba.
+- **DP-175 · Botón y ventana.** La ilustración de la portada se queda como está.
+  Un botón «Ver la demo» abre el vídeo en una ventana, que se cierra como las
+  demás (cerrar, Escape, Atrás). **Sin carrusel**: casi nadie pasa a la segunda
+  diapositiva, y un movimiento que empieza solo necesita poder pararse. El vídeo
+  **no se reproduce en la portada** ni se descarga hasta abrir la ventana.
+- **DP-176 · Guion.** Unos **30 segundos** en la vista móvil, con una cuenta de
+  demostración (DP-172): la lista con el resumen del mes, apuntar un gasto,
+  buscar o filtrar, «Análisis» con su gráfico y el tablón de un grupo, «Mis
+  recurrentes», y un cierre con el logotipo. Cada escena lleva un rótulo corto.
+- **DP-177 · Producción.** El vídeo lo graba el agente con **Playwright**, a
+  partir de un guion versionado en el repositorio, para poder grabarlo de nuevo
+  cuando cambie la interfaz. Después lleva una **edición rápida**: recortar los
+  tiempos muertos, los rótulos, la música y el cierre.
+- **DP-178 · Música de fondo.** El vídeo lleva **música de fondo, sin voz**: en
+  silencio quedaría raro. Tiene que ser de una licencia que permita usarla en
+  el vídeo sin pagar y sin obligación de atribuir. **La elige y la descarga la
+  responsable** ([R]), porque el agente no descarga ficheros sin autorización
+  expresa.
 
 ---
 
