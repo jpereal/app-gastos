@@ -1,10 +1,22 @@
+import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   forwardRef,
+  HostListener,
+  inject,
+  Injector,
   input,
+  OnDestroy,
   signal,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
@@ -21,7 +33,8 @@ import {
   provideBrnCalendarI18n,
 } from '@spartan-ng/brain/calendar';
 import { injectDateAdapter, provideNativeDateAdapter } from '@spartan-ng/brain/date-time';
-import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
+
+import { VistaService } from '../../core/ui/vista.service';
 import {
   fechaLocalAIso,
   formatearCabeceraDia,
@@ -36,27 +49,32 @@ const DIA_LARGO = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
 // 2024-01-07 es domingo (índice 0 en Spartan).
 const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
 
+const MARGEN_PANTALLA_PX = 16;
+const SEPARACION_ESCRITORIO_PX = 4;
+
+/** Cierre de la única instancia de calendario abierta a la vez en el documento. */
+let cerrarInstanciaAbierta: (() => void) | null = null;
+
 /**
- * Campo de fecha propio según DESIGN.md §8.13 (T239, RF-199, RF-077, D-40).
- * Construido sobre BrnCalendar dentro de BrnPopover de Spartan Brain, sin capas de estilos helm.
+ * Campo de fecha propio según DESIGN.md §8.13 (T239, RF-199, RF-077, D-40, M-22).
+ * Construido sobre BrnCalendar de Spartan Brain, sin capas de estilos helm.
  * - ControlValueAccessor: recibe y emite cadenas en formato ISO 'YYYY-MM-DD'.
  *   Convierte sin pasar por UTC (sin toISOString()) para evitar desfases de día.
- * - Aspecto §8.13: campo cerrado de 44 px, fondo tarjeta, borde 1 px borde, radio rounded-md,
- *   icono de calendario en texto-2 a la derecha. Panel con mes en label-md, navegación en castellano,
- *   semana de lunes a domingo, celdas de 40 px en body-md.
- * - Hoy con borde 1 px tinta; día seleccionado con fondo tinta y texto sobre-tinta.
- * - Días posteriores a max deshabilitados (RF-077).
- * - Botón de texto «Hoy» que selecciona el día de hoy.
- * - Navegación accesible: flechas, Inicio, Fin, Re Pág, Av Pág y Escape.
+ * - Móvil (< 1024 px): se despliega dentro del bloque (no flotando), empujando el contenido
+ *   posterior. Cuando «Desde» y «Hasta» comparten una fila de dos columnas, ocupa todo el ancho
+ *   debajo de la fila. Tarjeta `tarjeta`, borde 1 px `divisor`, `rounded-xl`, relleno 10 px, a 8 px.
+ * - Escritorio (≥ 1024 px): flota con celdas de 40 px y estilo de menú (§8.15), alineado con el
+ *   borde izquierdo o derecho del campo según su posición en la fila, a 4 px (debajo o encima si no
+ *   cabe), siempre contenido en su ventana/diálogo y pantalla (16 px de margen).
+ * - Se cierra al elegir un día, con «Hoy», con Escape y (en escritorio) al pulsar fuera; devuelve
+ *   el foco al campo al cerrarse por acción directa.
  */
 @Component({
   selector: 'app-campo-fecha',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BrnPopover,
-    BrnPopoverTrigger,
-    BrnPopoverContent,
+    NgTemplateOutlet,
     BrnCalendar,
     BrnCalendarHeader,
     BrnCalendarPreviousButton,
@@ -85,13 +103,8 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
     }),
   ],
   template: `
-    <div
-      brnPopover
-      #popover="brnPopover"
-      [class]="anchoCompleto() ? 'block w-full' : 'inline-block'"
-    >
+    <div [class]="anchoCompleto() ? 'block w-full' : 'inline-block'">
       <button
-        brnPopoverTrigger
         #triggerRef
         type="button"
         [id]="idCampo()"
@@ -99,13 +112,16 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="ariaDescribedby()"
         [attr.aria-invalid]="tieneError() ? 'true' : null"
+        [attr.aria-expanded]="abierto() ? 'true' : 'false'"
+        aria-haspopup="dialog"
         [attr.data-valor]="valor()"
         [disabled]="deshabilitado()"
         [class]="clasesTrigger()"
+        (click)="alternar()"
         (blur)="marcarTocado()"
-        (keydown.arrowDown)="$event.preventDefault(); popover.open()"
-        (keydown.space)="$event.preventDefault(); popover.toggle()"
-        (keydown.enter)="$event.preventDefault(); popover.toggle()"
+        (keydown.arrowDown)="$event.preventDefault(); abrir()"
+        (keydown.space)="$event.preventDefault(); alternar()"
+        (keydown.enter)="$event.preventDefault(); alternar()"
       >
         <span
           class="truncate text-body-lg lg:text-body-md font-normal"
@@ -122,92 +138,139 @@ const fechaDiaSemana = (i: number) => new Date(2024, 0, 7 + i);
         }
       </button>
 
-      <div
-        *brnPopoverContent
-        class="z-50 rounded-md border border-divisor bg-tarjeta p-3 shadow-menu w-auto"
-      >
+      <!-- En móvil fuera de fila de dos columnas, se despliega directamente debajo del campo -->
+      @if (abierto() && !vistaService.esEscritorio() && !usaPortalFila()) {
         <div
-          brnCalendar
-          #calendar="brnCalendar"
-          [date]="fechaDate()"
-          (dateChange)="alSeleccionarFecha($event, popover)"
-          [min]="minDate()"
-          [max]="maxDate()"
-          [weekStartsOn]="1"
-          class="flex flex-col gap-3 select-none"
+          #panelInlineRef
+          brnpopovercontent=""
+          data-testid="calendario-panel-movil"
+          class="mt-2 w-full rounded-xl border border-divisor bg-tarjeta p-2.5"
         >
-          <div class="flex items-center justify-between">
-            <button
-              brnCalendarPreviousButton
-              type="button"
-              class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <app-icono nombre="anterior" clase="w-4 h-4 pointer-events-none" />
-            </button>
-            <div brnCalendarHeader class="text-label-md font-medium text-tinta">
-              {{ cabeceraMes(calendar.focusedDate()) }}
-            </div>
-            <button
-              brnCalendarNextButton
-              type="button"
-              class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <app-icono nombre="ir-a" clase="w-4 h-4 pointer-events-none" />
-            </button>
-          </div>
+          <ng-container *ngTemplateOutlet="contenidoCalendarioTpl" />
+        </div>
+      }
+    </div>
 
-          <table brnCalendarGrid class="border-collapse">
-            <thead aria-hidden="true">
-              <tr>
-                <th
-                  *brnCalendarWeekday="let d"
-                  scope="col"
-                  class="w-10 h-8 text-center text-caption font-normal text-texto-2"
-                >
-                  {{ i18n.config().formatWeekdayName(d) }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *brnCalendarWeek="let semana">
-                @for (dia of semana; track adaptador.getTime(dia)) {
-                  <td brnCalendarCell class="p-0 text-center">
-                    <button
-                      brnCalendarCellButton
-                      [date]="dia"
-                      class="size-10 rounded-md text-body-md text-tinta flex items-center justify-center transition-colors cursor-pointer
-                             hover:bg-melocoton-suave focus:outline-none focus:ring-2 focus:ring-tinta
-                             data-[today]:border data-[today]:border-tinta data-[today]:font-semibold
-                             data-[selected-single]:bg-tinta data-[selected-single]:text-sobre-tinta data-[selected-single]:font-semibold
-                             data-[outside]:opacity-30
-                             data-[disabled]:opacity-30 data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none"
-                    >
-                      {{ adaptador.getDate(dia) }}
-                    </button>
-                  </td>
-                }
-              </tr>
-            </tbody>
-          </table>
+    <!-- Plantilla para el portal de fila completa en móvil (cuando Desde y Hasta van en la misma fila) -->
+    <ng-template #portalFilaTpl>
+      <div
+        #panelFilaRef
+        brnpopovercontent=""
+        data-testid="calendario-panel-movil"
+        class="w-full rounded-xl border border-divisor bg-tarjeta p-2.5"
+      >
+        <ng-container *ngTemplateOutlet="contenidoCalendarioTpl" />
+      </div>
+    </ng-template>
 
-          <div class="mt-1 pt-2 border-t border-divisor flex justify-center">
-            <button
-              type="button"
-              [disabled]="hoyDeshabilitado()"
-              (click)="seleccionarHoy(popover)"
-              class="text-label-md text-tinta font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta px-4 min-h-11 flex items-center justify-center rounded-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none"
-            >
-              Hoy
-            </button>
+    <!-- Plantilla para el portal flotante en escritorio (contenido en ventana/diálogo y pantalla) -->
+    <ng-template #portalEscritorioTpl>
+      <div
+        #panelFlotanteRef
+        brnpopovercontent=""
+        data-testid="calendario-panel-escritorio"
+        class="fixed z-60 rounded-md border border-divisor bg-tarjeta p-3 shadow-menu w-auto"
+        [style.top.px]="posicionFlotante().top"
+        [style.left.px]="posicionFlotante().left"
+        [style.visibility]="posicionFlotante().lista ? 'visible' : 'hidden'"
+      >
+        <ng-container *ngTemplateOutlet="contenidoCalendarioTpl" />
+      </div>
+    </ng-template>
+
+    <!-- Contenido compartido de BrnCalendar -->
+    <ng-template #contenidoCalendarioTpl>
+      <div
+        brnCalendar
+        #calendar="brnCalendar"
+        [date]="fechaDate()"
+        (dateChange)="alSeleccionarFecha($event)"
+        [min]="minDate()"
+        [max]="maxDate()"
+        [weekStartsOn]="1"
+        class="flex flex-col gap-3 select-none"
+      >
+        <div class="flex items-center justify-between">
+          <button
+            brnCalendarPreviousButton
+            type="button"
+            class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <app-icono nombre="anterior" clase="w-4 h-4 pointer-events-none" />
+          </button>
+          <div brnCalendarHeader class="text-label-md font-medium text-tinta">
+            {{ cabeceraMes(calendar.focusedDate()) }}
           </div>
+          <button
+            brnCalendarNextButton
+            type="button"
+            class="flex items-center justify-center size-11 rounded-sm text-texto-2 hover:bg-melocoton-suave hover:text-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <app-icono nombre="ir-a" clase="w-4 h-4 pointer-events-none" />
+          </button>
+        </div>
+
+        <table brnCalendarGrid class="border-collapse w-full lg:w-auto">
+          <thead aria-hidden="true">
+            <tr>
+              <th
+                *brnCalendarWeekday="let d"
+                scope="col"
+                class="h-8 lg:w-10 text-center text-caption font-normal text-texto-2"
+              >
+                {{ i18n.config().formatWeekdayName(d) }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *brnCalendarWeek="let semana">
+              @for (dia of semana; track adaptador.getTime(dia)) {
+                <td brnCalendarCell class="p-0 text-center">
+                  <button
+                    brnCalendarCellButton
+                    [date]="dia"
+                    class="size-10 mx-auto rounded-md text-body-md text-tinta flex items-center justify-center transition-colors cursor-pointer
+                           hover:bg-melocoton-suave focus:outline-none focus:ring-2 focus:ring-tinta
+                           data-[today]:border data-[today]:border-tinta data-[today]:font-semibold
+                           data-[selected-single]:bg-tinta data-[selected-single]:text-sobre-tinta data-[selected-single]:font-semibold
+                           data-[outside]:opacity-30
+                           data-[disabled]:opacity-30 data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none"
+                  >
+                    {{ adaptador.getDate(dia) }}
+                  </button>
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-1 pt-2 border-t border-divisor flex justify-center">
+          <button
+            type="button"
+            [disabled]="hoyDeshabilitado()"
+            (click)="seleccionarHoy()"
+            class="text-label-md text-tinta font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-tinta px-4 min-h-11 flex items-center justify-center rounded-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none"
+          >
+            Hoy
+          </button>
         </div>
       </div>
-    </div>
+    </ng-template>
   `,
 })
-export class CampoFechaComponent implements ControlValueAccessor {
+export class CampoFechaComponent implements ControlValueAccessor, OnDestroy {
   protected readonly i18n = injectBrnCalendarI18n();
   protected readonly adaptador = injectDateAdapter<Date>();
+  protected readonly vistaService = inject(VistaService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly injector = inject(Injector);
+
+  @ViewChild('triggerRef') private triggerRef?: ElementRef<HTMLButtonElement>;
+  @ViewChild('panelInlineRef') private panelInlineRef?: ElementRef<HTMLElement>;
+  @ViewChild('portalFilaTpl') private portalFilaTpl?: TemplateRef<unknown>;
+  @ViewChild('portalEscritorioTpl') private portalEscritorioTpl?: TemplateRef<unknown>;
 
   readonly marcador = input<string>('Selecciona una fecha');
   readonly min = input<string | null>(null);
@@ -223,7 +286,17 @@ export class CampoFechaComponent implements ControlValueAccessor {
   readonly clase = input<string>('');
 
   protected readonly valor = signal<string | null>(null);
+  protected readonly abierto = signal<boolean>(false);
+  protected readonly usaPortalFila = signal<boolean>(false);
+  protected readonly posicionFlotante = signal<{ top: number; left: number; lista: boolean }>({
+    top: 0,
+    left: 0,
+    lista: false,
+  });
+
   private readonly estadoDeshabilitadoFormulario = signal<boolean>(false);
+  private portalOutlet: DomPortalOutlet | null = null;
+  private contenedorPortal: HTMLElement | null = null;
 
   protected readonly deshabilitado = computed(
     () => this.modoConsulta() || this.estaDeshabilitado() || this.estadoDeshabilitadoFormulario(),
@@ -268,13 +341,124 @@ export class CampoFechaComponent implements ControlValueAccessor {
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
     ].join(' ');
 
+    const abierto = this.abierto();
     const borde = this.tieneError()
-      ? 'border border-destructivo focus:border-2 focus:border-destructivo'
-      : 'border border-borde focus:border-2 focus:border-tinta';
+      ? abierto
+        ? 'border-2 border-destructivo focus:border-2 focus:border-destructivo'
+        : 'border border-destructivo focus:border-2 focus:border-destructivo'
+      : abierto
+        ? 'border-2 border-tinta focus:border-2 focus:border-tinta'
+        : 'border border-borde focus:border-2 focus:border-tinta';
 
     const extra = this.clase().trim();
     return extra ? `${base} ${borde} ${extra}` : `${base} ${borde}`;
   });
+
+  constructor() {
+    // Reacciona al cambio entre móvil y escritorio mientras el calendario está abierto
+    effect(() => {
+      const estaAbierto = this.abierto();
+      const esEscritorio = this.vistaService.esEscritorio();
+
+      this.desmontarPortal();
+      if (!estaAbierto) {
+        this.usaPortalFila.set(false);
+        return;
+      }
+
+      if (esEscritorio) {
+        this.usaPortalFila.set(false);
+        this.posicionFlotante.set({ top: 0, left: 0, lista: false });
+        queueMicrotask(() => {
+          if (!this.abierto() || !this.vistaService.esEscritorio()) return;
+          this.montarPortalEscritorio();
+        });
+        return;
+      }
+
+      const filaDosColumnas = this.buscarFilaDosColumnas();
+      if (filaDosColumnas) {
+        this.usaPortalFila.set(true);
+        queueMicrotask(() => {
+          if (!this.abierto() || this.vistaService.esEscritorio()) return;
+          this.montarPortalFila(filaDosColumnas);
+        });
+      } else {
+        this.usaPortalFila.set(false);
+        queueMicrotask(() => {
+          this.desplazarVistaAlPanel(this.panelInlineRef?.nativeElement ?? null);
+        });
+      }
+    });
+  }
+
+  private readonly cerrarEstaInstancia = (): void => {
+    this.cerrar(false);
+  };
+
+  ngOnDestroy(): void {
+    this.desmontarPortal();
+    if (cerrarInstanciaAbierta === this.cerrarEstaInstancia) {
+      cerrarInstanciaAbierta = null;
+    }
+  }
+
+  protected abrir(): void {
+    if (this.deshabilitado() || this.abierto()) return;
+    if (cerrarInstanciaAbierta && cerrarInstanciaAbierta !== this.cerrarEstaInstancia) {
+      cerrarInstanciaAbierta();
+    }
+    cerrarInstanciaAbierta = this.cerrarEstaInstancia;
+    this.abierto.set(true);
+  }
+
+  protected alternar(): void {
+    if (this.deshabilitado()) return;
+    if (this.abierto()) {
+      this.cerrar(true);
+    } else {
+      this.abrir();
+    }
+  }
+
+  protected cerrar(devolverFoco: boolean): void {
+    if (!this.abierto()) return;
+    this.abierto.set(false);
+    this.desmontarPortal();
+    if (cerrarInstanciaAbierta === this.cerrarEstaInstancia) {
+      cerrarInstanciaAbierta = null;
+    }
+    if (devolverFoco) {
+      this.triggerRef?.nativeElement.focus();
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  protected alPulsarEscape(event: Event): void {
+    if (!this.abierto()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    (event as unknown as { _escapeTratado?: boolean })._escapeTratado = true;
+    this.cerrar(true);
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  protected alPulsarFuera(event: Event): void {
+    if (!this.abierto() || !this.vistaService.esEscritorio()) return;
+    const objetivo = event.target as Node | null;
+    if (!objetivo) return;
+    if (this.hostRef.nativeElement.contains(objetivo)) return;
+    if (this.contenedorPortal?.contains(objetivo)) return;
+    this.cerrar(false);
+  }
+
+  @HostListener('window:resize')
+  @HostListener('window:scroll')
+  protected alRedimensionarODesplazar(): void {
+    if (this.abierto() && this.vistaService.esEscritorio()) {
+      this.recalcularPosicionFlotante();
+    }
+  }
 
   protected marcarTocado(): void {
     this.onTouched();
@@ -284,22 +468,22 @@ export class CampoFechaComponent implements ControlValueAccessor {
     return this.i18n.config().formatHeader(fecha.getMonth(), fecha.getFullYear());
   }
 
-  protected alSeleccionarFecha(nuevaFecha: Date | undefined, popover: BrnPopover): void {
+  protected alSeleccionarFecha(nuevaFecha: Date | undefined): void {
     if (!nuevaFecha) return;
     const iso = fechaLocalAIso(nuevaFecha);
     this.valor.set(iso);
     this.onChange(iso);
     this.onTouched();
-    popover.close();
+    this.cerrar(true);
   }
 
-  protected seleccionarHoy(popover: BrnPopover): void {
+  protected seleccionarHoy(): void {
     if (this.hoyDeshabilitado()) return;
     const hoyIso = obtenerFechaHoy();
     this.valor.set(hoyIso);
     this.onChange(hoyIso);
     this.onTouched();
-    popover.close();
+    this.cerrar(true);
   }
 
   writeValue(valor: string | null): void {
@@ -316,5 +500,139 @@ export class CampoFechaComponent implements ControlValueAccessor {
 
   setDisabledState(estaDeshabilitado: boolean): void {
     this.estadoDeshabilitadoFormulario.set(estaDeshabilitado);
+  }
+
+  private buscarFilaDosColumnas(): HTMLElement | null {
+    const el = this.hostRef.nativeElement as HTMLElement;
+    const fila = el.closest('.grid.grid-cols-2') as HTMLElement | null;
+    if (!fila) return null;
+    // Comprueba que la fila realmente contiene dos columnas (ej. Desde y Hasta)
+    return fila.children.length >= 2 ? fila : null;
+  }
+
+  private montarPortalFila(fila: HTMLElement): void {
+    if (!this.portalFilaTpl || typeof document === 'undefined') return;
+    const contenedor = document.createElement('div');
+    contenedor.className = 'col-span-2 mt-2';
+    contenedor.setAttribute('data-calendario-fila-host', '');
+    fila.appendChild(contenedor);
+
+    this.contenedorPortal = contenedor;
+    this.portalOutlet = new DomPortalOutlet(contenedor, this.appRef, this.injector);
+    this.portalOutlet.attach(new TemplatePortal(this.portalFilaTpl, this.viewContainerRef));
+
+    this.desplazarVistaAlPanel(contenedor);
+  }
+
+  private montarPortalEscritorio(): void {
+    if (!this.portalEscritorioTpl || typeof document === 'undefined') return;
+    const contenedor = document.createElement('div');
+    contenedor.setAttribute('data-calendario-flotante-host', '');
+    document.body.appendChild(contenedor);
+
+    this.contenedorPortal = contenedor;
+    this.portalOutlet = new DomPortalOutlet(contenedor, this.appRef, this.injector);
+    this.portalOutlet.attach(new TemplatePortal(this.portalEscritorioTpl, this.viewContainerRef));
+
+    this.recalcularPosicionFlotante();
+    requestAnimationFrame(() => {
+      if (this.abierto() && this.vistaService.esEscritorio()) {
+        this.recalcularPosicionFlotante();
+      }
+    });
+  }
+
+  private desmontarPortal(): void {
+    if (this.portalOutlet) {
+      this.portalOutlet.dispose();
+      this.portalOutlet = null;
+    }
+    if (this.contenedorPortal) {
+      this.contenedorPortal.remove();
+      this.contenedorPortal = null;
+    }
+  }
+
+  private recalcularPosicionFlotante(): void {
+    if (typeof window === 'undefined') return;
+    const trigger = this.triggerRef?.nativeElement;
+    const panel = this.contenedorPortal?.querySelector<HTMLElement>(
+      '[data-testid="calendario-panel-escritorio"]',
+    );
+    if (!trigger || !panel) return;
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const anchoPanel = panelRect.width || 306;
+    const altoPanel = panelRect.height || 388;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const dialogo = trigger.closest<HTMLElement>('[role="dialog"], [data-testid="ventana-modal"]');
+    const dialogoRect = dialogo?.getBoundingClientRect() ?? null;
+
+    // Límites horizontales y verticales: intersección de la pantalla (margen 16 px) con la ventana/diálogo
+    const limIzq = dialogoRect
+      ? Math.max(MARGEN_PANTALLA_PX, dialogoRect.left + 8)
+      : MARGEN_PANTALLA_PX;
+    const limDer = dialogoRect
+      ? Math.min(vw - MARGEN_PANTALLA_PX, dialogoRect.right - 8)
+      : vw - MARGEN_PANTALLA_PX;
+    const limSup = dialogoRect
+      ? Math.max(MARGEN_PANTALLA_PX, dialogoRect.top + 8)
+      : MARGEN_PANTALLA_PX;
+    const limInf = dialogoRect
+      ? Math.min(vh - MARGEN_PANTALLA_PX, dialogoRect.bottom - 8)
+      : vh - MARGEN_PANTALLA_PX;
+
+    // Alineación horizontal: borde derecho si el campo está en la mitad derecha de su fila/diálogo
+    const fila = this.buscarFilaDosColumnas();
+    const refFila = fila?.getBoundingClientRect() ?? dialogoRect;
+    const centroTrigger = (triggerRect.left + triggerRect.right) / 2;
+    const enMitadDerecha =
+      refFila !== null &&
+      triggerRect.width < refFila.width * 0.75 &&
+      centroTrigger > (refFila.left + refFila.right) / 2 + 4;
+
+    let left = enMitadDerecha ? triggerRect.right - anchoPanel : triggerRect.left;
+    const maxLeft = Math.max(limIzq, limDer - anchoPanel);
+    left = Math.min(Math.max(left, limIzq), maxLeft);
+
+    // Posición vertical: debajo a 4 px; si no cabe en el diálogo, encima a 4 px; nunca fuera de pantalla
+    const topAbajo = triggerRect.bottom + SEPARACION_ESCRITORIO_PX;
+    const topArriba = triggerRect.top - SEPARACION_ESCRITORIO_PX - altoPanel;
+    let top: number;
+
+    if (topAbajo + altoPanel <= limInf) {
+      top = topAbajo;
+    } else if (topArriba >= limSup) {
+      top = topArriba;
+    } else if (altoPanel <= limInf - limSup) {
+      top = Math.min(Math.max(topAbajo, limSup), limInf - altoPanel);
+    } else if (topAbajo + altoPanel <= vh - MARGEN_PANTALLA_PX) {
+      top = topAbajo;
+    } else if (topArriba >= MARGEN_PANTALLA_PX) {
+      top = topArriba;
+    } else {
+      top = Math.min(
+        Math.max(topAbajo, MARGEN_PANTALLA_PX),
+        Math.max(MARGEN_PANTALLA_PX, vh - MARGEN_PANTALLA_PX - altoPanel),
+      );
+    }
+
+    this.posicionFlotante.set({
+      top: Math.round(top),
+      left: Math.round(left),
+      lista: true,
+    });
+  }
+
+  private desplazarVistaAlPanel(panel: HTMLElement | null): void {
+    if (!panel || typeof panel.scrollIntoView !== 'function') return;
+    try {
+      panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch {
+      panel.scrollIntoView();
+    }
   }
 }

@@ -1,8 +1,10 @@
+import { CommonModule } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { VistaService } from '../../core/ui/vista.service';
 import { CampoFechaComponent } from './campo-fecha.component';
 
 const espera = () => new Promise((r) => setTimeout(r, 0));
@@ -34,9 +36,32 @@ class HostFechaComponent {
   readonly deshabilitado = signal<boolean>(false);
 }
 
-describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, CampoFechaComponent],
+  template: `
+    <div class="grid grid-cols-2 gap-3" data-testid="fila-dos-fechas">
+      <div class="flex flex-col gap-1">
+        <app-campo-fecha [formControl]="desde" idCampo="fila-desde" marcador="Desde" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <app-campo-fecha [formControl]="hasta" idCampo="fila-hasta" marcador="Hasta" />
+      </div>
+    </div>
+  `,
+})
+class HostFilaFechasComponent {
+  readonly desde = new FormControl<string | null>(null);
+  readonly hasta = new FormControl<string | null>(null);
+}
+
+describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13, M-22)', () => {
   let fixture: ComponentFixture<HostFechaComponent>;
   let element: HTMLElement;
+  let esEscritorioMock: ReturnType<typeof signal<boolean>>;
+
+  const triggerDe = (root: HTMLElement = element): HTMLButtonElement =>
+    root.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
 
   const celda = (dia: number): HTMLButtonElement => {
     const botones = Array.from(
@@ -52,8 +77,16 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
   };
 
   beforeEach(async () => {
+    esEscritorioMock = signal(false);
+
     await TestBed.configureTestingModule({
-      imports: [HostFechaComponent],
+      imports: [CommonModule, HostFechaComponent, HostFilaFechasComponent],
+      providers: [
+        {
+          provide: VistaService,
+          useValue: { esEscritorio: esEscritorioMock.asReadonly() },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HostFechaComponent);
@@ -65,13 +98,13 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
 
   afterEach(() => {
     element.remove();
-    // Limpiar overlays abiertos
-    const overlays = document.querySelectorAll('.cdk-overlay-container');
-    overlays.forEach((o) => (o.innerHTML = ''));
+    document
+      .querySelectorAll('[data-calendario-flotante-host], [data-calendario-fila-host]')
+      .forEach((n) => n.remove());
   });
 
   it('admite null inicialmente y muestra el marcador en texto-2', () => {
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     expect(trigger).not.toBeNull();
     expect(fixture.componentInstance.control.value).toBeNull();
     expect(trigger.textContent).toContain('Selecciona fecha');
@@ -80,7 +113,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
   });
 
   it('presenta el aspecto de campo cerrado según DESIGN.md §8.13, campo-foco e icono fecha', () => {
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     expect(trigger.className).toContain('campo-foco');
     expect(trigger.className).toContain('h-11');
     expect(trigger.className).toContain('rounded-md');
@@ -101,29 +134,40 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     expect(trigger.getAttribute('data-valor')).toBe('2026-10-24');
     expect(trigger.textContent).toContain('24 oct 2026');
     const span = trigger.querySelector('span');
     expect(span?.className).toContain('text-tinta');
   });
 
-  it('abre el calendario con cabecera en castellano y semana de lunes a domingo', async () => {
+  it('en móvil despliega el calendario dentro del bloque con rounded-xl, p-2.5, mt-2 y borde de 2 px en el campo abierto (M-22)', async () => {
     fixture.componentInstance.control.setValue('2026-11-18');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     trigger.click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
 
-    const cabecera = document.querySelector('[brnCalendarHeader]');
-    expect(cabecera).not.toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(trigger.className).toContain('border-2');
+    expect(trigger.className).toContain('border-tinta');
+
+    const panel = element.querySelector('[data-testid="calendario-panel-movil"]') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.className).toContain('rounded-xl');
+    expect(panel.className).toContain('p-2.5');
+    expect(panel.className).toContain('mt-2');
+    expect(panel.className).toContain('border-divisor');
+    expect(panel.className).toContain('bg-tarjeta');
+
+    const cabecera = panel.querySelector('[brnCalendarHeader]');
     expect(cabecera?.textContent!.trim()).toBe('noviembre de 2026');
 
-    const diasSemana = Array.from(document.querySelectorAll('thead th')).map((th) =>
+    const diasSemana = Array.from(panel.querySelectorAll('thead th')).map((th) =>
       th.textContent!.trim(),
     );
     expect(diasSemana.length).toBe(7);
@@ -135,14 +179,75 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     expect(fila.querySelector('button')!.textContent!.trim()).toBe('2');
   });
 
+  it('en móvil, cuando Desde y Hasta van en la misma fila, despliega el calendario debajo de la fila con col-span-2 (M-22)', async () => {
+    const fixtureFila = TestBed.createComponent(HostFilaFechasComponent);
+    fixtureFila.detectChanges();
+    await fixtureFila.whenStable();
+    const rootFila = fixtureFila.nativeElement as HTMLElement;
+    document.body.appendChild(rootFila);
+
+    try {
+      const btnHasta = rootFila.querySelector<HTMLButtonElement>('#fila-hasta')!;
+      btnHasta.click();
+      fixtureFila.detectChanges();
+      await espera();
+      fixtureFila.detectChanges();
+
+      const fila = rootFila.querySelector('[data-testid="fila-dos-fechas"]') as HTMLElement;
+      const hostFila = fila.querySelector('[data-calendario-fila-host]') as HTMLElement;
+      expect(hostFila).not.toBeNull();
+      expect(hostFila.className).toContain('col-span-2');
+      expect(hostFila.querySelector('[data-testid="calendario-panel-movil"]')).not.toBeNull();
+    } finally {
+      fixtureFila.destroy();
+      rootFila.remove();
+    }
+  });
+
+  it('en escritorio flota con estilo de menú y se cierra con Escape y al pulsar fuera, devolviendo el foco con Escape (M-22)', async () => {
+    esEscritorioMock.set(true);
+    fixture.detectChanges();
+
+    const trigger = triggerDe();
+    trigger.click();
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const panel = document.querySelector(
+      '[data-testid="calendario-panel-escritorio"]',
+    ) as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.className).toContain('fixed');
+    expect(panel.className).toContain('shadow-menu');
+    expect(panel.className).toContain('rounded-md');
+
+    // Cierre con Escape devuelve el foco al campo
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    expect(document.querySelector('[data-testid="calendario-panel-escritorio"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    // Reabre y cierra al pulsar fuera
+    trigger.click();
+    fixture.detectChanges();
+    await espera();
+    expect(document.querySelector('[data-testid="calendario-panel-escritorio"]')).not.toBeNull();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    expect(document.querySelector('[data-testid="calendario-panel-escritorio"]')).toBeNull();
+  });
+
   it('admite un máximo y deja deshabilitados los días posteriores (RF-077)', async () => {
     fixture.componentInstance.control.setValue('2026-11-15');
     fixture.componentInstance.max.set('2026-11-16');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
-    trigger.click();
+    triggerDe().click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -155,12 +260,12 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     expect(dia17.className).toContain('data-[disabled]:cursor-not-allowed');
   });
 
-  it('se maneja con flechas del teclado y emite YYYY-MM-DD sin pasar por UTC', async () => {
+  it('se maneja con flechas del teclado, emite YYYY-MM-DD sin pasar por UTC y pliega al elegir', async () => {
     fixture.componentInstance.control.setValue('2026-11-11');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     trigger.click();
     fixture.detectChanges();
     await espera();
@@ -179,6 +284,8 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.control.value).toBe('2026-11-12');
+    expect(element.querySelector('[data-testid="calendario-panel-movil"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('navega con Inicio (primer día de mes) y Fin (último día de mes)', async () => {
@@ -186,8 +293,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
-    trigger.click();
+    triggerDe().click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -195,13 +301,11 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     const b15 = celda(15);
     b15.focus();
 
-    // Home -> día 1
     b15.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
     expect((document.activeElement as HTMLElement).textContent!.trim()).toBe('1');
 
-    // End -> día 30 (noviembre tiene 30 días)
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -213,8 +317,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
-    trigger.click();
+    triggerDe().click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -222,7 +325,6 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     const b15 = celda(15);
     b15.focus();
 
-    // PageUp -> mes anterior (octubre 2026)
     b15.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -230,20 +332,18 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     const cabecera = document.querySelector('[brnCalendarHeader]');
     expect(cabecera?.textContent!.trim()).toBe('octubre de 2026');
 
-    // PageDown -> mes siguiente (noviembre 2026)
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
     expect(cabecera?.textContent!.trim()).toBe('noviembre de 2026');
   });
 
-  it('el botón «Hoy» selecciona la fecha actual en YYYY-MM-DD y cierra el popover', async () => {
+  it('el botón «Hoy» selecciona la fecha actual en YYYY-MM-DD y pliega el calendario', async () => {
     fixture.componentInstance.control.setValue('2026-01-01');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
-    trigger.click();
+    triggerDe().click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -261,6 +361,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     const hoy = new Date();
     const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     expect(fixture.componentInstance.control.value).toBe(hoyIso);
+    expect(element.querySelector('[data-testid="calendario-panel-movil"]')).toBeNull();
   });
 
   it('aplica estado deshabilitado en el trigger cuando se deshabilita', async () => {
@@ -268,7 +369,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     expect(trigger.disabled).toBe(true);
     expect(trigger.className).toContain('disabled:cursor-not-allowed');
   });
@@ -278,8 +379,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
-    trigger.click();
+    triggerDe().click();
     fixture.detectChanges();
     await espera();
     fixture.detectChanges();
@@ -298,7 +398,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13)', () => {
   it('marca el control como tocado (touched) al perder el foco (blur) (H-06)', async () => {
     expect(fixture.componentInstance.control.touched).toBe(false);
 
-    const trigger = element.querySelector<HTMLButtonElement>('button[brnPopoverTrigger]')!;
+    const trigger = triggerDe();
     trigger.focus();
     trigger.blur();
     fixture.detectChanges();
