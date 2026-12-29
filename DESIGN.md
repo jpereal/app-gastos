@@ -1104,8 +1104,16 @@ Sustituyen a los nativos (RF-199, DP-91). Se construyen sobre
   con borde 1 px `divisor`, radio `rounded-xl` y relleno de 10 px, a 8 px del
   campo. Al elegir un día o «Hoy», se pliega y el formulario recupera su altura.
   Nunca se sale de la pantalla ni tapa otro campo. El campo abierto muestra el
-  foco con su borde de 2 px (§8.12). **En escritorio**, por ahora, sigue como
-  estaba: está pendiente de decidir.
+  foco con su borde de 2 px (§8.12).
+- **Dónde se abre el calendario, en escritorio** (M-22): **flotando**, con el
+  tamaño de arriba (celdas de 40 px), pero **contenido en la ventana o el
+  diálogo** en que está el campo. Se alinea con el borde del campo: con el
+  izquierdo si el campo está en la mitad izquierda de su fila, y con el derecho
+  si está en la mitad derecha («Hasta»). Se abre debajo, a 4 px del campo, y si
+  no cabe dentro de la ventana, encima; nunca se sale de ella ni de la pantalla
+  (16 px de margen). Con el estilo de menú desplegable (§8.15). Mientras está
+  abierto puede tapar los campos de debajo; se cierra al elegir un día o «Hoy»,
+  con Escape y al pulsar fuera, y el foco vuelve al campo.
 - **Selectores en cascada** (Grupo, Categoría, Subcategoría): tres desplegables
   apilados, 12 px entre ellos. El segundo, deshabilitado hasta que el primero
   tiene valor, y el tercero, hasta que lo tiene el segundo; cambiar un nivel
