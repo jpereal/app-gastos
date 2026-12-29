@@ -422,6 +422,9 @@ agente no ve su contraseña (D-82). Las tareas de la 8.0 se dan por terminadas.
     - Movimiento reducido (`prefers-reduced-motion: reduce`): tras recargar y esperar 1 s, `paused=true`, `currentTime=0`, `poster="/videos/descubre-apunta-2.jpg"` y `aria-label="Reanudar la demostración"`; al pulsar el botón de reproducir, `paused=false`, `currentTime=0.78 s` y `aria-label="Pausar la demostración"`.
   - Auditoría `web-design-guidelines` sobre la portada y `/descubre` (capturas a 360, 1024 y 1280 px y revisión de plantillas): enlaces reales (`<a>`), `tablist`/`tab`/`tabpanel` accesibles con `aria-orientation` y roving `tabindex`, `<h1>` único con `text-wrap: balance`, hit targets ≥ 44 × 44 px, iconos decorativos con `aria-hidden="true"`, sin `transition-all`, sin desbordamientos ni hallazgos.
   - `node scripts/comprobar-tokens.mjs`: `199` ficheros examinados, `0` usos heredados.
+  - Medidas tras los menores de la sesión 19 (2026-12-29, Chrome real en local):
+    - Portada (`/`, M-26 y M-27): sin desbordamiento a 360, 1024 y 1280 px; enlace «Descubre Punto Claro» de `169,5 × 44 px`, alineado a la izquierda con el párrafo (`0 px` de desfase), a `12 px` (360) y `16 px` (1024 y 1280) del texto y `20 px` (360) y `24 px` (1024 y 1280) sobre los botones; tarjeta `melocoton` con sus 2 bloques y `0` enlaces; `0` `<video>`.
+    - `/descubre` (`360 × 800`, M-23): sin desbordamiento; `30 px` del divisor al texto de la pestaña, `30 px` del texto al marco del teléfono y `40 px` del marco del teléfono a «Crear cuenta» (`28 px` desde el botón de pausa).
 
 - [ ] **T438** · Documentos de la 8.1
   `specs/008-gastos-V8/plan.md` §6, `specs/009-gastos-V9/pendientes-futuras-versiones.md`, `README.md` · Req: Principios I a X, IX (DP-174) · Dep: T437
