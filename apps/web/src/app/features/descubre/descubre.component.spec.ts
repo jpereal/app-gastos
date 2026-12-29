@@ -33,6 +33,17 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(clases).toContain('bg-lienzo');
     expect(clases).toContain('lg:bg-fondo-escritorio');
 
+    const botonVolver = element.querySelector(
+      'header [data-testid="boton-volver-movil"]',
+    ) as HTMLAnchorElement;
+    expect(botonVolver).not.toBeNull();
+    expect(botonVolver.tagName).toBe('A');
+    expect(botonVolver.getAttribute('href')).toBe('/');
+    expect(botonVolver.getAttribute('aria-label')).toBe('Volver');
+    expect(botonVolver.className).toContain('lg:hidden');
+    expect(botonVolver.className).toContain('min-w-11');
+    expect(botonVolver.className).toContain('min-h-11');
+
     const enlaceLogo = element.querySelector(
       'header [data-testid="enlace-logo-portada"]',
     ) as HTMLAnchorElement;
@@ -44,7 +55,9 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(logo).not.toBeNull();
     expect(logo?.textContent).toContain('Punto Claro');
 
-    const main = element.querySelector('main');
+    const main = element.querySelector('main') as HTMLElement;
+    expect(main.className).toContain('lg:pt-12');
+    expect(main.className).toContain('lg:pb-20');
     const pie = element.querySelector('app-pie-publico footer');
     expect(pie).not.toBeNull();
     expect(main?.contains(pie ?? null)).toBe(false);
@@ -103,6 +116,8 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(volver.tagName).toBe('A');
     expect(volver.getAttribute('href')).toBe('/');
     expect(volver.textContent?.trim()).toBe('Volver al inicio');
+    expect(volver.className).toContain('hidden');
+    expect(volver.className).toContain('lg:inline-flex');
     expect(volver.className).toContain('min-h-12.5');
     expect(volver.className).toContain('bg-tarjeta');
     expect(volver.className).toContain('border-tinta');

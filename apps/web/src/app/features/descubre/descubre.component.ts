@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { IconoComponent } from '../../shared/iconos';
 import { LogoComponent } from '../../shared/logo/logo.component';
 import {
   PestanaDemostracion,
@@ -58,15 +59,23 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
 @Component({
   selector: 'app-descubre',
   standalone: true,
-  imports: [LogoComponent, PestanasDemostracionComponent, PiePublicoComponent, RouterLink],
+  imports: [IconoComponent, LogoComponent, PestanasDemostracionComponent, PiePublicoComponent, RouterLink],
   template: `
     <div
       data-testid="vista-descubre"
       class="flex flex-col min-h-dvh bg-lienzo lg:bg-fondo-escritorio text-tinta px-margen-movil lg:px-margen-escritorio pt-safe overflow-x-clip"
     >
       <div class="w-full max-w-md lg:max-w-360 mx-auto flex flex-col flex-1">
-        <!-- Cabecera con logotipo enlazado a la portada (§9.5, §9.6, §9.10) -->
-        <header class="flex items-center justify-between w-full py-5 lg:py-6">
+        <!-- Cabecera: en móvil, flecha de volver de 44×44 px antes del logotipo; logotipo enlazado a la portada (§9.6, §9.10) -->
+        <header class="flex items-center gap-1 w-full py-5 lg:py-6">
+          <a
+            routerLink="/"
+            aria-label="Volver"
+            data-testid="boton-volver-movil"
+            class="lg:hidden min-w-11 min-h-11 -ml-2.5 flex items-center justify-center rounded-full text-tinta hover:bg-melocoton transition-colors"
+          >
+            <app-icono nombre="volver" aria-hidden="true" clase="w-5 h-5" />
+          </a>
           <a
             routerLink="/"
             data-testid="enlace-logo-portada"
@@ -77,8 +86,8 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
           </a>
         </header>
 
-        <!-- Contenido: 32 px bajo cabecera en móvil, 48 px en escritorio; 48 px hasta el pie (§9.10) -->
-        <main class="flex-1 flex flex-col justify-center pt-8 lg:pt-12 pb-12">
+        <!-- Contenido: 32 px arriba y 48 px abajo en móvil; 48 px arriba y 80 px abajo en escritorio, centrado verticalmente (§9.10) -->
+        <main class="flex-1 flex flex-col justify-center pt-8 lg:pt-12 pb-12 lg:pb-20">
           <app-pestanas-demostracion [pestanas]="pestanas">
             <!-- Encabezado: centrado sin entrada en móvil; columna izquierda alineada a la izquierda en escritorio (§9.10, §11.7) -->
             <section
@@ -99,7 +108,7 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
               </p>
             </section>
 
-            <!-- Acciones: apiladas en móvil; en fila alineadas a la izquierda bajo las pestañas en escritorio (§9.10, §11.7) -->
+            <!-- Acciones: en móvil solo «Crear cuenta» a todo el ancho; en escritorio los dos en fila alineados a la izquierda (§9.10, §11.7) -->
             <div
               acciones
               data-testid="descubre-acciones"
@@ -115,7 +124,7 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
               <a
                 routerLink="/"
                 data-testid="enlace-volver-inicio"
-                class="inline-flex items-center justify-center w-full lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave active:scale-98 transition-colors"
+                class="hidden lg:inline-flex items-center justify-center lg:w-auto lg:min-w-37.5 min-h-12.5 px-5.5 py-2.5 rounded-full text-label-md font-semibold bg-tarjeta text-tinta border border-tinta hover:bg-melocoton-suave active:scale-98 transition-colors"
               >
                 Volver al inicio
               </a>
