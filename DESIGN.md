@@ -213,7 +213,8 @@ spacing:
 > borde de 2 px y título en 700, y el conjunto unos 16 px más arriba (§8.32,
 > §9.10). En móvil, el título de la pestaña elegida pasa a 800 y su texto se
 > centra entre la fila y el teléfono (§8.32, §9.10). En escritorio, sin relleno
-> superior (§9.10).
+> superior (§9.10). La cabecera es la del inicio de sesión y del alta, con el
+> mismo componente, para que el logotipo no cambie de sitio (§9.10).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1896,12 +1897,12 @@ las variables de la aplicación.
 Vista pública a la que lleva el enlace de la portada (RF-263). Con la sesión
 activa, lleva a la pantalla principal (RF-242).
 
-- **Cabecera y fondo:** los de la portada (§9.5): logotipo y «Punto Claro» a la
-  izquierda; `fondo-escritorio` en escritorio y `lienzo` en móvil. **El
-  logotipo es un enlace real a la portada**, como en la cabecera del inicio de
-  sesión y del alta (§9.6). **En móvil**, como allí, antes del logotipo va el
-  botón Volver (flecha de 20 px en un área de 44 × 44 px), que lleva a la
-  portada; en escritorio no hay flecha.
+- **Cabecera:** **la misma del inicio de sesión y del alta** (§9.6), con el
+  mismo componente, para que el logotipo quede en el mismo sitio en las cuatro
+  pantallas públicas: logotipo y «Punto Claro» a la izquierda, como enlace real
+  a la portada, y en móvil, antes, el botón Volver (flecha de 20 px en un área
+  de 44 × 44 px), que lleva a la portada; en escritorio no hay flecha.
+- **Fondo:** `fondo-escritorio` en escritorio y `lienzo` en móvil.
 - **Acciones:** «Crear cuenta» (primario) y, **solo en escritorio**, «Volver al
   inicio» (secundario), de 50 px de alto, como los de la portada. Son enlaces
   reales al alta de cuenta y a la portada, con aspecto de botón. En móvil se
