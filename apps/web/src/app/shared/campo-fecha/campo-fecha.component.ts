@@ -386,7 +386,10 @@ export class CampoFechaComponent implements ControlValueAccessor, OnDestroy {
       } else {
         this.usaPortalFila.set(false);
         queueMicrotask(() => {
-          this.desplazarVistaAlPanel(this.panelInlineRef?.nativeElement ?? null);
+          if (!this.abierto() || this.vistaService.esEscritorio()) return;
+          const panel = this.panelInlineRef?.nativeElement ?? null;
+          this.desplazarVistaAlPanel(panel);
+          this.enfocarCeldaInicial(panel);
         });
       }
     });
@@ -519,25 +522,40 @@ export class CampoFechaComponent implements ControlValueAccessor, OnDestroy {
 
     this.contenedorPortal = contenedor;
     this.portalOutlet = new DomPortalOutlet(contenedor, this.appRef, this.injector);
-    this.portalOutlet.attach(new TemplatePortal(this.portalFilaTpl, this.viewContainerRef));
+    const viewRef = this.portalOutlet.attach(
+      new TemplatePortal(this.portalFilaTpl, this.viewContainerRef),
+    );
+    viewRef.detectChanges();
 
     this.desplazarVistaAlPanel(contenedor);
+    this.enfocarCeldaInicial(contenedor);
   }
 
   private montarPortalEscritorio(): void {
     if (!this.portalEscritorioTpl || typeof document === 'undefined') return;
     const contenedor = document.createElement('div');
     contenedor.setAttribute('data-calendario-flotante-host', '');
-    document.body.appendChild(contenedor);
+    const dialogo = this.triggerRef?.nativeElement.closest<HTMLElement>(
+      '[role="dialog"], [data-testid="ventana-modal"]',
+    );
+    (dialogo ?? document.body).appendChild(contenedor);
 
     this.contenedorPortal = contenedor;
     this.portalOutlet = new DomPortalOutlet(contenedor, this.appRef, this.injector);
-    this.portalOutlet.attach(new TemplatePortal(this.portalEscritorioTpl, this.viewContainerRef));
+    const viewRef = this.portalOutlet.attach(
+      new TemplatePortal(this.portalEscritorioTpl, this.viewContainerRef),
+    );
+    viewRef.detectChanges();
 
     this.recalcularPosicionFlotante();
+    viewRef.detectChanges();
+    this.enfocarCeldaInicial(contenedor);
     requestAnimationFrame(() => {
       if (this.abierto() && this.vistaService.esEscritorio()) {
         this.recalcularPosicionFlotante();
+        if (this.contenedorPortal && !this.contenedorPortal.contains(document.activeElement)) {
+          this.enfocarCeldaInicial(this.contenedorPortal);
+        }
       }
     });
   }
@@ -620,11 +638,60 @@ export class CampoFechaComponent implements ControlValueAccessor, OnDestroy {
       );
     }
 
+    const bloqueContenedor = this.buscarBloqueContenedorFixed(panel);
+    if (bloqueContenedor) {
+      const bloqueRect = bloqueContenedor.getBoundingClientRect();
+      top -= bloqueRect.top;
+      left -= bloqueRect.left;
+    }
+
     this.posicionFlotante.set({
       top: Math.round(top),
       left: Math.round(left),
       lista: true,
     });
+  }
+
+  private buscarBloqueContenedorFixed(panel: HTMLElement): HTMLElement | null {
+    let actual = panel.parentElement;
+    while (actual && actual !== document.body && actual !== document.documentElement) {
+      const estilo = window.getComputedStyle(actual);
+      const transform = estilo.transform;
+      const perspective = estilo.perspective;
+      const filter = estilo.filter;
+      const backdropFilter = estilo.backdropFilter;
+      const contain = estilo.contain;
+      if (
+        (transform && transform !== 'none') ||
+        (perspective && perspective !== 'none') ||
+        (filter && filter !== 'none') ||
+        (backdropFilter && backdropFilter !== 'none') ||
+        (contain && (contain.includes('paint') || contain.includes('layout')))
+      ) {
+        return actual;
+      }
+      actual = actual.parentElement;
+    }
+    return null;
+  }
+
+  private enfocarCeldaInicial(raiz: HTMLElement | null): void {
+    if (!raiz) return;
+    const objetivo =
+      raiz.querySelector<HTMLButtonElement>(
+        'button[brnCalendarCellButton][data-selected-single]:not([disabled]), button[brnCalendarCellButton][data-selected]:not([disabled])',
+      ) ??
+      raiz.querySelector<HTMLButtonElement>(
+        'button[brnCalendarCellButton][data-today]:not([data-outside]):not([disabled])',
+      ) ??
+      raiz.querySelector<HTMLButtonElement>(
+        'button[brnCalendarCellButton][tabindex="0"]:not([disabled])',
+      ) ??
+      raiz.querySelector<HTMLButtonElement>(
+        'button[brnCalendarCellButton]:not([data-outside]):not([disabled])',
+      ) ??
+      raiz.querySelector<HTMLButtonElement>('button[brnCalendarPreviousButton]');
+    objetivo?.focus({ preventScroll: true });
   }
 
   private desplazarVistaAlPanel(panel: HTMLElement | null): void {

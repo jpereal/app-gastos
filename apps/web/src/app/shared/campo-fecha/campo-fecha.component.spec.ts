@@ -55,6 +55,19 @@ class HostFilaFechasComponent {
   readonly hasta = new FormControl<string | null>(null);
 }
 
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, CampoFechaComponent],
+  template: `
+    <div role="dialog" data-testid="dialogo-prueba">
+      <app-campo-fecha [formControl]="fecha" idCampo="dialogo-fecha" marcador="Fecha" />
+    </div>
+  `,
+})
+class HostDialogoFechaComponent {
+  readonly fecha = new FormControl<string | null>(null);
+}
+
 describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13, M-22)', () => {
   let fixture: ComponentFixture<HostFechaComponent>;
   let element: HTMLElement;
@@ -80,7 +93,7 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13, M-22)', (
     esEscritorioMock = signal(false);
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, HostFechaComponent, HostFilaFechasComponent],
+      imports: [CommonModule, HostFechaComponent, HostFilaFechasComponent, HostDialogoFechaComponent],
       providers: [
         {
           provide: VistaService,
@@ -421,5 +434,84 @@ describe('CampoFechaComponent (T239, RF-199, RF-077, DESIGN.md §8.13, M-22)', (
     expect(trigger.className).not.toContain('disabled:opacity-50');
     const icono = trigger.querySelector('app-icono[nombre="fecha"]');
     expect(icono).toBeNull();
+  });
+
+  it('al abrir con teclado en móvil lleva el foco automáticamente al día elegido o a hoy sin enfocar a mano (H-01)', async () => {
+    esEscritorioMock.set(false);
+    fixture.componentInstance.control.setValue('2026-11-11');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const trigger = triggerDe();
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const activo = document.activeElement as HTMLElement;
+    expect(activo.hasAttribute('brncalendarcellbutton')).toBe(true);
+    expect(activo.textContent?.trim()).toBe('11');
+
+    // Sin fecha elegida, el foco va al día de hoy
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    fixture.componentInstance.control.setValue(null);
+    fixture.detectChanges();
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    await espera();
+    fixture.detectChanges();
+
+    const activoHoy = document.activeElement as HTMLElement;
+    expect(activoHoy.hasAttribute('brncalendarcellbutton')).toBe(true);
+    expect(activoHoy.hasAttribute('data-today')).toBe(true);
+  });
+
+  it('en escritorio dentro de un diálogo monta el panel dentro del diálogo y mueve el foco al día elegido al abrir con teclado (H-01)', async () => {
+    esEscritorioMock.set(true);
+    const dialogoFixture = TestBed.createComponent(HostDialogoFechaComponent);
+    dialogoFixture.componentInstance.fecha.setValue('2026-11-11');
+    dialogoFixture.detectChanges();
+    await dialogoFixture.whenStable();
+    const dialogoRoot = dialogoFixture.nativeElement as HTMLElement;
+    document.body.appendChild(dialogoRoot);
+
+    try {
+      const dialogo = dialogoRoot.querySelector<HTMLElement>('[role="dialog"]')!;
+      const trigger = triggerDe(dialogoRoot);
+      trigger.focus();
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      dialogoFixture.detectChanges();
+      await espera();
+      dialogoFixture.detectChanges();
+
+      const panel = dialogo.querySelector<HTMLElement>('[data-testid="calendario-panel-escritorio"]');
+      expect(panel).not.toBeNull();
+      expect(dialogo.contains(panel)).toBe(true);
+
+      const activo = document.activeElement as HTMLElement;
+      expect(panel!.contains(activo)).toBe(true);
+      expect(activo.hasAttribute('brncalendarcellbutton')).toBe(true);
+      expect(activo.textContent?.trim()).toBe('11');
+
+      // Navega con flecha sin enfocar manualmente y elige el día siguiente
+      activo.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      dialogoFixture.detectChanges();
+      await dialogoFixture.whenStable();
+
+      expect((document.activeElement as HTMLElement).textContent?.trim()).toBe('12');
+      (document.activeElement as HTMLButtonElement).click();
+      dialogoFixture.detectChanges();
+      await espera();
+      dialogoFixture.detectChanges();
+
+      expect(dialogoFixture.componentInstance.fecha.value).toBe('2026-11-12');
+      expect(document.activeElement).toBe(trigger);
+    } finally {
+      dialogoRoot.remove();
+      dialogoFixture.destroy();
+    }
   });
 });
