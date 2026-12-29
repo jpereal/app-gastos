@@ -372,7 +372,10 @@ async page => {
 
         await page.getByRole('button', { name: /Guardar/i }).click();
         await page.getByText('Plataforma de series').first().waitFor({ state: 'visible' });
-        await page.waitForTimeout(200);
+        const cerrarAviso = page.getByRole('button', { name: 'Cerrar mensaje' });
+        if (await cerrarAviso.isVisible()) {
+          await cerrarAviso.click();
+        }
 
         await page.getByRole('button', { name: 'Menú de la cuenta' }).click();
         await page.getByRole('menuitem', { name: 'Mis recurrentes' }).click();
@@ -388,7 +391,7 @@ async page => {
         await page.getByRole('heading', { name: /Últimos movimientos/i }).waitFor({ state: 'visible' });
         await page.waitForTimeout(250);
       },
-      365,
+      340,
     ),
   );
 
