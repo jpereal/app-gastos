@@ -439,6 +439,18 @@ Empieza con la fase 54 aprobada y sus menores corregidos. Sin migraciones.
 - [ ] **T439** [R] · Publicación de `v1.3.0-rc.1` y envío real
   Servidor, correo real de la responsable · Req: RF-240 (D-59), RF-257, CE-027 · Dep: T438
   ✓ La responsable crea y sube la etiqueta y la publica siguiendo el `README.md` §8.5 (pasos 1, 2 y 4 a 7, y el 9); en el paso 9, el correo de verificación en Gmail y en Outlook muestra el texto del botón claro y sin subrayar (M-18); el agente comprueba desde fuera `/api/health/ready`, la portada, las redirecciones y las cabeceras; que `/descubre` carga al abrirla directamente y al recargar; que cada MP4 se sirve como `video/mp4` y responde `206` a una petición por rangos; y, con las peticiones de red del navegador, que la portada no pide ningún clip y la vista solo el de la pestaña elegida; constancia anotada, sin el correo ni capturas con enlaces
+  - **Constancia (2026-12-29):**
+    - Etiqueta `v1.3.0-rc.1` creada, subida y publicada en `https://puntoclaro.es` por la responsable (`README.md` §8.5, pasos 1, 2 y 4 a 7).
+    - Paso 9 (envío real con Brevo, M-18 y CE-027): comprobado por la responsable en Gmail y en Outlook; el correo de verificación llega con remitente «Punto Claro» `<no-responder@puntoclaro.es>`, el texto del botón se muestra claro y sin subrayar en ambos clientes, el enlace conserva el fragmento y completa la verificación, la recuperación funciona y las cuentas de prueba se dan de baja (nota visual: la estética del relleno/borde del botón en correo queda como mejora estética futura, sin afectar a M-18).
+    - Comprobaciones desde fuera (`curl.exe`):
+      - `GET /api/health/ready`: `200 OK` (`{"estado":"ok","bbdd":"ok"}`), `Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`.
+      - `GET /api/health`: `200 OK`, HSTS, sin cabeceras de versión.
+      - `GET /` (portada) y `GET /descubre` (acceso directo): `200 OK` (`text/html`), HSTS, sin cabeceras de versión.
+      - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
+      - Petición por rangos (`Range: bytes=0-1023`) sobre los cuatro MP4 en `/videos/`: todos responden `206 Partial Content` con `Content-Type: video/mp4` (`descubre-apunta-2.mp4`: `225 572 B`, `descubre-encuentra-2.mp4`: `513 659 B`, `descubre-analiza-2.mp4`: `310 507 B`, `descubre-automatiza-2.mp4`: `390 781 B`).
+    - Comprobaciones en navegador real (Chrome, `playwright-cli`):
+      - En `https://puntoclaro.es/`: `0` peticiones a `/videos/` (ningún `.mp4` ni `.jpg`).
+      - En `https://puntoclaro.es/descubre` (acceso directo y tras recarga): carga correctamente (`h1` «Descubre Punto Claro») y solo solicita `descubre-apunta-2.jpg` (`200`) y `descubre-apunta-2.mp4` (`206`), sin descargar los otros tres clips.
 
 - [ ] **T440** [R] · Comprobación en los teléfonos (CE-030, HU-12)
   Aplicación publicada · Req: CE-030, RF-263 a RF-265 · Dep: T439
