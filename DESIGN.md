@@ -217,7 +217,9 @@ spacing:
 > mismo componente, para que el logotipo no cambie de sitio (§9.10). Y en
 > escritorio, sin relleno inferior en la vista ni relleno vertical alrededor del
 > teléfono (salvo 12 px para la pausa), para que quepa sin desplazamiento a
-> 1280 × 800 (§8.32, §9.10).
+> 1280 × 800 (§8.32, §9.10). En la portada, el enlace «Descubre Punto Claro»
+> sale de la tarjeta `melocoton`, que vuelve a ser la de la 8.0, y pasa a la
+> columna del texto, entre el texto y los botones (§9.5; M-26).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1782,11 +1784,19 @@ Mismos textos y botones que ahora (DP-90).
     anuncia como una sola región «Ejemplo de la aplicación»; las filas no son
     interactivas.
 - **Enlace «Descubre Punto Claro»** (8.1, RF-263): un enlace real (`<a>`) a
-  la vista de §9.10, como **última pieza de la tarjeta `melocoton`**, a 14 px de
-  la tarjeta de movimientos, en las dos vistas y en todos los dispositivos.
-  Texto en `label-md` y `tinta`, con el icono `caret-right` de 16 px a la
-  derecha, separado 6 px; centrado y con 44 px de alto de zona pulsable.
-  Subrayado al pasar el ratón; foco según §10.2.
+  la vista de §9.10, **en la columna del texto, entre el texto y los botones**,
+  en las dos vistas y en todos los dispositivos (M-26). **No va en la tarjeta
+  `melocoton`**, que queda como en la 8.0: solo el total y los movimientos de
+  ejemplo.
+  - Texto en `label-md` y `tinta`, con el icono `caret-right` de 16 px a la
+    derecha, separado 6 px; 44 px de alto de zona pulsable.
+  - **Alineado a la izquierda con el texto**, sin relleno lateral, para que la
+    «D» empiece en el mismo borde que el párrafo; la zona pulsable mide lo que
+    el texto y el icono, no todo el ancho.
+  - **Espacio:** 12 px en móvil y 16 px en escritorio del texto a la zona
+    pulsable del enlace, y 20 y 24 px de ella a los botones. Sustituyen, solo
+    en este tramo, a los 40 y 48 px del texto a los botones (AJ-04).
+  - Subrayado al pasar el ratón; foco según §10.2.
 
 ### 9.6 Inicio de sesión y alta de cuenta
 
