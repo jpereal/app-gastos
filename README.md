@@ -16,8 +16,12 @@ con la sesión iniciada, con instrucciones adaptadas a cada navegador), entrada
 directa a la pantalla principal con la sesión activa, mejoras en teclado móvil,
 pie de página en las pantallas públicas, verificación del correo electrónico al
 darse de alta (con borrado diario de cuentas sin verificar a los 7 días),
-recuperación de la contraseña por correo con Brevo, cuentas de demostración y
-foco en una sola línea en los campos de formulario.
+recuperación de la contraseña por correo con Brevo, cuentas de demostración,
+foco en una sola línea en los campos de formulario y la vista pública
+**«Descubre Punto Claro»** (`/descubre`, accesible desde la portada, con cuatro
+pestañas y clips cortos sin sonido en bucle dentro de un teléfono para mostrar
+cómo se registra, encuentra, analiza y automatiza en la aplicación antes de
+crear una cuenta).
 La documentación de esta versión está en `specs/008-gastos-V8/`.
 
 ---
@@ -649,7 +653,7 @@ cd /opt/puntoclaro/app
       `https://puntoclaro.es` con una de ellas se ven movimientos desde enero
       de 2026.
 
-9. **Comprobar un envío real de Brevo (en la primera publicación de la V8, `v1.2.0-rc.1`, y si cambia la configuración de correo; CE-027, D-76):**
+9. **Comprobar un envío real de Brevo (en la primera publicación de la V8, `v1.2.0-rc.1`, si cambia la configuración de correo o si cambian las plantillas de los correos; CE-027, D-76):**
    1. Date de alta en `https://puntoclaro.es` con un correo real tuyo.
    2. Comprueba que llega el correo de verificación con remitente «Punto Claro»
       `<no-responder@puntoclaro.es>`, el texto esperado y, en las cabeceras del
@@ -1009,6 +1013,8 @@ gastos/
 ├── docker-compose.completo.yml   Composición completa en local (V3)
 ├── docker-compose.produccion.yml Composición de producción con Caddy (V7)
 ├── .env.produccion.example       Plantilla de secretos de producción (V7)
+├── scripts/
+│   └── demo-video/               Guion, montaje y procedimiento de los clips de «Descubre Punto Claro» (8.1)
 └── despliegue/                   Caddyfile y recuperación automática (V7)
 ```
 

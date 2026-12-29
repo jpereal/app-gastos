@@ -330,6 +330,23 @@ Comprobación contra `specs/constitution.md` 1.4.0 tras completar T382–T420 y 
 | **IX** · Fuera de alcance | Exclusiones en `spec.md` §8, decisiones aplazadas en `research.md` e inventario actualizado en `pendientes-futuras-versiones.md` |
 | **X** · Conservación de datos | Las migraciones 24 y 25 solo añaden columnas, tabla, índices y restricciones sin marcar ni borrar filas. En producción (T413), las dos cuentas de prueba previas se eliminaron con `DELETE` directo antes de iniciar la tarea y antes de la copia (desviación anotada en T413 y asumida por ser cuentas de prueba sin datos reales; la baja desde la aplicación se comprobó después en T415), quedando `f_usuario` en `0` filas antes de crear la rama `copia-antes-v1.2.0-rc.1` y el volcado `pg_dump -Fc`. La carga de demostración solo borra sus cuentas marcadas (`DP-172`, `test/demostracion-cargar.spec.ts`) |
 
+#### Evidencias de la ampliación 8.1 («Descubre Punto Claro», T426–T438)
+
+Comprobación contra `specs/constitution.md` 1.4.0 tras completar la fase 54 (T426–T437, 2026-12-29). Comandos verificados en verde: `pnpm lint`, `pnpm --filter api typecheck`, `pnpm --filter web typecheck`, `node scripts/comprobar-tokens.mjs` (`199` ficheros, `0` usos heredados), `pnpm --filter api test` (`77` ficheros, `871` pruebas) y `pnpm --filter web test` (`85` ficheros, `1121` pruebas).
+
+| Principio | Cómo lo cumple la 8.1 (evidencias) |
+|---|---|
+| **I** · Aislamiento | Los cuatro clips (`descubre-*-2.mp4`) y sus imágenes (`descubre-*-2.jpg`) muestran solo datos ficticios de la cuenta de demostración de la asalariada (RF-266, T435, T436). La vista `/descubre` lleva `sinSesionGuard` y redirige a `/movimientos` con sesión activa o renovable (`app.routes.spec.ts`, RF-242). No se toca la API ni consultas de usuario |
+| **II** · Secretos | Ningún secreto, contraseña ni sesión entra en el repositorio: `.playwright-cli/estado-demo.json` está ignorado por Git (T429) y `demostracion.local.json` no se abre. No se añade ninguna dependencia nueva |
+| **III** · Importes | Sin cambios en almacenamiento, transporte ni cálculo de importes (la 8.1 solo toca la web, `scripts/demo-video/` y la documentación) |
+| **IV** · Errores | Sin cambios en respuestas de error de la API. Ante un fallo al cargar un clip, `PestanasDemostracionComponent` muestra el aviso genérico de `DESIGN.md` §11.7 sin detalles técnicos (`pestanas-demostracion.component.spec.ts`, RF-265) |
+| **V** · Contrato compartido | Sin cambios en `packages/shared`, API ni `contracts/openapi.yaml`. `pnpm --filter api typecheck`, `pnpm --filter web typecheck` y `pnpm lint` pasan sin errores |
+| **VI** · Mobile-first | La portada con el enlace y `/descubre` siguen `DESIGN.md` 3.7.0 (`0` tokens heredados en `199` ficheros). Comprobadas en Chrome real a `360`, `1024` y `1280` px sin desbordamiento, con controles ≥ `44 × 44` px, navegación por teclado (flechas, Inicio, Fin y pausa) y movimiento reducido respetado (T437, CE-005). La comprobación en teléfonos físicos queda para T440 |
+| **VII** · Migraciones | Sin cambios de esquema ni migraciones nuevas |
+| **VIII** · Especificación primero | Las tareas T426–T438 trazan a `specs/008-gastos-V8/spec.md` 8.1.0, DP-174 a DP-179, D-84 y D-85; los restos descartados de la primera versión (DP-179) se retiraron en T431. Los 7 escenarios de HU-12 y RF-263 a RF-265 tienen pruebas automatizadas pasando (T437, CE-008) |
+| **IX** · Fuera de alcance | Exclusiones de la 8.1 registradas en `spec.md` §8 y anotadas con fecha y tarea en `specs/009-gastos-V9/pendientes-futuras-versiones.md` (clips de la vista de escritorio y S-12, T438) |
+| **X** · Conservación de datos | Sin migraciones ni cambios sobre datos de personas usuarias; la publicación `v1.3.0` no requiere migración |
+
 ---
 
 ## 7. Deuda técnica
