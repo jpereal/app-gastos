@@ -168,8 +168,8 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     expect(textos?.className).toContain('lg:gap-9');
 
     const botones = element.querySelector('[data-testid="portada-botones"]');
-    expect(botones?.className).toContain('mt-10');
-    expect(botones?.className).toContain('lg:mt-12');
+    expect(botones?.className).toContain('mt-5');
+    expect(botones?.className).toContain('lg:mt-6');
     const privacidad = element.querySelector('[data-testid="portada-privacidad"]');
     expect(privacidad?.className).toContain('mt-6');
     expect(privacidad?.className).toContain('lg:mt-8');
@@ -229,23 +229,36 @@ describe('LandingComponent (T259, T344, RF-001, RF-188, RF-234, RF-236, RF-237, 
     },
   );
 
-  it('muestra el enlace «Descubre Punto Claro» como última pieza de la tarjeta melocoton, centrado, de 44 px y apuntando a /descubre sin incluir <video> (T432, RF-263, §9.5, §11.7)', () => {
+  it('muestra el enlace «Descubre Punto Claro» en la columna del texto entre el párrafo y los botones, alineado a la izquierda y de 44 px, y deja la tarjeta melocoton como en la 8.0 sin incluir <video> (T432, M-26, M-27, RF-263, §9.5, §11.7)', () => {
     const melocoton = element.querySelector('.bg-melocoton') as HTMLElement;
     expect(melocoton.className).toContain('gap-3.5');
+    // M-27: la tarjeta melocoton solo tiene el total y los movimientos de ejemplo, sin enlace ni hueco al final
+    expect(melocoton.children.length).toBe(2);
+    expect(melocoton.querySelector('a')).toBeNull();
+    expect(melocoton.lastElementChild?.tagName).toBe('UL');
 
-    const ultimoHijo = melocoton.lastElementChild as HTMLElement;
-    expect(ultimoHijo.tagName).toBe('A');
-    expect(ultimoHijo.getAttribute('data-testid')).toBe('enlace-descubre');
-    expect(ultimoHijo.getAttribute('href')).toBe('/descubre');
-    expect(ultimoHijo.textContent?.trim()).toBe('Descubre Punto Claro');
-    expect(ultimoHijo.className).toContain('text-label-md');
-    expect(ultimoHijo.className).toContain('text-tinta');
-    expect(ultimoHijo.className).toContain('min-h-11');
-    expect(ultimoHijo.className).toContain('gap-1.5');
-    expect(ultimoHijo.className).toContain('self-center');
-    expect(ultimoHijo.className).toContain('hover:underline');
+    // M-26: el enlace va en la columna del texto, entre el bloque de textos y los botones
+    const enlace = element.querySelector('[data-testid="enlace-descubre"]') as HTMLElement;
+    expect(enlace).not.toBeNull();
+    expect(enlace.tagName).toBe('A');
+    expect(enlace.getAttribute('href')).toBe('/descubre');
+    expect(enlace.textContent?.trim()).toBe('Descubre Punto Claro');
+    expect(enlace.className).toContain('text-label-md');
+    expect(enlace.className).toContain('text-tinta');
+    expect(enlace.className).toContain('min-h-11');
+    expect(enlace.className).toContain('gap-1.5');
+    expect(enlace.className).toContain('self-start');
+    expect(enlace.className).toContain('mt-3');
+    expect(enlace.className).toContain('lg:mt-4');
+    expect(enlace.className).not.toContain('px-');
+    expect(enlace.className).toContain('hover:underline');
 
-    const icono = ultimoHijo.querySelector('app-icono');
+    const seccionTextos = element.querySelector('h1')?.parentElement;
+    const botones = element.querySelector('[data-testid="portada-botones"]');
+    expect(enlace.previousElementSibling).toBe(seccionTextos);
+    expect(enlace.nextElementSibling).toBe(botones);
+
+    const icono = enlace.querySelector('app-icono');
     expect(icono).not.toBeNull();
     expect(icono?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 

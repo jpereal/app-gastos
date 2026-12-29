@@ -59,8 +59,18 @@ interface MovimientoEjemplo {
                 </p>
               </section>
 
-              <!-- Botones: 50 px de alto (§9.5); 12 px entre Crear cuenta e Iniciar sesión, y 24 px hasta Instalar la aplicación en ambas direcciones -->
-              <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-6 mt-10 lg:mt-12" data-testid="portada-botones">
+              <!-- Enlace «Descubre Punto Claro» (8.1, RF-263, DESIGN.md §9.5, §11.7, T432, M-26): en la columna del texto, entre el texto y los botones -->
+              <a
+                routerLink="/descubre"
+                data-testid="enlace-descubre"
+                class="inline-flex items-center gap-1.5 self-start min-h-11 mt-3 lg:mt-4 text-label-md text-tinta hover:underline rounded-md"
+              >
+                <span>Descubre Punto Claro</span>
+                <app-icono nombre="ir-a" aria-hidden="true" clase="size-4 text-tinta shrink-0" />
+              </a>
+
+              <!-- Botones: 50 px de alto (§9.5); 20/24 px bajo el enlace (M-26); 12 px entre Crear cuenta e Iniciar sesión, y 24 px hasta Instalar la aplicación en ambas direcciones -->
+              <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-6 mt-5 lg:mt-6" data-testid="portada-botones">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-3">
                   <!-- Medida exacta de DESIGN.md §9.5: botones de 50 px de alto (min-h-12.5) -->
                   <app-boton
@@ -146,16 +156,6 @@ interface MovimientoEjemplo {
                     </li>
                   }
                 </ul>
-
-                <!-- Enlace «Descubre Punto Claro» (8.1, RF-263, DESIGN.md §9.5, §11.7, T432): última pieza de la tarjeta melocoton -->
-                <a
-                  routerLink="/descubre"
-                  data-testid="enlace-descubre"
-                  class="inline-flex items-center justify-center gap-1.5 self-center min-h-11 px-2 text-label-md text-tinta hover:underline rounded-md"
-                >
-                  <span>Descubre Punto Claro</span>
-                  <app-icono nombre="ir-a" aria-hidden="true" clase="size-4 text-tinta shrink-0" />
-                </a>
               </div>
             </section>
           </div>
