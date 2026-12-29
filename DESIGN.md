@@ -219,7 +219,10 @@ spacing:
 > teléfono (salvo 12 px para la pausa), para que quepa sin desplazamiento a
 > 1280 × 800 (§8.32, §9.10). En la portada, el enlace «Descubre Punto Claro»
 > sale de la tarjeta `melocoton`, que vuelve a ser la de la 8.0, y pasa a la
-> columna del texto, entre el texto y los botones (§9.5; M-26).
+> columna del texto, entre el texto y los botones (§9.5; M-26). Las fechas
+> del filtro del clip «Encuentra» pasan a ser los tres meses completos
+> anteriores al de la grabación, para poder regrabarlo en cualquier mes
+> (§8.32; M-25).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1627,7 +1630,7 @@ el bucle no salte.
 | Pestaña | Duración | Qué se ve |
 |---|---|---|
 | Registra | 10–12 s | Pulsa el botón de alta y «↗ Gasto». Escribe el importe «18,75» y la descripción «Fruta y verdura», elige el grupo «Alimentación» y la categoría «Supermercado» y guarda. Se ve la notificación y el gasto arriba de la lista |
-| Encuentra | 10–12 s | Desplaza la pantalla hasta dejar arriba la lista, con los chips de tipo y los botones de buscar y filtrar a la vista. Pulsa el chip «↙ Ingresos» y después «↗ Gastos», para que se vea la diferencia. Con «↗ Gastos» elegido, abre el buscador y escribe «Supermercado»; se ven los resultados. Abre la hoja de «Filtros», elige en el calendario del 1 de septiembre al 30 de noviembre del año en curso y pulsa «Filtrar»; termina con el resultado en pantalla, con la búsqueda y los dos filtros aplicados |
+| Encuentra | 10–12 s | Desplaza la pantalla hasta dejar arriba la lista, con los chips de tipo y los botones de buscar y filtrar a la vista. Pulsa el chip «↙ Ingresos» y después «↗ Gastos», para que se vea la diferencia. Con «↗ Gastos» elegido, abre el buscador y escribe «Supermercado»; se ven los resultados. Abre la hoja de «Filtros», elige en el calendario los tres meses completos anteriores al mes de la grabación (del día 1 de hace tres meses al último día del mes anterior; grabado en diciembre, del 1 de septiembre al 30 de noviembre), navegando hacia atrás o hacia delante según haga falta, también de un año a otro, y pulsa «Filtrar»; termina con el resultado en pantalla, con la búsqueda y los dos filtros aplicados |
 | Analiza | 10–12 s | Pasa a «Análisis», elige «Análisis por grupo», deja ver el gráfico y su leyenda, abre «Ver detalle» y despliega el grupo con más gasto. Cierra el tablón |
 | Automatiza | 10–12 s | Pulsa el botón de alta y «↗ Gasto», escribe el importe «12,99» y la descripción «Plataforma de series», elige el grupo «Ocio y cultura», la categoría «Suscripciones digitales» y la subcategoría «Streaming de vídeo», activa «Repetir» (periodicidad «Mensual») y guarda. Abre el menú de la cuenta y «Mis recurrentes», donde se ven «Alquiler» (950,00 €, mensual desde el día 1 del mes siguiente, subcategoría «Alquiler») y «Plataforma de series» (12,99 €, mensual), y cierra |
 
