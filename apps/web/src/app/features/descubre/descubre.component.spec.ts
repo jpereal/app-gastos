@@ -56,7 +56,7 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(logo?.textContent).toContain('Punto Claro');
 
     const main = element.querySelector('main') as HTMLElement;
-    expect(main.className).toContain('lg:pt-12');
+    expect(main.className).toContain('lg:pt-0');
     expect(main.className).toContain('lg:pb-20');
     const pie = element.querySelector('app-pie-publico footer');
     expect(pie).not.toBeNull();

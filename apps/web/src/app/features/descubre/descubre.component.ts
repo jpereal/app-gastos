@@ -86,8 +86,8 @@ export const PESTANAS_DESCUBRE: readonly PestanaDemostracion[] = [
           </a>
         </header>
 
-        <!-- Contenido: 32 px arriba y 48 px abajo en móvil; 48 px arriba y 80 px abajo en escritorio, centrado verticalmente (§9.10) -->
-        <main class="flex-1 flex flex-col justify-center pt-8 lg:pt-12 pb-12 lg:pb-20">
+        <!-- Contenido: 32 px arriba y 48 px abajo en móvil; 0 px arriba y 80 px abajo en escritorio, centrado verticalmente (§9.10) -->
+        <main class="flex-1 flex flex-col justify-center pt-8 lg:pt-0 pb-12 lg:pb-20">
           <app-pestanas-demostracion [pestanas]="pestanas">
             <!-- Encabezado: centrado sin entrada en móvil; columna izquierda alineada a la izquierda en escritorio (§9.10, §11.7) -->
             <section
