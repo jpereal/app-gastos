@@ -211,7 +211,8 @@ spacing:
 > del mes siguiente (§8.32, §9.10, §13.2). Y en escritorio: columnas a 112 px
 > para que el círculo no toque las tarjetas, la tarjeta elegida sin fondo y con
 > borde de 2 px y título en 700, y el conjunto unos 16 px más arriba (§8.32,
-> §9.10).
+> §9.10). En móvil, el título de la pestaña elegida pasa a 800 y su texto se
+> centra entre la fila y el teléfono (§8.32, §9.10).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1551,10 +1552,11 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
   horizontal**, con un divisor de 1 px en `divisor` debajo de la fila. Cada
   pestaña lleva, centrados, su icono de 20 px (§12.2) y, a 4 px debajo, el
   título en `body-sm`; alto mínimo de 56 px. La elegida, con el icono y el
-  título en `tinta` y el título en peso 700; las demás, en `texto-2` y peso
-  400. El texto
-  de la elegida va debajo de la fila, a 12 px, centrado, en `body-md` y
-  `texto-2`, con alto mínimo de dos líneas para que no salte al cambiar.
+  título en `tinta` y el título en peso **800**; las demás, en `texto-2` y peso
+  400. El texto de la elegida va **centrado en el hueco entre la fila y el
+  teléfono**: 30 px por debajo del divisor de la fila y 30 px por encima del
+  marco del teléfono, en `body-md` y `texto-2`, centrado, con alto mínimo de dos
+  líneas para que no salte al cambiar.
   Iconos: `plus` («Registra»), `magnifying-glass` («Encuentra»),
   `chart-pie-slice` («Analiza») y `arrows-clockwise` («Automatiza»).
 - **Sin barra de progreso**, en ninguna de las dos vistas: la elegida se
@@ -1914,8 +1916,9 @@ activa, lleva a la pantalla principal (RF-242).
     fila con 12 px entre ellas.
   - **Columna derecha:** el teléfono.
 - **Móvil:** el título en `display-md` y `tinta`, centrado, **sin la entrada**;
-  a 24 px, la fila de pestañas (§8.32) y el texto de la elegida; a 24 px, el
-  teléfono centrado; y a 40 px, «Crear cuenta» a todo el ancho.
+  a 24 px, la fila de pestañas (§8.32); el texto de la elegida, centrado entre
+  la fila y el teléfono (30 px por arriba y 30 px por abajo); el teléfono
+  centrado; y a 40 px, «Crear cuenta» a todo el ancho.
   Textos en §11.7.
 - **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
 - **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el contenido en
