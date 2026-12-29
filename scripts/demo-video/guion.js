@@ -131,16 +131,14 @@ async page => {
 
   await page.getByRole('heading', { name: /Últimos movimientos/i }).waitFor({ state: 'visible' });
 
-  // Fecha local YYYY-MM-DD para los recurrentes (D-06, sin toISOString)
+  // Fecha local YYYY-MM-DD del día 1 del mes siguiente a la grabación para «Alquiler» (D-06, D-85, DESIGN.md §8.32)
   const ahora = new Date();
-  const fechaHoy = [
-    ahora.getFullYear(),
-    String(ahora.getMonth() + 1).padStart(2, '0'),
-    String(ahora.getDate()).padStart(2, '0'),
-  ].join('-');
+  const anioSiguiente = ahora.getMonth() === 11 ? ahora.getFullYear() + 1 : ahora.getFullYear();
+  const mesSiguiente = ahora.getMonth() === 11 ? 1 : ahora.getMonth() + 2;
+  const fechaInicioAlquiler = `${anioSiguiente}-${String(mesSiguiente).padStart(2, '0')}-01`;
 
   // Preparación idempotente con la API de la propia aplicación (D-85):
-  // 1) Crea el recurrente «Alquiler» de §8.32 si no existe todavía.
+  // 1) Crea el recurrente «Alquiler» de §8.32 (inicio día 1 del mes siguiente) si no existe todavía.
   // 2) Elimina el recurrente «Plataforma de series» de ejecuciones previas (se crea en «Automatiza»).
   // 3) Elimina los gastos «Fruta y verdura» (18,75 €) y «Plataforma de series» (12,99 €)
   //    de ejecuciones previas para que dos ejecuciones seguidas den el mismo recorrido.
@@ -216,7 +214,7 @@ async page => {
 
       return { alquilerCreado, recurrentesEliminados, movsEliminados };
     },
-    { recurrenteAlquiler: RECURRENTE_ALQUILER, fechaInicio: fechaHoy },
+    { recurrenteAlquiler: RECURRENTE_ALQUILER, fechaInicio: fechaInicioAlquiler },
   );
 
   if (prep.movsEliminados > 0 || prep.recurrentesEliminados > 0) {
