@@ -93,7 +93,7 @@ let secuenciaIdDemostracion = 0;
                   class="text-body-sm lg:text-headline-sm lg:text-tinta"
                   [class]="
                     indiceActivo() === i
-                      ? 'font-bold text-tinta lg:font-bold'
+                      ? 'font-extrabold text-tinta lg:font-bold'
                       : 'font-normal text-texto-2 lg:font-semibold'
                   "
                 >
@@ -110,11 +110,11 @@ let secuenciaIdDemostracion = 0;
             }
           </div>
 
-          <!-- Texto de la pestaña elegida en móvil (DESIGN.md §8.32: a 12 px, centrado, alto mínimo 2 líneas) -->
+          <!-- Texto de la pestaña elegida en móvil (DESIGN.md §8.32: centrado entre la fila y el teléfono, 30 px arriba y 30 px abajo) -->
           @if (pestanaActiva(); as activa) {
             <p
               data-testid="texto-pestana-movil"
-              class="lg:hidden mt-3 text-center text-body-md text-texto-2 min-h-11"
+              class="lg:hidden mt-7.5 text-center text-body-md text-texto-2 min-h-11"
             >
               {{ activa.texto }}
             </p>
@@ -133,7 +133,7 @@ let secuenciaIdDemostracion = 0;
           [attr.id]="idPanel"
           [attr.aria-labelledby]="idPestana(indiceActivo())"
           data-testid="panel-demostracion"
-          class="order-3 mt-6 lg:order-none lg:mt-0 relative flex items-center justify-center shrink-0 py-6 lg:py-8"
+          class="order-3 mt-1.5 lg:order-none lg:mt-0 relative flex items-center justify-center shrink-0 py-6 lg:py-8"
         >
           <!-- Círculo decorativo detrás del teléfono (360 px móvil, 440 px escritorio, melocoton-suave) -->
           <div

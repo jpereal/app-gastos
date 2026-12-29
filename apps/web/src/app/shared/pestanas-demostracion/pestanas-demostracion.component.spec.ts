@@ -120,7 +120,7 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(tabs[0].className).toContain('lg:ring-1');
     expect(tabs[0].className).not.toContain('lg:bg-melocoton-suave');
     const tituloActivo = tabs[0].querySelector('[data-testid="titulo-pestana"]') as HTMLElement;
-    expect(tituloActivo.className).toContain('font-bold');
+    expect(tituloActivo.className).toContain('font-extrabold');
     expect(tituloActivo.className).toContain('lg:font-bold');
 
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');
@@ -141,11 +141,12 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     expect(panel.getAttribute('aria-labelledby')).toBe(tabs[0].id);
     expect(tabs[0].getAttribute('aria-controls')).toBe(panel.id);
 
-    // En escritorio las cuatro tarjetas muestran siempre su texto; en móvil se muestra el de la elegida
+    // En escritorio las cuatro tarjetas muestran siempre su texto; en móvil va centrado entre fila y teléfono (30 px arriba y abajo)
     expect(element.querySelectorAll('[data-testid="texto-pestana-escritorio"]').length).toBe(4);
-    expect(element.querySelector('[data-testid="texto-pestana-movil"]')?.textContent?.trim()).toBe(
-      PESTANAS_PRUEBA[0].texto,
-    );
+    const textoMovil = element.querySelector('[data-testid="texto-pestana-movil"]') as HTMLElement;
+    expect(textoMovil.textContent?.trim()).toBe(PESTANAS_PRUEBA[0].texto);
+    expect(textoMovil.className).toContain('mt-7.5');
+    expect(panel.className).toContain('mt-1.5');
 
     // Sin barra de progreso en ninguna vista ni píldora superior sobre la pantalla del teléfono
     expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();
