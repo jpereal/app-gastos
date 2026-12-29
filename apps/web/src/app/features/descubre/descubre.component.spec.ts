@@ -33,22 +33,17 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
     expect(clases).toContain('bg-lienzo');
     expect(clases).toContain('lg:bg-fondo-escritorio');
 
-    const botonVolver = element.querySelector(
-      'header [data-testid="boton-volver-movil"]',
-    ) as HTMLAnchorElement;
+    const cabecera = element.querySelector('app-cabecera-acceso');
+    expect(cabecera).not.toBeNull();
+
+    const botonVolver = cabecera?.querySelector('button[aria-label="Volver"]') as HTMLButtonElement;
     expect(botonVolver).not.toBeNull();
-    expect(botonVolver.tagName).toBe('A');
-    expect(botonVolver.getAttribute('href')).toBe('/');
-    expect(botonVolver.getAttribute('aria-label')).toBe('Volver');
     expect(botonVolver.className).toContain('lg:hidden');
     expect(botonVolver.className).toContain('min-w-11');
     expect(botonVolver.className).toContain('min-h-11');
 
-    const enlaceLogo = element.querySelector(
-      'header [data-testid="enlace-logo-portada"]',
-    ) as HTMLAnchorElement;
+    const enlaceLogo = cabecera?.querySelector('a[aria-label="Punto Claro, ir a la portada"]') as HTMLAnchorElement;
     expect(enlaceLogo).not.toBeNull();
-    expect(enlaceLogo.tagName).toBe('A');
     expect(enlaceLogo.getAttribute('href')).toBe('/');
 
     const logo = enlaceLogo.querySelector('app-logo');
@@ -57,7 +52,7 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
 
     const main = element.querySelector('main') as HTMLElement;
     expect(main.className).toContain('lg:pt-0');
-    expect(main.className).toContain('lg:pb-20');
+    expect(main.className).toContain('lg:pb-0');
     const pie = element.querySelector('app-pie-publico footer');
     expect(pie).not.toBeNull();
     expect(main?.contains(pie ?? null)).toBe(false);
