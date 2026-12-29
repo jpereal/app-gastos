@@ -283,7 +283,7 @@ async page => {
         const campoBuscador = page.getByTestId('input-buscador');
         await campoBuscador.waitFor({ state: 'visible' });
         await campoBuscador.focus();
-        await campoBuscador.pressSequentially(PALABRA_BUSQUEDA, { delay: 55 });
+        await campoBuscador.pressSequentially(PALABRA_BUSQUEDA, { delay: RETARDO_TECLA_MS });
         await page.waitForTimeout(900);
 
         await page.getByTestId('btn-filtrar-gastos').click();
@@ -351,11 +351,11 @@ async page => {
 
         const campoImporte = page.getByTestId('input-importe');
         await campoImporte.focus();
-        await campoImporte.pressSequentially('12,99', { delay: 55 });
+        await campoImporte.pressSequentially('12,99', { delay: RETARDO_TECLA_MS });
 
         const campoDescripcion = page.locator('#campo-descripcion');
         await campoDescripcion.focus();
-        await campoDescripcion.pressSequentially('Plataforma de series', { delay: 55 });
+        await campoDescripcion.pressSequentially('Plataforma de series', { delay: RETARDO_TECLA_MS });
 
         await page.getByTestId('select-categoria-n1').getByRole('combobox').click();
         await page.getByRole('option', { name: 'Ocio y cultura', exact: true }).click();
