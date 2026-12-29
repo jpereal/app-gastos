@@ -97,17 +97,63 @@ async page => {
     }
   }
 
-  async function elegirFechaCalendario(idCampo, mesObjetivo0, nombreMes, dia) {
+  const NOMBRES_MESES = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+
+  function mesDesplazado(anio, mes0, deltaMeses) {
+    const total = anio * 12 + mes0 + deltaMeses;
+    return {
+      anio: Math.floor(total / 12),
+      mes0: ((total % 12) + 12) % 12,
+    };
+  }
+
+  function ultimoDiaDelMes(anio, mes0) {
+    return new Date(anio, mes0 + 1, 0).getDate();
+  }
+
+  async function elegirFechaCalendario(idCampo, anioObjetivo, mesObjetivo0, dia) {
     await page.locator(`#${idCampo}`).click();
-    const botonAnterior = page.locator('button[brnCalendarPreviousButton]');
-    await botonAnterior.waitFor({ state: 'visible' });
-    const pasosAtras = ahora.getMonth() - mesObjetivo0;
-    for (let i = 0; i < pasosAtras; i++) {
-      await botonAnterior.click();
+    const cabecera = page.locator('[brnCalendarHeader]');
+    await cabecera.waitFor({ state: 'visible' });
+
+    const textoCabecera = ((await cabecera.textContent()) || '').trim().toLowerCase();
+    const coincidencia = textoCabecera.match(/([a-záéíóú]+)\s+de\s+(\d{4})/i);
+    if (!coincidencia) {
+      throw new Error(`No se pudo leer el mes visible del calendario: "${textoCabecera}".`);
     }
-    await page
-      .locator('[brnCalendarHeader]')
-      .filter({ hasText: new RegExp(nombreMes, 'i') })
+    const mesVisible0 = NOMBRES_MESES.indexOf(coincidencia[1].toLowerCase());
+    const anioVisible = Number(coincidencia[2]);
+    if (mesVisible0 < 0 || Number.isNaN(anioVisible)) {
+      throw new Error(`Mes o año no reconocido en la cabecera del calendario: "${textoCabecera}".`);
+    }
+
+    const diferenciaMeses =
+      anioObjetivo * 12 + mesObjetivo0 - (anioVisible * 12 + mesVisible0);
+    const botonDireccion =
+      diferenciaMeses < 0
+        ? page.locator('button[brnCalendarPreviousButton]')
+        : page.locator('button[brnCalendarNextButton]');
+
+    for (let i = 0; i < Math.abs(diferenciaMeses); i++) {
+      await botonDireccion.click();
+    }
+
+    const nombreMes = NOMBRES_MESES[mesObjetivo0];
+    await cabecera
+      .filter({ hasText: new RegExp(`${nombreMes}\\s+de\\s+${anioObjetivo}`, 'i') })
       .waitFor({ state: 'visible' });
     await page
       .locator('button[brnCalendarCellButton]:not([data-outside])', {
@@ -256,7 +302,11 @@ async page => {
   );
 
   // ── Tramo 2 · Encuentra (10–12 s) ────────────────────────────────────────
-  // Desplaza hasta dejar la lista y chips arriba -> Ingresos -> Gastos -> busca «Supermercado» -> Filtros (1 sep–30 nov) -> Aplicar
+  // Desplaza hasta dejar la lista y chips arriba -> Ingresos -> Gastos -> busca «Supermercado» -> Filtros (3 meses completos anteriores) -> Aplicar
+  const inicioFiltro = mesDesplazado(ahora.getFullYear(), ahora.getMonth(), -3);
+  const finFiltro = mesDesplazado(ahora.getFullYear(), ahora.getMonth(), -1);
+  const ultimoDiaFin = ultimoDiaDelMes(finFiltro.anio, finFiltro.mes0);
+
   await prepararPantallaPrincipal();
   tramos.push(
     await grabarTramo(
@@ -289,8 +339,8 @@ async page => {
         await page.getByTestId('btn-filtrar-gastos').click();
         await page.getByTestId('panel-filtros-sheet').waitFor({ state: 'visible' });
 
-        await elegirFechaCalendario('filtro-desde', 8, 'septiembre', 1);
-        await elegirFechaCalendario('filtro-hasta', 10, 'noviembre', 30);
+        await elegirFechaCalendario('filtro-desde', inicioFiltro.anio, inicioFiltro.mes0, 1);
+        await elegirFechaCalendario('filtro-hasta', finFiltro.anio, finFiltro.mes0, ultimoDiaFin);
 
         await page.getByTestId('btn-aplicar-filtros').click();
         await page.getByTestId('panel-filtros-sheet').waitFor({ state: 'hidden' });
