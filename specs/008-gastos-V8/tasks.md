@@ -462,6 +462,17 @@ Empieza con la fase 54 aprobada y sus menores corregidos. Sin migraciones.
 - [ ] **T441** [R] · Publicación de `v1.3.0`
   Servidor, `README.md` · Req: RF-240, CE-020 (D-59) · Dep: T440
   ✓ La responsable crea, sube y publica la etiqueta `v1.3.0`; el agente comprueba desde fuera lo mismo que en T439; el `README.md` dice que la versión publicada es la `v1.3.0`; constancia anotada
+  - **Constancia (2026-12-30):**
+    - Etiqueta `v1.3.0` creada, subida y publicada en `https://puntoclaro.es` por la responsable (`README.md` §8.5, pasos 1, 2 y 4 a 7; imágenes antiguas limpiadas).
+    - Comprobaciones desde fuera (`curl.exe`):
+      - `GET /api/health/ready`: `200 OK` (`{"estado":"ok","bbdd":"ok"}`), `Strict-Transport-Security: max-age=31536000`, sin `Server`, `Via` ni `X-Powered-By`.
+      - `GET /api/health`, `GET /` y `GET /descubre` (acceso directo): `200 OK`, HSTS, sin cabeceras de versión.
+      - Redirecciones: `http://puntoclaro.es/ruta-prueba` y `https://www.puntoclaro.es/ruta-prueba` devuelven `301 Moved Permanently` hacia `https://puntoclaro.es/ruta-prueba`.
+      - Petición por rangos (`Range: bytes=0-1023`) sobre los cuatro MP4 en `/videos/`: todos responden `206 Partial Content` con `Content-Type: video/mp4` (`descubre-apunta-2.mp4`: `225 572 B`, `descubre-encuentra-2.mp4`: `513 659 B`, `descubre-analiza-2.mp4`: `310 507 B`, `descubre-automatiza-2.mp4`: `390 781 B`).
+    - Comprobaciones en navegador real (Chrome, `playwright-cli`):
+      - En `https://puntoclaro.es/`: `0` peticiones a `/videos/`.
+      - En `https://puntoclaro.es/descubre` (acceso directo y tras recarga): carga correctamente (`h1` «Descubre Punto Claro») y solo solicita `descubre-apunta-2.jpg` (`200`) y `descubre-apunta-2.mp4` (`206`).
+    - `README.md` actualizado para reflejar la versión publicada `v1.3.0`.
 
 ---
 

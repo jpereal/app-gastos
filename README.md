@@ -4,7 +4,7 @@ Aplicación web para llevar el control de gastos e ingresos personales, con el
 nombre **Punto Claro**. Pensada principalmente para el móvil, utilizable también
 desde el escritorio.
 
-**Versión implementada y publicada: V8** (`https://puntoclaro.es`, `v1.2.0`). Gastos e
+**Versión implementada y publicada: V8** (`https://puntoclaro.es`, `v1.3.0`). Gastos e
 ingresos con categorías en tres niveles, categorías propias, indicadores del mes
 y del año, lista con búsqueda y filtros, «Análisis de movimientos» con sus
 gráficos y periodo personalizable, «Grupos con más gasto», tablón de detalle,
