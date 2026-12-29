@@ -85,16 +85,16 @@ describe('DescubreComponent (T434, RF-237, RF-263, DESIGN.md §9.10, §11.7)', (
   it('declara las rutas de los ocho ficheros de public/videos/ en una sola constante (D-84, plan.md §9.1)', () => {
     expect(PESTANAS_DESCUBRE.length).toBe(4);
     expect(PESTANAS_DESCUBRE.map((p) => p.clip)).toEqual([
-      '/videos/descubre-apunta-1.mp4',
-      '/videos/descubre-encuentra-1.mp4',
-      '/videos/descubre-analiza-1.mp4',
-      '/videos/descubre-automatiza-1.mp4',
+      '/videos/descubre-apunta-2.mp4',
+      '/videos/descubre-encuentra-2.mp4',
+      '/videos/descubre-analiza-2.mp4',
+      '/videos/descubre-automatiza-2.mp4',
     ]);
     expect(PESTANAS_DESCUBRE.map((p) => p.imagen)).toEqual([
-      '/videos/descubre-apunta-1.jpg',
-      '/videos/descubre-encuentra-1.jpg',
-      '/videos/descubre-analiza-1.jpg',
-      '/videos/descubre-automatiza-1.jpg',
+      '/videos/descubre-apunta-2.jpg',
+      '/videos/descubre-encuentra-2.jpg',
+      '/videos/descubre-analiza-2.jpg',
+      '/videos/descubre-automatiza-2.jpg',
     ]);
   });
 
