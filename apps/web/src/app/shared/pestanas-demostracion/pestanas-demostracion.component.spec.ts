@@ -146,9 +146,13 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md �
     const textoMovil = element.querySelector('[data-testid="texto-pestana-movil"]') as HTMLElement;
     expect(textoMovil.textContent?.trim()).toBe(PESTANAS_PRUEBA[0].texto);
     expect(textoMovil.className).toContain('mt-7.5');
-    expect(panel.className).toContain('mt-1.5');
-    expect(panel.className).toContain('lg:pt-0');
+    expect(panel.className).toContain('mt-7.5');
+    expect(panel.className).toContain('lg:mt-0');
+    expect(panel.className).not.toContain('py-6');
+    expect(panel.className).not.toContain('pb-6');
     expect(panel.className).toContain('lg:pb-3');
+    const acciones = element.querySelector('.order-4') as HTMLElement;
+    expect(acciones.className).toContain('mt-10');
 
     // Sin barra de progreso en ninguna vista ni píldora superior sobre la pantalla del teléfono
     expect(element.querySelector('[data-testid="barra-progreso"]')).toBeNull();

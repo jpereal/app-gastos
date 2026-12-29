@@ -133,7 +133,7 @@ let secuenciaIdDemostracion = 0;
           [attr.id]="idPanel"
           [attr.aria-labelledby]="idPestana(indiceActivo())"
           data-testid="panel-demostracion"
-          class="order-3 mt-1.5 lg:order-none lg:mt-0 relative flex items-center justify-center shrink-0 py-6 lg:pt-0 lg:pb-3"
+          class="order-3 mt-7.5 lg:order-none lg:mt-0 relative flex items-center justify-center shrink-0 lg:pb-3"
         >
           <!-- Círculo decorativo detrás del teléfono (360 px móvil, 440 px escritorio, melocoton-suave) -->
           <div
