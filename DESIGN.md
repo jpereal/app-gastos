@@ -212,7 +212,9 @@ spacing:
 > para que el círculo no toque las tarjetas, la tarjeta elegida sin fondo y con
 > borde de 2 px y título en 700, y el conjunto unos 16 px más arriba (§8.32,
 > §9.10). En móvil, el título de la pestaña elegida pasa a 800 y su texto se
-> centra entre la fila y el teléfono (§8.32, §9.10).
+> centra entre la fila y el teléfono (§8.32, §9.10). En escritorio, sin relleno
+> superior y con las columnas centradas contando el círculo, a 40 px de las
+> tarjetas (§9.10).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1905,16 +1907,19 @@ activa, lleva a la pantalla principal (RF-242).
   inicio» (secundario), de 50 px de alto, como los de la portada. Son enlaces
   reales al alta de cuenta y a la portada, con aspecto de botón. En móvil se
   vuelve con la flecha de la cabecera.
-- **Escritorio:** dos columnas centradas, con ancho máximo de 1200 px y
-  **112 px** entre ellas, para que el círculo de detrás del teléfono (§8.32), que
-  sobresale 75 px a cada lado, no llegue a las tarjetas. El conjunto se centra
-  en vertical en el espacio entre la cabecera y el pie, **con 48 px arriba y
-  80 px abajo**, de modo que queda unos 16 px por encima del centro.
+- **Escritorio:** dos columnas con ancho máximo de 1200 px, **centradas en
+  horizontal contando el círculo** de detrás del teléfono (§8.32): la columna
+  derecha mide lo que el círculo (440 px), con el teléfono centrado en ella, y
+  entre las tarjetas y el círculo hay **40 px**. Así, el margen a la izquierda
+  de las tarjetas y el margen a la derecha del círculo son iguales. En vertical,
+  el conjunto se centra entre la cabecera y el pie **sin relleno superior** y con
+  80 px abajo, como el inicio de sesión (§9.6), que tampoco lleva relleno
+  superior en escritorio.
   - **Columna izquierda**, todo alineado a la izquierda: el título en
     `display-lg` y `tinta`; a 12 px, la entrada en `body-lg` y `texto-2`; a
     32 px, las pestañas de demostración (§8.32); y a 32 px, las acciones en una
     fila con 12 px entre ellas.
-  - **Columna derecha:** el teléfono.
+  - **Columna derecha:** el teléfono, centrado en el ancho del círculo.
 - **Móvil:** el título en `display-md` y `tinta`, centrado, **sin la entrada**;
   a 24 px, la fila de pestañas (§8.32); el texto de la elegida, centrado entre
   la fila y el teléfono (30 px por arriba y 30 px por abajo); el teléfono
@@ -1922,8 +1927,8 @@ activa, lleva a la pantalla principal (RF-242).
   Textos en §11.7.
 - **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
 - **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el contenido en
-  móvil y 48 px en escritorio; y entre el contenido y el pie, 48 px en móvil y
-  80 px en escritorio.
+  móvil, y en escritorio ninguno, porque el contenido se centra; y entre el
+  contenido y el pie, 48 px en móvil y 80 px en escritorio.
 
 ## 10. Accesibilidad
 
