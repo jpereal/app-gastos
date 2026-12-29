@@ -208,7 +208,10 @@ spacing:
 > §11.7, §12.2, §13.2). Después: el título de la pestaña elegida en móvil, en
 > peso 700; en móvil, la flecha de volver en la cabecera en lugar del botón
 > «Volver al inicio»; y el recurrente «Alquiler» de los clips, desde el día 1
-> del mes siguiente (§8.32, §9.10, §13.2).
+> del mes siguiente (§8.32, §9.10, §13.2). Y en escritorio: columnas a 112 px
+> para que el círculo no toque las tarjetas, la tarjeta elegida sin fondo y con
+> borde de 2 px y título en 700, y el conjunto unos 16 px más arriba (§8.32,
+> §9.10).
 >
 > **Versión 3.6.0 (V8)** (2026-12-21). Recoge el diseño de la V8
 > (`specs/008-gastos-V8/spec.md` 8.0.0 y `decisiones-previas.md`, DP-153 a
@@ -1541,8 +1544,9 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
 - **Escritorio:** una columna de tarjetas `tarjeta` con borde 1 px `divisor`,
   radio `rounded-xl` y relleno de 16 × 18 px, separadas 10 px. Cada una lleva el
   título en `headline-sm` y `tinta` y, debajo, a 4 px, **siempre** su texto en
-  `body-md` y `texto-2`. La elegida lleva el borde en `tinta` y el fondo
-  `melocoton-suave`.
+  `body-md` y `texto-2`. La elegida, sin cambiar de fondo, lleva el borde de
+  **2 px** en `tinta` y el título en peso **700** (las demás, en el 600 de
+  `headline-sm`); el tamaño de la tarjeta no cambia al elegirla.
 - **Móvil:** cuatro columnas iguales a todo el ancho, **sin desplazamiento
   horizontal**, con un divisor de 1 px en `divisor` debajo de la fila. Cada
   pestaña lleva, centrados, su icono de 20 px (§12.2) y, a 4 px debajo, el
@@ -1554,7 +1558,7 @@ lado, la imagen de un teléfono que reproduce el clip de la pestaña elegida
   Iconos: `plus` («Registra»), `magnifying-glass` («Encuentra»),
   `chart-pie-slice` («Analiza») y `arrows-clockwise` («Automatiza»).
 - **Sin barra de progreso**, en ninguna de las dos vistas: la elegida se
-  distingue por su color, su borde y su fondo.
+  distingue por su color, su borde y el grosor de su título.
 - **Avance** (RF-264): al abrirse la vista se elige la primera y su clip empieza
   solo. Al terminar un clip, se elige la siguiente; tras la última, la primera.
   Al pulsar una pestaña, o al enfocar con teclado cualquier pestaña, dejan de
@@ -1899,8 +1903,11 @@ activa, lleva a la pantalla principal (RF-242).
   inicio» (secundario), de 50 px de alto, como los de la portada. Son enlaces
   reales al alta de cuenta y a la portada, con aspecto de botón. En móvil se
   vuelve con la flecha de la cabecera.
-- **Escritorio:** dos columnas centradas, con ancho máximo de 1040 px y 64 px
-  entre ellas, centradas en vertical.
+- **Escritorio:** dos columnas centradas, con ancho máximo de 1200 px y
+  **112 px** entre ellas, para que el círculo de detrás del teléfono (§8.32), que
+  sobresale 75 px a cada lado, no llegue a las tarjetas. El conjunto se centra
+  en vertical en el espacio entre la cabecera y el pie, **con 48 px arriba y
+  80 px abajo**, de modo que queda unos 16 px por encima del centro.
   - **Columna izquierda**, todo alineado a la izquierda: el título en
     `display-lg` y `tinta`; a 12 px, la entrada en `body-lg` y `texto-2`; a
     32 px, las pestañas de demostración (§8.32); y a 32 px, las acciones en una
@@ -1912,7 +1919,8 @@ activa, lleva a la pantalla principal (RF-242).
   Textos en §11.7.
 - **Pie de página** (§8.28) al final, en las dos vistas (RF-237).
 - **Espacio:** márgenes de §5.2; 32 px entre la cabecera y el contenido en
-  móvil y 48 px en escritorio; y 48 px entre el contenido y el pie.
+  móvil y 48 px en escritorio; y entre el contenido y el pie, 48 px en móvil y
+  80 px en escritorio.
 
 ## 10. Accesibilidad
 
