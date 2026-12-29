@@ -115,11 +115,26 @@ describe('PestanasDemostracionComponent (T433, RF-264, RF-265, D-84, DESIGN.md Â
     }
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs[0].getAttribute('tabindex')).toBe('0');
-    expect(tabs[0].className).toContain('lg:bg-melocoton-suave');
+    expect(tabs[0].className).toContain('lg:bg-tarjeta');
     expect(tabs[0].className).toContain('lg:border-tinta');
+    expect(tabs[0].className).toContain('lg:ring-1');
+    expect(tabs[0].className).not.toContain('lg:bg-melocoton-suave');
+    const tituloActivo = tabs[0].querySelector('[data-testid="titulo-pestana"]') as HTMLElement;
+    expect(tituloActivo.className).toContain('font-bold');
+    expect(tituloActivo.className).toContain('lg:font-bold');
+
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('tabindex')).toBe('-1');
     expect(tabs[1].className).toContain('lg:bg-tarjeta');
+    expect(tabs[1].className).toContain('lg:border-divisor');
+    const tituloInactivo = tabs[1].querySelector('[data-testid="titulo-pestana"]') as HTMLElement;
+    expect(tituloInactivo.className).toContain('font-normal');
+    expect(tituloInactivo.className).toContain('text-texto-2');
+    expect(tituloInactivo.className).toContain('lg:font-semibold');
+
+    const contenedor = element.querySelector('[data-testid="pestanas-demostracion"]') as HTMLElement;
+    expect(contenedor.className).toContain('lg:max-w-300');
+    expect(contenedor.className).toContain('lg:gap-28');
 
     const panel = element.querySelector('[role="tabpanel"]') as HTMLElement;
     expect(panel).not.toBeNull();

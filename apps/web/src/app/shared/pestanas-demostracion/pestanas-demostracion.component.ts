@@ -49,7 +49,7 @@ let secuenciaIdDemostracion = 0;
   template: `
     <div
       data-testid="pestanas-demostracion"
-      class="w-full lg:max-w-260 mx-auto flex flex-col items-center lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16"
+      class="w-full lg:max-w-300 mx-auto flex flex-col items-center lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-28"
     >
       <!-- Columna izquierda en escritorio (encabezado + pestañas + acciones); en móvil los hijos se ordenan en la columna principal (§9.10) -->
       <div class="contents lg:flex lg:flex-col lg:items-start lg:w-full lg:min-w-0">
@@ -90,8 +90,12 @@ let secuenciaIdDemostracion = 0;
 
                 <span
                   data-testid="titulo-pestana"
-                  class="text-body-sm lg:text-headline-sm lg:font-semibold lg:text-tinta"
-                  [class]="indiceActivo() === i ? 'font-semibold text-tinta' : 'font-normal text-texto-2'"
+                  class="text-body-sm lg:text-headline-sm lg:text-tinta"
+                  [class]="
+                    indiceActivo() === i
+                      ? 'font-bold text-tinta lg:font-bold'
+                      : 'font-normal text-texto-2 lg:font-semibold'
+                  "
                 >
                   {{ pestana.titulo }}
                 </span>
@@ -246,14 +250,14 @@ export class PestanasDemostracionComponent implements OnInit, AfterViewInit {
     const base = [
       'relative overflow-hidden flex flex-col items-center justify-center gap-1',
       'min-h-14 py-2 px-1 bg-transparent border-0 text-center transition-colors cursor-pointer select-none',
-      'lg:w-full lg:items-start lg:justify-start lg:gap-0 lg:min-h-0 lg:rounded-xl lg:py-4 lg:px-4.5 lg:text-left lg:border',
+      'lg:w-full lg:items-start lg:justify-start lg:gap-0 lg:min-h-0 lg:rounded-xl lg:py-4 lg:px-4.5 lg:text-left lg:border lg:bg-tarjeta',
     ].join(' ');
 
     if (this.indiceActivo() === indice) {
-      return `${base} text-tinta lg:bg-melocoton-suave lg:border-tinta`;
+      return `${base} text-tinta lg:border-tinta lg:ring-1 lg:ring-inset lg:ring-tinta`;
     }
 
-    return `${base} text-texto-2 hover:text-tinta lg:bg-tarjeta lg:text-tinta lg:border-divisor lg:hover:border-borde`;
+    return `${base} text-texto-2 hover:text-tinta lg:text-tinta lg:border-divisor lg:hover:border-borde`;
   }
 
   protected alPulsarPestana(indice: number): void {
