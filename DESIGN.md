@@ -1095,6 +1095,17 @@ Sustituyen a los nativos (RF-199, DP-91). Se construyen sobre
   `sobre-tinta`; los días posteriores a hoy, deshabilitados (RF-077). Debajo,
   «Hoy» como botón de texto. En castellano. Las fechas siguen viajando como
   `'YYYY-MM-DD'`.
+- **Dónde se abre el calendario, en móvil** (M-22): **dentro del bloque**, no
+  flotando. Se despliega debajo del campo, dentro del formulario, la hoja o la
+  ventana en que está, y empuja hacia abajo lo que hay después; si no cabe, el
+  cuerpo de la hoja se desplaza por dentro. Ocupa el ancho de la fila del campo:
+  cuando dos campos de fecha van en la misma fila («Desde» y «Hasta»), el
+  calendario va debajo de la fila, con el ancho de los dos. Tarjeta `tarjeta`
+  con borde 1 px `divisor`, radio `rounded-xl` y relleno de 10 px, a 8 px del
+  campo. Al elegir un día o «Hoy», se pliega y el formulario recupera su altura.
+  Nunca se sale de la pantalla ni tapa otro campo. El campo abierto muestra el
+  foco con su borde de 2 px (§8.12). **En escritorio**, por ahora, sigue como
+  estaba: está pendiente de decidir.
 - **Selectores en cascada** (Grupo, Categoría, Subcategoría): tres desplegables
   apilados, 12 px entre ellos. El segundo, deshabilitado hasta que el primero
   tiene valor, y el tercero, hasta que lo tiene el segundo; cambiar un nivel
