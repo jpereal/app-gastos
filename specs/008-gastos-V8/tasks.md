@@ -456,8 +456,8 @@ Empieza con la fase 54 aprobada y sus menores corregidos. Sin migraciones.
   Aplicación publicada · Req: CE-030, RF-263 a RF-265 · Dep: T439
   ✓ En un iPhone y un Android físicos: el enlace de la portada abre la vista; el primer clip empieza solo, sin sonido; las pestañas avanzan solas y dejan de hacerlo al elegir una; la pausa para el clip y el avance; con movimiento reducido nada empieza solo; los clips se ven nítidos, sin cortes y sin saltos al repetirse; «Crear cuenta» y «Volver al inicio» llevan donde deben; y el botón del aviso de acceso mide 44 px (M-21). Lo que falle se corrige con su tarea y se publica otra `rc` antes de seguir. Constancia con modelo, sistema, navegador y resultado, sin datos personales
   - **Constancia (2026-12-29, sobre `v1.3.0-rc.1` en `https://puntoclaro.es`):**
-    - **Android:** Samsung Galaxy A36 (Android), Navegador Samsung y Chrome — todos los puntos superados (enlace de portada, inicio automático sin sonido del primer clip, avance automático y detención al elegir pestaña, pausa/reanudación, movimiento reducido sin inicio automático, nitidez sin cortes ni saltos en los cuatro clips, enlaces «Crear cuenta» y «Volver al inicio», y botón de 44 px en el aviso de acceso de M-21).
-    - **iPhone:** iPhone 18 Pro (iOS), Safari — todos los puntos superados (los mismos 8 puntos).
+    - **Android:** Samsung Galaxy A36 (Android 17), Navegador Samsung y Chrome (versiones de navegador no anotadas) — todos los puntos superados (enlace de portada, inicio automático sin sonido del primer clip, avance automático y detención al elegir pestaña, pausa/reanudación, movimiento reducido sin inicio automático, nitidez sin cortes ni saltos en los cuatro clips, enlaces «Crear cuenta» y «Volver al inicio», y botón de 44 px en el aviso de acceso de M-21).
+    - **iPhone:** iPhone 18 Pro (iOS 27.2.1), Safari (versión de navegador no anotada) — todos los puntos superados (los mismos 8 puntos).
 
 - [ ] **T441** [R] · Publicación de `v1.3.0`
   Servidor, `README.md` · Req: RF-240, CE-020 (D-59) · Dep: T440
